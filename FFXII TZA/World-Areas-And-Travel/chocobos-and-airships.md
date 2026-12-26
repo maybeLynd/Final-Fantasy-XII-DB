@@ -499,6 +499,52 @@ colour 6 as the time falls (`0x002752E0` with `t × 256`, `0x003CA684`-`0x003CA6
 the first such tick (kept at `+0xC0`) the red, green and blue are scaled by `(128 + 64 × sin(pi × ticks / 30)) /
 128`, `ticks` counted on the UI tick counter `0x0208F570` (`0x003CA603`-`0x003CA64A`, `sinf` through `0x00861F0E`).
 
+`+0xC0` is read before it is stored, so the first pulse tick uses the whole value of `0x0208F570` as `ticks`¹. The red, green and blue of the blended colour become `c * (int)scale >> 7`; the
+alpha is the blend's own².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003CA603`, `0x003CA61B`-`0x003CA653` |
+| ² | `0x003CA64A`, `0x003CA6FA`-`0x003CA740` |
+
+</details>
+
+The timer acts on messages 1 and 2; any other goes to `0x005C5230`¹. On message 1 it decodes
+record 3 of the field HUD layout file, copies the record's rectangle to `+0x98`-`+0x9E`², and
+gives its second child node a picture: `0x00272CB0` on the dword at `+0x08` of the ride record that `0x003200A0` fills
+goes to the node's `+0x18`, and `0x0020E620(0)` to its `+0x20`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003CA54F`-`0x003CA562` |
+| ² | `0x003CA7BA`-`0x003CA803` |
+| ³ | `0x003CA80A`-`0x003CA83B` |
+
+</details>
+
+On message 2 the time left `t` is the float at `+0x0C` of that record¹. The whole seconds are
+`(int)t` and the tenths are `(int)((t - whole) * 10)`². Both digit writes go to the object held
+at `+0x18` of the timer's fourth node³: the first `0x0029F6E0` call writes the seconds as 3
+digits on that object's first node, and the second writes the tenths as 1 digit on its fourth node⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003CA593`, `0x003CA5AB` |
+| ² | `0x003CA5BF`-`0x003CA5D8` |
+| ³ | `0x003CA5A3`-`0x003CA5B8` |
+| ⁴ | `0x003CA752`-`0x003CA798` |
+
+</details>
+
 The control window reads its buttons on message `0x1F`, which `0x003CA200` sends while it is up and its `+0x2E0`
 bit `0x10` is set (from `0x00253C70`, `0x00253F6B`). Its legend is scene `0xC` of the button legend¹, and its
 two keys are signals 13 and 14 ([small bin tables](../Game-Files-And-Data-Tables/small-bin-tables.md)), which
@@ -521,7 +567,14 @@ cancel mask `0x01E0C2A4`:
 - each tick (message 2) it shows its confirm prompt node only while turbo is off and a charge is left
  ³;
 - on its input turn (message 10), once the ride time is at or below 0 and `0x00303CC0()` allows a dismount, it asks the
-  manager for the hide⁴.
+  manager for the hide⁴;
+- message 1 builds it; the label loop runs for buttons 0 and 1 only while the button number is below the legend's
+  count byte `+0x02`⁵, and the template text comes from `0x002F9860(0x467C)`
+ ⁶;
+- message `0x0E` gives it the focus with `0x002470D0(self)`⁷, and message `0x12` calls `0x002470C0(self)`
+ ⁸;
+- the six arms are picked through the byte table `0x003CADD4` and the jump table `0x003CADB8` for messages 1 to `0x1F`;
+  every other message goes to `0x005C5230`⁹.
 
 <details>
 <summary>Where in the code</summary>
@@ -532,6 +585,11 @@ cancel mask `0x01E0C2A4`:
 | ² | `0x003CACC9`-`0x003CACF7` |
 | ³ | `0x003CAD1F`-`0x003CAD35` |
 | ⁴ | `0x003CAD49`-`0x003CAD6F` |
+| ⁵ | `0x003CABF0`-`0x003CABF7`, `0x003CAC4F` |
+| ⁶ | `0x003CAC0B`-`0x003CAC13` |
+| ⁷ | `0x003CAC5B` |
+| ⁸ | `0x003CAD7A` |
+| ⁹ | `0x003CAB25`-`0x003CAB52`, `0x003CAD86` |
 
 </details>
 
@@ -799,6 +857,19 @@ Every later frame (message 2) runs the state machine `0x0035CA70`:
 | 7 | fade in, 30 frames (`0x002EFA70(0, 0x1E, 1)`) | 5 |
 | 5 | ends the task (`0x00244F00`) | |
 
+`0x0026C3C0(m)` is `0x0026C3E0(0x02098E10 + 0x288 x m, 1)` and `0x0026C840(m)` is `0x0026C5D0(0x02098E10 + 0x288 x m)`, each by a
+jump¹; states 1 and 4 pass an `m` of 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026C3C0`-`0x0026C3D9`, `0x0026C840`-`0x0026C854` |
+| ² | `0x0035CB3A`, `0x0035CE80` |
+
+</details>
+
 ### Reset, restore and the save
 
 - `0x00304680` is the full reset: `0x00303D90(0)`, the turbo end, `+0x5AE0` bits `0x1`, `0x4` and `0x8` cleared,
@@ -939,6 +1010,22 @@ rider sits where slot 15 of the chocobo's model puts it
 | | Code |
 |---|---|
 | ¹ | `0x0034A686` |
+
+</details>
+
+The verb's handler `0x00355D20` ends in a jump to `0x0026A140(actor, index, address)`¹, which stores the
+address at `+0x120 + 8 x index` of the secondary context `+0xC0` and sets bit `0x4` of its byte `+0x14F`²; a null actor or a null context stores nothing³, and the index is not
+tested. `0x0025D480` is the clear: it stores 0 in the three slots and then clears bit `0x4`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00355D82` |
+| ² | `0x0026A154`-`0x0026A163` |
+| ³ | `0x0026A143`, `0x0026A14F` |
+| ⁴ | `0x0025D491`-`0x0025D4BD` |
 
 </details>
 

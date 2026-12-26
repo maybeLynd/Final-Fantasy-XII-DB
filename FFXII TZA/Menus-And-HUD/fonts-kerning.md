@@ -26,6 +26,19 @@ for byte. A pair applies only between glyphs whose `kernCp` is its code point ([
 | `fontex_expand` | 5 in `ch`, `cn` and `kr` |
 | `fontex_subtitle` | 39 in `kr`, 8,887 in `us` |
 
+Of the 26,816 pairs in requested files, 12,363 have glyphs for both characters in their own font; the other 14,453
+lack only the left one:
+
+| Font | Pairs with both glyphs | Of these not 0 |
+|---|---:|---:|
+| `font00` in `kr` | 380 of 380 | 370 |
+| `font_square`, each folder | 2 of 51 | 2 |
+| the six `font_stf` fonts, each folder | 398 of 1,237 | 201 |
+| `font_venus` in `ch`, `cn`, `jp`, `kr` | 25 of 325 | 25 |
+| `font_venus` in `us` | 254 of 1,111 | 242 |
+| `fontex_subtitle` in `kr` | 1 of 39 | 1 |
+| `fontex_subtitle` in `us` | 6,842 of 8,887 | 5,032 |
+
 ### The adjustments
 
 `adjust` runs from -8 to 16 font pixels. 22,878 pairs adjust by 0, 11,650 of them in requested files.

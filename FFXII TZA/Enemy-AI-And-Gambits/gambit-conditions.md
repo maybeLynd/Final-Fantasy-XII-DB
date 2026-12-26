@@ -66,10 +66,26 @@ the view-projection matrix `0x02AEDDF0` through `0x0046C0D0`
 
 </details>
 
+`0x0046C0D0(box, position)` puts the position in the translation row of an identity matrix¹, combines it
+with `0x02AEDDF0` through `0x00202D70`, and copies the product to the matrix `0x02B403F0` that the box test reads². It answers 1 when `0x003B3F10(box)` gives 0 or 1, so a box partly on screen counts (`0x0046C0F5`-`0x0046C14C`;
+[Character fades](../Graphics/character-fades.md)).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00203170` |
+| ² | `0x003B4140` |
+
+</details>
+
 ### Values worked out once per test
 
-`0x00301AD0` loops over the candidates itself¹. It sets a flag for the first candidate² and clears it before each later one³. Five tests work a value out for the first candidate,
-store it in a global and read it back for the others:
+`0x00301AD0` loops over the candidates itself¹. It sets a flag at the start² and
+clears it once a candidate has gone through a test³. A candidate without a unit, or one the relation or
+exclusion check drops, jumps past the clear⁴, so "first" here means the first that is tested.
+Five tests work a value out for that one, store it in a global and read it back for the others:
 
 <details>
 <summary>Where in the code</summary>
@@ -79,10 +95,11 @@ store it in a global and read it back for the others:
 | ¹ | `0x0030356B`-`0x00303590` |
 | ² | `0x00301B55` |
 | ³ | `0x0030356B` |
+| ⁴ | `0x00301E30`-`0x00301E68` |
 
 </details>
 
-| Global | Type | Test | Stored for the first candidate |
+| Global | Type | Test | Stored for the first candidate tested |
 |---|---|---|---|
 | `0x022BE968` | `void*` | 34/35, check 18 | the list `0x022C1788` (`0x003026FE`): the units of party slots 0-3 that are in play (`0x00302710`-`0x00302755`), as in [Enemy order sets](enemy-order-sets.md) |
 | `0x022BEB84` | `i32` | 34/35, check 18 | how many units that list holds (`0x0030275F`; read at `0x00302767` and `0x003027B8`) |
@@ -376,7 +393,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00309EC0`](gambit-conditions.md) | is called by | [`0x00317930`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Equipment: check item eligible for slot (on equipping an item) |
+| [`0x00309EC0`](../Menus-And-HUD/map-screens.md) (on map screens) | is called by | [`0x00317930`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Equipment: check item eligible for slot (on equipping an item) |
 
 **Steam and achievements** (explained on [gil](../Rewards-EXP-Gil-And-Loot/gil.md))
 
@@ -384,7 +401,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00309EC0`](gambit-conditions.md) | is called by | [`0x00315E90`](../Steam-And-Achievements/achievements.md) (on achievements) |
+| [`0x00309EC0`](../Menus-And-HUD/map-screens.md) (on map screens) | is called by | [`0x00315E90`](../Steam-And-Achievements/achievements.md) (on achievements) |
 
 **Status effects and KO** (explained on [frame update order](../Engine-Core/frame-update-order.md))
 

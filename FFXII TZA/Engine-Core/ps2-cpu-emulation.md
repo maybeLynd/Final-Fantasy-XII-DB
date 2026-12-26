@@ -262,7 +262,19 @@ Q`; `vf26 = int(vf25 · 16)`, stored to `out`. The 16 is the Graphics Synthesize
 
 </details>
 
-The loop decrements `t0` and ends when it equals `$zero`.
+The loop decrements `t0` and ends when it equals `$zero`. The caller `0x00249080(out, matrix, verts, count)` converts
+each output after the call: x becomes `((x - 0x8000) >> 4) + (trunc([0x01E0C1D8] / 0x00183280()) >> 1)` and y becomes
+`((y - 0x8000) >> 4) + ([0x01E0C1DC] >> 1)`, both shifts arithmetic¹. The two dwords are `0x200`
+and `0x1C0` in the image.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002490B0`-`0x002490F3` |
+
+</details>
 
 `0x0026EE00(out, a, b)` saves `v0`, reads `$zero` as a 16-byte operand at `0x0026EE34`, forms signed
 16-bit lane products through `t0` to `t3` with each product split into `LO` and `HI`, writes the
@@ -417,6 +429,22 @@ The table also has a row for each of these addresses:
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
 | each row of [ps2-cpu-emulation-state.tsv](ps2-cpu-emulation-state.tsv), one per address; its `place` names the register and the byte offset inside it, for example `t0 +1`, `v0 +8`, `vf00 lane y`, `SA` or `scratch` (9 rows) | the row's `type` | the row's `start`: 0 from the zero-filled tail of `.data`, or 0 in the image for `vf00`'s lanes y and z | the row's `meaning` | the row's `set_by` | the row's `read_by` |
+
+`0x003AFDD0(in, out)` turns the four floats at `in` into integers toward zero, which it also keeps in `vf22`¹, packs their low words and those of `$zero` into the halfwords of `v0`, then the low bytes of those
+halfwords into its bytes, and stores the low dword of `v0`, one byte per float, at `out`².
+`0x00431D30(in, out)` is the reverse: it widens the four bytes of the dword at `in` to halfwords and then to dwords,
+each beside a lane of `$zero`, converts the four to floats and stores them at `out` and in `vf22`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x022D9300` |
+| ² | `0x003AFDF1`-`0x003AFF9F` |
+| ³ | `0x00431D51`-`0x00431EFD` |
+
+</details>
 
 Translated bodies also store the byte lanes of `v0` and the halfword lanes of `v1` one by one. The byte packs of
 `0x0026EE00`, `0x003AFDD0`, `0x0042FDB0`, `0x00431D30` and `0x00462260`, and `0x003CCA70` through the `v0` address `0x0042D050`

@@ -17,8 +17,8 @@ is `0x4165`, below) destroys it without giving the party anything; other enemies
 pickups wait.
 
 A pickup holds the items the enemy's drop roll chose. When a party member walks over it, every item is added to the
-inventory with a notice, and the pickup is counted against the next rise of the chain level. Its look is picked from
-the kinds of equipment inside it.
+inventory, up to the 99 a stack holds, with a notice, and the pickup is counted against the next rise of the chain
+level. Its look is picked from the kinds of equipment inside it.
 
 ## How it works
 
@@ -61,12 +61,13 @@ The kill handler `0x00312280` makes the pickup after EXP, LP and gil are paid (s
   - Skipped: the acting unit itself; a result whose `[+0xE68]` byte `+0x18` holds 1 in the
     three-bit field under the mask `0xE` when the leader's own field holds 4
    ⁸; every result while `0x00314EB0(acting)` is 0.
-  - Each remaining result is classed by `0x00313F80(acting, result)`; any classed result makes the
-    function return 0⁹.
-- With no classed result it returns `0x00337700(unit, position)`¹⁰: the position must pass `0x00391410`
-  (result 0), its ground cell from `0x00384130` must not be `0xFF`, and `0x00336390(position,
-  max(r1, r2), unit.b[+0x1F4])` must be non-zero, which tests `0x0026E100` at the point and at the
-  four corners `x ± r`, `z ± r`. `r1`, `r2` are the leader actor's two radii from `0x00265090`.
+  - Each remaining result goes through `0x00313F80(acting, result)`, but every answer counts against the place: with one
+    result left the function returns 0⁹.
+- With no result left it returns `0x00337700(unit, position)`¹⁰: the position must pass `0x00391410` (result
+  0), its ground cell from `0x00384130` must not be `0xFF`, and `0x00336390(position, max(r1, r2), unit.b[+0x1F4])` must
+  be non-zero, which tests `0x0026E100` at the point and at the four corners `x ± r`, `z ± r`.
+- `r1`, `r2` are the leader actor's two radii from `0x00265090`; the search for units and `0x00391410` use `r1` alone
+ ¹¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -81,8 +82,9 @@ The kill handler `0x00312280` makes the pickup after EXP, LP and gil are paid (s
 | ⁶ | `0x00337858` |
 | ⁷ | `0x00337900`-`0x00337987` |
 | ⁸ | `0x0033792B`-`0x00337951` |
-| ⁹ | `0x0033798D`-`0x0033799A` |
+| ⁹ | `0x0033796F`-`0x0033799A` |
 | ¹⁰ | `0x003379A4` |
+| ¹¹ | `0x0033789D`, `0x00337740` |
 
 </details>
 
@@ -127,6 +129,19 @@ tail, and clears the presence table through `0x002FB250`. It runs from the area 
 | 4 | Builds the 24-byte creation descriptor: the position with fourth lane 1.0, the appearance from `0x00319A20(drops)`, and the chain level `0x022C3158` mapped through `0x01EED3A8` (`{0, 1, 2, 3}`, so the level itself for 0-3, and 0 for a level of 4 or more). | `0x00319D9D`-`0x00319DF0` |
 | 5 | Posts presentation op 1 and keeps the returned handle at `+0x58`. | `0x00319DF4`-`0x00319E05` |
 | 6 | When the breaks in a row `0x022C3164` are above 0 it calls `0x0016D6A0`, a `ret 0` stub that does nothing. | `0x00319E08`-`0x00319E10` |
+
+The handle is not tested. An evicted pickup leaves its element only after it has faded, so many drops at once can use
+all 13 elements while ten pickups live. The new pickup then has handle 0, and the next state query reads address
+`0x272` and faults¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028EFE0`, `0x003FA730` |
+
+</details>
 
 No drop is refused for lack of space; an older pickup is always sacrificed.
 
@@ -322,7 +337,7 @@ nothing when `0x0209BE80` is 0:
 | 3 | collected by the unit in the argument | `0x003FA820(handle, unit)` |
 | 4 | expired | `0x003FA820(handle, 0)` |
 | 5 | evicted | `0x003FA820(handle, 0)` |
-| 6 | end every element | `0x003FA900` |
+| 6 | mark every element that is not ending yet to end; none is freed at once | `0x003FA900` |
 
 An op outside 1 to 6 does nothing either¹, and the handle is taken as a dword².
 Op 1 tail-jumps to `0x003FA160(manager, descriptor, descriptor +0x10, descriptor +0x14)`³ and
@@ -373,6 +388,19 @@ along the links `+0x278`; otherwise it answers 0².
 |---|---|
 | ¹ | `0x00319E05` |
 | ² | `0x003FA730`-`0x003FA75F` |
+
+</details>
+
+An element that has reached state 0 still counts as in use. The manager's update `0x003FA790` first frees the elements
+it finds at state 0¹ and only then moves the others on, so an element is free again one update
+after it ends.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003FA7B8`-`0x003FA7CA` |
 
 </details>
 

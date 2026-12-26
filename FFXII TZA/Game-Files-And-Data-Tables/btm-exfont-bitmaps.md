@@ -255,6 +255,19 @@ it calls `0x0039BD50(0x34E0)` and uploads the buffer at state `+0x190` with `0x0
 
 </details>
 
+`0x00474600` passes `0x003A22A0` its own second to fourth arguments unchanged, the rows and the buffer on the stack, and a
+local of 16 zero bytes followed by the address of the `0x18`-byte entry `0x02EBEFC0 + 0x18 * [0x02EBEFF0]`; it then calls
+`0x003A1DB0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00474604`-`0x00474641` |
+
+</details>
+
 ### The glyph tables
 
 `0x00365DD0()`, run by `0x00364950`, allocates the glyph cache: `0xA00` bytes, 64 entries of `0x28` bytes linked
@@ -277,6 +290,18 @@ stores the buffer at `+0x000` and files the kind-7 request³ with no check of th
 | ¹ | `0x0036591E`, `0x00365924` |
 | ² | `0x004745D0` |
 | ³ | `0x0032E620`, `0x00365967` |
+
+</details>
+
+`0x004745D0(size)` calls `0x0036C1D0(3, 0x10)`, allocates the size with `0x0036A100` and calls `0x0036C140` before it returns
+the buffer¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004745D6`-`0x004745F4` |
 
 </details>
 
@@ -443,10 +468,42 @@ In order, `0x003649A0(state)` does this, the offsets being of its one argument u
 | 5 | A character with no cache entry from `0x00365FD0` or `0x00364210`, or with no glyph record from `0x0017F8C0(code)`, is skipped. | `0x00364BAE`-`0x00364BC5` |
 | 6 | The byte `+0x61` picks the palette block of the two texture words: below `0x20` the block is `0x34E0 + 4 × (byte >> 4)`, from `0x20` it is `0x3500 + 4 × ((byte - 0x20) >> 4)`, and the low four bits go in the second word; each word also holds an answer of `0x003A1FE0`, called twice on either way. | `0x00364C31`-`0x00364D81` |
 | 7 | The quad: `+0x40` and `+0x44` take the glyph record's dwords `+0x10` and `+0x14` as floats, and the pen x `+0x38` first gains the record's dword `+0x20`. The corner is x `+0x38`, y `+0x3C` plus the integer `+0x50`; the width is the integer `+0x48` when it is not 0 and `+0x40` otherwise, the height `+0x4C` or `+0x44` in the same way. | `0x0017F9C0`<br>`0x0017F8E0`<br>`0x00364DA5`-`0x00364E3F` |
-| 8 | Each of the four values becomes `value × +0x00`; then the width becomes `width × +0x04` and the height `height × +0x08`. Only when the float `+0x0C` is not 0 the four corners go through `0x00202B90` with the matrix at `[0x022CBE00] + 0x1E0`. `0x0016D6A0` then takes the four corners with the pointer `+0x20`. | `0x00364E45`-`0x00364EE9`<br>`0x00364EC3`-`0x00364F59`<br>`0x00364F5E`-`0x00364F78` |
+| 8 | Each of the four values becomes `value × +0x00`; then the width becomes `width × +0x04` and the height `height × +0x08`. Only when the float `+0x0C` is not 0 the four corners go through `0x00202B90` with the matrix at `[0x022CBE00] + 0x1E0`. | `0x00364E45`-`0x00364EE9`<br>`0x00364EC3`-`0x00364F59` |
+
+   The four corners, the pointer `+0x20` and an out buffer then go to `0x0016D6A0`, the bare `ret 0` stub, which does
+   nothing with them¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00364F5E`-`0x00364F78` |
+
+</details>
+| Step | What happens | Where in the code |
+|---|---|---|
 | 9 | The packet sends 0 to register `0x3F`, `0x44` to `0x42`, `0x3001` to `0x47`, 5 to register 8, the two texture words to register 6, the value of step 3 to `0x14` and `0x154` to register 0. | `0x00364FAD`-`0x003650AB` |
 | 10 | When the colour `+0x30` differs from the one last sent, it sends the four colour bytes with 1.0 to register 1, calls `0x0017F850` and repeats the three calls of step 1. | `0x003650AF`-`0x00365141` |
-| 11 | Four vertices follow, each a word for register 3 and one for register 5. The texture corners run from `(0.5 × 16, 0.5 × 16)` to `((b2 + 0.5) × 16, (b3 + 0.5) × 16)`, `b2` and `b3` being bytes `+2` and `+3` of the cell record, the cache entry's `+0x20`; the other word is the corner from `0x0016D6A0` with the word `+0x54` as depth. `0x003A2020` closes the packet. | `0x00364DA9`<br>`0x00365146`-`0x00365301`<br>`0x00365309` |
+| 11 | Four vertices follow, each a word for register 3 and one for register 5. |   |
+
+    The texture corners run from `(0.5 × 16, 0.5 × 16)` to `((b2 + 0.5) × 16, (b3 + 0.5) × 16)`,
+    `b2` and `b3` being bytes `+2` and `+3` of the cell record, the cache entry's `+0x20`
+   ¹; the other word puts the word `+0x54` as depth over two dwords of that out buffer, which nothing in
+    the body writes, so the corners never reach it². `0x003A2020` closes the packet³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00364DA9` |
+| ² | `0x00365146`-`0x00365301` |
+| ³ | `0x00365309` |
+
+</details>
+| Step | What happens | Where in the code |
+|---|---|---|
 | 12 | The pen x `+0x38` gains `advance × +0x04`, the advance being the glyph record's dword `+0x1C`; the cell record goes to `[0x022CBE00] + 0x238` and `0x0017FAE0` takes the glyph record. | `0x0017F9C0`, `0x00365364`-`0x00365382`<br>`0x00365388` |
 | 13 | A packet of `0x180` entries or more is sent with `0x003A1DB0` and a new one started. | `0x00365394`-`0x003653C8` |
 | 14 | The `0x0017F7C0` quad of the page's sentence takes its atlas rectangle from the glyph record's dwords `+0x08`, `+0x0C`, `+0x08 + +0x10` and `+0x0C + +0x14`, the four colour bytes, the word `+0x54` and a mode value. | `0x003653D7`-`0x003654DF` |
@@ -497,6 +554,102 @@ that is 0) + +0x50`, times `+0x08`, it saw. At the end, with `+0x62` set, it add
 
 </details>
 
+`0x00366110(code, &text, state, flag)` returns at once when its first argument is `0x7D`¹. Each
+pass steps the text pointer by 2, takes one letter byte and steps by 1 more, and the passes end when the 16-bit value
+at the pointer is `0x7D`². An escape whose next 16-bit value is `0x7D`
+has no argument. The jump table at `0x00366638` has 22 entries, for `a` to `v`; the letters other than `a`, `c`, `f`,
+`h`, `i`, `k`, `n`, `p`, `r`, `s` and `v` go straight to the end test `0x003665F3`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00366110`-`0x00366114` |
+| ² | `0x00366160`-`0x00366171`, `0x003665F3`-`0x00366608` |
+
+</details>
+
+Four letters depend on the flag. With the flag 0, `c`, `p` and `r` only step over their arguments, 4, 1 and 2 bytes¹; with the flag non-zero, `a` only steps over its
+1 byte². So drawing applies the colour, palette and rotation and skips the alignment, and
+measuring does the reverse.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00366383`-`0x00366396`, `0x00366407`-`0x00366416`, `0x003664E6`-`0x003664F9` |
+| ² | `0x00366585`-`0x00366590` |
+
+</details>
+
+`s` reads two 16-bit values and stores each, as `value / 100.0`, at `+0x04` and `+0x08`; a value of 0, or no argument,
+stores 1.0¹. When `0x002DDC50` answers non-zero and the face byte `+0x60` is 6 to `0x0B`, `+0x04`
+then becomes `0x00254A00() * [+0x04]`². While the float `+0x00` is 1.0, the word `+0x56` becomes
+0 when the floats `+0x04` and `+0x08` are both 1.0 and 1 otherwise³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003662A6`-`0x00366310` |
+| ² | `0x00366317`-`0x00366334` |
+| ³ | `0x00366339`-`0x0036636C` |
+
+</details>
+
+`c` stores its four bytes at `+0x33`, `+0x32`, `+0x31` and `+0x30`, in that order, and leaves `+0x33` alone when the
+first byte is 0; with no argument it copies `+0x34` to `+0x37` over `+0x30` to `+0x33`¹. `k`
+stores its byte at `+0x60` only when it is at or below the word at `+0x00` of the block at `[0x022CBE00] + 0x08`, and 0
+there with no argument²; `p` stores `byte + 0x20` at `+0x61` only when the byte is at or below
+the word `+0x02` of that block, and `0x20` there with no argument³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036639E`-`0x003663EB` |
+| ² | `0x003661CB`-`0x003661EC` |
+| ³ | `0x00366424`-`0x0036644A` |
+
+</details>
+
+`h` adds its signed 16-bit value to the pen x `+0x38`¹, and `v` stores its value as the pen y
+`+0x3C`, or 0 with no argument². `n` sets `+0x38` to `word +0x58 + first` and `+0x3C` to
+`word +0x5A + second`, or to those two words alone with no argument³. `f` stores the byte at
+its offset 0 at `+0x48` and the byte at its offset 2 at `+0x4C`, or zeroes both⁴. `i` only
+steps over 3 bytes⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036620D`-`0x00366221` |
+| ² | `0x0036623E`-`0x00366256` |
+| ³ | `0x0036646B`-`0x003664CE` |
+| ⁴ | `0x00366273`-`0x00366289` |
+| ⁵ | `0x0036618D`-`0x003661A9` |
+
+</details>
+
+`r` stores its signed 16-bit angle as a float at `+0x0C`, or 0 with no argument. For an angle other than 0 it sets the
+matrix at `[0x022CBE00] + 0x1E0` with `0x00203170` and passes it to `0x00202F70` with the answer of `0x00366690(angle)`¹. `a` measures the rest of the text from `+0x28` with `0x003656A0` and sets `+0x38` to
+`word +0x5C - width` for the byte 1 and to `(word +0x5C - width) / 2` for the byte 2².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00366507`-`0x0036656A` |
+| ² | `0x0036659B`-`0x003665EB` |
+
+</details>
+
 ## Modding notes
 
 - A replacement sheet must hold every cell its face's glyph table places in it, `roundW x roundH / 2` bytes
@@ -523,7 +676,7 @@ that is 0) + +0x50`, times `+0x08`, it saw. At the end, with `+0x62` set, it add
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 4 calls with 2 other topics</summary>
+<summary>Show the 5 calls with 3 other topics</summary>
 
 **Sound and music** (explained on [audio manager](../Sound-And-Music/audio-manager.md))
 
@@ -542,5 +695,13 @@ Each row is a function this page names (left) and the functions from this topic 
 | [`0x00247950`](as7-menu-graphics.md) (on as7 menu graphics) | is called by | [`0x00280140`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) |
 | [`0x00249410`](mrp-menu-resource-packages.md) (on mrp menu resource packages) | is called by | [`0x00582790`](../Saving-Loading-And-Settings/saving-and-loading-autosave.md) (on saving and loading autosave) |
 | [`0x00249580`](mrp-menu-resource-packages.md) (on mrp menu resource packages) | is called by | [`0x00582790`](../Saving-Loading-And-Settings/saving-and-loading-autosave.md) (on saving and loading autosave) |
+
+**Gameplay** (explained on [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00203170`](../Graphics/legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) | is called by | [`0x00339630`](../Battle-Actions/action-phases.md) (on action phases) |
 
 </details>

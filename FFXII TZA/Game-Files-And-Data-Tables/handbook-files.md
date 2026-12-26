@@ -134,6 +134,19 @@ other field must hold. The nibble test is skipped on `nibbleIndex` alone², so w
 | `+0x04` | `u16` | storyFlag | `0x0032A8A0`(flag) must pass |
 | `+0x06` | `u16` | storyMinimum | the story counter `0x00265270` must be at least this |
 
+`0x00315470` and `0x00315620` answer 0 for an index of `0x100` or more¹. The
+nibble of an odd index is the high half of byte `index >> 1`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00315478`-`0x00315480`, `0x00315628`-`0x00315630` |
+| ² | `0x00315490`-`0x003154A3` |
+
+</details>
+
 Bestiary, 16 bytes per entry:
 
 | Offset | Type | Name | Meaning |
@@ -479,12 +492,20 @@ content page's page turn inside an entry².
 - slot 0: `0x00577880(family)`¹, which the mid pane `0x0056F2A0` calls² when the player
   confirms Traveler's Tips or the Bestiary in the Clan Primer. Confirming the other one while the first catalog
   is still loading sends a different file. Hunts and Sky Pirate's Den call `0x005776D0` instead³.
+  `0x00577880` answers 0 when it refuses and 1 otherwise.
+  - With no slot 0 it does nothing more. Otherwise it clears bit `0x80` of `+0x100` and gives `0x00575A50` a request
+    whose byte 0 is the family and whose bytes 2 to 5 are 0; when `0x00575A50` answers non-zero it sends
+    `0x00247510(manager, 0x10, 0)` at once⁴.
 - `0x005776D0` turns a loading slot's state 2 into 3, so that load is kept and freed when it completes
- ⁴, and sets bit `0x40`, which makes `0x00577880` and `0x005778F0` refuse
- ⁵.
-- slots 1 and 2: `0x005778F0(entry)`, through `0x00575D10`⁶ and `0x00575DD0`⁷, when an entry
-  page opens⁸. The mid pane opens one each time the player confirms an entry in the family index
- ⁹.
+ ⁵, and sets bit `0x40`, which makes `0x00577880` and `0x005778F0` refuse
+ ⁶.
+  `0x005776D0` answers 0 with no manager at `0x02CA9738` and 1 otherwise. It clears bits `0x380` of `+0x100` as it sets
+  bit `0x40`⁷.
+  - A slot whose state byte `+0xC9` is 0 or 1 is reset with `0x00575640`, followed by `0x00247510(manager, 0x10, n)` with
+    `n` 3, 4 and 5 for slots 0, 1 and 2⁸.
+- slots 1 and 2: `0x005778F0(entry)`, through `0x00575D10`⁹ and `0x00575DD0`¹⁰, when an entry
+  page opens¹¹. The mid pane opens one each time the player confirms an entry in the family index
+ ¹².
 - Opening an entry whose text bundle or picture file differs from the one still loading for the previous entry
   sends a different file to that slot. Traveler's Tips always asks slot 2 for page 0's file, so for it only
   slot 1 changes file.
@@ -497,12 +518,15 @@ content page's page turn inside an entry².
 | ¹ | `0x005778C8` |
 | ² | `0x0056F351` |
 | ³ | `0x0056F2CF` |
-| ⁴ | `0x00577714`, `0x00577750`, `0x0057778C` |
-| ⁵ | `0x00577893`, `0x0057790D` |
-| ⁶ | `0x00577969` |
-| ⁷ | `0x005779BE` |
-| ⁸ | `0x00570280` |
-| ⁹ | `0x0056F1B8`; `0x0056F1F6`, `0x0056EC10` |
+| ⁴ | `0x00577897`-`0x005778E0` |
+| ⁵ | `0x00577714`, `0x00577750`, `0x0057778C` |
+| ⁶ | `0x00577893`, `0x0057790D` |
+| ⁷ | `0x005776D6`-`0x005776F8` |
+| ⁸ | `0x0057771D`-`0x0057772E`, `0x00577759`-`0x0057776A`, `0x0057779E`-`0x005777AF` |
+| ⁹ | `0x00577969` |
+| ¹⁰ | `0x005779BE` |
+| ¹¹ | `0x00570280` |
+| ¹² | `0x0056F1B8`; `0x0056F1F6`, `0x0056EC10` |
 
 </details>
 
@@ -512,7 +536,7 @@ completion marks the new load done before the new read has finished:
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | `0x00249210` returns its 40-byte request record: `+0x00` the group, `+0x08` the buffer, bit `0x1` of `+0x20` busy. It drops the id `0x0032E620` returns, and `0x00575C30` returns only the record's `+0x08`, which becomes `+0xF0`. The slot keeps the buffer, not the request. | `0x00249301`<br>`0x002492DE`<br>`0x002492F3`<br>`0x00575CF0`<br>`0x00575B30` |
-| 2 | `0x00575640` frees `+0xF0` through `0x003697F0` and `0x00369860`, which work on the heap alone: the in-use bit `0x1` of the block's `+0x14` is cleared, its size comes off the arena counts and it is merged with free neighbours. The read queue's cancel `0x0032E590` is called only at `0x002FC426`, `0x003B13AF`, `0x003B17BD` and `0x003B199D`. | `0x005756C7`<br>`0x00369B09`<br>`0x00369B18`, `0x00369B34` |
+| 2 | `0x00575640` frees `+0xF0` through `0x003697F0` and `0x00369860`, which work on the heap alone: the in-use bit `0x1` of the block's `+0x14` is cleared, its size comes off the arena counts and it is merged with free neighbours. The read queue's cancel `0x0032E590` is called only at `0x002FC426`, `0x003B13AF`, `0x003B17BD` and `0x003B199D`.<br>• `0x00575640` does nothing for a slot whose `+0xF0` is null. With the state byte `+0xC9` not 0, slot 1 (byte `+0xC8`) first drops its picture `+0xF8` when it has one: `0x0017FA70(6)` for a kind byte `+0xD2` of 4 or `0x0017FA50` for 5, then `0x0039BB60(picture)` and 0 in `+0xF8`; slot 2 calls `0x00575A10`. After the free it zeroes `+0xF0` and `+0xC9`.<br>• It ends by sending `0x00247510([slot + 0xC0], 0x10, [slot + 0xC8] + 3)`, also when `+0xC9` was 0 and nothing was freed. | `0x005756C7`<br>`0x00369B09`<br>`0x00369B18`, `0x00369B34`<br>`0x00575646`-`0x005756B5`<br>`0x005756CC`-`0x005756D7`<br>`0x005756DE`-`0x005756FB` |
 | 3 | The read keeps the freed block as its destination. `0x0032E870` files at the tail of the pending list and the pump `0x0032E070` serves the head, so the earlier read completes first and writes the earlier file there. |   |
 | 4 | Its completion `0x002495C0` counts it on the earlier group, whose widget is the slot (`0x00249580` at `0x00575C92`, `0x002495B7`), and calls the slot's first word with message `0x10`. That word is `0x00575870`, written at creation. | `0x0024960B`-`0x00249632`<br>`0x00575848`; `0x00244F50`, `0x00246641` |
 | 5 | The new load has set state 2, so `0x00575870` sets state 1, runs `0x00575710` over the new buffer before the new read has written it and reports the slot ready to its owner `+0xC0`. The new read's own message `0x10` then finds state 1 and changes nothing. | `0x00575CC7`<br>`0x005758D3`-`0x005758DA`<br>`0x00575942`-`0x0057594E`<br>`0x005758E9`, `0x005759FD` |
@@ -845,6 +869,18 @@ nibbles and bits are the ones the unlock records test:
 | 3 | subtract `value` from save nibble `index`, at least 0 |
 | 4 to 255 | nothing (`0x00577B2A`) |
 
+`0x00315A20(index, value)` itself does nothing for an index of `0x100` or more and sets the bit for any `value` that is
+not 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00315A20`-`0x00315A26`, `0x00315A3F`-`0x00315A70` |
+
+</details>
+
 `0x00577A40(line)` takes the string of that slot of the open entry (slot 1's `+0xCE`) and answers 1, or 0 when
 slot 1 holds no loaded bundle, the entry lies outside its window or the line is not below the record's `slots`¹.
 
@@ -871,6 +907,18 @@ less 1⁴.
 | ² | `0x00577A20`, `0x0057497C` |
 | ³ | `0x00574996` |
 | ⁴ | `0x0057494B`-`0x0057495C` |
+
+</details>
+
+Both take the family first and replace it with the byte at `0x00D23750 + family`, which is the family itself except that
+5 gives 6 and 6 gives 5, then jump to `0x00315670` and `0x00315AD0` with their other arguments as they came¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00576F30`-`0x00576F3E`, `0x00577A20`-`0x00577A2E` |
 
 </details>
 

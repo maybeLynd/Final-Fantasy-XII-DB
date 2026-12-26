@@ -63,7 +63,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00280DE0`](opening-the-main-menu.md) | calls | [`0x002DEE50`](../Sound-And-Music/music-table.md) (on music table) |
+| [`0x00280DE0`](opening-the-main-menu.md) | calls | [`0x002DEE50`](menu-screens.md) (on menu screens) |
 
 **Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md))
 
@@ -80,9 +80,9 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00254B50`](../World-Areas-And-Travel/game-over.md) (on game over) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls)<br>[`0x002E09A0`](menus.md) (on menus) |
+| [`0x00254B50`](../World-Areas-And-Travel/game-over.md) (on game over) | is called by | [`0x00253C70`](map-screens.md) (on map screens)<br>[`0x002E09A0`](menus.md) (on menus) |
 | [`0x002E09A0`](menus.md) (on menus) | calls | [`0x00248F00`](opening-the-main-menu.md) |
-| [`0x002E1B10`](../World-Areas-And-Travel/game-over.md) (on game over) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x002E1B10`](../World-Areas-And-Travel/game-over.md) (on game over) | is called by | [`0x00253C70`](map-screens.md) (on map screens) |
 | [`0x0037B330`](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md) (on resource arena and relocation) | is called by | [`0x002E09A0`](menus.md) (on menus) |
 
 **Graphics** (explained on [frame update order](../Engine-Core/frame-update-order.md), [ps2 cpu emulation](../Engine-Core/ps2-cpu-emulation.md), [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md))
@@ -91,7 +91,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00246AC0`](opening-the-main-menu.md) | is called by | [`0x002B7B80`](map-screens.md) (on map screens)<br>[`0x002BAF80`](widgets.md) (on widgets) |
+| [`0x00246AC0`](map-screens.md) (on map screens) | is called by | [`0x002B7B80`](map-screens.md) (on map screens)<br>[`0x002BAF80`](widgets.md) (on widgets) |
 | [`0x0029D340`](opening-the-main-menu.md) | calls | [`0x002DC290`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen) |
 | [`0x0037B330`](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md) (on resource arena and relocation) | is called by | [`0x003DD4C0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
 

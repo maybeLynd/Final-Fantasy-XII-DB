@@ -12,6 +12,33 @@ widget constructors `0x00244F50`, `0x00245000` and `0x002465F0` ([Widgets](widge
 the 296 calls are reached from two or four `lea` sites, so the `install site` column lists 306 `lea` sites. Each
 procedure is tied to a screen by walking its installers up to a Party Menu entry or a menu request.
 
+The forwarder `0x00564AC0(widget, size, key, procedure)` looks the key up in the 33 four-byte entries at `0x00D233A0` (a
+key word, then a value word) and takes the value, or 0 for a key not listed¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00564AD5`-`0x00564B01` |
+
+</details>
+
+With no widget and no procedure it answers 0. With no widget it creates the task with `0x00244F50`, of the given size
+when that is above 0 and of `0x188` bytes otherwise, its creation block holding 0, the value and the key, and attaches
+it under `0x0208EA28` with `0x00246AD0`¹. A widget handed in is attached under `0x0208EA28` only when
+bit `0x20` of its byte `+0x7C` is set. The answer is the task or the widget².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00564B07`-`0x00564B68` |
+| ² | `0x00564B58`-`0x00564B6D` |
+
+</details>
+
 Of the rip-relative `lea` instructions in `.text`, 312 load one of the 267 procedures. The six that are not install
 sites all load `0x005C5230` (`xor eax, eax; ret`), and none of them builds a widget:
 
@@ -64,6 +91,149 @@ its `menu_command.bin` id:
 | Quit `0x505` | `0x0027EBC0` (`0x00282196`) | `0x0027EA70` | |
 | Parameter Settings `0x53A` | `0x00240D60` (`0x002821B8`) | `0x00240AD0` | |
 
+`0x00281ED0` is a state machine on the menu's dword `+0xC0`, values 1 to 7¹; the entry row is
+`[menu + 0x268]`, its id the dword `+0`. State 1 sets the state to 0 and switches on the id²:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00281ED7`-`0x00281F0D` |
+| ² | `0x00281F0F`-`0x00281F3D` |
+
+</details>
+
+- `0x4B3`: writes the words `+0x11C` = 0, `+0x11E` = `[0x01E0C2A4]` and `+0x120` = `[0x01E0C2A0]` with `0xA0` ORed in on
+  the member list `[0x0209AC30] + 0xF8` without testing it for null, posts `0x002C9EB0(menu, 0x8001, 0)` and, when the
+  list exists, sets its words `+0x110` and `+0x112` to 1 and `+0x114` to the menu's `+0x270`, runs `0x002445A0(1)` and
+  ends in `0x002470D0(list)`¹;
+- `0x4B4`, `0x4B6` and `0x4B9`: state 4, the list words `+0x11C` = `[0x01E0C2A0]`, `+0x11E` = `[0x01E0C2A4]` and `+0x120`
+  = 0, again before any null test, the same post and list calls, and bit `0x80000` set in the menu's `+0x40`
+ ²;
+- `0x4B5`: state 2, `0x002CEE90`, `0x00292010`, then the common close³;
+- `0x4B7`: state 2, `0x002CEE90`, `0x00292010`, `0x00244DD0(list)` when the list exists, `0x00291D40`, `0x002CD7B0`, `0x00280CF0`
+  and a tail jump to `0x003CB410`⁴;
+- `0x4BC`: `0x0027EED0`, `0x002CD7B0`, state 2, `0x002CEE90`, `0x00292010`, `0x00244DD0(list)` and a tail jump to `0x00280CF0`
+ ⁵;
+- `0x4B8` and `0x504` run their opener and the common close; `0x4BE` and `0x503` run their opener,
+  `0x002C9490([0x01E0C3D8], [0x01E0C3BC], [0x01E0C3E8])` and the common close⁶;
+- `0x505`: `0x0027EBC0`, `0x00244DD0(list)`, `0x00280CF0`, and then, with no jump between them, the `0x53A` arm: `0x00240D60`,
+  the `0x002C9490` call and the common close⁷.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00281F3F`-`0x00281FF5` |
+| ² | `0x00281FFA`-`0x002820A4` |
+| ³ | `0x002820BC`-`0x002820D1` |
+| ⁴ | `0x002820D6`-`0x00282122` |
+| ⁵ | `0x00282131`-`0x00282178` |
+| ⁶ | `0x00282127`-`0x002821D0` |
+| ⁷ | `0x00282196`-`0x002821D5` |
+
+</details>
+
+The common close is `0x00244DD0(list)` when the list exists, `0x00280CF0` and a tail jump to `0x002CA150([entry + 0x10], 0)`¹. Any other id returns with the state 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002821D5`-`0x00282208` |
+| ² | `0x002823D5` |
+
+</details>
+
+State 2 waits: it returns while `0x00292090()` or `0x002CEEB0()` is non-zero, and for `0x4B7` while `0x003CB3D0()` is
+non-zero¹. Then `0x4B5` runs `0x005601B0(menu + 0x270)`, `0x4B7` runs `0x002CC9C0(0xC8)`,
+`0x0027EF50`, `0x002903F0(1)` and `0x0028E790`, `0x4BC` runs `0x002CC9C0(0xC8)` and `0x00574CB0`, and the state becomes 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00282345`-`0x0028237B` |
+| ² | `0x0028237D`-`0x002823CA` |
+
+</details>
+
+State 3 returns while bit `0x80000` of `+0x40` is set; then `0x002CDE50(id, 1)`, `0x002CA0C0(entry, 0x002CDE20(id) == 0)`
+and state 1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002822F8`-`0x00282339` |
+
+</details>
+
+State 4 waits on the same bit. It then stores in the menu's `+0x270` the value of `0x002526F0(6, 4, 1)` after
+`0x00282650(&value, id)` and sets the state to 0¹. For `0x4B4` and `0x4B6` it runs
+`0x002C2280(value, entry)`, the close calls and `0x002CA150([entry + 0x10], 0)`, and for `0x4B9` `0x00568B30(value, entry)`,
+the close calls, `0x005678A0` and a tail jump to `0x002CA150`². The first pair, and every other id,
+ends with `0x00291D70(0)` and a tail jump to `0x00291D80([entry + 0x18], 0)`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028220D`-`0x00282247` |
+| ² | `0x00282261`-`0x002822D1` |
+| ³ | `0x002822D6`-`0x002822F3` |
+
+</details>
+
+State 5 fills the byte `+0x27C`. Over the nine pointers at `[0x0209AC30] + 0xAC8` it counts those whose word `+0x60` is
+0 or above, whose byte `+0` lacks bit `0x2` and whose partner, the matching qword from `+0xC0` of the member list, has
+bit `0x8` in its dword `+0xFC`¹. It stores 2 for a count of 0 and 3 for a count above 3, and
+then 1 when no counted partner lacked bit `0x4`². With no partner counted that last test holds,
+so the 2 is always replaced.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002823E6`-`0x00282441` |
+| ² | `0x00282443`-`0x00282463` |
+
+</details>
+
+The byte ends as 1 for a count of 0, as 1 or 0 for a count of 1 to 3, and as 1 or 3 for a count above 3. A non-zero
+byte plays sound `0x25`¹ and runs `0x002CE2F0(menu, n)` with n = 3, 4 or 2 for the byte 2, 3 or 1². The state becomes 6.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00249C60` |
+| ² | `0x0028246A`-`0x0028249F` |
+
+</details>
+
+State 6 waits on bit `0x80000`. With the byte `+0x27C` at 0 it clears bit `0x8` of `+0x40` and moves to state 7;
+otherwise it sets bit `0x200000` in the dword `+0xE0` of `[menu + 0x260]` and the state becomes 0¹. State 7 returns while `[0x0209AC30] + 0x318` exists with a non-zero dword `+0xE4`; then it
+plays sound 8, runs `0x00280B70` and sets the state to 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002824BF`-`0x00282511` |
+| ² | `0x00282523`-`0x0028255F` |
+
+</details>
+
 Status and Equip share one screen procedure, `0x002C2320`. On Equip only¹ it hosts the
 equipment pane `0x003FF360`, its list `0x003FDFE0` ("Change equipment.", `0xCC9`) and the slot names Weapon,
 Off-hand, Helm, Armor and Accessory (`menu_expansion.bin` `0x4A99`, `0x4A9A`, `0x4A9C`-`0x4A9E`, `0x003FEE40`).
@@ -74,6 +244,162 @@ Off-hand, Helm, Armor and Accessory (`menu_expansion.bin` `0x4A99`, `0x4A9A`, `0
 | | Code |
 |---|---|
 | ¹ | `0x002C25E9`-`0x002C267F` |
+
+</details>
+
+The Party Menu procedure `0x00280DE0` handles message `0x11F` and, through the 19 targets at `0x00281400`, messages 1, 2,
+10, 12, 13, 14, 15, 16, 18 and 19; every other goes to `0x005C5230`¹. The calls of
+five arms, in order:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00280DEC`-`0x00280E20`, `0x002813ED` |
+
+</details>
+
+- Message 13¹: `0x002C9E80(row, 0, out)`; out's word goes to the word `+0x02` of the message's qword
+  `+0x08`.
+- Message 14²: `0x002D1AC0(list, 0x8001)` with bit `0x2` of `+0x280` set, else `0x002C9EB0(menu, 0x8000, 0)`;
+  then `0x002CFCF0()`. It also clears bit `0x2` of `+0x280` and puts the member list of the block's `+0xF8`, when set,
+  back under `0x0208EA28`³.
+- Message 15⁴: `0x00281A50()`; then, when bit `0x40` of `+0x40` is set and n, the block's byte `+0xDEE`, is
+  above 0, `0x002DEE50(-1, 0x3C, n)` and a 0 in that byte⁵.
+- Message 16⁶: `0x002CE980`, `0x00291D50`, `0x00295D10`, `0x00284E90`, `0x002CF8B0(0)`, `0x002CE7A0(0)`, `0x002CF710`,
+  `0x002C1390`, `0x002C2F60`, `0x002C41F0`, `0x00567770`, then `0x00246AD0([0x0208EA28], menu)` and `0x002470D0(menu)`
+ ⁷.
+- Message 12 takes the row at the menu's `+0xD8` + `0x20` x the message's dword `+0x10`. With `0x8000` it calls
+  `0x00291D70(0)` and `0x00291D80(the row's qword +0x18, 0)`⁸.
+- Message 12 with `0x8001` calls `0x002526F0(6, 4, 1)`, then answers 1 when the row's colour `0x002C9E60(row)` is not
+  `0x002DD7E0(0)`; otherwise it keeps the row at `+0x268` and its dword `+0x00` at `+0x274`, zeroes `+0xC0` and calls
+  `0x00282650(out, the row's dword +0x00)`, then keeps out at `+0x270`, puts 2 in the byte `+0xFC` of the list at
+  `+0x260` and the row's dword `+0x00` in the menu block's `+0xDF8`⁹.
+- Message 12 with `0x8002` sets `+0xC0` to 5, clears bit `0x200000` of the list's dword `+0xE0` and puts `0xFF` in its
+  byte `+0xFE`¹⁰.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002811A5` |
+| ² | `0x00280EC3` |
+| ³ | `0x00280EEC`-`0x00280F16` |
+| ⁴ | `0x002811F0` |
+| ⁵ | `0x0028122D` |
+| ⁶ | `0x00280E62` |
+| ⁷ | `0x00280E62`-`0x00280EAF` |
+| ⁸ | `0x00281184`-`0x00281191` |
+| ⁹ | `0x0028107C`-`0x002810FC` |
+| ¹⁰ | `0x00281044`-`0x00281066` |
+
+</details>
+
+Message `0x11F` with `0x8000` stores -1 in `+0x274` and 0 in `+0xC0` and sets bit `0x200000` of the list's dword
+`+0xE0`¹. After `0x002CA010(rows, -1, 0)` it calls `0x002CD470(rows, 0x002526F0(6, 0, 1), 1)`, hands
+its answer to `0x002D46F0(list, answer)` and calls `0x00252610(6, 0, 0x18)` before it recolours the rows². With `0x8001` it gives every row the colour `0x002DD7E0(2)`³ and, when `+0x274` is
+not -1, runs `0x002CA010(rows, that, 1)` and `0x002C9F30(rows, that, 0x002DD7E0(0))`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002812EE`-`0x00281319` |
+| ² | `0x00281328`-`0x0028135F` |
+| ³ | `0x002C9F20` |
+| ⁴ | `0x0028125D`-`0x002812DA` |
+
+</details>
+
+`0x002814E0(command)`, the return to the Party Menu, first calls `0x001E0F20()`. It acts on -1, -2, `0x417`, `0x53A` and,
+through the bytes at `0x00281914` and the nine targets at `0x002818F0`, on twelve commands from `0x418` to `0x505`; any
+other command does nothing¹. Command -1 stores 1 in the block's `+0xDF4`, clears
+bit `0x80` of the picture `0x0024A5A0([0x01E0C1F8])` and ends in `0x0027F2E0`; -2 closes².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002814E6`-`0x002816B7`, `0x002818E9` |
+| ² | `0x00281509`-`0x00281558` |
+
+</details>
+
+Three steps recur. Closing is `0x00244F00` on the widget in the block's `+0x100`, when set¹. Putting the
+member list back is `0x00246AD0([0x0208EA28], list)` for the list in the block's `+0xF8`, when set. Reopening is
+`0x002CC960(0xC8)`, `0x002CEED0()`, `0x002920F0()`, putting the list back, `0x00281A10()`, `0x002CD7F0(the dword 0x01E0C3B8)` and
+the tail `0x0027EE80`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028153C` |
+| ² | `0x002815E9`-`0x00281631` |
+
+</details>
+
+- `0x417`¹, by `0x0028F710()`: 6 is the map return below; else `0x0028E690(block + 0x3E0)` and by the word
+  `+0x3E0`: 0 reopens, 3 closes, 2 is the Clan Primer tail below.
+- `0x418`², by `0x0028F850()`: 2, 3 and 7 close; 6 is the map return with the tail `0x0027EED0`; else
+  `0x0028E690` and by the word: 0 reopens, 1 is `0x00291D40()` and the tail `0x0027EF00(0)`.
+- `0x4EA`³: as `0x417`, but a word of 3 does nothing and 6 uses the tail `0x0027EED0`.
+- `0x4B4`, `0x4B6`⁴: sets bit `0x2` of the Party Menu's `+0x280`; tail `0x00281A10`.
+- `0x4B5`⁵: with the Party Menu's `+0x278` not 0, stores `0x002D7000` in the qword `+0x08` of the widget in
+  the block's `+0x158`; else `0x002CEED0()`, `0x002920F0()`, tail `0x00281A10`.
+- `0x4B8`⁶: puts the list back; tail `0x00281A10`.
+- `0x4B9`⁷: as `0x4B5` with the block's `+0x160`; else sets bit `0x2` of `+0x280`, `0x00281A10()`, tail
+  `0x0056C380`.
+- `0x4BC`⁸: `0x002CC960(0xC8)`, `0x002CD7F0(the dword 0x01E0C3B8)`, `0x0027EE80()`, `0x002CEED0()`, `0x002920F0()`,
+  puts the list back, tail `0x00281A10`.
+- `0x4BE`, `0x503` to `0x505` and `0x53A`⁹: puts the list back, `0x00281A10()`, tail `0x0027EE80`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028155D` |
+| ² | `0x0028179B` |
+| ³ | `0x0028182C` |
+| ⁴ | `0x002816B9` |
+| ⁵ | `0x00281726` |
+| ⁶ | `0x00281772` |
+| ⁷ | `0x002816D8` |
+| ⁸ | `0x00281892` |
+| ⁹ | `0x002818BB` |
+
+</details>
+
+The map return (the answer 6): with bit `0x200` of the block's dword `+0x3F0` set it closes. With it clear it calls
+`0x00575580(block + 0x3E8)`; command `0x417` then calls `0x002C9060(0, 0, the dword 0x01E0C3E8)` and ends in `0x002C9490` with
+the same arguments, the other two end in `0x0027EED0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00281636`-`0x00281672`, `0x002817FF`-`0x0028188D` |
+
+</details>
+
+The Clan Primer tail (word 2) is `0x00291D40()`, `0x002CD7B0()` and the tail `0x0027EF50`¹. For
+command `0x417` a word of 3 also calls `0x002DEE50(-1, 0x3C, 0x7F)` and zeroes the block's byte `+0xDEE` when that byte
+is above 0, before it closes².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00281868`-`0x00281877` |
+| ² | `0x002815A2`-`0x002815E4` |
 
 </details>
 
@@ -122,7 +448,9 @@ Entries and Inventory categories remember a first visit in a save-wide flag:
 - The entry dispatcher sets the flag when it opens an entry and then sets the row's bit `0x4` from it
   (`0x00282310`, `0x002CA0C0` at `0x00282329`); the Inventory does the same for its categories².
 - When the Party Menu meets an entry whose flag is clear³, it shows the notice whose caption case
-  `0x002CD8A0(id)` gives (`0x002CE2F0`, `0x0028113C`; [Dialogs](dialogs.md)).
+  `0x002CD8A0(id)` gives (`0x002CE2F0`, `0x0028113C`; [Dialogs](dialogs.md)). `0x002CE2F0(a, b)` answers 0 and builds nothing
+  while the block's `+0x2E8` is set; otherwise it creates the `0xE0`-byte notice `0x002CE370` with a creation block that
+  holds 0, a and b⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -132,6 +460,7 @@ Entries and Inventory categories remember a first visit in a save-wide flag:
 | ¹ | `0x00252D40` |
 | ² | `0x0056633C`, `0x00566354` |
 | ³ | `0x00281127` |
+| ⁴ | `0x002CE303`-`0x002CE351` |
 
 </details>
 
@@ -170,8 +499,20 @@ or `+0x60` of 6 or more. On a move they play sound `0x51`¹ and refresh the scre
 </details>
 
 The menu state block `[0x0209AC30]` is set up by `0x002800F0`, from `0x00253970`, which points it at `0x0209AC60` and
-clears its `0xE00` bytes once. `0x00282EA0(slot)` gives the index, 0 to 8, of the `0xC0`-byte party record from
+clears its `0xE00` bytes once. `0x00253970` begins with `0x00249840()`¹; after it creates the HUD root it
+stores 1 in the dword `0x020927C8`, calls `0x0035FF60(0, 6)` and ends in `0x002DD4A0`².
+`0x00282EA0(slot)` gives the index, 0 to 8, of the `0xC0`-byte party record from
 `+0x408` that member slot `slot` (`+0xAC8`) points at, or 0; fifteen description and row builders call it.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00253974` |
+| ² | `0x002539EC`-`0x00253A0B` |
+
+</details>
 
 `0x002845E0(row, record)`, from `0x00283E40`, lays out a member-list row for a party record:
 
@@ -247,6 +588,33 @@ stores `(screen == Status) << 3`² and the gambit editor stores 8³.
 
 </details>
 
+`0x002CBDA0(a, b)` fills its own parameter block: a at `+0x00`, b at `+0x08`, the byte 1 at `+0x0C` (the mode) and the
+build word 7 at `+0x10`¹. `0x002CBE40(block)` hands its caller's block on as the construct
+message's `+0x08`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002CBDBA`-`0x002CBDC8` |
+| ² | `0x002CBE68`-`0x002CBE87` |
+
+</details>
+
+They store a panel they build at `0x002CBE11` and `0x002CBE96`. Neither builds a second panel: with the menu state block's
+`+0x2E0` already set they keep it. Both then run `0x00246AD0([0x0208EA28], panel)` for a panel just built or one whose
+byte `+0x7C` has bit `0x20` set, and leave any other panel alone¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002CBDD0`-`0x002CBE27`, `0x002CBE5A`-`0x002CBEAC` |
+
+</details>
+
 So the stat labels, the nine difference widgets and `0x002CC4F0`, whose callers `0x0056D370`, `0x0056E5D0` and
 `0x0057B1A0` are shop functions, belong to the shop's panel; under Status, Equip and the gambit screen the panel has
 the rows and the arrow strip only.
@@ -255,39 +623,84 @@ the rows and the arrow strip only.
   and its difference widget at `+0x118 + 8 x i`¹, handles an equipment id:
   - it does nothing when the member record `0x00282DF0` returns for the row's `+0xD4` has a negative word `+0x60`
    ²;
-  - it builds the member's stats as they are and with the piece in its slot³;
+  - first it clears the difference widget's `+0xE0` and hides its nodes 12 to 15³; it starts
+    the row's node 0 fading toward `0x80` in the row's fade record the way `0x002CB8D0` does toward `0x20`
+   ⁴;
+  - it hides node 9, stores 1 in the widget's `+0xE4` and fades node 11 toward `0x80` with
+    `0x002CA3B0(widget, 0xB, 0x80, 1, 0x64)`⁵; with nodes 16 and 10 hidden by the cleared `+0xE0`
+    it gives node 10 the colour `0x002DD7E0(0xF5)`⁶; an id of `0xFFFF` ends the function there
+   ⁷;
+  - for equipment (class 6 of `0x0035D330(1, id << 16)`) the trial set is the member's five worn words `+0x9A`, `+0x9E`,
+    `+0xA2`, `+0xA6` and `+0xAA` with the word of the piece's slot, its dword `+0x4C`, replaced by the id
+   ⁸;
+  - it builds the member's stats as they are and with the piece in its slot⁹;
   - it marks the difference widget when the piece is the one worn (its `+0xE0`, `0x002CAA86`);
-  - it passes whether the piece can be worn⁴ to `0x002CB360` with the difference widget and to
-    `0x002CA5D0` with the row⁵;
+  - it passes whether the piece cannot be worn to `0x002CB360` with the difference widget and to `0x002CA5D0` with the
+    row: the value is 1 when `0x00317B70(0x0031C4C0(0x00282EE0(member)), id, the piece's dword +0x4C, 1)` answers 0
+   ¹⁰;
   - it shows the differences with `0x002CC780`.
 - It shows one difference for a weapon (group 1) and two for a shield or armour (groups 2 and 3), and 0 for
   ammunition or classes 21 and 22. For a magick, technick or gambit (classes 8, 9, 11, 12) it fades both toward
   `0x20` instead: the difference widget's node 11 through `0x002CB360` (`0x002CA994`-`0x002CA99B`; the target at
   `0x002CB424`, the start at `0x002CB43A`) and the row's node 0 by writing the row's fade record itself
- ⁶.
+ ¹¹.
+- `0x002CB360(widget, own, faded)` has two branches. With own 0 it hides node 9 and fades node 11 with
+  `0x002CA3B0(widget, 0xB, target, 1, 0x64)`: target `0x20` and the widget's `+0xE4` set to 0 when faded is not 0,
+  target `0x80` and `+0xE4` set to 1 when it is 0. Nodes 16 and 10 are then shown or hidden by bit `0x1` of the
+  widget's `+0xE0`, and node 10's four corner colours take `0x002DD7E0(0xF5)`¹².
+- With own not 0 it compares the word `+0x60` of the widget's member (`0x00282DF0` of its `+0xD4`) with that of the
+  member in the block's word `+0xDE0`. Node 9 is shown when they are equal and hidden otherwise; node 10 follows it
+  only when the widget's `+0xE0` is 0. Node 10's colour is `0x002DD7E0(0xF4)` when they are equal and `0x002DD7E0(0xF5)`
+  otherwise¹³.
+- The difference widget's procedure `0x002CB4B0` handles messages 1, 2 and 4 and hands any other to `0x005C5230`
+ ¹⁴; message 4 answers 0 and draws nothing¹⁵, and message 1 ends by clearing bit
+  `0x800` of its `+0x40` and calling `0x00247930(widget, 0x65)`¹⁶.
 - `0x002CC780(nodes, delta, ...)` writes a difference: the number's absolute value in colour 4 when it is above
-  0, 5 when it is below 0 and 0 when it is 0⁷, and for a non-zero difference a second
+  0, 5 when it is below 0 and 0 when it is 0¹⁷, and for a non-zero difference a second
   node (`0x0029CCF0`, given the sign) placed by the number of digits.
-- `0x002CB1F0(..., labels, id)`, given the stat labels at `+0xC8`⁸, shows them for an equipment id:
+- `0x002CB1F0(..., labels, id)`, given the stat labels at `+0xC8`¹⁸, shows them for an equipment id:
   text `0x4A90` for a weapon other than ammunition, `0x4A93` and `0x4A94` for a shield, `0x4A91` and `0x4A92`
   for armour other than classes 21 and 22.
+- The stat labels' procedure `0x002CB150` handles only message 1 and hands any other to `0x005C5230`. It takes its rect
+  from layout record 8 of the block's `+0x38` unit¹⁹, hides its nodes 0 and 1 and clears bit `0x800` of its
+  `+0x40`²⁰.
 - `0x002CAFE0(strip, n, step, mode, keep)` takes the arrow strip at `+0xC0` and, as n, the panel's byte
-  `+0x168`⁹:
+  `+0x168`²¹:
   - it hides the strip's four arrow nodes, the list at the strip's `+0x60`;
   - when the strip is shown (its `+0x40` bit `0x1`), n is above 1 and the strip's `+0xF0` bit `0x2` is clear, it shows
-    one pair, chosen by `+0xF0` bit `0x1`, in colour 2 for mode 1 and 0 otherwise;
-  - without `keep` it places the list's node 2 (n - 1) x step to the left of its base¹⁰
-    and stores that offset, negated, in the strip's `+0xEE`¹¹.
+    one pair, chosen by `+0xF0` bit `0x1`, in colour 2 for mode 1 and 0 otherwise, the colour being `0x002DD7E0(2)` or
+    `0x002DD7E0(0)`²²;
+  - that colour goes to the four corner colours `+0x28` to `+0x34` of nodes 1 and 0 and to the dword `+0x24` of nodes
+    2 and 3, whichever pair is shown²³;
+  - without `keep` it places the list's node 2 (n - 1) x step to the left of its base²⁴
+    and stores that offset, negated, in the strip's `+0xEE`²⁵.
+- `0x002CB850(off)`, `0x002CB8D0()` and `0x002CB9C0(shown)` do nothing when the block has no panel²⁶.
+- `0x002CB850` sets bit `0x20000` of the panel's `+0x168` and runs `0x00247870(strip, 1)` when off is 0; it clears the bit
+  and runs `0x00247870(strip, 0)` otherwise. It ends in `0x002CC2A0`²⁷.
+- `0x002CB8D0` starts every row's node 0 fading toward `0x20`: in the row's fade record it sets bits `0x45` and clears
+  bits `0xBA` of `+0xC0`, stores the node's present `+0x3B` at `+0xC4`, `0x20` less that at `+0xC8`, 0 at `+0xC6`, the
+  frame counter `0x0208F570` at `+0xD0` and 6 at `+0xCC`. It then calls `0x002CAFE0(strip, n, 0, 1, 1)`
+ ²⁸.
+- `0x002CB9C0` sets bit `0x2` of the strip's `+0xF0` when shown is 0 and clears it otherwise, then calls
+  `0x002CAFE0(strip, n, 0, 0, 1)`²⁹.
+- The strip `0x002CABF0` handles messages 1 to 4 and hands any other to `0x005C5230`³⁰. Its draw,
+  message 4, runs only with a panel at `+0xD8` whose `+0x168` has bits `0x300` both clear, and is
+  `0x00242A80(draw, x, y + 1, w, h, 0)`: x and y the strip's words `+0xE4` and `+0xE6`, w and h the words `+0x9C` and
+  `+0x9E` of the panel's row 0³¹.
+- Message 3 takes v = `0x002CC8D0(0x80, 0x30, the dword +0xE0, 2)` and c = `0x002DD7E0(2)`. For each of nodes 2 and 3 that
+  is shown and whose dword `+0x24` is not c, the top byte of `+0x24` becomes v; for each of nodes 1 and 0 that is
+  shown and whose dword `+0x28` is not c, that dword with its top byte set to v goes to all four corner colours
+  `+0x28` to `+0x34`³². A pair coloured c by `0x002CAFE0` in mode 1 does not pulse.
 - `0x002CA3B0(widget, node, target, curve, ms)` starts a fade of a node's brightness `+0x3B` toward `target`,
   with the start time from `0x0208F570`, and keeps the fade in the widget it is given (`+0xC0`-`+0xD0`): the
   difference widget at `0x002CA8F6` and `0x002CB43A`.
-- The rows' fades use the same record, written in place without `0x002CA3B0`: past the member check¹²
-  `0x002CA7C0` starts node 0 toward `0x80`¹³ and toward `0x20` as above, and `0x002CA5D0` starts
+- The rows' fades use the same record, written in place without `0x002CA3B0`: past the member check³³
+  `0x002CA7C0` starts node 0 toward `0x80`³⁴ and toward `0x20` as above, and `0x002CA5D0` starts
   node 0 toward `0x80`, or toward `0x20` when its flag is set or, with a non-zero mode, the member is not the current
-  one¹⁴.
-- Past the same check `0x002CA7C0` also starts the difference widget's node 11 toward `0x80`¹⁵.
-- `0x002CA2E0(widget)`, the message-2 step of both the rows¹⁶ and the difference widgets
- ¹⁷, advances a widget's fade through `0x00248F40` and writes the brightness into the node's four
+  one³⁵.
+- Past the same check `0x002CA7C0` also starts the difference widget's node 11 toward `0x80`³⁶.
+- `0x002CA2E0(widget)`, the message-2 step of both the rows³⁷ and the difference widgets
+ ³⁸, advances a widget's fade through `0x00248F40` and writes the brightness into the node's four
   vertex colours.
 
 <details>
@@ -297,21 +710,42 @@ the rows and the arrow strip only.
 |---|---|
 | ¹ | `0x002CC537`-`0x002CC565` |
 | ² | `0x002CA7FA`-`0x002CA7FF` |
-| ³ | `0x0030A4E0` |
-| ⁴ | `0x00317B70` |
-| ⁵ | `0x002CAA9C`-`0x002CAAB5` |
-| ⁶ | `0x002CA9A0`-`0x002CA9F4` |
-| ⁷ | `0x002CC7A4`-`0x002CC7CD` |
-| ⁸ | `0x002CC51E` |
-| ⁹ | `0x002CB831`-`0x002CB83F`, `0x002CB97B`-`0x002CB998`, `0x002CBA0F`-`0x002CBA1D`, `0x002CC460`-`0x002CC47A` |
-| ¹⁰ | `0x002CB0FE`-`0x002CB111` |
-| ¹¹ | `0x002CB0F7` |
-| ¹² | `0x002CA7FF` |
-| ¹³ | `0x002CA869`-`0x002CA8B2` |
-| ¹⁴ | `0x002CA620`-`0x002CA6AC` |
-| ¹⁵ | `0x002CA8E8`-`0x002CA8F6` |
-| ¹⁶ | `0x002CA6FA` |
-| ¹⁷ | `0x002CB4EE` |
+| ³ | `0x002CA824`-`0x002CA849` |
+| ⁴ | `0x002CA869`-`0x002CA8B2` |
+| ⁵ | `0x002CA8C8`-`0x002CA8F6` |
+| ⁶ | `0x002CA8FB`-`0x002CA953` |
+| ⁷ | `0x002CA956` |
+| ⁸ | `0x002CAA03`-`0x002CAA49` |
+| ⁹ | `0x0030A4E0` |
+| ¹⁰ | `0x002CAA4F`-`0x002CAAB5` |
+| ¹¹ | `0x002CA9A0`-`0x002CA9F4` |
+| ¹² | `0x002CB3F6`-`0x002CB497` |
+| ¹³ | `0x002CB38E`-`0x002CB3F1`, `0x002CB477`-`0x002CB497` |
+| ¹⁴ | `0x002CB4C0`-`0x002CB4E6` |
+| ¹⁵ | `0x002CB780` |
+| ¹⁶ | `0x002CB76F`-`0x002CB776` |
+| ¹⁷ | `0x002CC7A4`-`0x002CC7CD` |
+| ¹⁸ | `0x002CC51E` |
+| ¹⁹ | `0x002432B0` |
+| ²⁰ | `0x002CB156`-`0x002CB1DD` |
+| ²¹ | `0x002CB831`-`0x002CB83F`, `0x002CB97B`-`0x002CB998`, `0x002CBA0F`-`0x002CBA1D`, `0x002CC460`-`0x002CC47A` |
+| ²² | `0x002CB0A4`-`0x002CB0B2` |
+| ²³ | `0x002CB0BC`-`0x002CB0DF`, `0x002CB116`-`0x002CB135` |
+| ²⁴ | `0x002CB0FE`-`0x002CB111` |
+| ²⁵ | `0x002CB0F7` |
+| ²⁶ | `0x002CB864`, `0x002CB8E4`, `0x002CB9D5` |
+| ²⁷ | `0x002CB869`-`0x002CB89A` |
+| ²⁸ | `0x002CB910`-`0x002CB998` |
+| ²⁹ | `0x002CB9DA`-`0x002CBA1D` |
+| ³⁰ | `0x002CABFD`-`0x002CAC28` |
+| ³¹ | `0x002CAC2D`-`0x002CAC83` |
+| ³² | `0x002CAC95`-`0x002CAD69` |
+| ³³ | `0x002CA7FF` |
+| ³⁴ | `0x002CA869`-`0x002CA8B2` |
+| ³⁵ | `0x002CA620`-`0x002CA6AC` |
+| ³⁶ | `0x002CA8E8`-`0x002CA8F6` |
+| ³⁷ | `0x002CA6FA` |
+| ³⁸ | `0x002CB4EE` |
 
 </details>
 
@@ -338,6 +772,86 @@ The four objects' own fields, beyond the widget header ([Widgets](widgets.md)) a
 | `+0x166` | `i16` | diffW |  |
 | `+0x168` | `u32` | flags | byte 0: the rows shown, zeroed and counted by `0x002CC2A0` (`0x002CC33E`, `0x002CC431`), the n `0x002CAFE0` takes (above), read by `0x002CBC50` and `0x002CC660` before they walk the rows (`0x002CBC7B`, `0x002CC68D`); bit `0x100`: the build counted at most one party slot whose stats record (`0x00282DF0`) has a non-negative `+0x60` word and, when the menu block's `+0xD3C` bit `0x10` is set, passes `0x00282FA0` (written as byte `+0x169`, `0x002CC12B`-`0x002CC155` and `0x002CC261`-`0x002CC26C`; tested at `0x002CC379` and by the strip at `0x002CAC3D`); bit `0x200`: a copy of bit `0x10000` (`0x002CC272`-`0x002CC280`); bits `0xF0000`: the creation block's byte `+0x0C`, the mode (`0x002CC045`-`0x002CC059`), also read as the word `+0x16A` by `0x002CC4F0` (`0x002CC513`, `0x002CC550`); bit `0x10000` also moves the strip (above); bit `0x20000` set by `0x002CB850` at `0x002CB86D` and cleared at `0x002CB87E`; bit `0x100000`: the block's `+0x10` bit `0x4` (`0x002CC065`-`0x002CC078`); bits `0x300000` tested by `0x002CBA50`, `0x002CC2A0` and `0x002CC4F0` (`0x002CBAA8`, `0x002CC37F`, `0x002CC574`); bits `0xC00000`: `0x002CC4F0` sets bit `0x400000` and clears bit `0x800000` when the item's class (the first dword of `0x0035D330`(1, id << 16)) is 8, 9, 11 or 12 and clears both otherwise (`0x002CC59E`-`0x002CC5D6`), only with bits `0x300000` set and an id other than `0xFFFF` (`0x002CC574`-`0x002CC592`); `0x002CC2A0` tests both at `0x002CC36D` |
 | `+0x16C` | `u8[4]` | gap16C | reached by no instruction in the table |
+
+`0x002CC2A0()` does nothing without the panel. The step is `rowW` (`diffW` with bits `0xF0000` set) and the first x is
+`rowX` (`diffX`) less the step times k, k being the menu state block's bytes `+0xB2A` + `+0xB2B` - 1, or its byte
+`+0xB2C` - 1 when bit `0x10` of its `+0xD3C` is set¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002CC2BF`-`0x002CC34B` |
+
+</details>
+
+Each of the nine rows is shown or hidden with `0x00247870`. A shown row gets the next x in its `+0x98`, and its node 0
+takes the frame number from the member's `+0x60` word held to 0 to 15: the number goes to the node's word `+0x0A`, and
+byte 7 of that frame's 8-byte entry in the node's qword `+0x20` to its byte `+0x39`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002CC3B7`-`0x002CC406` |
+
+</details>
+
+A shown row's difference widget, when there is one, is shown, goes through `0x002CB790` and gets the same x; the step is
+then added and the byte `+0x168` counted up. A row not shown and its difference widget are hidden with
+`0x00247870(widget, 0)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002CC40D`-`0x002CC44D` |
+
+</details>
+
+After the rows it calls `0x002CAFE0(strip, n, step, 0, 0)`. When the panel has stat labels it moves them: their x
+`+0x98` becomes the first x less their width `+0x9C`, and their y `+0x9A` is written back unchanged. The tail is
+`0x002CBA50`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002CC460`-`0x002CC4DD` |
+
+</details>
+
+`0x002CC660(member)` answers 0 without the panel and 1 when the panel's byte `+0x168` is 0. Otherwise it counts the rows
+that `0x002CC2A0` would show by the member tests (a `+0x60` word not negative and, with bit `0x10` of `+0xD3C`, a pass
+of `0x00282FA0`) until one holds the member's `+0x60` word, and answers whether that count equals the byte `+0x168`; it
+answers 0 when no counted row holds it¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002CC668`-`0x002CC758` |
+
+</details>
+
+`0x002CC8D0(base, amplitude, start, rate)` answers `base + amplitude * sin((f - start) * pi / (60 / rate))`, cut toward
+zero to a whole number, or `base` while the menu state block's byte `+0xDEC` is set¹; f is the
+frame counter `0x0208F570`, `f - start` is taken as unsigned and `60 / rate` is a whole-number divide².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002CC8E5`-`0x002CC8FA` |
+| ² | `0x002CC8FB`-`0x002CC948` |
+
+</details>
 
 The strip's own fields, from its procedure `0x002CABF0` (message 1 the build at `0x002CAEBC`, message 2 the tick at
 `0x002CAD79`, message 3 the colour pulse at `0x002CAC95`, message 4 the draw at `0x002CAC2D`) and from `0x002CAFE0` (above):
@@ -399,7 +913,8 @@ widget and in place for the row (above):
 
 `0x002CA2E0` runs while bit `0x1` or `0x2` is set: it asks `0x00248F40` for the progress of the frames since fadeStart over
 fadeFrames with the curve¹; at 1.0² it writes fadeFrom + fadeDelta and clears bits
-`0x1`-`0x2`³, otherwise fadeFrom + fadeDelta x progress⁴; the brightness
+`0x1`-`0x2`³, otherwise fadeFrom + fadeDelta x progress, cut toward zero to a whole number of
+which only the low byte is kept⁴; the brightness
 `b` goes to the node's `+0x3B` and to its four vertex colours `+0x28`-`+0x34` as the grey `b | b << 8 | b << 16` with
 bit `0x80000000` set⁵.
 
@@ -430,7 +945,17 @@ A row's fields beyond the header and the fade record:
 | `+0x108` | `void*` | panel | the record, from the creation block's `+0x10` (`0x002CA792`-`0x002CA796`); on message 2 the row clears its `+0x50` bit `0x1` when the record's `+0x168` bit `0x10000` is set and sets it otherwise (`0x002CA6FF`-`0x002CA723`) |
 
 The row's build (message 1, `0x002CA734`-`0x002CA7A9`) takes its rect from `0x002432B0` with 6, like the record's, and clears
-`+0x50` bit `0x1` when the record's bit `0x10000` is set.
+`+0x50` bit `0x1` when the record's bit `0x10000` is set. The row answers 0 to message 4 without drawing, and hands
+every message other than 1, 2 and 4 to `0x005C5230`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002CA6D0`-`0x002CA6F2`, `0x002CA7B2` |
+
+</details>
 
 A difference widget's fields beyond the header and the fade record:
 
@@ -502,21 +1027,58 @@ or `+0x09` of the comparison's block ([Stats](../Damage-And-Battle-Formulas/stat
 
 </details>
 
-`0x003FEAD0(candidate)` refreshes for
-a candidate set, or with no candidate shows the worn set in both rows; `0x003FE720(mode, slot)` builds the candidate for
-mode `0x401` (every slot empty), `0x402` (the Optimise set, `0x002F9F20`) and `0x404` (the worn set, the five
-words at the menu block's `+0xD48` 32 bytes apart, with `slot` emptied)¹. Any other mode,
-`0x403` included, refreshes with no candidate, the worn set in both rows². The callers pass
-their message id as the mode³.
+`0x003FEAD0(candidate)` refreshes for a candidate set, or with no candidate shows the worn set in both rows. It does
+nothing and answers 0 while the menu block's `+0x138` is 0¹; otherwise it answers 1 when the
+dword `+0x24` of the candidate's comparison, whose low byte is the warning code, is not 0².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x003FE73C`-`0x003FE852` |
-| ² | `0x003FE751`, `0x003FE7E6` |
-| ³ | `0x002C2917`, `0x002C2D4F` |
+| ¹ | `0x003FEAEB`-`0x003FEB01` |
+| ² | `0x003FED8D`-`0x003FED99` |
+
+</details>
+
+`0x003FE720(mode, slot)` builds the candidate for mode `0x402` (the Optimise set, `0x002F9F20`) and `0x404` (the worn set,
+the five words at the menu block's `+0xD48` 32 bytes apart, with `slot` emptied) and hands it to `0x003FEAD0`¹. Mode `0x404` with slot -1, and any other mode, `0x403` included, refreshes with no candidate,
+the worn set in both rows².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003FE73C`-`0x003FE840` |
+| ² | `0x003FE751`-`0x003FE75D`, `0x003FE7E6` |
+
+</details>
+
+Mode `0x401` (every slot empty) does not go through `0x003FEAD0`: `0x003FE720` runs the two comparisons and fills the rows
+itself, and does nothing while the menu block's `+0x138` is 0¹. The callers pass their message
+id as the mode².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003FE845`-`0x003FE865` |
+| ² | `0x002C2917`, `0x002C2D4F` |
+
+</details>
+
+Both refreshers end by writing four words in the row list at the qword `+0xC0` of the pane in the menu block's
+`+0x130`, when both exist: `+0xF0` the candidate comparison's dword `+0x00` and `+0xF2` the worn one's, or 0 in both
+when the two are equal; `+0xF4` and `+0xF6` the same for the comparisons' word `+0x04`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003FE9FF`-`0x003FEAAA`, `0x003FECD7`-`0x003FED86` |
 
 </details>
 
@@ -580,6 +1142,96 @@ The generic request host `0x0027FB70` (built by `0x00280A00` for the router `0x0
 | the special-attack window | `0x002D5EB0` | `0x002D5030`, from `0x0028E970` (`0x00254C18`) |
 | party leader choice, "Select a new party leader." (`0x86E`) | `0x0035D6B0` | `0x0035D080` (`0x00254C26`) |
 
+The request dispatcher `0x0027F5D0` takes the messages 1, 2, `0xF`, `0x12`, `0x13` and `0x120` and passes every other to
+`0x005C5230`, returning its answer; for the six it answers 0¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0027F5F7`-`0x0027F870`, `0x0027FAA9` |
+
+</details>
+
+- Message 1 zeroes `+0x98`, stores the words `[0x01E0C1D8]` and `[0x01E0C1DC]` at `+0x9C` and `+0x9E` and calls `0x00247570`
+  with the table `0x00915C38`. Bit `0x8000` of the request word adds `0x18000` to `+0x40`¹.
+  - It stores itself at `[0x0209AC30] + 0x100`, keeps the id, `R[0] & 0x7FFF`, at `+0xD0` and `R[1]` and `R[2]` at
+    `+0xD4` and `+0xD8`, clears bit `0x800` of `+0x40` and zeroes the state `+0xC0`. It calls `0x00295D10`,
+    `0x00246AD0([0x0208EA28], dispatcher)` and `0x002470D0`².
+  - It then zeroes the word `+0xCE` of the bands at `[0x0209AC30] + 0x2B8` and `+0x2C8` and stores the word `[0x01E0C1DC]`
+    at `+0xCA` of the second³.
+- Message 2 goes by the state `+0xC0`. State 1 calls `0x0027EF00(0)` and `0x0028E660(1)` and returns to 0. State 8 goes to
+  state 12 once `0x003CA0C0` answers non-zero. State 10 calls `0x00249FC0(1)` and `0x002D66A0` with the word `0x01E0C2A4` and
+  returns to 0. State 12 calls `0x003CA1B0(3)` and goes to state 9⁴.
+  - After the state step, when `+0xDC` is not 0 and `0x0037F180` answers non-zero, it calls `0x002804E0` and zeroes
+    `+0xDC`⁵.
+- Message `0xF` acts only with bit `0x40` of `+0x40` set: it calls `0x002D6F90` when `+0xD4` is `0x42`, then `0x00295CE0`
+  and `0x0027F2E0`⁶.
+- Message `0x12` calls `0x00295D80`, sets bit `0x80` of `+0x38` on the widgets `0x0024A5A0` finds for `[0x01E0C1F0]`,
+  `[0x01E0C230]`, `[0x01E0C1E0]`, `[0x01E0C270]` and `[0x01E0C278]`, calls `0x0024AB60` and clears `[0x0209AC30] + 0x100`
+ ⁷.
+- Message `0x120` acts when `+0xC8` equals the message's `+0x08` and `+0xCC` equals its `+0x10`: it clears bit
+  `1 << +0xCC` of `+0xC4` and zeroes `+0xCC`⁸.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0027F6E3`-`0x0027F72A` |
+| ² | `0x0027F731`-`0x0027F787` |
+| ³ | `0x0027F787`-`0x0027F7BF` |
+| ⁴ | `0x0027F646`-`0x0027F6B4` |
+| ⁵ | `0x0027F6BA`-`0x0027F6D8` |
+| ⁶ | `0x0027F61F`-`0x0027F63C` |
+| ⁷ | `0x0027F7C4`-`0x0027F84F` |
+| ⁸ | `0x0027F875`-`0x0027F8A9` |
+
+</details>
+
+Message `0x13` goes by the id `+0xD0` through the table `0x0027FAD0`, which covers ids 2 to 22¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0027F8B4`-`0x0027F8D9` |
+
+</details>
+
+- Ids 2 and 22 go by `+0xD4`: 1 to `0x20` call `0x0027EF50`, `0x002901B0` with the word `+0xD4`, `0x002903F0(3)` and
+  `0x0028E790`; `0x42` calls `0x002B9FD0` and `0x003CA140(2, 0, 0)` and sets the state to 8; any other calls `0x0027EF00(0)`
+  and `0x0028E660(1)`¹. Id 15 does what ids 2 and 22 do for 1 to `0x20`.
+- Id 6 with `+0xD4` at 0 calls `0x003C60F0`, and with `+0xD4` still 0 zeroes three buffers of `0x80`, `0x80` and `0x400`
+  bytes and passes them to `0x005844A0`, with 0 and the answer of `0x00254A50`, and to `0x0020E5C0`; with any other `+0xD4`
+  it calls `0x00584490`. Both ways end in `0x00583930(+0xD4, 1)`².
+- Id 17 calls `0x0027EF50`, `0x002903F0(2)` and `0x0028E790`, and id 18 the same with `0x002903F0(7)`. Id 19 calls `0x0037FF80`
+  with `+0xD4` and stores 1 at `+0xDC`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0027F9C1`-`0x0027FA2C` |
+| ² | `0x0027F8DB`-`0x0027F984` |
+| ³ | `0x0027F98E`-`0x0027F9BF` |
+
+</details>
+
+After the arm the message clears bit `0x80` of `+0x38` on the same five widgets¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0027FA31`-`0x0027FAA2` |
+
+</details>
+
 `0x0035D6B0` keeps itself in `0x022CA428` and sets `+0xC0` to `0x18` when it opens (message 1); message 18 clears
 `0x022CA428`¹. Each step message (2) on which
 `0x001EDEC0(+0xB4)` answers nonzero counts `+0xC0` down; at 0 it calls `0x0035C660` once, which opens the question
@@ -594,6 +1246,39 @@ window².
 |---|---|
 | ¹ | `0x0035D703` |
 | ² | `0x00244F00` |
+
+</details>
+
+The construct message first calls `0x00252B40(the creation dword +8, 1)`; in mode 3 of `0x02092730` it then calls
+`0x00254980(1)`, in mode `0x18` `0x002E1C20(8, 0)` and `0x002E1C20(8, 0x14)`¹. It takes the rect 0,
+0, the dwords `0x01E0C1D8` and `0x01E0C1DC` and calls `0x00247950(window, 0)`². The `0x8100` answer
+arrives as message 12 with that value in its qword `+0x08`³; messages other than 1, 2, 12 and
+18 go to `0x005C5230`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0035D81C`-`0x0035D858` |
+| ² | `0x0035D85D`-`0x0035D890` |
+| ³ | `0x0035D79C`-`0x0035D7AD` |
+| ⁴ | `0x0035D6C0`-`0x0035D6EF` |
+
+</details>
+
+Message 18 clears `0x022CA428`, and with bit `0x2` of `+0xC4` set does nothing more¹. Otherwise
+it calls `0x00428F30()` when the mode is `0x18` or bit `0x10` of the byte `0x022C83E8` is set. In mode 3 it then calls
+`0x0035BC50(0)`, `0x0028FD70()`, `0x00290450(2)` and `0x00290500(1)`. In mode `0x18` it calls `0x00252D90()`, `0x002E1CA0(8, 0)`,
+`0x002E1CA0(8, 0x14)` and, when `0x002E1B10(2, 0)` is not 0, `0x00227D30()`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0035D6F4`-`0x0035D70A` |
+| ² | `0x0035D710`-`0x0035D78A` |
 
 </details>
 
@@ -614,23 +1299,31 @@ The special-attack window `0x002D5EB0` lists up to four party members, each in a
 - On opening the time `+0x740` and its maximum `+0x744` both take the value `0x00309E40` stores:
   `0x022C2188 = min(4.0, 0x022C2184 + (0x022C2188 - 0x022C2184) x 0.5)`³. `0x0030D720` sets both globals to 4.0, and
   `0x0030DB70` writes `0x022C2184`⁴. The procedure below counts the time down.
-- `0x002D5500(window, n)` shows the first n of three marks in the child list of node 2, and `0x002D5C30(window)`
-  runs it with the entry's count `+0x13`.
-- The child `0x0028B860`, built by `0x002899A0` under the window, takes its box from the HUD sprite set
-  (`0x0035D460()`) on message 1. On message 2, 90 frames after the time `+0xC0` that message 6 stamps, it
-  closes (`0x00244DD0`, or `0x00245020` with `+0xC4` bit `0x2`), unless message 15 has set `+0xC4` bit `0x1`.
+- `0x002D5500(window, n, c)` shows the first n of three marks in the child list of node 2, and `0x002D5C30(window)` runs
+  it with n = the entry's count `+0x13`, or 0 when the window's `+0x150` holds no entry, and c = the byte `+0x87` of
+  `0x0035BB20(the window's word +0x140)`⁵.
+- `0x002D5030()` creates the `0x760`-byte window with `0x00244F50(0x760, 0x002D5EB0, 0)`, runs `0x00246AC0(window)` and
+  answers the window⁶.
+- The child `0x0028B860`, built by `0x002899A0(x, y, flag)` under the window as a `0xD0`-byte widget whose creation block
+  holds 0, x and y, takes its box from the HUD sprite set (`0x0035D460()`) on message 1 and then calls
+  `0x00247570(child, 0x002735E0(0))`⁷.
+- Bit `0x1` of flag becomes bit `0x2` of the child's `+0xC4`⁸. On message 2, 90 frames after
+  the time `+0xC0` that message 6 stamps, it closes (`0x00244DD0`, or `0x00245020` with `+0xC4` bit `0x2`), unless message
+  15 has set `+0xC4` bit `0x1`.
 - Its draw (message 4) takes `t = min(frame - +0xC0, 90) x 256 / 90` and reads the four-key track `0x00915E10` at
   `t` with `0x00271AB0` ([Party list](party-list.md)): the widget's `+0x5A` takes the key byte `+7`, `+0x58` the byte
   `+6` `>> 1`, and the key field `+10` is the `s` with which `0x0028B700` draws the set's piece `+0x88` at
-  `(+0x9C >> 1, +0x9E >> 1)`⁵.
-- While `t >= 16` the draw draws the piece again with `s` from the track at `t - 16`⁶.
+  `(+0x9C >> 1, +0x9E >> 1)`⁹.
+- While `t >= 16` the draw draws the piece again with `s` from the track at `t - 16`¹⁰.
+- Message 6 also clears bit `0x1` of `+0xC4`¹¹. Message 14 answers 0 and does nothing, message 18 calls
+  `0x0028F280()`, and messages 3, 5, 7 to 13, 16, 17 and any other go to `0x005C5230`¹².
 - `0x0028B700(draw, set, piece, x, y, s)` draws a piece one source row at a time, centred on `x` and starting
   half the piece's height above `y`. Each row is one pixel high and its half width alternates between
   `w - (w x s >> 8)` and `w + (w x s >> 8)`, with `w` half the piece's width; `0x002D8C80` draws each row.
   It first sets the draw's palette byte `+0x5C` from the set's table and the piece's byte `+7`.
 - `0x002D50B0(window, keep)` calls `0x00244DD0(row)`, which closes a row widget, for every row (`0x158` bytes from
   `+0x180`, `+0x748` of them, a signed count) except row `keep`. It then ends with a jump to
-  `0x00244DD0(window + 0xC0)`, which closes the gauge child, not the window⁷.
+  `0x00244DD0(window + 0xC0)`, which closes the gauge child, not the window¹³.
 
 <details>
 <summary>Where in the code</summary>
@@ -641,9 +1334,15 @@ The special-attack window `0x002D5EB0` lists up to four party members, each in a
 | ² | `0x00225580` |
 | ³ | `0x002F8B90` |
 | ⁴ | `0x0030DC8B` |
-| ⁵ | `0x0028B9A3`-`0x0028BA59` |
-| ⁶ | `0x0028BA5E`-`0x0028BAB9` |
-| ⁷ | `0x002D50E2`-`0x002D5167` |
+| ⁵ | `0x002D5C3A`-`0x002D5C74` |
+| ⁶ | `0x002D5036`-`0x002D5055` |
+| ⁷ | `0x002899B5`-`0x002899E1`, `0x0028B92A`-`0x0028B935` |
+| ⁸ | `0x002899E6`-`0x002899F2` |
+| ⁹ | `0x0028B9A3`-`0x0028BA59` |
+| ¹⁰ | `0x0028BA5E`-`0x0028BAB9` |
+| ¹¹ | `0x0028B941` |
+| ¹² | `0x0028B885`-`0x0028B8A1`, `0x0028BACD`-`0x0028BADC` |
+| ¹³ | `0x002D50E2`-`0x002D5167` |
 
 </details>
 
@@ -955,6 +1654,53 @@ it decodes record `0x10` of the layout file at `[0x0209AC30] + 0x60` into its `+
 
 </details>
 
+`0x00240AD0` handles messages 1, 10, 12, 14 and 18 and answers 0 to every other without calling `0x005C5230`¹. Message 1 clears bit `0x800` of its `+0x40` and keeps node 0's qword `+0x18` as
+the list at `+0xC0`². After `0x002D48C0(list, 2)` it calls `0x002D45C0(list, 1)`, sets bit
+`0x8000000` of the list's dword `+0xE0` and calls `0x002445C0()`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00240AD9`-`0x00240AFA`, `0x00240D58` |
+| ² | `0x00240C91`-`0x00240CA8` |
+| ³ | `0x00240CAF`-`0x00240CD6` |
+
+</details>
+
+Message 1 then puts `0xFF` in the list's byte `+0xFC` and 0 in its byte `+0x106`, clears bit `0x1` of its `+0xE4`,
+sets bit `0x40000000` and clears bit `0x80000000` of its `+0xE0`, points its `+0xD8` at the screen and its `+0x120` at
+the painter `0x00240A60`, and calls `0x002D46F0(list)` and `0x00247930(screen, 0x64)`¹. Message 10 is
+`0x002D3900(list)` and message 14 `0x002470D0(window)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00240CDB`-`0x00240D53` |
+| ² | `0x00240C2D`-`0x00240C34`, `0x00240B13`-`0x00240B16` |
+
+</details>
+
+Message 12 with `0x8001` acts on the chosen row, `(w1 + w2) * c + r + k` from the list's words `+0xF2` and `+0xF4` and
+bytes `+0xEC`, `+0xEE` and `+0xED`: row 0 calls `0x00305A00()`, `0x0027EC40()` and `0x00283270(1)`, row 1 the gil arm
+`0x003058B0()`¹. With `0x8000` it calls `0x00291D80(0x002F9860(id), 0)`, the id being the dword at
+`0x00914C64` + 8 x the row². With `0x8002` it leaves through `0x002814E0(0x53A)`, `0x00249C60(3)`,
+`0x002CA110()` and `0x00244F00([0x0208E6C8])`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00240B70`-`0x00240BCA` |
+| ² | `0x00240BD7`-`0x00240C20` |
+| ³ | `0x00240B43`-`0x00240B63` |
+
+</details>
+
 `ParameterSettingsScreen` (`0xC8` bytes, offsets from the start of the record):
 
 | Offset | Type | Name | Meaning |
@@ -1059,7 +1805,7 @@ menu screens share.
 | `+0x398` | `void*` | colourTable1 | colour table 1, the file plus its u32 `+0x04` (`0x00280B04`-`0x00280B1B`); `0x0035D530` returns it plus `0x40` (`0x0035D537`-`0x0035D53E`) |
 | `+0x3A0` | `void*` | colourTable2 | colour table 2, the file plus its u32 `+0x08` (`0x00280B29`-`0x00280B40`); `0x0035D520` returns it (`0x0035D527`) |
 | `+0x3A8` | `void*` | colourTable3 | colour table 3, the file plus its u32 `+0x0C` (`0x00280B4E`-`0x00280B65`); read by `0x002509D0` (`0x00250B40`) |
-| `+0x3B0` | `void*` | shopPicture | the shop picture shop_8_c, requested by `0x002CBD50` as kind 7, id `0x63` (`0x002CBD5B`-`0x002CBD91`) and released by `0x002CC5F0` (`0x002CC5FB`-`0x002CC618`) |
+| `+0x3B0` | `void*` | shopPicture | the shop picture shop_8_c: `0x002CBD50`(a, b), only while this is 0, stores `0x002493D0`(a, 7, `0x63`, b, [`0x01E0C250`], 2) here, kind 7 and id `0x63` (`0x002CBD5B`-`0x002CBD91`); `0x002CC5F0` releases it with `0x0024A680`(picture, 1) and zeroes this, and does nothing when it is 0 (`0x002CC5FB`-`0x002CC618`) |
 | `+0x3B8` | `void*` | tutoWinPicture | the picture tuto_win_c, requested by scriptResourceTask as kind 7, id `0xD8` (`0x002D6F39`-`0x002D6F65`) and released by `0x002D7960` (`0x002D796B`-`0x002D7988`) |
 | `+0x3C0` | `void*` | guestPortrait | the guest portrait face_guest, requested by `0x002CEAE0` when a guest is in the party (`0x002CEAEB`-`0x002CEB26`) and freed by `0x002CE980` after it copies it into partytop_8_c (`0x002CEA9F`-`0x002CEAC1`) (Binmenu images) |
 | `+0x3C8` | `void*` | colourTableFile | the menu colour-table file, kind 7, id `0xD4`, requested by `0x002808D0` (`0x00280924`-`0x0028095D`); `0x00280AD0` takes the four colour tables from it |
@@ -1097,7 +1843,7 @@ menu screens share.
 | `+0xDA0` | `u8[32]` | armorSlot | the Armor slot row |
 | `+0xDC0` | `u8[32]` | accessorySlot | the Accessory slot row; the fill stops after it (`0x0027F2B3`) |
 | `+0xDE0` | `i16` | currentMember | the slot, 0-8 in memberSlots, of the member the menus show: `0x00285F20` sets it and refreshes the slot rows (`0x00285F27`); the member steps `0x0027ED10`, `0x0027EDA0`, `0x0027F360` and `0x0027F430` move it (`0x0027ED80`, `0x0027EE3F`, `0x0027F40E`, `0x0027F503`) and the member list sets it on a pick (`0x00285B08`) |
-| `+0xDE2` | `u8` | equipWarning | the Equip screen's warning code (Stats): written by the refreshers and the equipment list (`0x003FE9E7`, `0x003FECBB`, `0x003FE04C`, `0x003FE304`, `0x003FF722`, `0x00291D65`) and shown by `0x002CA490` (`0x002CA4A8`, `0x002CA557`) |
+| `+0xDE2` | `u8` | equipWarning | the Equip screen's warning code (Stats): written by the refreshers and the equipment list (`0x003FE9E7`, `0x003FECBB`, `0x003FE04C`, `0x003FE304`, `0x003FF722`), set to 0 by `0x00291D50` (`0x00291D65`), and shown by `0x002CA490` (`0x002CA4A8`, `0x002CA557`) |
 | `+0xDE3` | `u8` | shownWarning | the warning code last shown, so codes 1-9, `0xE` and `0xF` are shown once each (`0x002CA55E`, `0x002CA5C7`; cleared at `0x003FE03E`, `0x003FE2F6`, `0x003FF714`, `0x00291D57`) |
 | `+0xDE4` | `u16` | warningItem | the item id the refreshers store with the code (`0x003FE9F8`, `0x003FECD0`); no instruction reads it (Stats) |
 | `+0xDE6` | `u8` | licenseZoom | the License Board's zoom: the grid view's scale `+0x8C` is 2.0 while this is 0 and 1.0 while it is 1 (table `0x00D23080`, `0x0055D0D7`-`0x0055D0FD`); the button `0x110` flips it and runs the scale change over 150 (`0x0055C9FC`-`0x0055CA69`); 0 again when menu request 16 runs (`0x0027FCF2`), from `0x00394460` (`0x00394470`) and when a script opens the License Board (`0x002D73A2`) |
@@ -1275,6 +2021,248 @@ Accessory), and the description window at `+0x2F8`:
 | `+0xD0` | `i32` | mode | the window's mode from the opening message's argument: 1 gives 6, 2 gives 4, 3 gives 5, 4 gives 7 and any other 1 (`0x0029305F`-`0x002930A3`); read by no function |
 | `+0xD4` | `u8[4]` | tail | read and written by no function; nothing fixes its width |
 
+Before either map opens from `+0x3E8`, `0x002804E0` calls `0x002CD7B0()` unless bit `0x200` of the record's dword `+0x08`
+is set¹. For the World Map, chosen by bit `0x100` of that dword², it then calls `0x002C9400(0x5F)`, `0x002C9060` with the dwords `0x01E0C3C4`, `0x01E0C3C0` and `0x01E0C3E8`,
+`0x002C9890(0x5F)`, `0x002C9490` with the same three dwords, `0x002903D0` with the record's dword `+0x00` and `0x002903F0(6)`,
+and enters `0x0028E790`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002804F7`-`0x002804FD`, `0x0028056B`-`0x00280571` |
+| ² | `0x002804F1` |
+| ³ | `0x00280502`-`0x00280566` |
+
+</details>
+
+For the location map it calls `0x002C9400(0x6E)`, `0x002C9060` with the dwords `0x01E0C3E0`, `0x01E0C3BC` and `0x01E0C3E8`,
+`0x002C9890(0x6E)` and `0x002C9490(0, 0, [0x01E0C3E8])`, and hands the record's dword `+0x00` to `0x0028E630`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00280576`-`0x002805C3` |
+
+</details>
+
+The title caption `0x002CA1F0` at `+0x2D8` handles message 1, answers 0 to message 18 and hands any other to `0x005C5230`¹. On message 1 its rect is layout record 4 of the block's `+0x30` unit with the
+creation block's dword `+0x10` added to y; it builds its nodes from the list `0x00916F80`² and copies up to
+`0x80` bytes of the text at the creation block's qword `+0x08` into its `+0xC0`³⁴.
+Node 0 gets the scale 0.9 at `+0x28`, the copied text at `+0x18` and `0x0020E620(0)` at `+0x20`⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002CA200`-`0x002CA21D`, `0x002CA2C8` |
+| ² | `0x00247570` |
+| ³ | `0x00254F30` |
+| ⁴ | `0x002CA222`-`0x002CA29D` |
+| ⁵ | `0x002CA2A7`-`0x002CA2C5` |
+
+</details>
+
+`0x002CCD40(c)` builds a screen layer only while the slot of its kind, the creation block's qword `+0x00`, is 0, and
+answers 0 otherwise; after a build it answers the layer¹. A non-zero
+qword `+0x18` of the creation block puts the layer under the root `0x0208EA20` whatever the kind². The root used is kept in the layer's `+0xE0`³. `0x002CCBA0` closes layer 0 with
+`0x00244F00` only when the layer exists and bit `0x20` of its byte `+0x7C` is clear⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002CCD55`-`0x002CCD6B`, `0x002CCE34`, `0x002CCE4F` |
+| ² | `0x002CCDAE`-`0x002CCDBC` |
+| ³ | `0x002CCE1E` |
+| ⁴ | `0x002CCBA7`-`0x002CCBB7` |
+
+</details>
+
+`0x002CEAE0(a)`, with bit `0x2` of the block's `+0xD3C` set, makes the guest portrait request as
+`0x00249180(a, 7, 0x10 + the block's byte +0xB2D, 2, 1, 0)` and stores the answer in the block's `+0x3C0`¹. `0x002CEFA0` installs the picture loader only while the block's `+0x308` is 0, as
+`0x00244F50(0x110, 0x002CEB40, 0)`². `0x002CF710` builds the name row as
+`0x00244F50(0xE0, 0x002CF740, 0)`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002CEAEB`-`0x002CEB26` |
+| ² | `0x002CEFA0`-`0x002CEFC0` |
+| ³ | `0x002CF72A`-`0x002CF739` |
+
+</details>
+
+The highlight-rectangle window `0x002D6CA0` handles messages 1, 2, 4 and 18; every other goes to `0x005C5230`¹. Message 1 stores the window at the block's `+0xF0`, calls `0x00247930(window, 0x38)`, takes the
+rect 0, 0, the dwords `0x01E0C1D8` and `0x01E0C1DC`, and attaches the window under `0x0208EA28` with `0x00246AD0`². Message 18 clears the block's `+0xF0`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D6CAD`-`0x002D6CD4` |
+| ² | `0x002D6D73`-`0x002D6DBF` |
+| ³ | `0x002D6CD9`-`0x002D6CE2` |
+
+</details>
+
+Message 2 calls `0x00247730(window, 1)` while the window's dword `+0x180` is 0 and `0x00246790()` is not 0, then runs the
+animator `0x002D6DE0(window)`¹. Message 4 calls `0x002D6990(draw, i)` for each of the eight entries
+i whose flags have bit `0x1` set and bit `0x10` clear².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D6D37`-`0x002D6D61` |
+| ² | `0x002D6CFB`-`0x002D6D23` |
+
+</details>
+
+An entry is `0x18` bytes at the window's `+0xC0` + `0x18` x i: the words x, y, width and height at `+0x00` to `+0x06`,
+the phase byte `+0x08`, the alpha byte `+0x09`, the count `+0x0A`, the total `+0x0B`, the start time `+0x0C` and the
+flags dword `+0x14`.
+
+The animator steps each entry by its phase. In phase 1 a count above 0 goes down by 1 and the alpha becomes
+`count * 128 / total`, or `0x80` less that while bit `0x2` of the flags is clear¹. At count 0
+bit `0x2` is flipped: set, the entry takes the time `0x0208F570` and the word `0x8002` at `+0x08` (phase 2, alpha
+`0x80`); clear, bit `0x1` is cleared and the word `+0x08` is 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D6E56`-`0x002D6E7F` |
+| ² | `0x002D6E84`-`0x002D6EAE` |
+
+</details>
+
+In phase 2 an entry with bit `0x8` set takes its alpha from `0x002CC8D0(0x80, 0x20, start time, 2)`, with the block's
+byte `+0xDEC` held at 0 over the call and put back after it¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D6E09`-`0x002D6E4D` |
+
+</details>
+
+`0x002D78B0(rect, x, y, w, h)` stores the four words in entry rect and clears bit `0x10` of its flags; it does nothing
+when the block's `+0xF0` is 0 or rect is above 7¹. `0x002D7CB0(rect, mode, show, pulse)` also
+does nothing in those two cases, or when bit `0x2` of the entry's flags already equals show. Otherwise it sets phase
+1, puts `0x20` frames for a non-zero show and `0x10` for 0 in both the count and the total, and rewrites the flags:
+bit `0x4` takes bit `0x1` of mode, bit `0x8` takes bit `0x1` of pulse, and bit `0x1` is set².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D78B0`-`0x002D78F3` |
+| ² | `0x002D7CB0`-`0x002D7D24` |
+
+</details>
+
+The task `0x002D6EE0` handles messages 1, 16 and 18; every other goes to `0x005C5230`¹. Message 1
+makes the request `0x00249380(h, 7, 0xD8, the name at 0x00917200, 2)` with h from `0x00249580()`, stores the answer in the
+block's `+0x3B8`, then calls `0x00249410(h)` and stores the task in the block's `+0xE0`². Message
+16 releases the task with `0x00245020`³, and message 18 clears the block's `+0xE0`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D6EE6`-`0x002D6F03` |
+| ² | `0x002D6F34`-`0x002D6F80` |
+| ³ | `0x002D6F22` |
+| ⁴ | `0x002D6F0F` |
+
+</details>
+
+`0x002D7960` releases the picture with `0x0024A680(picture, 1)` and zeroes the block's `+0x3B8`. It then closes the
+highlight-rectangle window, when the block's `+0xF0` holds one: it sets bit `0x10000` of the window's dword `+0x40`
+and ends in `0x00244F00(window)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D7964`-`0x002D79BF` |
+
+</details>
+
+`0x00557AE0(owner)` builds the License Board's chooser only while the owner's qword `+0xC8` is null: a `0x390`-byte task
+`0x00557DB0` from `0x00244F50`, whose creation block points at a block holding the owner, stored in the owner's `+0xC8`
+and the block's `+0x320`, attached under `0x0208EA28` with `0x00246AD0` and handed to `0x002470D0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00557AF5`-`0x00557B6E` |
+
+</details>
+
+The AUTO window `0x002D66D0` handles messages 1, 2, 4, 18, 19 and 20 through the 20 targets at `0x002D6938`; every other
+goes to `0x005C5230`¹. On message 1, after it builds its nodes with
+`0x00247570(window, 0x009171D8)`, it clears bit `0x800` of its `+0x40`, zeroes its byte `+0xC0`, stamps the frame counter
+`0x0208F570` in `+0xC4`, keeps the creation block's dword `+0x08` at `+0xC8` and zeroes the `0x20` bytes at `+0xCC`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D66DA`-`0x002D66FE`, `0x002D6926` |
+| ² | `0x002D6746`-`0x002D6782` |
+
+</details>
+
+It then copies text `0x4B54` into its `0x20` bytes at `+0xCC` with `0x00365B30` when `0x00364980` answers non-zero for the
+text and with `0x002B4090` otherwise, measures it with `0x002D8B00(w, h, text, 0, 1)` and takes its rect: x and y from the
+creation block's word `+0x00` and dword `+0x04`, the width w + 4 and the height h. It ends with
+`0x00247930(window, 0x3C)` and `0x002475D0(window, 6)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D6741`-`0x002D682A` |
+
+</details>
+
+Message 2 stores `0x002CC8D0(0x80, 0x20, the frame +0xC4, 2)` in the word `+0xC2`, with the block's byte `+0xDEC` held
+at 0 over the call¹. Message 4 sets the draw record's byte `+0x5C` to 6 and `+0x64` to 1, calls
+`0x002D8BB0(draw, 1)`, copies the low byte of `+0xC2` to the record's bytes `+0x90` to `+0x92`, draws the text with
+`0x002D8910(draw, the dword 0x0209E670, the dword 0x01E0CF8C, text, 0)` and calls `0x002D8BB0(draw, 0)`². Messages 19 and 20 store 1 and 2 in the byte `+0xC0`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D6841`-`0x002D687D` |
+| ² | `0x002D6890`-`0x002D68EC` |
+| ³ | `0x002D68FE`-`0x002D6912` |
+
+</details>
+
 ### Static values of three screens
 
 The Party Menu's name panel `0x002C13C0` copies its layout record's fields into six globals on message 1¹. On message 4 it clips the current member's name to a rectangle at the panel's position plus
@@ -1301,6 +2289,52 @@ The rectangle takes each value's low 16 bits; the text position takes the whole 
 | | Code |
 |---|---|
 | ¹ | `0x002C3A32`; `0x002C48B2`, `0x002C4A53`, `0x002C4CBD`, `0x002C4F2B` |
+
+</details>
+
+The name panel `0x002C13C0` handles messages 1, 2, 4, 14, 15, 18, 19 and 20 through the 20 targets at `0x002C17A8`; every
+other goes to `0x005C5230`¹. Message 14 copies the block's word `+0xDE0` to `+0xC8`,
+keeps bit `0x10` of the block's `+0xD3C` in its dword `+0xD8`, clears that bit and calls `0x002C1800`; message 15 puts
+the bit back and zeroes the qword `+0xC0`². Message 19 stores 1 in the word `+0xCA`; message 20
+stores 2 and, when the dword `+0xDC` is not 0, calls `0x002D6620()`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C13E1`-`0x002C1405`, `0x002C177E` |
+| ² | `0x002C151E`-`0x002C1590` |
+| ³ | `0x002C1595`-`0x002C15C1` |
+
+</details>
+
+The draw, message 4, sets the clip with `0x00249FD0(rect)`, copies the name into a zeroed `0x100`-byte buffer with
+`0x002B5680(0x100, buffer, name)` and draws it with `0x002D8910(draw, x, the dword 0x01E0CEC4, buffer, 0)`, x being the word
+`+0xCC` plus the left offset above. When bit `0x10000` of the entry's dword `+0x18` is set it draws the buffer a
+second time, further right by the low word of that dword. It ends with `0x002D8530(draw)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C16C5`-`0x002C1756` |
+
+</details>
+
+Before its loop `0x002C38B0` calls `0x0031EB20(query)` with a zeroed query record holding `0x19` at `+0x00`, 1 at `+0x14`,
+`0xFF` at `+0x18`, the member's word `+0x60` at `+0x2C` and 0 at `+0x48`, and keeps the answer as a count¹. For each entry it measures the name with `0x002B3050(0, text, out, 0)`, stores out's first word
+plus `0x40` as the entry's width word, and sets bit `0x10000` of the dword that starts there when that first word is
+above the width, the dword `0x01E0CECC`, or `0x01E0CEC8` when `0x00254A10()` is not 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C395B`-`0x002C3995` |
+| ² | `0x002C3998`-`0x002C3A38` |
 
 </details>
 
@@ -1336,6 +2370,35 @@ worn one when they differ².
 |---|---|
 | ¹ | `0x003FE82E` |
 | ² | `0x003FF25A`-`0x003FF2BB` |
+
+</details>
+
+The menu background gradient `0x002CE7E0` handles messages 1, 2, 4 and 18; message 2 answers 0 and every other message
+goes to `0x005C5230`¹. Message 1 sets bit `0x80` in the dword `+0x38` of the picture
+`0x0024A5A0([0x01E0C238])`, when there is one, and message 18 clears it and zeroes the block's `+0x280`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002CE7F0`-`0x002CE81B` |
+| ² | `0x002CE8DE`-`0x002CE8F4`, `0x002CE820`-`0x002CE841` |
+
+</details>
+
+Message 1 then takes the rect 0, 0, the dwords `0x01E0C1D8` and `0x01E0C1DC`, and writes the creation word `+0x08` into
+the gradient's dword `+0x7C` twice: into bits `0x3FF000` with bit `0x400` set, then into the bits from `0x400000` up
+with bit `0x800` set. It ends with `0x00247570(gradient, 0x00916FF8)` and `0x00247930(gradient, 0x78)`¹. Message 4 draws the picture over that same rect with `0x002D8C80`, from the source rect x 0, y
+16, width 128, height 96, and then calls the function pointer `0x0209E630` when it is set².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002CE8F7`-`0x002CE96D` |
+| ² | `0x002CE86C`-`0x002CE8CF` |
 
 </details>
 
@@ -1382,7 +2445,7 @@ and has `0x00577BD0` send message 16 to the Clan Primer widget at `[0x02CA9730]`
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 77 calls with 10 other topics</summary>
+<summary>Show the 79 calls with 11 other topics</summary>
 
 **Enemy AI and gambits** (explained on [gambits](../Enemy-AI-And-Gambits/gambits.md))
 
@@ -1400,8 +2463,8 @@ Each row is a function this page names (left), whether it calls the functions on
 |---|---|---|
 | [`0x00282FA0`](menu-screens.md) | is called by | [`0x003162E0`](../Steam-And-Achievements/achievements.md) (on achievements)<br>[`0x00316760`](../Steam-And-Achievements/achievements.md) (on achievements) |
 | [`0x00283270`](menu-screens.md) | is called by | [`0x00316930`](../Steam-And-Achievements/achievements.md) (on achievements) |
-| [`0x00305A00`](menu-screens.md) | calls | [`0x00316C60`](menu-screens.md) |
-| [`0x0056D370`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) | calls | [`0x00316A50`](../Steam-And-Achievements/achievements.md) (on achievements) |
+| [`0x00305A00`](dialogs.md) (on dialogs) | calls | [`0x00316C60`](dialogs.md) (on dialogs) |
+| [`0x0056D370`](shop-screens.md) (on shop screens) | calls | [`0x00316A50`](../Steam-And-Achievements/achievements.md) (on achievements) |
 
 **Rewards: EXP, LP, gil and loot** (explained on [item and ability ids](../Engine-Core/item-and-ability-ids.md), [debug menu](../Engine-Core/debug-menu.md))
 
@@ -1411,8 +2474,8 @@ Each row is a function this page names (left) and the functions from this topic 
 |---|---|---|
 | [`0x002A1FB0`](message-windows.md) (on message windows) | calls | [`0x00253690`](party-list.md) Game state: get gil (on party list) |
 | [`0x002CE7A0`](menu-screens.md) | calls | [`0x00253690`](party-list.md) Game state: get gil (on party list) |
-| [`0x003058B0`](../Rewards-EXP-Gil-And-Loot/gil.md) (on gil) | calls | [`0x00254EE0`](../Engine-Core/debug-menu.md) Game state: set gil (on debug menu) |
-| [`0x0056D370`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) | calls | [`0x00253690`](party-list.md) Game state: get gil (on party list) |
+| [`0x003058B0`](menu-screens.md) | calls | [`0x00254EE0`](../Engine-Core/debug-menu.md) Game state: set gil (on debug menu) |
+| [`0x0056D370`](shop-screens.md) (on shop screens) | calls | [`0x00253690`](party-list.md) Game state: get gil (on party list) |
 
 **Scripts and script commands** (explained on [gambit screen](gambit-screen.md), [generated function families](../Compiler-And-C-Runtime/generated-function-families.md), [license board screen](license-board-screen.md), [music table](../Sound-And-Music/music-table.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [starting inventory](../Party/starting-inventory.md))
 
@@ -1431,7 +2494,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | [`0x002D78B0`](menu-screens.md) | is called by | [`0x005109B0`](menu-screens.md) |
 | [`0x002D7B40`](menu-screens.md) | is called by | [`0x005117B0`](menu-screens.md)<br>[`0x00511920`](menu-screens.md) |
 | [`0x002D7CB0`](menu-screens.md) | is called by | [`0x00510A40`](menu-screens.md)<br>[`0x00510AE0`](menu-screens.md) |
-| [`0x002DEE50`](../Sound-And-Music/music-table.md) (on music table) | is called by | [`0x00340260`](../Sound-And-Music/music-table.md) (on music table)<br>[`0x00345B60`](../Sound-And-Music/music-table.md) (on music table) |
+| [`0x002DEE50`](menu-screens.md) | is called by | [`0x00340260`](../Sound-And-Music/music-table.md) (on music table)<br>[`0x00345B60`](../Sound-And-Music/music-table.md) (on music table) |
 | [`0x0037CB50`](menu-screens.md) | is called by | [`0x0034E3E0`](../Characters-And-Objects/actor-model-rebuild.md) (on actor model rebuild) |
 | [`0x00394460`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) | is called by | [`0x00511EA0`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) |
 
@@ -1442,5 +2505,14 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x0035D530`](menu-screens.md) | is called by | [`0x003C63A0`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack) |
+
+**Input gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x002E1C20`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
+| [`0x002E1CA0`](../Controls-And-Input/action-availability.md) (on action availability) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
 
 </details>

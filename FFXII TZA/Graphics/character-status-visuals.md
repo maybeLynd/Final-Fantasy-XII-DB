@@ -49,6 +49,21 @@ bytes at `0x02B59D80`, one per battle-unit slot, skipping records whose word `+0
 
 </details>
 
+`0x004700C0(block, index)` zeroes the mask dword `+0x00` and the qwords `+0x08` and `+0x18`, stores `0xFFFF` in the
+dword `+0x04` and the index at `+0x10`¹. `0x0051E140(block, index)` stores the index at `+0x00`,
+zeroes the dword `+0x10`, the qwords `+0x28` and `+0x40` and the bytes `+0x1A`, `+0x32` and `+0x33`, and sets the
+bytes `+0x18`, `+0x19`, `+0x30` and `+0x31` to `0xFF`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004700C0`-`0x004700D3` |
+| ² | `0x0051E142`-`0x0051E162` |
+
+</details>
+
 Two readers give other code a record's dwords from `+0xC0`. `0x003E7D10(slot, n)` answers 0 while the byte `0x02B59D71` is
 set¹, for slot -1² and for a slot whose record has word `+0` at 0³. Callers pass a render record's dword `+0x6A4` as the slot (among them `0x0041C479`, `0x0041C677`,
 `0x00421446`, `0x00423CD6`, `0x00424DDA`, `0x0042506C`, `0x0042508C`, `0x004257E9`, `0x0042735C`, `0x0042C46A`, `0x00516499`), which the
@@ -221,6 +236,33 @@ above bit `0x1`, sets the shown and wanted looks (`+4`, `+5`) to `0xFF` and rele
 
 </details>
 
+Before those two calls each reset takes the render record the block's word `+0x04` names, when that word is not
+`0xFFFF` and the record's dword `+0x284` is not 0, and stores -1 in its dword `+0x6A4`; it zeroes the in-use word
+`+0x00` and, when the dword `+0x128` is not 0, passes it to `0x0024CFF0`¹.
+`0x003E7D50` does nothing for a block whose word `+0x00` is 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E75C9`-`0x003E760E`, `0x003E7D6F`-`0x003E7DB3` |
+| ² | `0x003E7D69` |
+
+</details>
+
+`0x0051DC60` sets the bytes `+0x18`, `+0x19`, `+0x30` and `+0x31` to `0xFF` and zeroes the bytes `+0x1A`, `+0x32` and
+`+0x33` and the qwords `+0x28` and `+0x40`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0051DC62`-`0x0051DC7D` |
+
+</details>
+
 ### The record mode
 
 `0x00428CD0(render record, mode)` stores the mode in byte `+0xBA` of the model instance¹ of the record and of
@@ -366,6 +408,22 @@ is the byte `+0xEA9` of the object behind render record `+0x108`¹.
 | | Code |
 |---|---|
 | ¹ | `0x00263E50` |
+
+</details>
+
+`0x00320CF0` takes the unit from `0x00236820(unit number)` and answers -1 when there is no such unit, its flag bit `0x10`
+is clear or it has no stats record¹. The status counts as set when its bit is in the stats
+dword `+0x64` or `+0x3C`². `0x00263E50` answers -1 for a null object and for one whose `+0x30` is
+null, and otherwise jumps to `0x0031B750` with the `+0x30` pointer³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00320CF8`-`0x00320D11` |
+| ² | `0x00320D13`-`0x00320D21` |
+| ³ | `0x00263E50`-`0x00263E62` |
 
 </details>
 
@@ -595,8 +653,22 @@ source entries `k` and `k + 1`:
 - `0x0046FBF0` doubles the counts `0x01F20530` to `0x01F2053C` and `0x01F20A98` and resamples the pulse table
   `0x01F20AA0` among others with `0x0033E5E0`; `0x00471100` stretches the two curves `0x01F21F40` and `0x01F22030`
   to 60 entries with `0x0033E310`.
+  `0x0046FBF0` stores the new counts first¹.
+  - It gives `0x0033E5E0` the table `0x01F20540` with the new `0x01F20530` and 3 as the third argument, then, each with 1 as
+    the third argument, `0x01F209F0`, `0x01F20AA0` and `0x01F20C80` with the new `0x01F20534`, `0x01F20538` and `0x01F2053C`, and
+    nine tables from `0x01F20E60`, `0x1E0` bytes apart, with the new `0x01F20A98`².
 - `0x00471330`, `0x004715F0` and `0x004718F0` double their counts and resample their float tables with
   `0x0033E310` and `0x0033E5E0`, and `0x004718F0` two byte tables with `0x0033ECE0`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046FBFF`-`0x0046FC4D` |
+| ² | `0x0046FC53`-`0x0046FCE5` |
+
+</details>
 
 The first of those counts, `0x01F20530` (50 in the file), sizes a curve of three floats per entry at
 `0x01F20540`. `0x0046FB40(t, out)` samples it at `t` from 0 to 1 (entry `t × (count − 1)`, clamped).
@@ -793,7 +865,7 @@ The samples come from the executable with sha256
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 16 calls with 8 other topics</summary>
+<summary>Show the 18 calls with 9 other topics</summary>
 
 **Enemy AI and gambits** (explained on [glossary](../Engine-Core/glossary.md), [gambit conditions](../Enemy-AI-And-Gambits/gambit-conditions.md), [frame update order](../Engine-Core/frame-update-order.md), [enemy ai](../Enemy-AI-And-Gambits/enemy-ai.md))
 
@@ -817,7 +889,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x0031B860`](../Battle-Actions/battle-log.md) Battle stats: find owning battle unit (on battle log)<br>[`0x0031E800`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Battle stats: get owning actor handle (on enemy order sets) |
+| [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula)<br>[`0x0031E800`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Battle stats: get owning actor handle (on enemy order sets) |
 
 **Gameplay** (explained on [enmity](../Enemy-AI-And-Gambits/enmity.md))
 
@@ -849,6 +921,14 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x0031EB20`](../Battle-Actions/action-definition-row.md) Battle menu: build command entry list (on action definition row)<br>[`0x00322A80`](../Battle-Actions/target-selection.md) (on target selection) |
+| [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x0031EB20`](../Menus-And-HUD/battle-menu.md) Battle menu: build command entry list (on battle menu)<br>[`0x00322A80`](../Battle-Actions/target-selection.md) (on target selection) |
+
+**Scripts and script commands** (explained on [verb dispatch](../Scripts-And-Script-Commands/verb-dispatch.md), [actor record](../Characters-And-Objects/actor-record.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x0024CFF0`](character-status-visuals.md) | is called by | [`0x00342A80`](../Scripts-And-Script-Commands/verb-dispatch.md) (on verb dispatch)<br>[`0x003433A0`](../Characters-And-Objects/actor-record.md) (on actor record) |
 
 </details>

@@ -518,9 +518,35 @@ ticket⁵.
   `+0x413` (descriptor `+0x24`);
 - the `@FMC` section goes to `+0x320`, or `@FRP` when the entry has no `@FMC`;
 - when an `@FRM` exists and is longer than its header, `+0x378` gets its payload offset and `+0x37C`
-  the second region's offset;
+  the second region's offset, the latter only when the section's dword `+0x38` is not 0; both stay -1 otherwise
+ ¹;
 - `0x0041CA70` picks the command block `0x004090D0(container, +0x31A, +0x31C & 0xFFF)` into `+0x368`, and
-  `0x0041CD30` positions each track on its first record, keeping the `0xFFFF` block apart.
+  `0x0041CD30` positions each track on its first record, keeping the `0xFFFF` block apart;
+- after `0x0041CA70` and `0x0046E420(+0x330, +0x338)` it answers 0 at once when the stream `+0x368` is null, and 1 on
+  every other path²;
+- before `0x0041CD30` it resets the tracks: word `+0x28` = 4, the `0x280` bytes at `+0x30` zeroed, and in each of the
+  four `0xA0`-byte tracks -1 at `+0x00`, `+0x50`, `+0x52` and `+0x68`, `0x1E0000` at `+0x18`, 30.0 at `+0x20` and
+  `0xFF` at `+0x94`³;
+- the skeleton is `0x002ED570(+0x330, +0x338)`, asked only when `+0x338` is not -1; with -1 no skeleton is fetched and
+  the next read uses a null pointer⁴. Its word `+0xA4` is first set to `0x19`
+ ⁵.
+  - Only when `0x0020E600` of its dword `+0x94` answers non-null does the payload come in: with an `@FRM` payload, byte
+    `+0x02` under mask `0x3F` replaces `+0xA4` and byte `+0x01` goes to `0x003E18D0`; without one `0x003E18D0` gets 4
+   ⁶.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041D314`-`0x0041D36E` |
+| ² | `0x0041D377`-`0x0041D395`, `0x0041D4A4`-`0x0041D4AB` |
+| ³ | `0x0041D39B`-`0x0041D41E` |
+| ⁴ | `0x0041D42F`-`0x0041D449` |
+| ⁵ | `0x0041D44F`-`0x0041D454` |
+| ⁶ | `0x0041D45B`-`0x0041D49F` |
+
+</details>
 
 Command `0x09`¹ starts a motion. For a command block with `+0x04 & 3` non-zero, the case of every shipped
 block, the motion is the `@FMN` at slot `(word +2 >> 1) + +0x2A` of the entry's container². The
@@ -585,9 +611,10 @@ The model binder `0x0041FCF0` also keeps the model's own first `@FMC` index at r
   `+0x54` in the resource that `0x00409F50` gives for `+0x50` in the bank `+0x48`².
 - `+0x78` gets slot 0 of the section at `+0x58` in the resource of `+0x52`³. Both go through
   `0x004096C0` and `0x00408F80`; a `+0x52` of `0xFFFF` gives `+0x78` = 0.
-- It walks the `@FMN` records from the start `0x00409190` gives, advancing by each record's length.
-  `0x00370E00` turns the node key into a bone, and `0x0041B550` sets up the record's nine channels in a
-  `0x108`-byte row (count at owner `+0x2BC`).
+- Unless the first index is `0xFFFF`, it walks the `@FMN` records from the start `0x00409190` gives, advancing by each
+  record's length. `0x00370E00` turns the node key into a bone, and for a bone of the asked layer `0x0041B550` sets up the
+  record's nine channels in a `0x108`-byte row (count at owner `+0x2BC`; [track
+  pairing](animation-playback.md#track-pairing-by-bone-id)).
 - `0x0041B550` stores the bone at row `+0x100`, the record's offset in the section at `+0xFC` and 0 at `+0x102`
  ⁴.
 - For channel `k`, 0 to 8, `0x0041B550` tests bit `1 << k` of the record word `+2`: a present channel goes to
@@ -640,33 +667,77 @@ count. A stream's flag byte also gives the run length in its low six bits: a run
 literals, or one when bit `0x40` is set, of one or two bytes by bit `0x80`, and the cursor moves past the run
 when its element reaches the length.
 
-- In the packed form `0x0041BA10` steps the frame cursor and `0x0041BC40` the value cursor, moving to
-  the next stream of the channel at the end of one; in the table form `0x0041B920` and `0x0041BB00` do
-  the same, with `0x0041B460` decoding a frame delta and `0x0041B3A0` a value (`literal × scale +
-  previous`).
+- In the packed form `0x0041BA10` steps the frame cursor and `0x0041BC40` the value cursor, moving to the next stream of
+  the channel at the end of one; in the table form `0x0041B920` and `0x0041BB00` do the same, with `0x0041B460` decoding a
+  frame delta and `0x0041B3A0` a value (`literal × scale + previous`).
+- Each answers 1 for a step or a move to the next stream, and 0, with the cursor unchanged, after the last stream
+ ¹.
 - The value steps are `binary32`: the literal goes through `cvtdq2ps`, then `mulss` and `addss`
- ¹, so a stored value is the result of those rounded steps.
+ ², so a stored value is the result of those rounded steps.
 - `0x0041A7F0(slot, @FMW)` reads the first frame delta of a channel; a delta of 0 marks the channel as
   a single key (`+0x04` = `0xFFFF`).
-- `0x0041A8E0(slot, @FMW, frame)` moves the key pair forward until the next key is past `frame`, and
-  also marks the channel single when its two key frames meet.
+  - With `@FMW` `+0x34` = 1 the delta is read in place from the channel bytes: a head byte with bit `0x40` puts it at
+    index 0, otherwise at the slot's byte `+0x12`; a head byte with bit `0x80` makes it two bytes, low byte first,
+    read as signed, otherwise one signed byte³.
+  - In every other case it comes from `0x0041B460(@FMW, 0x00409150(@FMW, slot word +0x00), slot + 0x10, frame)`
+   ⁴. The frame is the slot's word `+0x04`; the function answers the slot's float `+0x08`
+   ⁵.
+- `0x0041A8E0(slot, @FMW, frame)`, the seek, moves the key pair forward until the next key is past `frame` or the two
+  key frames meet. When they meet, the packed form also marks the channel single⁶; the table
+  form leaves the slot as it is⁷.
+- In both forms `0x0041A8E0` answers the value between the two keys⁸. When they meet, the table
+  form answers the previous value, because the two frames are equal. The packed form has set the slot's frame to -1 by
+  then⁹, so it answers a mix, `v1 + (frame + 1) / (next + 1) × (v2 - v1)`, with `next` the next key's
+  frame.
+- `0x0041A470`, the forward step, marks the channel single in both forms and answers the previous value
+ ¹⁰.
+- In the table form a first dword of `0x80000000` or more says that the channel has checkpoints: `0x1C`-byte records
+  from `+0x10`, their count at `+0x0C`. The seek first restores the slot from the last record before the first one
+  whose frame is past `frame`¹¹; with none it goes on from where the slot stands.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0041B427`-`0x0041B434`, `0x0041BD1D`-`0x0041BD2B` |
+| ¹ | `0x0041B95B`-`0x0041B9A5`, `0x0041BB62`-`0x0041BB8D` |
+| ² | `0x0041B427`-`0x0041B434`, `0x0041BD1D`-`0x0041BD2B` |
+| ³ | `0x0041A84E`-`0x0041A8A8` |
+| ⁴ | `0x0041A827`-`0x0041A83D` |
+| ⁵ | `0x0041A7F6`, `0x0041A8BE` |
+| ⁶ | `0x0041ABF6`-`0x0041AD25` |
+| ⁷ | `0x0041AA74`-`0x0041AA78` |
+| ⁸ | `0x0041AD29`-`0x0041AD8F` |
+| ⁹ | `0x0041AD22` |
+| ¹⁰ | `0x0041A636`-`0x0041A642` |
+| ¹¹ | `0x0041A924`-`0x0041A9D2` |
 
 </details>
 
 ### Applying a frame
 
-`0x0041ADA0(stream, …, entry, frame)`, from the seek `0x0041C850`, puts an entry at a frame: the frame
-modulo the `@FMN` duration (`+0x50`) becomes the entry's `+0x0C`, every channel moves there¹, and the bones are written. `0x00418880(stream, entry)`, from the walker, does the same
-work each frame for a playing entry (bit `0x2` of `+0x08`) whose word `+0x0A` is 1. Both take the bones
-from the model's bone array (`0x0020E600` of model `+0x84`, `0x290` bytes a bone) and the channel rows
-from the owner's `+0x2B8` block (`0x108` bytes a row, count `+0x2BC`).
+`0x0041ADA0(stream, …, entry, frame)`, from the seek `0x0041C850`, puts an entry at a frame. It works only for an entry
+with bit `0x2` of `+0x08` whose `+0x50` is not `0xFFFF`¹. A frame above 0 is taken modulo the
+`@FMN` duration (`+0x50`), a frame of 0 or less is kept, and the result becomes the entry's `+0x0C` as an unsigned
+number², so a negative frame would become a very large one. In a packed motion the record's
+mask picks the channels, and a channel without a current key (`0xFFFF`) stays out³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041ADEB`-`0x0041ADFA` |
+| ² | `0x0041AE51`-`0x0041AE76` |
+| ³ | `0x0041AEC0`-`0x0041AF23` |
+
+</details>
+
+Each moves there¹, and the bones are written. A bone whose byte `+0x28A` is 0 goes through `0x0041D6F0`
+instead². `0x00418880(stream, entry)`, from the walker, does the same work each frame for a
+playing entry (bit `0x2` of `+0x08`) whose word `+0x0A` is 1. Both take the bones from the model's bone array
+(`0x0020E600` of model `+0x84`, `0x290` bytes a bone) and the channel rows from the owner's `+0x2B8` block (`0x108`
+bytes a row, count `+0x2BC`).
 
 <details>
 <summary>Where in the code</summary>
@@ -674,6 +745,23 @@ from the owner's `+0x2B8` block (`0x108` bytes a row, count `+0x2BC`).
 | | Code |
 |---|---|
 | ¹ | `0x0041A8E0` |
+| ² | `0x0041AEF0`-`0x0041AF08` |
+
+</details>
+
+`0x0041C850(stream, frame)` walks the stream's `+0x28` states and calls `0x0041ADA0` for each one whose word `+0x0A` is 1¹. For an answer other than -1.0², with `n = (int)answer`, it runs for each step 1
+to `n`: `0x003B5C00` with the stream's `+0x35C`, `0x003AFB30` with its `+0x360`, and `0x0041E000(stream, state, step)`³. The last such answer is stored as a float at `+0x0C` of the record at the stream's `+0x18`,
+and the function answers `(int)` of it, or -1 when no state gave one⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041C87A`-`0x0041C8BF` |
+| ² | `0x01CEBC9C` |
+| ³ | `0x0041C8C4`-`0x0041C908` |
+| ⁴ | `0x0041C91F`-`0x0041C951` |
 
 </details>
 
@@ -761,13 +849,52 @@ the bone's byte `+0x28A`; it clears that bit on the non-zero-frame path too¹.
 
 </details>
 
+`0x00418880` keeps its own clock, with other gates than the simple clock `0x00418750`. It works for any entry with bit
+`0x2` of `+0x08`, whatever its state word. With a first motion index of `0xFFFF` it leaves out the pose and goes
+straight to the blend progress¹. Bit `0x40000` of the stream's `+0x0C` is tested only after the
+pose, so a frozen entry is still posed².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041893A`-`0x00418955` |
+| ² | `0x004191CD`-`0x004191DE` |
+
+</details>
+
+The end is reached when the new frame is above the end frame `+0x16` less `[0x01DFE0BC]`¹; the
+simple clock waits for the end frame itself. The loop count `+0x5E` then works as in the simple clock: at 0 the state
+becomes 2 and the count goes back to −1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00419232`-`0x0041923D` |
+| ² | `0x0041A3E6`-`0x0041A409` |
+
+</details>
+
 A bone whose byte `+0x28A` is 0 takes its rest pose from the skeleton
 instead (`0x0041D6F0`: `0x00409270` finds the node for the bone's `+0x27E` and `0x00409300` reads it, all
 of it into `+0xC0` when bone `+0x28B` bit `0x4` is set, else only the translation into `+0xF0`).
 
 `0x0041D180` copies the 48-byte template `0x02CA43D0` into a bone's `+0xC0` block; both appliers use it before rebuilding
 a pose. `0x0041BDC0`, given a bound track at `+0x70`, clears bit `0x80` of the entry's `+0x96`; for a packed motion it
-then restarts, in every row, each channel the mask names through `0x0041B650` at frame 0.
+then restarts, in every row, each channel that both the record's word `+2` and the row's `+0x102 >> 7` name, through
+`0x0041B650` at frame 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041BE60`-`0x0041BE82` |
+
+</details>
 
 With the entry's `+0x96` bit `0x10` set, `0x0041C260` (from `0x0041BEE0`) keeps each bone's current rotation `+0xC0`
 (through `0x0046D730`) at `+0x120` and the 32 bytes from `+0xF0` at `+0x130`, or only clears bit `0x400` of the skeleton
@@ -776,12 +903,23 @@ entry's word `+0x00` when that bit is set; with bit `0x20` set, `0x0041C200` cle
 
 ### Blending into a new motion
 
-While the entry's `+0x96` bit `0x10` is set, `0x00418880` cross-fades each bone whose `+0x28B` bit `0x2`
-is set. The progress `+0x98` advances each frame by `[0x01DFE0BC]` × `+0x9C`, and the blend ends (bit `0x10`
-cleared) once it passes 1.0. The weight is `+0x98` itself when the stream's word `+0x358` is 16 (the value
-authored command `0x08` stores); otherwise it is `+0x98` through the easing curve that the words `+0x358`
-and `+0x35A` (stored by command `0x2C`) select: `0x0046FAE0(+0x98, +0x358, +0x35A)`¹ reads
-`0x01F20E60 + ((a × 3 + b) × 0x1E0)`, 120 floats per curve at 60 fps.
+While the entry's `+0x96` bit `0x10` is set, `0x00418880` cross-fades each bone whose `+0x28B` bit `0x2` is set. Unless
+bit `0x10000000` of the stream's `+0x0C` is set¹, the progress `+0x98` advances each frame by `[0x01DFE0BC]`
+× `+0x9C`, and the blend ends (bit `0x10` cleared) once it passes 1.0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00419179` |
+
+</details>
+
+The weight is `+0x98` itself when the stream's word `+0x358` is 16 (the value authored command `0x08` stores);
+otherwise it is `+0x98` through the easing curve that the words `+0x358` and `+0x35A` (stored by command `0x2C`)
+select: `0x0046FAE0(+0x98, +0x358, +0x35A)`¹ reads `0x01F20E60 + ((a × 3 + b) × 0x1E0)`, 120 floats per
+curve at 60 fps.
 
 <details>
 <summary>Where in the code</summary>
@@ -848,6 +986,40 @@ the translation: `+0xF0` = weight × `+0x1B0` + (1 − weight) × `+0x130`, with
 | | Code |
 |---|---|
 | ¹ | `0x00477130` |
+
+</details>
+
+The three steps in full, `m[r][c]` being the float `4 * (4 r + c)` of a matrix, a quaternion `(x, y, z, w)` and
+`S(v) = [0x01F004E0 + 4 * (int(v / (2 * pi) * 32768.0) & 0x7FFF)]` the table sine:
+
+- `0x0046D730(q, m)`: with `tr = m00 + m11 + m22` at 0 or more, `s = sqrtf(tr + 1)`, `w = 0.5 * s` and, with
+  `f = 0.5 / s`, `x = (m21 - m12) * f`, `y = (m02 - m20) * f` and `z = (m10 - m01) * f`¹.
+  - Otherwise `i` is the axis of the greatest diagonal entry (1 over 0, and 2 over that, only when greater), `j` and
+    `k` the next two in the order of `0x01F20520` (1, 2, 0), `s = sqrtf(m[i][i] - (m[j][j] + m[k][k]) + 1)`,
+    `q[i] = 0.5 * s`, `f = 0.5 / s` or 0 for an `s` of 0, `w = (m[k][j] - m[j][k]) * f`,
+    `q[j] = (m[j][i] + m[i][j]) * f` and `q[k] = (m[k][i] + m[i][k]) * f`².
+  - Both end in `0x00476E70(q, q)`.
+- `0x00476F40(out, a, b, t)`: `d = a . b` over the four floats, and `-d` with `b`'s weight negated when `d` is below 0
+ ³. With `d > 1.0`, or with `S(acosf(d))` equal to 0, it copies `a` and answers 0.0
+ ⁴. Otherwise, with `th = acosf(d)`⁵, `out = ka * a + kb * b`,
+  `ka = S((1 - t) * th) / S(th)` and `kb = S(t * th) / S(th)`, and it answers the `d` it used⁶.
+- `0x00477130(m, q)`: with `s = 2 / (x^2 + y^2 + z^2 + w^2)`, or 0 when that sum is not above 0, and `xx = s * x * x`,
+  `xy = s * x * y` and so on, `wx = s * w * x`, `wy = s * w * y`, `wz = s * w * z`, the rows are
+  `(1 - (yy + zz), xy - wz, xz + wy, 0)`, `(xy + wz, 1 - (xx + zz), yz - wx, 0)`,
+  `(xz - wy, yz + wx, 1 - (xx + yy), 0)` and `(0, 0, 0, 1)`⁷.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046D73A`-`0x0046D7C5` |
+| ² | `0x0046D7CA`-`0x0046D8AE` |
+| ³ | `0x00476F57`-`0x00476FD6` |
+| ⁴ | `0x00476FE1`-`0x0047703F` |
+| ⁵ | `0x00861F56` |
+| ⁶ | `0x00477044`-`0x004770EF` |
+| ⁷ | `0x0047713A`-`0x004772CF` |
 
 </details>
 

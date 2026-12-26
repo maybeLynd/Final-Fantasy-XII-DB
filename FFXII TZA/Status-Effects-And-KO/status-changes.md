@@ -273,6 +273,25 @@ When presence changed, in this order¹:
 | 5 | **The status's own arm**, below. | `0x0030E729`-`0x0030E759` |
 | 6 | **The rebuild.** Unless flags bit `0x200` is set, `0x0030FED0` rebuilds the unit's derived stats and auto-statuses (`0x0030E816`-`0x0030E828`; [Augments](../Damage-And-Battle-Formulas/augments.md)). |   |
 
+### A status applied again
+
+When an action adds a status whose timed bit is already set, `0x0030E360` returns at once¹, so nothing is
+cancelled and no message or motion follows. The timers start again all the same: the result carries a new duration and
+beat, and the applier copies them after that call, whether the bit changed or not². For Regen
+that restarts the wait for the next heal as well. Only a status whose row has flag `0x20` gets that far
+([Statuses](statuses.md)), and none that gear also gives³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0030E526` |
+| ² | `0x003115B6`-`0x00311606` |
+| ³ | `0x00387D7C`-`0x00387DC6` |
+
+</details>
+
 ### Each status's arm
 
 The byte table `0x0030E8C4` sends each status to one of eight arms of `0x0030E8A4`. The arms run only when the

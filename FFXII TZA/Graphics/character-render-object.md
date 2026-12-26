@@ -56,32 +56,35 @@ A record keeps its object key at `+0x6B0` and the object at `+0x6B8`. The manage
   objects keyed by the description's `+0x2A0`. With no parked object it allocates `0x668` bytes,
   constructs² and runs setup (vtable slot 2). With one it takes it out of the cache and
   resets it³. Either way the object is appended to the manager's live list.
+  - `0x001BAFF0(cache, key)` searches the tree whose root is at `+0xC8` and whose end node is `+0xB8`, by the signed
+    dword key at node `+0x20`, and answers the qword at the node's `+0x28`, or 0 when no node holds the key
+   ⁴.
 - `0x001BD4A0` takes the object parked last under that key (the back of its list, `0x001BD566`), resets it with the new
-  key before it unlinks it, and erases the key's map entry when the list is left empty⁴. A
-  new object is counted in manager `+0xFC`⁵, and its setup gets the key and the description.
+  key before it unlinks it, and erases the key's map entry when the list is left empty⁵. A
+  new object is counted in manager `+0xFC`⁶, and its setup gets the key and the description.
 - The live list is the vector of object pointers at manager `+0x00`, grown by `0x001AB570` when it is full;
-  `0x001BD4A0` returns the object⁶.
+  `0x001BD4A0` returns the object⁷.
 - `0x0017F100(object)` returns it: `0x001BD840` removes it from the live list and parks it in the cache under
   its model key (`0x001F6E60`, the description's `+0x2A0`). The record's teardown `0x004200A0` calls it and
   clears `+0x6B8`.
-- `0x0017F100` does nothing when the manager `0x001BDAB0()` or the object is null⁷.
+- `0x0017F100` does nothing when the manager `0x001BDAB0()` or the object is null⁸.
   `0x001BD840` parks an object only when it finds it in the live vector: it appends `{object, 3}` to its key's list
-  and moves the vector's last element into the freed place⁸. It ends with a jump to the
-  bare `ret` `0x0016D6A0` with the text `Can't find character object when try to remove it!`⁹.
-- `0x001BDAC0(manager)`, the manager's update, is called on every pass of the pump `0x0017D6E0`¹⁰. It ages
+  and moves the vector's last element into the freed place⁹. It ends with a jump to the
+  bare `ret` `0x0016D6A0` with the text `Can't find character object when try to remove it!`¹⁰.
+- `0x001BDAC0(manager)`, the manager's update, is called on every pass of the pump `0x0017D6E0`¹¹. It ages
   the parked objects only on the pump's first pass, while `0x0017D980()` is 0 (the dword `0x01F7F4B8`, stored 0 at
   `0x0017D706` and 1 at `0x0017D846` before each further pass), and while the dword `0x01FD4A68` is 0
- ¹¹.
-- Each such walk lowers a non-zero count of the `{object, 3}` entries by 1¹²; at 0 it calls the object's
-  teardown, slot 3¹³, which returns non-zero, since every parked object is ready (see the ready byte).
-  `0x001BDAC0` then clears the entry's object pointer and frees the 0x20-byte entry¹⁴; the
+ ¹².
+- Each such walk lowers a non-zero count of the `{object, 3}` entries by 1¹³; at 0 it calls the object's
+  teardown, slot 3¹⁴, which returns non-zero, since every parked object is ready (see the ready byte).
+  `0x001BDAC0` then clears the entry's object pointer and frees the 0x20-byte entry¹⁵; the
   object's own block is not freed.
 - A key whose list is left empty loses its map entry, and the manager's key count `+0x48` falls by 1
- ¹⁵.
-- `0x001BDAC0` then sets byte `+0x4B5` to 1 on every non-null object in the live list¹⁶, when
+ ¹⁶.
+- `0x001BDAC0` then sets byte `+0x4B5` to 1 on every non-null object in the live list¹⁷, when
   the list is non-empty and either the dword at `0x001C1990()` (`[0x01F81268]`) is 1 or byte `+0xDCC` of the
-  `[0x01F7F598]` object is set¹⁷; the two gates of the parked walk do not apply to it
- ¹⁸.
+  `[0x01F7F598]` object is set¹⁸; the two gates of the parked walk do not apply to it
+ ¹⁹.
 - When the record has a parent with an object, `0x0053AB50` attaches the two through `0x0017EF60` →
   `0x001BD630`, with a per-bone map at record `+0x6D0`.
 
@@ -93,21 +96,22 @@ A record keeps its object key at `+0x6B0` and the object at `+0x6B8`. The manage
 | ¹ | `0x001BAFF0` |
 | ² | `0x001F4DA0` |
 | ³ | `0x001F89E0` |
-| ⁴ | `0x001BD57E`-`0x001BD5CE` |
-| ⁵ | `0x001BD54F` |
-| ⁶ | `0x001BD5D3`-`0x001BD5FF` |
-| ⁷ | `0x0017F109`-`0x0017F116` |
-| ⁸ | `0x001BD870`-`0x001BD902` |
-| ⁹ | `0x001BD907`-`0x001BD92F` |
-| ¹⁰ | `0x0017D783` |
-| ¹¹ | `0x001BDACB`-`0x001BDAE0` |
-| ¹² | `0x001BDB67` |
-| ¹³ | `0x001BDB2E` |
-| ¹⁴ | `0x001BDB35`-`0x001BDB62` |
-| ¹⁵ | `0x001BDB77`-`0x001BDB9B` |
-| ¹⁶ | `0x001BDC10`-`0x001BDC34` |
-| ¹⁷ | `0x00189120`, `0x00187530` |
-| ¹⁸ | `0x001BDBCA`-`0x001BDC04` |
+| ⁴ | `0x001BAFF0`-`0x001BB03B` |
+| ⁵ | `0x001BD57E`-`0x001BD5CE` |
+| ⁶ | `0x001BD54F` |
+| ⁷ | `0x001BD5D3`-`0x001BD5FF` |
+| ⁸ | `0x0017F109`-`0x0017F116` |
+| ⁹ | `0x001BD870`-`0x001BD902` |
+| ¹⁰ | `0x001BD907`-`0x001BD92F` |
+| ¹¹ | `0x0017D783` |
+| ¹² | `0x001BDACB`-`0x001BDAE0` |
+| ¹³ | `0x001BDB67` |
+| ¹⁴ | `0x001BDB2E` |
+| ¹⁵ | `0x001BDB35`-`0x001BDB62` |
+| ¹⁶ | `0x001BDB77`-`0x001BDB9B` |
+| ¹⁷ | `0x001BDC10`-`0x001BDC34` |
+| ¹⁸ | `0x00189120`, `0x00187530` |
+| ¹⁹ | `0x001BDBCA`-`0x001BDC04` |
 
 </details>
 
@@ -154,7 +158,7 @@ Slot 2, `0x001F6E70(object, key, description)`:
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | stores the key at `+0x480`, creates the companion at `+0x28` (`0x001F5B80(0x01F82F10)`, which points back at the object), and sets `+0x499` when the key is one of six in the table at `0x01DFE1B0`; |   |
+| 1 | stores the key at `+0x480`, creates the companion at `+0x28` (`0x001F5B80(0x01F82F10)`, which points back at the object), and sets `+0x499` when the key is one of six in the table at `0x01DFE1B0`; `0x001F5B80(pool)` answers 0 while the pool's free count `+0x48` is 0.<br>• Otherwise it takes the node at `+0x30`, keeps the qword at the node's `+0x20` as its answer, lowers the count and unlinks the node with `0x0016D6D0` and `0x0016DA60`. It hands the node's `0x28` bytes back through slot `+0x18` of the allocator at `+0x50` and adds the answer to the set at `+0x58` with `0x00199DB0`; | `0x001F5B86`-`0x001F5BB8`<br>`0x001F5BBD`-`0x001F5BF0` |
 | 2 | stores the description at `+0x488`, and for a key of 0 or more the character's shadow model at `+0x490`: the record filed under `-2 - key`, which holds the model's `chr_shadow` list ([Prefetch manifests](../Game-Files-And-Data-Tables/prefetch-manifests.md)); | `0x001F6EF7`-`0x001F6F15` |
 | 3 | makes the shadow model's mesh instance, keeps it at `+0x50` and binds its material into the template record embedded at `+0x78` through the binder `0x001F7790`; every shipped shadow model has one mesh with one instance (588 of 588 in the [shadow meshes table](../PhyreEngine/phyre-asset-files-meshes-chr_shadow.tsv)); | `0x001F7066`-`0x001F7076`<br>`0x001F70F3` |
 | 4 | makes one mesh instance per mesh of the model at `+0x488` into the vector at `+0x30` and appends one `0x318` record per mesh to the vector at `+0x58`, binding it by name or copying an existing record for the same parameter set; | `0x001F7305`-`0x001F732F` |
@@ -250,11 +254,22 @@ record `+0x284` bit `0x1000`⁴, slots 22, 23, 24, 15, slot 26 with the record's
 
 </details>
 
-Slot 16, `0x001FA3D0`, builds the object's draw list. For each mesh instance in the vector at `+0x30` and each
-part descriptor (32 bytes) whose two id bytes and `+0x49C` match a mesh, it picks a technique table by
-the part's kind byte (`0x01DFE1D0`, `0x01DFE2F0`, or `ChrOpaque` for kinds above `0x10`), switches to the
-`0x01F83020` / `0x01F83040` set while `+0x4A8` is below 0.75, then calls slots 19, 20 (kinds 2, 5, 10, 13),
-10 and 13 for the part, and hands the list to `0x0060E960`.
+Slot 16, `0x001FA3D0`, builds the object's draw list.
+
+For each mesh instance in the vector at `+0x30` and each part descriptor (32 bytes) whose two id bytes and `+0x49C`
+match a mesh, it picks a technique table by the part's kind byte (`0x01DFE1D0`, `0x01DFE2F0`, or `ChrOpaque` for kinds
+above `0x10`), switches to the `0x01F83020` / `0x01F83040` set while `+0x4A8` is below 0.75, then calls slots 19, 20
+(kinds 2, 5, 10, 13), 10 and 13 for the part, and hands the list to `0x0060E960`, which keeps it only when the
+instance's `+0x98` and the count are both non-zero, so an empty list leaves the old one in place¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0060E96F`-`0x0060E9A6` |
+
+</details>
 
 The slot-24 call in `0x0053AB50` goes through the null-safe wrapper `0x0017F200`, and `0x0017F250` calls
 slot 18, `0x001FAFB0`, the same way for the texture-rectangle copy `0x00477B10`. Slot 18 appends a `0x24`-byte element (two bytes and four 8-byte values) to the vector
@@ -339,18 +354,18 @@ null record and otherwise calls `0x0063ABF0([0x01F82E50], record +0x00)`, or `0x
 
 ### The bone palette
 
-Slot 26, `0x001FAA10(object, palette)`, reads each mesh's bone names: the decimal digits before the
-first `_` give the palette index. It copies that 64-byte matrix into the mesh's bone matrix with the
-first two components of every row negated (`xorps` with `0x80000000`). Rows 0 to 2 keep their fourth component,
-and in row 3 the fourth is forced to 1.0¹. It does the same for the single mesh at
-`+0x50`, and does not test `+0x4B4`.
+Slot 26, `0x001FAA10(object, palette)`, reads each mesh's bone names: the decimal digits before the first `_`, other
+characters passed over, give the palette index, 0 without a digit¹. Nothing bounds the index.
+It copies that 64-byte matrix into the mesh's bone matrix with the first two components of every row negated (`xorps`
+with `0x80000000`). Rows 0 to 2 keep their fourth component, and in row 3 the fourth is forced to 1.0². It does the same for the single mesh at `+0x50`, and does not test `+0x4B4`.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x001FAADE`-`0x001FAB99` |
+| ¹ | `0x001FAA80`-`0x001FAAD0` |
+| ² | `0x001FAADE`-`0x001FAB99` |
 
 </details>
 
@@ -531,9 +546,26 @@ the bank's byte `+0x62` is 0; 1 takes the `0x004781A0` walk below and any other 
 
 </details>
 
+Both walks go through the bank walker `0x00520010(bank, callback, bank)`. For byte `+0x62` at 1 it is the last call, a
+jump, with `0x004781A0`¹. For 0 the word `+0x60` is set to -1 first and the callback is
+`0x004781E0`². The sorted walk then takes each instance from `0x002ED570(bank, index)` and the next
+index from the instance's word `+0x02`, ending at -1³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00477F54`-`0x00477F66` |
+| ² | `0x00477F6B`-`0x00477F7F` |
+| ³ | `0x00477FA0`-`0x00477FA6`, `0x0047800B`-`0x00478013` |
+
+</details>
+
 The test: while `0x00229EA0` (the byte `0x02064AD3`) is 3, an instance is drawn when `0x002EF010` gives 1 for its
 entry's `+0xA8`, and otherwise when it gives 0¹. `0x00504700` makes the extra call as
 `0x0053D780(instance, 1, 1)` and always ends with a jump to `0x0053D780(instance, 1, 0)`².
+For an instance whose `+0x40` is -1 the entry pointer is 0 and the test loads the dword at address `0xA8`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -542,6 +574,7 @@ entry's `+0xA8`, and otherwise when it gives 0¹. `0x00504700` makes the extra c
 |---|---|
 | ¹ | `0x00477FD0`-`0x00478006` |
 | ² | `0x00504706`-`0x0050472E` |
+| ³ | `0x00477FBB`-`0x00477FC2`, `0x00477FDA`, `0x00477FF4` |
 
 </details>
 
@@ -599,6 +632,18 @@ constructs `+0x3E0` with `0x00633040`. It writes the values listed below and zer
 |---|---|
 | ¹ | `0x001F4E88`-`0x001F4F7C` |
 | ² | `0x001F4F80`-`0x001F4F8C` |
+
+</details>
+
+`0x00633040(object)` runs `0x00633070` on the object, points the qwords `+0x88` and `+0x90` at `+0x88`, zeroes `+0x98` and
+returns the object¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00633049`-`0x0063305F` |
 
 </details>
 
@@ -726,6 +771,21 @@ any, back to their allocators (slot 3, with the capacity in bytes). It ends with
 
 </details>
 
+`0x006336E0(cluster)` calls `0x0063A570(cluster)`. A non-null `+0x78` gets `0x0063D6B0(+0x78, cluster)` and is zeroed. A
+non-null `+0x98` is destroyed with `0x006336E0` and freed with `0x00584730`, and `+0x98` is zeroed either way. It ends
+with `0x0063A570(cluster)` again, `0x00680030(cluster + 0x50)` and `0x00633790(cluster)`¹. The base
+destructor `0x00212C80` only stores the vtable `0x00906D10` at `+0x00`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006336F7`-`0x00633756` |
+| ² | `0x00212C80`-`0x00212C87` |
+
+</details>
+
 Slots 6, 7, 10, 12, 14, 19 and 20 are `0x001F9FF0`, `0x001FB080`, `0x001F8C00`, `0x001F8C70`, `0x001FA0A0`,
 `0x001F8D10` and `0x001FA0E0`. Every access found is in [the object](character-render-object-character-render-object-accesses.tsv),
 [instance](character-render-object-render-model-instance-accesses.tsv) and
@@ -782,7 +842,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x00263560`](../Scripts-And-Script-Commands/world-lock.md) (on world lock)<br>[`0x0026A1D0`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata)<br>[`0x00379070`](../World-Areas-And-Travel/doors-gates-and-map-changes.md) (on doors gates and map changes)<br>[`0x003791C0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003792D0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003DAA20`](../Engine-Core/frame-update-order.md) (on frame update order) |
+| [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x0026A1D0`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata)<br>[`0x00379070`](../World-Areas-And-Travel/doors-gates-and-map-changes.md) (on doors gates and map changes)<br>[`0x003791C0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003792D0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003DAA20`](../Engine-Core/frame-update-order.md) (on frame update order) |
 
 **Party** (explained on [player movement](../Movement-And-Pathfinding/player-movement.md), [actor managers](../Characters-And-Objects/actor-managers.md))
 

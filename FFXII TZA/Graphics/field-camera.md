@@ -33,6 +33,17 @@ which runs `0x0032AEC0` on the follow camera at controller `+0x2B0`³.
 
 </details>
 
+`0x003D9930` first copies the controller's dword `+0x64` to `+0x3CC`, the follow camera's look height `+0x11C`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003D9930`-`0x003D9940` |
+
+</details>
+
 Once the field is loaded, also when `go` is 0, it then replaces the view's `+0x00` and `+0x04` with `0x02098DE0` and
 `0x02098DE4` while the byte `0x02098DE8` is set, else with `0x0209A6EC` and `0x0209A6F0`¹. Two hold
 bytes decide whether `0x003D9930` runs²:
@@ -118,8 +129,9 @@ deflection `+0x370` as it was.
 </details>
 
 The followed transform at controller `+0x630` gives the position and the leader's facing, taken as
-`atan2(+0x18, +0x10)`¹. The look point is that position raised by `+0x11C`, 1.3². When the position moves more than `0.1 × [0x01DFE0BC]` in a frame, `0x0032CE40` sets bit
-`0x8000000` of the state word `+0xC0`.
+`atan2(+0x18, +0x10)`¹. The look point is that position raised by `+0x11C`². `0x0032B790` stores
+1.3 there, but each frame `0x003D9930` loads it from the controller's `+0x64`, which `0x003D99B0` sets to 1.3. When the
+position moves more than `0.1 × [0x01DFE0BC]` in a frame, `0x0032CE40` sets bit `0x8000000` of the state word `+0xC0`.
 
 <details>
 <summary>Where in the code</summary>
@@ -128,6 +140,22 @@ The followed transform at controller `+0x630` gives the position and the leader'
 |---|---|
 | ¹ | `0x0032CE40` |
 | ² | `0x0032B1C0` |
+
+</details>
+
+`0x0032CE40` does nothing for a null followed transform `+0x2C0`. It stores the position at `+0xE0` to `+0xE8` and the
+facing at `+0xF0`¹. When the three floats equal those at `+0xD0` to `+0xD8` it changes no bit.
+Otherwise it clears bit `0x20000000` and sets bit `0x10000000`, after setting bit `0x8000000` for a move above
+`0.1 × [0x01DFE0BC]`². It always answers 1³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032CE46`-`0x0032CE8E` |
+| ² | `0x0032CE96`-`0x0032CF39` |
+| ³ | `0x0032CF43` |
 
 </details>
 
@@ -212,6 +240,20 @@ Each frame `0x0025A180(actor, slot)` copies the leader's transform (the block at
 `+0xC0` → `+0x138` object) into the target pose and blends start to target by the weight into the
 followed transform `+0x630` ([player movement](../Movement-And-Pathfinding/player-movement.md)).
 
+`0x0025A180` does nothing for a null actor, a null `+0xC0` or a null `+0x138`¹. It copies `0xB0`
+bytes, calls `0x00259510(followed transform, start pose, target pose, weight +0x840)` and stores 4 in the word `+0x50`
+of the followed transform, controller `+0x680`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0025A180`-`0x0025A1BC` |
+| ² | `0x0025A1C2`-`0x0025A266` |
+
+</details>
+
 ### Resetting the follow camera
 
 `resetbehindcamera` (`0x0288`, `0x00343340`) pops two floats and passes the first popped to `0x00259620`
@@ -227,6 +269,9 @@ and the second to `0x0025A0C0`.
 - `0x0025A0C0(heading)` wraps the heading into −π to π, keeps it at `0x02098E00`, and on both follow
   cameras sets the three heading copies `+0x30`, `+0x70` and `+0xB0` to the heading plus π
  ³.
+- `0x0025A0C0` wraps by adding π, or −π for a negative heading, taking off `(int)(x / 2π)` whole turns of 2π and
+  taking the π off again⁴. `0x0032B880(camera, h)` also clears the bytes `+0x00`, `+0x40` and
+  `+0x80`⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -236,6 +281,8 @@ and the second to `0x0025A0C0`.
 | ¹ | `0x003D9B80` |
 | ² | `0x0032B8B0` |
 | ³ | `0x0032B880` |
+| ⁴ | `0x0025A0CF`-`0x0025A11E` |
+| ⁵ | `0x0032B888`-`0x0032B8A1` |
 
 </details>
 
@@ -245,8 +292,8 @@ applies `0x02098DFC` and `0x02098E00` again the same way.
 ### The camera types
 
 At start-up `0x0022A0B0` runs `0x00259DF0`, which files a read of file kind 9¹; its completion
-`0x00259370(table)` keeps the table at `0x02098DF0`, or 0 when the file is empty, and when the table's count `+0x04` is
-above 0 sets `0x02098DF8` to type 0 and copies it with `0x00259FE0`².
+`0x00259370(table)` keeps the table at `0x02098DF0`, and when the table is not 0 and its count `+0x04` is above 0 sets
+`0x02098DF8` to type 0 and copies it with `0x00259FE0`².
 
 <details>
 <summary>Where in the code</summary>
@@ -255,6 +302,24 @@ above 0 sets `0x02098DF8` to type 0 and copies it with `0x00259FE0`².
 |---|---|
 | ¹ | `0x0032E400`, `0x0032E620` |
 | ² | `0x00259370`-`0x0025938D` |
+
+</details>
+
+`0x00259DF0` takes the size of kind 9 file 3 from `0x0032E400(9, 3)`. For a size of 0 or less it stores 0 at `0x02098DF0`
+and files no read¹. Otherwise it calls `0x0036C1D0(6, 5)` and
+`0x0036C1A0(3)`, takes a buffer of that size from `0x0036A190`, calls `0x0036C110()` and `0x0036C140()` and files the read
+`0x0032E620(9, 3, buffer, size, options)`, whose options name the completion `0x00259370`². The
+options carry the buffer as a dword³, and `0x00259370` keeps its argument's low 32 bits, zero-extended⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00259DF6`-`0x00259E07`, `0x00259E7E`-`0x00259E81` |
+| ² | `0x00259E09`-`0x00259E6E` |
+| ³ | `0x00259E3C` |
+| ⁴ | `0x00259370`-`0x00259372` |
 
 </details>
 
@@ -334,6 +399,36 @@ controller holds at that moment².
 |---|---|
 | ¹ | `0x003D99DF`-`0x003D9AB0`, `0x003D9B3E` |
 | ² | `0x003D9C1F` |
+
+</details>
+
+The default pairs are (−0.7, 2.8), (0.0, 4.4), (0.3, 4.8), (1.4, 5.7), (4.5, 7.3), (5.0, 7.5) and (7.6, 8.8). Before
+them `0x003D99B0` sets bits `0x200002` of the flags `+0x190`, clears `+0x2A0` and stores 1.3 at `+0x64`, 2.0 at `+0x68`
+and 1.2 at `+0x218`¹. After the walk it stores 11.25 at `+0x28C`, 0.5 at `+0x290` and 25.0 at
+`+0x294`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003D99CE`-`0x003D9A05` |
+| ² | `0x003D9B54`-`0x003D9B68` |
+
+</details>
+
+The part the two share runs `0x0032B790` on the follow camera¹, clears bits `0x2D00` of the
+flags and sets bit `0x80`, stores 1 at `0x01EFE990`, 1 in the qword `+0x1AC`, −1.0 at `+0x208` and `+0x20C`, 1.0 at
+`+0x214` and −1 in the qword `+0x1C8`, and clears the qwords `+0x1B4`, `+0x1DC`, `+0x1F4` and `+0x1FC` and the
+dwords `+0x204`, `+0x21C` and `+0x2A4`; after the walk it clears the qword `+0x2A8`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003D9AB5`, `0x003D9B94` |
+| ² | `0x003D9ABA`-`0x003D9B48`, `0x003D9B99`-`0x003D9C24` |
 
 </details>
 
@@ -464,7 +559,10 @@ The level is `l = [camera + 0x7C] + [camera + 0xFC] / [camera + 0x100] + [camera
 ### Stick, mouse and recentre
 
 `0x0032C910` reads the dead zone `+0xF4` (`0x0046DB20`: 50) and the two camera axes `0x0046DB10(0)` and
-`0x0046DB10(1)`, centred at `0x80`, and the pad word `0x0036FF80()` (through `0x0046DB40`). While `+0x374` is 0 it takes 0 for both axes and the pad word¹, so the stick neither turns the camera nor starts a recentre:
+`0x0046DB10(1)`, centred at `0x80`, and the pad word `0x0036FF80()` (through `0x0046DB40`). `0x0046DB20()` answers
+`(int) 0x003590A0()`, the float without its fraction (`cvttss2si`, `0x0046DB24`-`0x0046DB29`). While `+0x374` is 0 it takes
+0 for both axes and the pad word¹, so the stick neither turns the
+camera nor starts a recentre:
 
 <details>
 <summary>Where in the code</summary>
@@ -588,6 +686,35 @@ with `h` the transform's `+0x6C` and `s` = `+0x64 × (1 − 0.5 × (y − [0x022
 
 </details>
 
+`0x0032D2E0` takes its matrix from `0x00202C70(local, 0x02AEDEF0)`. The eye it passes is
+`0x0032CD20(camera, 0, lift +0x128, 1.0)`, block 0's, the position is `+0xE0`, the segments are `+0x140`, and `y` is the
+orbit curve's height for block 0's level `+0x3C`: `x = 2.8 + 6 * level`, `y = 0.205 * x * x - 0.995 * x + 0.4788`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032D30C`-`0x0032D397` |
+
+</details>
+
+Each segment is `0x60` bytes, in the order `−s` side, upper, `+s` side and lower, with its start at `+0x00` and its
+end at `+0x10`. The side ends are at local y 0¹. The upper and lower ends do not go through the
+matrix: they are the eye with 2.0 added to its y and with 0.3 taken off it, each with w 1.0².
+Only the first three floats of the matrix's translation are written³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032C52B`-`0x0032C55D` |
+| ² | `0x0032C562`-`0x0032C5AC` |
+| ³ | `0x0032C445`-`0x0032C462`, `0x0032C519`-`0x0032C528` |
+
+</details>
+
 In `0x0032CF50` a hit is a non-negative answer, kept as a word at segment `+0x50`, and each cast passes mask 4¹. The bits follow the segment order: `0x1` the `−s` side, `0x2` the upper, `0x4` the `+s` side
 and `0x8` the lower segment.
 
@@ -663,8 +790,8 @@ uses the full distance to the look point and the root the horizontal one³.
 
 `0x0032BCC0(camera, out)` places the eye at full distance with no lift and stores the lift `0x0032BB00` gives for it at
 `+0x128`¹. It tests the eye placed with that lift and the distance scale `+0x120` with the wall
-contact `0x00232490`, which sets bit `0x20000` on a contact, and the full-distance eye with a ray²; a
-contact, or a ray shorter than 0.27, widens the polygon mask of the sweep that follows from 4 to `0xFFFF`³.
+contact `0x00232490`, after which `0x0032BCC0` sets bit `0x20000` on a contact, and the full-distance eye with a ray²; a contact, or a ray shorter than 0.27, widens the polygon mask of the sweep that follows from 4 to
+`0xFFFF`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -674,6 +801,21 @@ contact, or a ray shorter than 0.27, widens the polygon mask of the sweep that f
 | ¹ | `0x0032BD08`-`0x0032BD2D` |
 | ² | `0x00231690` |
 | ³ | `0x0032BD38`-`0x0032BDCA` |
+
+</details>
+
+`0x00232490(part, point, v)` builds a request on its stack: the routine `0x0022F8B0`, the part, the word `0x00233050(part)`
+answers, the byte 6, the point, a result dword of 0 and v. It hands the request to `0x0022F830` and answers the result
+dword¹. `0x0032BCC0` passes the collision part `+0x2C8`, the placed eye and 1², and sets the bit when the answer is not 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0023249A`-`0x002324DB` |
+| ² | `0x0032BD3D`-`0x0032BD50` |
+| ³ | `0x0032BD61`, `0x0032BDC6`-`0x0032BDCA` |
 
 </details>
 
@@ -736,6 +878,21 @@ adds the rates without the wall and auto terms² and places the orbit³.
 | ¹ | `0x003CC130`; `0x0032B4D8`-`0x0032B553` |
 | ² | `0x0032BA70` |
 | ³ | `0x0032DF40` |
+
+</details>
+
+`0x0032B4D0` also clears the byte `+0x80` after it sets the orbit look¹. With bit `0x10000000` set it clears
+the byte `+0x40` whether Camera Auto-Rotation is on or off². Only when `0x0032BEB0` answers 0 is its eye
+copied to `+0x2D0`; any other answer clears bit `0x4000000`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032B508` |
+| ² | `0x0032B553` |
+| ³ | `0x0032B59A`-`0x0032B5C2` |
 
 </details>
 
@@ -863,6 +1020,19 @@ blends the follow eye and look (`+0x2E0`, `+0x2F0`) toward the framing pair (`+0
 
 </details>
 
+`0x0032AEC0(camera, view, transform)` stores the transform at `+0x2C0` and does nothing more for a null one¹. It runs `0x0032B1C0` and then `0x0032B900`, whose answer says whether the camera is framing.
+While framing the count `+0x320` becomes `min(count + 1, cap)`, and otherwise `max(count - 1, 0)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032AEDD`-`0x0032AEF0` |
+| ² | `0x0032AF06`-`0x0032AF57`, `0x0032AF9A`-`0x0032AFB5` |
+
+</details>
+
 `0x0032AEC0` keeps what `0x0032C5E0` answers at `+0x324` when framing starts and when it ends¹.
 
 <details>
@@ -888,6 +1058,35 @@ the camera or the target is.
 
 </details>
 
+`0x0032C5E0` ends in `0x0032CC90` on the two headings¹. `0x0032CC90(a, b)` wraps both angles into
+−π to π and takes `d = b − a`. It answers 1 when `0 <= d <= π`, when `d >= 2π` or when `−2π < d < −π`,
+and 0 otherwise².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032C637`-`0x0032C647` |
+| ² | `0x0032CC90`-`0x0032CD11` |
+
+</details>
+
+When framing ends, with `0x01EED474` clear, `0x0032AEC0` first takes the heading from the framing look `+0x310` to the
+framing eye `+0x300`¹ and stores it as the camera's heading `+0x70`². It then
+clears the byte `+0x40` and runs `0x0032B1C0` a second time in the same call, before it calls `0x0032C5E0`³. So the follow camera goes on from the side the framing view was on.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003CC130` |
+| ² | `0x0032AFBD`-`0x0032AFF0` |
+| ³ | `0x0032AFF5`-`0x0032B01F` |
+
+</details>
+
 `0x0032D000` blends the eye linearly into `+0x330`; for
 the look it blends the heading, pitch and distance from eye to look of the two pairs¹ and places the
 published look `+0x340` from the blended eye with them².
@@ -899,6 +1098,21 @@ published look `+0x340` from the blended eye with them².
 |---|---|
 | ¹ | `0x003CC130` |
 | ² | `0x003CC2F0`, `0x0032D22A` |
+
+</details>
+
+`0x003CC130(from, to, heading, pitch, distance)` takes the difference `d = to - from` of the first three floats. The
+distance is `sqrtf(dx * dx + dy * dy + dz * dz)` and the heading `atan2f(dx, dz)`¹. It hands
+the axis (0, 1, 0) and the heading with its sign turned to `0x005068C0`, and what that builds with d to `0x00202B70`; the
+pitch is `atan2f` of the y and z that come back, with its sign turned².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003CC15D`-`0x003CC1E9` |
+| ² | `0x003CC1D3`-`0x003CC23A` |
 
 </details>
 
@@ -916,6 +1130,34 @@ to the travelled distance `+0x368`.
 |---|---|
 | ¹ | `0x003CC080` |
 | ² | `0x001825C0` |
+
+</details>
+
+`p` is `powf(count / cap, 0.16)`¹. The depth `z` is the third float of the view's look `+0xA0`
+after `0x00202B70` puts it through the view's `+0x20`, and the vector is `0x00203080(look +0xA0, eye +0x90)` of the view
+through `0x00202DE0`². The request is `0x001825C0(1, distance, vector)`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032B053`-`0x0032B088` |
+| ² | `0x0032B08D`-`0x0032B0C7` |
+| ³ | `0x0032B0CC`-`0x0032B10A` |
+
+</details>
+
+`0x003CC080(view, eye, look, v)` copies the eye's four floats to the view's `+0x90` and the look's to `+0xA0`, stores v
+at `+0xC4` and 2 in the dword `+0xC0`, and ends in `0x003CBD60`¹. `0x0032AEC0` passes 0.0 as v².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003CC080`-`0x003CC0DC` |
+| ² | `0x0032B03E` |
 
 </details>
 
@@ -1097,7 +1339,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0031B8E0`](field-camera.md) | calls | [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) |
+| [`0x0031B8E0`](../Party/party-table.md) (on party table) | calls | [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) |
 | [`0x0031B950`](field-camera.md) | calls | [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) |
 
 </details>

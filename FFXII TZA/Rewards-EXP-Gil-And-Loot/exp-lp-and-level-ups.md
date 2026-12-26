@@ -74,6 +74,19 @@ indices coming from the enemy's definition row.
 
 </details>
 
+`0x0023A570` stores null for a row whose table is not loaded¹, and neither formula tests a row
+pointer before it reads the row².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0023A9A3`, `0x0023A9EA` |
+| ² | `0x002F8C73`-`0x002F8C85`, `0x002F8D07`-`0x002F8D19`, `0x002F912B`-`0x002F9140` |
+
+</details>
+
 ### EXP
 
 `0x002F8BB0(recipient, enemy)` computes one recipient's EXP:
@@ -205,10 +218,22 @@ whose augment byte `+0x1A` carries the augment:
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | When the recipient's stats byte `+0x69` or `+0x79` has bit `0x10` set, `level × LP × 5` is added to the kill's gil and the recipient's LP becomes 0 (see the gil page). |   |
-| 2 | Unless bit `0x4000` of `[0x02EBF190] + 4` is set, EXP is added to `+0x18C`, capped at 99,999,999. Bit `0x4000` is New Game- (see below). | `0x00236780` |
+| 2 | Unless bit `0x4000` of `[0x02EBF190] + 4` is set, EXP is added to the dword at `+0x18C` and the sum, read as unsigned, is capped at 99,999,999. Bit `0x4000` is New Game- (see below). | `0x00236780`<br>`0x00312432`-`0x00312444` |
 | 3 | The new level: starting from `+0x1C2`, the level rises while `0x002F8F20(level)` is positive and not above the EXP total. |   |
-| 4 | LP is added to `+0x190`, capped at 99,999, and metered as counter kind 11 (`0x00316A50(0xB, LP)`). |   |
+| 4 | LP is added to the dword at `+0x190`; the sum, read as unsigned, is capped at 99,999 and stored, and the LP is metered as counter kind 11 (`0x00316A50(0xB, LP)`, `0x00312475`-`0x00312496`). An amount of 0 takes the same path. |   |
 | 5 | `0x0030C650(record, newLevel, 0)` applies the level change. |   |
+
+`0x00323790(record, delta)` changes the LP total by a signed amount and treats the sum as signed: a negative sum becomes
+0 and a sum above 99,999 becomes 99,999¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00323790`-`0x003237BA` |
+
+</details>
 
 How bit `0x4000` gets set ([New Game+ and New Game-](strong-and-weak-mode.md)):
 

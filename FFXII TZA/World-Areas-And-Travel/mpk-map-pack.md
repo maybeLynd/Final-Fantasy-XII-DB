@@ -190,8 +190,9 @@ shape it is handed, `0x00468D87`-`0x00468D9F`); a kind 1 record as an ellipse of
 `+0x14` (`0x00468E50` through `0x00468580`).
 
 In all 461 sections the arrays follow in the order header, vertices, triangles, portals, regions, adjacency, grid,
-cell table, list pool, trailer; each starts on a multiple of 0x10, the gaps between them (2 to 16 bytes) are zero,
-and the section ends zero-filled to a multiple of 0x40.
+cell table, list pool, trailer; each starts on a multiple of 0x10, the gaps between them (2 to 16 bytes) are zero, and
+the section ends zero-filled to a multiple of 0x40. An empty trailer has no bytes of its own: in seven sections its
+offset lies 16 bytes past the section's end, with a count of 0.
 
 ### YM00, the world data
 
@@ -375,6 +376,21 @@ direction, or x 0.0001 and y 1.0 when all three are 0.
 
 </details>
 
+`0x001F08A0(object, vector, flag)` with a flag of 0 and the byte `+0xD8` set only clears `+0xD8`¹. Otherwise it stores -x, -y and z at `+0xDC` to `+0xE4`, and x, y and -z at `+0xFC` to
+`+0x104` and at `0x02CB8420` to `0x02CB8428`². The three at `+0xFC` are then normalised,
+`v / sqrtf(x*x + y*y + z*z)`, which is skipped for a length of 0, and `+0xD8` takes the flag³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001F08B1`-`0x001F08BF` |
+| ² | `0x001F08D1`-`0x001F094F` |
+| ³ | `0x001F0957`-`0x001F09D7` |
+
+</details>
+
 `0x003ED3F0` (tag 9) also passes a direction to `0x001F1590`, the same (0.0001, 1, 0) in field `0x11A`.
 
 The tag-28 chunk is published when a map binds: `0x003ED870`, called by `0x0026E960`, stores the world
@@ -549,11 +565,41 @@ The slot accessors take a slot number and test it against `0x02EBB6E0` and `+0x0
 
 </details>
 
+`0x00466C40(slot)` and `0x00466BB0(slot)` answer 0.0 for a slot below 0, a slot at or past `0x02EBB6E0`, or a slot whose
+`+0x08` is null¹. `0x00467660(slot, a, b)` stores nothing for such a slot;
+otherwise it stores `a` at `+0x3C` and `b` at `+0x40`, then raises `+0x3C` to the clip's start when the start is above
+`a` and lowers `+0x40` to the clip's end when `b` is above the end².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00466C40`-`0x00466C6F`, `0x00466BB0`-`0x00466BDF` |
+| ² | `0x00467660`-`0x004676AC` |
+
+</details>
+
 The draw code reaches targets through the tag-30 instances. `0x00466CB0(slot, idB, idA, mask)`
 returns the slot's first target when the clip's group is below 0x100 and its bit is in the
 instance's group mask, else the target whose `+0x46` (or map entry `+0x00`) equals `idB`, else the
 one whose `+0x44` equals `idA`. `0x002F6AB0` and `0x002F5550` call it with the instance record's `+0x02`
 and `+0x08` words and its group mask `+0x20`.
+
+`0x00466CB0` answers null while `0x02EBB6E0` is 0 or the slot's `+0x08` is null, and does not test the slot number¹. A negative `idB` skips the first search and a negative `idA` the second². With map entries, a match on `idB` answers the target whose number is the entry's signed word `+0x06`³. The `idA` search runs only for a clip whose `+0x2C` is 0, over the slot's target count
+`+0x32`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00466CC6`-`0x00466CF3` |
+| ² | `0x00466D21`, `0x00466D72` |
+| ³ | `0x00466DBD`-`0x00466DCA` |
+| ⁴ | `0x00466D77`-`0x00466DA2` |
+
+</details>
 
 When a slot's bit `0x10` is set, `0x002F5550` clears it and
 stores the target in each matching instance's 0x70-byte entry at `+0x50` while the slot plays
@@ -677,6 +723,75 @@ model-files page has the operation record).
 |---|---|
 | ¹ | `0x00468345`-`0x00468357` |
 | ² | `0x003CCC7E`-`0x003CCC93` |
+
+</details>
+
+`0x00468160` returns at once for a null chunk. It stores the sum of every group's `recordCount` at `0x02CA6020` and the
+first dword of its third argument, or 0 for a null one, at `0x02CA6024`; a sum of 0 ends it there¹. It takes the sum x `0x40` bytes at `0x02CA6010` and (`[0x02CA6024]` + the group count) x `0x400`
+bytes at `0x02CA6018`, both from `0x003EC8D0(6, size)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00468192`-`0x004681ED` |
+| ² | `0x004681F3`-`0x0046821C` |
+
+</details>
+
+Group g uses the `0x400` bytes at `[0x02CA6018]` + `0x400` x g as its palette. `0x003CCB60(source, palette, n)` gets the
+texture's source palette `0x0020E600(texture +0x18)` and its colour count, the word `+0x0A`, and answers the palette
+handle; the texture's dword `+0x20` + 4 x `slot` takes `0x0020E620(palette)`¹. Each entry of
+`[0x02CA6010]` holds the group number at `+0x00`, the record's number in the group at `+0x04` and the texture number at
+`+0x08`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00468289`-`0x004682EB` |
+| ² | `0x00468339`-`0x00468342` |
+
+</details>
+
+Each entry's `+0x10` to `+0x3F` take a copy of the record's `0x30` bytes; the copy's `+0x04` then holds the group's
+palette handle, and `0x003CCC20` is called with the copy¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00468345`-`0x00468357`, `0x004683CA`-`0x004683CE` |
+
+</details>
+
+A record of kind 4 builds a second palette only for the first such record of its group, at `[0x02CA6018]` + `0x400` x
+(the group count + the record's dword `+0x20`), from the entry of the third argument that dword names; the handle goes
+to the copy's `+0x20`, and a later kind-4 record of the group gets the same handle¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046835B`-`0x004683C3` |
+
+</details>
+
+After its records each group calls
+`0x001801A0(texture number, a, 3, b, c, palette, d, texture word +0x06, texture word +0x08, 0x0020E600(texture +0x14))`.
+By the texture's first byte: `0x13` or `0x1B` gives a = 5, b = `0x100`, c = 1, d = 0; `0x14`, `0x24` or `0x2C` gives a
+= 4, b = `0x10`, c = 1, d = 1; any other byte gives a = 5, b = `0x10`, c = `0x10`, d = 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046840F`-`0x00468491` |
 
 </details>
 
@@ -833,6 +948,23 @@ start, read by `0x002F4520`⁷ and `0x002F5550`⁸. `0x0022D7E0` passes a shown 
 
 </details>
 
+`0x0032A6E0(index, out)` takes background NPC `index` from `[[0x0209A670] + 0x1A0]` and the tag-0 transform row its `row`
+word names from `[[0x0209A670] + 0x188]`¹. `out+0x00` to `out+0x08` take the row's dwords `+0x30`
+to `+0x38`; `out+0x0C` and `out+0x10` take `sizeA` and `sizeB` / 4096, which are also stored with `sizeC` at
+`0x022D91B0` together with a fourth float, a stack dword the function never writes / 4096²; and
+`out+0x14` is `atan2f(row +0x28, row +0x20)`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032A6E6`-`0x0032A707` |
+| ² | `0x0032A729`-`0x0032A735` |
+| ³ | `0x0032A70E`-`0x0032A76E` |
+
+</details>
+
 ### Tags 31 and 17, the two collision parts
 
 Tag 31 is the map's collision part, the one bodies walk on and are swept against ([collision-mesh
@@ -933,6 +1065,19 @@ index, each below its section's tag-33 count), bank 2 nothing, and bank 3 the po
 | `+0x10` | `i16[3]` | vertex | vertex indices, sign-extended (`0x00231890` at `0x002318A7`, `0x00231A90` at `0x00231CAE`, `0x00231D19`, `0x00231D86`, `0x0022E7D0` at `0x0022E848`) |
 | `+0x16` | `i16[3]` | neighbour | the polygon across each edge, -1 for no neighbour (`0x0022F9B0` from `0x0022FB00`, `0x0022EAC0` at `0x0022ECFD`); -1 for all three in every tag-17 polygon |
 | `+0x1C` | `u32` | flags | bit `0x400` is tested by `0x0022E7D0` (`0x0022E93B`) and `0x0022EAC0` (`0x0022ECA2`): past the third edge there is no contact; set in 16,458 polygons; bits `0x3FF` carry values 0 to `0x3FF` that neither reads, and bits above `0x400` are 0 in all 754,558 |
+
+Three of the 754,558 polygons have no area, because two of their three vertices stand at the same point: 2923 and 2962
+of `pbc0109.mpk` (floor, type 0) and 69 of `rwf0101.mpk` (type 2). Their normals are zero, so the floor search
+`0x00231900` never picks the first two; it wants a normal with y above 0.001¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002319E0` |
+
+</details>
 
 `CollWallChunk` (`0x10` bytes, offsets from the start of the chunk+[sub-tag):
 
@@ -1065,6 +1210,35 @@ of 0xFFFF is a tombstone that every walker skips.
 | `+0x13` | `u8` | gate | a non-zero high nibble skips the mode step |
 | `+0x14` | `u8` | soundMode | the high nibble feeds `0x00363A90` |
 | `+0x15` | `i8` | effectArg | third argument of `0x0026FAD0`, negatives as 0; the walker's mode filter |
+
+`0x003E8190(id, aux, routine, argument)` clears bit `0x4000` of the id and answers 0 when the rest is not below the aux
+table's signed word `+0x00`¹. The signed word at `+0x02` + 2 x that index is an offset from
+`[0x02B5D080]` to a list, a signed count word and then that many words². It calls the routine
+with each word and the argument and returns the first answer other than 0, or 0 when there is none³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E81A0`-`0x003E81B1` |
+| ² | `0x003E81B8`-`0x003E81CB` |
+| ³ | `0x003E81D6`-`0x003E820E` |
+
+</details>
+
+`0x00363A90(i, a, b)` takes the emitter `0x00362DC0(i)` and does nothing for a null answer. The emitter's byte `+0x08`
+keeps its bits under the mask `0xE9`, takes bit `0x2` from bit `0x1` of `a` and bit `0x4` from bit `0x1` of `b`, and
+so loses bit `0x10`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00363A9F`-`0x00363AC2` |
+
+</details>
 
 On first touch `0x003E8020` runs `0x003E8990`, which clears state bits `0x8` and `0x10`, rewinds the animation
 slot (`0x00473500(slot, -1.0, -1.0)`), sets its rate to 0¹ and sets the sound emitter's
@@ -1398,7 +1572,7 @@ bytes.
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | Mode 0 returns at once when `0x02ADD0E0` is non-negative and equals `0x02ADD0DC`; its own index is not compared. Otherwise `0x00378230(1)` tears the previous packs down (when no load is pending, `0x0032F3D0(0)`) and `0x003784A0` releases the sound sections. So the bound block pack is kept only while one is bound and the last mode-1 index was 0:<br>• `0x02ADD0E0` only ever holds -1 or 0: -1 from the loader reset and from `0x003784A0` when it releases a bound block pack, otherwise the copy of `0x02ADD0E4` that `0x00378120` makes when it binds the pending block pack, and nothing writes `0x02ADD0E4`.<br>• `0x02ADD0DC` is written only by mode 1.<br>• `0x0032F3D0(0)` always answers 0: it answers 0 when `[0x02B62DAB]` is 1 or `[0x02B62DA8]` is 3, and otherwise 1 only when `0x005C5230(4)` is non-zero, which it never is. So `0x00378230(1)` runs on every mode-0 call that gets past the first test. | `0x00378AD6`-`0x00378AE6`<br>`0x00377D29`<br>`0x003784C9`<br>`0x00378175`-`0x0037817B`<br>`0x00378AC9`<br>`0x00408B30`, `0x00408B10`<br>`0x0032F3D8`-`0x0032F41F`<br>`0x00378AE8`-`0x00378AF5` |
+| 1 | Mode 0 returns at once when `0x02ADD0E0` is non-negative and equals `0x02ADD0DC`; its own index is not compared. Otherwise `0x00378230(1)` tears the previous packs down (when no load is pending, `0x0032F3D0(0)`) and `0x003784A0` releases the sound sections. So the bound block pack is kept only while one is bound and the last mode-1 index was 0:<br>• `0x02ADD0E0` only ever holds -1 or 0: -1 from the loader reset and from `0x003784A0` when it releases a bound block pack, otherwise the copy of `0x02ADD0E4` that `0x00378120` makes when it binds the pending block pack, and nothing writes `0x02ADD0E4`.<br>• `0x02ADD0DC` is written only by mode 1.<br>• `0x0032F3D0(0)` always answers 0: it answers 0 when `[0x02B62DAB]` is 1 or `[0x02B62DA8]` is 3, and otherwise 1 only when `0x005C5230(4)` is non-zero, which it never is. So `0x00378230(1)` runs on every mode-0 call that gets past the first test.<br>• After the same two tests, `0x0032F3D0` with an argument of 1 asks `0x005C5230(5)` and with an argument of 2 asks `0x005C5230(0xE)`; any other argument answers 1 without asking. | `0x00378AD6`-`0x00378AE6`<br>`0x00377D29`<br>`0x003784C9`<br>`0x00378175`-`0x0037817B`<br>`0x00378AC9`<br>`0x00408B30`, `0x00408B10`<br>`0x0032F3D8`-`0x0032F41F`<br>`0x00378AE8`-`0x00378AF5`<br>`0x0032F3EC`-`0x0032F414` |
 | 2 | Mode 1 drops the minimap texture (`0x003C63A0(0)`, `0x00378AA4`), stores the index at `0x02ADD0DC` and tears down with `0x00378230(releaseWorld)`. The argument is 0, keeping the mode-1 world object, only when `0x0032F3D0(0)` answers non-zero, the index equals the previous `0x02ADD0DC` and `0x02ADD0EA` is clear. `0x0032F3D0(0)` always answers 0, so mode 1 always passes 1 and the world object is released. | `0x00378AC9`, `0x00378ACF`<br>`0x00378AA9`-`0x00378AC3` |
 | 3 | When no load is pending, `0x00377DC0` requests the loose effect bank `PS2Data\efb\<zone>.efb` (completions `0x003788F0` in mode 1 to `0x02ADD050`, `0x003789A0` in mode 0 to `0x02ADD098`, bind bits `0x20` and `0x40`) and `0x00378030` requests the pack: `0x0032E400(4, index)` sizes it, `0x0036A190` allocates an arena block tagged `MapNo`, and `0x0032E620` submits the load with the completion `0x00378BC0` and the argument `block \| mode`. |   |
 | 4 | Mode 1 names the scene from the pack's path (`0x00379A10(4, index)`, with five alias pairs at `0x01EF9490`), which `0x001805D0` receives. |   |
@@ -1482,6 +1656,67 @@ which is `0x0036B980`:
 | 2 | The header length plus the sum of every non-zero size plus 0x40 must equal the arena block's own size, and the arena must have a free handle per extra section; otherwise 0 is returned and nothing is split. | `0x0036BA78`-`0x0036BAA2` |
 | 3 | Each non-zero section's 0x40 slot is overwritten with a copy of the arena block header (owner bytes, size `+0x18`, tag) and registered as a block of its own; a zero size yields a null slot. |   |
 
+`0x0036B980(flag, block, slots, max)` answers 0 for a null block before it writes anything¹. It zeroes the
+max slot qwords first, so a refused pack leaves every slot null². The arena is the record
+`0x022D7FD0` + `0xA8` x the byte `+0x03` of the block's header, the `0x40` bytes before the block, for a byte below
+`0xF`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036B995` |
+| ² | `0x0036B9AB`-`0x0036B9B8` |
+| ³ | `0x0036B9CE`-`0x0036BA05` |
+
+</details>
+
+Once the tests pass, the header block is cut down to its own length: the arena's counter at `+0x68` + 4 x the header's
+byte `+0x16` loses the old size `+0x18` and gains the new one, the word `+0x3E` is cleared, and the new `+0x18` is
+`(4 * (count + 1) + 0x3F) & ~0x3F`, a multiple of `0x40`¹. Each non-zero section then gets its
+header from the block's header: the bytes `+0x02`, `+0x03`, `+0x14` to `+0x17`, the word `+0x1E`, the dword `+0x30`
+and the name from `+0x34`, with its own size at `+0x18` and bit `0x1` of `+0x14` set².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036BAE8`-`0x0036BB09` |
+| ² | `0x0036BB35`-`0x0036BBAF` |
+
+</details>
+
+The section is registered with `0x0036A490(byte +0x03, header, size, serial)`, the serial being the arena's word
+`+0x60`, and linked after the header before it with `0x0036B7F0`¹. Its slot takes the address
+past its header as a zero-extended 32-bit value, or with a non-zero flag the handle that `0x0036C4B0` answers for that
+address². At the end the arena's word `+0x60` goes up by 1, the cut-down header block is freed
+with `0x00369860(block, 0)`, and the answer is the count³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036BB92`-`0x0036BBDC` |
+| ² | `0x0036BBE1`-`0x0036BC09` |
+| ³ | `0x0036BC31`-`0x0036BC40` |
+
+</details>
+
+Between `0x0036A490` and `0x0036B7F0` it writes the header's bytes `+0x02`, `+0x03` and `+0x16` into the section again,
+clears its word `+0x3E` and stores `0x0020E620(0x0020E600(header +0x30))` at its `+0x30`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036BBB3`-`0x0036BBD9` |
+
+</details>
+
 ### The dispatch
 
 With the 32 slot pointers, `0x00378BC0` keeps or frees each section and marks the kept ones in the
@@ -1515,14 +1750,33 @@ game faults there.
 
 </details>
 
+When `0x0036B970` answers 0 nothing is kept or freed and `0x00378BC0` goes straight to `0x00214B70`¹. In mode 0, slot 1 is stored at `0x02ADD070`, freed, and `0x02ADD070` is zeroed again²;
+`0x02ADD07C` is zeroed³; and bit `0x1` is set only when slot 10 is not null⁴. The
+slot 4 copy runs `0x0036C1D0(4, 5)` and `0x0036C1A0(3)` before the allocation and `0x0036C110()` and `0x0036C140()` after the
+label⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00378BF8`-`0x00378BFA`, `0x00378F4E` |
+| ² | `0x00378DF6`-`0x00378E19` |
+| ³ | `0x00378E2A` |
+| ⁴ | `0x00378E3E`-`0x00378E50` |
+| ⁵ | `0x00378CD5`-`0x00378D15` |
+
+</details>
+
 `0x00378BC0` then clears pending bits under mask `0x7FFFF` one by one and, when the pending word is empty, calls the binder
 `0x003775D0`; `0x00214B70` ends the completion.
 
 ### The bind
 
-`0x003775D0` consumes the bind word: bit `0x80` stores the `SP1` block at `0x022CBAF0`¹; bit `0x1`
+`0x003775D0` consumes the bind word: bit `0x80` stores the `SP1` block at `0x022CBAF0` (`0x003635C0`, which first clears the
+bytes `0x022CBA90` and `0x022CBA9A`); bit `0x1`
 walks the `SeSep` bank with `0x002DF070`, frees it and keeps the `SPP1` list at `0x022CBAF8` with the
-sound map number²; bit `0x10` publishes the `ACTL` block (`0x003E8940`, cleared again when its
+sound map number¹; bit `0x10` publishes the `ACTL` block (`0x003E8940`, cleared again when its
 version is not 1); bit `0x100` binds the lights (`0x0037AA90(block, 0)`) and refreshes with `0x003DE920(0, 1)`;
 bit `0x8` runs `0x00378120`, which:
 
@@ -1531,15 +1785,14 @@ bit `0x8` runs `0x00378120`, which:
 
 | | Code |
 |---|---|
-| ¹ | `0x003635C0` |
-| ² | `0x003635E0` |
+| ¹ | `0x003635E0` |
 
 </details>
 
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | makes the mode-1 `YM00` current and uploads picture 0 and placement 0; | `0x02ADCFF8`<br>`0x003C63A0`<br>`0x00379870` |
-| 2 | hands the mode-0 `YM00` to `0x0026E7D0` (its object at `0x0209A668`, the pack pointer kept at `0x02ADD000`) and the mode-1 one to `0x0026E760` (its object at `0x0209A670`), both built by `0x002F6AB0` from a 0x240-byte allocation; |   |
+| 2 | hands the mode-0 `YM00` to `0x0026E7D0` (its object at `0x0209A668`, the pack pointer kept at `0x02ADD000`) and the mode-1 one to `0x0026E760` (its object at `0x0209A670`), both built by `0x002F6AB0` from a 0x240-byte allocation;<br>• `0x0026E7D0(pack)` first releases `0x0209A670` and then `0x0209A668` with `0x003EC860(object, 0x0026EDB0)`, running `0x003ECF70()` and `0x0026E640()` between them. A null pack ends there with both released; otherwise the block `0x003EC8D0(6, 0x240)` is built with `0x002F6AB0(block, 0x003EC9A0(pack), 0)` and kept at `0x0209A668`. | `0x0026E7D9`-`0x0026E841` |
 | 3 | binds the navigation copy and copies the current environment record to `0x02ADD10C`-`0x02ADD114`; the verb `seteventfogcolor` (`0x0120`, `0x00351AA0`) later replaces the four bytes at `0x02ADD114` with its four arguments, each clamped to 0 to 255, `v < 0 ? 0 : v > 255 ? 255 : v` (`0x00351ADD`-`0x00351B18`, then `0x00379950`); | `0x02ADD008`, `0x00384160` |
 | 4 | stores the tag-11 chunk's vector `+0x10` at `0x02B3F560` when its `+0x1C` is non-zero, else (0, 100.0, 0) and a fourth float from a stack dword nothing in `0x00378120` sets, and calls `0x00332130(0)`. | `0x003AFD40`<br>`0x003781CF`-`0x0037821A` |
 
@@ -1680,6 +1933,18 @@ set to 0⁴. It leaves `0x02ADCFF0`, `0x02ADD080`, `0x02ADD068` and `0x02ADCFE8`
 
 </details>
 
+`0x0037AA50(group)` does nothing for a group above 4. For the `0x50`-byte record at `0x02EBF420` + `0x50` x group it
+zeroes the qwords `+0x00` to `+0x18` and the byte `+0x4C`, and leaves `+0x20` to `+0x4B`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037AA50`-`0x0037AA7B` |
+
+</details>
+
 The navigation copy it frees through `0x02ADD008`¹ is still named by `0x02ADCFE8`, but it is
 never bound a second time. `0x00384160` adds the block's address to each offset in place (`0x0020E600`, then
 `0x0020E620`), so a second bind of one block would move its offsets twice. `0x00378120` is the only reader of
@@ -1774,6 +2039,37 @@ at `+0x20`. `0x00467BF0` appends an entry (`0x005360C0`, which allocates the nod
 `0x00467B20` runs `0x00467B30` on the buffer (its callback at `+0x10`, then its 0x60-byte entry array at
 `+0x08` is freed) and frees the buffer.
 
+`0x00467BB0` also zeroes the qwords `0x02EBB6C0` and `0x02EBB6C8`¹. The append `0x005360C0(list, data)`
+takes its node from `0x003EC8D0(6, entry size + 0x10)`, stores the list at the node's `+0x00` and the old last node at
+`+0x08`, and links it in as the last node before the copy². `0x00467D00(buffer)` zeroes the
+buffer's dword `+0x00` and its qwords `+0x08`, `+0x10` and `+0x18`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00467BDA`-`0x00467BE1` |
+| ² | `0x005360D0`-`0x005360F9` |
+| ³ | `0x00467D00`-`0x00467D10` |
+
+</details>
+
+`0x00467CB0(buffer)` does nothing for a null buffer. It walks the list from its first node back to the list itself and
+passes every node whose qword `+0x30` is the buffer to `0x00536140`¹. `0x00536140(list, node)`
+links the node's two neighbours to each other, lowers the count `+0x14`, runs the release callback when there is one,
+frees the node with `0x003EC8A0` and answers the node before it, from which the walk goes on².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00467CB0`-`0x00467CEC` |
+| ² | `0x0053614A`-`0x00536179` |
+
+</details>
+
 The start-up initialiser `0x00266D10` resets the loader once through `0x00377CC0`: every section pointer
 and world object pointer is zeroed, `0x02ADD0E0` becomes -1, `0x02ADD118` 1 and `0x02ADD130` the text
 `none`, the start-up tables are requested again¹, and the pending and bind words² and `0x02ADD0EA` are cleared.
@@ -1817,6 +2113,23 @@ otherwise.
 |---|---|
 | ¹ | `0x002F6C42`, `0x002F6E0D`-`0x002F6E53` |
 | ² | `0x002F6E27` |
+
+</details>
+
+The cell number from `0x00233050` is raised by 3 x the word `+0x40` + 3 only when it is 0 or above; a negative answer is
+used as it is¹. A part id above `0x3FFF` in the cell's list is passed over². The
+colour's fourth float, `+0x3C` of the record, is 1.0 on the blend path³ and the dword `0x0209A3AC` on the
+fallback path⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00231ABB`-`0x00231ADB` |
+| ² | `0x00231B59` |
+| ³ | `0x00231CA0` |
+| ⁴ | `0x00231E08`-`0x00231E10` |
 
 </details>
 
@@ -1927,7 +2240,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0046AB10`](../Battle-Actions/battle-log.md) (on battle log) | calls | [`0x0031B860`](../Battle-Actions/battle-log.md) Battle stats: find owning battle unit (on battle log) |
+| [`0x0046AB10`](../Battle-Actions/battle-log.md) (on battle log) | calls | [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula) |
 | [`0x0046AB10`](../Battle-Actions/battle-log.md) (on battle log) | is called by | [`0x00469EC0`](../Battle-Actions/battle-log.md) Battle formula: dispatch post result events (on battle log) |
 
 </details>

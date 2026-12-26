@@ -43,15 +43,16 @@ value = base + ((delta * progress) >> 12)
   base, so an interrupted ramp continues from where it is, then sets `delta = target × 4096 − base` and
   `step = 0x1000 / (max(frames, 1) × [0x01DFE0B4])`. Progress restarts at one step, or at 0 for channel 1,
   and gains one more step when `0x01F82E38` is set.
+  - The delta is stored as the 16-bit `-base - (int)(target * -4096.0)`¹.
 - `0x003E5D00(record, n, value)` sets a channel at once: base `value × 4096`, the rest 0. The record clear
   `0x0041F730` sets all ten to 1.0; `0x003E5D30` puts channels 0, 1 and 4 back to 1.0.
 - `0x00428940(record, n, value, frames)` is the forwarder most writers use: one frame or fewer sets the
   channel at once, more starts a ramp. `0x004293C0` is the same with a flag that redirects the ramp to
   the record's first child.
 - The redirect covers only the ramp: for one frame or fewer `0x004293C0` jumps to `0x003E5D00` on the record itself
-  whatever the flag¹. A flag of exactly 1 sends the ramp to the first child `+8`, and
-  nothing is written when that index is -1 or the child's `+0x284` is 0². Command `0x23`
-  gives the flag its word `+2`³.
+  whatever the flag². A flag of exactly 1 sends the ramp to the first child `+8`, and
+  nothing is written when that index is -1 or the child's `+0x284` is 0³. Command `0x23`
+  gives the flag its word `+2`⁴.
 - `0x003E4370(record)` advances every channel with a non-zero step: progress grows by the step up to
   `0x1000`, and on the update after it arrives the delta is folded into the base and the channel rests.
   It runs from `0x0042C410` and `0x0042C8F0`, the root and child callbacks of the hierarchy walk
@@ -62,9 +63,10 @@ value = base + ((delta * progress) >> 12)
 
 | | Code |
 |---|---|
-| ¹ | `0x004293C0`-`0x004293C4` |
-| ² | `0x004293CA`-`0x00429402` |
-| ³ | `0x00520190`-`0x0052019F` |
+| ¹ | `0x003E5D6A`, `0x003E5DA6`-`0x003E5DCC` |
+| ² | `0x004293C0`-`0x004293C4` |
+| ³ | `0x004293CA`-`0x00429402` |
+| ⁴ | `0x00520190`-`0x0052019F` |
 
 </details>
 
@@ -184,6 +186,35 @@ all of this: it tail-jumps to `0x00423B10(record, [arg + 0x10], dword [arg + 0x2
 
 </details>
 
+`0x0042AC30` calls `0x004292B0(record, record, 1)` first¹. For an answer of -2, with the two low
+bits of the byte `+0x40B` clear and a motion class (`+0x3B4 >> 12`) of 1 or 2, it copies `+0x42C` to `+0x390`, calls
+`0x00423B10(record, 0x0020E600(+0x42C), +0x3B4)`, whose answer replaces the first, and sets `+0x284` bit `0x8000` unless
+the byte `+0x3C` is `0x63`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0042AC54`-`0x0042AC65` |
+| ² | `0x0042AC6C`-`0x0042ACB4` |
+
+</details>
+
+For an answer of 0 or above it then calls `0x00425E70(record, 0)` after the copies of [character render
+records](character-render-records.md)¹. It always ends by storing 0 in the word `+0x3B4` and
+answers that answer².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0042AD38`-`0x0042ADC4` |
+| ² | `0x0042ADCB`-`0x0042ADD2` |
+
+</details>
+
 `0x0042F880`, the handler that completes a pending attachment (owner at `+0x3CE`, slot at `+0x3CC`),
 applies its own test for slot `0x10A` and sets channel 1 to 0 at once when the bits are clear, so the
 piece arrives hidden.
@@ -236,6 +267,18 @@ outside, and 0 otherwise⁴.
 | ² | `0x00202C90`, `0x00202B70` |
 | ³ | `0x003B3FE0`-`0x003B4030` |
 | ⁴ | `0x003B4064`-`0x003B4078` |
+
+</details>
+
+`0x0046C180(box, matrix)` first combines the matrix at `0x02AEDDF0` with its second argument through `0x00202D70` into a
+local and hands that to `0x003B4140`; it answers 1 when `0x003B3F10(box)` returns 1 or less and 0 otherwise¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046C198`-`0x0046C1C6` |
 
 </details>
 
@@ -303,13 +346,30 @@ not -1, it tail-jumps to `0x003B33A0(+0x288, 0x00420FB0(record))`, the visibilit
 
 </details>
 
+`0x004210D0` answers 1 only when the record and every ancestor, up to the one whose parent word `+0x06` is -1, have
+`+0x284` bit `0x10`¹. `0x00420FB0` answers 1 only when each of them has bit `0x8` and both bits
+of `0x30`, and 0 at the first that lacks one². In both, a parent whose dword `+0x284` is 0
+gives a record address of 0, which is then read at `0x284`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004210D0`-`0x00421112` |
+| ² | `0x00420FB0`-`0x00420FFB` |
+| ³ | `0x00420FE3`-`0x00420FEE`, `0x004210FB`-`0x00421106` |
+
+</details>
+
 The settings are the record system's tail ([character render records](character-render-records.md)):
 
 - `setcharclipdistance_327` (`0x327`, `0x00348B00`) pops two floats: the first to `+0x24`¹, the
   second to `+0x1C` (`0x002EBC30`, through `0x0026A460`);
 - `setcharclipdistance` (`0x157`, `0x00348310`) pops one float to `+0x1C` the same way;
 - `setcharclipfaderange` (`0x328`, `0x003493F0`) pops one float into `+0x24`;
-- `0x0042ED30` restores 34.0 and 4.0 and flag bits `0x1` and `0x4`.
+- `0x0042ED30` restores 34.0 and 4.0 and flag bits `0x1` and `0x4`; the 34.0 is a qword store, so the near limit `+0x20`
+  is set to 0 with it², and it stores `0x3E2AAAAB` (1 / 6) at `+0x28`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -317,6 +377,8 @@ The settings are the record system's tail ([character render records](character-
 | | Code |
 |---|---|
 | ¹ | `0x002E83A0` |
+| ² | `0x0042ED3E` |
+| ³ | `0x0042ED53` |
 
 </details>
 
@@ -448,8 +510,11 @@ Effect type `0x41` keeps records in the 64-entry pool of `0x60`-byte records at 
  ⁶.
 - `0x003B4160` stores a dword 0 at `+0x04`, which zeroes the age and the frame⁷, and the answer
   of `0x00181DD0()` at `+0x50`⁸.
+- The record is linked before the first list record whose priority byte `+0x2C` is not above its own, walking from the
+  head through `+0x10`, or after the tail `0x02B404D0` when every record's is above⁹. `+0x08`
+  names the record before and `+0x10` the record after.
 - A record is freed by storing 0 at its `+0x00`: `0x003B42B0` at `0x003B42DC`, `0x003B4840` at `0x003B48D7`, and the
-  reset `0x003B4790`, which zeroes all 64 records and the serial⁹.
+  reset `0x003B4790`, which zeroes all 64 records and the serial¹⁰.
 - `0x003B4840`, from `0x00258D70` and `0x00258E40`, steps every record whose stamp is non-zero or while
   `0x00181DD0()` returns 0: it adds one to the age and the frame, wraps the frame past the period,
   sets the phase to `frame / period` (at most 1), and unlinks the record once its age passes a
@@ -479,7 +544,8 @@ Effect type `0x41` keeps records in the 64-entry pool of `0x60`-byte records at 
 | ⁶ | `0x003B41F4`-`0x003B420F` |
 | ⁷ | `0x003B41EA` |
 | ⁸ | `0x003B41A8` |
-| ⁹ | `0x003B480E`-`0x003B481D` |
+| ⁹ | `0x003B425B`-`0x003B42A7` |
+| ¹⁰ | `0x003B480E`-`0x003B481D` |
 
 </details>
 

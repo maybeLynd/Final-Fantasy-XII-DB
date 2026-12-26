@@ -922,6 +922,52 @@ restarts its swing at 255⁴.
 
 </details>
 
+Past its pause test `0x001D72F0(object, alpha)` reads the rectangle from the object at `+0x70`: left the signed word
+`+0x04`, top the signed word `+0x06`, width the word `+0x08` and height the word `+0x0A`. The texture rectangle comes
+from the object at `+0x80`: the words `+0x00` and `+0x02`, with bits `0xFFF` of the dword `+0x04` as the width and
+bits `0xFFF000` as the height¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001D732E`-`0x001D73EF` |
+
+</details>
+
+The draw opens the scene with `0x001FBD80(1)` when `0x001FBE30()` answers 0, and closes it with `0x001FBE50` at the end only
+in that case¹. On the batcher `0x001B1C00()` it calls `0x001B1910`,
+`0x001B22E0(0x3001)`, `0x001B22D0(0x44)`, `0x001B22F0(1, 1, 0, 0, 0, 0)` and `0x001B2490(4)`. `0x001B2410` gets the words
+`+0x14` and `+0x16` of the qword `+0x20` of the texture object `+0x78`, that object, and the byte `+0x07` of the
+object at `+0x80`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001D73F3`-`0x001D7402`, `0x001D7661`-`0x001D766E` |
+| ² | `0x001D7407`-`0x001D74B6` |
+
+</details>
+
+Each of the four vertices is `0x30` bytes. x and y are the corner less half the screen size plus 2048.0. The size is
+1920.0 by 1080.0 when `0x001B1620()` answers other than 0 and the batcher's byte `+0x3A98` is 0, and 512.0 by 448.0
+otherwise. `+0x08` is 0, `+0x0C` is 1.0, the three dwords from `+0x10` are `0x7F`, `+0x1C` is `(int)alpha`, `+0x20`
+and `+0x24` are the texture corner as floats and `+0x28` is 1¹. After `0x001B06D0` on each vertex
+and `0x001B03D0`, the body ends with `0x00252840`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001D74F2`-`0x001D75D3` |
+| ² | `0x001D7632`-`0x001D7673` |
+
+</details>
+
 ### The simulation tick
 
 `0x00314020(mode, arg)` has three callers: the field frame with mode 0 and the two menu frames with
@@ -1606,6 +1652,37 @@ clears the cell².
 |---|---|
 | ¹ | `0x004740D8` |
 | ² | `0x00474050`, `0x00474055` |
+
+</details>
+
+`0x00474100(widget, message)` acts on four messages. Message 1 is the construct: it files the widget under the root
+`[0x0208EA28]`¹ and runs `0x00247950(widget, 1)` before the copy, opens the window at the low words of the
+box's first two dwords with `[0x02CA6C78]` in its descriptor², and ends with `0x00182A40()`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00244960` |
+| ² | `0x00474244`-`0x00474276` |
+| ³ | `0x0047427D` |
+
+</details>
+
+Message 4 is the draw¹, and message 18 closes the window². Message 12
+with the argument `0x12` releases the widget through `0x00245020`³. Every other message, and
+message 12 after that, goes on to the stub `0x005C5230`, which answers 0⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00474160`-`0x0047417A` |
+| ² | `0x0047412C`-`0x00474141` |
+| ³ | `0x00474142`-`0x00474149` |
+| ⁴ | `0x0047415B` |
 
 </details>
 

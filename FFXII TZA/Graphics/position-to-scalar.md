@@ -200,7 +200,17 @@ The settings at `0x02EBB7E0` are the winner of a request round. A request is 16 
 near and far distances, and a colour word whose top byte is the floor byte. `0x003ED170(request)`,
 from `0x00377520` and `0x003B6C70`, keeps the request at `0x02EBB7D0` when its priority is higher than the
 one kept. `0x003ED7F0(clear)`, from `0x0036F410` and `0x0036F530`, copies a kept request (priority 0 or
-more) to `0x02EBB7E0`–`0x02EBB7EF` and, when `clear` is non-zero, drops the kept priority to −1.
+more) to `0x02EBB7E0`–`0x02EBB7EF` and, when `clear` is non-zero, drops the kept priority to −1. `0x0036F530` calls
+`0x0026E260()` and `0x003ECCA0()` and ends in a jump to `0x003ED7F0(0)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036F534`-`0x0036F544` |
+
+</details>
 
 The map's own request is built at `0x02EBB7C0` with priority 0 by `0x003ECCA0` while a map's settings are loaded
 (`0x02EBB808` and `0x0209A660` set). `0x003ECAC0(request, target, t)` moves it toward a target: for `t`
@@ -215,6 +225,38 @@ stored as `trunc(v)`, plus 1 when `v - trunc(v) > 0.5`; each colour byte (split 
 | | Code |
 |---|---|
 | ¹ | `0x003ECAC0`-`0x003ECC9C` |
+
+</details>
+
+`0x003ECCA0` moves the request only when the settings chunk `[0x02EBB7F0]` is set and its first dword is above 0¹; the test reads the chunk's first record, not the current one. The current record is
+`chunk + 0x180 * ([0x0209A6E8] - 1)`, and its entries 1 to count − 1, `0x20` bytes each from record `+0x10`, are
+walked². An entry whose `+0x1C` is the float 1.0 or the byte `0xFF`, and whose dword `+0x08` is
+0 or more, is a target with `t = (1 - dot(entry[+0x10..+0x18], [0x02AEDF10..0x02AEDF18])) * 0.5`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003ECCFD`-`0x003ECD09` |
+| ² | `0x003ECD0F`-`0x003ECDF2` |
+| ³ | `0x003ECD98`-`0x003ECDE3` |
+
+</details>
+
+Any other entry is tested against the mask `0x0026E5F0()` answers: the entry is the pick when the mask bit that its byte
+`+0x1C` indexes is clear, a later one replacing an earlier¹. After the walk the pick is a
+target with `t = [0x02EBF278 + 4 * byte +0x1C]`². `0x003ECE60` then runs on every path past the
+first two tests, also with no chunk³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003ECD7B`-`0x003ECD93` |
+| ² | `0x003ECE0C`-`0x003ECE37` |
+| ³ | `0x003ECE4B` |
 
 </details>
 
@@ -271,6 +313,17 @@ case passes `+0x08` through `0x002E9B80`⁶.
 | ² | `0x002F2440`-`0x002F2449`, `0x002F24A7` |
 | ³ | `0x002F245D`-`0x002F246A` |
 | ⁴ | `0x002F248C`-`0x002F24A2` |
+
+</details>
+
+`0x0041E590` answers bit `0x1` of the dword `+0x08` of the object `0x003E55B0` gives, and 0 when that object is null¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041E594`-`0x0041E5A6` |
 
 </details>
 

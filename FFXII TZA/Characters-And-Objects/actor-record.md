@@ -304,10 +304,31 @@ through `0x003DBB60(record, channel, id, 0, 0)`. A record whose `+0x18` is 1 iss
 
 ### The handle
 
-A record is named outside its manager by the handle `0x003589B0` encodes from `+0x00` (the index),
-`+0x15` (the manager) and `+0x16` (the discriminator, seeded 1 by the initialiser and advanced by
-`0x002659D0` through 1-2047 on a definition change); the resolver `0x003588B0` checks all three against the live record ([battle
-units](battle-units.md)).
+A record is named outside its manager by the handle `0x003589B0` encodes from `+0x00` (the index), `+0x15` (the manager)
+and `+0x16` (the discriminator, seeded 1 by the initialiser and advanced by `0x002659D0` through 1-2047 on a definition
+change); the resolver `0x003588B0` finds the record by the manager and the index and compares only its word `+0x16` with
+the handle¹ ([battle units](battle-units.md)).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00358909`-`0x00358925` |
+
+</details>
+
+The discriminator repeats after 2,047 advances¹, so a handle kept that long can resolve to a new record in
+the same place.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002659D0` |
+
+</details>
 
 ### The verb accessors
 

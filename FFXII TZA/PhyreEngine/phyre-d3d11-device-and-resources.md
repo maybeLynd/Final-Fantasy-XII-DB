@@ -26,9 +26,29 @@ time per frame is above about 16 ms (33 ms at sync interval 2), so a slow scene 
 `0x005FD050` constructs the render context, the static `0x02CC0410`, with `0x00615840` the first time it is
 asked for it. Among the members it builds are the back-buffer texture at `+0x170` and the depth texture
 at `+0x2F8` (each zeroed and set up by `0x006160B0`), and the colour and depth render targets at
-`+0x480` and `+0x4D0`. `0x005DC1C0(target, texture)` attaches a target to its texture: it stores the
-texture at `+0x00`, sets bit `0x100` of the texture's `+0x18` and points the texture's `+0x20` at the
-target unless another live target already holds it.
+`+0x480` and `+0x4D0`. `0x005DC1C0(target, texture)` attaches a target to its texture: it stores 0 in the target's word
+`+0x08` and 1 in its dword `+0x0C`, stores the texture at `+0x00` and sets bit `0x100` of the texture's `+0x18`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005DC1C0`-`0x005DC1D0` |
+
+</details>
+
+It points the texture's `+0x20` at the target when that pointer is null, or when the target it names has byte `+0x08`
+= 0 and this texture at its `+0x00`; any other target there is kept¹. It answers the target.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005DC1D7`-`0x005DC1F3` |
+
+</details>
 
 It also builds two `0x28`-byte records at `+0x520` and `+0x548` with `0x005DBF30`¹, which zeroes
 the qwords `+0x00`, `+0x08` and `+0x18` and the dword `+0x10` of each and gives each the null format `0x02CF7A30` at
@@ -42,6 +62,65 @@ height that a post effect configured with a zero size takes ([post effect classe
 |---|---|
 | ¹ | `0x00615940`, `0x0061594D` |
 | ² | `0x00625D0F`, `0x00625D28` |
+
+</details>
+
+In order, `0x00615840` runs `0x005DC0E0` on the context, zeroes the qwords `+0x108`, `+0x110` and `+0x118`, clears the
+`0x188` bytes of each texture with `memset` before its `0x006160B0`¹ and attaches the two targets
+with `0x005DC1C0`, zeroing each target's `+0x10` to `+0x4F` except the dwords `+0x34` and `+0x44`². After the two `0x005DBF30` records it builds eight `0x18`-byte records at `+0x570` with the
+element constructor `0x005DC1B0`³ and runs `0x005DC190(context + 0x630, 0, 0)`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00615863`-`0x006158C5` |
+| ² | `0x006158DD`-`0x00615935` |
+| ³ | `0x0061595F`-`0x0061597D` |
+| ⁴ | `0x0061598F` |
+
+</details>
+
+It then zeroes the qwords `+0x688` and `+0x6D0`, the dwords `+0x6F0` and `+0x6F8` and the qwords `+0x700` to `+0x7B8`¹; stores 1.0 in the dword `+0x7D0` and 0 in `+0x7D4`²; zeroes the dword `+0x7E0`
+and the qwords `+0x7E8` to `+0x828`; runs `0x00615ED0` on `+0x830` and `+0x9C0`, zeroing the qword `+0x7D8` between them³; and runs `0x00615720` on `+0xB50`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00615994`-`0x00615A51` |
+| ² | `0x00615A58` |
+| ³ | `0x00615AA9`-`0x00615AC3` |
+| ⁴ | `0x00615ACF` |
+
+</details>
+
+The default sampler at `+0x1820` gets `0x005DC400` and a null `+0x20`¹. The tail stores 0 in the
+word `+0x1848` and 1 in the dword `+0x184C`, zeroes `+0x1850` to `+0x186F`, the dword `+0x1870`, the qwords `+0x1878`,
+`+0x1890` and `+0x1898` and the dword `+0x18A0`, stores `0x3C` in the dword `+0x18A4` and 0 in `+0x18A8`, and zeroes
+the qword `+0x18AC`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00615AE4`, `0x00615AE9` |
+| ² | `0x00615AED`-`0x00615B49` |
+
+</details>
+
+After `0x006C8750` on `+0x18C0` it sets the sampler's bytes `+0` and `+1` to 0 and `+2`, `+3` and `+4` to 2, each only
+while bit `0x80` of the sampler's `+0x1C` is clear¹, and answers the context.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00615B50`-`0x00615B9D` |
 
 </details>
 
@@ -127,6 +206,23 @@ multisampled ones when the sample count is above 1, creates the default sampler 
 | ⁴ | `0x006C9CD0` |
 | ⁵ | `0x0061D9C0` |
 | ⁶ | `0x00628690` |
+
+</details>
+
+`0x0061D3D0(context, x, y, width, height)` builds one `D3D11_VIEWPORT` on its stack: the left edge x and the top edge
+`+0x1870` less y less the height, both converted as signed integers¹, the width and the height
+converted as unsigned ones, `MinDepth` 0.0 and `MaxDepth` 1.0²³. It passes a count
+of 1 and the viewport to `RSSetViewports`, slot `+0x160` of the device context `+0x110`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0061D403`-`0x0061D42F` |
+| ² | `0x01CEBBA8` |
+| ³ | `0x0061D427`-`0x0061D461` |
+| ⁴ | `0x0061D3FE`, `0x0061D43D`, `0x0061D467`-`0x0061D46A` |
 
 </details>
 
@@ -365,7 +461,8 @@ the rounded-down base-2 logarithm `floor(log2(s))` for `s >= 1`, of the largest 
 
 `0x00610990` recomputes `+0x14` alone, the same way from the stored `+0x28` and `+0x2C`, or from `+0x10` without
 generate mips¹. `0x005DCC10` is the 3D base initialiser: format `0x02CF7A30`, `+0x08` = `0x300`,
-`+0x18` = 2.
+`+0x18` = 2. It also zeroes `+0x0C` to `+0x17`, the qwords `+0x20` and `+0x28` and the dword `+0x30`, and answers the
+object².
 
 <details>
 <summary>Where in the code</summary>
@@ -373,6 +470,7 @@ generate mips¹. `0x005DCC10` is the 3D base initialiser: format `0x02CF7A30`, `
 | | Code |
 |---|---|
 | ¹ | `0x00610990`-`0x006109C8` |
+| ² | `0x005DCC22`-`0x005DCC37` |
 
 </details>
 
@@ -538,6 +636,22 @@ when the record has no texture². Otherwise it works under the context lock (`0x
 
 </details>
 
+`0x00615BC0` takes the context lock `0x02CC03D8`. On its first call, under the guard `0x02CC0400`, it builds the lock with
+`0x005CC8A0` and registers the exit routine `0x008ACDA0`¹. It asks `0x005CD720(lock, 1000)` until
+that answers non-zero; after each answer of 0 it calls the callback `[0x02CEDA18]` with `[0x02CEDA10]` when the callback
+is set². Holding the lock, it runs `0x005FD050` when `0x00225690(0x005FCF20())` answers 1³, and answers its first argument.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00615BF2`-`0x00615C2F` |
+| ² | `0x00615C34`-`0x00615C5E` |
+| ³ | `0x00615C60`-`0x00615C72` |
+
+</details>
+
 The update entry is the record's `+0x28`: the cube goes to its `+0x08` and the index to its `+0x10`¹. The queue pointer `0x01F7F5B8` goes to `0x0062EB90` without the null test the releases make; with a null
 queue and the slot below 4, the insert's read at `0x00199DC9` is at most address `0xC0` and faults. A ring count of
 0 leaves the ring pointer null, and the record read at `0x0062C88C` faults at address 0.
@@ -574,16 +688,22 @@ queue and the slot below 4, the insert's read at `0x00199DC9` is at most address
   count is 0: `0x0062B100` (2D, `0x0062BCBE`), `0x0062B170` (3D, record `+0x20`) and `0x0062B1E0` (cube, record `+0x20`).
   With a ring count of 0 the ring pointer is null, and the first count read faults below address `0x40`
  ¹².
+- `0x0062EC70(queue, entry, slot)` works on the set at `queue + slot * 0x38`. It searches the tree from the root `+0x18`
+  for the node whose key `+0x20` equals the entry, the head at `+0x08` standing for no match¹³,
+  and does nothing when there is no such node¹⁴.
+  - Otherwise it lowers the count `+0x28` by one¹⁵, unlinks the node with `0x0016D6D0` and
+    `0x0016DA60(node, head)`¹⁶ and frees its `0x28` bytes through slot `+0x18` of the allocator
+    at `+0x30`¹⁷.
 - `0x005DDBB0` destroys the placeholder set below: it releases the sampler at `+0x568`
- ¹³ and each of the three textures that is created. `0x006167C0` releases the sampler's interface at
+ ¹⁸ and each of the three textures that is created. `0x006167C0` releases the sampler's interface at
   `+0x20` (`+0x588` of the set) when it is set, zeroes it and clears bit `0x80` of its word `+0x1C` (`+0x584`);
   it ends in a jump to the no-op `0x0016D6A0`.
 - `0x005DDBB0` takes the cube map at `+0x218` first, then the 3D texture at `+0x188` and the 2D one at `+0x000`:
-  each is released through `0x0062C100`, `0x0062BF40` or `0x0062BCB0` when its created word is set¹⁴, then destroyed by `0x00616D20`, `0x00616CC0` or `0x00616C60` whether it was created or not.
-- Each of those destructors waits 1 ms at a time until no ring record is in use¹⁵ and calls the same release function again. It frees the ring's storage with `0x00584730` when the
+  each is released through `0x0062C100`, `0x0062BF40` or `0x0062BCB0` when its created word is set¹⁹, then destroyed by `0x00616D20`, `0x00616CC0` or `0x00616C60` whether it was created or not.
+- Each of those destructors waits 1 ms at a time until no ring record is in use²⁰ and calls the same release function again. It frees the ring's storage with `0x00584730` when the
   count is above 1, bit `0x80000000` of the count is clear and the pointer is set, and zeroes the count and the
   pointer.
-- Their base part¹⁶ logs `A PTextureCommonBase object is being destroyed whilst
+- Their base part²¹ logs `A PTextureCommonBase object is being destroyed whilst
   still mapped` when the byte `+0x08` is set, and passes a render target at `+0x20` to `0x006108C0`.
 
 <details>
@@ -603,10 +723,15 @@ queue and the slot below 4, the insert's read at `0x00199DC9` is at most address
 | ¹⁰ | `0x0062EC70` |
 | ¹¹ | `0x0062C193`, `0x0062C1C2` |
 | ¹² | `0x0062B12E`, `0x0062B19E`, `0x0062B20E` |
-| ¹³ | `0x006167C0` |
-| ¹⁴ | `0x00625F20`, `0x00625F10`, `0x00625F00` |
-| ¹⁵ | `0x0062B1E0`, `0x0062B170`, `0x0062B100` |
-| ¹⁶ | `0x005DE390`, `0x005DE310`, `0x005DE290` |
+| ¹³ | `0x0062EC80`-`0x0062ECB9` |
+| ¹⁴ | `0x0062ECBC` |
+| ¹⁵ | `0x0062ED02` |
+| ¹⁶ | `0x0062ED08`, `0x0062ED13` |
+| ¹⁷ | `0x0062ED18`-`0x0062ED29` |
+| ¹⁸ | `0x006167C0` |
+| ¹⁹ | `0x00625F20`, `0x00625F10`, `0x00625F00` |
+| ²⁰ | `0x0062B1E0`, `0x0062B170`, `0x0062B100` |
+| ²¹ | `0x005DE390`, `0x005DE310`, `0x005DE290` |
 
 </details>
 
@@ -681,7 +806,18 @@ index at `+0x48` and `+0x50` of the record, in its update entry at `+0x40`, queu
 
 A `PConstantBufferD3D11` (`0x50` bytes, constructor `0x00615550`) keeps a main-memory block at `+0x10`
 with one copy per ring record, a ring of `0x10`-byte records at `+0x18`/`+0x20` (buffer, dirty word,
-in-use count) and a `D3D11_BUFFER_DESC` from `+0x30`.
+in-use count) and a `D3D11_BUFFER_DESC` from `+0x30`. The constructor runs `0x005DBF20`, stores 0 in `+0x10`, makes the
+ring one zeroed inline record (`+0x20` to `+0x2F` = 0, the count `+0x18` = 1) and zeroes the dword `+0x48` and `+0x30`
+to `+0x47`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00615562`-`0x00615597` |
+
+</details>
 
 | Step | What happens | Where in the code |
 |---|---|---|
@@ -739,6 +875,20 @@ UAV):
 - flag `0x10` makes it raw (misc `0x20`, stride 4), otherwise structured (misc `0x40`, stride `size`);
 - flag 8 with data creates the buffers empty, then copies a staging buffer holding the data into each
   (`CopyResource`).
+
+The constructor `0x00616060` runs `0x005DCBD0`, zeroes the ring count `+0x18` and resizes the ring to one record with
+`0x00627750(buffer + 0x18, 1)`¹, then zeroes the dword `+0x60` and the qwords `+0x48`, `+0x50`
+and `+0x58`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00616076`-`0x0061608B` |
+| ² | `0x00616090`-`0x006160A1` |
+
+</details>
 
 It reads the description back into `+0x48` and creates the views: `0x0061F710` a shader view when bind
 flag 8 is set (raw: `R32_TYPELESS`, one element per 4 bytes, flag 1), `0x006209C0` an unordered-access
@@ -821,10 +971,39 @@ of `+0x1C`⁴ and returns 0.
 | 5 | `0x11` | `0x15` |
 | any other | `0x00` | `0x00` |
 
+The filter call gets the bytes `+0` and `+1`, bit `0x40` of the dword `+0x1C` as the comparison, and the float `+0x0C`
+converted to an integer toward zero as the maximum anisotropy¹. Each address byte `+2`, `+3`
+and `+4` becomes a `D3D11_TEXTURE_ADDRESS_MODE`: 1 gives 1, 3 gives 4, 4 gives 2, and 0, 2 and every other value give
+3².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0061DA02`-`0x0061DA43` |
+| ² | `0x0061DA48`-`0x0061DAE8` |
+
+</details>
+
+The LOD bias is the float `+0x08`, the comparison function 4 for a comparison sampler and 1 otherwise, the border
+colour the four bytes `+0x10` to `+0x13`, each b as `b * [0x00D11104]`, the float 1/255, and the LOD range `-FLT_MAX`¹ to `FLT_MAX`²³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00902EF8` |
+| ² | `0x00900360` |
+| ³ | `0x0061DA06`-`0x0061DB67` |
+
+</details>
+
 The run setup's `0x0064A0E0` (called at `0x0079F50C`, [Phyre application](phyre-application.md)) builds two
-samplers this way. Unless bit `0x80` of an object's `+0x34` is set¹, it presets the
-five bytes at `+0x18` and passes them to `0x0061D9C0`². It builds the
-second only when the first returns 0.
+samplers this way. It presets the five bytes at `+0x18` of each object unless bit `0x80` of the object's `+0x34` is
+set¹, which leaves them as they are, and passes them to `0x0061D9C0` in either case². It builds the second only when the first returns 0. Before the first
+it stores `0x01F2E8E0` in `0x02D34710`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -833,6 +1012,7 @@ second only when the first returns 0.
 |---|---|
 | ¹ | `0x02D34734`, `0x02D3515C` |
 | ² | `0x0064A3F9`-`0x0064A46A`, `0x0064A482`-`0x0064A4EC` |
+| ³ | `0x0064A40C` |
 
 </details>
 
@@ -856,6 +1036,67 @@ At its start `0x0064A0E0` points `0x02D35178` at `0x01F2E820`. When the pointer 
 |---|---|
 | ¹ | `0x0064A0EB`-`0x0064A149` |
 | ² | `0x0064A13B` |
+
+</details>
+
+`0x001B7170(storage, count)` does nothing for a null pointer. For each of the count `0xC0`-byte records it runs
+`0x00663170` on the record's `+0x40` and `0x001B6EF0` on its `+0x30`, frees the buffer at `+0x10` with `0x00584730` when bit
+`0x80000000` of the dword `+0x08` is clear and the buffer is not null, and zeroes both¹; then
+it frees the storage².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001B71A5`-`0x001B71E2` |
+| ² | `0x001B71E7` |
+
+</details>
+
+`0x0064A0E0` then runs `0x001B8100(0x01F2E850, 0x02D351F0, 0x80000002)`¹ and sets up two vertex
+streams: the object at `[0x01F2E858]` with `0x00671690(object, 0xC, 3, 1)` and the one `0x88` bytes on with
+`0x00671690(object, 8, 3, 1)`². Each has `+0x78` brought to the product of its dwords `+0` and
+`+4`, with `0x00674230` first when `0x00671B10` answers non-zero, and the record at its `+0x10` set to offset 0 with the
+name `0x02D3AB18` and byte `+0x10` = 2, or the name `0x02D3AB48` and byte `+0x10` = 1³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0064A135`-`0x0064A15A` |
+| ² | `0x0064A15F`-`0x0064A1D8` |
+| ³ | `0x0064A17F`-`0x0064A21F` |
+
+</details>
+
+Each stream then maps its next ring record, the one after `+0x18`, or record 0 after the last of the count `+0x20`
+without `0x80000000`. When `0x00671B10` answers 0 it first calls `0x0066F970`, and a non-zero answer from that skips the
+map. It waits with `0x005CCB80(1)` while the record's dword `+0x20` is above 0, and an answer of 0 from `0x00671B30` sets
+the stream's byte `+0x1C` to 2¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0064A21B`-`0x0064A317` |
+
+</details>
+
+It writes the three corners (-1, -1, 1), (3, -1, 1) and (-1, 3, 1) through the first pointer and (0, 0), (2, 0) and
+(0, 2) through the second; no test of the maps' answers guards the writes¹. `0x00674610` ends
+each; on an answer of 0 the record becomes the stream's `+0x18` and its byte `+0x1C` is cleared². Last it runs `0x0060DF70(0x01F2E8E0, 0x02D35170)`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0064A31B`-`0x0064A377` |
+| ² | `0x0064A37E`-`0x0064A3DF` |
+| ³ | `0x0064A3E3`-`0x0064A3F4` |
 
 </details>
 
@@ -886,8 +1127,29 @@ texture with `0x005DC1C0`⁵.
 
 </details>
 
+It then zeroes the qwords `+0x10`, `+0x18`, `+0x20`, `+0x28`, `+0x38` and `+0x48` and the dwords `+0x30` and `+0x40`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00615CA0`-`0x00615CBA` |
+
+</details>
+
 Ten call sites in `0x0064A000`–`0x006560E0`
-use it (`0x0064A066` to `0x0065612E`).
+use it (`0x0064A066` to `0x0065612E`). The first and the last pass as the texture the object `0x0063A990` has just made in
+the same cluster with descriptor `0x02CBB900`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0064A036`-`0x0064A066`, `0x00656106`-`0x0065612E` |
+
+</details>
 
 ### Presenting a frame
 
@@ -930,6 +1192,18 @@ Without vsync the interval is 0.
 | ³ | `0x00D56050` |
 | ⁴ | `0x00D56048` |
 | ⁵ | `0x006235B7`-`0x006235F6` |
+
+</details>
+
+`0x00182780` answers 1 when `0x00193D50` gives no post-process parameter object, and otherwise whether that object's byte
+`+0x1E9` is non-zero¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00182780`-`0x001827AE` |
 
 </details>
 

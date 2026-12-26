@@ -143,7 +143,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x003060E0`](magick-list.md) Battle action: check definition category availability | calls | [`0x0031B860`](../Battle-Actions/battle-log.md) Battle stats: find owning battle unit (on battle log) |
+| [`0x003060E0`](magick-list.md) Battle action: check definition category availability | calls | [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula) |
 | [`0x003064F0`](magick-list.md) | calls | [`0x00320A40`](../Menus-And-HUD/gambit-screen.md) (on gambit screen) |
 
 </details>

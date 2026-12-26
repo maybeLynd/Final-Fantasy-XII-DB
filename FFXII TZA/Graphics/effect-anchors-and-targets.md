@@ -29,6 +29,50 @@ minus 1 over 14 cases². `0x003A4290` has the same
 
 </details>
 
+`0x002F3360(sub, state, a3, vector, out)` handles three values. For value 1 it adds the vector its fourth argument
+points to onto `out` and keeps the sum in `state + 0x30`¹; while bit `0x1` of `sub + 0x93` is
+set and the dword `a3 + 0x48` is non-zero it copies the kept `state + 0x30` to `out` instead².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F34CF`-`0x002F3548` |
+| ² | `0x002F34B5`-`0x002F34CA` |
+
+</details>
+
+For value 2 it asks `0x003A8240(key, sub byte +0x92)`, the key being the byte `+0x1C` of the record `[a3 + 8]` when bit
+`0x2` of `sub + 0x93` is set and the dword `+0x1C` otherwise¹; when that finds an object it
+runs `0x0039AF70(object)` and `0x00398F90(out, out)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F3472`-`0x002F348F` |
+| ² | `0x002F349D`-`0x002F34AB` |
+
+</details>
+
+For value 3 with that bit `0x1` and a non-zero `a3 + 0x48` it runs `0x002F1EC0(out, state + 0x30)`¹. Otherwise `0x003A56F0` gets `sub`, the signed byte `+0x13B` of `[a3 + 8]`, the dword
+`a3 + 0x44`, `state` and a stack vector²; the vector is kept in `state + 0x30` and added to
+`out`³. Any other value changes nothing, and every path stores 1.0 in `out + 0xC`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F33AD`-`0x002F33C4` |
+| ² | `0x002F33CE`-`0x002F33EA` |
+| ³ | `0x002F33EF`-`0x002F346A` |
+| ⁴ | `0x002F354C` |
+
+</details>
+
 Their arms are in
 [`effect-element-runtime-switch-family-3a42-3a56.tsv`](effect-element-runtime-switch-family-3a42-3a56.tsv); [`effect-element-runtime-switch-family-jump-tables.tsv`](effect-element-runtime-switch-family-jump-tables.tsv)
 decodes `0x00442170` and `0x00442460` (the emitter-record subtype switches) and the record-store
@@ -117,6 +161,22 @@ The element's byte `+0x102` is the slot the owner and target reads take ([target
 | 12, or any other | no anchor: the identity matrix at the offset (`0x003A54DD`) | no |
 | 14 | a screen position turned into a matrix (`0x0057A040`): the menu record's `+0x10`-`+0x18` for a menu-effect instance (id top nibble 4, `0x003B2CA0`), else `0x02096B2C`-`0x02096B34`. `0x0057A040(out, x, y, z)` returns 0 while byte `+0xDEA` of `[0x0209AC30]` is 0, and the query then places the identity at the offset (`0x0057A073`, `0x003A54D7`). Otherwise it puts the position into the translation of an identity matrix (`0x00203170`) and has `0x00217150` (through `0x00202D70`) multiply it with the matrix `0x0208ED10` (`0x002465C0`) into `out` (`0x0057A1BB`-`0x0057A1C3`). While `[0x0209AC30]` + `0x158` is set and its byte `+0x187` is 0, x and y go through `0x00561CA0` and `0x00561D30`, z is 0, and a copy of `0x0208ED10` with its `+0x30` and `+0x34` scaled by `[0x01F2CAF0]` (`0x0055F730`) is used (`0x0057A0A4`-`0x0057A142`). Otherwise the position is (x, y, z × 0.0001), with 10.5 added to y while `+0x158` is set, and −18.5 more when the current instance's word `+4` is 1 (`0x0024E3F0`) (`0x0057A144`-`0x0057A1AD`) | no |
 
+`0x00561CA0(x)` returns 0 while `[0x0209AC30] + 0x320` is null¹. Otherwise, with `c` the signed
+byte `+0x554` of that object, `s` the float `0x01F2CAF0` and `h` the dword `0x01F2CACC` shifted right by one, signed, it
+returns `(int)((float)(c * x) * s + h * s + ((int)(c * s) >> 1) + word +0x51C * s)`².
+`0x00561D30(y)` is the same with the byte `+0x555` and the word `+0x51E`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00561CAA`-`0x00561CB6` |
+| ² | `0x00561CB9`-`0x00561D22` |
+| ³ | `0x00561D51`, `0x00561D95` |
+
+</details>
+
 On a record, the point kind picks the point; the point ids are those of
 [character render records](character-render-records.md#attaching-a-record-the-pending-tie-and-the-slot-table).
 "Child" means a record of the record's tree with that point¹, for example the weapon a character
@@ -173,10 +233,6 @@ so the last record in that order with the point gives it.
 | 0, or above 40 | `n_hara` |
 
 When a point is missing the query falls back to `n_hara` and then to a child's `n_grip`¹.
-On a record, and for record kinds 3 and 11, the position is then divided (`x / [0x02096810]`, `y / [0x02096814]`,
-`z / [0x02096818]`, `0x003A478C`-`0x003A47B3`) by the published instance scale `0x02096810`. Unless `+0x4A` bit `0x2` is
-set, the record's own scale² is applied when it is not 1, 1, 1³. The height rule
-follows⁴:
 
 <details>
 <summary>Where in the code</summary>
@@ -184,9 +240,39 @@ follows⁴:
 | | Code |
 |---|---|
 | ¹ | `0x003A471A`-`0x003A4777` |
-| ² | `0x003E5710` |
-| ³ | `0x003A47B8`-`0x003A4861` |
-| ⁴ | `0x003A4868`-`0x003A489F` |
+
+</details>
+
+The box `0x003E5070(record, out)` gives is six floats: the floats at `+0xA4` of the section that the model block
+`+0x400`'s word `+2` points to, with the address summed in 32 bits¹. With
+`kx = +0x268 * +0x168 * +0x26C`, `ky = +0x260 * +0x160 * +0x26C` and `kz = +0x264 * +0x164 * +0x26C`, the first two
+are `f * kx`, the next two `f * ky` and the last two `f * kz`². Without a model block it writes
+six zeros³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E5070`-`0x003E508A` |
+| ² | `0x003E5096`-`0x003E5118` |
+| ³ | `0x003E511E`-`0x003E5127` |
+
+</details>
+
+On a record, and for record kinds 3 and 11, the position is then divided (`x / [0x02096810]`, `y / [0x02096814]`,
+`z / [0x02096818]`, `0x003A478C`-`0x003A47B3`) by the published instance scale `0x02096810`. Unless `+0x4A` bit `0x2` is
+set, the record's own scale¹ is applied when it is not 1, 1, 1². The height rule
+follows³:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E5710` |
+| ² | `0x003A47B8`-`0x003A4861` |
+| ³ | `0x003A4868`-`0x003A489F` |
 
 </details>
 
@@ -196,6 +282,19 @@ follows⁴:
 | 1 | 0 |
 | 2 | `[0x02F97348] + 0x36C` while the instance's `+0x368` bit `0x800` is set, else the height of the record's `model` point |
 | 3 | the ground height (`0x00264670` on the record's `+0x108`) |
+
+`0x00264670(actor)` is the float `+0xD4` of the actor's `+0xB8` object¹; it gives 0.0 for a null
+actor and for one whose byte `+3` under mask `0xE0` is not `0x60`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026467F`-`0x00264686` |
+| ² | `0x00264670`-`0x0026468F` |
+
+</details>
 
 The random lists hold point ids; `0x003A6E60(count)` draws the index:
 
@@ -216,6 +315,37 @@ takes them as `@FCP` special ids¹; a named one would index the name table past 
 | | Code |
 |---|---|
 | ¹ | `0x003E5AD0`, `0x00421F46` |
+
+</details>
+
+`0x00421E20(record, id, mode, out)` returns null when the record's `+0x18` is -1 or `0x002ED570` has no entry for it¹. Ids `0x107` and `0x108` are first replaced by the words `+0x2F4` and `+0x2F6`². An id from `0x300` to `0x3FF` goes to `0x003E5B30(record, id - 0x300, offset)`; an answer of
+`0xFFFF` returns null³, else the entry is fetched once more and `0x003710E0(entry, bone, mode, out, offset)`
+runs, the return being `out` when that answers non-null⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00421E49`-`0x00421E77` |
+| ² | `0x00421E7D`-`0x00421E9A` |
+| ³ | `0x00421EDA` |
+| ⁴ | `0x00421EE0`-`0x00421F38` |
+
+</details>
+
+For the other ids the entry's byte `+0` bit `0x80` chooses. Clear: `0x00370E30(entry, 0x00422310(id), mode, out)`¹. Set, with an id of `0xFF` or more: `0x00370FA0(entry, 0x00422380(id), mode, out)`². Set, with a smaller id: `0x003E5AD0(record, id)` gives a bone, `0xFFFF` returns null³, and otherwise the return is that of `0x004220F0(record, bone, mode, out, offset)` with the offset (0, 0,
+0, 1.0)⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00421FB5`-`0x00421FC9` |
+| ² | `0x00421F9B`-`0x00421FAE` |
+| ³ | `0x00421F60` |
+| ⁴ | `0x00421F62`-`0x00421F94` |
 
 </details>
 
@@ -250,32 +380,102 @@ A missing point, or a list number above 2¹, gives 0, and the query then falls b
 
 An instance names its targets in the dword array at `+0x10`, with its count in byte `+0x372`.
 With bit `0x200` of word `+0x378` set, both readers below take the global list `0x02096A24` (count
-`0x02096B24`) instead.
+`0x02096B24`) instead; `0x003A3E30` does so only while word `+0x368` is below `0x8000`.
 
 `0x003A5640(slot)` treats slot −1 as slot 0. In a kind-3 instance it returns the `+0x10` entry as it
 is; otherwise it takes the `+0x90` entry, or the `+0x10` entry when that is 0, and returns it through
 `0x002E9B80` (the first dword of the actor's `+0xC0` object, or −1).
 
-`0x003A3E30(slot)` returns the `+0x10` entry, or −1 past the count. In a kind-1 instance whose word
-`+0x368` is below `0x8000` it first checks the target¹: a target that fails
-adds one to byte `+0x374` and gives −1, and a replacement that `0x00322760` reports goes into `+0x10`,
-with the old entry kept at `+0x90`, after an effect `0x62` is played on it².
+`0x003A3E30(slot)` reads the instance at `[0x02F97348]`. With word `+0x368` at `0x8000` or more it returns the `+0x10`
+entry, or −1 for a slot above the count `+0x372`, and tests nothing else¹. Otherwise, with
+bit `0x200` of `+0x378` set, it takes the global list: slot −1 counts as slot 0, and a slot at or past the count
+`0x02096B24` gives −1². With the bit clear a slot above the count gives −1, and
+an instance of another kind than 1 gets the `+0x10` entry³.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x003229E0`, `0x00322760` |
-| ² | `0x003B02A0` |
+| ¹ | `0x003A3E3B`-`0x003A3E66` |
+| ² | `0x003A3E7A`, `0x003A3F78`-`0x003A3F91` |
+| ³ | `0x003A3E88`-`0x003A3EA4` |
+
+</details>
+
+In both `+0x10` paths a slot equal to the count still reads its entry¹. Both tests are signed,
+so a slot of −1 reads the dword `+0x0C`, just before the entries.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003A3E54`, `0x003A3E92` |
+
+</details>
+
+A kind-1 instance first checks the target with `0x003229E0`: a target that fails adds one to byte `+0x374` and gives
+−1¹. A slot whose `+0x90` entry is already set, or one for which `0x00322760`
+answers anything but 1, returns the `+0x10` entry².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003A3EAA`-`0x003A3EBE`, `0x003A3F2C` |
+| ² | `0x003A3EC0`-`0x003A3EE0` |
+
+</details>
+
+On an answer of 1 an effect `0x62` is played on the slot¹, followed by
+`0x003B0FD0(its result, instance dword +4)` and `0x0024ED80(instance)`². A replacement of 0 then
+counts as a failure³; any other goes into `+0x10`, with the old entry kept at `+0x90`, and is
+returned⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B02A0` |
+| ² | `0x003A3EE6`-`0x003A3F19` |
+| ³ | `0x003A3F1E`-`0x003A3F2C` |
+| ⁴ | `0x003A3F44`-`0x003A3F6A` |
 
 </details>
 
 `0x003A4220(id)` picks one of three lookups by the instance: `0x0036E620` when the bits under mask `0x7000` of word
 `+0x36A` are 3, `0x0036E4B0` in a kind-2 instance, and `0x0036E4E0` (a 64-entry table at `0x022D97B0`)
-otherwise or when the first finds nothing; it returns the result through `0x002E9B80`.
+otherwise or when the first finds nothing; it returns the result through `0x002E9B80`. `0x0036E620(id)` returns dword `id`
+of the 64-entry table `0x022D99B0`, and 0 for an id above `0x3F`¹.
 
-Two wrappers hand these to element handlers:
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036E620`-`0x0036E633` |
+
+</details>
+
+The order: with the `0x7000` field at 3 it asks `0x0036E620` and, on a 0 answer, `0x0036E4E0`, without the kind-2 test¹. With any other field value a kind-2 instance asks `0x0036E4B0` and, on 0,
+`0x0036E4E0`; other kinds ask `0x0036E4E0` alone². When the last answer is 0 too it returns -1
+without `0x002E9B80`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003A4246`-`0x003A4251`, `0x003A426F` |
+| ² | `0x003A425F`-`0x003A4271` |
+| ³ | `0x003A4276`-`0x003A427A` |
+
+</details>
+
+Two wrappers hand these lookups to element handlers:
 
 - `0x0024DCE0(mode, n)`, for `0x00524320`: mode 0 gives the current instance's owner `0x003A3FD0(−1)`
   (−1 with no instance current), mode 2 gives `0x003A4220(n)`, and mode 3 the render index of the
@@ -315,7 +515,17 @@ The three 64-entry tables are filled by script verbs, each taking an index clamp
 | `effectactor(n)` from any other manager | `0x022D97B0` | `0x0036E7E0` | `clear_effectactor`: `0x0036E160` |
 | `bgeffectactor(n)` (`0x0570`, `0x00352940`) | `0x022D98B0` | `0x0036E7B0` | `clear_bgeffectactor` (`0x0571`, `0x003423C0`): `0x0036E040` |
 
-The manager is the issuer's byte `+0x15`. A clear stores 0.
+The manager is the issuer's byte `+0x15`. A clear stores 0. The two readers keep the index as it is: `0x0036E4B0(n)` and
+`0x0036E4E0(n)` return 0 for an index above 63, compared unsigned, without reading the table¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036E4B0`-`0x0036E4C5`, `0x0036E4E0`-`0x0036E4F5` |
+
+</details>
 
 ### Raw owner and target reads
 
@@ -339,6 +549,35 @@ Two more readers take the current instance `[0x02F97348]` without the `0x002E9B8
 |---|---|
 | ¹ | `0x003B9A5F` |
 | ² | `0x003B9AA1` |
+
+</details>
+
+`0x0034AF50`, the begin of `entrysync` (`0x015D`), fills the step's scratch: dword `+0` = `0x00263C30(0)`, qword `+8` =
+`0x00263FF0(0)` and dword `+4` = 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0034AF56`-`0x0034AF6D` |
+
+</details>
+
+`0x0050D780` and `0x0050D860`, the result callbacks of `debug_tty_modelclutno` (`0x208B`) and `debug_tty_modellocalno`
+(`0x208C`), take the index popped by `0x00267E10`, or the word their second argument points to when the pop is negative,
+and fetch that record of `0x002640C0`'s answer through `0x00358940`¹. For a record whose byte `+3`
+under mask `0xE0` is `0x60`, that `0x002EA6A0` accepts and whose `+0xC0` is non-null, they pass the format at `0x00D22A0C`
+and the signed byte `+0x14D`² or `+0x14C`³ of that object to `0x0017D280`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0050D795`-`0x0050D7B1` |
+| ² | `0x0050D7E2` |
+| ³ | `0x0050D8C2` |
 
 </details>
 
@@ -392,7 +631,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00203170`](legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) | is called by | [`0x003F1E90`](../Menus-And-HUD/hud.md) (on hud) |
-| [`0x0024B6F0`](effect-anchors-and-targets.md) | calls | [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes)<br>[`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
+| [`0x0024B6F0`](effect-file-loading.md) (on effect file loading) | calls | [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes)<br>[`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
 | [`0x0024C870`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x0026A3A0`](../Characters-And-Objects/battle-units.md) (on battle units)<br>[`0x0026A430`](effect-file-loading.md) (on effect file loading)<br>[`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
 | [`0x0024DCE0`](effect-anchors-and-targets.md) | calls | [`0x00263C30`](effect-anchors-and-targets.md)<br>[`0x00263FF0`](effect-anchors-and-targets.md)<br>[`0x00358940`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor manager: get record by ordinal (on party during scenes)<br>[`0x003589B0`](effect-anchors-and-targets.md) Actor handle: encode registry entry |
 | [`0x0024F9B0`](effect-file-loading.md) (on effect file loading) | calls | [`0x0026A430`](effect-file-loading.md) (on effect file loading)<br>[`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
@@ -430,7 +669,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x003A3FD0`](position-to-scalar.md) (on position to scalar) | is called by | [`0x003B99D0`](effect-anchors-and-targets.md) |
 | [`0x003A4070`](effect-anchors-and-targets.md) | is called by | [`0x003B99D0`](effect-anchors-and-targets.md) |
 | [`0x003A6BA0`](effect-anchors-and-targets.md) | is called by | [`0x003B99D0`](effect-anchors-and-targets.md) |
-| [`0x003A6D90`](effect-anchors-and-targets.md) | is called by | [`0x003B99D0`](effect-anchors-and-targets.md) |
+| [`0x003A6D90`](effect-file-loading.md) (on effect file loading) | is called by | [`0x003B99D0`](effect-anchors-and-targets.md) |
 | [`0x003A8240`](effect-anchors-and-targets.md) | is called by | [`0x00332C40`](../Sound-And-Music/spatial-sound.md) (on spatial sound)<br>[`0x003B99D0`](effect-anchors-and-targets.md) |
 | [`0x003B99D0`](effect-anchors-and-targets.md) | calls | [`0x002DEE80`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x002DEF40`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x002DEFA0`](../Sound-And-Music/spatial-sound.md) (on spatial sound)<br>[`0x002DF0F0`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x002DF150`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x002DF1A0`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x003616F0`](../Sound-And-Music/map-sounds.md) (on map sounds)<br>[`0x003617B0`](../Sound-And-Music/spatial-sound.md) (on spatial sound)<br>[`0x00361CF0`](../Sound-And-Music/animation-sounds.md) (on animation sounds)<br>[`0x003A0E20`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x003A0E50`](../Sound-And-Music/animation-sounds.md) (on animation sounds)<br>[`0x003A1070`](../Sound-And-Music/sound-banks.md) (on sound banks) |
 | [`0x003B99D0`](effect-anchors-and-targets.md) | also calls | [`0x003D7C50`](effect-anchors-and-targets.md) |
@@ -453,7 +692,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x00384F40`](../Battle-Actions/action-results.md) (on action results) |
+| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x00384F40`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula) |
 
 **Engine core** (explained on [startup constants](../Engine-Core/startup-constants.md), [screen mode and aspect](screen-mode-and-aspect.md), [global state accessors](../Engine-Core/global-state-accessors.md))
 
@@ -462,8 +701,8 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x003820C0`](scripted-camera.md) (on scripted camera) | calls | [`0x00229D20`](screen-mode-and-aspect.md) (on screen mode and aspect)<br>[`0x00229D60`](screen-mode-and-aspect.md) (on screen mode and aspect) |
-| [`0x003B99D0`](effect-anchors-and-targets.md) | calls | [`0x001EDDA0`](effect-lifecycle.md) (on effect lifecycle) |
-| [`0x00524320`](effect-anchors-and-targets.md) | calls | [`0x001EDDA0`](effect-lifecycle.md) (on effect lifecycle) |
+| [`0x003B99D0`](effect-anchors-and-targets.md) | calls | [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) |
+| [`0x00524320`](effect-anchors-and-targets.md) | calls | [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) |
 
 **Gameplay** (explained on [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md), [bestiary](../Enemy-Spawning/bestiary.md))
 
@@ -494,14 +733,14 @@ Each row is a function this page names (left), whether it calls the functions on
 |---|---|---|
 | [`0x00203170`](legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) | is called by | [`0x0022EF20`](../Movement-And-Pathfinding/collision-mesh-movement.md) (on collision mesh movement)<br>[`0x00230790`](../Movement-And-Pathfinding/collision-mesh-movement.md) (on collision mesh movement)<br>[`0x0026EB30`](../World-Areas-And-Travel/weather.md) (on weather)<br>[`0x00334220`](animation-playback.md) (on animation playback)<br>[`0x00334AB0`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00334E00`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00335B60`](../Movement-And-Pathfinding/battle-locomotion.md) Battle locomotion: test forward step clearance (on battle locomotion)<br>[`0x00336E40`](../Status-Effects-And-KO/ko-and-game-over.md) (on ko and game over)<br>[`0x00338490`](../Party/party-leader.md) Party follow: solve formation (on party leader)<br>[`0x00339F00`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033A3D0`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033BAA0`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion) |
 | [`0x00203170`](legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) | is also called by | [`0x0033C310`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033CBF0`](../World-Areas-And-Travel/traps.md) (on traps)<br>[`0x0033CC80`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033D890`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033DB60`](../EBP-Script-Files/ebp-position-entries.md) (on ebp position entries)<br>[`0x0033DFD0`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x003ED190`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x003ED3F0`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack) |
-| [`0x0024B6F0`](effect-anchors-and-targets.md) | calls | [`0x00265200`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
+| [`0x0024B6F0`](effect-file-loading.md) (on effect file loading) | calls | [`0x00265200`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
 | [`0x0024C600`](effect-anchors-and-targets.md) | is called by | [`0x00326D60`](effect-anchors-and-targets.md) |
 | [`0x0024C870`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0026AF80`](effect-file-loading.md) (on effect file loading)<br>[`0x0026B5A0`](effect-file-loading.md) (on effect file loading) |
 | [`0x0024C870`](effect-element-runtime.md) (on effect element runtime) | is called by | [`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime) |
 | [`0x0024F9B0`](effect-file-loading.md) (on effect file loading) | calls | [`0x0026AF80`](effect-file-loading.md) (on effect file loading)<br>[`0x0026B5A0`](effect-file-loading.md) (on effect file loading) |
 | [`0x00263FF0`](effect-anchors-and-targets.md) | is called by | [`0x002E28E0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x00392740`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack) |
 | [`0x00264670`](effect-anchors-and-targets.md) | is called by | [`0x003B7F40`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x0024B6F0`](effect-anchors-and-targets.md)<br>[`0x002E45E0`](../Movement-And-Pathfinding/facing-and-steering.md) Movement: update steering toward target (on facing and steering)<br>[`0x002EBFA0`](../Scripts-And-Script-Commands/world-lock.md) (on world lock)<br>[`0x002EC2C0`](../Scripts-And-Script-Commands/world-lock.md) (on world lock)<br>[`0x00300310`](../Enemy-Spawning/spawn-record-fields.md) Battle unit: publish locomotion position (on spawn record fields)<br>[`0x00310920`](../Party/party-slots.md) (on party slots)<br>[`0x00311E20`](../Engine-Core/party-control-modes.md) (on party control modes)<br>[`0x00311F70`](../Enemy-Spawning/spawn-record-fields.md) (on spawn record fields)<br>[`0x00326BB0`](../Party/party-data.md) (on party data)<br>[`0x00336710`](../Movement-And-Pathfinding/battle-locomotion.md) Battle locomotion: build solver context (on battle locomotion)<br>[`0x00337C10`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00337D90`](../Random-Numbers/which-roll-uses-which-generator.md) (on which roll uses which generator) |
+| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x0024B6F0`](effect-file-loading.md) (on effect file loading)<br>[`0x002E45E0`](../Movement-And-Pathfinding/facing-and-steering.md) Movement: update steering toward target (on facing and steering)<br>[`0x002EBFA0`](../Scripts-And-Script-Commands/world-lock.md) (on world lock)<br>[`0x002EC2C0`](../Scripts-And-Script-Commands/world-lock.md) (on world lock)<br>[`0x00300310`](../Enemy-Spawning/spawn-record-fields.md) Battle unit: publish locomotion position (on spawn record fields)<br>[`0x00310920`](../Party/party-slots.md) (on party slots)<br>[`0x00311E20`](../Engine-Core/party-control-modes.md) (on party control modes)<br>[`0x00311F70`](../Enemy-Spawning/spawn-record-fields.md) (on spawn record fields)<br>[`0x00326BB0`](../Party/party-data.md) (on party data)<br>[`0x00336710`](../Movement-And-Pathfinding/battle-locomotion.md) Battle locomotion: build solver context (on battle locomotion)<br>[`0x00337C10`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00337D90`](../Random-Numbers/which-roll-uses-which-generator.md) (on which roll uses which generator) |
 | [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is also called by | [`0x0033CA00`](../Status-Effects-And-KO/ko-and-game-over.md) (on ko and game over)<br>[`0x003B7E20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x003B7F40`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x00505240`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
 | [`0x0026E350`](effect-anchors-and-targets.md) | calls | [`0x00231820`](../Movement-And-Pathfinding/collision-mesh-movement.md) (on collision mesh movement)<br>[`0x00231900`](../Movement-And-Pathfinding/collision-mesh-movement.md) (on collision mesh movement) |
 | [`0x002F5550`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack) | calls | [`0x0026E5D0`](../World-Areas-And-Travel/doors-gates-and-map-changes.md) (on doors gates and map changes)<br>[`0x0026E5F0`](../World-Areas-And-Travel/doors-gates-and-map-changes.md) (on doors gates and map changes) |
@@ -512,7 +751,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x003820C0`](scripted-camera.md) (on scripted camera) | calls | [`0x00233230`](../World-Areas-And-Travel/doors-gates-and-map-changes.md) (on doors gates and map changes)<br>[`0x0026E500`](field-camera.md) (on field camera) |
 | [`0x003A4290`](effect-anchors-and-targets.md) | calls | [`0x00264670`](effect-anchors-and-targets.md)<br>[`0x0026E350`](effect-anchors-and-targets.md) |
 | [`0x003A56F0`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x00264670`](effect-anchors-and-targets.md)<br>[`0x0026E350`](effect-anchors-and-targets.md) |
-| [`0x003A6D90`](effect-anchors-and-targets.md) | is called by | [`0x0024B6F0`](effect-anchors-and-targets.md)<br>[`0x0024C870`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024F9B0`](effect-file-loading.md) (on effect file loading) |
+| [`0x003A6D90`](effect-file-loading.md) (on effect file loading) | is called by | [`0x0024B6F0`](effect-file-loading.md) (on effect file loading)<br>[`0x0024C870`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024F9B0`](effect-file-loading.md) (on effect file loading) |
 
 **Party** (explained on [party control modes](../Engine-Core/party-control-modes.md), [map screens](../Menus-And-HUD/map-screens.md), [frame update order](../Engine-Core/frame-update-order.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [player movement](../Movement-And-Pathfinding/player-movement.md), [navigation mesh and pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md), [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md), [debug menu](../Engine-Core/debug-menu.md), [enemy spawning](../Enemy-Spawning/enemy-spawning.md))
 
@@ -520,7 +759,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x00303CC0`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships)<br>[`0x00304180`](../Engine-Core/party-control-modes.md) (on party control modes)<br>[`0x00359150`](effect-anchors-and-targets.md) Party focus: try get current actor world position |
+| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x00303CC0`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships)<br>[`0x00304180`](../Engine-Core/party-control-modes.md) (on party control modes)<br>[`0x00359150`](../Menus-And-HUD/map-screens.md) Party focus: try get current actor world position (on map screens) |
 | [`0x00326D60`](effect-anchors-and-targets.md) | calls | [`0x003590D0`](effect-anchors-and-targets.md) |
 | [`0x003589B0`](effect-anchors-and-targets.md) Actor handle: encode registry entry | is called by | [`0x00269C70`](../Party/party-members.md) (on party members)<br>[`0x00326500`](../Party/party-leader.md) Party focus: select and request default actor (on party leader)<br>[`0x00353530`](../Movement-And-Pathfinding/player-movement.md) (on player movement)<br>[`0x0050C610`](../Party/party-leader.md) (on party leader)<br>[`0x0050D2F0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle) |
 | [`0x003590D0`](effect-anchors-and-targets.md) | is called by | [`0x00263770`](../World-Areas-And-Travel/doors-gates-and-map-changes.md) (on doors gates and map changes)<br>[`0x00269C70`](../Party/party-members.md) (on party members)<br>[`0x00327270`](../Party/party-leader.md) (on party leader)<br>[`0x003272A0`](../World-Areas-And-Travel/treasure-chests.md) Battle unit: get party leader (on treasure chests)<br>[`0x003272F0`](../Party/party-leader.md) (on party leader)<br>[`0x003273B0`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning) |
@@ -542,7 +781,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x002FB150`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) Loot: find overlapping pickup index (on loot pickups)<br>[`0x00312280`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle unit: process defeat rewards and loot (on strong and weak mode) |
+| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x002FB150`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) Loot: find overlapping pickup index (on loot pickups)<br>[`0x00312280`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) |
 
 **Scripts and script commands** (explained on [generated function families](../Compiler-And-C-Runtime/generated-function-families.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md), [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md), [script censuses](../Story-Events-And-Hunts/script-censuses.md), [party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md), [event scenes](../Scripts-And-Script-Commands/event-scenes.md), [time stop and freeze](../Engine-Core/time-stop-and-freeze.md), [field runtime](../Characters-And-Objects/field-runtime.md), [debug menu](../Engine-Core/debug-menu.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [facing and steering](../Movement-And-Pathfinding/facing-and-steering.md), [force fight mode](../Engine-Core/force-fight-mode.md), [script interpreter](../Scripts-And-Script-Commands/script-interpreter.md), [identifier spaces](../Engine-Core/identifier-spaces.md), [script requests](../Scripts-And-Script-Commands/script-requests.md), [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md), [actor record](../Characters-And-Objects/actor-record.md), [ebp text sections](../EBP-Script-Files/ebp-text-sections.md), [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md))
 
@@ -550,7 +789,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00203170`](legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) | is called by | [`0x00356160`](effect-anchors-and-targets.md) |
+| [`0x00203170`](legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) | is called by | [`0x00356160`](legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) |
 | [`0x00263C30`](effect-anchors-and-targets.md) | is called by | [`0x0034AF50`](effect-anchors-and-targets.md) |
 | [`0x00263F10`](effect-anchors-and-targets.md) | is called by | [`0x00340230`](../Compiler-And-C-Runtime/generated-function-families.md) (on generated function families)<br>[`0x00340640`](effect-anchors-and-targets.md)<br>[`0x00340CB0`](effect-anchors-and-targets.md)<br>[`0x00341070`](effect-anchors-and-targets.md)<br>[`0x00341140`](effect-anchors-and-targets.md)<br>[`0x00341690`](effect-anchors-and-targets.md)<br>[`0x00341B20`](effect-anchors-and-targets.md)<br>[`0x00341EE0`](effect-anchors-and-targets.md)<br>[`0x00342150`](effect-anchors-and-targets.md)<br>[`0x003421D0`](effect-anchors-and-targets.md)<br>[`0x00342500`](effect-anchors-and-targets.md)<br>[`0x003429F0`](effect-anchors-and-targets.md) |
 | [`0x00263F10`](effect-anchors-and-targets.md) | is also called by | [`0x00342D40`](effect-anchors-and-targets.md)<br>[`0x00343180`](effect-anchors-and-targets.md)<br>[`0x00343290`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x003434F0`](effect-anchors-and-targets.md)<br>[`0x003438F0`](effect-anchors-and-targets.md)<br>[`0x00344CC0`](effect-anchors-and-targets.md)<br>[`0x003460C0`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x00346620`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x00346A10`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x00348800`](effect-anchors-and-targets.md)<br>[`0x00348C50`](../Compiler-And-C-Runtime/generated-function-families.md) (on generated function families)<br>[`0x00349220`](effect-anchors-and-targets.md) |
@@ -566,8 +805,8 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00352270`](effect-anchors-and-targets.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
 | [`0x00352940`](effect-anchors-and-targets.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
 | [`0x00358940`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor manager: get record by ordinal (on party during scenes) | is called by | [`0x0025E4C0`](../Scripts-And-Script-Commands/script-interpreter.md) World actor script vm: interpret bytecode (on script interpreter)<br>[`0x002621D0`](../Scripts-And-Script-Commands/script-interpreter.md) Vm native command: execute lifecycle (on script interpreter)<br>[`0x00267420`](../Characters-And-Objects/field-runtime.md) (on field runtime)<br>[`0x002674B0`](../Characters-And-Objects/field-runtime.md) (on field runtime)<br>[`0x00346FA0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x0034A640`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships)<br>[`0x0034B350`](effect-anchors-and-targets.md)<br>[`0x0034C500`](effect-anchors-and-targets.md)<br>[`0x0034C630`](effect-anchors-and-targets.md)<br>[`0x0034CC60`](effect-anchors-and-targets.md)<br>[`0x00350DD0`](effect-anchors-and-targets.md)<br>[`0x003516E0`](effect-anchors-and-targets.md) |
-| [`0x00358940`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor manager: get record by ordinal (on party during scenes) | is also called by | [`0x00357620`](effect-anchors-and-targets.md)<br>[`0x0050D5E0`](effect-anchors-and-targets.md)<br>[`0x0050D780`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings)<br>[`0x0050D860`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings)<br>[`0x0050DB80`](effect-anchors-and-targets.md) |
-| [`0x003589B0`](effect-anchors-and-targets.md) Actor handle: encode registry entry | is called by | [`0x00342150`](effect-anchors-and-targets.md)<br>[`0x00342D40`](effect-anchors-and-targets.md)<br>[`0x003438F0`](effect-anchors-and-targets.md)<br>[`0x00349C90`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x0034B5D0`](effect-anchors-and-targets.md)<br>[`0x0034BB80`](effect-anchors-and-targets.md)<br>[`0x00352270`](effect-anchors-and-targets.md)<br>[`0x00352940`](effect-anchors-and-targets.md)<br>[`0x00354F20`](../Engine-Core/identifier-spaces.md) (on identifier spaces)<br>[`0x003555F0`](../Engine-Core/identifier-spaces.md) (on identifier spaces)<br>[`0x00357620`](effect-anchors-and-targets.md)<br>[`0x0050C7A0`](effect-anchors-and-targets.md) |
+| [`0x00358940`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor manager: get record by ordinal (on party during scenes) | is also called by | [`0x00357620`](effect-anchors-and-targets.md)<br>[`0x0050D5E0`](effect-anchors-and-targets.md)<br>[`0x0050D780`](effect-anchors-and-targets.md)<br>[`0x0050D860`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings)<br>[`0x0050DB80`](effect-anchors-and-targets.md) |
+| [`0x003589B0`](effect-anchors-and-targets.md) Actor handle: encode registry entry | is called by | [`0x00342150`](effect-anchors-and-targets.md)<br>[`0x00342D40`](effect-anchors-and-targets.md)<br>[`0x003438F0`](effect-anchors-and-targets.md)<br>[`0x00349C90`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x0034B5D0`](effect-anchors-and-targets.md)<br>[`0x0034BB80`](effect-anchors-and-targets.md)<br>[`0x00352270`](effect-anchors-and-targets.md)<br>[`0x00352940`](effect-anchors-and-targets.md)<br>[`0x00354F20`](../EBP-Script-Files/ebp-text-sections.md) (on ebp text sections)<br>[`0x003555F0`](../Engine-Core/identifier-spaces.md) (on identifier spaces)<br>[`0x00357620`](effect-anchors-and-targets.md)<br>[`0x0050C7A0`](effect-anchors-and-targets.md) |
 | [`0x003590D0`](effect-anchors-and-targets.md) | is called by | [`0x00341CB0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x00345800`](effect-anchors-and-targets.md)<br>[`0x00346FA0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x0034F800`](effect-anchors-and-targets.md)<br>[`0x0034FF00`](effect-anchors-and-targets.md)<br>[`0x00350DD0`](effect-anchors-and-targets.md)<br>[`0x003516E0`](effect-anchors-and-targets.md)<br>[`0x00352580`](effect-anchors-and-targets.md)<br>[`0x003530F0`](effect-anchors-and-targets.md)<br>[`0x00355830`](../World-Areas-And-Travel/treasure-chests.md) (on treasure chests)<br>[`0x00356570`](../World-Areas-And-Travel/treasure-chests.md) (on treasure chests)<br>[`0x0050C7A0`](effect-anchors-and-targets.md) |
 | [`0x003590D0`](effect-anchors-and-targets.md) | is also called by | [`0x0050C930`](effect-anchors-and-targets.md)<br>[`0x0050E060`](effect-anchors-and-targets.md) |
 | [`0x0036E040`](effect-anchors-and-targets.md) | is called by | [`0x003423C0`](effect-anchors-and-targets.md) |
@@ -592,7 +831,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00203170`](legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) | is called by | [`0x00247AE0`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x002D2600`](../Menus-And-HUD/menu-lists.md) (on menu lists)<br>[`0x002D28E0`](../Menus-And-HUD/text-drawing.md) (on text drawing)<br>[`0x00368010`](../Menus-And-HUD/menu-lists.md) (on menu lists)<br>[`0x003C5500`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x003F26F0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F2A70`](../Menus-And-HUD/hud.md) (on hud) |
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x003C5130`](../Characters-And-Objects/battle-units.md) (on battle units) |
+| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x003C5130`](../Menus-And-HUD/map-screens.md) (on map screens) |
 | [`0x003590D0`](effect-anchors-and-targets.md) | is called by | [`0x00299BD0`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x002C7660`](../Menus-And-HUD/battle-menu.md) (on battle menu) |
 
 **World, areas and travel** (explained on [actor record fields](../Characters-And-Objects/actor-record-fields.md), [frame update order](../Engine-Core/frame-update-order.md))

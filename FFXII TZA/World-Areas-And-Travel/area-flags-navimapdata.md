@@ -239,6 +239,19 @@ only while bit `0x1` of `0x02B45A00` is set⁴.
 
 </details>
 
+`0x002551B0(dst, area)` takes the entry index from `0x003779F0(area)`, answers 0 for an index above `0x180` (an unsigned
+compare), and otherwise answers the address of the entry, `[0x020927C0] + 0x224 + index * 32`, after copying its 32
+bytes to `dst` when `dst` is not null¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002551B9`-`0x002551F9` |
+
+</details>
+
 ### The area-name flag
 
 Bit `0x4000` is read by `0x00377A40` for an explicit id. Its five callers are menu and HUD functions¹. `0x003F92B0` shows the use: when its record's word at
@@ -280,6 +293,10 @@ none of the 17 call sites tests the result: a bad id shows an empty name.
 | ¹ | `0x00377B85`, `0x00377899`, `0x003778E8` |
 
 </details>
+
+The three readers are the only code that reads the file, and they use only the counts `+0x04` and `+0x08` and the
+offset table. Nothing reads the magic or the total `+0x0C`: the bytes `PLMN` occur nowhere in the executable. An
+offset is added to the file's start without being compared with its size.
 
 ### The hold flag and its save veto
 

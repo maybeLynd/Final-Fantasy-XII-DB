@@ -41,18 +41,20 @@ for Japanese, UK, ASIA and IN.
   `0x022CA460`.
 - `0x0029DC90` requests the `signe` file through the menu-set wrapper `0x00249180` (kind 7, id `0x24`,
   `0x0029DCBF`) only while `0x0209C4A0` is null¹; its completion `0x0029DCD0` stores the buffer there.
+  The call hands on the function's own first argument and then 7, `0x24`, 3, 0 and the completion
+ ².
 - `0x00473D20` passes kind 9, id 0x21 to `0x0051ED10` and stores the result at `0x02CA6C60`.
-- `0x00379E90` asks the size of kind 9, id 7² and requests nothing when it is 0 or less
- ³. Otherwise it allocates that size in arena 5 (`0x0036C1D0(5, 5)`, `0x0036A190`, `0x0036C140`) and
+- `0x00379E90` asks the size of kind 9, id 7³ and requests nothing when it is 0 or less
+ ⁴. Otherwise it allocates that size in arena 5 (`0x0036C1D0(5, 5)`, `0x0036A190`, `0x0036C140`) and
   files `0x0032E620(9, 7, buffer, size, record)` with the completion `0x00379F30` and the buffer's low 32 bits
-  as its argument⁴.
+  as its argument⁵.
 - `0x00379F30` zero-extends that argument and jumps to `0x0035B3E0`, which takes it as the `VIB0` buffer and
   publishes it at `0x02EC0B68`.
 - `0x003B53C0` first clears bits `0x1` and `0x2` of `0x02B40518` and both summon state entries
- ⁵. It then reads `summoneffectdata.bin` straight into the 672-byte `.data` buffer
+ ⁶. It then reads `summoneffectdata.bin` straight into the 672-byte `.data` buffer
   `0x02AD9B60` with no completion callback: `0x0032E620(9, 0x2A, 0x02AD9B60, size, 0)`, with the size
-  `0x0032E400(9, 0x2A)` gives and no test of that size against 672⁶.
-- `0x003B53C0` ends by draining the read queue, `0x0032E520(0)`⁷, so the table is in place when it
+  `0x0032E400(9, 0x2A)` gives and no test of that size against 672⁷.
+- `0x003B53C0` ends by draining the read queue, `0x0032E520(0)`⁸, so the table is in place when it
   returns.
 
 <details>
@@ -61,12 +63,13 @@ for Japanese, UK, ASIA and IN.
 | | Code |
 |---|---|
 | ¹ | `0x0029DC94` |
-| ² | `0x0032E400` |
-| ³ | `0x00379EA7` |
-| ⁴ | `0x00379EFE` |
-| ⁵ | `0x003B53C4`-`0x003B5400` |
-| ⁶ | `0x003B5407`-`0x003B5427` |
-| ⁷ | `0x003B5432` |
+| ² | `0x0029DC9E`-`0x0029DCBB` |
+| ³ | `0x0032E400` |
+| ⁴ | `0x00379EA7` |
+| ⁵ | `0x00379EFE` |
+| ⁶ | `0x003B53C4`-`0x003B5400` |
+| ⁷ | `0x003B5407`-`0x003B5427` |
+| ⁸ | `0x003B5432` |
 
 </details>
 
@@ -98,6 +101,64 @@ The button legend host is the `0x3F8`-byte widget kept at `0x0209C498` with proc
 | `+0x2A8` | `u8[328]` | pane1 | the second legend pane, built and closed as `+0x160` (`0x0029E17B`-`0x0029E189`) |
 | `+0x3F0` | `u8` | nextPane | which pane opens next, 0 or 1: 0 on construction (`0x0029E2B6`); `0x0029DF20` flips it when it closes a pane (`0x0029DF77`-`0x0029DF81`); `0x0029E3B0` reads it (`0x0029E41B`) |
 | `+0x3F1` | `u8[7]` | tail3F1 | zeroed with the rest of the `0x3F8` bytes by the constructor `0x002465F0` (memset at `0x00246626`); read by no function; nothing fixes its width |
+
+`0x0029E0C0`, `0x0029E7B0`, `0x0029E750` and `0x0029E6B0` do nothing while `0x0209C498` is null¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0029E0CA`, `0x0029E7BA`, `0x0029E75A`, `0x0029E6BA` |
+
+</details>
+
+The procedure `0x0029E110(host, message)` answers four messages and hands every other one to `0x005C5230`¹. Message 18 zeroes `0x0209C498`². Message 15, while the host cell is non-null, runs
+`0x00244F00` on both panes and clears `+0x158`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0029E11D`-`0x0029E144` |
+| ² | `0x0029E14B` |
+| ³ | `0x0029E15F`-`0x0029E197` |
+
+</details>
+
+Message 2, the tick, returns unless `0x001EDEC0([host + 0xB4])` is non-zero¹. It then counts
+`+0xD6` down and, at 0, closes the host with `0x00244F00([0x0209C498])` and returns²; counts
+`+0xD4` down and at 0 runs `0x0029DF20`³; and counts `+0xD0` down and at 0 runs `0x0029E330(+0xD2)`⁴. A counter already at 0 is left alone.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0029E1AB`-`0x0029E1B8` |
+| ² | `0x0029E1BE`-`0x0029E1E7` |
+| ³ | `0x0029E1F9`-`0x0029E212` |
+| ⁴ | `0x0029E217`-`0x0029E23F` |
+
+</details>
+
+Message 1 builds the host. Beyond the stores the struct lists it clears the `0x290` bytes of the two panes¹, sets the widget's dword `+0x98` to 0, its width `+0x9C` to the word `0x01E0C1D8`
+and its height `+0x9E` to the word `0x01E0C1DC`², runs `0x00394720(host, 0, 0x50)`, clears bits
+`0x880` of `+0x40`, runs `0x00247930(host, 0x55)`, sets bit `0x10000000` of `+0x40`³, opens the
+host under `[0x0208EA28]` with `0x00246AD0` and runs `0x0029D4D0`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00861EC0`, `0x0029E278`-`0x0029E2B1` |
+| ² | `0x0029E2C1`-`0x0029E2DF` |
+| ³ | `0x0029E2E6`-`0x0029E2FD` |
+| ⁴ | `0x0029E304`-`0x0029E313` |
+
+</details>
 
 ### The small tables
 
@@ -282,12 +343,16 @@ with the flag set, the surface itself without it. Nothing bounds the surface aga
   (track 1 to `0x02EC0B50`, track 2 to `0x02EC0B54`, each plus 8 × the slot's channel `+0x1A`, `0x0035B066`,
   `0x0035B0F4`) and advances; a slot whose two tracks have both reached a zero duration goes to state 4
  ¹⁴.
+- **Level in bytes.** The product of the integer level and the slot's `f32` strength `+0x10` is converted to an
+  integer toward zero (`cvttss2si`, `0x0035B062`, `0x0035B0F0`) before the signed compare with the output word and the
+  store¹⁵. `0x0035AF20` never reads its argument: `ecx` is first used after
+  the load from `0x02EC0B61`¹⁶.
 - **Output.** `0x0035AE30` sends the two values of each of the channels 0 and 1 through `0x0035FED0` (track 1 to
   actuator 1, track 2 to actuator 0; channel 1's pair is `0x02EC0B58` and `0x02EC0B5C`) when the vibration
-  switch `0x02EC0B3C` is on, and zeros to both channels otherwise¹⁵.
+  switch `0x02EC0B3C` is on, and zeros to both channels otherwise¹⁷.
 - **Freeing.** It then frees with `0x0035B1A0` every non-zero handle listed at `0x022C8030` whose slot is in
   state 4 and still carries the handle's generation (word `+2` equal to `handle >> 8`), and clears that entry
- ¹⁶.
+ ¹⁸.
 
 <details>
 <summary>Where in the code</summary>
@@ -308,8 +373,10 @@ with the flag set, the surface itself without it. Nothing bounds the surface aga
 | ¹² | `0x0035AFD8` |
 | ¹³ | `0x0035AFF0` |
 | ¹⁴ | `0x0035B130` |
-| ¹⁵ | `0x0035AE41`-`0x0035AE95` |
-| ¹⁶ | `0x0035AEB4`-`0x0035AEE2` |
+| ¹⁵ | `0x0035B066`-`0x0035B070`, `0x0035B0F4`-`0x0035B0FE` |
+| ¹⁶ | `0x0035AF3D` |
+| ¹⁷ | `0x0035AE41`-`0x0035AE95` |
+| ¹⁸ | `0x0035AEB4`-`0x0035AEE2` |
 
 </details>
 
@@ -342,6 +409,34 @@ the row count².
 | 4 | Between those two calls it writes the list's words `+0x98` = `0x01E0C360`, `+0x9A` = `0x0209ABFC` plus `0x01E0C374` (plus 0 instead for kinds 0 and 1, `0x0027DF86`), `+0x9C` = the word `+0x9C` of the list's `+0xC0` object, and the height `+0x9E` = rows × the row height word `+0x100`. Its null test of the list comes after reads through it. | `0x0027DF75`-`0x0027DFC8`<br>`0x0027DFA5`<br>`0x0027DF89`, `0x0027DF93` |
 | 5 | The menu's word `+0x9C` becomes the list's `+0x9C` plus `0x01E0C360`, and its `+0x9E` the list's `+0x9E` plus the same `0x01E0C374` term. | `0x0027DFF3`, `0x0027E005` |
 | 6 | For kind `0x11`, or with bit `0x8000` of the dword `+0x1528` set, the menu's `+0x9E` becomes `0x01E0C374` and `0x00247870(list, 0)` runs. | `0x0027E00C`-`0x0027E031` |
+
+`0x002D4930(list, count)` stores the count in word `+0xE8` and the rows, `(count + columns - 1) / columns` with the
+columns byte `+0xEC`, in word `+0xF0`¹. The pad is the dword `0x01E0CDC4` (`0x17` in the image)
+less the row height, word `+0x100`, held at 0 or above². When the content widget `+0xC0` exists
+its height `+0x9E` becomes `rowHeight * rows + pad`, 0 rows counting as 1, and its width `+0x9C` the signed word
+`+0xEA` `* columns`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D4930`-`0x002D4959` |
+| ² | `0x002D4961`-`0x002D496B` |
+| ³ | `0x002D496F`-`0x002D49A3` |
+
+</details>
+
+The pad is added to the list's own `+0x9E` and kept in dword `+0x13C`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D49AB`-`0x002D49B3` |
+
+</details>
 
 Entry 4, the only wide one, is window kind 5: `0x0027E050` opens kind 5 as the command-list
 window with sub-selector 7, beside kinds 4, 6 and 7 with sub-selectors 3, 5 and 6.
@@ -401,9 +496,21 @@ window with sub-selector 7, beside kinds 4, 6 and 7 with sub-selectors 3, 5 and 
   bit `0x8000` and the old one bit `0x4000`²⁸, before `0x0029DCE0` runs.
 - **Widths.** `0x0029DFB0()`, from `0x0029DCE0`, returns the smallest difference between the first entry's width,
   with the argument of a leading `0F 5` code²⁹, and each entry's width.
+- **Placing in bytes.** `0x0029DCE0` does nothing while the host is null, no pane is open or the open pane's entry
+  count, byte `+0xD2`, is 0³⁰.
+  - The pane height is `2 * [0x01E0C568]` (8 in the image) with the dword `0x01E0C580` (`0x14`) added for each entry whose
+    flags lack bit `0x4`, the entries being `0x18` bytes from the pane's `+0xE8`³¹. x is the
+    host's `+0xC4` plus `+0xC0` less the `0x0029DFB0()` answer and y its `+0xC6` plus `+0xC2` less the height
+   ³².
+- While the pane's `+0x7C` has a bit under mask `0x30` the two go straight into its words `+0x98` and `+0x9A`
+ ³³; otherwise `0x002468A0(pane, x, y, 1, 0x64)` gets them³⁴. The pane's
+  size words become `+0x9C` = `0xB4` and `+0x9E` = the height³⁵.
+- **Closing.** `0x0029DF20` does nothing while the host or its open pane `+0x158` is null³⁶. It
+  writes the pane's dword `+0x7C` as `(old & 0x3FF7FF) | (closeMs << 22) | 0x800`³⁷, closes the
+  pane with `0x00244DD0`³⁸, clears `+0x158` and flips `+0x3F0`³⁹.
 - **Colours.** `0x0029D9D0(pane, entry, node)`, from the pane's `0x0029D550`, colours a node by the entry's flags:
-  bit `0x1` colour 3, bit `0x2` colour 7, bit `0x8` colour `0x106`, else 0³⁰; unless bit `0x8000` is set
-  it scales the alpha by the pane's `+0x140` / 128, `a = (a * [pane + 0x140]) >> 7`³¹.
+  bit `0x1` colour 3, bit `0x2` colour 7, bit `0x8` colour `0x106`, else 0⁴⁰; unless bit `0x8000` is set
+  it scales the alpha by the pane's `+0x140` / 128, `a = (a * [pane + 0x140]) >> 7`⁴¹.
 - `0x0029E770(a, b)` writes the two words at `[0x0209C498] + 0xC0` and `+0xC2`; the location map `0x002BA700`, the
   special-attack window `0x002D5EB0`, the quest list `0x005789D0` and `0x0055E9E0` call it.
 
@@ -441,8 +548,18 @@ window with sub-selector 7, beside kinds 4, 6 and 7 with sub-selectors 3, 5 and 
 | ²⁷ | `0x0029CD90` |
 | ²⁸ | `0x0029E5CD`-`0x0029E67F` |
 | ²⁹ | `0x003FFAB0` |
-| ³⁰ | `0x002DD7E0` |
-| ³¹ | `0x0029DA44`-`0x0029DA56` |
+| ³⁰ | `0x0029DCEA`-`0x0029DD1A` |
+| ³¹ | `0x0029DD2A`-`0x0029DD60` |
+| ³² | `0x0029DD62`-`0x0029DD89` |
+| ³³ | `0x0029DD8C`-`0x0029DD99` |
+| ³⁴ | `0x0029DDA2`-`0x0029DDBA` |
+| ³⁵ | `0x0029DDBF`-`0x0029DDD0` |
+| ³⁶ | `0x0029DF2E`, `0x0029DF3A` |
+| ³⁷ | `0x0029DF3C`-`0x0029DF55` |
+| ³⁸ | `0x0029DF60` |
+| ³⁹ | `0x0029DF6C`-`0x0029DF81` |
+| ⁴⁰ | `0x002DD7E0` |
+| ⁴¹ | `0x0029DA44`-`0x0029DA56` |
 
 </details>
 
@@ -453,6 +570,19 @@ window with sub-selector 7, beside kinds 4, 6 and 7 with sub-selectors 3, 5 and 
 `questresultwindow` (`0x37C`, `0x00344C60`) falls back to entry 0 on −1 and opens the window with that
 text id through `0x00290130`. Value A is read by `queststartwindow`'s begin `0x003456E0` and by the
 hunt-list row builder `0x0037E8D0`, which stores it in the row.
+
+`0x003456E0` pops n, reads value A with `0x00473B90(n)`, runs `0x002E1CD0(0, 3)`, reads entry 0's value A instead when the
+first was negative¹, runs `0x003601B0(0xD)` and ends in a jump to `0x0017E7D0(n, value A)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0034570D` |
+| ² | `0x003456EA`-`0x0034572E` |
+
+</details>
 
 ### Summon colours
 
@@ -501,6 +631,51 @@ Each routine compares the winning entry before and after it runs, reading each e
 | `0x02B40511` | `u8` | 0 (zero-filled tail of `.data`) | entry 1's priority: the id `0x003B4B60` was given | `0x003B4B60` (`0x003B4D16`); with the word at `0x02B40510`: `0x003B53C0`, 0 (`0x003B53F7`), `0x003B4DA0` (`0x003B4E37`), `0x003B5180` (`0x003B5284`) | `0x003B4B60` (`0x003B4BA0`, `0x003B4D55`); `0x003B4E50` (`0x003B4E8F`, `0x003B4F8D`); `0x003B5180` (`0x003B51BD`, `0x003B529A`); `0x003B5340` (`0x003B538C`); `0x003B5520` (`0x003B5610`); and as part of the qword at `0x02B40510` (`0x003B4BAB`, `0x003B4D60`, `0x003B4E9A`, `0x003B4F98`, `0x003B51C8`, `0x003B52D0`, `0x003B5392`, `0x003B5616`) |
 | `0x02B40512` | `u8` | 0 (zero-filled tail of `.data`) | entry 1's state: 0 clear, 1 active, 2 ended | `0x003B53C0`, 0 (`0x003B5400`); `0x003B4B60`, 2 (`0x003B4CC3`) and 1 (`0x003B4D1D`); `0x003B4DA0` (`0x003B4E3E`); `0x003B4E50` (`0x003B4F5F`); `0x003B4FD0`, 2 (`0x003B509F`); `0x003B5180` (`0x003B528B`); `0x003B5520` (`0x003B55DE`) | `0x003B4B60` (`0x003B4B92`, `0x003B4C79`, `0x003B4D47`); `0x003B4E50` (`0x003B4E5E`, `0x003B4EF7`); `0x003B4FD0` (`0x003B504E`); `0x003B5180` (`0x003B51AF`, `0x003B5293`); `0x003B5340` (`0x003B5377`); `0x003B5470` (`0x003B547A`); `0x003B5520` (`0x003B5584`, `0x003B5684`); and as part of the qword at `0x02B40510`, as for `0x02B40511` |
 | `0x02B40514` | `i32` | 0 (zero-filled tail of `.data`) | entry 1's actor, −1 no actor | `0x003B53C0`, −1 (`0x003B53ED`); `0x003B4B60`, the actor (`0x003B4D03`); `0x003B4DA0`, −1 (`0x003B4E2D`); `0x003B5180`, −1 (`0x003B5278`) | `0x003B4B60`, the whole word (`0x003B4C6F`) and its low 16 bits (`0x003B4C8D`); its low 16 bits as the actor index: `0x003B4DA0` (`0x003B4DDE`), `0x003B4E50` (`0x003B4F0D`), `0x003B4FD0` (`0x003B5057`), `0x003B5180` (`0x003B523E`), `0x003B5520` (`0x003B5590`); and as part of the qword at `0x02B40510`, as for `0x02B40511` |
+
+`0x003B4DA0` clears both entries. For each one whose actor word is not -1 and whose render record is live
+(`[0x022C6F28] + 0x740 * actor`, `+0x284` non-zero) it first ends the effect with `0x003E6AA0(record, 2)`; then the actor
+becomes -1 and the effect, priority and state 0¹. It compares no winner and does not call
+`0x003B4FD0`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B4DA6`-`0x003B4E3E` |
+
+</details>
+
+`0x003B4FD0` jumps to `0x003B5520` while neither bit `0x1` nor bit `0x2` of `0x02B40518` is set¹. Otherwise, for each entry in state 1: a live actor has its effect ended with `0x003E6AA0(record, 2)` and
+the state stays 1²; an actor of -1, or one whose record is
+not live, moves the entry to state 2³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B4FD4`-`0x003B4FE5`, `0x003B50D9` |
+| ² | `0x003B502A`, `0x003B50B0`, `0x003B5086`, `0x003B50BF`-`0x003B50D0` |
+| ³ | `0x003B5047`, `0x003B509F` |
+
+</details>
+
+`0x003B5180(id)` ends the effect the same way before each of its two clears, when the entry's actor is not -1 and its
+record is live¹. The two id tests are separate, so an id that is both
+the first and the second id of the table clears both entries². The winner counts as changed
+when its actor dword or its effect byte differs³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B51E2`-`0x003B5213`, `0x003B523E`-`0x003B5271` |
+| ² | `0x003B51DE`, `0x003B523A` |
+| ³ | `0x003B52DD`-`0x003B52F2` |
+
+</details>
 
 - `0x0036FBB0` first runs `0x003B4E50`, which ends any active summon entry whose actor is -1 or no longer live (record
   `+0x284` = 0; state 2, `0x003B4EFE`, `0x003B4F5D`) and calls `0x003B4FD0` when the winner changes¹.

@@ -69,6 +69,38 @@ argument's low byte². `0x001E0650` turns a binding row's index into a group and
 So every control has a row, and profiles 2 and 3 can be edited only for the eight with three columns, the ones the
 shipped profiles 2 and 3 bind.
 
+`0x001E0650(row)` answers `(group << 16) | slot` from the jump table at `0x001E0870`¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001E0655`-`0x001E0676` |
+
+</details>
+
+| Rows | Group | Slots, in row order |
+|---|---:|---|
+| 2-5 | 1 | 7, 6, 5, 4 |
+| 7-10 | 1 | 3, 2, 1, 0 |
+| 12-15 | 0 | 4, 6, 7, 5 |
+| 17-28 | 0 | 13, 14, 15, 12, 10, 11, 8, 9, 1, 2, 3, 0 |
+| 29-32 | 2 | 0, 1, 2, 3 |
+
+So a group 0 slot follows the button order of the [input masks](controls.md): Select 0, L3 1, R3 2, Start 3, Up 4,
+Right 5, Down 6, Left 7, L2 8, R2 9, L1 10, R1 11, Triangle 12, Circle 13, Cross 14 and Square 15. Rows 6, 11 and 16,
+and any row outside 2 to 32, answer 0, the same as Select's row 28¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001E0863` |
+
+</details>
+
 ### What a binding row shows
 
 `0x0023C5C0` installs `0x0023CAF0` as the cell writer of its row¹. For each column it shows:

@@ -47,7 +47,23 @@ call sites in four functions: action selection `0x00305AB0`¹, the AI order step
 |---|---|---|
 | 1 | With `reset` non-zero it first calls `0x003105D0`, the action cancel and reset. | `0x0030F788` |
 | 2 | The target handle is resolved with `0x0031B7E0`; a handle that does not resolve leaves the target null and the commit still goes ahead. | `0x0030F78F`-`0x0030F79E` |
-| 3 | **Action ids.** An id up to `0x21E` clears the action's target list at unit `+0x778` and appends the target's `+0x10` object, or 0. An id above it is accepted only when `(u16)(id - 0x4000) <= 0x166`, that is `0x4000`-`0x4166`, and then the list is left alone; any other id returns 0. | `0x00316CF0`<br>`0x00316CD0`<br>`0x0030F7A1`-`0x0030F7D7`<br>`0x0030F7D9`-`0x0030F7EC` |
+| 3 | **Action ids.** An id up to `0x21E` clears the action's target list at unit `+0x778` and appends the target's `+0x10` object, or 0. | `0x00316CF0`<br>`0x00316CD0`<br>`0x0030F7A1`-`0x0030F7D7` |
+
+   An id above it is accepted only when `(u16)(id - 0x4000) <= 0x166`, that is `0x4000`-`0x4166`, and then the list is
+   left alone; any other id returns 0¹. A reset asked for in the call has run by then
+  ², so the old action is gone even so.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0030F7D9`-`0x0030F7EC` |
+| ² | `0x0030F776`-`0x0030F78A` |
+
+</details>
+| Step | What happens | Where in the code |
+|---|---|---|
 | 4 | **The commit block.** It clears bits `0x1` and `0x2` of `+0x700`, stores `actionData` at `+0x708`, the handle at `+0x710` and the id at `+0x714`, zeroes the phase byte `+0x6B4`, and copies `+0x700`-`+0x717` to `+0x718`-`+0x72F`. | `0x0030F7F2`-`0x0030F82A` |
 | 5 | `+0x770` is kept when the unit is on the enemy side (stats `+0x05` = 1), or on the party side with an id equal to `+0x744` and a handle equal to `+0x740`; otherwise it is zeroed. | `0x0030F832`-`0x0030F85F` |
 | 6 | When bit `0x2` of the command word `+0x6B0` is set it is cleared, and the stats-record list gets one entry: `+0x6B9` = the byte at `0x022C1DB8 + 12 * [unit+0xEA9]`, `+0x6B6` = 1. | `0x0030F865`-`0x0030F894` |
@@ -190,9 +206,8 @@ the four is living the count is 0 and nothing is posted³.
 
 ### The idle-unit queue
 
-Queueing happens in the combat frame `0x00308610`, for a unit whose `+0x708` is null and whose bit `0x20` is
-clear¹, once the frame has passed its two early returns, `0x0030DA30(unit)` holding and
-`0x00307DF0(unit)` non-zero²:
+Queueing happens in the combat frame `0x00308610`, for a unit whose `+0x708` is null and whose bit `0x20` is clear¹. `0x0030DA30(unit)` and, after the movement step `0x0033A240`, `0x00307DF0(unit)` must both answer
+0; the frame ends at once when either does not²:
 
 <details>
 <summary>Where in the code</summary>
@@ -282,6 +297,22 @@ still has bit `0x20`, it clears the bit and calls `0x00305AB0(unit, 0)` when the
 | ¹ | `0x8000001B` |
 
 </details>
+
+The bit is cleared before the tests, so a unit that fails one loses its place in the queue. The town exception covers
+only the first test: KO, Stone and X-Zone are also bits of the second mask, so such a unit is never called¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00313D4D`-`0x00313D76` |
+
+</details>
+
+The ring holds at most 63 waiting entries. Nothing tests for a full ring, and with 64 the two indices are equal and
+the ring counts as empty. Taking an entry leaves its handle in place; only the unit's bit `0x20` says that it is
+waiting.
 
 `0x0030FE60` resets both indices.
 

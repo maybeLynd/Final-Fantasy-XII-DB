@@ -31,6 +31,19 @@ from section `+0x10`. The descriptor is copied whole into the trail entry at `+0
 | `+0x0C` f32 | `+0x37C` | copied to entry `+0x14` each update and uploaded |
 | `+0x10` u32[16] | `+0x380` | four colours of four components, uploaded |
 
+`0x003E6D80(record)` answers the address of the trail section, the model block `+0x400` plus its word `+8`, formed in 32
+bits¹, or 0 when the block is null or the word is 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E6D98`-`0x003E6D9A` |
+| ² | `0x003E6D80`-`0x003E6D9F` |
+
+</details>
+
 ### Switching trails on and off
 
 - Authored presentation command `0x11` of the bank `0x0041D6C0` registers¹ stores the command's byte `+2` in
@@ -232,7 +245,17 @@ In detail¹:
 `0x00422170(record, bone, base out, tip out)` resolves the record's model instance and calls `0x003711D0`, or `0x003712C0`
 when the instance's first byte has bit `0x80`. `0x003711D0` refuses a bone at or past the skeleton's count, copies the bone's
 world position (`+0xB0` of its `0x290`-byte runtime record) as the base, and builds the tip by putting `(length, 0, 0, 1)`
-through the bone's matrix at `+0x80`.
+through the bone's matrix at `+0x80`. `0x003712C0` is a jump to `0x003736D0` for a kind-2 skeleton (dword `+0x9C` = 2) and
+answers 0 for any other¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003712C0`-`0x003712CC` |
+
+</details>
 
 `0x00422170` returns 0 without sampling when the record's `+0x18` is -1 or the instance
 `0x002ED570([unit + 0xD98], +0x18)`, the unit being `0x0020E600(record +0x10)`, is null¹, and
@@ -288,11 +311,47 @@ trail image and palette, and copies the `0x4A0`-byte template. For each listed e
 
 - skips it when bit `0x2` of `entry +5 | 0x02CA8402` is set, when it holds fewer than two samples, or when its opacity `+8` is
   not above 0;
-- binds the model's own image when descriptor byte `+0` is set;
+- binds the model's own image when descriptor byte `+0` is set: the render record is the word `+0x374`, its trail
+  section comes from `0x003E6D80`, and the image header sits at section `+0x10 + 0x50 * count`; pixels and palette go to
+  `0x003A22A0` for the addresses `0x2F00` and `0x3B00`¹.
+  - The section pointer is read with no null test², so an index of -1, a record slot that is null or a
+    record with `+0x284` = 0 reads address 0;
+- stores a texture word at template `+0x440`: `0x2007600400002F00` with the own image's header bytes `+0x09` to
+  `+0x0D` packed in, else `0x2005C00400002A00` with the bytes `0x01F2A229` to `0x01F2A22D`³;
 - copies the three histories and a parameter block into the template: `0x20`, the sample count, `+0x14`,
-  fade × opacity, descriptor float `+8`, the four colours and the four rows of the matrix at `0x02AEDDB0`;
+  fade × opacity, descriptor float `+8`, the four colours and the four rows of the matrix at `0x02AEDDB0`. The
+  histories are `0x100` bytes each, from entry `+0x30`, `+0x130` and `+0x230` to template `+0x40`, `+0x140` and
+  `+0x240`; the parameter block starts at template `+0x348`⁴;
 - registers a render command with a `0x488`-byte payload, the template from `+0x18`, and the VU1 program `0x0053F490`
   through `0x003A35E0` ([PS2 VIF1 and VU1 emulation](../Engine-Core/ps2-vif1-vu1-emulation.md)).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0051BE6A`-`0x0051BF4A` |
+| ² | `0x0051BEB2` |
+| ³ | `0x0051BF54`-`0x0051BFD3`, `0x0051C002` |
+| ⁴ | `0x0051BFFE`-`0x0051C201` |
+
+</details>
+
+Before the list it calls `0x001FBD80(2)` and `0x0039D3F0()`, hands the engine's image and palette at `0x01F2A220` to
+`0x003A22A0` for the addresses `0x2A00` and `0x2E00`, and keeps the answer of `0x003A1DB0`¹. The
+list starts at `[0x02CA8408]` and follows each entry's `+0x20`²; `0x001FBE50()` ends
+the function, also for an empty list³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0051BCA3`-`0x0051BD78` |
+| ² | `0x0051BDE6`, `0x0051C20D`-`0x0051C217` |
+| ³ | `0x0051BDFB`, `0x0051C23D` |
+
+</details>
 
 ### The strip
 
@@ -529,7 +588,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00330310`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin primary payload load (on ebp script container)<br>[`0x003306E0`](../EBP-Script-Files/atel-debug-companions.md) (on atel debug companions) |
+| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md) (on resource arena and relocation) | is called by | [`0x00330310`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin primary payload load (on ebp script container)<br>[`0x003306E0`](../EBP-Script-Files/atel-debug-companions.md) (on atel debug companions) |
 
 **Scripts and script commands**
 
@@ -537,7 +596,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x0050D8F0`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) |
+| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md) (on resource arena and relocation) | is called by | [`0x0050D8F0`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) |
 
 **World, areas and travel** (explained on [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md), [frame update order](../Engine-Core/frame-update-order.md), [item and ability ids](../Engine-Core/item-and-ability-ids.md))
 
@@ -545,6 +604,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00267930`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation)<br>[`0x003319D0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x003EA820`](../Game-Files-And-Data-Tables/ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
+| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md) (on resource arena and relocation) | is called by | [`0x00267930`](../World-Areas-And-Travel/weather.md) (on weather)<br>[`0x003319D0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x003EA820`](../Game-Files-And-Data-Tables/ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
 
 </details>

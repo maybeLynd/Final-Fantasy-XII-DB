@@ -62,7 +62,7 @@ index also passes `0x00322C50(0x17, slot)`, which accepts 0 to 8², so it refuse
 | `setbattlememberone(sel)` | `0x0359` | `0x00350CD0` | `0x003506A0` | for a main character in roster slots 0 to 3: every non-guest in slots 0 to 2 other than it is swapped into the first empty reserve slot (`0x003287A0`); slot 3 and guests stay, and a member stays when no empty reserve slot is left (`0x003288A4`); one outside the roster has the same done around the roster's first member; with an empty roster nothing is done (`0x00350D4B`); `0x003287A0` changes nothing for a selector above 6, which covers a guest as the roster's first member, or for one absent from map 0's slots 0 to 3 (`0x003287AC`, `0x003287E5`) |
 | `setbattlememberlock(sel, on)` | `0x035A` | `0x00351A40` | `0x003506A0` | bit `0x1` of the member's stats record (`0x00328FB0`), the pin `setbattlemember` honours: set for a non-zero `on` (`0x00328FD5`), cleared for 0 (`0x00328FDE`); a selector without a battle unit (`0x002367A0`), or whose unit has a null record at `+0x698`, is left alone (`0x00328FC3`, `0x00328FCF`) |
 | `addguestbattlemember(sel)` | `0x035B` | `0x00352190` | `0x003506A0` | hides the roster, raises bit `0x80000`, and places a guest absent from map 0 in the highest empty roster slot from 3 down to 1 (`0x003170E0`, `0x00326110`), activating it with `0x00316DF0`; a guest already in map 0 changes nothing (`0x00317108`), and with no empty slot among 3 to 1 nothing is placed (`0x00317159`) |
-| `removeguestbattlemember(sel)` | `0x035C` | `0x00352AF0` | `0x003506A0` | removes a guest (`0x003288F0`): its map 0 seat becomes `0xFFFF` in the snapshot, its record is deactivated by `0x00323540`, and `0x003261D0(0)` applies the change (`0x0032895E` to `0x00328983`); a guest absent from map 0 changes nothing (`0x00328925`) |
+| `removeguestbattlemember(sel)` | `0x035C` | `0x00352AF0` | `0x003506A0` | removes a guest (`0x003288F0`): its map 0 seat becomes `0xFFFF` in the snapshot, `0x00323540` is called for its record but changes no guest (`0x00323553`), and `0x003261D0(0)` applies the change (`0x0032895E` to `0x00328983`); a guest absent from map 0 changes nothing (`0x00328925`) |
 
 Each begin except the shared add/remove begin `0x0034C030` raises busy bit `0x80000` (`0x003601B0(0x13)`)
 before it touches the party, and the three that rebuild the roster first hide the four roster actors
@@ -529,7 +529,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x002695A0`](../World-Areas-And-Travel/save-and-teleport-crystals.md) (on save and teleport crystals) | calls | [`0x002341C0`](../World-Areas-And-Travel/traps.md) (on traps) |
-| [`0x00263560`](world-lock.md) (on world lock) | is called by | [`0x0022B8C0`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x0022BC20`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake) |
+| [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) | is called by | [`0x0022B8C0`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x0022BC20`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake) |
 | [`0x002695A0`](../World-Areas-And-Travel/save-and-teleport-crystals.md) (on save and teleport crystals) | calls | [`0x00229F10`](../Engine-Core/startup-constants.md) (on startup constants) |
 
 **Game files and data tables** (explained on [debug menu](../Engine-Core/debug-menu.md))

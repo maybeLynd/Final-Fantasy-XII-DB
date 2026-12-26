@@ -609,8 +609,8 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x0031B860`](../Battle-Actions/battle-log.md) Battle stats: find owning battle unit (on battle log)<br>[`0x0031E800`](enemy-order-sets.md) Battle stats: get owning actor handle |
-| [`0x00236850`](enemy-order-sets.md) | is called by | [`0x0031B860`](../Battle-Actions/battle-log.md) Battle stats: find owning battle unit (on battle log)<br>[`0x0031E800`](enemy-order-sets.md) Battle stats: get owning actor handle<br>[`0x00384F40`](../Battle-Actions/action-results.md) (on action results) |
+| [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula)<br>[`0x0031E800`](enemy-order-sets.md) Battle stats: get owning actor handle |
+| [`0x00236850`](enemy-order-sets.md) | is called by | [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula)<br>[`0x0031E800`](enemy-order-sets.md) Battle stats: get owning actor handle<br>[`0x00384F40`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula) |
 | [`0x00308C20`](enemy-order-sets.md) Ai order: compute bounded selector scalar | calls | [`0x00308B90`](../Battle-Actions/action-results.md) (on action results) |
 | [`0x0030B9B0`](enemy-order-sets.md) | is called by | [`0x00300530`](../Characters-And-Objects/battle-unit-fields.md) Battle stats: modify hp and process lethal state (on battle unit fields)<br>[`0x003112F0`](../Rewards-EXP-Gil-And-Loot/gil.md) Battle formula: apply target result (on gil) |
 | [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x002FEF30`](../Enemy-Spawning/bestiary.md) Battle stats: rebuild effective stats and affinity state (on bestiary) |
@@ -630,6 +630,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle unit: process defeat rewards and loot (on strong and weak mode) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) |
 
 </details>

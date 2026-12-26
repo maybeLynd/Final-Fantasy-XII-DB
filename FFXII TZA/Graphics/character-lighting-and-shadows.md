@@ -66,8 +66,30 @@ pool (`0x3800` bytes) when it has no pool, and one 8-byte store at `0x003AC8D0` 
 
 For the falloff kinds the create routine stores `1 / range²` from the range at request `+0x0C`: at
 request `+0x30` for kinds 2 and 5, `+0x40` for kind 3, `+0x48` for kind 4. Kind 4 also gets
-`1 / (+0x40 − +0x44)` at `+0x4C`, and kind 5 a squared length, a dot product and a reciprocal from its
-two vectors.
+`1 / (+0x40 − +0x44)` at `+0x4C`, and kind 5 three values from its two vectors, a at request `+0x20` and b at
+request `+0x40`, x, y and z only: `a . a` at `+0x38`, `a . b` at `+0x3C` and `1 / (b . b + a . a - (a . b + a . b))`,
+the reciprocal of the squared distance between them, at `+0x34`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003ABA1F`-`0x003ABAA5` |
+
+</details>
+
+No divisor is tested: a range of 0, equal kind-4 values or equal kind-5 vectors give `x / 0` (the range at `0x003ABA16`,
+`0x003ABAC0`, `0x003ABAEF` and `0x003ABB0B`; `0x003ABAD3`; `0x003ABAA1`). A kind outside 2 to 5 gets no stored value¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003AB9DA`-`0x003AB9FC` |
+
+</details>
 
 `0x003ABD20` returns the request block of the first light on the list whose scope byte (request
 `+0x03`) is 5, or null; `0x002F4520` uses it. The mask `0x02B3F520` that the light walk tests is set and
@@ -116,6 +138,7 @@ By type (request `+0`):
 - 7: the character's own list, fetched from record `+0x108`¹. Its entries use scope 1 sub 2
   (id match) and scope 3 with the character's group bits (`0x003AED20`: record `+0x28C`; sub 7 needs a
   shared bit, sub 6 needs no bit). Ambients are handled as above with the light scale off; the rest are taken.
+  `0x003AED20(index)` answers 0 for an index of −1 and for a record whose dword `+0x284` is 0².
 - anything else is a directional kind and goes to the output list.
 
 <details>
@@ -124,6 +147,7 @@ By type (request `+0`):
 | | Code |
 |---|---|
 | ¹ | `0x0037AD40` |
+| ² | `0x003AED20`-`0x003AED44` |
 
 </details>
 
@@ -181,6 +205,55 @@ The strength is `0.299|r| + 0.587|g| + 0.114|b|` of `c`, summed in double precis
 | 3 | `0x003AD830` | point cut by a plane: zero when the light-to-character vector has a non-positive dot with the axis at `+0x30` |
 | 4 | `0x003AE4C0` | spot: falloff × `min(1, (cos − [+0x44]) × [+0x4C])` |
 | 5 | `0x003ADC40` | segment: the closest point on the segment, clamped to its ends, then a point light |
+
+The spot body `0x003AE4C0(request, out, s)` first forms the colour at `0x02B3F4F0` by the subtype byte `+0x02`, with the
+same five cases as `0x003ACAA0`¹. The byte `+0x06` then picks the vector it stores at
+`out + 0x10`: 1 stores the request's `+0x20` triple negated²; 2 stores that triple turned by
+the three rows at `0x02B3F4B0`, `0x02B3F4C0` and `0x02B3F4D0` and negated³; any other value stores
+the point at `0x02B3F4E0` less the triple⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003AE4E8`-`0x003AE618` |
+| ² | `0x003AE729`-`0x003AE756` |
+| ³ | `0x003AE674`-`0x003AE722` |
+| ⁴ | `0x003AE63A`-`0x003AE66A` |
+
+</details>
+
+Both that vector and the axis at request `+0x30` go through `0x00202DE0`, and `cos` is the dot product of the two
+results¹. The cone factor is `min(1, (cos - [+0x44]) * [+0x4C])`. The distance factor is
+`1 - d² * [+0x48]`, with `d²` the squared length of the stored vector². With bit `0x1` of the
+request's byte `+0x05` set there is no distance factor: the colour becomes `colour * cone` alone³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003AE847`-`0x003AE887` |
+| ² | `0x003AE80B`-`0x003AE83D` |
+| ³ | `0x003AE75B`-`0x003AE802` |
+
+</details>
+
+A distance factor or a cone factor of 0 or less stores 0 as the strength at `out + 0x1C` and returns without writing
+the colour¹. Otherwise the red, green and blue go
+to `out + 0x00`, the alpha `0x02B3F4FC` to `out + 0x0C` as it is, and the strength `0.299|r| + 0.587|g| + 0.114|b|`,
+summed in double precision, to `out + 0x1C`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003AE841`-`0x003AE845`, `0x003AE899`-`0x003AE89D`, `0x003AE7C9`-`0x003AE7D4` |
+| ² | `0x003AE8A3`-`0x003AE93A` |
+
+</details>
 
 ### The six-light block
 
@@ -247,6 +320,97 @@ the record's `+0x180`, `+0x190`, `+0x1A0` and `+0x1B0`¹.
 | | Code |
 |---|---|
 | ¹ | `0x004FD505`, `0x004FD513`, `0x004FD521`, `0x004FD52F` |
+
+</details>
+
+The light call is made only when the instance's word `+0xE0` is not `0xFFFF` and its `+0xE8` is not null¹. Its last argument is the answer of `0x003E56E0(record)` with bit `0x1` flipped². Before it, `0x00202C70` is called on `0x02CA8040` with `0x02CA7F80`, and on `0x02CA8080` with the
+instance's `+0x50`³. The alpha terms are applied in double precision, whether or not the light
+call was made⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004FD552`-`0x004FD560` |
+| ² | `0x004FD562`-`0x004FD599` |
+| ³ | `0x004FD4ED`-`0x004FD546` |
+| ⁴ | `0x004FD59E`-`0x004FD5E0`, `0x004FD620`-`0x004FD631` |
+
+</details>
+
+`0x004FD4B0` then writes into the draw buffer `0x005044B0` returns, asking `0x00504450` and `0x005044B0` for the next one
+whenever the space left is short¹. After two groups of fixed words
+(headers `0x10000003` and `0x10000004`) and the colour `0x00862910` gives for the instance's `+0xD0` as four integers,
+the low byte of the fourth at the top of a qword and the low bytes of the first three packed in the next², it sends a header `0x1000001A` and a block of `0x1A0` bytes³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004FD639`-`0x004FD75F`, `0x004FD874`-`0x004FD8A6` |
+| ² | `0x004FD763`-`0x004FD86F` |
+| ³ | `0x004FD8AF`-`0x004FD96E` |
+
+</details>
+
+The block starts as a copy of the `0x150` bytes at `0x02EBA3FC`¹. Over it go: at `+0x10` the 64
+bytes at `0x02CA8040`; at `+0x50` the `0xE0` bytes of the light block `0x02CA8110`; at `+0x120` the 64 bytes at
+`0x02CA8080`, which replace the last 16 of the light block²; and at `+0x160` the translation³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004FD8DF`-`0x004FD95B` |
+| ² | `0x004FD979`-`0x004FDA68` |
+| ³ | `0x004FDA6F`-`0x004FDA87` |
+
+</details>
+
+The qword at `+0x170` comes from the 16-byte entries at `0x02AEECF0`, picked by bits `0xE` of the instance's `+0x244`
+read as a signed 3-bit number, with bit `0x400000000` cleared¹. `+0x178` is `0x37C003FC00A`
+when those bits are `0x4` and `0x6FC007FC00A` otherwise; `+0x180` is `0x8000000044` and `+0x188` is `0x51002`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004FDAA9`-`0x004FDACC` |
+| ² | `0x004FDAD3`-`0x004FDB12` |
+
+</details>
+
+`+0x190` is the instance's dword `+0x250`¹. The float `+0x19C` is `w * (i16)n / 4096`, with `w`
+the instance's `+0x24C`, or `+0x24C + 2.0` when it is below 0, and `n` the answer of `0x003E48E0(record, 4)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004FDB1C`-`0x004FDB22` |
+| ² | `0x004FDB28`-`0x004FDB64` |
+
+</details>
+
+A group headed `0x10000001` carries the vector 4090.0, 4090.0, the depth scale and 255.0¹; the
+depth scale is 2147483648.0 with bit `0x2` of the instance's byte `+0x08` and 16777000.0 without². A group headed `0x10000002` follows: with bit `0x8` of that byte clear its two words are
+`0x303E4000` and `0x313E4000`, and with it set `0x31024000` and `0x30024000`³. The buffer is
+then handed to `0x00504450`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004FDBB4`-`0x004FDC23` |
+| ² | `0x004FDB6C`-`0x004FDB7C` |
+| ³ | `0x004FDC4E`-`0x004FDD45` |
+| ⁴ | `0x004FDD49`-`0x004FDD56` |
 
 </details>
 
@@ -348,12 +512,13 @@ range 10.0, colour (1, 1, 1, 0), position w 1.0 and direction (1, 1, 1, 1).
   the entry's copy to the defaults.
 - `seteventlighttype(n, type)` (`0x0138`, `0x003DE7E0`) resets the copy to the defaults with that type
   byte; type 4 also gets the cone cosines `cos(π/8)` and `cos(π/4)` at request `+0x40` and `+0x44`.
-- `seteventlightall(n)` (`0x0139`, `0x003DE970`) sets scope sub-kind 1 and drops the followed actor;
-  `seteventlightactor(n, id)` (`0x0137`, `0x003DEA20`) sets sub-kind 2 and follows the actor `id`
-  names⁴, or the party focus for a negative `id`.
+- `seteventlightall(n)` (`0x0139`, `0x003DE970`) sets scope sub-kind 1 at entry `+0x24` of the `0x70`-byte entry `n` of
+  `0x02B58C50`, drops the followed actor `+0x10` and stores 0 in the focus byte `+0x05`⁴; `n` is
+  not tested; `seteventlightactor(n, id)` (`0x0137`, `0x003DEA20`) sets sub-kind 2 and follows the actor `id`
+  names⁵, or the party focus for a negative `id`.
 - `seteventlightcolor(n, r, g, b)` (`0x013A`, `0x003DE9B0`) stores the colour with alpha 0;
   `seteventlightdir(n, a, b)` (`0x013C`, `0x003DEA70`) turns the unit z vector by the two angles,
-  normalises it⁵ and stores it at request `+0x30`.
+  normalises it⁶ and stores it at request `+0x30`.
 - `seteventlightrange(n, r)` (`0x013B`, `0x003DEAC0`), only for an entry with a type, stores `r` at
   request `+0x0C` and clears bit `0x1` of `+0x05`; a negative `r` sets the bit and stores 1.0 instead.
 - `seteventlightcorn(n, inner, outer)` (`0x0144`, `0x003DE8A0`) stores `cos(inner)` and `cos(outer)` at
@@ -367,8 +532,9 @@ range 10.0, colour (1, 1, 1, 0), position w 1.0 and direction (1, 1, 1, 1).
 | ¹ | `0x0025AB30` |
 | ² | `0x003ABCA0` |
 | ³ | `0x003AB960` |
-| ⁴ | `0x003587C0` |
-| ⁵ | `0x003A1890` |
+| ⁴ | `0x003DE970`-`0x003DE98C` |
+| ⁵ | `0x003587C0` |
+| ⁶ | `0x003A1890` |
 
 </details>
 
@@ -508,6 +674,38 @@ given `0x02E59DC0` as its second argument. It starts with `0x006388C0(0x02E59DC0
 | ³ | `0x006C15EB`, `0x006C15F7` |
 | ⁴ | `0x006C169F` |
 | ⁵ | `0x006C180B` |
+
+</details>
+
+The class itself is registered by `0x006C0D50(descriptor)`, which the static initialiser `0x00167560` calls on `0x02E59DC0`¹. It passes `0x00632D80` the answers of `0x006373D0` and `0x006372A0`, the name at `0x00D837B0`, the size `0x80`
+and the value 8², stores the vtable `0x00D832C8`, sets bit `0x2` of the dword `+0xFC` and calls
+`0x0063DC80`, `0x0063DF90` and `0x0063DFA0` with `0x02E59770`, `0x02E597F0` and `0x02E59870`³. `0x00167560`
+then clears that bit and stores the vtable `0x00D83350`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0016756B` |
+| ² | `0x006C0D6B`-`0x006C0DA0` |
+| ³ | `0x006C0DA6`-`0x006C0DDF` |
+| ⁴ | `0x00167570`-`0x00167585` |
+
+</details>
+
+The member types come from `0x006C1920(0)` for `m_splits` (record `0x02E59F90`), `0x006C0C90` for `m_shadowCasterType`¹ and `0x006301F0` for `m_zbias`²; `m_light`³ takes the type record `0x02E58DB0`⁴. Their guards are `0x02E59FF0`, `0x02E5A058`, `0x02E5A0B8` and `0x02E5A118`, and each registration
+ends by giving `0x00808B90` a clean-up function: `0x008B6900`, `0x008B68F0`, `0x008B6910` and `0x008B68E0`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x02E5A000` |
+| ² | `0x02E5A060` |
+| ³ | `0x02E5A0C0` |
+| ⁴ | `0x006C1638`-`0x006C17DC` |
 
 </details>
 

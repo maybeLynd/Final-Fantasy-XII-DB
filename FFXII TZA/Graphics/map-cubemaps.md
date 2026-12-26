@@ -73,6 +73,37 @@ registrars and the texture getters below use the slots `2w − 2` and `2w − 1`
 
 </details>
 
+`0x001ABB30(probe, n)` appends `n` variants and does nothing for an `n` of 0 or less¹. Each is
+built in a local: six flag bytes of 0, a texture vector with the allocator name `EASTL vector` and a byte `+0x28` of 0². With room it is copied to the vector's end, the texture vector through `0x0019D8D0`, and the
+end moves on by `0x30`; a full vector goes through `0x001AB8A0`³. The local's texture block is
+freed after each copy⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001ABB30`-`0x001ABB32` |
+| ² | `0x001ABB70`-`0x001ABB96` |
+| ³ | `0x001ABBD7`-`0x001ABC23` |
+| ⁴ | `0x001ABC29`-`0x001ABC45` |
+
+</details>
+
+`0x001AD0C0(probe, variant)` appends one given variant the same way: with room it copies the six flag bytes, the texture
+vector¹ and the byte `+0x28` to the end and moves the end on by `0x30`, and a full vector goes through
+`0x001AB8A0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0019D8D0` |
+| ² | `0x001AD0D7`-`0x001AD120` |
+
+</details>
+
 `0x001AD3E0`, from the start-up burst `0x0017D4C0`, builds the manager on first use: `0x258` bytes,
 constructed by `0x001AA9E0`, which:
 
@@ -141,6 +172,21 @@ byte⁴.
 | ² | `0x001ABC9D`, `0x001ABCFD` |
 | ³ | `0x001ABCB3`, `0x001ABD13` |
 | ⁴ | `0x001ABCCF`, `0x001ABD2F` |
+
+</details>
+
+Both stores compare `v`, unsigned, with the probe's variant count. When `v` is not below it they add `v − count + 1`
+variants through `0x001ABB30` and set the byte `+0x28` of variant `v` to 1¹. `0x001AD6E0` then stores the texture in slot `2w − 1`² and `0x001AD7B0`
+in slot `2w − 2`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001AD725`-`0x001AD745`, `0x001AD7F5`-`0x001AD815` |
+| ² | `0x001AD74D`-`0x001AD76A` |
+| ³ | `0x001AD81D`-`0x001AD83A` |
 
 </details>
 
@@ -262,7 +308,17 @@ indices `+0x38` and weights `+0x34`. A probe whose byte `+0x40` is clear is retu
 
 `0x001AC670(manager, i)` and `0x001AC720(manager, i)` return probe `i`'s environment and irradiance texture
 for the current weather slot (`0x00265920`, [weather](../World-Areas-And-Travel/weather.md)) in its variant
-`+0x44`. `0x001AC6F0` returns its radius.
+`+0x44`. `0x001AC6F0` returns its radius, the float `+0x2C` of the probe; a negative index, or one not below the size of
+the probe vector at manager `+0xE8`, returns 0.0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001AC6F0`-`0x001AC71C` |
+
+</details>
 
 Both return 0 while the manager's `+0xA8` is −1 or above, when `i`, taken unsigned, is not below the size of
 the probe vector the manager keeps at `+0xE8`, or when that variant's texture vector is empty¹. Otherwise they read its slot `2w − 2` or `2w − 1` for the

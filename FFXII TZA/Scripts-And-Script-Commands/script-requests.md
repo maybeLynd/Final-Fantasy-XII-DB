@@ -1342,7 +1342,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) | calls | [`0x0032A8A0`](../World-Areas-And-Travel/zone-asset-list.md) Persistent flag: query primary or authored threshold gate (on zone asset list) |
+| [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) | calls | [`0x0032A8A0`](../World-Areas-And-Travel/zone-asset-list.md) Persistent flag: query primary or authored threshold gate (on zone asset list) |
 | [`0x00263990`](../Menus-And-HUD/enemy-names-on-screen.md) (on enemy names on screen) | calls | [`0x0032A930`](../Engine-Core/identifier-spaces.md) Persistent flag: query bank2048 (on identifier spaces) |
 | [`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) | calls | [`0x00377440`](../Story-Events-And-Hunts/event-memory.md) (on event memory) |
 
@@ -1352,11 +1352,11 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) | calls | [`0x00254B50`](../World-Areas-And-Travel/game-over.md) (on game over)<br>[`0x0028F970`](../World-Areas-And-Travel/game-over.md) (on game over)<br>[`0x003669D0`](../Controls-And-Input/controls.md) (on controls)<br>[`0x003C87B0`](../Controls-And-Input/controls.md) (on controls)<br>[`0x003C8990`](../Controls-And-Input/controls.md) (on controls) |
-| [`0x00263990`](../Menus-And-HUD/enemy-names-on-screen.md) (on enemy names on screen) | is called by | [`0x002AC5F0`](../Menus-And-HUD/text-drawing.md) (on text drawing) |
+| [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) | calls | [`0x00254B50`](../World-Areas-And-Travel/game-over.md) (on game over)<br>[`0x0028F970`](../World-Areas-And-Travel/game-over.md) (on game over)<br>[`0x003669D0`](../Controls-And-Input/controls.md) (on controls)<br>[`0x003C87B0`](../Controls-And-Input/controls.md) (on controls)<br>[`0x003C8990`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x00263990`](../Menus-And-HUD/enemy-names-on-screen.md) (on enemy names on screen) | is called by | [`0x002AC5F0`](../Menus-And-HUD/text-codes.md) (on text codes) |
 | [`0x00265680`](../Story-Events-And-Hunts/script-censuses.md) (on script censuses) | is called by | [`0x00279E20`](../Menus-And-HUD/widgets.md) (on widgets) |
 | [`0x002678C0`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) | calls | [`0x002509A0`](../Menus-And-HUD/hud.md) (on hud) |
-| [`0x0026CE60`](../Characters-And-Objects/actor-managers.md) Actor system: initialize manager runtime (on actor managers) | calls | [`0x00253A30`](../Controls-And-Input/escape.md) (on escape) |
+| [`0x0026CE60`](../Characters-And-Objects/actor-managers.md) Actor system: initialize manager runtime (on actor managers) | calls | [`0x00253A30`](../Menus-And-HUD/map-screens.md) (on map screens) |
 | [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x00299BD0`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x002C7660`](../Menus-And-HUD/battle-menu.md) (on battle menu) |
 
 **Damage and battle formulas** (explained on [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md))

@@ -213,7 +213,43 @@ Each poll writes one 36-byte frame into a 16-frame ring at `+0x44` of the channe
 |---|---|---|
 | 1 | The sixteen per-button bytes are the frame's stick and pressure bytes in the order of `0x01EF9238`: byte `+0x14 + i` takes `0x022CB682 + t[i]`, t being that table. The frame is ring slot `byte 0 & 0xF`. The mask word it reads at `0x022CB642` has every bit set, because `0x00862660(device, 0x022CB640)` stores `0xFFFFFFFF` there first: frame word `+0x02` becomes `0xFFFF`.<br>• So every byte is copied from the manager's frame `0x022CB680`, and the stores of `0x80` and 0 for a clear bit never run.<br>• After the three steps, `0x0035F420` calls the return stub `0x0016D6A0(device, 0x022CB640)` and the vibration step `0x0035F590(device, record, 0x022CB640)`, which [Vibration](vibration.md) gives as `0x0035F590`, and stores the device state in byte 0 of the frame, `+0x44 + 0x24 * slot`, last, taking the ring slot again. | `0x0035F4C3`-`0x0035F508`<br>`0x0035F487`-`0x0035F4A0`<br>`0x0035F44A`-`0x0035F456`<br>`0x0035F4D0`-`0x0035F4E8`<br>`0x0035F4F0`-`0x0035F4F8`<br>`0x0035F537`, `0x0035F548`<br>`0x0035F54D`-`0x0035F572` |
 | 2 | `0x0035FAC0(record, 0x022CB640, 0x022CB680)`, called at `0x0035F517`, makes the held mask from the frame's mask: a button is held when its bit is clear. Up with Down (`0x50`) and Left with Right (`0xA0`) cancel each other. It writes held, pressed and released for set 0, the buttons, and held for set 1.<br>• Set 0's held word is frame `+0x04`, pressed `+0x0C` and released `+0x10`, against the held word of the frame before; set 1's held word is `+0x06`. With bit `0x2` of channel byte `+0x09` set it writes only set 1's word; otherwise it also runs the repeats of set 0, `0x0035FBD0`. | `0x0035FB50`-`0x0035FB5A`<br>`0x0035FB6D`-`0x0035FB7E`<br>`0x0035FB92`-`0x0035FBBD`<br>`0x0035FB66`, `0x0035FB92`-`0x0035FBB4`<br>`0x0035FBBD`<br>`0x0035FB88`-`0x0035FB8D`<br>`0x0035FBB8` |
-| 3 | `0x0035F760(record, 0x022CB640, 0x022CB680)`, called at `0x0035F529`, snaps a stick inside a radius of `0x20` to the centre. A left stick past `0x68` adds the Up, Right, Down or Left bit to set 1, which is the buttons plus the left stick as directions. | `0x0035F7BD`, `0x0035F83F`<br>`0x0035F8AE` |
+| 3 | `0x0035F760(record, 0x022CB640, 0x022CB680)`, called at `0x0035F529`, snaps a stick inside a radius of `0x20` to the centre. A left stick past `0x68` adds the Up, Right, Down or Left bit to set 1, which is the buttons plus the left stick as directions.<br>• The radius and the threshold are the channel record's bytes `+0x0D` and `+0x03`, which the reset `0x0035F260` sets to `0x20` and `0x68`. It works on the newest frame `F` and the one before it, `P`.<br>• With bit `0x2` of channel byte `+0x09`, which the reset leaves clear, the stick and the four pressure bytes also trade values, and set 0 is written too. | `0x0035F7BD`, `0x0035F83F`<br>`0x0035F8AE`<br>`0x0035F319`, `0x0035F323`<br>`0x0035F770`-`0x0035F7F7`<br>`0x0035F904`-`0x0035FA6B` |
+
+   In frame offsets, with `t` = record `+0x03`, `r` = record `+0x0D` and `b` the set 1 held word `+0x06`:
+
+   ```
+   for the stick pairs (+0x16, +0x17), then (+0x14, +0x15):             0x0035F7BD-0x0035F876
+       when (x - 0x80)^2 + (y - 0x80)^2 <= r^2:
+           each axis inside max(0x80 - r, 1) .. min(0x80 + r, 0xFE) becomes 0x80
+   pressure +0x18 / +0x1A / +0x1B / +0x19 = 0 when b lacks 0x10 / 0x40 / 0x80 / 0x20     0x0035F87A-0x0035F89D
+   with +0x09 bit 0x2: keep = b & 0xF0, and b loses those bits               0x0035F8BA-0x0035F8D2
+   dx = +0x16 - 0x80, dy = +0x17 - 0x80:                                     0x0035F8D5-0x0035F901
+       dy > t: b gets 0x40 and loses 0x10;   dx > t: b gets 0x20 and loses 0x80
+       dy < -t: b gets 0x10 and loses 0x40;  dx < -t: b gets 0x80 and loses 0x20
+   with +0x09 bit 0x2:                                                       0x0035F90D-0x0035FA33
+       p = record +0x0C, q = record +0x0B
+       each old pressure v becomes v' = 0 for 0, else (v * (0x100 - q) >> 8) + q
+       +0x16 = min((v'[+0x19] - v'[+0x1B] + 0xFF) >> 1, 0xFF)
+       +0x17 = min((v'[+0x1A] - v'[+0x18] + 0xFF) >> 1, 0xFF)
+       the old stick's d = |axis - 0x80| goes to one pressure byte, ((d * (0x80 - p) >> 7) + p) * 2 | 1 as a byte:
+       x above 0x80 to +0x19, below to +0x1B; y below 0x80 to +0x18, above to +0x1A; the others 0
+       set 0: +0x04 = b, +0x0C = (b ^ P[+0x04]) & b, +0x10 = (b ^ P[+0x04]) & P[+0x04];
+       then 0x0035FBD0(record, F, P, 0)                                        0x0035FA37-0x0035FA6B
+   set 1: +0x06 = b | keep, +0x0E and +0x12 the same way against P[+0x06]; then 0x0035FBD0(record, F, P, 1)
+                                                                             0x0035FA70-0x0035FAB3
+   ```
+
+   A stick held fully at 0 on an axis gives `d = 0x80`, and the pressure value 257 is stored as the byte 1. The reset
+   sets `+0x0B` to `0x90` and `+0x0C` to 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0035F31D` |
+
+</details>
 
 Byte 0 of a frame is the device state, the second argument of `0x0035F420`¹. `0x0035FCA0` passes 1, the
 answer of `0x0053DD10`, which always returns 1². `0x0035EEB0(channel, i, back)` reads per-button
@@ -1215,7 +1251,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0031EB20`](../Battle-Actions/action-definition-row.md) Battle menu: build command entry list (on action definition row) | calls | [`0x00327A10`](../Menus-And-HUD/widgets.md) Gambit config: classify action target pair compatibility (on widgets) |
+| [`0x0031EB20`](../Menus-And-HUD/battle-menu.md) Battle menu: build command entry list (on battle menu) | calls | [`0x00327A10`](../Menus-And-HUD/widgets.md) Gambit config: classify action target pair compatibility (on widgets) |
 
 **Developer** (explained on [game application](../Engine-Core/game-application.md))
 

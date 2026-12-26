@@ -591,7 +591,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00225690`](fonts-files.md) | is called by | [`0x00221F40`](fonts-files.md)<br>[`0x00222410`](fonts-files.md)<br>[`0x002238F0`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x00223FA0`](fonts-files.md)<br>[`0x002240B0`](fonts-files.md)<br>[`0x00224180`](fonts-files.md)<br>[`0x00224290`](fonts-files.md)<br>[`0x00224360`](fonts-files.md)<br>[`0x00224470`](../Sound-And-Music/audio-manager.md) (on audio manager) |
+| [`0x00225690`](fonts-files.md) | is called by | [`0x00221F40`](fonts-files.md)<br>[`0x00222410`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x002238F0`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x00223FA0`](fonts-files.md)<br>[`0x002240B0`](fonts-files.md)<br>[`0x00224180`](fonts-files.md)<br>[`0x00224290`](fonts-files.md)<br>[`0x00224360`](fonts-files.md)<br>[`0x00224470`](../Sound-And-Music/audio-manager.md) (on audio manager) |
 
 **Engine core** (explained on [text drawing](text-drawing.md), [startup constants](../Engine-Core/startup-constants.md))
 
@@ -629,7 +629,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00225690`](fonts-files.md) | is called by | [`0x001E8070`](fonts.md) (on fonts) |
 | [`0x00254A10`](text-string-tables.md) (on text string tables) | is called by | [`0x002B0280`](text-drawing.md) (on text drawing)<br>[`0x002D2DB0`](widgets.md) (on widgets) |
 | [`0x002AC2F0`](text-drawing.md) (on text drawing) | is called by | [`0x002AAE40`](text-drawing.md) (on text drawing) |
-| [`0x002B0280`](text-drawing.md) (on text drawing) | calls | [`0x003A1DB0`](../PhyreEngine/the-frame.md) Render command: submit current buffer and swap (on the frame) |
+| [`0x002B0280`](text-drawing.md) (on text drawing) | calls | [`0x003A1DB0`](../Graphics/authored-presentation-commands.md) Render command: submit current buffer and swap (on authored presentation commands) |
 | [`0x002B0280`](text-drawing.md) (on text drawing) | is called by | [`0x003F1530`](hud.md) (on hud) |
 | [`0x002B3400`](fonts-files.md) | is called by | [`0x0035C160`](hud.md) (on hud) |
 | [`0x002D8650`](fonts-files.md) | is called by | [`0x0035C160`](hud.md) (on hud) |
@@ -639,7 +639,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x002DD680`](fonts-files.md) | calls | [`0x002B0280`](text-drawing.md) (on text drawing) |
 | [`0x002F9920`](clan-primer-entries.md) (on clan primer entries) | is called by | [`0x0037E5B0`](../Game-Files-And-Data-Tables/quest-menu-files.md) (on quest menu files)<br>[`0x0037E8D0`](../Game-Files-And-Data-Tables/quest-menu-files.md) (on quest menu files) |
 | [`0x00364530`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) | calls | [`0x00366110`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) |
-| [`0x003649A0`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) | calls | [`0x003A1DB0`](../PhyreEngine/the-frame.md) Render command: submit current buffer and swap (on the frame)<br>[`0x003A2020`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x003A2090`](../Graphics/legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) |
+| [`0x003649A0`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) | calls | [`0x003A1DB0`](../Graphics/authored-presentation-commands.md) Render command: submit current buffer and swap (on authored presentation commands)<br>[`0x003A2020`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x003A2090`](../Graphics/legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) |
 | [`0x003649A0`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) | is called by | [`0x0053E0B0`](staff-roll.md) (on staff roll) |
 | [`0x003659F0`](fonts-files.md) | is called by | [`0x0053E0B0`](staff-roll.md) (on staff roll) |
 | [`0x00365B20`](fonts-files.md) | is called by | [`0x004213E0`](../Graphics/bone-trails.md) (on bone trails) |

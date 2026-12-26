@@ -63,13 +63,15 @@ Struct NavDataset base=section:
 | `+0x24` | `u32` |  | trailer record count (at most 32 used) |
 | `+0x28` | `off` | trailer records | `0x20` B each: u16 kind (0 circle, 1 ellipse, others skipped), f32 x +4, f32 z +8, f32 radius `+0xC`, f32 radius2 `+0x10`, f32 `+0x14` (kind 1; read by the segment query only) |
 
-Portal index 0 means no portal, so the adjacency entries are 1-based and record 0 is padding.
-Across the 461 shipped sections every triangle names a region that lists it back, the adjacency
-matrix has an empty diagonal, and the largest region count is exactly 128. The matrix is symmetric
-in which pairs are joined, but 317 pairs in 15 maps name a different portal record in each direction
-over the same edge, with a different class mask, gate or map id, so the edge is open to a class one
-way only.
-Everything is XZ: the two entry points that take world positions¹ drop y.
+Portal index 0 means no portal, so the adjacency entries are 1-based and record 0 is padding. Across the 461 shipped
+sections every triangle names a region that lists it back, the adjacency matrix has an empty diagonal, and the largest
+region count is exactly 128. The matrix is symmetric in which pairs are joined, but 317 pairs in 15 maps name a
+different portal record in each direction over the same edge.
+
+In 311 of them neither record has a gate, with the masks `0x00` and `0x08` in 305, `0x00` and `0x2F` in 5 and `0x2B`
+and `0x2F` in 1. In the other 6 a mask `0x00` stands against a gated `0x08`. So such an edge is open to some classes
+one way only, and with a gate it depends on the gate's state. Everything is XZ: the two entry points that take world
+positions¹ drop y.
 
 <details>
 <summary>Where in the code</summary>
@@ -171,9 +173,9 @@ closest point on to the goal when `to` is the goal region, else 0; `outDistance`
 alone, before the goal leg is added. Distances are centimetre-grained integers measured portal to
 portal; only the last hop sees the goal, and the recorded entry distance never includes it.
 
-In the shipped data 51,248 portals are ungated and 926 gated under 30 map ids; the class masks are
-`0x2F` (every class, 32,467 portals), `0x08` (class 3 only, 19,374), `0x00` (324), `0x0C` (8) and
-`0x2B` (1): a walkable core and a wider skirt only class-3 movers may enter.
+In the shipped data 51,248 portals are ungated and 926 gated under 30 map ids; the class masks are `0x2F` (classes 0,
+1, 2, 3 and 5, 32,467 portals), `0x08` (class 3 only, 19,374), `0x00` (324), `0x0C` (8) and `0x2B` (1): a walkable
+core and a wider skirt only class-3 movers may enter.
 
 ### The two geometry leaves
 
@@ -495,6 +497,19 @@ takes them from the point².
 |---|---|
 | ¹ | `0x00468D6B`-`0x00468DB8` |
 | ² | `0x00468DBD`-`0x00468E24` |
+
+</details>
+
+`0x004691A0(out, A, B, P)` writes the point of the segment from `A` to `B` closest to `P`, all three axes counted: with
+`t = ((A - P) . (A - B)) / |A - B|^2`, it copies the 16 bytes of `A` when `t < 0` and of `B` when `t > 1.0`, and
+otherwise writes `A + t * (B - A)` in x, y and z, its fourth float left as the stack held it¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004691A4`-`0x004692D2` |
 
 </details>
 
@@ -981,9 +996,9 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0036A190`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00249210`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages)<br>[`0x0024A1D0`](../Game-Files-And-Data-Tables/cl2-menu-colour-tables.md) (on cl2 menu colour tables)<br>[`0x00259DF0`](../Game-Files-And-Data-Tables/ps2data-bin-families.md) (on ps2data bin families)<br>[`0x0032E7C0`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue)<br>[`0x00379E90`](../Game-Files-And-Data-Tables/small-bin-tables.md) (on small bin tables)<br>[`0x00384420`](../Game-Files-And-Data-Tables/authored-data-tables.md) (on authored data tables)<br>[`0x0051ED10`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
-| [`0x0036C110`](navigation-mesh-and-pathfinding.md) | is called by | [`0x00259DF0`](../Game-Files-And-Data-Tables/ps2data-bin-families.md) (on ps2data bin families)<br>[`0x00384420`](../Game-Files-And-Data-Tables/authored-data-tables.md) (on authored data tables) |
-| [`0x0036C1A0`](navigation-mesh-and-pathfinding.md) | is called by | [`0x00259DF0`](../Game-Files-And-Data-Tables/ps2data-bin-families.md) (on ps2data bin families)<br>[`0x00384420`](../Game-Files-And-Data-Tables/authored-data-tables.md) (on authored data tables) |
+| [`0x0036A190`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00249210`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages)<br>[`0x0024A1D0`](../Game-Files-And-Data-Tables/cl2-menu-colour-tables.md) (on cl2 menu colour tables)<br>[`0x00259DF0`](../Graphics/field-camera.md) (on field camera)<br>[`0x0032E7C0`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue)<br>[`0x00379E90`](../Game-Files-And-Data-Tables/small-bin-tables.md) (on small bin tables)<br>[`0x00384420`](../Game-Files-And-Data-Tables/authored-data-tables.md) (on authored data tables)<br>[`0x0051ED10`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
+| [`0x0036C110`](navigation-mesh-and-pathfinding.md) | is called by | [`0x00259DF0`](../Graphics/field-camera.md) (on field camera)<br>[`0x00384420`](../Game-Files-And-Data-Tables/authored-data-tables.md) (on authored data tables) |
+| [`0x0036C1A0`](navigation-mesh-and-pathfinding.md) | is called by | [`0x00259DF0`](../Graphics/field-camera.md) (on field camera)<br>[`0x00384420`](../Game-Files-And-Data-Tables/authored-data-tables.md) (on authored data tables) |
 | [`0x0036C660`](navigation-mesh-and-pathfinding.md) | is called by | [`0x00384420`](../Game-Files-And-Data-Tables/authored-data-tables.md) (on authored data tables) |
 
 **Sound and music** (explained on [frame update order](../Engine-Core/frame-update-order.md))

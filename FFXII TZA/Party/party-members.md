@@ -101,11 +101,10 @@ is not `0xFFFF` (empty), or the selector is `0xFF`, it returns -1 without writin
 
 ### Removing a member or a guest
 
-`0x00328B20(sel)` removes a main character and `0x003288F0(sel)` a guest¹. Each refuses a selector outside its range or not seated in map 0. It copies map 0 to the
-staging map, empties the member's seat with `0xFFFF`, deactivates the record with `0x00323540` and commits with
-`0x003261D0(0)`. The staging map is `0x022C2580`. Each returns -1
-for a refusal² and 0 after the commit³; the guest
-range is 7-25⁴ and the main range 0-6⁵.
+`0x00328B20(sel)` removes a main character and `0x003288F0(sel)` a guest¹.
+Each refuses a selector outside its range or not seated in map 0. It copies map 0 to the staging map, empties the
+member's seat with `0xFFFF`, calls `0x00323540` for the record and commits with `0x003261D0(0)`. The staging map is
+`0x022C2580`. Each returns -1 for a refusal² and 0 after the commit³; the guest range is 7-25⁴ and the main range 0-6⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -164,6 +163,21 @@ the first-join items and gil are not taken back.
 | | Code |
 |---|---|
 | ¹ | `0x00323540`-`0x003235BA` |
+
+</details>
+
+Of the records it is given, only an active main character is deactivated: `0x00323540` returns at once for any other
+kind, for a selector above 6 and for a record without the bit¹. Removing a guest therefore
+leaves the guest's bit `0x10` set, and a guest who joins again with it still set gets no catch-up, no items and no HP
+fill, since `0x00316DF0` returns at once².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032354A`-`0x0032355C` |
+| ² | `0x00316DFE` |
 
 </details>
 
@@ -412,7 +426,8 @@ The notice sets byte `+0x152` of its controller `+0xC0` to 1 and refreshes its m
 </details>
 
 Steps 1 and 2 need a non-null actor¹. With a null actor the slot keeps its occupant, which gets
-`+0x152` = 1 and then 0 again.
+`+0x152` = 1 and then 0 again. With a null actor and a slot 0-3 step 3 still runs: with no leader set it requests the
+handle `0x003589B0(0)` gives through `0x003594B0`²; only the last refresh is skipped³.
 
 <details>
 <summary>Where in the code</summary>
@@ -420,6 +435,8 @@ Steps 1 and 2 need a non-null actor¹. With a null actor the slot keeps its occu
 | | Code |
 |---|---|
 | ¹ | `0x00269CB2` |
+| ² | `0x00269D21`-`0x00269D34` |
+| ³ | `0x00269D39`-`0x00269D3C` |
 
 </details>
 
@@ -700,7 +717,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x0031EB20`](../Battle-Actions/action-definition-row.md) Battle menu: build command entry list (on action definition row)<br>[`0x00322A80`](../Battle-Actions/target-selection.md) (on target selection) |
+| [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x0031EB20`](../Menus-And-HUD/battle-menu.md) Battle menu: build command entry list (on battle menu)<br>[`0x00322A80`](../Battle-Actions/target-selection.md) (on target selection) |
 
 </details>
 

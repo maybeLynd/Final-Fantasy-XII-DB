@@ -40,6 +40,18 @@ and returns the entry's `+0x08`².
 
 </details>
 
+`0x005CD820(lock)` lowers the dword `+0x24` by one, swaps the dword `+0x20` from 1 to 0 with a locked compare-exchange
+and, only when the dword `+0x18` is above 0, ends in `0x005CD570(lock + 8)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005CD820`-`0x005CD83A` |
+
+</details>
+
 A miss takes an entry from the manager's pool `+0x60`¹ and sets its byte `+0x00`
 to 1, its `+0x10` to the third argument, which all six callers give as 0, and its count `+0x04` to 1². It loads into the entry with `0x00637C50(entry + 8, path)`³.
 
@@ -99,6 +111,21 @@ the stream position `+0x18` has not reached the size `+0x1C`, and goes on the en
 | ² | `0x00637CF5`, `0x00637DAF` |
 | ³ | `0x00637D29`-`0x00637DA0` |
 | ⁴ | `0x00637D03`, `0x00637D2D` |
+
+</details>
+
+`0x00633070(container)` points four list heads at themselves, at `+0x00`, `+0x10`, `+0x28` and `+0x38`, and zeroes the
+dword `+0x20` and the qword `+0x48`, the chain of blocks¹. It sets up the pool at `+0x50` with
+`0x0067FFB0(container + 0x50, 0x80, 0x14, 8, name)`, the name being the text `PInstanceList` at `0x00D58650`, zeroes the
+qword `+0x78`, stores 3 in the dword `+0x80` and answers the container².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00633086`-`0x006330B5` |
+| ² | `0x006330BD`-`0x006330F1` |
 
 </details>
 
@@ -495,7 +522,11 @@ no material. A value the renderer sets at draw time is not a stored value and is
 
 - A segment draws with the material at its `m_materialIndex` in its mesh's default set, and every instance's `m_materialSet` is its own mesh's set. Those materials are named `<name>-Skinned-VertexColor` (12,304 in `chr/`, 585 in `chr_shadow/`) or `<name>-VertexColor` (the 16 of `chr/global/materialsphere` and the three dynamic `chr_shadow/` meshes).
 - Each file also exports a material under the base name, which no mesh's set holds: 16,042 in `chr/` and 588 in `chr_shadow/`. Each of them imports a variant that declares the rigid types `Color`, `Vertex`, `Normal`, `ST`, `Tangent` and `Binormal`, so a skinned mesh's streams match the variant of its `-Skinned-` material and not the one its base material imports.
-- For each pass, `0x00609D80` first gives the pass shader's stream definitions the dynamic mesh's streams of their render data type, then `0x0060A010` the first vertex block stream of each type still open. A definition left open logs `Failed to find data block/vertex stream to satisfy RDT %s for stream %d`, `0x0060A010` returns `0x13`, and `0x0060B980` returns at `0x0060BF33` without drawing that segment or the instance's later ones.
+- For each pass, `0x00609D80` first gives the pass shader's stream definitions the dynamic mesh's streams of their
+  render data type, then `0x0060A010` matches the pass's vertex inputs by type, semantic and name, and gives every
+  definition still open the first vertex block stream of its type.
+- A definition left open logs `Failed to find data block/vertex stream to satisfy RDT %s for stream %d`, `0x0060A010`
+  returns `0x13`, and `0x0060B980` returns at `0x0060BF33` without drawing that segment or the instance's later ones.
 - The ten variants the segments draw with give 150 passes: the 120 skinned ones define `Color`, `SkinnableVertex`, `SkinnableNormal`, `SkinIndices`, `SkinWeights`, `ST`, `SkinnableTangent` and `SkinnableBinormal`, the 30 of the two rigid variants `Color`, `Vertex`, `Normal`, `ST`, `Tangent` and `Binormal`. All 12,320 `chr/` segments and 585 of the 588 `chr_shadow/` segments satisfy every pass.
 - The other three, `high/n10/n1017/mws/hn1017_33`, `hn1017_43` and `monster/m11/m1134/mws/m1134`, draw with the rigid variant `CB0F9F994888730E82AD01521483E596`. Their modifier `SkinLocalTangent` writes `Vertex`, `Normal` and `Tangent` from five dynamic data blocks, and their vertex blocks carry the eight skinnable types.
 - So no stream of those three has the type `Binormal` that all 15 passes of that variant define: the match returns `0x13` in every pass, the shadow draw at `0x001F5F38` included, and the three meshes are not drawn: a character whose shadow model is one of them casts no shadow.
@@ -658,7 +689,7 @@ zeroes the rest and passes platform checking as the constant 1.
 | 3 | It calls `0x00686D00` and `0x0069E780`; a different platform, or a physics id that is neither Bullet nor 0, returns 6. Both compares are skipped when the platform-check argument is 0. | `0x44583131`<br>`0x424C4C54`<br>`0x0059A44D`, `0x0059A45C` |
 | 4 | It gives the namespace buffer `m_packedNamespaceSize` bytes (`0xD` when that fails) and returns 6 when the buffer is null, which is what a zero-size namespace leaves. A buffer whose size word already equals that size is kept; otherwise the new one comes from `0x0017D260(size, 4)` and the old one is released through `0x00584730` unless bit `0x80000000` of its size word is set. | `0x0059A479`<br>`0x0059A484`-`0x0059A4C8` |
 | 5 | With `m_size` 84 it reads the namespace (`0x0059A6F0`: one read, 9 when short, then `0x0059C180` when the file was swapped). A shorter header takes the surplus already read as the start of the namespace (6 when the surplus is larger than the namespace); a longer one is read on into a second buffer (`0xD`, 9). |   |
-| 6 | It writes `m_size` to its sixth argument. For an `m_size` other than 84 in a swapped file it first swaps the header back to file order, and a longer header's second buffer gets all `m_size` bytes, the 84 already read first. | `0x0059A4E4`<br>`0x0059A501`<br>`0x0067B100`<br>`0x0059A52E`-`0x0059A56F` |
+| 6 | It writes `m_size` to its sixth argument. For an `m_size` other than 84 in a swapped file it first swaps the header back to file order, and a longer header's second buffer gets all `m_size` bytes, the 84 already read first. `0x0067B100(buffer, n)` does nothing when the buffer's size dword `+0x00` already equals n.<br>• Otherwise it takes n bytes at alignment 1 from `0x0017D260`, or no block for an n of 0, and answers `0xD` when that fails. It frees the old block `+0x08` through `0x00584730` unless `0x80000000` is set in the old size, stores the new block and n, and copies nothing from the old block. | `0x0059A4E4`<br>`0x0059A501`<br>`0x0067B100`<br>`0x0059A52E`-`0x0059A56F`<br>`0x0067B114`-`0x0067B16B` |
 | 7 | After a shorter header, `0x0059A6F0` reads the rest of the namespace and is given `namespace + surplus`, which is the address it hands to `0x0059C180`. | `0x0059A5B1`<br>`0x0059A748` |
 | 8 | `0x0059A6F0` skips its read when the size is 0 or the buffer null, and swaps after a short read too; `0x0059A3B0` returns 0 when the namespace is read in full. | `0x0059A710`-`0x0059A748`<br>`0x0059A5E0` |
 
@@ -692,6 +723,10 @@ swapped last, by a tail jump⁴.
   `0x00584730` unless bit `0x80000000` of its size word is set³.
 - `0x0059AAE0` then zero-fills the block⁴, hands the type, class and member parts with their
   counts to `0x0059FCA0` for the views at `+0x18`, `+0x28` and `+0x38`⁵ and returns 0.
+- The three counts are the dwords `+0x08`, `+0x0C` and `+0x10` of the namespace the tables' first qword points at; the
+  block's size word is the tables' `+0x08` and the block their `+0x10`⁶.
+  A total of 0 allocates nothing and stores a null block, and a reused block is zero-filled like a new one
+ ⁷.
 - `0x0059B430` finds each type and class name in the engine's registry (`0x006373D0`, keyed by a hash of
   1973, × 33 plus the low five bits of each byte), sets each class's parent from word 0, and matches
   each member to the runtime class's member of the same name, walking its bases. A class name is
@@ -702,16 +737,16 @@ swapped last, by a tail jump⁴.
   in the current runtime"`) and do not stop the load.
 - `0x00599500` finds the class bound to `PClusterHeader` (`0x13` when no class is bound), converts the header
   through the file's schema, and checks the platform again (6).
-- That class is the `0x30`-byte table entry whose `+0x10` is the descriptor `0x02CAA0A0`⁶. The
-  conversion `0x00599670(entry, source, header, 1)`⁷ reads from a local copy of the 84 bytes
- ⁸, or, when `m_size` is above 84, from the second buffer whose pointer is at `+0x08` of
-  `0x00599500`'s own third argument⁹, and writes into the header.
+- That class is the `0x30`-byte table entry whose `+0x10` is the descriptor `0x02CAA0A0`⁸. The
+  conversion `0x00599670(entry, source, header, 1)`⁹ reads from a local copy of the 84 bytes
+ ¹⁰, or, when `m_size` is above 84, from the second buffer whose pointer is at `+0x08` of
+  `0x00599500`'s own third argument¹¹, and writes into the header.
 - `0x00599500`'s only caller `0x0059E070` passes as that third argument the pair it also passes to `0x0059A3B0` as the
-  fourth argument¹⁰.
-- For a swapped file it swaps an 84-byte header back to file order before the copy¹¹ and
-  swaps the converted header after it¹². The platform check compares `m_platformID` with
-  `0x00686D00`¹³; a match returns 0.
-- `0x0059AC00` builds a dynamic class¹⁴ for each class record with flag `0x01` and no
+  fourth argument¹².
+- For a swapped file it swaps an 84-byte header back to file order before the copy¹³ and
+  swaps the converted header after it¹⁴. The platform check compares `m_platformID` with
+  `0x00686D00`¹⁵; a match returns 0.
+- `0x0059AC00` builds a dynamic class¹⁶ for each class record with flag `0x01` and no
   runtime class, under its parent; one left unbuilt returns `0x13`.
 
 <details>
@@ -724,15 +759,17 @@ swapped last, by a tail jump⁴.
 | ³ | `0x0059AB3E`-`0x0059AB7C` |
 | ⁴ | `0x00861EC0` |
 | ⁵ | `0x0059ABA2`-`0x0059ABCA` |
-| ⁶ | `0x00599543` |
-| ⁷ | `0x0059962A` |
-| ⁸ | `0x005995E6`-`0x00599619` |
-| ⁹ | `0x0059951B`, `0x005995E0` |
-| ¹⁰ | `0x0059E142`, `0x0059E200` |
-| ¹¹ | `0x00599592` |
-| ¹² | `0x00599642` |
-| ¹³ | `0x00599647`-`0x00599656` |
-| ¹⁴ | `0x00632E80` |
+| ⁶ | `0x0059AAFA`-`0x0059AB36`, `0x0059AB78`-`0x0059AB7C` |
+| ⁷ | `0x0059AB7F`-`0x0059AB88` |
+| ⁸ | `0x00599543` |
+| ⁹ | `0x0059962A` |
+| ¹⁰ | `0x005995E6`-`0x00599619` |
+| ¹¹ | `0x0059951B`, `0x005995E0` |
+| ¹² | `0x0059E142`, `0x0059E200` |
+| ¹³ | `0x00599592` |
+| ¹⁴ | `0x00599642` |
+| ¹⁵ | `0x00599647`-`0x00599656` |
+| ¹⁶ | `0x00632E80` |
 
 </details>
 
@@ -744,31 +781,59 @@ swapped last, by a tail jump⁴.
   (`0x0059E343`; the header's dwords `+0x48`, `+0x4C` and `+0x50` to its `+0x20`, `+0x1C` and `+0x24`),
   and `0x0059E780` reads the list
   headers¹, returning 6 for a `m_classID` outside the class table.
-- `0x0059E780` returns the result of `0x00596FC0` when it is not 0². For each list it stores the
-  class entry in the load record's per-list array at `+0x58`³. When the entry's runtime
+  - `0x00596FC0(stream, swapped, buffer, count)` reads `count * 0x24` bytes into the buffer through the stream's slot
+    `+0x28`, adds the bytes read to the stream's `+0x18` and answers 9 when fewer came, else 0; a count of 0 or a null
+    buffer reads nothing and answers 0².
+  - With the swapped byte set it then runs slot `+0x00` of the descriptor `0x02CA9EA0` with (descriptor, record, 0) over
+    every record, stepping by that descriptor's size `0x02CA9ED8`, after a short read too³.
+- `0x00686D10(cursor, cluster, header)` writes nothing when the header's dwords `+0x48`, `+0x4C` and `+0x50` are all 0;
+  otherwise it stores `+0x48` at the cursor's `+0x20`, `+0x4C` at its `+0x1C` and, only when it is not 0, `+0x50` at
+  its `+0x24`. It always answers 0⁴.
+- `0x0059E300(record, stream)` then sizes the record's block `+0x28`, size word `+0x20`, to `n * 0x34` bytes at
+  alignment `0x10`, n being the header's dword `+0x10`; a failed allocation answers `0xD`⁵.
+  - The block holds n zeroed qwords for the lists' records, n zeroed qwords for their class entries and n `0x24`-byte
+    list headers, given to the views at `+0x40`⁶, `+0x50`⁷ and `+0x30`⁸
+   ⁹.
+- It clears `0x3` in the cluster's dword `+0x80` before the headers are read¹⁰.
+- `0x0059E780` returns the result of `0x00596FC0` when it is not 0¹¹. For each list it stores the
+  class entry in the load record's per-list array at `+0x58`¹². When the entry's runtime
   descriptor has a non-zero word `+0xE0`, the total its third argument points at first becomes
-  `(t + a - 1) & ~(a - 1)` for a non-zero alignment a, the word `+0xE4`⁴.
-- The total then grows by `m_count × [+0xE0]`⁵, and its fourth argument keeps the
-  largest such a⁶. It returns 0 after the last list⁷.
+  `(t + a - 1) & ~(a - 1)` for a non-zero alignment a, the word `+0xE4`¹³.
+- The total then grows by `m_count × [+0xE0]`¹⁴, and its fourth argument keeps the
+  largest such a¹⁵. It returns 0 after the last list¹⁶.
+- `0x0059E300` does not read the answer of `0x0059E780`, and the total and the alignment it stores go to two locals that
+  nothing reads afterwards¹⁷. A non-zero answer from `0x0059D6A0`, `0x0059F500`, `0x0059E880`,
+  `0x0059D940`, `0x0059CE30`, `0x0059C700`, `0x0059C250` or `0x00686DE0`, each called in that order, ends the load with that
+  answer¹⁸.
+  - `0x0059E880` is given two scratch buffers and `0x0059C700` the first of them; from the call of `0x0059E880` on, every
+    way out frees both¹⁹.
 - `0x0059D6A0` sizes and allocates each list's objects. A list whose class has no runtime counterpart
   is skipped with a log line (`0x005CDAA0`, level 2, the format at `0x00D26D50`, which names the class and
   says it is skipped, `0x0059D74C`), written in the sizing walk for every such list; when its class carries
-  flag `0x04`, the allocation walk then returns 6⁸.
+  flag `0x04`, the allocation walk then returns 6²⁰.
 - For a list with runtime descriptor D it takes `o = m_count × s`, s being D's instance size `+0x38`, and
   `p = ((m_arraysSize + 0x17) & ~7) + h + 8 × m_pointersInArraysCount`, where h is `m_objectsSize - o`
-  for a header class (D `+0xFC` bit `0x4`) and 0 for any other⁹.
+  for a header class (D `+0xFC` bit `0x4`) and 0 for any other²¹.
 - When D's word `+0xE0` is not 0, p becomes `(p + a - 1) & ~(a - 1)` for a non-zero a, D's word `+0xE4`,
-  and then `p + m_count × [+0xE0]`¹⁰.
+  and then `p + m_count × [+0xE0]`²².
 - The block size is built list by list as `t = ((t + b - 1) & ~(b - 1)) + p + o`, b being D's alignment
-  `+0x3C`¹¹; `0x0063DD30(cluster, t, t, m_instanceListCount)` is called only when t
-  is not 0¹².
+  `+0x3C`²³; `0x0063DD30(cluster, t, t, m_instanceListCount)` is called only when t
+  is not 0²⁴.
 - The allocation walk takes each list's record from `0x006394E0(cluster, m_count, D, p)`, `0xD` when that
   gives null, clears the record's byte `+0x7D` and stores the record in the list's slot of the array at
-  `+0x48`; a skipped list's slot gets null¹³. It returns 0¹⁴.
+  `+0x48`; a skipped list's slot gets null²⁵. It returns 0²⁶.
+- `0x006394E0(cluster, count, D, p)` answers 0 for a count of 0 without a call. Otherwise it answers what
+  `0x00639510(cluster, count * [D + 0x38], count, D, p)` answers²⁷.
 - `0x0063DD30` allocates the cluster's one block (alignment `0x20`): a `0x20`-byte header, the objects' size
   rounded up to 8 and one `0x80`-byte list record per list. It links the block on the cluster's
-  chain at `+0x48` and gives the records to its pool at `+0x50`¹⁵; a second block gets
+  chain at `+0x48` and gives the records to its pool at `+0x50`²⁸; a second block gets
   `0x16`.
+- `0x0063DD30(cluster, size, used, lists)` answers 5 for a size of 0 or a used above the size, and `0x16` when the chain
+  `+0x48` already holds a block, before it allocates²⁹; a failed allocation answers `0xD`
+ ³⁰.
+  - The block's header holds the old chain head at `+0x00`, the block's data address `block + 0x20` at `+0x08`, used
+    at the dword `+0x10` and 0 at the dword `+0x14`. The records given to the pool start right after the
+    `(size + 7) & ~7` bytes of data³¹.
 - `0x0059F500` reads each list's `m_objectsSize` bytes into a scratch buffer and its `m_arraysSize`
   bytes straight into the list's array area, 9 on a short read; a skipped list's `m_size` bytes are
   passed over.
@@ -780,10 +845,13 @@ swapped last, by a tail jump⁴.
   class's descriptor slot `+0x00` forwards over every object (`0x0059FDB0(descriptor, objects, count, 1)` at
   `0x0059D674`), the byte-order walk of [reflection](phyre-reflection.md). It returns `0x13` for an out-of-range or
   unbound class and `0x11` when the list has no object area.
-  - The objects handed to `0x0059FDB0` start at `objects + [D+0xF8] - [D+0xF4]`¹⁶. A
+  - `0x0059FDB0(descriptor, objects, count, flag)` calls the descriptor's slot `+0x00` with (descriptor, object, flag)
+    for each object, stepping the address by the descriptor's dword `+0x38`. It answers `1 | a` over the low bytes `a`
+    of every slot answer, and 1 for a count of 0³².
+  - The objects handed to `0x0059FDB0` start at `objects + [D+0xF8] - [D+0xF4]`³³. A
     class is unbound when its table entry's file record `+0x08` or runtime descriptor `+0x10` is null
-   ¹⁷. A header class's tail is copied with `0x00861EBA` from the file size
-    `[record+4] & 0x0FFFFFFF` on¹⁸. Every other path returns 0¹⁹.
+   ³⁴. A header class's tail is copied with `0x00861EBA` from the file size
+    `[record+4] & 0x0FFFFFFF` on³⁵. Every other path returns 0³⁶.
 
 <details>
 <summary>Where in the code</summary>
@@ -791,24 +859,41 @@ swapped last, by a tail jump⁴.
 | | Code |
 |---|---|
 | ¹ | `0x00596FC0` |
-| ² | `0x0059E7CD` |
-| ³ | `0x0059E801` |
-| ⁴ | `0x0059E81F`-`0x0059E830` |
-| ⁵ | `0x0059E83C`-`0x0059E843` |
-| ⁶ | `0x0059E832`-`0x0059E839` |
-| ⁷ | `0x0059E852` |
-| ⁸ | `0x0059D836`-`0x0059D840` |
-| ⁹ | `0x0059D753`-`0x0059D781` |
-| ¹⁰ | `0x0059D784`-`0x0059D7A8` |
-| ¹¹ | `0x0059D7AB`-`0x0059D7BB` |
-| ¹² | `0x0059D7D1`-`0x0059D7E5` |
-| ¹³ | `0x0059D8AB`-`0x0059D8C2` |
-| ¹⁴ | `0x0059D8D6` |
-| ¹⁵ | `0x00680100` |
-| ¹⁶ | `0x0059D659`-`0x0059D671` |
-| ¹⁷ | `0x0059D5D9`-`0x0059D5ED` |
-| ¹⁸ | `0x0059D631`-`0x0059D64E` |
-| ¹⁹ | `0x0059D67E` |
+| ² | `0x00596FE6`-`0x00597016` |
+| ³ | `0x00597018`-`0x0059704E` |
+| ⁴ | `0x00686D10`-`0x00686D3A` |
+| ⁵ | `0x0059E356`-`0x0059E3B6` |
+| ⁶ | `0x006A5950` |
+| ⁷ | `0x0060EDB0` |
+| ⁸ | `0x0059FCA0` |
+| ⁹ | `0x0059E3BB`-`0x0059E417` |
+| ¹⁰ | `0x0059E44D`-`0x0059E450` |
+| ¹¹ | `0x0059E7CD` |
+| ¹² | `0x0059E801` |
+| ¹³ | `0x0059E81F`-`0x0059E830` |
+| ¹⁴ | `0x0059E83C`-`0x0059E843` |
+| ¹⁵ | `0x0059E832`-`0x0059E839` |
+| ¹⁶ | `0x0059E852` |
+| ¹⁷ | `0x0059E457`-`0x0059E470` |
+| ¹⁸ | `0x0059E473`-`0x0059E548` |
+| ¹⁹ | `0x0059E49A`-`0x0059E4C7`, `0x0059E503`-`0x0059E511`, `0x0059E719`-`0x0059E749` |
+| ²⁰ | `0x0059D836`-`0x0059D840` |
+| ²¹ | `0x0059D753`-`0x0059D781` |
+| ²² | `0x0059D784`-`0x0059D7A8` |
+| ²³ | `0x0059D7AB`-`0x0059D7BB` |
+| ²⁴ | `0x0059D7D1`-`0x0059D7E5` |
+| ²⁵ | `0x0059D8AB`-`0x0059D8C2` |
+| ²⁶ | `0x0059D8D6` |
+| ²⁷ | `0x006394ED`-`0x00639504` |
+| ²⁸ | `0x00680100` |
+| ²⁹ | `0x0063DD48`-`0x0063DD6C` |
+| ³⁰ | `0x0063DDA8` |
+| ³¹ | `0x0063DDAE`-`0x0063DDDA` |
+| ³² | `0x0059FDC7`-`0x0059FE05` |
+| ³³ | `0x0059D659`-`0x0059D671` |
+| ³⁴ | `0x0059D5D9`-`0x0059D5ED` |
+| ³⁵ | `0x0059D631`-`0x0059D64E` |
+| ³⁶ | `0x0059D67E` |
 
 </details>
 
@@ -826,6 +911,19 @@ dump of data under 32 bytes) and the load goes on.
 |---|---|
 | ¹ | `0x00597130` |
 | ² | `0x0063DC30` |
+
+</details>
+
+`0x00597130(stream, swapped, buffer, count)` reads `count * 12` bytes the same way, with the same answers¹. With the swapped byte set it byte-swaps the three dwords of every record in place, after a
+short read too².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00597150`-`0x0059718C` |
+| ² | `0x00597194`-`0x005971D0` |
 
 </details>
 
@@ -856,49 +954,59 @@ dump of data under 32 bytes) and the load goes on.
   counts: q = `(+0x00 + 3) / 4` records of the type `0x006B08A0` returns at `0x30`, then `+0x04` of the
   type `0x006B0B20` returns at `0x30 + 64 × q`, then `+0x08 × 4` entries of `PUInt8` (`0x01F2E460`, size 1,
   from `0x0062FFC0`) at `16 × (3 + 4 × q + n)` for n = `+0x04`, all from the object⁵.
+  - Each of the three calls passes 0 as the slot's fifth argument⁶.
 - On its first call, under the guard `0x02CF94FC`, `0x0062FFC0` only registers the exit
   teardown `0x008AFE10` with `0x00808B90`; every call answers the address `0x01F2E460`
- ⁶.
+ ⁷.
 - `0x005BFF30` serves `PAnimationClipBinding` (`0x08` bytes), and does nothing when the visitor's slot
   `+0x18` answers true: `(+0x06 + 3) & ~3` two-byte entries at `+0x08` (the type `0x006300A0` returns),
   then `+0x02` + `+0x04` four-byte `PAnimationClipBindingChannelMap` records, both through slot `+0x08`
- ⁷.
+ ⁸.
+- `0x006300A0()` answers the address of the static type object `0x01F2E500`. On its first call, under the guard
+  `0x02CF9504`, it registers the exit routine `0x008AFE30` with `0x00808B90`; it stores nothing in the object
+ ⁹.
 - It then hands, from the next 8-byte boundary, `+0x02` `PAnimationClipBindingDataBlockCache` records
   through slot `+0x10`; the second location is `(e + a - 1) & ~(a - 1)`, the end of the two arrays rounded up to
   the alignment a the visitor's `+0x08` object answers for that type (its slot `+0x18`, `0x005BFFF8`-`0x005C0058`),
   with e = `8 + 2 × ((+0x06 + 3) & ~3) + 4 × (+0x02 + +0x04)`.
-- The first location is an address rounded up to 8⁸; the second is an offset rounded up and
-  added to the record⁹.
+- The first location is an address rounded up to 8¹⁰; the second is an offset rounded up and
+  added to the record¹¹.
 - `0x005FE350` serves `PParameterBuffer` (`0x20` bytes), and does nothing when slot `+0x18` answers true:
   for each of the `+0x10` (mask `0x7FFFFFFF`) `PShaderParameterDefinition` records at `+0x18`, `0x18` bytes
   each, it hands one parameter to slot `+0x10` at the record's `+0x10` offset into the buffer
- ¹⁰.
+ ¹².
 - A parameter type `+0x02` of `0x42`-`0x44`, `0x47`-`0x49` or `0x4B`-`0x50` is one `PShaderParameterCaptureBuffer`
   record: `0x42` Texture2D, `0x43` Texture3D, `0x44` TextureCubeMap, `0x47` Sampler, `0x48`
   StructuredBuffer, `0x49` RWStructuredBuffer, `0x4B` ByteAddressBuffer, `0x4C` RWByteAddressBuffer, `0x4D`
-  RWTexture2D, `0x4E` RWTexture3D, `0x4F` DataBlock, `0x50` IndexDataBlock¹¹.
-- `0x4A` is one `PShaderParameterCaptureConstantBuffer`¹².
+  RWTexture2D, `0x4E` RWTexture3D, `0x4F` DataBlock, `0x50` IndexDataBlock¹³.
+- `0x4A` is one `PShaderParameterCaptureConstantBuffer`¹⁴.
 - Any other parameter is `+0x00` (or 1) times the 1, 2, 3, 4, 12 or 16 elements of the basic type its
   data type `+0x03` selects through the type getters `0x0062FF50`-`0x006301F0`, each behind a thread-safe static
- ¹³;
+ ¹⁵;
   a data type with no descriptor is logged by name through `0x005CDAA0` with the format at `0x00D4A688`
- ¹⁴.
+ ¹⁶.
 - The second location is the same record's `+0x10` offset in the array the visitor's `+0x08` object
   returns for `+0x18` through its slot `+0x20`, when that array's class is or derives from
-  `PShaderParameterDefinition`¹⁵.
+  `PShaderParameterDefinition`¹⁷.
 - Without that array the second location is the first, and both are null unless the offset is at least 4
   and offset plus size (mask `0x1FFF` of `+0x12`) lies within `+0x00`, both as unsigned compares
- ¹⁶.
+ ¹⁸.
 - `0x0059CE30`, `0x0059C700` and `0x0059C250` then read the pointer-array, pointer and array tables. Each
   reads its `*Size` bytes and decodes every list's share into fixed entries (16 bytes for array and
   pointer-array entries, `0x1C` for pointer entries; `0x00595EF0`, `0x00596890`, built on the 7-bit
   varint reader `0x00597400`), so a size is a packed byte length and a count an entry count.
 - `0x0059FF40` reads an entry's two varints; the first has its low bit moved to bit `0x80000000`.
-- The entries patch pointers and arrays inside the converted objects. One that names a member the
-  runtime lacks is logged (`"Unable to find a data member in class '%s' offset at %d bytes"`).
-- An entry names an object by instance list and index. `0x0063BFA0` turns that into the object's
-  address plus the class's layout base `+0xF8`, or null when the index is not below the list's
-  count (`+0x70`) or the slot lies on the list's chain at `+0x10`.
+  `0x0059FF40(out, cursor, skip)` stores the first at `out` unless `skip` has `0x1` set and the second at `out + 4`
+  unless it has `0x2` set.
+  - Each is read seven bits a byte, low bits first, while a byte has `0x80` set, and advances the cursor's pointer; a
+    cursor whose pointer is null gives 0¹⁹. Only the first is rotated right by one²⁰.
+- `0x00595EF0(cursor, out, count, n)` decodes `count` 16-byte entries and `0x00596890` as many `0x1C`-byte entries, `n`
+  being the object count of the instance list the table serves. Both read groups until `count` entries are written
+ ²¹.
+  - A group starts with a control byte `c` and a varint rotated right by one, the first dword of every entry in the
+    group²². `c & 7` is the form, read through the table at `0x00596874`; the flags passed on are
+    `(c & ~6) | 1`, with `0x2` added when `n` is 1, so `0x0059FF40` reads only an object index and reads none for a
+    one-object list.
 
 <details>
 <summary>Where in the code</summary>
@@ -910,17 +1018,60 @@ dump of data under 32 bytes) and the load goes on.
 | ³ | `0x00D2B298`, `0x00D3ADA8`, `0x00D8AE20`, `0x00D8DE98` |
 | ⁴ | `0x006D4D32`-`0x006D4DB9` |
 | ⁵ | `0x006DA39B`-`0x006DA435` |
-| ⁶ | `0x0062FFDF`-`0x00630020` |
-| ⁷ | `0x005BFF6B`-`0x005BFFF4` |
-| ⁸ | `0x005C002F`-`0x005C0041` |
-| ⁹ | `0x005C002C`-`0x005C0049` |
-| ¹⁰ | `0x005FE3C7`-`0x005FE40A` |
-| ¹¹ | `0x005FE40D`-`0x005FE651` |
-| ¹² | `0x005FE575`-`0x005FE59A` |
-| ¹³ | `0x005FE656`-`0x005FE7E5` |
-| ¹⁴ | `0x005FE802`-`0x005FE81C` |
-| ¹⁵ | `0x005D8EB0` |
-| ¹⁶ | `0x005FE36F`-`0x005FE40A` |
+| ⁶ | `0x006DA3B8`, `0x006DA3E7`, `0x006DA41F` |
+| ⁷ | `0x0062FFDF`-`0x00630020` |
+| ⁸ | `0x005BFF6B`-`0x005BFFF4` |
+| ⁹ | `0x006300A4`-`0x006300FB` |
+| ¹⁰ | `0x005C002F`-`0x005C0041` |
+| ¹¹ | `0x005C002C`-`0x005C0049` |
+| ¹² | `0x005FE3C7`-`0x005FE40A` |
+| ¹³ | `0x005FE40D`-`0x005FE651` |
+| ¹⁴ | `0x005FE575`-`0x005FE59A` |
+| ¹⁵ | `0x005FE656`-`0x005FE7E5` |
+| ¹⁶ | `0x005FE802`-`0x005FE81C` |
+| ¹⁷ | `0x005D8EB0` |
+| ¹⁸ | `0x005FE36F`-`0x005FE40A` |
+| ¹⁹ | `0x0059FF4E`-`0x0059FFB0` |
+| ²⁰ | `0x0059FF7E` |
+| ²¹ | `0x00596832`-`0x00596842` |
+| ²² | `0x00595F50`-`0x00595FB6` |
+
+</details>
+
+| Form | The group's entries, each with the shared first dword and an object index `i` |
+|---:|---|
+| 0 | every object, `i` from 0 to `n - 1` (`0x00595FD7`) |
+| 1 | every object, in runs: each run is a byte `s`, the run's values read once, and then the indices in form `s`, which is 2, 3, 4 or 6; another `s` is logged with `Unexpected unpacking value for group'%d'` (`0x00596558`-`0x00596816`) |
+| 2 | a varint `k`, then `k` indices, a byte each while `n` is below 256 and a varint otherwise (`0x00596077`-`0x005961AB`) |
+| 3 | a varint `m`, then `m` ascending indices of the same width; every other object (`0x005972C0`, `0x00597330`-`0x005973E3`) |
+| 4 | a bitmap of `n` bits in `(n + 7) >> 3` bytes, object `i` at byte `i >> 3` and mask `1 << (i & 7)`; one entry for each set bit (`0x00596264`-`0x0059633F`) |
+| 5 | a varint `k`, then `k` entries, each with its own index through `0x0059FF40` (`0x0059634E`-`0x0059641A`) |
+| 6 | three varints `start`, `step` and `k`: the indices `start + j * step` for `j` from 0 to `k - 1` (`0x00596428`-`0x0059654D`) |
+| 7 | none: logged with `Unexpected unpacking value '%d'` (`0x0059681E`) |
+
+- Outside form 1 each entry carries its own values, read after its index; forms 2 and 3 read all the indices first and
+  then the values entry by entry. A 16-byte entry's values are the varints `+0x08`, absent when `c & 0x8` is set, and
+  `+0x0C`¹.
+  - A `0x1C`-byte entry starts with `+0x18` at -1, and `0x00596890` reads a shared `+0x0C` in the group header when
+    `c & 0x20` is set².
+  - Its values come from `0x0059FFC0`: unless `c & 0x10`, a varint `v` makes `+0x18` `v - 1` (-1 for 0), and a non-zero
+    `v` leaves only `+0x14` to read³; otherwise `+0x08`, then `+0x0C` unless `c & 0x20`,
+    `+0x10` unless `c & 0x40` and `+0x14` unless `c & 0x8`⁴.
+- The entries patch pointers and arrays inside the converted objects. One that names a member the runtime lacks is
+  logged (`"Unable to find a data member in class '%s' offset at %d bytes"`).
+- An entry names an object by instance list and index. `0x0063BFA0` turns that into the object's
+  address plus the class's layout base `+0xF8`, or null when the index is not below the list's
+  count (`+0x70`) or the slot lies on the list's chain at `+0x10`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00595FE3`-`0x0059605E` |
+| ² | `0x00596973`-`0x005969AE` |
+| ³ | `0x0059FFD6`-`0x005A0027` |
+| ⁴ | `0x005A002D`-`0x005A010E` |
 
 </details>
 
@@ -932,6 +1083,51 @@ objects, the vertex buffer into its `PDataBlockD3D11` objects, and then texture 
 `m_maxTextureBufferSize`. `0x0059E300` then marks every list loaded (`+0x7D`), calls slot `+0x70` of the
 `PAssetReference` and `PClassDescriptorDynamic` descriptors for their lists (a non-zero result ends the
 load), and runs `0x0059F7A0`, which builds the cluster's `PMapPair` records.
+
+The marking and the slot calls are one walk over the lists' records: each record gets its byte `+0x7D` set and, when
+its descriptor `+0x50` is `0x02D3E680` or `0x02CF8580`, the descriptor's slot `+0x70` is called with the record. A
+non-zero answer ends the load at once, so the lists after it stay unmarked¹. `0x0059E300` ignores
+the answer of `0x0059F7A0(tables, cluster)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0059E54E`-`0x0059E59A` |
+| ² | `0x0059E59F`-`0x0059E5A6` |
+
+</details>
+
+A second walk takes each list's record with its class entry from the array `+0x58`. With both present it stores the
+entry's descriptor `+0x10` at the record's `+0x50` when they differ, and goes on only for a descriptor that is
+`0x02CF8580` or has it on its parent chain `+0x78`¹. For each of the record's `+0x70` objects,
+stepping by the descriptor's size `+0x38` from the record's `+0x58` less `0x30`, it asks `0x0059BDC0(tables, object)`
+for the class entry whose descriptor is that object.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0059E5C0`-`0x0059E5FE` |
+
+</details>
+
+With an entry whose `+0x28` is not 0 it takes a zeroed buffer of the object's dword `+0x38` bytes from `0x0017D260` at
+alignment 1, fills it with `0x00599670(entry, [entry + 0x28], buffer, 1)`, hands it to `0x0063A790(object, buffer)` and
+frees it¹. When the buffer cannot be taken, `0x0063A790` is still called, with a null buffer². The load then answers 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0059E631`-`0x0059E6C9` |
+| ² | `0x0059E675`-`0x0059E6AF` |
+| ³ | `0x0059E715` |
+
+</details>
 
 `0x0059F7A0` keeps those records in a local ordered map: a tree head with a `PMapPair` pool of
 `0x28`-byte nodes `0x30` bytes after it¹. It clears the map on return; when an exception
@@ -950,8 +1146,38 @@ frees the pool's blocks³ and calls `0x0067F580` on the head twice.
 </details>
 
 For the `PClassDescriptorDynamic` lists, `0x0059BDC0` finds the `0x30`-byte class entry whose `+0x10`
-is a given descriptor. `0x00686DE0` steps through the objects with `0x00686D40`, which skips the slots on a list's chain at
-`+0x10` and moves to the next list when one is used up. `0x00670070` creates each ring buffer of a
+is a given descriptor: it walks the entries from the pointer `+0x30`, their number being the dword `+0x28` without
+`0x80000000`, and answers the first match, or 0 when no entry matches¹. `0x00686DE0` steps
+through the objects with `0x00686D40`, which skips the slots on a list's chain at
+`+0x10` and moves to the next list when one is used up. `0x00686D40(cursor)` does nothing while the cursor's count
+`+0x14` is 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0059BDC0`-`0x0059BDF1` |
+
+</details>
+
+Otherwise it adds the object size `+0x10` to the address `+0x00` and lowers the count by one; while the address equals
+the chain pointer `+0x08` it adds the size again and moves the chain pointer to the next link, without lowering the
+count¹. When the count reaches 0 it steps the list node `+0x28` to its next link, or to 0 when
+that link is the end `+0x20`, and calls `0x001B7CE0(cursor)` until that answers other than 0; it then calls
+`0x001AA0A0(cursor)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00686D46`-`0x00686D80` |
+| ² | `0x00686D82`-`0x00686DB7` |
+
+</details>
+
+`0x00670070` creates each ring buffer of a
 loaded `PDataBlockD3D11` as an immutable buffer (bind flags 9, misc flags `0x20`) of the block's data
 size, initialised from the file data at the block's offset; 9 when creation fails.
 
@@ -988,27 +1214,31 @@ Related).
   cluster at `+0x48`, its name hash (`0x00677350`, seed `0x7B5`) and name in its key, and is inserted
   under the lock `0x02D3E880`. A reference without a name returns `0x15` and a name already
   registered `0x12`, which ends the load.
+- `0x00677350(name, seed)` answers the seed for a null or empty name. It reads the name one UTF-8 code point at a time:
+  a first byte below `0xC0` stands alone, `0xC0`-`0xDF` takes one more byte, `0xE0`-`0xEF` two, `0xF0`-`0xF7` three,
+  `0xF8`-`0xFB` four and `0xFC` up five, each giving its low six bits with no test of its value
+ ⁹. For each code point c the hash h becomes `h * 0x21 + (c & 0x1F)`¹⁰.
 - `0x00676450` steps through the list's `+0x70` objects from `+0x58` by the instance size `+0x38` of the
-  descriptor at `+0x50`⁹. The name is the pointer at `+0x30` with bit `0x1`
-  cleared¹⁰; the cluster is stored before that test¹¹.
+  descriptor at `+0x50`¹¹. The name is the pointer at `+0x30` with bit `0x1`
+  cleared¹²; the cluster is stored before that test¹³.
 - So a name must start at an even address: one at an odd address is read from the byte before it. When that byte ends
   the previous string, the name is empty, and every empty name after the first is already registered and gives `0x12`.
-  Only a pointer of 0 or 1 gives `0x15`¹².
+  Only a pointer of 0 or 1 gives `0x15`¹⁴.
 - The key is the hash at `+0x20` and the name at `+0x28`, after the node at `+0x08` is pointed at itself
-  again¹³. On first use, under the guard `0x02D3EC9C`, the registry anchor
+  again¹⁵. On first use, under the guard `0x02D3EC9C`, the registry anchor
   `0x01F2EA70` gets its six links pointed at itself and the exit routine `0x008B1C00` goes to `0x00808B90`
- ¹⁴.
+ ¹⁶.
 - Under the lock (`0x005CD4F0`, released by `0x005CD820`), `0x006750C0` looks the reference up, a hit giving
-  `0x12`; on a miss `0x006750C0` itself links the node at the end of its walk¹⁵ and
-  `0x0067F700` rebalances the tree¹⁶. After the last reference it returns 0
- ¹⁷.
+  `0x12`; on a miss `0x006750C0` itself links the node at the end of its walk¹⁷ and
+  `0x0067F700` rebalances the tree¹⁸. After the last reference it returns 0
+ ¹⁹.
 - The registry orders keys with `0x00675EF0`: by hash, then, when both names contain `#`, by the text
   after the last `#` (case-sensitive) and then by the part before it (length first, then
   case-insensitive), and otherwise by the whole names case-insensitively.
-- `0x00675EF0` compares the hashes unsigned¹⁸, finds the last `#` with `strrchr`
- ¹⁹ and compares the suffixes byte by byte²⁰. It calls
+- `0x00675EF0` compares the hashes unsigned²⁰, finds the last `#` with `strrchr`
+ ²¹ and compares the suffixes byte by byte²². It calls
   `_strnicmp` for equal-length prefixes and `_stricmp` for whole names with the second key's name first
- ²¹, so those two return the reverse of a first-key compare.
+ ²³, so those two return the reverse of a first-key compare.
 
 <details>
 <summary>Where in the code</summary>
@@ -1023,19 +1253,21 @@ Related).
 | ⁶ | `0x001C26B9`-`0x001C2713` |
 | ⁷ | `0x006753C6`-`0x00675409` |
 | ⁸ | `0x00674B50` |
-| ⁹ | `0x00676476`-`0x00676486` |
-| ¹⁰ | `0x006764B4`-`0x006764BF` |
-| ¹¹ | `0x006764B0` |
-| ¹² | `0x006764C2` |
-| ¹³ | `0x006764C8`-`0x006764E7` |
-| ¹⁴ | `0x0067650C`-`0x0067656D` |
-| ¹⁵ | `0x0067516D`-`0x0067517F` |
-| ¹⁶ | `0x006764FA`-`0x006765A4` |
-| ¹⁷ | `0x006765D2` |
-| ¹⁸ | `0x00675F05`-`0x00675F1A` |
-| ¹⁹ | `0x00675F38`, `0x00675F4A` |
-| ²⁰ | `0x00675F70`-`0x00675F86` |
-| ²¹ | `0x00675F8D`-`0x00675FB2`, `0x00675FD7`-`0x00675FDF` |
+| ⁹ | `0x00677370`-`0x00677427` |
+| ¹⁰ | `0x0067742A`-`0x00677436` |
+| ¹¹ | `0x00676476`-`0x00676486` |
+| ¹² | `0x006764B4`-`0x006764BF` |
+| ¹³ | `0x006764B0` |
+| ¹⁴ | `0x006764C2` |
+| ¹⁵ | `0x006764C8`-`0x006764E7` |
+| ¹⁶ | `0x0067650C`-`0x0067656D` |
+| ¹⁷ | `0x0067516D`-`0x0067517F` |
+| ¹⁸ | `0x006764FA`-`0x006765A4` |
+| ¹⁹ | `0x006765D2` |
+| ²⁰ | `0x00675F05`-`0x00675F1A` |
+| ²¹ | `0x00675F38`, `0x00675F4A` |
+| ²² | `0x00675F70`-`0x00675F86` |
+| ²³ | `0x00675F8D`-`0x00675FB2`, `0x00675FD7`-`0x00675FDF` |
 
 </details>
 
@@ -1051,6 +1283,38 @@ its value; the result is hashed and looked up in the registry¹ under the same l
 | | Code |
 |---|---|
 | ¹ | `0x00674F60` |
+
+</details>
+
+`0x00677030(path, map)` opens the path as a `PStreamReaderFile`¹ and answers 0 when it does not
+open, with the map untouched². Otherwise it takes the size with `0x0059FBA0(stream, 0, 2)`,
+allocates `size + [0x01F2EAA0]` bytes, the qword there being 2, seeks back with `0x0059FBA0(stream, 0, 0)`, reads the file
+with `0x0059F4A0` and zeroes the two bytes after it³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00597970`, `0x0059D920` |
+| ² | `0x0067706C`-`0x0067708B` |
+| ³ | `0x00677090`-`0x006770E1` |
+
+</details>
+
+It walks the text one byte at a time, comparing two bytes with CRLF (`strncmp`, `0x00D6C414`). Each line it finds, empty
+ones included, is taken in turn as a key or as a value. After a value, when key and value are both not empty,
+`0x00675580(map, key)` answers the map's slot for the key and the value is copied into it¹. Text
+after the last CRLF is not taken. It then frees the text, calls `0x0059BD40` on the stream and answers 1; every way out
+ends with `0x00598100` on the stream².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00677120`-`0x006771E9` |
+| ² | `0x00677220`-`0x0067730B` |
 
 </details>
 
@@ -1164,8 +1428,8 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x001BA860`](../Menus-And-HUD/fonts-expansion-lists.md) (on fonts expansion lists) | is called by | [`0x002120E0`](../Sound-And-Music/audio-manager.md) (on audio manager) |
-| [`0x002124C0`](phyre-asset-files.md) | is called by | [`0x00212050`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00212300`](phyre-asset-files.md) |
-| [`0x005CD4F0`](../Engine-Core/call-signatures.md) (on call signatures) | is called by | [`0x00212050`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x002120E0`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00212300`](phyre-asset-files.md)<br>[`0x00219C40`](phyre-asset-files.md)<br>[`0x0021B290`](phyre-asset-files.md)<br>[`0x00220C70`](phyre-asset-files.md)<br>[`0x00220CE0`](phyre-asset-files.md)<br>[`0x00220D40`](phyre-asset-files.md)<br>[`0x00221140`](phyre-asset-files.md)<br>[`0x002211B0`](phyre-asset-files.md)<br>[`0x00221220`](phyre-asset-files.md) |
-| [`0x005CD820`](phyre-asset-files.md) | is called by | [`0x00212050`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x002120E0`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00212300`](phyre-asset-files.md)<br>[`0x00219C40`](phyre-asset-files.md)<br>[`0x0021B290`](phyre-asset-files.md)<br>[`0x00220C70`](phyre-asset-files.md)<br>[`0x00220CE0`](phyre-asset-files.md)<br>[`0x00220D40`](phyre-asset-files.md)<br>[`0x00221140`](phyre-asset-files.md)<br>[`0x002211B0`](phyre-asset-files.md)<br>[`0x00221220`](phyre-asset-files.md) |
+| [`0x002124C0`](phyre-asset-files.md) | is called by | [`0x00212050`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00212300`](../Sound-And-Music/audio-manager.md) (on audio manager) |
+| [`0x005CD4F0`](../Engine-Core/call-signatures.md) (on call signatures) | is called by | [`0x00212050`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x002120E0`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00212300`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00219C40`](phyre-asset-files.md)<br>[`0x0021B290`](phyre-asset-files.md)<br>[`0x00220C70`](phyre-asset-files.md)<br>[`0x00220CE0`](phyre-asset-files.md)<br>[`0x00220D40`](phyre-asset-files.md)<br>[`0x00221140`](phyre-asset-files.md)<br>[`0x002211B0`](phyre-asset-files.md)<br>[`0x00221220`](phyre-asset-files.md) |
+| [`0x005CD820`](phyre-asset-files.md) | is called by | [`0x00212050`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x002120E0`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00212300`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00219C40`](phyre-asset-files.md)<br>[`0x0021B290`](phyre-asset-files.md)<br>[`0x00220C70`](phyre-asset-files.md)<br>[`0x00220CE0`](phyre-asset-files.md)<br>[`0x00220D40`](phyre-asset-files.md)<br>[`0x00221140`](phyre-asset-files.md)<br>[`0x002211B0`](phyre-asset-files.md)<br>[`0x00221220`](phyre-asset-files.md) |
 
 </details>

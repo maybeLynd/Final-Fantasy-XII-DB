@@ -111,7 +111,7 @@ Header:
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `char[4]` | magic | "sloc" |
+| `+0x00` | `char[4]` | magic | "sloc"; no code tests it: the bytes occur nowhere in the executable |
 | `+0x04` | `u32` | - | 100 |
 | `+0x08` | `u16` | recordsOff | record directory, from the file start (`0x10` in every file) |
 | `+0x0A` | `u16` | picturesOff | picture table, from the file start |
@@ -148,7 +148,7 @@ NPS2 record (32 bytes):
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `char[4]` | magic | "NPS2" |
+| `+0x00` | `char[4]` | magic | "NPS2"; no code tests it: the bytes occur nowhere in the executable |
 | `+0x18` | `f32` | width | the picture's width on the page |
 | `+0x1C` | `f32` | height | the picture's height on the page |
 
@@ -279,7 +279,7 @@ Guide schedule (at mapsOff + 2 + 2*count, rounded up to 4):
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `char[4]` | magic | "gmap" |
+| `+0x00` | `char[4]` | magic | "gmap"; no code tests it: the bytes occur nowhere in the executable |
 | `+0x04` | `u32` | - | `0x64` |
 | `+0x08` | `u16` | textOff | string area, from the file start |
 | `+0x0A` | `u16` | tim2Off | TIM2 picture, from the file start; `0xFFFF` = no picture |
@@ -468,6 +468,10 @@ address. The readers decode the words this way:
   readers let `0xFFFF` pass before the gate.
 - A marker's unlock gate `+0x12` is passed over when the area map of its sub-location is owned⁶. Its
   second gate `+0x16` is tested first and refuses on a fail⁷.
+- After the second gate `0x003C0F70(n, marker)` answers 1 at once in screen mode 6⁸. A marker
+  whose byte `+0x14` is not `0xFF` then needs the point `0x003BDDE0(n, that byte)` resolves to pass and to lack draw bit
+  `0x800`⁹. The owned test is `0x002543F0` of the directory entry's group byte; when it fails, an
+  unlock gate of `0xFFFF` passes and any other goes to `0x0032A8A0`¹⁰.
 
 <details>
 <summary>Where in the code</summary>
@@ -481,6 +485,9 @@ address. The readers decode the words this way:
 | ⁵ | `0x003DFB8D` |
 | ⁶ | `0x003C1027` |
 | ⁷ | `0x003C0F8E` |
+| ⁸ | `0x003C0F9F`-`0x003C0FAF` |
+| ⁹ | `0x003C0FBC`-`0x003C0FF7` |
+| ¹⁰ | `0x003C1000`-`0x003C1043` |
 
 </details>
 
@@ -604,6 +611,21 @@ Small queries on the widget:
  ³.
 - `0x003BC3E0(owner, value)` sends `{0x10, value}` to an owner through its handler; `0x003BC4E0` and
   `0x003BC9F0` use it.
+- `0x003BBFB0()` releases the widget. It sets stage 2 and frees each table whose held bit is set; a table that is
+  requested and not yet held stays, and so does a guide file whose picture is not registered⁴.
+  When bit `0x80` is set and `0x0037F050()` and `0x0037F160()` both answer 0 it calls `0x0037E4F0(widget)` and returns with
+  the widget kept⁵.
+- Otherwise it destroys the widget with `0x00245020` when nothing stayed⁶.
+- `0x003BC970(widget, wait)` frees the guide file and unregisters its picture and answers 1. With `wait` set and bit
+  `0x40` clear it frees nothing and answers 0; with no guide file held it answers 1⁷.
+- `0x003BC9F0(quest, owner)` answers 0 with no widget or a stage other than 1. It stores the owner and the quest; when
+  `0x0037F050()` is not 0 it calls `0x0037F440(0, 0, 0, 0, widget)`, else `0x0037EDB0(quest)` and, unless that is -1, stores
+  the entry at `+0xCE` and calls `0x0037FD50(entry, widget)`.
+  - A call that answers 0, or an entry of -1, makes `0x003BC3E0(owner, 0x102)` run when there is an owner and answers 0;
+    otherwise the answer is 1⁸.
+- `0x003C2100(arg)` answers 0 with no widget. After the table pointer it builds a record of the dword `0x10` and 16 zero
+  bytes and, when `[arg + 8]` and the first pointer there are set, calls that pointer with `[arg + 8]` and the record;
+  it answers 1⁹.
 
 <details>
 <summary>Where in the code</summary>
@@ -613,6 +635,12 @@ Small queries on the widget:
 | ¹ | `0x002BA700` |
 | ² | `0x002B7590`, `0x002BA700` |
 | ³ | `0x002BA700`, `0x003CB650` |
+| ⁴ | `0x003BBFDA`-`0x003BC0E4` |
+| ⁵ | `0x003BC0FF`-`0x003BC132` |
+| ⁶ | `0x003BC13D`-`0x003BC144` |
+| ⁷ | `0x003BC976`-`0x003BC9E1` |
+| ⁸ | `0x003BCA0D`-`0x003BCA9E` |
+| ⁹ | `0x003C2142`-`0x003C216B` |
 
 </details>
 
@@ -637,32 +665,46 @@ The widget holds up to two sloc files, in two 0xA8-byte slots at `+0x120`: data 
   sub-location¹, and 0 when no slot holds that sub-location or no key matches²;
   `0x003C1180` uses the picture's TIM2 size for explored-cell tests and `0x00402C30` binds it to the zone's draw
   element.
+- `0x00402C30(entry, row)` copies the `0x30`-byte row, measures the name at `+0x10` with `0x0029CD00` into the words
+  `+0x48` and `+0x4A` when there is a name, and clears the links `+0x60` and `+0x68`.
+  - A row whose byte `+2` is 1 gets the rectangle of its words `+0x18` and `+0x1A` and the measured size, bits `0x6`
+    in the word `+0x4E` and 0.75 at `+0x38`; any other row gets the rectangle of its words `+0x20` to `+0x26` and 1.0
+   ³.
 - `0x003BF5E0(widget, n, field, variant, out)` finds the same key in the slot of sub-location n and returns its
   picture handle; it stores the key's NPS2 record through `out`, which it sets to 0 first, so a missing key
-  leaves 0 there³. `0x003BEC50(field, variant)` returns that NPS2 record for
+  leaves 0 there⁴. `0x003BEC50(field, variant)` returns that NPS2 record for
   a field, finding the field's sub-location with `0x003C0380` first.
 - `0x003C2320` copies the NPS2 record's width and height into the zone's draw row (`+0x24`, `+0x26`), and
   `0x003BED70` uses them to size the page around the drawn zones.
 - `0x00404730` draws a zone picture through the zone's explored-cell mask from `0x002551B0`, which `0x003C4AE0` asks for
   with `0x00264790()` when that is positive, and otherwise, or on a null result, takes the pointer kept at `0x02B45A50`
- ⁴; with no mask, or with bit `0x8000` of the element's flags, every cell is shown.
+ ⁵; with no mask, or with bit `0x8000` of the element's flags, every cell is shown.
 - `0x00404730` places the picture with `0x003C46B0(…, element, …)`: from the element record it sets up a matrix from
-  `+0x20`, turns it by -π/2⁵ and by the negated `+0x1C`⁶, sets it at half of
-  `+0x04` and `+0x08`, and combines it⁷ with the record's `+0x14`/`+0x18` and with a second matrix moved
+  `+0x20`, turns it by -π/2⁶ and by the negated `+0x1C`⁷, sets it at half of
+  `+0x04` and `+0x08`, and combines it⁸ with the record's `+0x14`/`+0x18` and with a second matrix moved
   by -`+0x0C` and -`+0x10`; `0x003C6420` then draws with the result.
 - `0x003BE2D0(field)` returns the field's NAVIICN2 block, and 0 when no slot holds the field's sub-location
- ⁸, no record has the field id, or the record's `naviOff` is `0xFFFF`⁹.
+ ⁹, no record has the field id, or the record's `naviOff` is `0xFFFF`¹⁰.
 - `0x003DFBB0` gives a kind's count (kinds 1 to 9 below the block's `kinds`); `0x003DFB50(block, kind, i)` gives
   entry i and drops it when its gate fails. It also gives 0 for a null block, a byte `+7` below `'2'`, or an i
-  at or past the kind's count¹⁰.
+  at or past the kind's count¹¹.
 - `0x004048E0` draws icon kinds 3 to 8 (through `0x00403640`, called by `0x00403970`), and `0x00403BC0` kind 9. An
   icon whose `from` differs from `at` can get an 8-segment pointer line; with a mask, icons other than 14,
-  20, 23 and 24 are shown only when the cell at `from` is explored¹¹.
+  20, 23 and 24 are shown only when the cell at `from` is explored¹².
+- `0x00403BC0` takes only the kind-9 entries `0x003FFF40` accepts whose word `+8` is not 14, and a fifth argument of 0 or
+  more limits it to that one entry¹³.
+  - Each icon's record is `0x50` bytes: byte `+0` = 5, the icon's byte at `+1`, flags with bits `0x50000` set and
+    `0x20000` clear, the record's number at `+4`, the entry's `x` and `y` as floats at `+8` and `+0x0C`, the word
+    `+0x20` = 1, the pulse at `+0x22`, 1.0 at `+0x24` and the entry's index at `+0x3A`¹⁴.
+- The pulse is `128 + 64 * 0x00861F0E([0x0208F570] * 3.1415927 / 30)`, converted to an integer toward zero
+ ¹⁵. With at least one record it sets up a `320` by `320` view of `160 / scale` at the position
+  it was given, draws the list with `0x003C4970`, puts the context's matrix and its byte `+0x5C` back and stores
+  `0x1001` at the context's `+0x80`¹⁶.
 - `0x00400190(page, record)` appends each drawn icon's record to the page's draw list: head `+0x00`, tail `+0x08`,
   count `+0x1412`; records link forward through `+0x28` and back through `+0x30`. `0x00403BC0` and `0x004048E0` call
   it for every icon they draw.
 - `0x003BECA0(field)` returns the field's LCMPOS1 block, and 0 in the same three cases as `0x003BE2D0`, here for
-  an `lcmOff` of `0xFFFF`¹²; the draw paths `0x002B8EE0` and `0x002BCB00` pass it to
+  an `lcmOff` of `0xFFFF`¹⁷; the draw paths `0x002B8EE0` and `0x002BCB00` pass it to
   `0x00403640` and `0x00403BC0`, which leave it unused.
 
 <details>
@@ -672,16 +714,21 @@ The widget holds up to two sloc files, in two 0xA8-byte slots at `+0x120`: data 
 |---|---|
 | ¹ | `0x003C0380` |
 | ² | `0x003BF5BE` |
-| ³ | `0x003BF608`, `0x003BF69C`-`0x003BF6AD` |
-| ⁴ | `0x003C4AED`, `0x003C4B05` |
-| ⁵ | `0xBFC90FDB`, `0x003985B0` |
-| ⁶ | `0x00398C50` |
-| ⁷ | `0x003977B0` |
-| ⁸ | `0x003C0380` |
-| ⁹ | `0x003BE365`, `0x003BE38E` |
-| ¹⁰ | `0x003DFB5E`-`0x003DFB74` |
-| ¹¹ | `0x00255150` |
-| ¹² | `0x003BED35`, `0x003BED5E` |
+| ³ | `0x00402C3A`-`0x00402D09` |
+| ⁴ | `0x003BF608`, `0x003BF69C`-`0x003BF6AD` |
+| ⁵ | `0x003C4AED`, `0x003C4B05` |
+| ⁶ | `0xBFC90FDB`, `0x003985B0` |
+| ⁷ | `0x00398C50` |
+| ⁸ | `0x003977B0` |
+| ⁹ | `0x003C0380` |
+| ¹⁰ | `0x003BE365`, `0x003BE38E` |
+| ¹¹ | `0x003DFB5E`-`0x003DFB74` |
+| ¹² | `0x00255150` |
+| ¹³ | `0x00403C87`-`0x00403CE1` |
+| ¹⁴ | `0x00403CE7`-`0x00403D7E` |
+| ¹⁵ | `0x00403C2C`-`0x00403C79` |
+| ¹⁶ | `0x00403D9B`-`0x00403ECF` |
+| ¹⁷ | `0x003BED35`, `0x003BED5E` |
 
 </details>
 
@@ -705,51 +752,81 @@ The minimap draws the zone pack's own picture and placement, not these ([MPK map
   zone name⁷ and the picture size. For a marker: the destination, resolved by `0x003BDDE0`; the
   label text, or "???" (`0x3EC`) while locked; destination 13 (`sav01_s01`) becomes 47 (`sav01_s02`) when
   the story gate `0x107` passes⁸.
+- `0x003BDDE0(n, i, kind, pass, index)` takes point i⁹ and its gate answer¹⁰, which it stores
+  through `pass`, with i through `index`. A point that passes is returned with its kind. A null point answers 0 with 0
+  in `pass`¹¹.
+- A zone that fails and belongs to a zone group gives way to the point `0x003BE1E0` picks for the group, with 1 in
+  `pass`; when no point stands for the group the zone itself is returned¹².
+  - A marker that fails gives way to the first marker of the record with the same destination byte `+0x11` whose gate
+    passes, with 1 in `pass` and that marker's index in `index`; with no such marker it is returned itself with 0 in
+    `pass`¹³.
 - While the widget's `+0xD0` has bit `0x2000`, which the location page `0x003BE3A0` sets on its first pass at
   location 13 or 47, `0x003C2320` swaps destination 13 for 47 when bit `0x4000` is set, instead of testing the
-  gate⁹.
+  gate¹⁴.
 - When `0x003C2320` swaps the destination, `destPoint` becomes `0x003BE700(47, location)`, the first marker of
-  record 47 whose `dest` is the location the page shows¹⁰; with no such marker the
-  destination stays 13 and `destPoint` is `0xFF`¹¹.
+  record 47 whose `dest` is the location the page shows¹⁵; with no such marker the
+  destination stays 13 and `destPoint` is `0xFF`¹⁶.
 - `0x003BCDE0(n, i, link, out)` keeps a link when its gate passes and, outside screen mode 6, when `0x003C1180`
   accepts its point at `+4` or `+0xC`: the zone's gate key item is owned, for a zone gated by a key item
-  (`0x003C06E0` bit `0x8`), otherwise the zone's area map is owned¹²¹³;
-  `0x00377A40` accepts the field; the zone has no explored-cell mask¹⁴; or the point's cell is
+  (`0x003C06E0` bit `0x8`), otherwise the zone's area map is owned¹⁷¹⁸;
+  `0x00377A40` accepts the field; the zone has no explored-cell mask¹⁹; or the point's cell is
   explored.
 - Point i must also pass its gate (`0x003C18A0` for a zone, `0x003C0F70` for a marker), be a zone, lack draw bit
-  `0x800`¹⁵ and have its field id at one end of the link¹⁶. The record's
-  zone with the field id at the other end is the far zone¹⁷.
+  `0x800`²⁰ and have its field id at one end of the link²¹. The record's
+  zone with the field id at the other end is the far zone²².
 - A far zone in a zone group gives way to the zone `0x003BDFF0` picks for the group, and stays when it picks
-  no zone; a far zone in no group must pass its gate¹⁸. A kept link answers 1 and,
+  no zone; a far zone in no group must pass its gate²³. A kept link answers 1 and,
   with `out` set, fills a 16-byte row: i, the far point's index, then the link's three `x`, `y` pairs
- ¹⁹. Any failed test answers 0.
+ ²⁴. Any failed test answers 0.
+- `0x003C1980(-, point, state)` takes the point's draw state from `0x003BCBA0`, stores it through `state` when that is
+  set, and runs the same gate as `0x003C06E0`; a key item that is not owned still passes when the draw state has a bit
+  under `0x401`²⁵.
 - `0x003BDFF0(n, group)` picks the one zone of a zone group that stands for the group; `0x003BED70` and
   `0x003BCDE0` use it. It returns the index of the first zone of record n whose group bits (flags mask `0x3C`)
-  equal `group` and whose gate passes²⁰, or, while the widget's `+0xD0` has bit `0x800`, whose
-  `0x003C06E0` answer has bit `0x1`²¹; -1 when no zone does.
+  equal `group` and whose gate passes²⁶, or, while the widget's `+0xD0` has bit `0x800`, whose
+  `0x003C06E0` answer has bit `0x1`²⁷; -1 when no zone does.
+- `0x003C06E0(point)` answers 1 for a gate word `+0x0E` of `0xFFFF`. Without bits `0xFC0` in `+0x10` the word is a story
+  gate²⁸: 3 when it passes, 6 when it fails. With them it is a key item (`0x00309EC0(word, 0)`): 9 when
+  owned, `0x18` when not²⁹. So bit `0x1` is the pass, `0x2` and `0x8` the kind of gate, `0x4`
+  and `0x10` the fail.
 - `0x003BE680(n, second, third)` returns the three zoom levels: the first as its answer and the second and
-  third through its pointer arguments when they are set²², and 0 with no lmap held or
-  n past the count²³. The pages keep the remembered level²⁴ when it is one of them,
-  otherwise the first, and scale by 3200 / level²⁵.
-- `0x003BE1E0(n, group, out)` returns the point that stands for zone group `group` of record n²⁶,
+  third through its pointer arguments when they are set³⁰, and 0 with no lmap held or
+  n past the count³¹. The pages keep the remembered level³² when it is one of them,
+  otherwise the first, and scale by 3200 / level³³.
+- `0x003BE1E0(n, group, out)` returns the point that stands for zone group `group` of record n³⁴,
   with its index in `out`, -1 when no point stands for it; `0x003BDDE0`, `0x003BED70`, `0x003C12B0` and `0x003C1A20` use it.
 - `0x003BE700(n, dest)` returns the first marker of record n whose destination byte `+0x11` is `dest`, or -1
- ²⁷.
+ ³⁵.
 - `0x003C0D30(n, i)` runs point i's gate test, `0x003C18A0` for a zone and `0x003C0F70` for a marker
- ²⁸.
+ ³⁶.
 - `0x003C0740(out, n, i)` lists, as 16-byte rows, the links of record n that `0x003BCDE0` keeps for zone point
-  i, when the point passes its gate and its draw state²⁹ lacks bit `0x800`; it returns the count.
+  i, when the point passes its gate and its draw state³⁷ lacks bit `0x800`; it returns the count.
   `0x003C0890`, called by `0x00402A40`, first stores its fourth argument at the widget's `+0xCA`.
 - `0x003C1A20(out, n, kind, x, y)` lists record n's points for the location page `0x003BE3A0`: zones for kind
   0 (at most 20), markers for 1 (at most 16), both for 2 (at most 24). A zone group appears once, through
   `0x003BE1E0`; other points only when their gate passes or the widget's `+0xD0` has bit `0x800`.
 - Each of its `0x18`-byte rows holds the point index, the point and its kind, and `x`, `y` receive the
   smallest zone position.
+- `0x003BE3A0(out, location, mode, kind)` answers 0 with no widget. It lists the points with bit `0x800` clear. When
+  that list is not empty and the directory entry's byte `+1` is not 0 it lists again with bit `0x800` set, and it
+  keeps the bit set while it builds the rows whenever that byte is not 0³⁸. It clears the bit
+  before it answers the row count³⁹.
+- Each `0x30`-byte row gets the point's index at `+1` and is built by `0x003C2320`. The page then subtracts the smallest
+  zone position from the words `+4`, `+6`, `+0x18` and `+0x1A`, and from `+0x20` and `+0x22` of a zone's row
+ ⁴⁰.
+- In mode 6 a row whose byte `+2` is not 0 loses bit `0x1` of its dword `+0x1C`. A row with byte `+2` at 0 and bit
+  `0x20` in byte `+0x28` asks `0x003BD9F0(word +0x1C, 0, buffer)` for a step while the widget has bits `0x100` and
+  `0x400`; when the step's byte is not `0xFF` and `0x00473CC0` answers 1 with a text, the text goes to the row's `+0x10`
+ ⁴¹.
 - `0x003BE950(row, dir, rows, n)` picks the next cursor point in direction dir (0 up, 1 down, 2 left, 3
   right) for `0x003C2320`. It measures from the centres of the points, a zone's from its picture size
- ³⁰, a marker's from its label size³¹, and takes the point on that side that
+ ⁴², a marker's from its label size⁴³, and takes the point on that side that
   `0x003BD6F0` scores lowest with the direction vector `0x01EFE330`, skipping zones with draw bit `0x800`; 0xFF
   when no point lies on that side.
+- `0x003BD6F0(a, b, dir)` scores point b from point a: with d the distance between the two in x and y, the score is
+  `(1.5 - dot) * (d + [0x01EF93F0])`, where `dot` is what `0x00202D20` answers for `dir` and the vector `0x00203080` makes
+  of the two points, passed through `0x00202DE0`⁴⁴. `0x01EF93F0` holds 0.0 in the file. The function
+  keeps its working values in the globals `0x022D91E0` to `0x022D9200` and `0x022D9198`.
 
 <details>
 <summary>Where in the code</summary>
@@ -764,29 +841,42 @@ The minimap draws the zone pack's own picture and placement, not these ([MPK map
 | ⁶ | `0x003C1118`-`0x003C1152` |
 | ⁷ | `0x00377B60` |
 | ⁸ | `0x0032A8A0` |
-| ⁹ | `0x003C24AA`-`0x003C24C4` |
-| ¹⁰ | `0x003C24C6`-`0x003C24DA` |
-| ¹¹ | `0x003C24E1` |
-| ¹² | `0x002543F0` |
-| ¹³ | `0x003C1193`-`0x003C11B6` |
-| ¹⁴ | `0x003C120C` |
-| ¹⁵ | `0x003BCBA0` |
-| ¹⁶ | `0x003BCE1D`-`0x003BCEA7` |
-| ¹⁷ | `0x003BCF20`-`0x003BCF4A` |
-| ¹⁸ | `0x003C1980`, `0x003BCFBE` |
-| ¹⁹ | `0x003BCFCC`-`0x003BD018` |
-| ²⁰ | `0x003C0D30` |
-| ²¹ | `0x003BE061`-`0x003BE107` |
-| ²² | `0x003BE6D9`-`0x003BE6F3` |
-| ²³ | `0x003BE6F7` |
-| ²⁴ | `0x0209E5B8` |
-| ²⁵ | `0x002B7FFA`-`0x002B8067` |
-| ²⁶ | `0x003BDFF0` |
-| ²⁷ | `0x003C2320` |
-| ²⁸ | `0x003BDDE0`, `0x003BDFF0` |
-| ²⁹ | `0x003BCBA0` |
-| ³⁰ | `0x003BF5E0` |
-| ³¹ | `0x0029CD00` |
+| ⁹ | `0x003BF430` |
+| ¹⁰ | `0x003C0D30` |
+| ¹¹ | `0x003BDE2D`-`0x003BDE82` |
+| ¹² | `0x003BDEA4`-`0x003BDEE6` |
+| ¹³ | `0x003BDF06`-`0x003BDFE4` |
+| ¹⁴ | `0x003C24AA`-`0x003C24C4` |
+| ¹⁵ | `0x003C24C6`-`0x003C24DA` |
+| ¹⁶ | `0x003C24E1` |
+| ¹⁷ | `0x002543F0` |
+| ¹⁸ | `0x003C1193`-`0x003C11B6` |
+| ¹⁹ | `0x003C120C` |
+| ²⁰ | `0x003BCBA0` |
+| ²¹ | `0x003BCE1D`-`0x003BCEA7` |
+| ²² | `0x003BCF20`-`0x003BCF4A` |
+| ²³ | `0x003C1980`, `0x003BCFBE` |
+| ²⁴ | `0x003BCFCC`-`0x003BD018` |
+| ²⁵ | `0x003C1998`-`0x003C19FA` |
+| ²⁶ | `0x003C0D30` |
+| ²⁷ | `0x003BE061`-`0x003BE107` |
+| ²⁸ | `0x0032A8A0` |
+| ²⁹ | `0x003C06EB`-`0x003C0738` |
+| ³⁰ | `0x003BE6D9`-`0x003BE6F3` |
+| ³¹ | `0x003BE6F7` |
+| ³² | `0x0209E5B8` |
+| ³³ | `0x002B7FFA`-`0x002B8067` |
+| ³⁴ | `0x003BDFF0` |
+| ³⁵ | `0x003C2320` |
+| ³⁶ | `0x003BDDE0`, `0x003BDFF0` |
+| ³⁷ | `0x003BCBA0` |
+| ³⁸ | `0x003BE430`-`0x003BE4F6` |
+| ³⁹ | `0x003BE656` |
+| ⁴⁰ | `0x003BE530`-`0x003BE576` |
+| ⁴¹ | `0x003BE57B`-`0x003BE616` |
+| ⁴² | `0x003BF5E0` |
+| ⁴³ | `0x0029CD00` |
+| ⁴⁴ | `0x003BD796`-`0x003BD833` |
 
 </details>
 
@@ -803,13 +893,20 @@ The minimap draws the zone pack's own picture and placement, not these ([MPK map
   null it counts the rows without writing them⁵.
   `0x003C12B0(n)` refuses an entry whose gate is set and does not pass⁶ and accepts it at
   once when the area map is owned⁷.
-- `0x003BF8E0(n)` returns directory entry n's group byte, 0 past the count⁸, and
-  `0x003C0F00(group)` answers 1 when every entry of the group is explored⁹, for `0x003BF6C0`.
-- `0x003BF7C0(out, area, mode)` lists persistence groups for the World Map¹⁰: a `0x18`-byte row¹¹ for each group 0 to 58 whose area¹² is
+- When the area map is not owned `0x003C12B0(n)` walks the record's points and accepts the entry when one zone can be
+  shown. A zone in no group counts when its gate passes⁸ or the widget has bit `0x800`. A zone group
+  counts once, through the point `0x003BE1E0` gives for it, and only groups numbered above the last one counted are
+  taken. Markers do not count⁹.
+- For each zone that counts it calls `0x003BF5E0` for the zone's field and variant¹⁰. The walk
+  stops at the 21st such zone¹¹. The answer is 1 when at least one counted, and 0 for a record without
+  points¹².
+- `0x003BF8E0(n)` returns directory entry n's group byte, 0 past the count¹³, and
+  `0x003C0F00(group)` answers 1 when every entry of the group is explored¹⁴, for `0x003BF6C0`.
+- `0x003BF7C0(out, area, mode)` lists persistence groups for the World Map¹⁵: a `0x18`-byte row¹⁶ for each group 0 to 58 whose area¹⁷ is
   `area`. It stores `mode` at the widget's `+0xCA`.
-- With a non-zero mode a group other than the current field's¹³ needs an entry that
+- With a non-zero mode a group other than the current field's¹⁸ needs an entry that
   `0x003C12B0` accepts. In mode 6 a row gets bit `0x20` when the selected quest marks the group
- ¹⁴. It returns the count.
+ ¹⁹. It returns the count.
 
 <details>
 <summary>Where in the code</summary>
@@ -823,13 +920,18 @@ The minimap draws the zone pack's own picture and placement, not these ([MPK map
 | ⁵ | `0x003C057A` |
 | ⁶ | `0x0032A8A0` |
 | ⁷ | `0x002543F0` |
-| ⁸ | `0x002BA700`, `0x002BAF80` |
-| ⁹ | `0x003C1680` |
-| ¹⁰ | `0x00551800`, `0x00551930`, `0x00551B30`, `0x005528C0` |
-| ¹¹ | `0x003BF6C0` |
-| ¹² | `0x00254380` |
-| ¹³ | `0x003148F0`, `0x00264F90` |
-| ¹⁴ | `0x003C0E30` |
+| ⁸ | `0x003C18A0` |
+| ⁹ | `0x003C13C0`-`0x003C1482` |
+| ¹⁰ | `0x003C1488`-`0x003C14CC` |
+| ¹¹ | `0x003C1538` |
+| ¹² | `0x003C1382`-`0x003C158C` |
+| ¹³ | `0x002BA700`, `0x002BAF80` |
+| ¹⁴ | `0x003C1680` |
+| ¹⁵ | `0x00551800`, `0x00551930`, `0x00551B30`, `0x005528C0` |
+| ¹⁶ | `0x003BF6C0` |
+| ¹⁷ | `0x00254380` |
+| ¹⁸ | `0x003148F0`, `0x00264F90` |
+| ¹⁹ | `0x003C0E30` |
 
 </details>
 
@@ -929,30 +1031,44 @@ The minimap draws the zone pack's own picture and placement, not these ([MPK map
  ¹⁸ and mode 6 `0x003C0A00`.
 - Every other mode goes straight to the group test, over the groups 0 to 58 whose area¹⁹ is this
   one²⁰.
-- `0x003BFFF0` and `0x003C00C0` list the type 0 routes of an area for the World Map host²¹, `0x003C0180` the routes of one special type for its child widget `0x005528C0`.
+- `0x003C0D70(g, f)` answers 0 for a group of `0x3B` or more. It answers 1 when the screen mode byte `+0xCA` of
+  `[0x02B457E0]` is 0, when g is the group of the current field (`0x00264F90(0x003148F0())`), or when f is 0. Otherwise it
+  answers 1 when `0x003C12B0(index)` accepts any directory row whose group byte is g, and 0 when no such row is accepted
+ ²¹.
+- The mode 6 test `0x003C0A00(area)` works on the screen record `[0x02B457E0]`, whose byte `+0xCB` is the number of quest
+  steps and whose word `+0xCC` is the quest²².
+  - With bits `0x100` and `0x200` of the dword `+0xD0` both set it first walks the steps with the kind from
+    `0x003BC260`: `0x00473BB0(0, step, kind, record)`. That walk ends at the first record whose dword `+0x00` is not 0; a
+    record whose dword `+0x04` equals the area, as a 16-bit value, ends the function with that record's dword `+0x14`
+    as the answer²³.
+- It then takes a second kind from the quest: `0x00380170(quest)` when `0x0046B240(quest)` is not 0 and `0x00315DC0(quest)`
+  is 0, and `0x0046B180(quest)` when that gives -1 or in the other cases²⁴. It walks the steps
+  again with that kind and answers 1 at the first step whose area, `0x00254380(0x00264F90(record dword +0xC))`, equals the
+  area asked; with no such step it answers 0²⁵.
+- `0x003BFFF0` and `0x003C00C0` list the type 0 routes of an area for the World Map host²⁶, `0x003C0180` the routes of one special type for its child widget `0x005528C0`.
 - `0x003BCCA0(area, route, out)` keeps a route when its far area is shown and returns both areas' positions and
-  the route's `x`, `y`. It answers 1, and 0 for a route with `area` at neither end²² or a far area
-  `0x003C08B0` does not show²³; with `out` set it writes a 16-byte row: area, far area, the area's
-  `x`, `y`, the route's `x`, `y` and the far area's `x`, `y`²⁴.
+  the route's `x`, `y`. It answers 1, and 0 for a route with `area` at neither end²⁷ or a far area
+  `0x003C08B0` does not show²⁸; with `out` set it writes a 16-byte row: area, far area, the area's
+  `x`, `y`, the route's `x`, `y` and the far area's `x`, `y`²⁹.
 - `0x003BFE10(region, out)` returns a region's name for `0x005528C0`: it writes the region at `+0`, the name text
   (`0x002F9920`, null for -1) at `+8` and `0x003BFEA0(region)` at `+0x10`, and answers 1; region 0 or a region at
-  or past the count answers 0 with nothing written²⁵.
-- `0x003C1D70(widget, area, request)` requests the area picture, kind 7 `0xE8` + `picture`²⁶, named
-  `map_gra_c`, for the World Map host²⁷. It hands `0x002493D0` the widget, the request record's
+  or past the count answers 0 with nothing written³⁰.
+- `0x003C1D70(widget, area, request)` requests the area picture, kind 7 `0xE8` + `picture`³¹, named
+  `map_gra_c`, for the World Map host³². It hands `0x002493D0` the widget, the request record's
   dword `+0`, the image name at `+8` and dword `+0x10`, and returns its answer; for area 0 or an area at or
-  past the count it answers 0 with no request²⁸.
+  past the count it answers 0 with no request³³.
 - `0x003C0250(area)` returns the destination value of an area: the value of the first destination whose area
-  byte is `area`, or -1 when no destination names it²⁹; `0x002901D0` stores it at
+  byte is `area`, or -1 when no destination names it³⁴; `0x002901D0` stores it at
   `[0x0209BE80] + 0x10FAC`, which a script reads back after opening the World Map as a destination picker (menu
   states `0x11` and `0x12`, `0x00254710`).
 - `0x003BD1B0(out, region, mode)` builds the World Map's area list for its host `0x00550A00`: a `0x28`-byte entry
- ³⁰ for every area from 1 up (area 0 is skipped, `0x003BD232`) of the region, or of all regions for -1, that
-  is shown³¹ or passes `0x003C0C50`, and returns the count (only the count when `out` is 0, `0x003BD2A4`).
-- In mode 6 an entry with bit `0x20` takes its labels from the selected quest's `QHT0` entry³² only while
+ ³⁵ for every area from 1 up (area 0 is skipped, `0x003BD232`) of the region, or of all regions for -1, that
+  is shown³⁶ or passes `0x003C0C50`, and returns the count (only the count when `out` is 0, `0x003BD2A4`).
+- In mode 6 an entry with bit `0x20` takes its labels from the selected quest's `QHT0` entry³⁷ only while
   `+0xD0` has bits `0x100` and `0x200`, the quest's `QHD0` entry is of type 0, the first of its `+0xCB` steps whose
   `a` is the area has its `shown` bit set for the progress `0x003BC260` gives, `+0xD0` has bit `0x400` and `0x00473CC0`
-  returns 0³³.
-- A null label leaves the entry's `+0x10` or `+0x20` as it was³⁴.
+  returns 0³⁸.
+- A null label leaves the entry's `+0x10` or `+0x20` as it was³⁹.
 - It then fills each entry's four neighbours: `0x003BFB60(entry, dir, list, n, empty)` follows the authored
   neighbour chain until it meets a listed area, giving -1 for no neighbour (`empty` = 1), a loop or the
   chain's end. When the chain leads nowhere, `0x003BFC70(entry, dir, list, n)` takes the listed area on that
@@ -960,9 +1076,9 @@ The minimap draws the zone pack's own picture and placement, not these ([MPK map
 - `0x003BCAF0(type)`, for the World Map host `0x00552250`: with a non-zero type it clears the bit set `+0x270`,
   and when byte `+0xC8` is 1 it stores the type at `+0xC9` and sets the bits of both areas of every route
   of that type (state bit `0x8` of `0x003BD480`).
-- `0x003BFEA0(region)` answers whether the current field's area³⁵ is in
+- `0x003BFEA0(region)` answers whether the current field's area⁴⁰ is in
   the region, or, for an area outside the table, whether the region is 0; `0x003BFE10` uses it.
-- `0x003C0BE0(area)` answers whether a shown area's map key item `+0x16` is owned³⁶, for
+- `0x003C0BE0(area)` answers whether a shown area's map key item `+0x16` is owned⁴¹, for
   `0x003C08B0`.
 
 <details>
@@ -990,22 +1106,27 @@ The minimap draws the zone pack's own picture and placement, not these ([MPK map
 | ¹⁸ | `0x003C0BE0` |
 | ¹⁹ | `0x00254380` |
 | ²⁰ | `0x003C09C2`-`0x003C09E4` |
-| ²¹ | `0x00550820`, `0x00550690` |
-| ²² | `0x003BCDCD` |
-| ²³ | `0x003BCD2F` |
-| ²⁴ | `0x003BCD84`-`0x003BCDBE` |
-| ²⁵ | `0x003BFE34`, `0x003BFE49` |
-| ²⁶ | `0x003C1DC2` |
-| ²⁷ | `0x005632C0` |
-| ²⁸ | `0x003C1DE4` |
-| ²⁹ | `0x003C0294` |
-| ³⁰ | `0x003BD040` |
-| ³¹ | `0x003C08B0` |
-| ³² | `0x00473CC0` |
-| ³³ | `0x003BD2C3`-`0x003BD44F` |
-| ³⁴ | `0x003BD45A`-`0x003BD475` |
-| ³⁵ | `0x003148F0`, `0x00264F90`, `0x00254380` |
-| ³⁶ | `0x00309EC0` |
+| ²¹ | `0x003C0D99`-`0x003C0E29` |
+| ²² | `0x003C0A29`-`0x003C0B68` |
+| ²³ | `0x003C0A35`-`0x003C0A9E` |
+| ²⁴ | `0x003C0AAA`-`0x003C0AE9` |
+| ²⁵ | `0x003C0AEB`-`0x003C0B68` |
+| ²⁶ | `0x00550820`, `0x00550690` |
+| ²⁷ | `0x003BCDCD` |
+| ²⁸ | `0x003BCD2F` |
+| ²⁹ | `0x003BCD84`-`0x003BCDBE` |
+| ³⁰ | `0x003BFE34`, `0x003BFE49` |
+| ³¹ | `0x003C1DC2` |
+| ³² | `0x005632C0` |
+| ³³ | `0x003C1DE4` |
+| ³⁴ | `0x003C0294` |
+| ³⁵ | `0x003BD040` |
+| ³⁶ | `0x003C08B0` |
+| ³⁷ | `0x00473CC0` |
+| ³⁸ | `0x003BD2C3`-`0x003BD44F` |
+| ³⁹ | `0x003BD45A`-`0x003BD475` |
+| ⁴⁰ | `0x003148F0`, `0x00264F90`, `0x00254380` |
+| ⁴¹ | `0x00309EC0` |
 
 </details>
 

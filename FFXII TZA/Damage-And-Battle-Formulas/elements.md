@@ -279,6 +279,9 @@ The environment and wind classes belong to the area, and the terrain class to th
 
 </details>
 
+The ground index is the ground type of the polygon under the target, so the class can change from step to step on one
+map. It is not the group number of the map's field row.
+
 ## Layouts
 
 <details>

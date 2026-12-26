@@ -87,7 +87,7 @@ Two paths set `+0x68` in shipped play:
 | `7` | order `0x4099` | with id 6, it parries at twice its Speed instead | `0x003884B3`-`0x003884D8` |
 | `11` | order `0x409D` | the holder's attacks deal ×1.5 at full HP (×1.4 off the party side) | `0x0038BC54`-`0x0038BCA3`; constants `0x00901B3C`, `0x00901B38` |
 | `16` | order `0x40A2` | weather and terrain do not scale elemental damage to or from the holder | `0x0038B226`-`0x0038B23D` |
-| `18` | order `0x40A4` | Saboteur: calculator slot 21 starts the holder's hit chance at 100 instead of row `+0x12` less the target's Vitality plus the holder's Magick Power. Slot 21 is in recipes 3, 8, 9, 10, 12, 14, 15, 68 and 72 ([Formula recipes](../Damage-And-Battle-Formulas/formula-recipes.md)); the weapon recipe 20 does not run it. The later slots still act on the chance: in recipe 3, slot 31 halves it against a target with Shell (`0x00389230`-`0x0038924F`), and slot 40 then misses on a draw of `MT19937 % 100` at or above it (`0x00389674`-`0x003896A0`) | `0x00388F2A`-`0x00388F37`, `0x00388F8C`-`0x00388FA1` |
+| `18` | order `0x40A4` | Saboteur: calculator slot 21 starts the holder's hit chance at 100 instead of row `+0x12` less the target's Vitality plus the holder's Magick Power. Slot 21 is in recipes 3, 8, 9, 10, 12, 14, 15, 68 and 72 ([Formula recipes](../Damage-And-Battle-Formulas/formula-recipes.md)); the weapon recipe 20 does not run it. The later slots still act on the chance: in recipe 3, slot 31 halves it, to no less than 1 (`max(x / 2, 1)`), against a target with Shell, and then multiplies it by 1.5, to at most 100 (`min(x * 1.5, 100)`), for a source with Faith (`0x00389230`-`0x0038927C`), and slot 40 then misses on a draw of `MT19937 % 100` at or above it (`0x00389674`-`0x003896A0`) | `0x00388F2A`-`0x00388F37`, `0x00388F8C`-`0x00388FA1` |
 | `31` | order `0x40B1` | the target's Reflect does not bounce the holder's magick | `0x00390DFA`-`0x00390E39` |
 | `48` | Greater Barrier | damage to the holder is cut to 70 %, except from `0xB3` | `0x00390F8B`-`0x00390FC3` |
 | `49` | Battle Cry | the holder's damage ×1.2 | `0x0038F89B`-`0x0038F8B8`; constant `0x008FCC90` |
@@ -314,6 +314,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002F95D0`](battle-buffs.md) Battle action: compute modified resource cost amount | is called by | [`0x0031EB20`](../Battle-Actions/action-definition-row.md) Battle menu: build command entry list (on action definition row) |
+| [`0x002F95D0`](battle-buffs.md) Battle action: compute modified resource cost amount | is called by | [`0x0031EB20`](../Menus-And-HUD/battle-menu.md) Battle menu: build command entry list (on battle menu) |
 
 </details>

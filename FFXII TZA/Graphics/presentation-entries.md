@@ -61,6 +61,17 @@ next id, `+0x10` source, `+0x18` cached pointer, `+0x20` 32-bit offset.
   an id at the tail (head `+0x1C`, tail `+0x20`); `0x0051F4C0`, run by `0x0051F190`, unlinks one; and
   `0x0051F150`, used by `0x0051BA80`, returns the cursor `+0x18` while the used count `+0x14` is below
   the capacity `+0x10`, else −10.
+- Before the clear, `0x0051F170` sets bit `0x1` and clears bit `0x2` of `+0x04`, zeroes the dword `+0x00` and the used
+  count `+0x14`, and stores the capacity at `+0x10` and the table address at `+0x08`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0051F170`-`0x0051F186` |
+
+</details>
 
 - `0x0051BA80(container, id, source, offset, …)` builds a payload on the stack¹,
   admits a node when `id` is -1, copies the payload in, rebuilds its pointers² and writes the
@@ -144,8 +155,8 @@ bytes from `+0x30`; the playing one is `+0x388`. The command handlers are on
 - The wipe of `0x0041C9A0` zeroes the state's `0xA0` bytes¹⁶ and sets `+0x00` and
   `+0x68` to −1, `+0x18` to `0x1E0000`, the float `+0x20` to 30.0, the words `+0x50` and `+0x52` to −1 and
   byte `+0x94` to `0xFF`¹⁷.
-- Command class `0x01`¹⁸ switches to a track at once (mode 0), only when the current state's
-  word is 2 (mode 1), or when entry `+0x0C` bit `0x40` allows (mode 2, otherwise it raises bit `0x80` and waits).
+- Command class `0x01`¹⁸ asks for a track at once (mode 0), only when the current state's word is 2 (mode
+  1), or when entry `+0x0C` bit `0x40` allows (mode 2, otherwise it raises bit `0x80` and waits).
 - `0x00417920(command, state, entry)` takes the track from bits `0xFFF0` of the command's word `+2` and the
   mode from its bits `0xF`. It does nothing when the current state already plays the track (`+0x80`,
   `0x00417943`), for modes 3 to 15¹⁹, or in mode 1 when the current state's word `+0x04` is not 2
@@ -159,9 +170,32 @@ bytes from `+0x30`; the playing one is `+0x388`. The command handlers are on
   and `+0x68` −1, `+0x18` `0x1E0000`, `+0x20` 30.0, the words `+0x50` and `+0x52` −1, word `+0x04`, the
   eight-byte fields `+0x08`, `+0x10`, `+0x48`, `+0x60`, `+0x70`, `+0x78` and byte `+0x95` 0
  ²⁷.
-- Command class `0x0B`²⁸ asks the selector `[0x02CA4668]` (entry kind `+0x2DC`) for a choice
+- Neither mode tests the answer of `0x0041C9A0`: with no free state the first write goes to address `0x96`
+ ²⁸.
+- Bit `0x2` of `+0x96` is a request; the state starts in the entry update through `0x0041DD40(state, entry)`. It clears
+  the request bit first and answers 0 when the bit was clear or the state is already active²⁹.
+- Otherwise it binds the track³⁰, sets bit `0x2` of `+0x08`, clears bit `0x80` of `+0x96`, copies the start
+  cursor `+0x88` to `+0x8C`, makes byte `+0x94` `0xFF` and byte `+0x95` 1, runs the walker `0x0041DA90` once and answers
+  1³¹.
+- Command class `0x0B`³² asks the selector `[0x02CA4668]` (entry kind `+0x2DC`) for a choice
   and plays `table[choice] + addend` through class `0x01`. A record with `+0x284` bit `0x8000000` and a parent
   reads the parent's cached choice (`+0x4B8`..`+0x4BB` for selector kinds 0, 2, `0x0A`, `0x10`) instead.
+  - `0x00417110` does nothing while the entry's `+0x0C` has bit `0x40000` or its kind `+0x2DC` is `0xFF`
+   ³³. Before it asks, it stores `command word +0x02 >> 4` at the entry's `+0x2DA`
+   ³⁴. The answer goes to the record's `+0x6DC`, with bit `0x2000` of the entry's `+0x0C` as 0
+    or 1 at `+0x6D8`³⁵.
+  - A record with `+0x284` bit `0x8000000` keeps the answer's low byte in its own `+0x4B8` to `+0x4BB`, by kind, with
+    bit `0x40` added when the answer has bit `0x10000`³⁶. The choice is the answer's low word
+    and the addend its signed high half.
+  - Nothing plays for an answer of -1, for a choice at or past the count in the low byte of the command word `+0x04`,
+    or for a choice equal to the slot's byte `+0x94`³⁷. Before it plays, it walks the entry's
+    slots, `0xA0` bytes each from `+0x30`, for the count in the word `+0x28`.
+  - A slot whose dword `+0x80` differs from the playing slot's, whose byte `+0x96` has bit `0x1` clear and whose byte
+    `+0x95` is 1 is cleared and given the reset values, with `0xFF` in the word `+0x94`³⁸.
+  - The command it plays through `0x00417920` has the word `0x201` at `+0x00` and, at `+0x02`,
+    `((table[choice] + addend) << 4) | (word +0x02 & 0xF)` of the given command³⁹. Afterwards
+    the slot's byte `+0x94` keeps the choice, the entry's `+0x0C` loses bit `0x4000` and its word `+0x26` keeps
+    `table[choice] + addend`⁴⁰.
 
 <details>
 <summary>Where in the code</summary>
@@ -195,7 +229,19 @@ bytes from `+0x30`; the playing one is `+0x388`. The command handlers are on
 | ²⁵ | `0x00417978`-`0x0041798F` |
 | ²⁶ | `0x00417995` |
 | ²⁷ | `0x0041799C`-`0x004179D5` |
-| ²⁸ | `0x00417110` |
+| ²⁸ | `0x00417978`-`0x00417987`, `0x00417A0D`-`0x00417A19` |
+| ²⁹ | `0x0041DD47`-`0x0041DD72` |
+| ³⁰ | `0x0041CD30` |
+| ³¹ | `0x0041DD94`-`0x0041DFE8` |
+| ³² | `0x00417110` |
+| ³³ | `0x0041711A`-`0x00417144` |
+| ³⁴ | `0x004171D4`-`0x004171E0` |
+| ³⁵ | `0x004171FC`-`0x0041721D` |
+| ³⁶ | `0x0041721F`-`0x0041725C` |
+| ³⁷ | `0x00417262`-`0x004172A0` |
+| ³⁸ | `0x004172A6`-`0x00417351` |
+| ³⁹ | `0x0041735C`-`0x00417390` |
+| ⁴⁰ | `0x0041739A`-`0x004173B2` |
 
 </details>
 
@@ -229,6 +275,18 @@ The authored command `0x00` also ends with kind `0x2F`'s handler. Every kind not
 | `0x25` | `0x00422940` | from the angle to the record that the look controller's source names (`0x003E2CD0`): 0 between −90° and 0°, 1 at −90° or less, 2 above 90°, 3 between 0° and 90°; 0 without a source |
 | `0x2F` | `0x00422A10` | clears the word `+0x456` and sets byte `+0x2AF` to −1, returning −1 |
 
+`0x00510740`, the result callback of the script verb `btlAtelGetYuugouWazaId` (`0x3082`), takes no argument and pushes
+`0x00660570`'s answer as its result through `0x0026B4E0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00510749`-`0x00510758` |
+
+</details>
+
 `0x00424460(matrix, point)` turns the point into the record's own frame (the matrix at `+0x180`) and
 takes `atan2` of its y and z.
 
@@ -250,14 +308,32 @@ only records with `+0x284` bit `0x8000000` and no parent, and in phase 2 it skip
 
 </details>
 
+`0x002EE3E0(index)` takes the entry `0x00422D50` gives for `0x003EC580(index)`, clears bit `0x800000` of its `+0x0C`, runs
+`0x0041C410` on it and sets the bit again; it does nothing when either lookup answers null¹.
+`0x00422EB0` does nothing for a current entry `+0xC4` of -1. Otherwise it runs `0x0041CA70` on the entry, and it runs
+`0x0041C410` and answers 1 only when the entry's `+0x368` is not 0 and bit `0x100` of its `+0x0C` is clear; in every
+other case it answers 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002EE3E4`-`0x002EE415` |
+| ² | `0x00422EBF`-`0x00422F18` |
+
+</details>
+
 - In state word `+0x24` = 1 with `+0x0C` bit `0x8` and `+0x2C8` bit `0x1000` set, it resets the entry
  ¹, clears `+0x2C8` bit `0x1000` and `+0x0C` bit `0x200` and, for a positive
   `+0x348`, seeks there² and sets `+0x24` to 0 when `+0x348` equals `+0x34C`, else 1.
   With only `+0x2C8` bit `0x1000` set and `+0x348` not −1 it sets `+0x24` to 2.
-- With the record's `+0x4B7` bit `0x10` set it picks the locomotion mode³.
-- It runs every track state through the walker `0x0041DA90`, then calls `0x0041DD40` on states 1 and up
-  until a pass finds no state to act on, sets `+0x0C` bit `0x100`, and copies whether `0x003E7D10(+0x6A4, 3)` is
-  non-zero into the record's `+0xC0` bit `0x40`.
+- The next two steps run only when the state word `+0x24` was 1 at the start of the first step³. With the
+  record's `+0x4B7` bit `0x10` set it picks the locomotion mode⁴.
+- It runs every track state through the walker `0x0041DA90`, then calls `0x0041DD40` on states 1 and up until a pass finds
+  no state to act on.
+- In either case it then sets `+0x0C` bit `0x100` and copies whether `0x003E7D10(+0x6A4, 3)` is non-zero into the
+  record's `+0xC0` bit `0x40`⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -266,7 +342,9 @@ only records with `+0x284` bit `0x8000000` and no parent, and in phase 2 it skip
 |---|---|
 | ¹ | `0x0041CFC0` |
 | ² | `0x0041D820` |
-| ³ | `0x004255B0` |
+| ³ | `0x0041C4F6` |
+| ⁴ | `0x004255B0` |
+| ⁵ | `0x0041C665`-`0x0041C695` |
 
 </details>
 
@@ -438,7 +516,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00265760`](presentation-entries.md) | is called by | [`0x0022A770`](../Engine-Core/frame-update-order.md) (on frame update order) |
-| [`0x0041C410`](animation-playback.md) (on animation playback) | calls | [`0x00229EA0`](effect-drawing.md) (on effect drawing) |
+| [`0x0041C410`](presentation-entries.md) | calls | [`0x00229EA0`](effect-drawing.md) (on effect drawing) |
 
 **Controls and input** (explained on [force fight mode](../Engine-Core/force-fight-mode.md), [frame update order](../Engine-Core/frame-update-order.md))
 
@@ -446,7 +524,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00265680`](../Story-Events-And-Hunts/script-censuses.md) (on script censuses) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls)<br>[`0x002E09A0`](../Menus-And-HUD/menus.md) (on menus) |
+| [`0x00265680`](../Story-Events-And-Hunts/script-censuses.md) (on script censuses) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x002E09A0`](../Menus-And-HUD/menus.md) (on menus) |
 
 **Movement and pathfinding** (explained on [time stop and freeze](../Engine-Core/time-stop-and-freeze.md), [script binding lifecycle](../Scripts-And-Script-Commands/script-binding-lifecycle.md))
 
@@ -473,11 +551,11 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x003AB7F0`](presentation-entries.md) | is called by | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409600`](animation-playback.md) Resource entry: get resolved base pointer (on animation playback)<br>[`0x00409780`](../Game-Files-And-Data-Tables/resource-sections.md) Resource entry: find section index and offset (on resource sections)<br>[`0x00409A60`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00409FE0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0040A210`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x0051FBB0`](character-render-records.md) (on character render records)<br>[`0x0051FCF0`](skeleton-entries-and-bones.md) (on skeleton entries and bones)<br>[`0x0051FE30`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0051FF30`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections) |
+| [`0x003AB7F0`](animation-playback.md) (on animation playback) | is called by | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409600`](animation-playback.md) Resource entry: get resolved base pointer (on animation playback)<br>[`0x00409780`](../Game-Files-And-Data-Tables/resource-sections.md) Resource entry: find section index and offset (on resource sections)<br>[`0x00409A60`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00409FE0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0040A210`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x0051FBB0`](character-render-records.md) (on character render records)<br>[`0x0051FCF0`](skeleton-entries-and-bones.md) (on skeleton entries and bones)<br>[`0x0051FE30`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0051FF30`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections) |
 | [`0x0041CA70`](animation-playback.md) (on animation playback) | calls | [`0x00408F80`](animation-playback.md) (on animation playback)<br>[`0x004090D0`](animation-playback.md) (on animation playback)<br>[`0x004096C0`](animation-playback.md) (on animation playback)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |
 | [`0x0041CF00`](animation-playback.md) (on animation playback) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
 | [`0x0041D220`](animation-playback.md) (on animation playback) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409210`](animation-playback.md) (on animation playback)<br>[`0x00409660`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x00409A30`](animation-playback.md) (on animation playback)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |
-| [`0x0041DD40`](model-oscillators-and-pose-sequencer.md) Presentation embedded record: activate pending state (on model oscillators and pose sequencer) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
+| [`0x0041DD40`](presentation-entries.md) Presentation embedded record: activate pending state | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
 | [`0x00422940`](presentation-entries.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
 | [`0x00422D90`](animation-playback.md) (on animation playback) | calls | [`0x00408F80`](animation-playback.md) (on animation playback)<br>[`0x00408F90`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections) |
 | [`0x004256E0`](animation-playback.md) (on animation playback) | calls | [`0x00409600`](animation-playback.md) Resource entry: get resolved base pointer (on animation playback)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |

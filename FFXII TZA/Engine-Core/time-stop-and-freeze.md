@@ -99,6 +99,22 @@ bits ([controls](../Controls-And-Input/controls.md)).
 | 27 | `skipexec` (`0x0034ECF0` → `0x00360710` → `0x002273E0`), and `0x00360880` (from `0x00228130` on message 18 while bit `0x2000` of the dword at `+8` of its first argument's `+0xC0` pointer is set, `0x002281B7`, which clears the bit after it, `0x002281C3`): for each of the masks `0x022CB9C4`, `0x022CB9C8` and `0x022CB9CC` (managers 1 to 3) that is non-zero it runs `0x00360710(entry, manager)` for the lowest of its bits `0x1` to `0x80` that is set | `skipend` (`0x0034E6D0` → `0x002260E0`), the area unload's skip sweep `0x003603F0(manager)` (from `0x002628B0`, `0x0026293F`), which ends the manager's eight skip entries with `0x00360A50` and, after each one that had executed (state 2), clears bit `0x8000` of `0x022CB720` (`0x003601C0(0xF)`); only when one had executed does it run `0x003600D0`, `0x003601C0(0xF)`, `0x002EFA70(4, 8, 1, 0)` and the release `0x002260E0` (`0x00360432`-`0x00360458`) |
 | 1, 3, 8, 9, 14, 20, 21 | nothing: no wrapper and no direct call carries these ids | |
 
+The skip sweep `0x003603F0(manager)` of row 27 calls `0x00360A50(k, manager)` for k = 0 to 7¹, runs
+`0x003601C0(0xF)` after each non-zero answer² and ORs the answers³; its closing calls run only
+when that OR is non-zero⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00360410`-`0x00360430` |
+| ² | `0x0036041F` |
+| ³ | `0x00360429` |
+| ⁴ | `0x00360432` |
+
+</details>
+
 The six mask verbs pop their argument with `0x00267E10` and drop it. `maskopenfast` runs `0x002E2440(1, 0)` and
 `mesvmaskopenfast` `0x002E2440(1, 1)`; each then calls `0x002E1C40(0, 3)`, which sets bit `0x8` of the HUD hide word
 `0x0215F1AC` and clears it in `0x0215F1B4`, and `0x002E1C70(1, 3)`, which sets bit `0x8` of `0x0215F1B4`¹. `maskclosefast` runs `0x002E2400(1)`, then `0x002E1C40(1, 3)`,
@@ -149,6 +165,26 @@ The start wrappers from `0x00227370` to `0x00227640` and the cancel wrappers fro
 10, 18, 22, 23, 24, 25 and 26 and the cancel wrappers for 23 to 26 run the apply themselves; the
 others leave it to the field frame, which runs `0x00226280` at the end of every pass ([frame update
 order](frame-update-order.md)).
+
+The cancel wrappers for 22, 27, 18, 16 and 17¹ each test
+the id's bit in `0x01FD46D4` and return when it is clear; otherwise they tail-jump to `0x00225CD0(id, -1)`, so each
+release passes the fade -1². `0x002274E0` calls
+`0x00226BE0(16, 0, 0, 0, -1, -1)` with no test of its own³: no actor, no handles, fade -1 and
+flag -1. `0x00227640` makes the same call for id 17⁴ only while bit `0x20000` of `0x01FD46D4` is
+clear⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002260A0`, `0x002260E0`, `0x00226100`, `0x00226160`, `0x00226260` |
+| ² | `0x002260AC`, `0x002260EC`, `0x0022610C`, `0x0022616C`, `0x0022626C` |
+| ³ | `0x002274E4`-`0x002274FF` |
+| ⁴ | `0x00227650`-`0x0022766B` |
+| ⁵ | `0x00227644` |
+
+</details>
 
 The UI requests take their id from `0x00255290(mode & 0x7FFF)`, which the
 [game settings](../Saving-Loading-And-Settings/game-settings.md) tabulate. `0x00254740(mode)` returns at once when that
@@ -208,6 +244,24 @@ non-zero, to `0x0029D290`, starts 16 through `0x002274E0`, sets the bits `0x1002
 sets bit `0x2` of the bone-physics deny mask `0x02099DA6` ([frame update order](frame-update-order.md)), and sets the
 byte `0x0215F1B2` to 1.
 
+`0x0029D290(v)` returns at once when bit `0x10` of `v` is set¹. Otherwise it handles two widgets the same
+way. When `[0x0209C380]` is 0 it builds one with `0x00244F50(0xC0, 0x0029CF90, 0)` and stores it there²; then `0x00247570(widget, d)` with `d` = 0 when `v` is exactly 1 and the record `0x00916330`
+otherwise³, and `0x00246AC0(widget)`⁴. The second is `[0x0209C318]`, built with
+`0x00244F50(0xC0, 0x0029D340, 0)`⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0029D290` |
+| ² | `0x0029D29E`-`0x0029D2C0` |
+| ³ | `0x0029D2CA`-`0x0029D2DA` |
+| ⁴ | `0x0029D2E6` |
+| ⁵ | `0x0029D2EB`-`0x0029D331` |
+
+</details>
+
 `0x002E2400(a)` and the unload `0x002E06B0` undo each step: `0x0029D210(a ≠ 0)` (1 for the unload), the cancel
 `0x00226160`, the row-4 bits cleared¹, `0x00267D40(1, 0)` and `0x0215F1B2` = 0. All three leave
 the apply to the field frame.
@@ -218,6 +272,23 @@ the apply to the field frame.
 | | Code |
 |---|---|
 | ¹ | `0x002E2417`, `0x002E06C3` |
+
+</details>
+
+`0x00267D40(n, on)` sets bit `1 << n` of `0x02099DA6` for a non-zero `on` and clears it for 0¹.
+When the byte goes from 0 to non-zero it runs `0x002E4150(1, 1)` and `0x002EAB40`²; when it returns
+to 0 it runs `0x002EAA60`³. It ends with a tail jump to `0x002EA870(1)` while the byte is non-zero and
+`0x002EA870(0)` otherwise⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00267D4F`-`0x00267D5B` |
+| ² | `0x00267D75`-`0x00267D81` |
+| ³ | `0x00267D6A` |
+| ⁴ | `0x00267D8F`-`0x00267DA3` |
 
 </details>
 
@@ -429,6 +500,23 @@ visits the records from `+0x1DE` for `+0x1D6` entries³.
 
 </details>
 
+Per record the order is set 1, set 2, set 3, the set-5 call `0x002269A0`, set 4, set 6 and set 7. A record with no
+battle unit skips sets 1, 6 and 7¹ and one whose `+0xC0` is null skips sets 3 and
+4². Each fold writes only when the pending word is non-zero: the pending-set word is ORed in
+and zeroed, then the pending-clear word is removed and zeroed (set 2: `0x00226731`-`0x0022675B`). The listed ids become
+actors through `0x003588B0` before each `0x002E8B10` call³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002266E8`, `0x0022681A`, `0x0022685F` |
+| ² | `0x0022676B`, `0x002267DD` |
+| ³ | `0x00226904`, `0x00226954` |
+
+</details>
+
 Each set is a live bitset of request ids plus a pending-set and a pending-clear word; the pass
 folds them (`live |= set; live &= ~clear;` both zeroed); the hook of set 1 runs when it becomes non-zero, that of
 set 3 when it changes, `0x002269A0` of set 5 for every record (it tests the change itself), and those of sets 6 and
@@ -497,8 +585,27 @@ whose `+0x284` is 0¹.
 
 </details>
 
+`0x00263560` takes no argument. It ORs the four hold bytes¹ and returns when bit `0x1` of
+`0x02098E20` is clear². For each non-null entry of the four roster slots at `0x0209A1F0`³ it runs `0x00238B40(actor, held)` and `0x00312130(actor, not held)`, writes `held` to bit `0x80`
+of the record byte `+0x09`⁴ and runs `0x0026D6F0(actor, [0x01DFE0BC] × 0.0, 2)`⁵. The speed is zeroed whether or not a hold byte is set.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00263566`-`0x00263586` |
+| ² | `0x00263588` |
+| ³ | `0x002635C6`-`0x002635CD` |
+| ⁴ | `0x002635EF`-`0x002635FF` |
+| ⁵ | `0x00263602`-`0x0026360E` |
+
+</details>
+
 `0x00226A50(record)` and `0x00226AB0(record)` return at once when `0x00359B80(record)` gives no battle unit¹. Otherwise each folds its set and then always tail-jumps to the set's hook with the argument the table
 gives, whether or not the live set changed: `0x00238B40`² and `0x00312130`³.
+`0x00238B40` itself writes nothing when `0x0031B760` gives no unit⁴; otherwise it clears bit `0x20` of the
+unit's `+4` and sets it again for a non-zero argument⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -508,6 +615,8 @@ gives, whether or not the live set changed: `0x00238B40`² and `0x00312130`³.
 | ¹ | `0x00226A61`, `0x00226AC1` |
 | ² | `0x00226A9E` |
 | ³ | `0x00226B00` |
+| ⁴ | `0x00238B50` |
+| ⁵ | `0x00238B52`-`0x00238B5D` |
 
 </details>
 
@@ -801,7 +910,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00234590`](../Battle-Actions/quickenings-and-summons.md) Battle system: run field frame orchestrator (on quickenings and summons) | calls | [`0x00319600`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) (on loot pickups) |
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle unit: process defeat rewards and loot (on strong and weak mode) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) |
 
 </details>
 

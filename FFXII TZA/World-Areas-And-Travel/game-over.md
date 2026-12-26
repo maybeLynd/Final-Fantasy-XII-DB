@@ -290,6 +290,59 @@ clear. A KO with a unit arms at the KO².
 
 </details>
 
+`0x00233EA0(unit, flag)` does nothing for a null unit or one whose first byte has bit `0x10` clear¹. Otherwise it calls `0x00300140(unit, 1)` and clears bits `0x100` and `0x200` of the unit's
+first dword and bit `0x40` of the dword `+0x04`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00233EA0`-`0x00233EBB` |
+| ² | `0x00233EBD`-`0x00233ECD` |
+
+</details>
+
+Only when bit `0x1` of `flag` is set does it go on to `0x00300E40(unit, 0)`¹. Three
+tests on the stats record `+0x698` stop that call:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00233ED1`, `0x00233F32`-`0x00233F37` |
+
+</details>
+
+- the record's dwords `+0x64` and `+0x3C`, or-ed, have no bit of `0x80000003`, or have one and `0x00313F60` answers
+  non-zero¹;
+- the record's byte `+0x05` is 1 and the unit's byte `+0xE98` is above 0²;
+- or that byte is 1 and the byte `+0x18` of the row at the unit's `+0xE68`, masked with `0xE`, is 4
+ ³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00233EE3`-`0x00233EF7` |
+| ² | `0x00233F05`-`0x00233F12` |
+| ³ | `0x00233F19`-`0x00233F30` |
+
+</details>
+
+A unit with no stats record always reaches the call¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00233EE1`, `0x00233F03` |
+
+</details>
+
 A reserve member has no unit, and an action aimed at it through the RESERVE target list sets its statuses without
 arming¹. That write is refused once every counted member of the four is down, because battle
 flag `0x200` or `0x800` is then set and `0x0030B9B0` refuses every HP and status change². Before that, a member of the four is still up and arms at its own KO.
@@ -305,7 +358,9 @@ flag `0x200` or `0x800` is then set and `0x0030B9B0` refuses every HP and status
 </details>
 
 This rules out the hit route and, over direct calls and for magic files their action requesters play, the effect
-programs, and the sub-id test stays as written above.
+programs, and the sub-id test stays as written above. At the ends of those chains nothing is reached by a pointer: no
+stored pointer, `rip`-relative operand or immediate in the executable holds `0x002FC010`, `0x00307300` or `0x0030E360`, so
+each is entered only through its direct calls, two, one and fourteen sites.
 
 The body of `0x0027EFA0` fades (`0x002EFA70(3, 0, 1, 0)` when `0x002EFD20(3)` is
 non-zero), calls `0x0035C7B0(0x0B, 0)` and `0x00252B40(0x0B, 1)`, writes 2 to the area controller's `+0xC8`
@@ -323,6 +378,18 @@ clears `[0x0209AC30] + 0xDEE`, runs
 
 </details>
 
+`0x00251E80` sends the mode-screen backdrop `[0x020927F0]` a close request¹ when there is one
+(`0x00251E80`-`0x00251E8A`; [menu screens](../Menus-And-HUD/menu-screens.md)).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00244F00` |
+
+</details>
+
 ### From the request to the screen
 
 The UI request consumer `0x002E09A0` reads `0x0215F1A0` in its closing block and calls
@@ -337,9 +404,11 @@ Around that dispatch `0x00254B50` does more:
   availability mask holds bit `1 << (id & 31)`². No word of that mask's table `0x01E0C2C0`
   holds bit `0x800`, so id 11 is refused only by the latch.
 - Before it reads the byte table it calls `0x0017E7D0`, `0x0035DA80` and `0x003C8990`³.
+  `0x0035DA80` does nothing unless `0x002904B0()` answers non-zero; then it calls `0x00290450(1)`, stores 0 in the dword
+  `0x022C8380`, calls `0x00290500(0)` and `0x00252D90()`, and ends in a jump to `0x00254980(0)`⁴.
 - `0x0028F970` changes nothing while `[0x0209BE80]` is null or bit `0x2000` of that dword is set; otherwise it also
-  clears the word `+0x10FA0`⁴, and when `0x00273A20([0x0209BE80] + 0xAB30)` answers non-zero it
-  sets bit `0x40` of `+0x10CFC`⁵.
+  clears the word `+0x10FA0`⁵, and when `0x00273A20([0x0209BE80] + 0xAB30)` answers non-zero it
+  sets bit `0x40` of `+0x10CFC`⁶.
 
 <details>
 <summary>Where in the code</summary>
@@ -349,8 +418,9 @@ Around that dispatch `0x00254B50` does more:
 | ¹ | `0x00254B71` |
 | ² | `0x00254B80`-`0x00254BC5` |
 | ³ | `0x00254BC7`-`0x00254BD1` |
-| ⁴ | `0x0028F97B`-`0x0028F9AF` |
-| ⁵ | `0x0028F9B6`-`0x0028F9D4` |
+| ⁴ | `0x0035DA84`-`0x0035DAB3` |
+| ⁵ | `0x0028F97B`-`0x0028F9AF` |
+| ⁶ | `0x0028F9B6`-`0x0028F9D4` |
 
 </details>
 
@@ -514,6 +584,17 @@ answers non-zero, and its state step only when the count `+0xCC` is 0 or has jus
 
 </details>
 
+`0x002C99A0(a, b, c)` calls `0x002C99E0(a, b, 0)` and, only when `c` is 1, `0x002CD800(a, [0x0208EA28])`¹, so the call above, with 0, builds no `0x002CD800` object.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C99AF`-`0x002C99C5` |
+
+</details>
+
 The end state is state 3, which waits; state 2 becomes 3 when its 60 frames are over¹. In state 4,
 which `0x003EF680` sets, it closes itself with `0x00244F00` once its count has run out².
 Messages other than 1, 2, `0x0F` and `0x12` go to `0x005C5230`³.
@@ -602,6 +683,18 @@ Of the ten row-8 bits that `0x00254850(1)` set, the teardown therefore clears `0
 | ² | `0x002547F2`-`0x00254836` |
 | ³ | `0x002549A2`-`0x002549E2` |
 | ⁴ | `0x0035D728`-`0x0035D746` |
+
+</details>
+
+`0x00254980(flag)` calls `0x002E1C20` for a non-zero flag and `0x002E1CA0` for 0, on row 8 with the bits 1, 8, 0, 11, 9, 6
+and 20 in that order, so it sets or clears `0x2`, `0x100`, `0x1`, `0x800`, `0x200`, `0x40` and `0x100000`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00254986`-`0x002549E2` |
 
 </details>
 

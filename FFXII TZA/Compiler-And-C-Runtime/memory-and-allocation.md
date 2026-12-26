@@ -40,6 +40,33 @@ top of these imports. The remaining allocating imports serve narrow jobs: `Globa
 
 </details>
 
+The `GlobalAlloc` call is in `0x00798D70(text)`, the clipboard setter. It does nothing when `OpenClipboard(0)` fails¹. It walks the text with the decoder `0x00797050` up to a 0 byte or a decoded 0 and counts the
+characters below `0x10000`², asks `GlobalAlloc(2, 2 * (count + 1))` and, when that fails,
+returns without closing the clipboard³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00798D79`-`0x00798D83` |
+| ² | `0x00798DA0`-`0x00798DD8` |
+| ³ | `0x00798DDA`-`0x00798DF9` |
+
+</details>
+
+Otherwise it locks the block, writes each character below `0x10000` as one 16-bit unit and a closing 0¹, unlocks it, and calls `EmptyClipboard`, `SetClipboardData(13, block)` and `CloseClipboard`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00798DFE`-`0x00798E4D` |
+| ² | `0x00798E4A`-`0x00798E6B` |
+
+</details>
+
 The first entry of the C++ initialiser table¹ is `0x00808D5C`. It installs the unhandled
 exception filter² and then calls `_set_new_mode` through `0x00808D70` and the import stub
 `0x00862046` with the result of `0x005C5230`, which is `xor eax, eax; ret`. The new mode is therefore 0:
@@ -67,12 +94,14 @@ The game supplies its own global `new` and `delete`, each a forwarder to the C r
 - `0x00809950` is the sized `delete(void*, size_t)`: a jump to `0x00210EB0`. Scalar deleting
   destructors call it after `test dl, 1` with the object's size in `edx`, for example
   `0x0018D11D` (`mov edx, 8`) and `0x00195551` (`mov edx, 0x98`).
+  `0x0018D100` is the whole pattern: it stores the vtable `0x008C6C80` in the object, calls `0x00809950(object, 8)` when
+  `0x1` of `dl` is set and returns the object².
 - 48 call sites call the `malloc` stub `0x0085E730` directly after clearing `edx`, the same setup as
   `0x00210EC0` (`0x0017E92C`: `or r8d, -1; xor edx, edx; mov ecx, 0x188`).
-- Two more reach `0x0085E730` by tail jump after the same setup: `0x00210EC0`² and `0x0036D240` (`0x0036D249`,
+- Two more reach `0x0085E730` by tail jump after the same setup: `0x00210EC0`³ and `0x0036D240` (`0x0036D249`,
   after `movsxd rcx, ecx`). `0x0085E690` stores the stub's address, or `rcx` when it is not null, into `0x01F44CE0`
- ³, and the `free` stub `0x0019C590`'s, or `rdx` when it is not null, into `0x01F44CE8`
- ⁴.
+ ⁴, and the `free` stub `0x0019C590`'s, or `rdx` when it is not null, into `0x01F44CE8`
+ ⁵.
 - `0x00221770` takes an `int` size, sign-extends it and jumps to `0x00210EC0`.
 
 <details>
@@ -81,9 +110,10 @@ The game supplies its own global `new` and `delete`, each a forwarder to the C r
 | | Code |
 |---|---|
 | ¹ | `0x001D50FB` |
-| ² | `0x00210EC6` |
-| ³ | `0x0085E693`-`0x0085E6A1` |
-| ⁴ | `0x0085E6A8`-`0x0085E6B3` |
+| ² | `0x0018D106`-`0x0018D122` |
+| ³ | `0x00210EC6` |
+| ⁴ | `0x0085E693`-`0x0085E6A1` |
+| ⁵ | `0x0085E6A8`-`0x0085E6B3` |
 
 </details>
 
@@ -161,6 +191,17 @@ six slots:
 dropped. The containers construct the logging class through `0x001EDF00`, which stores the vtable
 `0x00902720` and returns. The plain vtable `0x008F6500` is loaded at five sites, in `0x001A2130`,
 `0x001A9940`, `0x001E1670` and `0x00676BD0` and at `0x006CC33D`.
+The last is the constructor `0x006CC330`, which stores 0 in the qwords `+0x00`, `+0x08` and `+0x10` of its object and
+the vtable `0x008F6500` at `+0x18`, and returns the object¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006CC330`-`0x006CC348` |
+
+</details>
 
 The site at `0x001A99D5`, in `0x001A9940`, builds a guarded local static at `0x01F81188`: an EASTL tree
 whose `0x60`-byte nodes hold two `std::string`s at `+0x20` and `+0x40`, with the plain allocator at
@@ -286,7 +327,7 @@ The later arenas take their memory from other arenas, not from the heap:
 `0x2000000` (32 MiB) and capped at `0x100000000` (4 GiB) when the third exceeds `0xFFFFFFFF`. It sets
 `0x01F83441` to 1 when the physical memory is below 1 GiB and to 0 otherwise, and sets `0x01F83440` to 1.
 A budget of exactly `0x2000000` also sets `0x01F83441` to 1¹, which a memory of 1 GiB
-or more cannot give.
+or more cannot give. `0x001D6BE0` then ends in a jump to `0x001DAD60`².
 
 <details>
 <summary>Where in the code</summary>
@@ -294,6 +335,7 @@ or more cannot give.
 | | Code |
 |---|---|
 | ¹ | `0x0020C684`-`0x0020C68C` |
+| ² | `0x001D6BF2` |
 
 </details>
 
@@ -309,6 +351,36 @@ manager's limit `+0x00` and builds its pool of `0x18`-byte cache entries at `+0x
 | | Code |
 |---|---|
 | ¹ | `0x0020C6D9`, `0x0020C6EB` |
+
+</details>
+
+`0x0020B2E0` first calls `0x0020B0D0(manager, budget, 0x10000)`¹. It then builds an empty container
+at `+0x20` whose allocator name is "EASTL map"², calls `0x005CC8A0` on `+0x58`, and
+stores -1 in the qword `+0x80`, 0 in the dword `+0x88` and 0 in the qword `+0x90`³. The entry
+count is worked out from the global `0x01F83448`, not from the argument⁴, and passed to
+`0x0020B150(manager + 0x98, count, 0)`⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0020B2FD`-`0x0020B303` |
+| ² | `0x008F4120`, `0x0020B309`-`0x0020B358` |
+| ³ | `0x0020B35B`-`0x0020B375` |
+| ⁴ | `0x0020B37C`-`0x0020B3A6` |
+| ⁵ | `0x0020B3AA`-`0x0020B3B6` |
+
+</details>
+
+It ends with `0x00220760(manager + 0x20)` and `0x005CD0A0(manager + 0x58)` and returns the manager¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0020B3BC`-`0x0020B3CE` |
 
 </details>
 
@@ -402,6 +474,19 @@ arena, allocates with `0x0036A100`, labels the block with `0x0036C660` and the s
 - `0x00267BB0` uses arena 13 when it is enabled (`0x0036B200(13)` tests its bit in `0x022D89B8`), else
   arena 5, with tag `0x16C1`;
 - `0x00267C20` uses arena 14 when enabled, else arena 5, with tag `0x16E6`.
+  In both, the arena is selected with `0x0036C1D0`, the name comes from `0x0036C750` on the source path that ends in
+  `ateldecode.c`¹, the argument goes to `0x0036A100`, and `0x0036C660` gets that answer, the name and the tag.
+  Its block is the answer after `0x0036C140` pops the selection².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x009156E8` |
+| ² | `0x00267BD4`-`0x00267C08`, `0x00267C44`-`0x00267C78` |
+
+</details>
 
 `0x0032F850` picks the hook from the low four bits of its argument: 1 and 2 give `0x00267BB0` and 3
 gives `0x00267C20` when arena 13 or 14 is enabled; every other case gives `0x00267930`.

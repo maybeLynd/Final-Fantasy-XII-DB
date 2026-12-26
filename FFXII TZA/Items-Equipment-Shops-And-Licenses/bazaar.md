@@ -195,6 +195,15 @@ are called only by the shop's transaction function `0x0056D370`².
 
 </details>
 
+### Loot shared by several goods
+
+The tally belongs to the loot, not to the good. Of the 208 loots the goods ask for, 60 are asked for by more than one
+good. A sale can therefore unlock several goods at once, and unlocking takes nothing off the tally.
+
+A purchase sets it to 0, surplus included. A good that is already on offer stays on offer, but one that still lacks
+another loot loses what was sold for it. Three Earth Stones count for both Unassuming Surcoat (one) and Iron-forged
+Blade (three). Bought before the Blade is on offer, the Surcoat makes the player sell three more.
+
 ### Goods a script offers
 
 The seven goods with flag bit `0x2`, all named Forgotten Grimoire, have no loot to sell. Script verbs `0x2F7`

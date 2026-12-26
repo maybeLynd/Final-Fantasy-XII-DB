@@ -446,6 +446,32 @@ flag bit `0x10` or a stats record, or has KO, Stone or X-Zone outside a field wi
 
 </details>
 
+`0x003098D0(unit, row)` picks the event. With the unit's flag `0x80000000` set it is `0x203D`¹.
+Otherwise it is the row's dword `+0x30`, or, when that is 0, the dword `+0x08` of the 12-byte record of `0x01EEC1F0`
+that the row's byte `+0x1C` names, record 0 for a byte of 10 or more².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003098E9`-`0x003098F5` |
+| ² | `0x003098DA`-`0x003098E6`, `0x00309965`-`0x00309977` |
+
+</details>
+
+The actions `0xD0` to `0xF1`, the Quickenings and Concurrences, take the table's event instead, except that `0xD0` to
+`0xE1` take the row's `+0x30`, even 0, while the scene state `0x022C2160` is 5 or 6¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00309905`-`0x0030995A` |
+
+</details>
+
 The answer goes to `+0x28`: 0 stays at 1, `0x80000000` gives 3, `0x80000001` gives 3 and sets unit
 flag bit `0x80000000`, any other 2. State 2 becomes 3 once `0x003DCB90` reports 3 for it¹.
 

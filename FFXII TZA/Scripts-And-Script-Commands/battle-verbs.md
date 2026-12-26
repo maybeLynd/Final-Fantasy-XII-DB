@@ -154,9 +154,9 @@ bit `0x4000`². `0x0030EDA0` copies the `0x4F0` bytes at `[+0xB88]` into `+0x6B0
 
 ### How the next action is chosen
 
-`0x00305AB0(unit, mode)` tries each source in order and stops at the first commit. The scanner
-`0x00305CC0` passes as context the 0x18-byte entry inside the set (`set + 0x20 + n × 0x18`). A town is
-a map whose word in `[0x02ADD100]` has bit `0x8000` set¹.
+`0x00305AB0(unit, mode)` tries each source in order and stops at the first that answers 1: a commit or, in a resume, the
+order already running. The scanner `0x00305CC0` passes as context the 0x18-byte entry inside the set
+(`set + 0x20 + n × 0x18`). A town is a map whose word in `[0x02ADD100]` has bit `0x8000` set¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -172,7 +172,7 @@ a map whose word in `[0x02ADD100]` has bit `0x8000` set¹.
 | 1 | Flag bit `0x400000` set: `0x00308270` first. Flag `0x4000`: the flag is cleared and the issued command `+0xBA0` commits with context `unit + 0xBA0` and target `+0xBB8` when its id is in `0x4000..0x4166` or `0x002FFCF0(id, unit)` is 0 (`0x0030F760(unit, unit + 0xBA0, id, +0xBB8, 1)`, `0x00305B2F`). A refused commit, or an id `0x002FFCF0` rejects, goes on to step 2. | `0x00305B10`, `0x00305B36` |
 | 2 | In a town with a party record (`[+0x698] + 5` = 0): straight to step 6. |   |
 | 3 | Outside a town, with status `0x20`, or with a non-party record (`+5` = 1) and status `0x08000000`: scan `0x01EEC320`, then step 6. Outside a town the record `+0x698` is read with no null test, so a unit without a record faults there. | `0x00305B66`-`0x00305B70` |
-| 4 | Otherwise scan the order set `+0x6E8`. Then, outside a town for a party unit with `0x08000000`: scan `0x01EEC370`. Else, for a null or non-party record or one with dword bit `0x4`: scan `+0x6E0` with byte `+0x6B5`, clearing `+0x6F8` and `+0x748`. Else scan `+0x6F8` when set; when that scan does not commit, clear `+0x6F8` and `+0x748`. | `0x00305C23`-`0x00305C2C` |
+| 4 | Otherwise scan the order set `+0x6E8`. Then, outside a town for a party unit with `0x08000000`: scan `0x01EEC370`. Else, for a null or non-party record or one with dword bit `0x4`: scan `+0x6E0` with byte `+0x6B5`, clearing `+0x6F8` and `+0x748`. Else scan `+0x6F8` when set; when that scan answers 0, clear `+0x6F8` and `+0x748`. | `0x00305C23`-`0x00305C2C` |
 | 5 | Scan `+0x6F0`. |   |
 | 6 | With mode 0: commit `0x01EEC298` with id `[0x01EEC298]`, no target. |   |
 

@@ -25,28 +25,32 @@ Cut-in, motion blur and soft focus follow one pattern:
 - Parameter verbs write a staging block; play copies it into the live block, releases any render
   target the effect holds, allocates new ones, zeroes the effect's descriptor handles and raises the
   effect's bit in the flag word `0x020926E4`; clear releases the targets, drops the bit and ends in
-  `0x0024C7C0`, which writes the ordinary draw mask back.
+  `0x0024C7C0`, which writes the ordinary draw mask back. `0x0024C7C0` makes fifteen setter calls.
+  - Seven take (0, 1): `0x00358610`, `0x003586E0`, `0x003585B0`, `0x00358580`, `0x00358670`, `0x00358780` and `0x00358720`. Eight
+    take (1, 0): `0x00358610`, `0x003585E0`, `0x003586E0`, `0x003585B0`, `0x00358580`, `0x00358670`, `0x00358780` and, as the
+    closing jump, `0x00358720`¹.
 - A released target is appended to a 256-entry list at `0x02091950` (count `0x0209216A`) and freed
-  later; only a full list frees it at once¹.
+  later; only a full list frees it at once².
 - The users read a target through `0x00182B20(target)`, which returns its texture `+0x00` while the byte `+0x08`
   is 0 and 0 otherwise (`0x0024B7B0`, `0x0024CBE0`, `0x002512B0`, `0x003756B0`, `0x003AAA50`, `0x003AB500` among them).
 - The target allocator `0x00182B40` ignores its two scale arguments. It always asks for the render
-  width by the render height × 512 / 448², so every target is full size.
-- `0x00182B40` returns 0 and asks for nothing when `0x001B6C40()` or `0x00189120()` returns 0³. Otherwise the height is `h × 512.0 / 448.0`, truncated toward zero, for the render height
-  `h`⁴; the request also names the format `0x02CF7480`⁵, and
-  `0x00182B40` returns what `0x001B66F0` returns⁶.
+  width by the render height × 512 / 448³, so every target is full size.
+- `0x00182B40` returns 0 and asks for nothing when `0x001B6C40()` or `0x00189120()` returns 0⁴. Otherwise the height is `h × 512.0 / 448.0`, truncated toward zero, for the render height
+  `h`⁵; the request also names the format `0x02CF7480`⁶, and
+  `0x00182B40` returns what `0x001B66F0` returns⁷.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00182CA0` |
-| ² | `0x00186AA0`, `0x00186A90` |
-| ³ | `0x00182B4C`, `0x00182B5A` |
-| ⁴ | `0x008C5B48`, `0x008C5B44`, `0x00182BA2` |
-| ⁵ | `0x00182BAA` |
-| ⁶ | `0x00182BCE` |
+| ¹ | `0x0024C7C4`-`0x0024C867` |
+| ² | `0x00182CA0` |
+| ³ | `0x00186AA0`, `0x00186A90` |
+| ⁴ | `0x00182B4C`, `0x00182B5A` |
+| ⁵ | `0x008C5B48`, `0x008C5B44`, `0x00182BA2` |
+| ⁶ | `0x00182BAA` |
+| ⁷ | `0x00182BCE` |
 
 </details>
 
@@ -145,6 +149,19 @@ Each upload is `0x003A22A0` followed by `0x003A1DB0`¹, and the texture
 
 </details>
 
+Both bind bodies call `0x002D7E30(address, texture, their third argument, 0)` and then zero the qword
+`0x0209E6C0 + 0x30 * address`¹; `0x002D7D50` takes the address as
+`(q >> 37) & 0x3FFF` of its first argument.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D7D56`-`0x002D7D78`, `0x002D7E06`-`0x002D7E21` |
+
+</details>
+
 ### Cut-in
 
 `cutinplay`¹ passes the staging block `0x02B59D20` to `0x0024CF50`, which copies its 0x24
@@ -217,6 +234,64 @@ two kind-`0x0D` quads in stage 5:
 
 </details>
 
+A draw index other than 0 or 1 does nothing¹. Draw 0 makes seven setter calls with (0, 1),
+`0x00358610`, `0x003586E0`, `0x003585B0`, `0x00358580`, `0x00358670`, `0x00358780` and `0x00358720`, then eight with (1, 1), the
+same seven with `0x003585E0` after `0x00358610`, and then `0x003587B0(1)`². Its capture record is
+`0x40` bytes on the stack, zeroed: byte `+0x00` = 3, the byte `+0x01` with bits `0x7` set and bit `0x8` clear, word
+`+0x02` = 4, word `+0x1C` = `0x101`, byte `+0x1E` = 2 and the qword `+0x38` = the target `0x02092638`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024CC09`-`0x0024CC14` |
+| ² | `0x0024CD72`-`0x0024CE2B` |
+| ³ | `0x0024CE30`-`0x0024CE8B` |
+
+</details>
+
+The bind record of draw 1 is `0x60` bytes, zeroed: byte `+0x00` = 4, the byte `+0x01` with bits `0x5` set and bits
+`0xA` clear, word `+0x02` = 4, bits `0x19` of the byte `+0x1C` set, byte `+0x1D` = 1, the qword `+0x30` =
+`0x664122D00` and the qword `+0x50` = `0x00182B20(target 0x02092638)`¹. The block `0x003AA6B0` gets
+is `0x60` bytes, zeroed.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024CC1A`-`0x0024CC84` |
+
+</details>
+
+Its floats `+0x00`, `+0x04` and `+0x08` take `0x02092644`, `0x02092648` and `0x0209264C`; `+0x0C` and `+0x40` take 1.0; the
+dword `+0x10` takes `0x0209265C`; the floats `+0x14` and `+0x18` take `0x02092654` and `0x02092658`; the dword `+0x20` takes
+the type byte `0x02092640`; the dwords `+0x30` and `+0x34` take `0x02092660`; the float `+0x44` takes `0x02092650`; the
+qword `+0x48` takes the bind record's qword `+0x30`¹. The top byte of the block's dword `+0x34`
+is zeroed when bit `0x1` of the byte `0x02092641` is set².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024CC9E`-`0x0024CD46` |
+| ² | `0x0024CCB9`-`0x0024CCE3` |
+
+</details>
+
+After `0x003AA6B0` the block's dwords `+0x50`, `+0x54` and `+0x58` go to `0x0209266C`, `0x02092670` and `0x02092674`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024CD4D`-`0x0024CD67` |
+
+</details>
+
 The draws read the live block's line width `0x02092650` (`+0x10`, `0x0024CD13`) and line colour `0x02092660`
 (`+0x20`, `0x0024CCC3`). After the block they keep five handles from `0x00375900`:
 
@@ -271,7 +346,8 @@ releases nothing; the descriptors leave the pool on their own.
 On that other path `0x0024EC00` leaves `0x02092688` and `0x02092690` holding the targets it has just handed
 back: only the allocation path stores them¹. The float arguments it passes to
 `0x00182B40`, 0.5 for screen type 1 or 1.0 for type 2 and 0.25 for the second target², are ignored there. Neither `0x0024EC00` nor `0x0024EB20` names the third target
-`0x02092698`, so the clear leaves it held, and `0x0024EB20` leaves bit `0x20` as it is³.
+`0x02092698`, so the clear leaves it held, and `0x0024EB20` leaves bit `0x20` as it is³. `0x0024EB20` ends in a
+jump to `0x0024C7C0`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -281,6 +357,7 @@ back: only the allocation path stores them¹. The float arguments it passes to
 | ¹ | `0x0024ECFC`, `0x0024ED13` |
 | ² | `0x01CEBB70`, `0x01CEBBA8`, `0x01CEBB68` |
 | ³ | `0x0024EBB0` |
+| ⁴ | `0x0024EBF6` |
 
 </details>
 
@@ -300,6 +377,33 @@ draws¹, so the scene is not drawn at all.
 | | Code |
 |---|---|
 | ¹ | `0x0022B196` |
+
+</details>
+
+The request is `0x50` bytes on the stack, zeroed first. Its dwords `+0x00`, `+0x04` and `+0x08` take the bytes
+`0x02092678`, `0x02092679` and `0x0209267A`, its word `+0x0C` the byte `0x0209267B`, its float `+0x10` the float `0x02092680`
+and its qwords `+0x18` and `+0x20` the targets `0x02092688` and `0x02092690`¹. The word `+0x0E` is
+the capture flag: 1 when bit `0x20` of `0x020926E4` was set, which the body clears; otherwise 0 when bit `0x1` of the
+byte `0x0209267C` is set and 1 when it is clear².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024EA4B`-`0x0024EAA1` |
+| ² | `0x0024EAAC`-`0x0024EAE7` |
+
+</details>
+
+After `0x003AAA50` the 32 bytes at `+0x30` of the request go to `0x020926A0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024EAEC`-`0x0024EB02` |
 
 </details>
 
@@ -370,10 +474,24 @@ also resets the four blur sprites, the motion blur staging block and the blur fa
 `0x020925F0`, a target allocated at `0x02092620` (a failed allocation drops bit `0x1` again) and byte
 `+2` forced to 4.
 
+Before the allocation a target still held at `0x02092620` goes to the release list `0x02091950` at the index of the count
+word `0x0209216A`, which then counts it, while that count is below `0x100`; at `0x100` or above `0x00182CA0` gets the
+target instead¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024FB05`-`0x0024FB3E` |
+
+</details>
+
 `0x003AB500` runs in draw 0 when bit `0x1` is up¹. Byte `+2` picks a size word, 4 → `0x40`,
 3 → `0x80`, 2 → `0x100`; since play always stores 4, it is `0x40`. It sets the draw mask so draw 0
 draws everything but the menu (bit `0x8`) and draw 1 only bits `0x8` and `0x10`, then queues a capture (stage 7,
-`0x50703`), a bind with the size word, and a kind-2 quad with `amount` and colour `80 80 80 80`.
+`0x50703`), a bind with the size word, and a kind-2 quad with `amount` and colour `80 80 80 80`. A byte `+2` other
+than 4, 3 or 2 gives the size word 0².
 
 <details>
 <summary>Where in the code</summary>
@@ -381,6 +499,63 @@ draws everything but the menu (bit `0x8`) and draw 1 only bits `0x8` and `0x10`,
 | | Code |
 |---|---|
 | ¹ | `0x0024D6C9` |
+| ² | `0x003AB529`-`0x003AB54B` |
+
+</details>
+
+The mask is set with sixteen setter calls. For draw 0: `0x003586E0`, `0x003585B0`, `0x00358580`, `0x00358670` and `0x00358780`
+with (0, 1), `0x00358720(0, 0)`, then `0x00358610` and `0x003585E0` with (0, 1). For draw 1: `0x003586E0`, `0x003585B0`,
+`0x00358580` and `0x00358670` with (1, 0), `0x00358780(1, 1)`, `0x00358720(1, 1)`, then `0x00358610` and `0x003585E0` with (1, 0)¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003AB54E`-`0x003AB5FA` |
+
+</details>
+
+The capture record is `0x40` bytes on the stack, zeroed: byte `+0x00` = 3, the byte `+0x01` with bits `0x7` set and
+bit `0x8` clear, word `+0x02` = 5, byte `+0x1C` = the block's byte `+0x02`, word `+0x1D` = `0x205`, bytes `+0x28` and
+`+0x29` = the block's bytes `+0x00` and `+0x01`, qword `+0x30` = `0x2A00` and qword `+0x38` = the target `+0x08`. The
+answer of `0x00375900` goes to the block's `+0x10`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003AB5FF`-`0x003AB683` |
+
+</details>
+
+The bind record is `0x60` bytes, zeroed: byte `+0x00` = 4, the byte `+0x01` with bits `0x5` set and bits `0xA` clear,
+word `+0x02` = 5, bits `0x9` of the byte `+0x1C` set, byte `+0x1D` = 1 and the qword `+0x50` = `0x00182B20(target)`. Its
+qword `+0x30` is `(size | 0x2A) << 8`, with `0x002D8150(size)` then placed in the four bits `0x3C000000` and again in
+the four bits `0x3C0000000`. The answer of `0x00375900` goes to the block's `+0x14`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003AB686`-`0x003AB733` |
+
+</details>
+
+The quad record is `0x58` bytes, zeroed: dword `+0x00` = `0x50502`, the byte `+0x1C` with bits `0x42` set and bits
+`0x1D` clear, byte `+0x1D` = 1, the four floats 0, 0, 1.0 and 1.0 at `+0x20`¹, 0 at `+0x30`, the block's
+float `+0x04` at `+0x34`, the dword `0x80808080` at `+0x38`, the bind record's qword `+0x30` at `+0x48` and the qword
+5 at `+0x50`. The answer of `0x00375900` goes to the block's `+0x18`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x009155F0` |
+| ² | `0x003AB736`-`0x003AB796` |
 
 </details>
 
@@ -434,6 +609,21 @@ sets state 3. After each stage-7 draw `0x00251E00` passes the buffer to `0x0036C
 
 </details>
 
+In `0x00251010` a type other than 0 or 1 only takes state 3¹. `0x0036C140` runs after the buffer is
+stored at `+0xC0`². After the two captures the state becomes 3, and the fade `0x00250E50(1.0)` with the
+overlay cells `+0x130` to `+0x13C` is set only while bit `0x1` of `+0xE8` is set³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00251041`-`0x0025104F` |
+| ² | `0x002510C3` |
+| ³ | `0x0025123A`-`0x00251285` |
+
+</details>
+
 The menu frames `0x0022B8C0` and `0x0022BC20` draw it each frame with `0x002512B0`:
 
 | Step | What happens | Where in the code |
@@ -458,6 +648,22 @@ by `0x00251F20`) then 6; 7 a pulse of `+0x129` strength over `+0x12A` frames¹ t
 | | Code |
 |---|---|
 | ¹ | `0x00250C50` |
+
+</details>
+
+`0x00250F30` does nothing with a null `0x020927F0` or for type 1¹. Types 2, 3 and 4 call
+`0x00250E50(0.0)` before state 5². A negative type or one above 4 only takes state 6³. `0x00251F00(value)` clears bit `0x4` of `+0xE8` and then sets it from bit `0x1` of its argument⁴. It and `0x00251EE0` do nothing with a null `0x020927F0`⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00250F3D`, `0x00250F51` |
+| ² | `0x00250F66`-`0x00250F73` |
+| ³ | `0x00250F80`-`0x00250F85` |
+| ⁴ | `0x00251F0C`-`0x00251F19` |
+| ⁵ | `0x00251F0A`, `0x00251EEA` |
 
 </details>
 
@@ -509,7 +715,7 @@ first argument.
 |---|---|---|
 | `blurplay` | `0x003DDF90` | first releases a handle the record still holds through `0x0024CFF0` and zeroes it (`0x003DDFCF`-`0x003DDFDC`), then files the descriptor (`0x00375900`, `0x003DDFFB`), keeps the handle, resets the descriptor to the defaults (`0x003DE00C`-`0x003DE04D`) |
 | `blurstop` | `0x003DE060` | releases the handle; the descriptor stays |
-| `bluralpha(a)` | `0x003DDE00` | `+0x34` = `a`; flag nibble 7 when `a` is 0.08 (`0x0090035C`), else 3 |
+| `bluralpha(a)` | `0x003DDE00` | `+0x34` = `a`; flag nibble 7 when `a` is 0.08 (`0x0090035C`), else 3, in bits `0x0F` of byte `+0x1C` with bits `0xF0` kept (`0x003DDE38`-`0x003DDE3F`) |
 | `blurcolor(r, g, b, a)` | `0x003DDE50` | `+0x38` colour |
 | `bluroffset(x, y)` | `0x003DDEB0` | `+0x20`, `+0x24` |
 | `blurscale(x, y)` | `0x003DDF60` | `+0x28`, `+0x2C` |
@@ -535,7 +741,17 @@ blend 3, class 1, flags 3, offset 0, scale 1.0, rotation 0, alpha 0.5 and colour
 Flags 3 leaves bit `0x40` clear, so a submitted sprite stays in the pool until `blurstop` or a reset.
 The kind-2 handler `0x003745C0` multiplies the x offset by the 16:9 factor of
 [screen mode and aspect](screen-mode-and-aspect.md). `0x003DE0A0` releases all four; the cutscene
-skip paths `0x00360710`, `0x003601D0`, `0x00360A50` and `0x003600D0` call it.
+skip paths `0x00360710`, `0x003601D0`, `0x00360A50` and `0x003600D0` call it. Before `0x003DE210` and the closing jump to
+`0x003DE0A0`, `0x003600D0` runs `0x002EF840(i)` for `i` from 0 to 6 and then `0x002F1A70`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003600D6`-`0x003600F5` |
+
+</details>
 
 ### The quad packets
 
@@ -605,6 +821,20 @@ otherwise³.
 | `0x02AE8CB0` | `u64` | 0 (zero-filled tail) | the `TEX0_1` value of the A+D pair: the descriptor's qword `+0x58`; 0 at boot | `0x0047A800` at boot, 0 (`0x0047A95F`); `0x00374E30`, the descriptor's qword `+0x58` (`0x00374F9E`) | `0x0022BFF0` during the submit at `0x00374FB8` |
 | `0x02AE8CC0` | `u64` | 0 (zero-filled tail) | the `ALPHA_1` value of the A+D pair: the descriptor's qword `+0x60`; `0x44` at boot | `0x0047A800` at boot, `0x44` (`0x0047A971`); `0x00374E30`, the descriptor's qword `+0x60` (`0x00374FA9`) | `0x0022BFF0` during the submit at `0x00374FB8` |
 
+`0x0047A800` also stores cells no draw rewrites: the tag words `0x302E4000` and `0x412` at `+0x24` and `+0x28`, 2048.0
+at `+0x30` and `+0x34`, 256.0 and 224.0 at `+0x38` and `+0x3C`, 140.0 at `+0x50` and `0xFFFF28` at `+0x68`. The
+register block is the tag `0x8004`, `0x10000000`, `0xE` at `+0xB0` to `+0xB8` with the register numbers 8, 6, `0x44`,
+`0x42` and `0x47` at `+0xC8`, `+0xD8`, `+0xE0`, `+0xE8` and `+0xF8` and the value `0x33001` at `+0xF0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0047A84F`-`0x0047A992` |
+
+</details>
+
 Kind 5, `0x00375D90`, uses the template `0x02AE9510` (builder `0x004791E0`, microprogram `0x00478280`) and submits `0xD8`
 bytes from `0x02AE9528`¹. Its draw byte is `+0x1F`², and it keeps the
 descriptor while byte `+0x1E` is 0³.
@@ -641,6 +871,21 @@ descriptor while byte `+0x1E` is 0³.
 | `0x02AE959C` | `u32` | 0 (zero-filled tail) | `q6.w` of the unpacked data: the descriptor's byte `+0x33`; 8 at boot | `0x004791E0` at boot, 8 (`0x004792D4`); `0x00375D90`, the descriptor's byte `+0x33` (`0x00375E43`) | `0x0022BFF0` during the submit at `0x00375EA8` |
 | `0x02AE95C0` | `u64` | 0 (zero-filled tail) | the `TEX0_1` value of the A+D pair: the descriptor's qword `+0x48`; 0 at boot | `0x004791E0` at boot, 0 (`0x0047930F`); `0x00375D90`, the descriptor's qword `+0x48` (`0x00375E8E`) | `0x0022BFF0` during the submit at `0x00375EA8` |
 | `0x02AE95D0` | `u64` | 0 (zero-filled tail) | the `ALPHA_1` value of the A+D pair: the descriptor's qword `+0x50`; `0x44` at boot | `0x004791E0` at boot, `0x44` (`0x00479321`); `0x00375D90`, the descriptor's qword `+0x50` (`0x00375E99`) | `0x0022BFF0` during the submit at `0x00375EA8` |
+
+`0x004791E0` also stores cells no draw rewrites: the tag words `0xC02E4000`, `0x12412412` and `0x4124` at `+0x24` to
+`+0x2C`, 2048.0 at `+0x30` and `+0x34`, `0x4B7FFF28` at `+0x38`, 256.0 and 224.0 at `+0x40` and `+0x44`, and 1 at
+`+0x50` and `+0x54`. The register block is the tag `0x8004`, `0x10000000`, `0xE` at `+0x90` to `+0x98` with the
+register numbers 8, 6, `0x44`, `0x42` and `0x47` at `+0xA8`, `+0xB8`, `+0xC0`, `+0xC8` and `+0xD8` and the value
+`0x33001` at `+0xD0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00479225`-`0x00479342` |
+
+</details>
 
 Kinds 2¹ and 6² share the template `0x02AE9600` (builder `0x00476C80`, microprogram `0x004758E0`).
 The VIF page reads that template end to end. They submit `0x438` bytes from `0x02AE9618`. The template holds four
@@ -738,6 +983,21 @@ through `0x00462260`³ and submit through `0x003A34D0`⁴.
 
 </details>
 
+`0x0036F550` does nothing when `0x003B5340()` answers 0¹. Before the copies it stores the float
+`[0x02AD9DEC]` at `0x02AE9668` and 1.0 at `0x02AE9660` and `0x02AE9664`². It ends with `0x0039D3F0` and
+`0x003A35E0(dword 0x02AE9608, dword 0x02AE960C, 0x004758E0, 0x02AE9618, 0x438)`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036F554`-`0x0036F55B` |
+| ² | `0x0036F5AE`-`0x0036F5EE` |
+| ³ | `0x0036F9B3`-`0x0036F9DA` |
+
+</details>
+
 In its copies `0x0036F550` rewrites three words of each block from the summon tint table's tail (`0x02AD9B60`,
 [small binary tables](../Game-Files-And-Data-Tables/small-bin-tables.md)): the depth word `+0x08` and the
 offsets `+0x10` and `+0x14`. With a the `u32` at `+0x290`, s the size factor at `+0x288`¹ and t
@@ -824,6 +1084,256 @@ the difference of the `u32` at `+0x294` and a, divided by 3 and rounded toward z
 | `0x02AE9820` | `u32` | 0 (zero-filled tail) | block 2 `+0x00`, set as block 1's; 0 at boot | `0x0036F9F0` (`0x0036FA54`); `0x00374280` (`0x003742B9`); `0x003745C0` (`0x003745F9`); `0x00462540` (`0x004626EE`, `0x004626FD`, `0x00462781`, `0x00462936`, `0x00462941`, `0x00462A00`); `0x00463460` (`0x004635D3`, `0x004635E2`, `0x0046365D`, `0x004637C1`, `0x00463823`, `0x004638E2`); `0x00476C80` at boot (`0x00476D01`); `0x0036F550` (`0x0036F7B9`) | `0x0022BFF0` during each submit |
 | `0x02AE9910` | `u32` | 0 (zero-filled tail) | block 3 `+0x00`, set as block 1's; 0 at boot | `0x0036F9F0` (`0x0036FA5A`); `0x00374280` (`0x003742BF`); `0x003745C0` (`0x003745FF`); `0x00462540` (`0x004626EE`, `0x004626FD`, `0x00462781`, `0x00462936`, `0x00462941`, `0x00462A00`); `0x00463460` (`0x004635D3`, `0x004635E2`, `0x0046365D`, `0x004637C1`, `0x00463823`, `0x004638E2`); `0x00476C80` at boot (`0x00476D01`); `0x0036F550` (`0x0036F858`) | `0x0022BFF0` during each submit |
 
+### The element draws
+
+The element draws of types `0xA2`¹ and `0xA5`² fill the four blocks of the shared template
+from an effect element. Below, block k is the template block at `0x02AE9640 + 0xF0 * k`, the definition is the object at
+the element's qword `+0x20`, the time is the element's dword `+0x44`, and v is a cell's value before the change. The
+A+D values of a block are at `+0xA0` (register 8), `+0xB0` (`TEX0_1`), `+0xC0` (`ALPHA_1`), `+0xD0` (`TEST_1`) and
+`+0xE0` (`PRIM`).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00462540` |
+| ² | `0x00463460` |
+
+</details>
+
+`0x00462540(element)` does nothing while the element's byte `+0x00` is 0¹. The base colour is
+`0x0042FDB0(definition + 0x80, time)`. `0x0026EE00` combines it with the element's dword `+0x1F0` when that is not
+`0x80808080`, and with the colour `0x002F1F40(element, element + 0x70)` gives when that is not `0x80808080`². The aspect factor f is 1.0, or `0x0017FFD0()` when `0x0024E640()` answers other than 0³. The mode of block k is the definition's byte `+0x4B0 + 0xF0 * k`⁴:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046256A` |
+| ² | `0x004625DC`-`0x0046262E` |
+| ³ | `0x00462633`-`0x00462657` |
+| ⁴ | `0x004626D0`-`0x004626EC` |
+
+</details>
+
+- Mode 0 stores 0 in the block's `+0x00` and goes to the next block¹.
+- Mode 1 leaves the loop and ends the body with nothing submitted².
+- Mode 5 stores 1 in `+0x00`, 256.0 and 224.0 in the width `+0x18` and the height `+0x1C`, the blend word
+  `0x01EFAC20[(word +0x4BA) & 7]` in `ALPHA_1` and `0x4D` in `PRIM`³.
+- Modes 2, 3 and 4 first call `0x00431830(definition + 0x410 + 0xF0 * k, out, out2, time)`, out2 being null in modes 2
+  and 4. On a null answer modes 2 and 4 leave the block as it was and mode 3 stores 0 in `+0x00`; the block is then
+  passed over⁴.
+- A mode above 5 fills no mode cells and goes on to the shared part⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004626EE` |
+| ² | `0x00463010` |
+| ³ | `0x004626FD`-`0x00462736` |
+| ⁴ | `0x0046275F`-`0x00462762`, `0x00462931`-`0x0046293C`, `0x004629F7`-`0x004629FA` |
+| ⁵ | `0x004626DC` |
+
+</details>
+
+Mode 4 stores 1 in `+0x00`, 256.0 and 224.0, the texture floats 0.001, 0.002, 1.0 and 0.875 at `+0x40` to `+0x4C`, the
+definition's dword `+0x4DC + 0xF0 * k` in `+0xA0`, the first out qword in `TEX0_1`, the blend word and `0x5D` in
+`PRIM`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00462A00`-`0x00462A68` |
+
+</details>
+
+Mode 3 stores 1 in `+0x00`. With r the answer of `0x00431830`, the width is `(r[+0x10] - r[+0x00]) * 50.0` and the
+height `(r[+0x24] - r[+0x04]) * 50.0`, in floats. The texture floats are r's dwords `+0x40`, `+0x44`, `+0x58` and
+`+0x5C`; `TEX0_1` is the first out qword and `+0xA0` is 0. `ALPHA_1` is r's qword `+0x68` when `(word +0x4BA) & 7` is
+6 and the blend word otherwise¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00462941`-`0x00462A68` |
+
+</details>
+
+Mode 2 takes the object `0x0020E600(definition dword +0x4C4 + 0xF0 * k)` and stores 1 in `+0x00`. When its words `+0xA8`
+and `+0x1CC` are `0x780` and its words `+0xAA` and `+0x1CE` are `0x438`, the height is 224.0, the width
+`f * 512.0 * 0.5` and the block counts as full screen¹. Otherwise, with `0x005011A0(object)`
+other than 0, the width is `word +0xA8 / 1234.2857 * 0.5 * 512.0` and the height `word +0xAA / 1080.0 * 0.5 * 448.0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00462787`-`0x004627D1` |
+| ² | `0x004627DE`-`0x00462844` |
+
+</details>
+
+Failing that, with `0x00501190(object)` other than 0, the width and height are `word +0x1CC >> 1` and
+`word +0x1CE >> 1`, else `word +0xA8 >> 1` and `word +0xAA >> 1`¹. Mode 2 then stores 0, 0, 1.0
+and 1.0 as the texture floats, the second out qword in `+0xA0`, the first in `TEX0_1`, the blend word and `0x5D` in
+`PRIM`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046284A`-`0x004628AB` |
+| ² | `0x004628B3`-`0x004628FD` |
+
+</details>
+
+The shared part of a block:
+
+- The position is `0x00430B90(definition + 0xD0 + 0x40 * k, time)`: its x and y go to the offsets `+0x10` and `+0x14`,
+  or -0.2 and -14.5 for a full-screen block. With z its third float, `d = ((0xFFFF - (int)z) << 8) | 0xFF`; the depth
+  word `+0x08` is `d << 4`, and the body keeps the largest d of the blocks¹.
+- `0x00430B90(definition + 0x210 + 0x40 * k, time)` gives `+0x20` and `+0x24`, the second being 1.0 for a full-screen
+  block. `+0x28` takes the element's dword `+0x2B0`, `+0x2C` takes `0x004309C0(definition + 0x1D0 + 0x10 * k, time)`,
+  and `0x00430B90(definition + 0x310 + 0x40 * k, time)` gives `+0x30` and `+0x34`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00462A73`-`0x00462B1F` |
+| ² | `0x00462B22`-`0x00462BAC` |
+
+</details>
+
+The fix-ups read bits `0x6` of the word `+0x3A0` of `[0x02F97348]`, with a the float `+0x3A4` there:
+
+- Bits equal to 2, for a mode-2 block that is not full screen and with `0x0053DD10()` answering 1: `+0x10` and `+0x30`
+  become `a / f * v`, and `+0x14` and `+0x24` become `a * v`¹.
+- Bits equal to 4, for a mode-3 block with `0x0053DD10()` answering 1: `+0x10` and `+0x20` become `f * a * v`
+ ².
+- Bits equal to 6, for a mode-2 block, with `g = a * 426.0 / 448.0 * f`: `+0x10` becomes `g * v`, `+0x30` becomes
+  `v / g`, and `+0x14` and `+0x24` become `a * v`. When `0x0053DD10()` then answers 1, with `h = f * 1.3333`, `+0x10`
+  becomes `v / h` and `+0x30` becomes `h * v`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00462BB1`-`0x00462C4E` |
+| ² | `0x00462C5B`-`0x00462CB3` |
+| ³ | `0x00462CC0`-`0x00462D83` |
+
+</details>
+
+A block whose `+0x20 * width` is below 256.0, or whose `+0x24 * height` is below 224.0, is a part-screen block when
+`0x0024E460()` answers other than 0: with bit `0x10` of that word set, `+0x14` becomes `v - 33.1852`; with bits `0x6`
+clear, the width and `+0x10` become `f * 0.642857 * v`¹. Any other block, with bits `0x6` clear
+and mode 2, has its width and `+0x10` set to `f * v`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00462D88`-`0x00462E34` |
+| ² | `0x00462E3E`-`0x00462E77` |
+
+</details>
+
+The block's colour is `0x0042FDB0(definition + 0x450 + 0xF0 * k, time)`, combined with the base colour when that is not
+`0x80808080`; `0x00462260` writes it to `+0x50` and the 16 bytes are copied to `+0x60`, `+0x70` and `+0x80`¹. With x and y those of `0x00430B90(definition + 0x410 + 0xF0 * k, time)`,
+`x + [element + 0x290 + 8 * k]` is added to `+0x40` and `+0x48` and `y + [element + 0x294 + 8 * k]` to `+0x44` and
+`+0x4C`². `TEST_1` is `0x51001` when d is below `0xFFFE00` and `0x1001` otherwise³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00462E7F`-`0x00462EF2` |
+| ² | `0x00462EFA`-`0x00462F61` |
+| ³ | `0x00462F10`, `0x00462F66`-`0x00462F72` |
+
+</details>
+
+With no block filled by modes 2 to 5 nothing is submitted¹. Otherwise the depth is
+`min(largest d, 0xFFFFFF)`. `0x003A3CF0(1)` runs before the submit when that depth is `0xFFFE00` or above and
+`0x0024E2E0()` answers 0, and `0x003A3CF0(0)` otherwise;
+`0x003A34D0(depth, dword 0x02AE9608, dword 0x02AE960C, 0x004758E0, 0x02AE9618, 0x438)` follows, then `0x003A3CF0(0)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00462FA7`-`0x00462FAD` |
+| ² | `0x00462FAF`-`0x0046300B` |
+
+</details>
+
+`0x00463460(element)` follows the same plan with other definition offsets, and does nothing while the element's byte
+`+0x00` is 0¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046347F` |
+
+</details>
+
+- It takes four corner colours, `0x0042FDB0(definition + 0x80 + 0x50 * i, time)` for i from 0 to 3, each combined by
+  `0x0026EE00` with the element's dword `+0x1F0` when that is not `0x80808080`¹. All four are
+  combined again with the colour `0x002F1F40(element, element + 0x70)` gives when that is not `0x80808080`
+ ².
+- The mode of block k is the byte `+0x5A0 + 0xF0 * k`³. Modes 0, 1, 3, 4 and 5 act as above,
+  with the source `0x00431830(definition + 0x500 + 0xF0 * k, ...)`, the blend index from the word `+0x5AA + 0xF0 * k`
+  and the mode-4 `+0xA0` value the dword `+0x5CC + 0xF0 * k`⁴.
+- Mode 2 takes the object `0x0020E600(definition dword +0x5B4 + 0xF0 * k)` and has no full-screen case: the width and
+  height come from the three other cases⁵, and the cells it stores are those of mode 2 above
+ ⁶.
+- The position comes from `definition + 0x1C0 + 0x40 * k`, `+0x20` and `+0x24` from `definition + 0x300 + 0x40 * k`,
+  `+0x2C` from `0x004309C0(definition + 0x2C0 + 0x10 * k, time)`, and `+0x30` and `+0x34` from
+  `definition + 0x400 + 0x40 * k`; `+0x28`, d and the depth word are as above⁷.
+- There are no fix-ups by the aspect factor. The part-screen test is the same, but the width and `+0x10` become
+  `0.642857 * v`, without f⁸.
+- The block's colour is `0x0042FDB0(definition + 0x540 + 0xF0 * k, time)`. Each corner gets it combined with one corner
+  colour, or alone when that corner colour is `0x80808080`: corner colour 0 goes through `0x00462260` to `+0x50`, 1 to
+  `+0x80`, 2 to `+0x60` and 3 to `+0x70`⁹.
+- The texture shift uses `0x00430B90(definition + 0x500 + 0xF0 * k, time)`, and `TEST_1` and the submit are as above
+ ¹⁰.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004634E0`-`0x0046351B` |
+| ² | `0x0046351D`-`0x00463558` |
+| ³ | `0x004635B0`-`0x004635D1` |
+| ⁴ | `0x004635D3`-`0x0046361B`, `0x00463794`-`0x00463951` |
+| ⁵ | `0x00463620`-`0x0046373F` |
+| ⁶ | `0x00463747`-`0x00463788` |
+| ⁷ | `0x00463955`-`0x00463A3E` |
+| ⁸ | `0x00463A43`-`0x00463ADA` |
+| ⁹ | `0x00463AE2`-`0x00463BC7` |
+| ¹⁰ | `0x00463BCC`-`0x00463C5B`; `0x004637E8`-`0x0046381E`, `0x00463C60`-`0x00463C9A` |
+
+</details>
+
 ### Area changes and skips
 
 - The area unload `0x002628B0` and the start-up initialiser `0x00266D10` both call the cut-in reset
@@ -873,6 +1383,21 @@ acts when `frames` is positive or flag bit `0x2` is set:
 
 </details>
 
+Before it makes the task `0x002F1A90` calls `0x002E1C20(9, 0)` and `0x002E1C20(9, 0x14)`¹. With flag
+bit `0x4` it calls `0x003587B0(1)`, `0x00358720(0, 0)`, `0x00358720(1, 1)`, `0x003586E0(1, 1)`, `0x00358580(1, 1)`,
+`0x00358670(1, 1)`, `0x003585B0(1, 1)`, `0x00358780(1, 1)`, `0x00358780(0, 1)` and `0x00358610(1, 1)`, then the capture
+`0x00374D40(0, mode, 2)` and `0x00358640(1)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F1ACA`-`0x002F1AE1` |
+| ² | `0x002F1B3F`-`0x002F1BA7` |
+
+</details>
+
 `0x00374D40(p, mode, q)` works only for a mode of 1 to 4. It takes a screen-size target once (`0x00182B40`, kept at
 `0x02ADB6D0` with the mode at `0x02ADB6D8`) and files a kind-3 descriptor, stage 7, class 5, with bytes `+0x1C` = 1,
 `+0x1D` = mode, `+0x1E` = `q` and `+0x1F` = `p`, the target at `+0x20` and `+0x38`; its handle goes to `0x02EC07F0`.
@@ -887,6 +1412,19 @@ target and a mode exist:
 - a kind-2 quad, stage 5, class 1, priority 1, colour `0x80808080` with alpha `alpha / 255`
   (handle `0x02EC07F8`).
 
+With flag bit `0x4` the re-capture is only `0x003587B0(1)` and `0x00374D40(0, dword +0x38, 2)`¹;
+`0x003756B0` gets the alpha as `(int)alpha`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F190F`-`0x002F1924` |
+| ² | `0x002F18D6`-`0x002F1930` |
+
+</details>
+
 The end `0x002F1950` runs `0x00375F80`, which hands the target back¹ and removes the three
 descriptors from the pool, undoes the pass-mask calls for flag bit `0x4`, clears `[0x022BE7C8]` and byte
 `+0xD18` (`0x00182610(0)`). `0x0024B240(target)` appends a released target to the list `0x02091950` while
@@ -899,6 +1437,21 @@ its count `0x0209216A` is below 256 and otherwise frees it at once².
 |---|---|
 | ¹ | `0x0024B240` |
 | ² | `0x001B68D0` |
+
+</details>
+
+The end's own calls: `0x00375F80` first; with flag bit `0x4` then `0x003587B0(0)`, `0x00358720(0, 1)`, `0x00358720(1, 0)`,
+`0x003586E0(1, 0)`, `0x00358580(1, 0)`, `0x00358670(1, 0)`, `0x003585B0(1, 0)`, `0x00358780(0, 1)`, `0x00358780(1, 0)`,
+`0x00358610(1, 0)` and `0x003DA500`¹; then `0x002E1CA0(9, 0)` and `0x002E1CA0(9, 0x14)`, the qword
+`0x022BE7C8` zeroed and the closing `0x00182610(0)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F1964`-`0x002F19C9` |
+| ² | `0x002F19CE`-`0x002F19F7` |
 
 </details>
 
@@ -1224,3 +1777,21 @@ The object motion blur block `0x02B58C20` is reset to zero with `0x80` at `+0x07
   effects write and the early return on `0x01FD4A70`.
 - [Verb table](../Scripts-And-Script-Commands/verb-table.md): the effect verbs.
 - [Frame update order](../Engine-Core/frame-update-order.md): the main-loop states.
+
+### Calls to and from other topics
+
+The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
+
+<details>
+<summary>Show the 2 calls with 1 other topic</summary>
+
+**Input gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x002E1C20`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
+| [`0x002E1CA0`](../Controls-And-Input/action-availability.md) (on action availability) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
+
+</details>

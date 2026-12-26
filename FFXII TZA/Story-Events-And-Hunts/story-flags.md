@@ -244,14 +244,14 @@ completion `0x00378B90`¹.
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x000` | `char[8]` | magic | "FLAGROM1" |
+| `+0x000` | `char[8]` | magic | "FLAGROM1"; no code tests it: the bytes occur nowhere in the executable |
 | `+0x008` | `u16` | count | 152 |
 | `+0x00A` | `u16[152]` | offsets | file offset of each record |
 | `+0x13A` | `u16[271]` | lists | the records: story counter values, bit `0x8000` on each record's last value |
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `char[8]` | magic | "FLAGDEF1" |
+| `+0x00` | `char[8]` | magic | "FLAGDEF1"; no code tests it: the bytes occur nowhere in the executable |
 | `+0x08` | `u16` | count | 53 |
 | `+0x0A` | `u16[53]` | ids | the Primary ids a new game starts with |
 

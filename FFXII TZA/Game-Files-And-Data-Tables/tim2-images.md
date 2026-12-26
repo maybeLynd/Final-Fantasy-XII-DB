@@ -219,6 +219,19 @@ their tables:
 | `tuto_win_c` (`0xD8`) | 9 | the task `0x002D6EE0` of the script verb `fsmenu_loadresource` (`0x002D6F59`, through `0x00249380`) | loaded when a script runs `fsmenu_loadresource` ([Menu screens](../Menus-And-HUD/menu-screens.md)) |
 | `loca_01` to `loca_38` (`0xE9` to `0x10E`) | 38 | `0x003C1D70(area)`, `0xE8` + the area's picture byte (`0x003C1DB4`-`0x003C1DC2`), for the World Map host `0x005632C0`; area n's picture byte is n in every `menumap_world.bin` ([`menu-map-files-wmap-rows.tsv`](menu-map-files-wmap-rows.tsv)), so `loca_NN` is the picture of World Map area NN | the World Map ([Map menu files](menu-map-files.md)) |
 
+`0x00393460(owner, out, table, count)` does nothing for a count of 0 or less. Each table entry is `0x18` bytes: it calls
+`0x002493D0(owner, 7, id, 2, name, 2)` with the id dword `+0x00` and the qword `+0x08`, stores the answer in the next
+qword of `out` and copies the entry's dword `+0x10` to the answer's `+0x40`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00393460`-`0x003934C7` |
+
+</details>
+
 Of these request sites, the 70 kind 7 request sites pass no id of `title_c` (`0x3C`), `titlemenu1`
 (`0x3E`), `titlemenu2` (`0x3F`), `lic_over` (`0x7B`), `w_win_c` (`0xB2`), `map_gra_c` (`0xB3`) or `l_mapunder`
 (`0xB7`): 63 files. `0x00562F90` skips entries 8 and 9 of `0x00D231C0`¹, the names
@@ -414,6 +427,8 @@ also written by the font-pack completion `0x0039C150`.
   every slot again; a buffer not found changes nothing.
 - `0x0039BB30` (from `0x0029CE40`, which also zeroes the `0x0209C320` table) clears `0xF0` bytes from
   `0x02AEE810`, including the font-pack pointer, and calls `0x0039C3F0`, which requests the pack again.
+  `0x0029CE40` first calls `0x0017F9E0(0x00229E40(), n)` with `n` 1 when `0x00229E30` answers above 0 and 0 otherwise, then
+  `0x0039BB30`, `0x002B3550` and `0x00364950`¹⁰.
 
 <details>
 <summary>Where in the code</summary>
@@ -429,6 +444,7 @@ also written by the font-pack completion `0x0039C150`.
 | ⁷ | `0x0029CB30` |
 | ⁸ | `0x0057572E`-`0x00575738` |
 | ⁹ | `0x00575782`-`0x005757D9` |
+| ¹⁰ | `0x0029CE4A`-`0x0029CE70` |
 
 </details>
 
@@ -555,6 +571,48 @@ from that picture's header³.
 
 </details>
 
+`0x00252840` runs only while `0x00583920` answers non-zero. Inside the scope "display AutoSave Window"¹ and the bracket `0x001FBD80(1)` to `0x001FBE50` it calls `0x0017FC50`, `0x0039BDA0`, `0x00365990` and `0x0024A710(1)`
+and draws the root at `0x0208EA50` with `0x002450B0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EB150`, `0x001EB110` |
+| ² | `0x00252844`-`0x00252891` |
+
+</details>
+
+`0x002528A0`, after `0x001FBD80(1)` and `0x0017FC50`, draws the roots at `0x0208EA38` and `0x0208EA40` in layer 1 when
+`0x00229EA0` answers 5¹. Otherwise it raises the dword `0x0208F574` by one and draws the root at
+`0x0208EA20` in layer 0 when its `+0x18` is not null, the root at `0x0208EA28` in layer 1, the root at `0x0208EA30` in layer
+2 when its `+0x18` is not null, and last the root at `0x0208EA40`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002528B3`-`0x002528E9` |
+| ² | `0x002528F7`-`0x00252982` |
+
+</details>
+
+Each layer is set with `0x0024A710`, drawn with `0x002450B0` and closed with `0x00252500`, and layers 1 and 2 call
+`0x0039BDA0` and `0x00365990` first; the two roots of the first case share one `0x00252500`, and the last root of the second
+case has none after it. `0x00252990`, after `0x001FBD80(1)`, does its work only when `0x00246790` answers non-zero:
+`0x0039BDA0`, `0x00365990`, `0x0024A710(1)`, `0x00245110` on the roots at `0x0208EA28` and `0x0208EA40`, and `0x00252500`¹. Both end in a jump to `0x001FBE50`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0025299E`-`0x002529D3` |
+
+</details>
+
 It then sends every picture of every slot, with a block or without one, to block `0x2A00`, 640 pixels wide,
 4-bit (PSM `0x14`), at `x = 0` and `y` = the same running row, `width` x `height` from the picture header¹. The row grows by every picture's height² with no limit, so a slot whose
 layout stopped before its last picture is still sent whole, and every later picture then goes below the row its
@@ -588,7 +646,7 @@ buffers with `0x003A1DB0`³.
 </details>
 
 The font pack's picture is kept apart by `0x0039C150`: `0x02AEE858` points at its picture header, `0x10` bytes past the
-TIM2 file at `0x02AEE850`¹, and `0x02AEE860` at its pixels, the header plus its `u16 +0x0C` header size². `0x0039BDA0` reads both for the 32 x 16 transfer³, and so does `0x0039BD50`⁴.
+TIM2 file at `0x02AEE850`¹, and `0x02AEE860` at its pixels, the header plus its `u16 +0x0C` header size². `0x0039BDA0` reads both for the 32 x 16 transfer³, and so does `0x0039BD50`⁴. `0x0039BD50(target)` does nothing while `0x02AEE890` is 0.
 
 <details>
 <summary>Where in the code</summary>
@@ -599,6 +657,18 @@ TIM2 file at `0x02AEE850`¹, and `0x02AEE860` at its pixels, the header plus its
 | ² | `0x0039C1DF` |
 | ³ | `0x0039BDBD`, `0x0039BDC8` |
 | ⁴ | `0x0039BD5D`, `0x0039BD77` |
+
+</details>
+
+Otherwise it sends the whole picture, the header's width word `+0x14` and height word `+0x16` from the origin 0, 0,
+with `0x003EFDF0(target, pixels, 1, 0, 0, 0, width, height)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0039BD54`-`0x0039BD93` |
 
 </details>
 
@@ -641,7 +711,7 @@ TIM2 file at `0x02AEE850`¹, and `0x02AEE860` at its pixels, the header plus its
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 16 calls with 5 other topics</summary>
+<summary>Show the 18 calls with 7 other topics</summary>
 
 **Controls and input** (explained on [startup constants](../Engine-Core/startup-constants.md))
 
@@ -667,8 +737,24 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0032E400`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x00268750`](ps2data-bin-families.md) Map ref: begin load resources (on ps2data bin families)<br>[`0x003319D0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x00379A10`](../World-Areas-And-Travel/zone-asset-list.md) (on zone asset list)<br>[`0x003EA820`](ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
-| [`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x00268750`](ps2data-bin-families.md) Map ref: begin load resources (on ps2data bin families)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x003EA820`](ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
-| [`0x0036A190`](resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00268750`](ps2data-bin-families.md) Map ref: begin load resources (on ps2data bin families)<br>[`0x00377DC0`](../Graphics/effect-files-efx-efb.md) (on effect files efx efb)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x00378BC0`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack) |
+| [`0x0032E400`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x00268750`](../World-Areas-And-Travel/weather.md) Map ref: begin load resources (on weather)<br>[`0x003319D0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x00379A10`](../World-Areas-And-Travel/zone-asset-list.md) (on zone asset list)<br>[`0x003EA820`](ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
+| [`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x00268750`](../World-Areas-And-Travel/weather.md) Map ref: begin load resources (on weather)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x003EA820`](ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
+| [`0x0036A190`](resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00268750`](../World-Areas-And-Travel/weather.md) Map ref: begin load resources (on weather)<br>[`0x00377DC0`](../Graphics/effect-files-efx-efb.md) (on effect files efx efb)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x00378BC0`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack) |
+
+**Sound and music** (explained on [mpk map pack](../World-Areas-And-Travel/mpk-map-pack.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00229EA0`](../Graphics/effect-drawing.md) (on effect drawing) | is called by | [`0x003638B0`](../Sound-And-Music/map-sounds.md) (on map sounds) |
+
+**Rewards: EXP, LP, gil and loot** (explained on [bestiary](../Enemy-Spawning/bestiary.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00229E40`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences) | is called by | [`0x00317ED0`](../Rewards-EXP-Gil-And-Loot/kill-chain.md) Enemy chain: update on defeat (on kill chain) |
 
 </details>

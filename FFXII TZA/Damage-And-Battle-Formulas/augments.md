@@ -311,6 +311,33 @@ attacker 100 HP, and a hit of 19 or less costs nothing.
 
 </details>
 
+After Greater Barrier's cut ([Battle buffs](../Status-Effects-And-KO/battle-buffs.md)), `0x00390F20` repeats the
+immunity test of the [first-list check](damage-formula.md). An action whose row has `flags & 0x4000` set is voided by
+a target with Physical-Immunity (55), and one with `flags & 0x2000` by Magick-Immunity (56). The words `0x02AEE004` and
+`0x02AEE008` go back to -1, the stop dword `0x02AEDFB8` is set and the result kind is 7¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00390FC9`-`0x003910A5` |
+
+</details>
+
+Last, with bit `0x400` of the row's word `+0x2C` a target that holds Sleep (4) or Confuse (5) only in the timed word
+`+0x64` loses it, and with bit `0x800` one that holds Invisible (24) that way: the status goes into the result's
+remove mask `+0x58`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0039110D`-`0x003911B0` |
+
+</details>
+
 ### Saboteur
 
 Saboteur (18) is bit `0x4` of the layer bytes `+0x6A` and `+0x7A` and of the context byte `+0x1C`. Its one
@@ -432,6 +459,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002AC5F0`](../Menus-And-HUD/text-drawing.md) (on text drawing) | calls | [`0x00229E40`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences) |
+| [`0x002AC5F0`](../Menus-And-HUD/text-codes.md) (on text codes) | calls | [`0x00229E40`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences) |
 
 </details>

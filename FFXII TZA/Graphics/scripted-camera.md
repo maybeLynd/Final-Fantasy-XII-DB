@@ -33,7 +33,7 @@ shot list at `+0xD8`; otherwise:
 | 1 | For frames 0 (main) and 1 (sub), when the channel named in `+0x18[frame]` is not idle, it tells that channel's player its frame (`0x002563C0`, player `+0x184`). |   |
 | 2 | For each non-idle channel that has not finished, the step is `0x02B4E4B0 × rate × 0x01DFE0BC`; the clock grows by it once the channel's run byte is set, and the first positive step sets that byte. |   |
 | 3 | It evaluates the shot at the clock (`0x002555A0` → `0x00258350`), or, when the manager's skip byte `+0x201` is set, runs it to its end. | `0x00267300`<br>`0x00257A00` |
-| 4 | A player at its end marker (`0x002567B0` returns 2) marks the channel finished, state 2. |   |
+| 4 | A player at its end marker (`0x002567B0` returns 2) marks the channel finished, state 2. `0x002567B0(manager, channel)` returns the dword at `0x020929B0` + `0xBB0` x manager + `0x2E0` x channel, the player's `+0x180`, or for a negative channel the dword `0x020966A0`, the transition player's. | `0x002567B0`-`0x002567DD` |
 
 A finished channel skips only step 2: steps 3 and 4 still run for it every frame, at a clock that no
 longer grows¹. Step 3 passes the manager's dword `+0x28`, the
@@ -238,6 +238,51 @@ and field of view from the start pose toward it, and the roll toward 0. The head
 shorter way round, decided on the first frame. It writes record 5 and counts up until the duration ends; a duration
 of 0 blends nothing.
 
+`0x00257520` returns 0 with nothing done when the counter `0x020963FC` is at or above the duration `0x020963F8` or the
+duration is 0, and 1 otherwise¹. The start pose is the record at
+`[0x020963F0]`: target `+0x10` to `+0x18`, roll `+0x20`, field of view `+0x24` and the polar values `+0x28`, `+0x2C` and
+`+0x30`. `0x003CC130` turns the view's target `+0xA0` and eye `+0x90` into the three polar values². `0x002593A0` calls `0x00259990(1, 0, 0x02097C50)` and returns `0x02097C50`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0025753E`-`0x0025755F`, `0x002577C0`, `0x002577DC` |
+| ² | `0x002575A6`-`0x00257632` |
+| ³ | `0x002593A4`-`0x002593B5` |
+
+</details>
+
+On the first frame, with the word `0x020964E0` still 0, the difference of the headings is tested against pi and -pi and
+the choice is kept in the word `0x020964E2`; `0x020964E0` becomes 1. A difference above pi has 2 pi taken off the heading
+and one below -pi has 2 pi added; later frames apply the kept choice by the sign of the difference¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00257637`-`0x002576C2` |
+
+</details>
+
+`0x003CC2F0(target, heading, second, third, out)` gives the blended eye¹, and
+`0x003CC080(0x02096410, eye, target, roll)` writes the pose². The blended field of view goes to `0x02096418`.
+`0x02096420` takes 1.0 over the answer of the thunk `0x00861F1A` on half the field of view, or 0 when that answer is 0,
+and the counter grows by 1.0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00257710` |
+| ² | `0x0025775B` |
+| ³ | `0x00257760`-`0x002577D2` |
+
+</details>
+
 | `0x00256650(kind, t)` | Ease |
 |---|---|
 | 0 | `(sin(πt − π/2) + 1) / 2`, slow at both ends |
@@ -283,6 +328,17 @@ is 0 or the counter has reached it¹.
 `behindcamerafovyroll` (`0x023A`, `0x00349D00`) pops a float, a float, an int and a float. `0x002564D0`
 keeps them as the roll target `0x020964F4`, the field-of-view target `0x020964F0`, the ease `0x02096500` and
 the duration, the last value times `0x01DFE0B8`, at `0x020964F8`, and zeroes the counter `0x020964FC`.
+`0x002564D0(duration, ease, fov, roll)` takes the duration in xmm0, the ease in edx, the field of view in xmm2 and the
+roll in xmm3; the caller applies `0x01DFE0B8` before the jump¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002564D3`-`0x002564F3` |
+
+</details>
 
 Each frame the shake gather `0x0037D4C0` asks `0x002563F0` for the two offsets. With a duration of 0 they are
 the targets; otherwise each target is multiplied by `0x00256650(ease, counter / duration)`. The counter
@@ -330,6 +386,16 @@ while any actor was marked.
 The fade word is a `u16` of the actor's `+0xC0` context: `0x00263EB0(actor, i)` and
 `0x0026A3B0(actor, i, v)` read and write `+0x20 + 2i`, `i` clamped to 1 and taken as 0 when negative,
 and `0x00263E80` reads `+0x20`. Bit `0x8000` marks the actor; the low byte is its fade level.
+`0x00263E80` returns 0 when `0x002E97B0` gives no context or the context's first dword is -1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00263E89`-`0x00263E9C` |
+
+</details>
 
 Each field frame `0x00256F60` (from `0x0022A770`) boxes the subject and every other live actor of the
 five managers on screen with `0x00255CF0`. That function places the points `(−r, 0, 0)` and `(r, h, 0)`
@@ -352,6 +418,22 @@ giving the corners of a 512 × 448 frame. Then for each other actor:
 - the mark is set when the actor's box reaches more than 16 into the subject's box on all four sides;
 - otherwise the word stays as it was.
 
+`0x00255CF0(actor, projection, orientation, out)` takes the actor's position from `0x00265020` and stores it in the
+orientation matrix at `+0x30`, `+0x34` and `+0x38`¹. Both points carry 1.0 as their fourth
+float and go through `0x00202B70(out, matrix, point)`: first with the orientation matrix², then
+with the projection into the two 16-byte entries of `out`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00255D28`-`0x00255D68` |
+| ² | `0x00255DB6`, `0x00255DDA` |
+| ³ | `0x00255E0B` |
+
+</details>
+
 While a mark changed or a fade runs¹, `0x00255FF0(step)` moves every other live actor's
 level by the step `0x02096514` (`0x20`, set by `0x002556F0`): up toward 255 when marked, down toward 0
 when not. It writes the word back, sets the actor's render record colour `+0x220` to `+0x228` to
@@ -367,12 +449,53 @@ which ends the fade. So the marked actors, those that cover the subject, fade ou
 
 </details>
 
+`0x00255FF0` walks the managers 0 to 4 and, in each, the actors `0x003587C0(manager, i)` for i below `0x00263C30(manager)`,
+passing over an actor for which `0x002EA6A0` answers 0 and the subject `0x02096508`¹. The word it
+writes is the mark bit `0x8000` the actor already had, OR the new level, through `0x0026A3B0(actor, 0x00358320(), word)`;
+the other bits of the word are dropped².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00256025`-`0x00256064` |
+| ² | `0x00256081`-`0x002560D7` |
+
+</details>
+
+The colour and the alpha are set only when that write answers other than 0, the index `0x002E9B80(0x003589B0(actor))` is
+not -1, and the `0x740`-byte record at `[0x022C6F28]` + `0x740` x index has a dword `+0x284` other than 0¹. A marked actor has arrived at level 255 and an unmarked one at level 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002560DC`-`0x00256145` |
+| ² | `0x0025609B`-`0x002560C5` |
+
+</details>
+
 ### Running a shot to its end
 
 The skip path `0x00257A00` reads two things from a shot player through small getters: `0x00258AF0(manager,
 channel)` returns from the current row's first byte (player `+0x178`): 1 for kind 1, the word `+0x22`
 for kind 2, 0 for kind −1 and 1 for any other kind; `0x00258B50` returns the player's `+0x0C`. A negative
 channel selects the transition player at `0x02096520` instead.
+
+`0x00257A00(manager, second, channel)` does nothing when `0x002567B0(manager, channel)` already answers 2. Otherwise it
+loops: the time is `0x00258AF0(manager, channel)` as a float plus `0x00258B50(manager, channel)`, and
+`0x00258350(manager, second, time, channel, 0, 0, local)` runs, until `0x002567B0` answers 2¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00257A19`-`0x00257A7B` |
+
+</details>
 
 The transition player is a `0x2E0`-byte shot player like the twenty in the groups. The actor-system reset
 `0x002556F0` clears it (`0x00861EC0` at `0x002557C9`), stores −1 in its frame `+0x184`¹, resets
@@ -402,8 +525,123 @@ The shot evaluation `0x00258350` reads that frame when it is given a negative ch
 
 </details>
 
+`0x00258350(manager, row, time, channel, mode, object, out)` takes the player at `0x02092830` + `0xBB0` x manager +
+`0x2E0` x channel, or the transition player `0x02096520` for a negative channel¹. A row of -1
+sets the player state `+0x180` to 2 and returns 2 at once².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002583A6`-`0x002583CB` |
+| ² | `0x002583E4`-`0x002583F6` |
+
+</details>
+
+The row record is `[0x02092810 + 0xBB0 x manager]` + `0x40` x row. When its qword `+0x20` is not null and
+`0x002671F0(manager)` answers other than 0, `0x00258190` builds the eye-side transform into the player's `+0x190` from
+that qword, the row's bytes `+0x36`, `+0x34`, `+0x38`, `+0x39`, `+0x3C` and `+0x3D`, its word `+0x30` and the player's
+byte `+0x189`, and the byte `+0x189` becomes 1. Otherwise `0x00203170` runs on `+0x190`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0025844A`-`0x002584CC` |
+
+</details>
+
+The target side is the same with the row's qword `+0x28`, its bytes `+0x37`, `+0x35`, `+0x3A` and `+0x3B`, its word
+`+0x32`, the player's byte `+0x18A` and the transform at `+0x1D0`¹. Both calls are also passed
+two float cells, 0 at the start²; the pose adds the first to the field of view and takes the
+second off the roll.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002584D1`-`0x0025854F` |
+| ² | `0x00258396`, `0x0025839E` |
+
+</details>
+
+The eye is the offset `+0xF0` to `+0xF8` and the target the offset `+0x100` to `+0x108`, each with 1.0 as its fourth
+float; while the player's dword `+0x124` is 0 the player's `+0xA0` to `+0xA8` is added to the eye and its `+0xB0` to
+`+0xB8` to the target¹. Each is turned by its attach transform with `0x00202B70`: the eye by
+`+0x190`², the target by `+0x1D0`³. They go to the entry's `+0x00` and `+0x10`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00258592`-`0x00258650` |
+| ² | `0x00258664` |
+| ³ | `0x00258674` |
+| ⁴ | `0x00258687`-`0x00258694` |
+
+</details>
+
+The entry's field of view `+0x24` is `+0xC4 * pi / 180.0` plus the first cell; its roll `+0x20` is 0 when the player's
+dword `+0x120` is not 0, and the player's `+0xC0` less the second cell otherwise¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0025869D`-`0x002586D2`, `0x002589CE`-`0x002589DC` |
+
+</details>
+
+With mode 0 the view at the player's `+0x210` is built: `0x003CC000(view, eye, target, player + 0x110)` when the dword
+`+0x120` is not 0, otherwise `0x003CC970(view, eye, target, roll)` while the player's byte `+0x188` is not 0 and
+`0x003CC080` with the same arguments while it is 0¹. The view's `+0x08`
+and the player's `+0x21C` take the field of view, and the view's `+0x10` takes 1.0 over the answer of the thunk
+`0x00861F1A` on half of it, or 0 when that answer is 0²; the function returns 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002586DA`-`0x002586FB`, `0x002589E6`-`0x00258A10` |
+| ² | `0x00258A15`-`0x00258A4C` |
+
+</details>
+
+With mode 1 no view is built. When the object argument is not null, `0x00230B60(object, ..., eye, target, 0xFFFF, 1)`
+runs and the hit flag is 1 when its 16-bit answer is not negative; the flag, 0 with no object, is stored through the
+last argument, and the function returns 2 when the player state is 2 and 0 otherwise¹. Any
+other mode builds nothing and returns 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00258A8F`-`0x00258AE1` |
+| ² | `0x00258A8F`-`0x00258A92` |
+
+</details>
+
 The clear of the frames, `0x00255810` (from the tick `0x00314020` at `0x003140F0` and from `0x003143D0` at `0x003143EB`), walks the twenty group players
 (`0x00255820`-`0x0025584D`, from `0x020929B4` in steps of `0xBB0`).
+
+`0x003143D0` is, in order, `0x003DAA20`, `0x003DA2F0(0.0)`, `0x003DD210(0.0)`, `0x00255810`, `0x0037D890` and `0x0025E3F0(slot)` for
+the slots 0 to 4¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003143D6`-`0x00314403` |
+
+</details>
 
 ### Submissions
 
@@ -421,6 +659,20 @@ in place from the eye `0x00181C50()` with x and y negated, the target `0x00181CB
 |---|---|
 | ¹ | `0x003CC000` |
 | ² | `0x003829F7`-`0x00382A57` |
+
+</details>
+
+The three getters take the viewer object `0x001EBA40()` and jump on: `0x00181C50` returns its address `+0x214`¹, `0x00181CB0` returns the fixed address `0x01F82E28`² and `0x00181CD0` returns the fixed address
+`0x01DFE0A0`, whose floats in the file are 0.0, -1.0, 0.0 and 0.0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EB910` |
+| ² | `0x001EB920` |
+| ³ | `0x001EB930` |
 
 </details>
 
@@ -482,6 +734,38 @@ The update then:
 | `0x02AEDE30` | view × a projection with near 1.0 and far 1000 (`0x003CBC40`) |
 | `0x02AEDF94` | the heading, `atan2f` of the view's `0x02AEDE90` and `0x02AEDE98` |
 | `0x02B40470` | `0x02AED500` × the working camera's projection (`0x003CBB30`), copied there by `0x003B4150`; the update `0x003820C0` does it on one of its paths, and only while `0x00182570` returns 0; `0x00474710` stores `0x02AED4A0` × the working camera's projection there instead (`0x003CBB30` with the aspect `0x02AED4E0`, `0x004748A1`-`0x004748D1`); `0x002F5550` also calls `0x003B4150` |
+
+The head matrix is what `0x003829C0(0x02AED4A0)` answers¹. `0x003CBA50(copy, out, 1.7778, 1.1547)`
+builds the projection of the stack copy, and `0x00202D70(0x02AEDD70, head, projection)` stores the product². Between the two products the body calls `0x001824E0(0x02AED568, 0, 0)` on the working camera's
+field of view³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003825D9`-`0x003825DC` |
+| ² | `0x003825BB`-`0x003825F2` |
+| ³ | `0x003825F7`-`0x00382603` |
+
+</details>
+
+It then stores at `0x02AED570` 1.0 over the answer of the thunk `0x00861F1A` on half the field of view, or 0 when that
+answer is 0, and `0x003CBB30(0x02AED560, 0x02AEDDF0, aspect)` builds the projection into `0x02AEDDF0`, the aspect being the
+answer `0x00229D20()` gave at entry¹. The same head matrix is the first factor of
+`0x00202D70(0x02AEDD30, head, 0x02AEDDF0)`², and the view product later overwrites `0x02AEDDF0` in
+place³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00382608`-`0x00382651` |
+| ² | `0x00382656`-`0x00382667` |
+| ³ | `0x00382744`-`0x0038274B` |
+
+</details>
 
 `0x003B40B0(z)` and `0x003B40F0(z)` turn a depth into `(m[+0x38] − z × m[+0x28]) / (m[+0x3C] − z × m[+0x2C])`
 with the elements of `0x02B40470`; `0x002F5550`, `0x00474710` and `0x0024FF60` call them.
@@ -648,6 +932,47 @@ vector difference `0x00203080` takes it from `0x0028A090`, `0x003F1A60`, `0x003F
 
 </details>
 
+`0x003CBD60` does nothing while the camera's dword `+0xC0` is 0¹. Only when it is 2 does the roll
+enter: `0x00380190(local, eye less target, roll +0xC4)`, `0x00380650(local, matrix)` and
+`0x00202B70(camera + 0xB0, matrix, 0x00D22740)`, which turns the vector (0, 1.0, 0, 1.0) at `0x00D22740` into the up vector
+`+0xB0`². For any other value the up vector is used as it stands.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003CBD7D`-`0x003CBD88` |
+| ² | `0x003CBE00`-`0x003CBE3E` |
+
+</details>
+
+The rows follow: `0x003CBCA0` on `+0x60`; the row `+0x80` is the eye less the target, brought to length 1, with 0 as its
+fourth float; `0x00202E10(+0x60, +0xB0, +0x80)` gives the row `+0x60`, which is brought to length 1 the same way;
+`0x00202E10(+0x70, +0x80, +0x60)` gives the row `+0x70`. `0x00182310` on `+0x60` and
+`0x00202D50(camera + 0x20, camera + 0x60)` end the body¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003CBE57`-`0x003CBF4B` |
+
+</details>
+
+`0x003CBFA0(camera, out)` writes the target less the eye for x, y and z and copies the target's fourth dword `+0xAC` to
+`out + 0x0C` unchanged¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003CBFA0`-`0x003CBFE4` |
+
+</details>
+
 ### The submitted flags
 
 Slot n's submitted flag is the `u32` at `0x02AED630` + n × `0xE0` + `0xD0`. Slot 0's is `0x02AED700`; slots 1 to 7 are:
@@ -664,7 +989,8 @@ Slot n's submitted flag is the `u32` at `0x02AED630` + n × `0xE0` + `0xD0`. Slo
 
 `0x003820C0` takes a slot whose flag equals 1 and `0x003829D0` files into the first slot whose flag is 0, setting the
 priority `+0xD4`¹ before the flag. A slot wins with a signed compare of its priority against the best
-so far (`0x0038212B`, `0x0038214D` and on).
+so far (`0x0038212B`, `0x0038214D` and on). The pass clears the submitted dword of every slot it finds at 1²; the best starts at −1³, so when no slot of the eight has it at 1 with a
+priority above −1 the body ends after the pass with nothing else done⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -672,6 +998,9 @@ so far (`0x0038212B`, `0x0038214D` and on).
 | | Code |
 |---|---|
 | ¹ | `0x00382B01` |
+| ² | `0x00382125`-`0x00382213` |
+| ³ | `0x003820F6` |
+| ⁴ | `0x00382204`-`0x00382227` |
 
 </details>
 
@@ -700,6 +1029,17 @@ so far (`0x0038212B`, `0x0038214D` and on).
 | `0x02AEDE88` | `+0x18` | `f32` | 0 | `-m[+0x08]` (`0x003826F8`) |
 | `0x02AEDEA0` | `+0x30` | `f32` | 0 | `m[+0x20]` (`0x00382705`) |
 | `0x02AEDEA4` | `+0x34` | `f32` | 0 | `m[+0x24]` (`0x00382712`) |
+
+`m` is the address `+0x48` of the viewer object `0x001EBA40()`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00181CF4`-`0x00181D00`, `0x006A3960` |
+
+</details>
 
 The view is read as whole 16-byte rows by `0x0024C060`¹, `0x004FDDA0`² and
 `0x0051CDE0`³, and as a matrix through `0x00202C70`, `0x00202D70` and `0x00202D50` by `0x0028DC00`,
@@ -748,6 +1088,20 @@ the eye offset, `+0x0C`-`+0x14` to the target offset and `+0x18` to the roll it 
 
 </details>
 
+Before the eight stores `0x0037D890` writes -1 to the four channel dwords `0x02ADDA7C` + `0x3D0` x manager + `0xF0` x
+channel of all five managers¹ and calls `0x00382B70` with the vector 0, 0, 0 as both offsets and
+0.0 as both float arguments².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037D8C0`-`0x0037D8ED` |
+| ² | `0x0037D8EF`-`0x0037D910` |
+
+</details>
+
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
 | `0x02EBF388` | `f32[2]` | 0 (zero-filled tail of `.data`) | row 0 `+0x08` (the eye offset's z) and `+0x0C` (the target offset's x) | `0x0037D970` (`0x0037DA3A`; `0x0037DA45`, 16 bytes); `0x0037D890`, 0 (`0x0037D91E`) | `0x0037D4C0` (`0x0037D77B`, `0x0037D781`) |
@@ -777,6 +1131,41 @@ the CML1 row's word `+0x14`⁶ and passes the manager's dword `+0x28`⁷.
 | ⁵ | `0x00349FEE` |
 | ⁶ | `0x003DA31F` |
 | ⁷ | `0x003DA316` |
+
+</details>
+
+`0x00255850` returns 0 with nothing done when the counter `0x02096274` is at or above the duration `0x02096270` or the
+duration is 0, and 1 otherwise¹. Each step takes
+`t = 0x00256650(0x0209627C, counter / duration)`², resets the transition player and evaluates the
+row at time 0 with `0x00258350(manager, row, 0.0, -1, 2, 0, 0)`³. The target is the behind
+camera's target `+0xA0` moved toward the start pose's `+0x10` to `+0x18` by t⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00255873`-`0x0025589B`, `0x00255BDA`, `0x00255BEE` |
+| ² | `0x002558CF`-`0x002558E8` |
+| ³ | `0x0025593A`-`0x0025599F` |
+| ⁴ | `0x002559BF`-`0x00255A19` |
+
+</details>
+
+`0x003CC130` gives the three polar values of the behind camera's view (target `+0xA0`, eye `+0x90`) and of the start
+pose (target `+0x10`, eye `+0x00`); each is moved from the view's value toward the pose's by t, the heading after the
+turn choice, and `0x003CC2F0` turns them back into the eye¹. The roll is `t * pose[+0x20]`², `0x003CC080(0x02096290, eye, target, roll)` writes the view³, and the counter grows
+by 1.0⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00255A1F`-`0x00255B2A` |
+| ² | `0x00255B5E`-`0x00255B69` |
+| ³ | `0x00255B72` |
+| ⁴ | `0x00255BD2`-`0x00255BE4` |
 
 </details>
 
@@ -830,6 +1219,104 @@ write its two offset vectors (`+0xF0` eye, `+0x100` target), the evaluator `0x00
 | `0x020966A0` | `+0x180` | `i32` | the player state: 1 while a segment runs (`0x002589B6`), 2 at the end (`0x002583E9`, `0x00258588`) | `0x00255850` (`0x00255963`); `0x002567E0` (`0x002568A1`); `0x00257230` (`0x00257295`); `0x00258350` (`0x002583E9`, `0x00258588`, `0x002589B6`) | `0x002567B0` (`0x002567D7`); `0x00258350` (`0x00258ACF`) |
 | `0x020966A9` | `+0x189` | `u8` | 1 once the eye side is attached ([EBP camera tables](../EBP-Script-Files/ebp-camera-tables.md)) | `0x00255850` (`0x0025596F`, 2 bytes over `+0x189` and `+0x18A`); `0x002567E0` (`0x002568AF`, 2 bytes); `0x00257230` (`0x002572A3`, 2 bytes); `0x00258350` (`0x002584BC`) | `0x00258350` (`0x00258491`) |
 
+### The path offsets `0x00256960` and `0x00256CA0`
+
+`0x00256960(row, player, tables)` and `0x00256CA0(row, player, tables)` first store a look-ahead time in the player's
+`+0xD0`: `+0x50 + (+0x90 - +0x50) * +0x158`. They then take three points on the path, at the player's time `+0x08`
+shifted by -1.0, by 0 and by the look-ahead. `0x00256960` adds the shift and `0x00256CA0` subtracts it¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0025698A`-`0x002569D6`, `0x00256A01`, `0x00256A2D`; `0x00256CCA`-`0x00256D16`, `0x00256D3A`, `0x00256D68` |
+
+</details>
+
+For each point the row's word `+0x04` chooses the path parameter. With bit `0x8000` set, `0x003CC5F0` on the curve
+`[tables + 0x18]` entry (word AND `0x7FFF`) at the shifted time writes the parameter, and its answer is the point's
+flag. Otherwise the parameter is the shifted time over the word, and the flag is 1 when the word is at or above the
+unshifted time¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002569E1`-`0x00256A40`, `0x00256D21`-`0x00256D7B` |
+
+</details>
+
+With bit `0x8000` of the row's word `+0x1E` set, `0x003CC6C0` reads the point from the curve `[tables + 0x20]` entry
+(word AND `0x3FFF`) at that parameter¹. With that bit clear no point is
+read: the routine instead writes 0, 0, 0 and 1.0 into the player at `+0xF0`, `+0x100` and `+0x110`, one vector per
+pass of the loop².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00256A61`-`0x00256A72`, `0x00256D9C`-`0x00256DAD` |
+| ² | `0x00256A4E`-`0x00256A58`, `0x00256D89`-`0x00256D93` |
+
+</details>
+
+The middle point goes to the player's `+0xF0` to `+0xF8`. The direction runs from the middle point to the look-ahead
+point; when the two are equal in x, y and z it runs from the first point to the look-ahead point; when those are equal
+too, the angles kept in the player are used again¹. `0x00256960` keeps two
+of the values `0x003CC130` gives, at `+0x16C` and `+0x170`; `0x00256CA0` keeps the heading `0x003CC270` gives at `+0x16C`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00256A8F`-`0x00256B1A`, `0x00256DCA`-`0x00256E47` |
+| ² | `0x00256B3E`, `0x00256C5F`-`0x00256C6D`; `0x00256E61`, `0x00256F21`-`0x00256F27` |
+
+</details>
+
+`0x00256960` starts from the vectors (0, 0, 5.0, 1.0) and (0, 1.0, 0, 1.0). Both are turned by the matrix `0x003CC480`
+builds from the player's `+0xC8` and `+0xCC`, then by the matrix it builds from the two direction angles, each through
+`0x00202B70`¹. The first, added to the middle point, goes to `+0x100` to `+0x108`; the second
+goes whole to `+0x110`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00256B43`-`0x00256BFC` |
+| ² | `0x00256C01`-`0x00256C58` |
+
+</details>
+
+`0x00256CA0` starts from the one vector (0, 0, 1.0, 1.0), turns it by the matrix from `+0xC8` and `+0xCC` and then by
+the matrix from the one direction angle, and stores it, added to the middle point, at `+0x100` to `+0x108`; it writes
+nothing at `+0x110` or `+0x170`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00256E66`-`0x00256F19` |
+
+</details>
+
+Both return `0x3F` when the flag of the middle point is not 0 and 0 otherwise¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00256C15`-`0x00256C32`, `0x00256EE9`-`0x00256F06` |
+
+</details>
+
 ### The previous view, the sub view and the shake vectors
 
 | Global | Type | Start | Meaning | Set by | Read by |
@@ -871,7 +1358,7 @@ write its two offset vectors (`+0xF0` eye, `+0x100` target), the evaluator `0x00
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 1 call with 1 other topic</summary>
+<summary>Show the 6 calls with 4 other topics</summary>
 
 **Gameplay** (explained on [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md))
 
@@ -880,5 +1367,29 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00203080`](../Battle-Actions/action-range.md) (on action range) | is called by | [`0x00339630`](../Battle-Actions/action-phases.md) (on action phases) |
+
+**Damage and battle formulas** (explained on [spawn record fields](../Enemy-Spawning/spawn-record-fields.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x00384F40`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula) |
+
+**Developer** (explained on [json configs](../Game-Files-And-Data-Tables/json-configs.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x001EBA40`](../Engine-Core/frame-update-order.md) (on frame update order) | is called by | [`0x001C6320`](../Game-Files-And-Data-Tables/json-configs.md) (on json configs) |
+
+**Enemy spawning** (explained on [enemy spawning](../Enemy-Spawning/enemy-spawning.md), [frame update order](../Engine-Core/frame-update-order.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x00234AF0`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning)<br>[`0x00234DA0`](../Party/party-slots.md) Spawn: validate candidate distance to players (on party slots)<br>[`0x002350C0`](../Enemy-Spawning/enemy-spawning.md) Spawn lifecycle: check and retire by native range (on enemy spawning) |
 
 </details>

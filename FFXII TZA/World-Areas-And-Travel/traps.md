@@ -538,6 +538,18 @@ arming: a field's traps are rolled afresh every time its `settrapresource` runs 
 (flag id 0), in the one case given under the trigger walk below. The arm chance is 100 in 487 traps and 60 in the two traps
 of `rbl_n02` (rows 260 and 261 twice over). Byte `+0x0B` is 0 everywhere.
 
+The draw comes after the flag test and before the chance is read, so every record the walk does not skip uses one draw
+of the gameplay generator, whatever its chance¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002FA7E8`-`0x002FA81C` |
+
+</details>
+
 | Radius | Traps | Radius | Traps |
 |---|---|---|---|
 | 0 | 18 | 6 | 15 |

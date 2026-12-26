@@ -39,7 +39,17 @@ in a layout slot¹, and the loader writes the cell through that slot as a dword 
 `0x002507C0(first)` is the pump's only caller. The field frame calls it with 1 once per pass when
 the `0x002878A0` predicate holds, `0x003583A0()` holds and the time accumulator is 0, and with the
 first-step flag once per simulation step when `0x003583A0()` holds; the title and loading state
-calls it with 0 ([frame update order](frame-update-order.md)). It runs:
+calls it with 0 ([frame update order](frame-update-order.md)). `0x003583A0()` answers bit `0x8` of the word `0x022C7F92`,
+as 0 or 1¹. The pump runs:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003583A0`-`0x003583AA` |
+
+</details>
 
 | Step | What happens | Where in the code |
 |---|---|---|
@@ -93,6 +103,18 @@ every frame it is held, while the other fifteen groups keep running.
 |---|---|
 | ¹ | `0x002539E5` |
 | ² | `0x002539D9` |
+
+</details>
+
+`0x002547C0(value)` stores the low word of its argument at `0x01E0C2B0` and then jumps to `0x003BBF90` with the same
+argument¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002547C0`-`0x002547C7` |
 
 </details>
 
@@ -210,6 +232,16 @@ object pointers the gates test.
 - [`manager-sub-5380-pool-b-entry-accesses.tsv`](manager-sub-5380-pool-b-entry-accesses.tsv): accesses to the second
   pool: 6 entries of `0x28` bytes from `+0x240` (63 rows). Not listed: the accesses of `0x00289D70` through the node it
   finds on the list at `+0x428` or appends².
+  - `0x00289D70(part, id, count)` does nothing for a count below 2 or when `0x002718E0(id)` gives no position
+   ³. The level is the first two characters of the count printed with `%2.2d`, read as two hex
+    digits, at most `0x12`⁴.
+  - A node on the list with the id at `+0x0C` and a level below `0x12` gets its word `+0x10` held to at most `0x80`,
+    `+0x14` = the level and `+0x12` = 0⁵.
+  - At level `0x12` the node found is retired: `+0x0C` = 0 and the word `+0x12` raised to at least `45 * [0x01DFE0B4]`;
+    the function then calls itself with the same arguments⁶.
+  - With no node it claims the first of the six entries whose `+0x16` bit `0x1` is clear, zeroes it, sets that bit,
+    stores the position and the id, appends it to the list and stores the level and `+0x12` = 0; with all six in use
+    it does nothing⁷.
 - [`manager-sub-5380-pool-c-entry-accesses.tsv`](manager-sub-5380-pool-c-entry-accesses.tsv): every access
   to the third pool: 6 entries of `0x28` bytes from `+0x330` (49 rows).
 - [`subsystem-update-flags-manager-sub-0209be80-57e0-accesses.tsv`](subsystem-update-flags-manager-sub-0209be80-57e0-accesses.tsv):
@@ -236,8 +268,8 @@ object pointers the gates test.
   every access to its group 8 sub-object at `+0xA0D0` (19 rows).
 - [`manager-sub-0d0-record-accesses.tsv`](manager-sub-0d0-record-accesses.tsv): the address of the two `0x110`-byte
   elements at the start of that sub-object, taken at `0x0028E43D` (1 row). `0x003F7E80` picks element `[+0x980]` and
-  reaches it through `0x00273A20`³ and through `0x00245000`, whose `0x002465F0` clears it⁴ and
-  writes `+0x0` and `+0x40`⁵.
+  reaches it through `0x00273A20`⁸ and through `0x00245000`, whose `0x002465F0` clears it⁹ and
+  writes `+0x0` and `+0x40`¹⁰.
 - [`subsystem-update-flags-manager-sub-0209be80-ab30-accesses.tsv`](subsystem-update-flags-manager-sub-0209be80-ab30-accesses.tsv):
   every access to its sub-object at `+0xAB30`, the battle menu ([widgets](../Menus-And-HUD/widgets.md)), outside the element
   handlers `0x00279E20` and `0x002985D0` that its `+0` holds (152 rows).
@@ -249,9 +281,14 @@ object pointers the gates test.
 |---|---|
 | ¹ | `0x00289E19`, `0x00289E1D`, `0x00289E44`, `0x00289E60`, `0x00289E6A`, `0x00289F24`, `0x00289F29` |
 | ² | `0x00289E19`, `0x00289E1D`, `0x00289E44`, `0x00289E60`, `0x00289E6A`, `0x00289F24`, `0x00289F29` |
-| ³ | `0x00273A22` |
-| ⁴ | `0x00246626` |
-| ⁵ | `0x00246641`-`0x0024666D` |
+| ³ | `0x00289D70`-`0x00289DA6` |
+| ⁴ | `0x00289DD3`-`0x00289E08` |
+| ⁵ | `0x00289E5B`-`0x00289E6A`, `0x00289F24`-`0x00289F29` |
+| ⁶ | `0x00289E19`-`0x00289E51` |
+| ⁷ | `0x00289E73`-`0x00289F29` |
+| ⁸ | `0x00273A22` |
+| ⁹ | `0x00246626` |
+| ¹⁰ | `0x00246641`-`0x0024666D` |
 
 </details>
 
@@ -305,8 +342,8 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00320AB0`](subsystem-update-flags.md) | is called by | [`0x002F8BB0`](../Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md) Reward: compute experience for recipient (on stat growth per level)<br>[`0x00312280`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle unit: process defeat rewards and loot (on strong and weak mode) |
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle unit: process defeat rewards and loot (on strong and weak mode) |
+| [`0x00320AB0`](subsystem-update-flags.md) | is called by | [`0x002F8BB0`](../Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md) Reward: compute experience for recipient (on stat growth per level)<br>[`0x00312280`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) |
 
 **Status effects and KO** (explained on [frame update order](frame-update-order.md), [force fight mode](force-fight-mode.md), [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md))
 
@@ -315,7 +352,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00320AB0`](subsystem-update-flags.md) | is called by | [`0x00310DB0`](../Battle-Actions/action-results.md) Battle unit: run periodic combat maintenance (on action results) |
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x0030E360`](identifier-spaces.md) Battle stats: change status and process side effects (on identifier spaces)<br>[`0x0030F690`](../Damage-And-Battle-Formulas/augments.md) Battle stats: remove statuses from mask and recompute (on augments)<br>[`0x00310DB0`](../Battle-Actions/action-results.md) Battle unit: run periodic combat maintenance (on action results) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x0030E360`](../Status-Effects-And-KO/status-changes.md) Battle stats: change status and process side effects (on status changes)<br>[`0x0030F690`](../Damage-And-Battle-Formulas/augments.md) Battle stats: remove statuses from mask and recompute (on augments)<br>[`0x00310DB0`](../Battle-Actions/action-results.md) Battle unit: run periodic combat maintenance (on action results) |
 
 **Characters and objects**
 

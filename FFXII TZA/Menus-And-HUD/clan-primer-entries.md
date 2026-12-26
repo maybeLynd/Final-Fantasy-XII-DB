@@ -370,7 +370,7 @@ Each row is a function this page names (left) and the functions from this topic 
 |---|---|---|
 | [`0x00306F00`](../Enemy-Spawning/enemy-respawning.md) Spawn group: record member death and handle completion (on enemy respawning) | calls | [`0x003299B0`](../Damage-And-Battle-Formulas/hp-and-ko.md) Battle unit: dispatch actor presentation event (on hp and ko) |
 | [`0x0035D330`](../Story-Events-And-Hunts/shared-zone-script-actors.md) (on shared zone script actors) | calls | [`0x0031C5D0`](../Engine-Core/item-and-ability-ids.md) (on item and ability ids) |
-| [`0x00576A50`](../Game-Files-And-Data-Tables/handbook-files.md) (on handbook files) | calls | [`0x00309EC0`](../Enemy-AI-And-Gambits/gambit-conditions.md) (on gambit conditions) |
+| [`0x00576A50`](../Game-Files-And-Data-Tables/handbook-files.md) (on handbook files) | calls | [`0x00309EC0`](map-screens.md) (on map screens) |
 
 **Controls and input** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
 
@@ -378,7 +378,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00265270`](clan-primer-entries.md) Field data: get variable0 | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x00265270`](clan-primer-entries.md) Field data: get variable0 | is called by | [`0x00253C70`](map-screens.md) (on map screens) |
 
 **Steam and achievements** (explained on [handbook files](../Game-Files-And-Data-Tables/handbook-files.md), [achievements](../Steam-And-Achievements/achievements.md), [gil](../Rewards-EXP-Gil-And-Loot/gil.md), [jump thunks](../Engine-Core/jump-thunks.md), [bestiary](../Enemy-Spawning/bestiary.md), [frame update order](../Engine-Core/frame-update-order.md), [shops](../Items-Equipment-Shops-And-Licenses/shops.md))
 
@@ -431,7 +431,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x003171C0`](../Enemy-Spawning/bestiary.md) (on bestiary) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle unit: process defeat rewards and loot (on strong and weak mode) |
+| [`0x003171C0`](../Enemy-Spawning/bestiary.md) (on bestiary) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) |
 
 **Saving, loading and settings** (explained on [standard file formats](../Game-Files-And-Data-Tables/standard-file-formats.md), [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md))
 
@@ -477,7 +477,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00255120`](clan-primer-entries.md) | is called by | [`0x00576A50`](../Game-Files-And-Data-Tables/handbook-files.md) (on handbook files) |
-| [`0x00265270`](clan-primer-entries.md) Field data: get variable0 | is called by | [`0x001EDCD0`](../Graphics/model-effects-and-motion-commands.md) M1126 (on model effects and motion commands)<br>[`0x003145E0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) World transition: stage field transition (on zone changes and mapjump)<br>[`0x003EAA70`](../Sound-And-Music/sound-banks.md) (on sound banks) |
+| [`0x00265270`](clan-primer-entries.md) Field data: get variable0 | is called by | [`0x001EDCD0`](../Graphics/model-oscillators-and-pose-sequencer.md) M1126 (on model oscillators and pose sequencer)<br>[`0x003145E0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) World transition: stage field transition (on zone changes and mapjump)<br>[`0x003EAA70`](../Sound-And-Music/sound-banks.md) (on sound banks) |
 | [`0x002F9920`](clan-primer-entries.md) | is called by | [`0x003C0450`](../Game-Files-And-Data-Tables/menu-map-files.md) (on menu map files)<br>[`0x00576A50`](../Game-Files-And-Data-Tables/handbook-files.md) (on handbook files) |
 | [`0x00307030`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) | is called by | [`0x00234590`](../Battle-Actions/quickenings-and-summons.md) Battle system: run field frame orchestrator (on quickenings and summons) |
 | [`0x003154B0`](clan-primer-entries.md) | calls | [`0x00265270`](clan-primer-entries.md) Field data: get variable0 |

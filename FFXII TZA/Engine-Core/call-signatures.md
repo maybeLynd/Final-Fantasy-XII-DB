@@ -76,7 +76,7 @@ and cannot be read from these counts.
 functions, measured along each function's control flow. A value is followed from an argument, a call's result or a
 constant to where it is used.
 
-[`call-signatures-contracts.tsv`](call-signatures-contracts.tsv) has 54 functions read by hand, whole: what each
+[`call-signatures-contracts.tsv`](call-signatures-contracts.tsv) has 120 functions read by hand, whole: what each
 takes, returns and keeps, what it reads and writes, what happens when it fails, its locks and recursion, and where
 the evidence for it stops.
 
@@ -281,8 +281,7 @@ fixed for this executable and change when the code is moved. `0x00377C20` begins
 (boundary 9, `rel32`), and `0x0031B760` is a whole function in its first 8 bytes:
 `test rcx, rcx; jne 0x0031B768; xor eax, eax; ret`.
 
-`Database/Tools/catalogues/function_heads.py` writes the table from the shipped executable, one row for each `addr` of
-`call-signatures.tsv`.
+The table is read from the shipped executable, one row for each `addr` of `call-signatures.tsv`.
 
 ## Data
 
@@ -341,11 +340,11 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00249210`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages)<br>[`0x0024EF90`](../Game-Files-And-Data-Tables/standard-file-formats.md) (on standard file formats)<br>[`0x0024F240`](../Game-Files-And-Data-Tables/standard-file-formats.md) (on standard file formats) |
-| [`0x0036A190`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00249210`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages)<br>[`0x0024A1D0`](../Game-Files-And-Data-Tables/cl2-menu-colour-tables.md) (on cl2 menu colour tables)<br>[`0x00259DF0`](../Game-Files-And-Data-Tables/ps2data-bin-families.md) (on ps2data bin families)<br>[`0x0032E7C0`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue)<br>[`0x00379E90`](../Game-Files-And-Data-Tables/small-bin-tables.md) (on small bin tables)<br>[`0x00384420`](../Game-Files-And-Data-Tables/authored-data-tables.md) (on authored data tables)<br>[`0x0051ED10`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
+| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md) (on resource arena and relocation) | is called by | [`0x00249210`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages)<br>[`0x0024EF90`](../Game-Files-And-Data-Tables/standard-file-formats.md) (on standard file formats)<br>[`0x0024F240`](../Game-Files-And-Data-Tables/standard-file-formats.md) (on standard file formats) |
+| [`0x0036A190`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00249210`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages)<br>[`0x0024A1D0`](../Game-Files-And-Data-Tables/cl2-menu-colour-tables.md) (on cl2 menu colour tables)<br>[`0x00259DF0`](../Graphics/field-camera.md) (on field camera)<br>[`0x0032E7C0`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue)<br>[`0x00379E90`](../Game-Files-And-Data-Tables/small-bin-tables.md) (on small bin tables)<br>[`0x00384420`](../Game-Files-And-Data-Tables/authored-data-tables.md) (on authored data tables)<br>[`0x0051ED10`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
 | [`0x005CD1E0`](../Compiler-And-C-Runtime/runtime-services.md) (on runtime services) | is called by | [`0x001DAAC0`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests) |
 | [`0x005CD4F0`](call-signatures.md) | is called by | [`0x001A0A90`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A0BB0`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A0C50`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A1240`](call-signatures.md)<br>[`0x001D9DA0`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests)<br>[`0x001D9FD0`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests)<br>[`0x001DA220`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests)<br>[`0x001DA970`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests)<br>[`0x001DADC0`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests)<br>[`0x0020B680`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x0020B9A0`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x0020BE50`](call-signatures.md) |
-| [`0x005CD4F0`](call-signatures.md) | is also called by | [`0x0020BFA0`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x0020C1B0`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x002121C0`](call-signatures.md)<br>[`0x00212600`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00675460`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation)<br>[`0x00676450`](../PhyreEngine/phyre-asset-files.md) (on phyre asset files)<br>[`0x00676A70`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation)<br>[`0x00676BD0`](../PhyreEngine/phyre-asset-files.md) (on phyre asset files)<br>[`0x00677BA0`](../PhyreEngine/phyre-asset-files.md) (on phyre asset files) |
+| [`0x005CD4F0`](call-signatures.md) | is also called by | [`0x0020BFA0`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x0020C1B0`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x002121C0`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00212600`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00675460`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation)<br>[`0x00676450`](../PhyreEngine/phyre-asset-files.md) (on phyre asset files)<br>[`0x00676A70`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation)<br>[`0x00676BD0`](../PhyreEngine/phyre-asset-files.md) (on phyre asset files)<br>[`0x00677BA0`](../PhyreEngine/phyre-asset-files.md) (on phyre asset files) |
 
 **World, areas and travel** (explained on [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md))
 
@@ -377,7 +376,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle unit: process defeat rewards and loot (on strong and weak mode) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) |
 
 **Enemy spawning** (explained on [enemy respawning](../Enemy-Spawning/enemy-respawning.md), [frame update order](frame-update-order.md), [native limits](native-limits.md), [battle units](../Characters-And-Objects/battle-units.md), [party control modes](party-control-modes.md), [spawn record fields](../Enemy-Spawning/spawn-record-fields.md), [enemy spawning](../Enemy-Spawning/enemy-spawning.md), [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md), [battle unit construction](../Characters-And-Objects/battle-unit-construction.md))
 
@@ -395,6 +394,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x0030E360`](identifier-spaces.md) Battle stats: change status and process side effects (on identifier spaces)<br>[`0x0030F690`](../Damage-And-Battle-Formulas/augments.md) Battle stats: remove statuses from mask and recompute (on augments)<br>[`0x00310DB0`](../Battle-Actions/action-results.md) Battle unit: run periodic combat maintenance (on action results) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x0030E360`](../Status-Effects-And-KO/status-changes.md) Battle stats: change status and process side effects (on status changes)<br>[`0x0030F690`](../Damage-And-Battle-Formulas/augments.md) Battle stats: remove statuses from mask and recompute (on augments)<br>[`0x00310DB0`](../Battle-Actions/action-results.md) Battle unit: run periodic combat maintenance (on action results) |
 
 </details>

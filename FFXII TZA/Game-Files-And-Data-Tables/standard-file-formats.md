@@ -223,6 +223,23 @@ any other language gets an empty folder), formats `/GameData/titleimage/<folder>
 again with folder `in`. Only `in/` ships, so every language reads the `in/` images, and indexes 2
 and 3 name files that ship nowhere.
 
+`0x002DF8E0(path)` opens the path with `0x001D6F20(path, 1)` and answers -1 when that gives no stream¹. Otherwise it takes the size², closes the stream³ and asks
+`0x001D6EC0(path)` for a further part; with one, it calls itself on that part and answers `size + partAnswer + 4`⁴, and without one the size⁵. A failed probe of the further part is not tested, so
+it gives `size + 3`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002DF8EA`-`0x002DF8FD`, `0x002DF952` |
+| ² | `0x001D6EE0` |
+| ³ | `0x001D6E80` |
+| ⁴ | `0x002DF8FF`-`0x002DF92E` |
+| ⁵ | `0x002DF940` |
+
+</details>
+
 The path goes to `0x00183180` → `0x001D8D60(picture, path)`, the decoder, with the screen picture object
 `[0x01F82CE0]`¹. In order:
 
@@ -277,6 +294,21 @@ to the title and the title's event 0; the autosave notice, shown while `0x5B4` i
 rights holder's permission, or knowingly downloading such a copy, is illegal.
 
 ### Per-map render options: opt.csv
+
+The stream helper `0x001D6F20(path, flag)` takes `0x30` bytes from `0x00210EC0` and builds the stream with
+`0x00597930(block, path, flag != 0, 1)`; a failed allocation leaves a null stream¹. When
+`0x0059D900(stream)` answers 0 it runs `0x0016D6A0(stream)` and frees the `0x30` bytes with `0x00809950` for a stream that
+is not null, and answers 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001D6F2F`-`0x001D6F57` |
+| ² | `0x001D6F59`-`0x001D6F7F` |
+
+</details>
 
 `0x001A9050`, called from the map-art set-up `0x001A2130`, first empties the tree at `+0x3E0` of the map-art
 object¹. It opens `./PS2Data/opt.csv` through the stream helper `0x001D6F20` and
@@ -423,6 +455,25 @@ sets `0x02092700` to -1⁵ ([startup constants](../Engine-Core/startup-constants
 - Each time the map name differs from the previous kept row's, `0x0024EF90` appends a 16-byte record (name, first
   row) to `0x02F93340`. The kept-row count goes to `0x02092714` and the record count, one per run of rows with the
   same map name, to `0x02092718` (433 records for the 418 shipped maps). VFXName is not stored.
+- `0x0024EF90` opens the file with `0x001D6F20(path, 1)` and clears both tables before it tests the stream: `0x4000` bytes
+  at `0x02F8F340` and `0x2000` bytes at `0x02F93340`¹¹. With no stream both counts are stored as 0
+ ¹².
+  - It reads the file whole into a block of `size + 2` bytes from `0x0036A100`¹³,
+    ends it with a 0, and frees the block with `0x003697F0` at the end or at once when the first byte is 0
+   ¹⁴.
+- A line runs to the next CR. Each comma before it stores the address after it in the next of the pointer slots on the
+  stack, with no limit on the number of commas¹⁵. A line with no CR before the end of the block
+  ends the walk¹⁶. After a line the walk moves two bytes past the CR and
+  ends when the byte there is 0¹⁷.
+- For a five-field line the map name is copied with `strncpy` into a 14-byte zeroed buffer, the count being the length
+  of the first field, with no test against 14¹⁸.
+  - GroupId is read from the third field¹⁹ and stored as one byte; UseSoftParticle is stored as
+    1 when the first byte of the fourth field is not `N` and 0 when it is; the factor is read from the fifth field and
+    stored as 16 bits whether or not that scan succeeds²⁰. Nothing reads the second field.
+- The name is compared with the last kept name, 14 bytes that start as zeros²¹. When it differs, the record `0x02F93340 + 0x10 * count` takes the name, copied up to its 0,
+  and the kept-row index as the word `+0x0E`, and the name becomes the last kept name²².
+  - Neither the row index nor the record count is tested against its table: `0x4000` bytes hold 4,096 rows and
+    `0x2000` bytes 512 records.
 
 <details>
 <summary>Where in the code</summary>
@@ -439,6 +490,18 @@ sets `0x02092700` to -1⁵ ([startup constants](../Engine-Core/startup-constants
 | ⁸ | `0x0024F365` |
 | ⁹ | `0x0024F2E6`, `0x0024F2F4` |
 | ¹⁰ | `0x0024F381` |
+| ¹¹ | `0x0024EFB4`-`0x0024EFF5` |
+| ¹² | `0x0024F213`-`0x0024F21A` |
+| ¹³ | `0x001D6EE0`, `0x001D6FA0`, `0x001D6E80` |
+| ¹⁴ | `0x0024F023`-`0x0024F05D`, `0x0024F1F3`-`0x0024F1F6` |
+| ¹⁵ | `0x0024F080`-`0x0024F0B8` |
+| ¹⁶ | `0x0024F0AC`-`0x0024F0AF`, `0x0024F0BE`-`0x0024F0C1` |
+| ¹⁷ | `0x0024F1D7`-`0x0024F1E1` |
+| ¹⁸ | `0x0024F0D8`-`0x0024F0F3` |
+| ¹⁹ | `0x0024F0F9`-`0x0024F108` |
+| ²⁰ | `0x0024F116`-`0x0024F159` |
+| ²¹ | `0x0024F018`-`0x0024F01F`, `0x0024F15E`-`0x0024F185` |
+| ²² | `0x0024F187`-`0x0024F1D1` |
 
 </details>
 
@@ -576,6 +639,12 @@ back to `JsonData/init.json` through an output file stream¹.
   the stream's fail bit and writes nothing⁸. Otherwise it writes the document with
   `0x00201460(document, stream, a, b)`⁹ and closes the file¹⁰, setting
   the fail bit when the close fails¹¹.
+- The path argument is an object whose first qword is the text pointer¹², and the open is
+  `0x0019B990(buffer, text, 2, 0x40)`¹³. A good open calls the import slot `0x008C24E0` on the
+  stream with 0 and a failed one the slot `0x008C26A0` with 2¹⁴, as does a failed close
+ ¹⁵.
+  - The write is made only when the file buffer's handle is not null¹⁶, and the function ends by
+    tearing the buffer down with `0x0019B400`¹⁷.
 
 <details>
 <summary>Where in the code</summary>
@@ -593,6 +662,12 @@ back to `JsonData/init.json` through an output file stream¹.
 | ⁹ | `0x00202A76` |
 | ¹⁰ | `0x0019B8C0`, `0x00202A80` |
 | ¹¹ | `0x00202A85`-`0x00202AA2` |
+| ¹² | `0x00202A22` |
+| ¹³ | `0x00202A18`-`0x00202A2A` |
+| ¹⁴ | `0x00202A43`-`0x00202A59` |
+| ¹⁵ | `0x00202A9E`-`0x00202AA2` |
+| ¹⁶ | `0x00202A5F`-`0x00202A64` |
+| ¹⁷ | `0x00202ACA`-`0x00202ACF` |
 
 </details>
 
@@ -607,32 +682,9 @@ back to `JsonData/init.json` through an output file stream¹.
   loader `0x001C7940` then applies it. `0x001C7940` also runs on the document as it is when the name is the
   same⁵. A name that is `.json` alone, from an empty map name, loads and applies
   nothing⁶.
-- Cutscenes: `0x001C5930`, entered by a tail jump from `0x001EC600`, parses
+- Cutscenes: `0x001C5930`, entered by a tail jump from `0x001EC600`, for a new name that is not empty parses
   `JsonData/CutScenes/<name>.json` into `0x01F813A8 + slot × 0x10` and `<name>_2ndScreen.json` into
-  `0x01F813D8 + slot × 0x10`, the slot being `0x01DF6E4C`. `0x001C5750`, reached from
-  `0x0020AC30` for names containing `sum_`, parses `JsonData/CutScenes/<name>.json` into a local
-  document and passes `Common.mDofFocusDistance` and `Common.mDofApertureFnumber` to `0x00194250`.
-- `0x001C6E20` (from `0x001F3500`) parses `JsonData/0.json`, takes its `ChangedFileName` string as a
-  cutscene name for the cutscene document slots. The shipped `0.json` is `{}`. It searches the string it took
-  for `2ndScreen` with `0x001C34D0(begin, end, pattern, patternEnd)`, the byte-range search that returns where the
-  pattern starts, or `end`; `0x0020AC30` searches a name for `sum_`, `0001` and `spc_` with it.
-- Font colours: `0x001E94E0(manager, n)` for `n` below 28, the first time entry `n` is used, formats
-  `fontclut_%d` and calls `0x001C5F20`, which parses `JsonData/FontCluts/fontclut_<n>.json` into
-  `0x01F81378` (gated like the map files).
-- `0x001C76E0` then reads `mClutIndex`, selects that entry (`0x24` bytes at manager `+0xF68`), stores
-  `mShadowRed/Green/Blue/Alpha` and `mFontRed/Green/Blue/Alpha` as integers at `+0x04` to `+0x20`,
-  and clears the document. Nothing fetches `mClutComment`.
-- When the document has no `mClutIndex` (the lookup gives the tag-6 entry, `0x00200BE0`), `0x001C76E0` returns at once
-  without clearing it⁷. The lookup `0x001FF740` has already added `mClutIndex` to it with a tag-6
-  value (`0x001FF4F0`: `0x001FF5E1`, `0x001FF647`), after making a document that is not an object (tag 3) an empty object
-  (`0x001FF6B0`: `0x001FF6CF`-`0x001FF713`).
-- The entry comes from `0x001E94E0(0x001B5FA0(), index)`⁸, which takes entry 0 for an index above 27 or below
-  0, the compare being unsigned⁹; the clear is the tail jump to `0x00202880`
- ¹⁰.
-- Layouts: `0x001C6C00` (from `0x001B1580`) loads `UISize.json` or `UISize_sd.json`
-  ([Screen layouts](../Menus-And-HUD/screen-layouts.md)).
-- `0x001C2F50` (from `0x0017D6E0`) parses `/Tools/AutoTest/MapIndex.json` for a `MapIndex` value; no such
-  file ships.
+  `0x01F813D8 + slot × 0x10`, the slot being `0x01DF6E4C`.
 
 <details>
 <summary>Where in the code</summary>
@@ -645,10 +697,87 @@ back to `JsonData/init.json` through an output file stream¹.
 | ⁴ | `0x001C627B`-`0x001C62A1` |
 | ⁵ | `0x001C626A`, `0x001C62DA` |
 | ⁶ | `0x001C622B`-`0x001C6244` |
-| ⁷ | `0x001C76FA`-`0x001C7701` |
-| ⁸ | `0x001C7733` |
-| ⁹ | `0x001E94F6`-`0x001E94FA`, `0x001E9560` |
-| ¹⁰ | `0x001C783B` |
+
+</details>
+
+  `0x001C5750`, reached from `0x0020AC30` for names containing `sum_`, parses `JsonData/CutScenes/<name>.json` into a
+  local document and passes `Common.mDofFocusDistance` and `Common.mDofApertureFnumber` to `0x00194250`.
+- `0x001C5930` returns at once when the bytes `0x01DF6E48` and `0x01F81282` are both 0¹. It takes the
+  cutscene name from `0x001C50C0` and compares it with the string kept at `0x01F812A8` (end pointer `0x01F812B0`): the same
+  length and the same bytes² mean the same name³.
+- For a different name it keeps the new one at `0x01F812A8`⁴ and builds two path
+  strings that start with the 19 bytes `JsonData/CutScenes/`⁵. The name
+  text comes from `0x001C5110`; when it is empty the function frees its strings and returns with nothing parsed and no
+  state stored⁶.
+- Otherwise `0x001B31E0` joins the name with `.json` and with `_2ndScreen.json`, `0x001A52A0` appends each to its path,
+  and `0x00200BF0(document, path)` parses the first into `0x01F813A8 + slot * 0x10` and the second into
+  `0x01F813D8 + slot * 0x10`⁷.
+- For the same name, while the byte `0x01F81415` is 0, it calls
+  `0x001FEC30(0x01F813A8 + slot * 0x10, 0x01F813A8 + other * 0x10)` and the same on the `0x01F813D8` pair, with
+  `other = (slot + 1) % 2`⁸.
+- Both paths then set the swap state. A countdown `0x01F81284` of 0 becomes 2, and the swap count `0x01F81410` takes 1, or
+  2 while the byte `0x01F81414` is set; a countdown of 1 gives a swap count of 2; any other countdown gives the 1 or 2
+ ⁹. The byte `0x01F81415` is set to 1, and the dwords `0x01F81400 + 4 * slot` and
+  `0x01F81408 + 4 * slot` take -1¹⁰.
+- `0x001C6E20` (reached by the tail jump of `0x001F3500`, which passes the dwords `+0x18` and `+0x1C` of its first
+  argument, `0x001F3500`-`0x001F3506`) parses `JsonData/0.json`, takes its `ChangedFileName` string as a cutscene name for
+  the cutscene document slots. The shipped `0.json` is `{}`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001C5958`-`0x001C5968` |
+| ² | `0x00861ED2` |
+| ³ | `0x001C596E`-`0x001C59AB` |
+| ⁴ | `0x001A5760`, `0x001C59E1`-`0x001C59FE` |
+| ⁵ | `0x001C5ABA`-`0x001C5AD5`, `0x001C5B42`-`0x001C5B5C` |
+| ⁶ | `0x001C5B5F`-`0x001C5B69`, `0x001C5C35`-`0x001C5CBE` |
+| ⁷ | `0x001C5CC3`-`0x001C5D9C` |
+| ⁸ | `0x001C5E23`-`0x001C5E91` |
+| ⁹ | `0x001C5E96`-`0x001C5ECB` |
+| ¹⁰ | `0x001C5ED2`-`0x001C5EEE` |
+
+</details>
+
+  It searches the string it took for `2ndScreen` with `0x001C34D0(begin, end, pattern, patternEnd)`, the byte-range
+  search that returns where the pattern starts, or `end`; `0x0020AC30` searches a name for `sum_`, `0001` and `spc_`
+  with it.
+- Font colours: `0x001E94E0(manager, n)` for `n` below 28, the first time entry `n` is used, formats
+  `fontclut_%d` and calls `0x001C5F20`, which parses `JsonData/FontCluts/fontclut_<n>.json` into
+  `0x01F81378` (gated like the map files).
+- `0x001E94E0` formats the name into a 16-byte buffer with `0x0019C5D0(buffer, 0x10, "fontclut_%d", n)`
+ ¹ and sets the entry's first byte, `+0xF68 + 0x24 * n`, to 1 before the load². For
+  `n` out of range it answers the address of entry 0 with no test of that byte and no load³.
+- `0x001C76E0` then reads `mClutIndex`, selects that entry (`0x24` bytes at manager `+0xF68`), stores
+  `mShadowRed/Green/Blue/Alpha` and `mFontRed/Green/Blue/Alpha` as integers at `+0x04` to `+0x20`,
+  and clears the document. Nothing fetches `mClutComment`.
+- When the document has no `mClutIndex` (the lookup gives the tag-6 entry, `0x00200BE0`), `0x001C76E0` returns at once
+  without clearing it⁴. The lookup `0x001FF740` has already added `mClutIndex` to it with a tag-6
+  value (`0x001FF4F0`: `0x001FF5E1`, `0x001FF647`), after making a document that is not an object (tag 3) an empty object
+  (`0x001FF6B0`: `0x001FF6CF`-`0x001FF713`).
+- The entry comes from `0x001E94E0(0x001B5FA0(), index)`⁵, which takes entry 0 for an index above 27 or below
+  0, the compare being unsigned⁶; the clear is the tail jump to `0x00202880`
+ ⁷.
+- Layouts: `0x001C6C00` (the tail jump of `0x001B1580`, after `0x001B1630` and `0x001AF470` on the same argument,
+  `0x001B1589`-`0x001B159B`) loads `UISize.json` or `UISize_sd.json`
+  ([Screen layouts](../Menus-And-HUD/screen-layouts.md)).
+- `0x001C2F50` (from `0x0017D6E0`) parses `/Tools/AutoTest/MapIndex.json` for a `MapIndex` value; no such
+  file ships.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001E951C`-`0x001E9533` |
+| ² | `0x001E9515` |
+| ³ | `0x001E9560` |
+| ⁴ | `0x001C76FA`-`0x001C7701` |
+| ⁵ | `0x001C7733` |
+| ⁶ | `0x001E94F6`-`0x001E94FA`, `0x001E9560` |
+| ⁷ | `0x001C783B` |
 
 </details>
 
@@ -669,7 +798,27 @@ application object's auto-test byte `+0x10D4` is set¹, which retail never sets,
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | While `0x01DF6E40` is set it reads the starting index `MapIndex` from `/Tools/AutoTest/MapIndex.json` (path pointer `0x01DF6E38` to `0x008F9E00`), stores it in `0x01F81278`, and clears the byte. | `0x00200B80`, `0x001C30B2` |
-| 2 | While the arrival word `0x01EEBADC` is set it moves the index on by one. For an index up to `0x522`, if the map table's entry `0x01DF6E60 + index × 0x10` has a name pointer at `+0x08`, it clears the arrival word and makes the call `0x0016D6A0(0x4B, entry +0x00, 0)`. That stub only returns, so the jump is compiled out. Past `0x522` it sets the document's `MapIndex` to 0. | `0x001C30E3`-`0x001C3110`<br>`0x001FEDA0`, `0x001C3218` |
+| 2 | While the arrival word `0x01EEBADC` is set it moves the index on by one. For an index up to `0x522`, if the map table's entry `0x01DF6E60 + index × 0x10` has a name pointer at `+0x08`, it clears the arrival word and makes the call `0x0016D6A0(0x4B, entry +0x00, 0)`. That stub only returns, so the jump is compiled out. | `0x001C30E3`-`0x001C3110` |
+
+   - Past `0x522` it sets the document's `MapIndex` to 0¹. `0x001FEDA0(value, n)` writes `n` in
+     place when the value's tag, its first dword, is 1².
+   - Otherwise it clears the value with `0x002001F0`, sets the tag to 1 and keeps `n` in a new 4-byte block from
+     `0x00210EC0` at the value's `+0x08`; when the allocation fails the pointer stored is null³.
+     It answers the value⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001FEDA0`, `0x001C3218` |
+| ² | `0x001FEDAA`-`0x001FEDB8` |
+| ³ | `0x001FEDC8`-`0x001FEDF6` |
+| ⁴ | `0x001FEDBA`, `0x001FEDE8` |
+
+</details>
+| Step | What happens | Where in the code |
+|---|---|---|
 | 3 | While the arrival word is 0 it waits. Once the application time (`0x0017D8D0`, the application object's `+0x40`) less `0x022BDD50` is above 120.0, it puts the current index in the document's `MapIndex` and stores 1 through a null pointer (`0x001C3339`, `rbx` 0), which stops the game. | `0x008F9E30`<br>`0x001C332E` |
 | 4 | A fade that starts on a layer whose last fade had finished arms both words. `0x002EFA70` sets each to 1 when it is 0, and `0x022BDD50` to 0 ([Screen fades](../Graphics/screen-fades.md)). |   |
 | 5 | The `eventsync` verbs' polls `0x00355F60` (`0x00ED`) and `0x00355970` (`0x00EE`) set the arrival word to 1 when the auto-test byte is non-zero. | `0x001C3370` |

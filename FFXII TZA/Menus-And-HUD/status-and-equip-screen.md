@@ -308,7 +308,7 @@ case, after a move too, the list then runs the turn⁵.
 
 `0x002C1DA0(flag)` builds the `0xD8`-byte pane `0x002C1E20` at `+0x130` from record 2 of layout unit 6, at
 `StatusAloneBottomX` and `StatusAloneBottomY` ([Screen layouts](screen-layouts.tsv)), moves its seven nodes down by
-3 and keeps the flag at `+0xD0`¹. `0x002C1FF0` rebuilds its contents for the current member:
+3 and keeps the flag at `+0xD0`¹. It builds the nodes from the list `0x00916CE0`², clears bit `0x800` of its `+0x40` and zeroes its `+0xC0`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -316,6 +316,21 @@ case, after a move too, the list then runs the turn⁵.
 | | Code |
 |---|---|
 | ¹ | `0x002C1E6D`-`0x002C1FCB` |
+| ² | `0x00247570`, `0x002C1EC5` |
+| ³ | `0x002C1FC4`-`0x002C1FCB` |
+
+</details>
+
+The pane handles messages 1 and 18 and hands any other to `0x005C5230`¹; message 18 zeroes the
+menu block's `+0x130` and answers 0². `0x002C1FF0` rebuilds its contents for the current member:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C1E30`-`0x002C1E49` |
+| ² | `0x002C1E4E`-`0x002C1E60` |
 
 </details>
 
@@ -745,7 +760,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002814E0`](status-and-equip-screen.md) | calls | [`0x002DEE50`](../Sound-And-Music/music-table.md) (on music table) |
+| [`0x002814E0`](status-and-equip-screen.md) | calls | [`0x002DEE50`](menu-screens.md) (on menu screens) |
 
 **Enemy AI and gambits** (explained on [gambits](../Enemy-AI-And-Gambits/gambits.md), [glossary](../Engine-Core/glossary.md))
 
@@ -763,7 +778,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x002F9F20`](../Items-Equipment-Shops-And-Licenses/equipment.md) Equipment: build recommended loadout for mapped stats (on equipment) | calls | [`0x00320AB0`](../Engine-Core/subsystem-update-flags.md) (on subsystem update flags) |
-| [`0x0031A510`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot by mapped id (on equipment) | calls | [`0x0031B860`](../Battle-Actions/battle-log.md) Battle stats: find owning battle unit (on battle log) |
+| [`0x0031A510`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot by mapped id (on equipment) | calls | [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula) |
 
 **Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md), [global state accessors](../Engine-Core/global-state-accessors.md), [startup constants](../Engine-Core/startup-constants.md))
 
@@ -793,7 +808,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | [`0x002814E0`](status-and-equip-screen.md) | calls | [`0x001E0F20`](menu-lists.md) (on menu lists) |
 | [`0x002C2F90`](status-and-equip-screen.md) | calls | [`0x001E0A10`](status-and-equip-screen.md) |
 | [`0x002C4220`](status-and-equip-screen.md) | calls | [`0x001E0A10`](status-and-equip-screen.md) |
-| [`0x002D3900`](status-and-equip-screen.md) | calls | [`0x001E0A10`](status-and-equip-screen.md)<br>[`0x001E0E30`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x002D3900`](shop-screens.md) (on shop screens) | calls | [`0x001E0A10`](status-and-equip-screen.md)<br>[`0x001E0E30`](../Controls-And-Input/controls.md) (on controls) |
 
 **Items, equipment, shops and licenses** (explained on [equipment list](../Items-Equipment-Shops-And-Licenses/equipment-list.md), [license board screen](license-board-screen.md), [authored data tables](../Game-Files-And-Data-Tables/authored-data-tables.md), [equipment row](../Items-Equipment-Shops-And-Licenses/equipment-row.md), [equipment](../Items-Equipment-Shops-And-Licenses/equipment.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [party table](../Party/party-table.md), [stats](../Damage-And-Battle-Formulas/stats.md))
 
@@ -812,7 +827,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x0031A710`](status-and-equip-screen.md) Battle stats: set equipment slots by mapped id | calls | [`0x0031A510`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot by mapped id (on equipment) |
 | [`0x0031A710`](status-and-equip-screen.md) Battle stats: set equipment slots by mapped id | is called by | [`0x0030FAA0`](../Party/party-data.md) Inventory equipment: restore temporary snapshot and clear backup (on party data) |
 | [`0x0031EA90`](status-and-equip-screen.md) Battle definition: get runtime category by selector | is called by | [`0x00309480`](../Damage-And-Battle-Formulas/stats.md) Equipment: classify candidate loadout compatibility reason (on stats)<br>[`0x003231F0`](status-and-equip-screen.md) Equipment: check primary secondary pair reason by stats index |
-| [`0x003FE720`](status-and-equip-screen.md) | calls | [`0x002F9F20`](../Items-Equipment-Shops-And-Licenses/equipment.md) Equipment: build recommended loadout for mapped stats (on equipment)<br>[`0x0030A4E0`](../Damage-And-Battle-Formulas/stats.md) Equipment: evaluate candidate loadout and build derived stats (on stats) |
+| [`0x003FE720`](menu-screens.md) (on menu screens) | calls | [`0x002F9F20`](../Items-Equipment-Shops-And-Licenses/equipment.md) Equipment: build recommended loadout for mapped stats (on equipment)<br>[`0x0030A4E0`](../Damage-And-Battle-Formulas/stats.md) Equipment: evaluate candidate loadout and build derived stats (on stats) |
 | [`0x003FEAD0`](status-and-equip-screen.md) | calls | [`0x0030A4E0`](../Damage-And-Battle-Formulas/stats.md) Equipment: evaluate candidate loadout and build derived stats (on stats) |
 | [`0x003FF360`](status-and-equip-screen.md) | calls | [`0x002F9F20`](../Items-Equipment-Shops-And-Licenses/equipment.md) Equipment: build recommended loadout for mapped stats (on equipment)<br>[`0x0031A300`](status-and-equip-screen.md) Battle stats: clear all equipment slots by mapped id<br>[`0x0031A710`](status-and-equip-screen.md) Battle stats: set equipment slots by mapped id<br>[`0x003231F0`](status-and-equip-screen.md) Equipment: check primary secondary pair reason by stats index |
 | [`0x003FFA20`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | calls | [`0x0031A510`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot by mapped id (on equipment) |
@@ -852,7 +867,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | [`0x002527B0`](dialogs.md) (on dialogs) | is called by | [`0x00579420`](status-and-equip-screen.md) |
 | [`0x00254A10`](text-string-tables.md) (on text string tables) | is called by | [`0x002B0280`](text-drawing.md) (on text drawing)<br>[`0x002D2DB0`](widgets.md) (on widgets) |
 | [`0x00264150`](status-and-equip-screen.md) | is called by | [`0x002BAF80`](widgets.md) (on widgets) |
-| [`0x002D3900`](status-and-equip-screen.md) | is called by | [`0x00578450`](../Game-Files-And-Data-Tables/quest-menu-files.md) (on quest menu files)<br>[`0x00579420`](status-and-equip-screen.md) |
+| [`0x002D3900`](shop-screens.md) (on shop screens) | is called by | [`0x00578450`](../Game-Files-And-Data-Tables/quest-menu-files.md) (on quest menu files)<br>[`0x00579420`](status-and-equip-screen.md) |
 | [`0x00368240`](status-and-equip-screen.md) | is called by | [`0x002D2DB0`](widgets.md) (on widgets) |
 
 **Game files and data tables** (explained on [binmenu images](../Game-Files-And-Data-Tables/binmenu-images.md))

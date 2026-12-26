@@ -213,7 +213,9 @@ returns bit `0x1` of the entry's upper half¹. Section 3 has no such reader.
 </details>
 
 `0x00474070(text, a, b, c, d, record)` builds a `0x1D8`-byte widget with procedure `0x00474100`¹
-from the string and the verb's other four arguments; `unkCall_5b6` passes its script record's `+0xB0` as `record`². The widget's procedure `0x00474100`:
+from the string and the verb's other four arguments; `unkCall_5b6` passes its script record's `+0xB0` as `record`². The creation block `0x00474070` gives `0x00244F50` holds a dword 0 at `+0x00`, the text pointer
+at `+0x08` and at `+0x10` a pointer to the four dwords a, b, c and d in that order³. The
+widget's procedure `0x00474100`:
 
 <details>
 <summary>Where in the code</summary>
@@ -222,6 +224,7 @@ from the string and the verb's other four arguments; `unkCall_5b6` passes its sc
 |---|---|
 | ¹ | `0x00244F50`, `0x004740D3` |
 | ² | `0x00354628`-`0x00354644` |
+| ³ | `0x00474083`-`0x004740CB` |
 
 </details>
 
@@ -299,6 +302,36 @@ returns 0².
 | `fieldsignmes` | `0x178` | `0x00356B70` | 2 | the actor's name text (`0x00269F20`) |
 | `fieldsign` | `0x176` | `0x00355A00` | 3 | the actor's name text, from the caption id in the sign record `0x002642C0` returns (`0x00355A90`-`0x00355AAD`); the empty string at `0x02F8F2A0` when that id is negative (`0x00355AC3`-`0x00355AD0`), and no change when there is no record (`0x00355A2E`) |
 | `fieldsignmesbyid` | `0x179` | `0x00357120` | 3 | the actor's name text: the text id it pops (`0x00267E10`, `0x00357140`), read from the current manager record `[0x02099D70]` (`0x002640C0`) through `0x00264D90` (`0x0035714A`) and stored by `0x00269F20(actor, text, 0)` (`0x00357167`) |
+
+`setfieldsign` pops the text id and then a second value¹ and calls
+`0x003DF760(0x003589B0(calling actor), entry, second value, +0xB0 of the manager record, text)`².
+The entry is 6 when the dword `+0x28` of the manager record `0x002640C0` returns is 0 and 7 otherwise³, and the text is `0x00264D60(manager record, text id)`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00354F43`-`0x00354F52` |
+| ² | `0x00354F75`-`0x00354F8E` |
+| ³ | `0x00354F66`-`0x00354F81` |
+| ⁴ | `0x00354F59`-`0x00354F61` |
+
+</details>
+
+`0x003E8F50` and `0x003E9000` are jumps to `0x00408640` and `0x00408960` with the manager record's `+0xB0` in place of the
+record and the other arguments unchanged¹; `setgaugecounterlabel` and
+`setgaugetimerlabel` reach them by a jump too².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E8F50`-`0x003E8F57`, `0x003E9000`-`0x003E9007` |
+| ² | `0x00352A87`, `0x00353527` |
+
+</details>
 
 `0x00269F20(actor, text, 0)` stores the text at the actor's `+0xF8` and 0 at `+0x100`; that is the
 literal name an actor with a negative name id shows ([NPC names](../Characters-And-Objects/npc-names.md)).
@@ -385,7 +418,7 @@ On both paths `0x002B32D0` ends by setting `+0x90` to the negated signed byte `+
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 1 call with 1 other topic</summary>
+<summary>Show the 4 calls with 3 other topics</summary>
 
 **Saving, loading and settings** (explained on [resource arena and relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md))
 
@@ -394,5 +427,21 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00245020`](../Menus-And-HUD/widgets.md) (on widgets) | is called by | [`0x00280140`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) |
+
+**Battle actions** (explained on [game over](../World-Areas-And-Travel/game-over.md), [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x003589B0`](../Graphics/effect-anchors-and-targets.md) Actor handle: encode registry entry (on effect anchors and targets) | is called by | [`0x00319F50`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle actor timeline event (on ko and game over)<br>[`0x00325260`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle action timeline event (on ko and game over) |
+
+**Gameplay** (explained on [bestiary](../Enemy-Spawning/bestiary.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x003589B0`](../Graphics/effect-anchors-and-targets.md) Actor handle: encode registry entry (on effect anchors and targets) | is called by | [`0x0031ADB0`](../Movement-And-Pathfinding/animation-driven-movement.md) (on animation driven movement) |
 
 </details>

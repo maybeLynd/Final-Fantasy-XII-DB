@@ -78,6 +78,21 @@ are then zeroed⁴.
 
 </details>
 
+`0x00616420(element)` runs the wait `0x0062B020` and the release `0x0062B7B0`¹, frees the ring array
+`+0x20` with `0x00584730` only while bit `0x80000000` of the count `+0x18` is clear, the count is above 1 and the
+pointer is non-null², zeroes both³ and ends in a jump to `0x0016D6A0`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00616432`, `0x0061643B` |
+| ² | `0x00616441`-`0x00616461` |
+| ³ | `0x00616469`, `0x0061646D` |
+
+</details>
+
 The constructor then runs the first two again on the block images inside the two snapshot slots at `+0x4E0` and
 `+0xA78` (a slot is `0x598` bytes and carries the block image at its `+0x110`, so the copies sit
 at `+0x5F0` and `+0xB88`), so that the first frame's comparison has something to compare against.
@@ -161,6 +176,20 @@ becomes an absent entry of the map.
 | | Code |
 |---|---|
 | ¹ | `0x002001F0`, `0x001FF6CF`-`0x001FF713` |
+
+</details>
+
+`0x002001F0(value)` switches on the value's kind dword `+0` and returns for a kind above 5 (`0x002001FF`-`0x00200205`, table
+`0x002002C0`). It frees the payload `+8` through `0x00809950`: kind 0 a string object of `0x20` bytes after its own
+buffer, kind 1 four bytes, kind 2 eight bytes, kind 3 a map of `0x38` bytes after `0x00200140`, kind 4 `0x20` bytes
+after `0x001C36F0`, kind 5 one byte. A null payload of kind 0, 3 or 4 frees nothing¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0020021F`, `0x0020026B`, `0x0020028B`, `0x002002AB` |
 
 </details>
 
@@ -537,12 +566,121 @@ last slot's far plane to `+0x460`¹.
 
 </details>
 
+`0x001EF6D0(object, _, camera block)` ignores its second argument. It copies the camera block's three rows at `+8`,
+`+0x18` and `+0x28` into the object: the fourth floats to `+0x98`, `+0x9C` and `+0xA0` with `+0xA4` = 0, and the first
+three of each row to `+0xA8`, `+0xB8` and `+0xC8` with `+0xB4` = `+0xC4` = 0 and `+0xD4` = 1.0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EF724`-`0x001EF81D` |
+
+</details>
+
+The light matrix is kept at object `+0xABC`. When the three floats `+0xDC`, `+0xE0` and `+0xE4` are all equal to 0.0
+it is the identity¹. Otherwise it is the inverse² of what `0x001EB4B0` builds from
+the vector at `+0xDC`, a zero vector and (0, -1, 0), with the three floats at `+0xAEC` zeroed afterwards³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EF8AB`-`0x001EF979` |
+| ² | `0x00185AF0` |
+| ³ | `0x001EF985`-`0x001EFA5E` |
+
+</details>
+
+The range is the camera block's `+0xC4` less its `+0xC0`, held at 1000.0 or below¹. For slot n
+below the count `+0x13C` the slice starts at 0.0 while `+0x8B0` is non-zero. While it is 0 the start is the larger of
+`+0x804 + 4n` and, for n above 0, range × `+0x86C + 4n`². The slice ends at the larger of
+`+0x808 + 4n` and range × `+0x870 + 4n`³. The near plane `+0xC0` is added to both.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EFA94`-`0x001EFAB0` |
+| ² | `0x001EFB03`-`0x001EFB3C` |
+| ³ | `0x001EFB47`-`0x001EFB6C` |
+
+</details>
+
+The angle given to `0x001EF560` is 45.0¹. The camera block's `+0xD0` replaces it while byte `+0xAFC` is 0,
+and once when byte `+0xAFD` is set, which clears that byte². With `k` the float `0x3D567750`
+(0.0524), the call gets `0x00861F4A(angle / k) * k`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00902EF0` |
+| ² | `0x001EFB71`-`0x001EFB9E` |
+| ³ | `0x001EFBA6`-`0x001EFBCF` |
+
+</details>
+
+Per slot it stores the slice end in object `+0x850 + 4n`¹ and the slot camera's far less near in
+`+0x860 + 4n`², which `0x001F0AD0` copies to the block's `+0x390 + 4n` and `+0x3A0 + 4n`. It stores the
+camera's near `+0xC0`, far `+0xC4`, height `+0xD0` and width over height `+0xC8`, calling the camera's vtable slot
+`+8` after the near, after the far and once after both the height and the ratio³, and runs
+`0x0018A120(object + 0x150 + n × 0xD8)`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001F04D5` |
+| ² | `0x001F0456` |
+| ³ | `0x001F0467`-`0x001F04A2` |
+| ⁴ | `0x001F04A5`-`0x001F04B9` |
+
+</details>
+
+The shadow map height `+0x848` gives the texel size¹. While byte `+0x8A8` is set the slot's
+bounds become `0x008098C0(bound / texel) * texel`². The depth bounds are picked by `+0x8B4`, with
+separate arms for 2 and for 0 or 3³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EFED1`, `0x001EFF52` |
+| ² | `0x001F00E1`-`0x001F0244` |
+| ³ | `0x001F0249`-`0x001F02A2` |
+
+</details>
+
 For a slot camera `0x001EF6D0` takes the eight corners of its view volume from `0x001EF560(out, fov, aspect, near,
 far)`: four at the depth `-2 x near x far / (near + far)` and four at `-far`, each with y = ±depth / tan(pi/2 -
 fov/2), x = ±y x aspect and w = 1. `0x001F0A00`, from `0x00169580`, `0x001EF280` and `0x006ACEE0`, builds an
 orthographic matrix with `0x001F05B0(out, left, right, bottom, top, near, far)`: scales `2 / (right - left)`,
 `2 / (top - bottom)` and `1 / (near - far)`, offsets `-(left + right) / (right - left)`, `-(top + bottom) /
 (top - bottom)` and `near / (near - far)`.
+
+The element constructor of the eight slot cameras, `0x001EF280`, runs `0x00184E60` on the camera's `+8`, stores the vtable
+`0x00902ED8` and 1.0 in `+0xC8` and `+0xD0`, and runs `0x001F0A00`¹. The construct slot
+`0x006ACEE0(_, camera)` does the same for a non-null camera and returns 1. `0x001F1600(v)` builds the shadow object the
+way `0x001F0850` does when `0x01F82EA8` is null² before it stores its four floats in the block's
+`+0x3C0` to `+0x3CC`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EF28D`-`0x001EF2B3` |
+| ² | `0x001F1604`-`0x001F1650` |
+| ³ | `0x001F1657`-`0x001F1680` |
+
+</details>
 
 At start-up the application set-up `0x00186CD0` gives the shadow object¹ its map size through
 `0x001F0570`: the Shadows setting's pair (`0x001DE5A0` on `[0x01F82D20]`) as its high half at `+0x844` and its low
@@ -554,6 +692,60 @@ half at `+0x848`.
 | | Code |
 |---|---|
 | ¹ | `0x001F0850` |
+
+</details>
+
+`0x001F0850` returns `[0x01F82EA8]` when it is non-null. Otherwise it asks `0x00210EC0` for `0xB08` bytes, runs the
+constructor only on a non-null block and stores the result, null included, in `0x01F82EA8`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001F0869`-`0x001F0886` |
+
+</details>
+
+The constructor `0x001EF2D0` stores¹: the enable byte `+0` = 1; the two map pointers `+8` and
+`+0x10` = 0, the qwords `+0x18` and `+0x30` = `0xFF` and `+0x20`, `+0x28`, `+0x38` and `+0x40` = 0; the byte `+0xD8` =
+0; `+0x138` = 4 and the slot count `+0x13C` = 3; `+0x140` = 0.6 and `+0x144` = 0.7; `+0xEC` to `+0xF4` = 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EF2DC`-`0x001EF489` |
+
+</details>
+
+It also stores `+0x808`, `+0x80C`, `+0x810` = 5.0, 10.0, 30.0; `+0x828` = 20.0, `+0x82C` = 0, `+0x830` = 5.0 and
+`+0x834` = 0; the byte `+0x838` = 0 and `+0x83C` to `+0x843` = 0; the map size `+0x844` = `+0x848` = `0x400` and the
+request `+0xB00` = `+0xB04` = `0x400` with byte `+0xAFE` = 0.
+
+It builds the eight slot cameras at `+0x148`, `0xD8` bytes apart, with the array helper `0x00808FE4`, the element
+constructor `0x001EF280` and the destructor `0x001EF4A0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EF344` |
+
+</details>
+
+It also stores `+0x868` = 0 and `+0x86C` = 1.0; the partitions `+0x870`, `+0x874`, `+0x878` = 0.008, 0.016, 0.035;
+`+0x890` = 7 and `+0x894` = 3; `+0x898` = 0.0002¹; `+0x8A0` = 1 and `+0x8A4` = 0.1; byte `+0x8A8` = 1;
+`+0x8AC` = 0, `+0x8B0` = 1, `+0x8B4` = 3 and `+0x8B8` = 0; `+0x118` to `+0x12F` = 0 and `+0x130` = `+0x134` = 6.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x3951B717` |
 
 </details>
 
@@ -576,14 +768,45 @@ by `0x001FB310`), `+0x42C` (the area loader) or `+0x42D`:
 | `+0x404`, `+0x408` | object `+0x830`, `+0x82C` |
 | `+0x40C` | object `+0x138` |
 | `+0x410` | object `+0x8B8` != 0 |
+| `+0x418` | object `+0x118` |
 | `+0x41C`, `+0x420` | -n/2 and n/2 + 1 for n = the PCF size `+0x890` capped at 7 |
 | `+0x424`, `+0x428` | the same of `+0x894` |
 | `+0x430`, `+0x434` | object `+0x140`, `+0x144` |
 
-`0x001F0AD0` also services the map resize request at object `+0xAFE`: when either map exists it passes object
-`+8` and `+0x10` to `0x001EEE80`¹, then copies the requested size `+0xB00`, `+0xB04` to
-`+0x844`, `+0x848`². While the enable byte `+0` is set, a null map at `+8` or `+0x10` is
-created by `0x001EE040` with `0x02CF7480` / `0x02CF79C0`³. It ends in `0x001F06D0` when the
+`0x001F0AD0(object, pass object +8, camera block)`¹ also services the map resize request at
+object `+0xAFE`. When either map exists it first calls slot `+0x10` of the second argument's vtable and `0x00610330` on
+it², then passes object `+8` and `+0x10` to `0x001EEE80` with three times the requested `+0xB00`
+and with `+0xB04`³. With or without a map it copies the requested size `+0xB00`, `+0xB04` to
+`+0x844`, `+0x848` and clears `+0xAFE`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00187D0A`-`0x00187D64` |
+| ² | `0x001F0B07`-`0x001F0B13` |
+| ³ | `0x001F0B18`-`0x001F0B45` |
+| ⁴ | `0x001F0B4A`-`0x001F0B62` |
+
+</details>
+
+While the enable byte `+0` is set, a null map at `+8` or `+0x10` is created by
+`0x001EE040(3 × +0x844, +0x848, 0x02CF7480 or 0x02CF79C0, 0, 0, 0)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001F0B6E`-`0x001F0BD5` |
+
+</details>
+
+After the scalars it stores in `+0x28` the first qword of the map `+0x10`, or 0 when that map's byte `+8` is non-zero,
+when the map is set, and zeroes `+0x20` and the dword `+0x1C` in either case¹. For a set map
+`+8` the same value goes to `+0x40`, with `+0x38` and the dword `+0x34` zeroed². `+0x48` takes
+`+0x11C`, or 1 while the enable byte is 0³. It ends in `0x001F06D0` when the
 enable byte `+0` is set. No developer-menu arm touches this range.
 
 <details>
@@ -591,9 +814,9 @@ enable byte `+0` is set. No developer-menu arm touches this range.
 
 | | Code |
 |---|---|
-| ¹ | `0x001F0B2C`, `0x001F0B45` |
-| ² | `0x001F0B50`, `0x001F0B5C` |
-| ³ | `0x001F0B98`, `0x001F0BD0` |
+| ¹ | `0x001F1437`-`0x001F1459` |
+| ² | `0x001F145C`-`0x001F1476` |
+| ³ | `0x001F1549`-`0x001F1556` |
 
 </details>
 
@@ -602,6 +825,54 @@ enable byte `+0` is set. No developer-menu arm touches this range.
 `0x006084B0` builds a `0x598`-byte snapshot for the frame: the block's `+0x000` to `+0x18F` sixteen
 bytes at a time into snapshot `+0x110`, `+0x190` to `+0x44F` in one `0x005DEC50` copy into snapshot
 `+0x2A0`, and `+0x450` to `+0x470` field by field.
+
+`0x006084B0(snapshot, a, b, c)` fills the snapshot's first `0x110` bytes from its other arguments. `+0x00` to `+0x3F` is
+a's `+0x30` to `+0x6F`¹, whose two depth terms `+0x28` and `+0x38` `0x00678B50` then rewrites
+from a's near `+0xB8` and far `+0xBC`². `+0x80` to `+0xAF` is a's `+0x00` to `+0x2F`³; `+0x40` to `+0x7F` is the `0x001854C0` product of the snapshot's first matrix and the 4 × 4
+built from `+0x80`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006084D5`-`0x00608549` |
+| ² | `0x0060855C` |
+| ³ | `0x00608561`-`0x006085D2` |
+| ⁴ | `0x0060869B`-`0x00608703` |
+
+</details>
+
+`+0xB0` to `+0xDF` is the `0x30` bytes at `[a + 0xB0]`, or a fixed default when that pointer is null¹. `+0xE0` and `+0xE4` are a's `+0xB8` and `+0xBC`; `+0xE8` and `+0xEC` are c's dwords `+0x14`
+and `+0x18` as floats². `+0xF0` to `+0xF8` are b's first three floats with `+0xFC` = 0,
+`+0x100` is b's qword `+0x48` and `+0x108` b's dword `+0x50`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00608706`-`0x006087C5` |
+| ² | `0x006087CB`-`0x006087FA` |
+| ³ | `0x00608802`-`0x0060883F` |
+
+</details>
+
+It then calls every pointer of the block's callback vector, from `[0x02CB8FE0]` up to `[0x02CB8FE8]`, and calls nothing
+when the begin is above the end¹. The block copy takes `+0x000` to `+0x0CF` in 13 moves and
+`+0x0D0` to `+0x18F` in 12². The field-by-field tail takes `+0x450`, `+0x454`, `+0x458`,
+`+0x460`, the byte `+0x464`, `+0x468`, `+0x46C` and `+0x470`, not `+0x45C`, and stores 0 in the snapshot's `+0x590`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00608846`-`0x0060887C` |
+| ² | `0x00608885`-`0x0060898B` |
+| ³ | `0x0060899E`-`0x00608A27` |
+
+</details>
 
 `0x00604750` builds that snapshot on its stack (the defaults of `0x005DC580` and `0x005DC430` first,
 then `0x006084B0` over them), takes the lock at `+0x4B0` (`0x005CD4F0` / `0x005CD820`), and compares
@@ -617,6 +888,66 @@ word (a `Sleep(1)` loop) and rewrites the constant buffer.
 |---|---|
 | ¹ | `0x006048E1`-`0x006048EE` |
 | ² | `0x005DF3E0` |
+
+</details>
+
+`0x00604750(object, a, b, c)` hands its last three arguments to `0x006084B0`¹. Its own stores into
+the stack snapshot, at the block's word `+0x42C` 0, `+0x438` to `+0x447` 0, `+0x448` 1.0, `+0x450` 0, `+0x454` -0.5,
+`+0x458` and `+0x460` 0.5, the byte `+0x464` 1 and `+0x468` 7.0², all lie in what `0x006084B0`
+writes next, as do the two constructors' values. None of them reaches the comparison.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00604869`-`0x00604879` |
+| ² | `0x006047F2`-`0x00604861` |
+
+</details>
+
+`0x005DEC50` copies the block's `+0x190` to `+0x44F` field by field, leaving out the dword `+0x3DC` and the bytes
+`+0x42E` and `+0x42F`¹. No call writes the snapshot's `+0x10C` to
+`+0x10F`, `+0x4EC` to `+0x4EF`, `+0x53E` and `+0x53F`, `+0x56C` to `+0x56F`, `+0x575` to `+0x577`, `+0x584` to
+`+0x58F` or `+0x594` to `+0x597`, so the `0x598`-byte comparison takes those bytes as the stack holds them.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005DF266`-`0x005DF278`, `0x005DF356`-`0x005DF376` |
+
+</details>
+
+The ring entries are `[+0x490]` + index × the word `+0x488`. When the snapshot equals the slot the answer is the
+entry of the unchanged index¹. When it differs, the wait calls `0x005CCB80(1)` while the entry's
+dword `+4` is non-zero and then stores the word `+0x488` in the entry's dword `+0`². The lock
+is released on both paths³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006048CB`-`0x006048DC` |
+| ² | `0x00604938`-`0x00604966` |
+| ³ | `0x00606503`-`0x00606506` |
+
+</details>
+
+After the buffer it walks the parameter array: the count is `+0x478` without bit `0x80000000`, and the `0x18`-byte
+entries start at `[+0x480]`¹. The entry's byte `+2` is the kind. A kind above `0x16` is
+skipped, and the 23 others each pick a value and pass it to `0x0060E7A0` with the ring entry (`0x0060614C`-`0x00606164`,
+`0x00606466`-`0x00606469`, table `0x00606574`). The arm that passes b itself skips `0x0060E7A0` when b is null².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006060D0`-`0x0060611B` |
+| ² | `0x006063CE`-`0x006063DA` |
 
 </details>
 
@@ -680,6 +1011,19 @@ One row per field of graphics-settings.tsv, 276 rows.
 | `consumers` | the `SceneWideParameterConstantBuffer` variable the field feeds, with its offset and size, and how many of the shipped program codes that declare the variable mark it as used |
 | `visible_effect` | the shader files whose programs read the variable and how many programs and variant files that is (271 rows); `switches subsurface scattering` for `+0x464`; `-` on the four fields no program reads |
 | `inert_when` | when a change has no effect: `-` on 271 fields; `always: no shipped program reads the variable` on `+0x41C`, `+0x424`, `+0x42D` and `+0x460`; on `+0x094`, that every store after the constructor's 1 (`0x005DC67A`) writes 0 (`0x001A2130`, `0x001A5B00`) |
+
+`0x001A5B00(object, v)` stores v in the object's dword `+0x2F8`. For v = 0 it clears the object's byte `+0x2E5` and the
+block's byte `+0x094`¹; for any other v it sets `+0x2E5` to 1 and still writes 0 to `+0x094`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001A5B0A`, `0x001A5B10` |
+| ² | `0x001A5B17`, `0x001A5B1E` |
+
+</details>
 
 ### The tonemap byte
 
@@ -1064,6 +1408,20 @@ begin⁴.
 
 </details>
 
+`0x001C7290` also zeroes `0x01F81284`, `0x01F81410` and the bytes `0x01F81414` and `0x01F81415`¹, sets
+`0x01DF6E4C` to (`[0x01F813F8]` + 1) mod 2², runs `0x00202880` on the four values at `0x01F813A8`,
+`0x01F813B8`, `0x01F813D8` and `0x01F813E8`, and ends with `0x001C7940(0x01F81328)`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001C72E5`-`0x001C72F7` |
+| ² | `0x001C72FD`-`0x001C731A` |
+
+</details>
+
 `0x001C3C30(mode)` also keeps three words of its own, in the zero-filled tail of `.data`:
 
 | Global | Type | Start | Meaning | Set by | Read by |
@@ -1071,6 +1429,34 @@ begin⁴.
 | `0x01F813FC` | `i32` | 0 | the mode of the last cutscene settings run that `0x001C3D50` reported done; a call with the same mode and no swap pending returns at once (`0x001C3CE8`-`0x001C3CF2`) | `0x001C3C30` (`0x001C3D3E`) | `0x001C3C30` (`0x001C3CE8`, `0x001C3D33`) |
 | `0x01F81410` | `i32` | 0 | the scene-map swaps still to make: a mode-0 call with the swap byte set takes one and flips the scene-map index `0x01F813F8` between 0 and 1 (`0x001C3CFC`-`0x001C3D20`) | `0x001C5930` (`0x001C5EB1` 2; `0x001C5ECB` 1, or 2 while `0x01F81414` is set); `0x001C6E20` (`0x001C71D0` 2; `0x001C71EA` the same 1 or 2); `0x001C7290` (`0x001C72EB` 0); `0x001C3C30` (`0x001C3D20`) | `0x001C3C30` (`0x001C3CFC`) |
 | `0x01F81414` | `u8` | 0 | the swap byte: set by a mode-0 call that finds the countdown `0x01F81284` at 1, as it steps it to 0 (`0x001C3CB4`-`0x001C3CD9`); cleared when the last pending swap is taken (`0x001C3D26`) | `0x001C3C30` (`0x001C3CD9`, `0x001C3D26`); `0x001C7290` (`0x001C72F1` 0) | `0x001C3C30` (`0x001C3CC8`, `0x001C3CE1`); `0x001C5930` (`0x001C5EBD`); `0x001C6E20` (`0x001C71DC`) |
+
+Only a mode-0 call runs the opening steps. While byte `0x01F81280` is set and byte `0x01F81281` is clear it runs
+`0x001FEC30(0x01F812D0, 0x01F813A8 + [0x01F813F8] * 0x10)` and copies the name with
+`0x001A5760(0x01F812E0, [0x01F81338], [0x01F81340])`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001C3C46`-`0x001C3C8E` |
+
+</details>
+
+While byte `0x01F81415` is set it clears the byte and flips `0x01DF6E4C` between 0 and 1¹. The
+countdown `0x01F81284` is stepped only while it is above 0. After those steps the call goes on to `0x001C3D50(mode)` when
+`0x01F813FC` differs from the mode or the swap byte is set, and stores the mode in `0x01F813FC` only when `0x001C3D50`
+answers non-zero².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001C3C93`-`0x001C3CAE` |
+| ² | `0x001C3D2C`-`0x001C3D3E` |
+
+</details>
 
 No other instruction reaches the string's words: no other RIP-relative, image-base-relative or disp32 reference names them,
 and the string's address is taken only at `0x001C3C80` and `0x001C3EA6`.

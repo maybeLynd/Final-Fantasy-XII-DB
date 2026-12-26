@@ -76,7 +76,7 @@ For one call the meter does, in order:
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | Computes the new saturating total. |   |
-| 2 | Calls `0x00315E90(kind)`, the achievement check, which reads the total stored so far, before the new one is written. | `0x00316760` |
+| 2 | Calls `0x00315E90(kind)`, the achievement check, called at `0x00316BC1`, which reads the total stored so far (through `0x00316760`, called at `0x00315F34`), before the new one is written. |   |
 | 3 | Stores the new total. | `0x00316BF0` |
 
 ### The achievement check
@@ -323,7 +323,8 @@ Every function that changes gil: the callers of the setter and of its two wrappe
 | `0x003112F0` | `0x00311A9E` | applies a result: when the result's dword `+0x08` is non-zero, gil = max(gil - value, 0) (`0x00311A84`-`0x00311A9E`) |
 | `0x003058B0` | `0x003058B5` (jump) | sets gil to 99,999,999 (`mov ecx, 0x05F5E0FF; jmp 0x00254EE0`); called from `0x001D3E9C`, `0x0023E168` and `0x00240BAE` |
 
-The reward record applier `0x003F4AA0` is called only by `0x00290130`, which fetches the record¹, applies it and posts message `0x100`². `0x00290130` is reached through the
+The reward record applier `0x003F4AA0` is called only by `0x00290130`, which fetches the record¹, applies it and posts message `0x100`². `0x003F8C60(bundle, v, ...)` stores v at the bundle's
+`+0x24` and jumps to `0x003F4C30` with the other arguments unchanged, so its answer is `0x003F4C30`'s³. `0x00290130` is reached through the
 thunk `0x002E1A50` (`jmp 0x00290130`), called at `0x00344C9A` in `0x00344C60`, the Start handler of the script
 verb `questresultwindow` (`0x37C`).
 
@@ -334,6 +335,7 @@ verb `questresultwindow` (`0x37C`).
 |---|---|
 | ¹ | `0x003F8C60` |
 | ² | `0x003F4BD0` |
+| ³ | `0x003F8C60`-`0x003F8C63` |
 
 </details>
 

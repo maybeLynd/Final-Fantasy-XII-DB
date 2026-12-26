@@ -158,6 +158,19 @@ and fill `0x140`-byte records, and `0x0019F6F0` destroys the pool.
 
 </details>
 
+`0x001A1130(vector, n)` compares `n`, unsigned, with the present count `(end - begin) / 0x140`: above it, it adds
+`n - count` zero-started records at the end through `0x0019FC30`; at or below it, it jumps to `0x001A08F0` with the
+address of record `n` and the end, which drops the records from `n` on¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001A1137`-`0x001A119F` |
+
+</details>
+
 ### Queuing a request
 
 A caller fills the record (kind, callback, argument, the thread byte, the path) and files it:
@@ -221,7 +234,7 @@ work, `0x001A07EA`), delivers the completion and returns the record to the pool 
 | Kind | Body | What it does |
 |---|---|---|
 | 1 | `0x0019CB20` | loads the `.phyre` file at `+0x20` through the asset manager (`0x0019CE20()`, then `0x0019CB20(asset manager, record + 0x20, 0)`), stores the result at `[+0x120]` with no null test of `+0x120`, so a null `+0x120` faults (`0x001A082E`), and, when `+0x128` is set, writes 1 to the byte it points to |
-| 2 | `0x001A0CF0` | opens `+0x20` (selector 1), seeks to the offset `+0x128` (its low 32 bits, `0x001A0D4C`) before it tests the open (`0x0059D920`, `0x001A0D61`), reads `+0x130` bytes (or the file's size, `0x001FDF70`, when that 64-bit word is `FFFFFFFF`, `0x001A0D2B`-`0x001A0D41`) into `+0x120`, and puts the byte count, or `FFFFFFFE` when the file did not open, in `+0x10` (`0x001A0D87`); it then closes the stream (`0x0059BD40`, `0x001A0D90`) and, after the appendix step, destroys it (`0x00598100`, `0x001A0E32`) |
+| 2 | `0x001A0CF0` | opens `+0x20` (selector 1), seeks to the offset `+0x128` (its low 32 bits, `0x001A0D4C`) before it tests the open (`0x0059D920`, `0x001A0D61`), reads `+0x130` bytes (or the file's size, `0x001FDF70`, when that 64-bit word is `FFFFFFFF`, `0x001A0D2B`-`0x001A0D41`; only the low 32 bits of either go to the read, `0x001A0D6A`) into `+0x120`, and puts the byte count, or `FFFFFFFE` when the file did not open, in `+0x10` (`0x001A0D87`); it then closes the stream (`0x0059BD40`, `0x001A0D90`) and, after the appendix step, destroys it (`0x00598100`, `0x001A0E32`) |
 | 3 | `0x001A0E50` | the same read from the already open stream at `+0x138`, which it leaves open |
 | 4 | `0x001A0F80` | reads the whole file (the stream's size word `+0x1C` less its position `+0x18`, `0x001A0FCD`-`0x001A0FD6`) into a new block one byte longer (`malloc`, `0x0085E730`), zero-terminates it, stores the block at `[+0x120]` and, when `+0x128` is set, the end at `[+0x128]`; an unopened file stores 0 (`0x001A0FC4`). Neither store through `+0x120` tests it for null, and the block is not tested: a null block is passed to the read (`0x001A0FFD`) and the terminator goes to the address equal to the size (`0x001A1008`), which faults for a size below `0x10000` |
 
@@ -342,7 +355,16 @@ so its callback has run when `0x001D6FB0` returns.
 
 The callback `0x001D6D70` writes the byte count through `0x01F82CC0` and clears it. `0x002DF880(kind, id, buffer,
 n)` copies the same path into a buffer, at most n characters and a terminator, and returns −1 for an id
-with no path.
+with no path. The count is the callback's first argument, stored as a dword; with `0x01F82CC0` null it stores nothing¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001D6D70`-`0x001D6D7E` |
+
+</details>
 
 Its one caller, the map-pack loader `0x00377DC0`, takes the file name from that path to
 build the loose effect bank path `PS2Data\efb\<name>.efb`
@@ -440,7 +462,6 @@ nothing, and clears the started byte `+0x20`⁵.
 
 The destructor `0x0019F930` reinstalls the `AsyncLoadManager` vtable¹, calls it and then destroys the
 pool², frees the completion vector's block through its allocator `+0xB0` when its begin is non-null³, and frees any list nodes left through the list allocator `+0x60`⁴.
-This body does not free the manager's own block.
 
 <details>
 <summary>Where in the code</summary>
@@ -451,6 +472,20 @@ This body does not free the manager's own block.
 | ² | `0x0019F6F0` |
 | ³ | `0x0019F970`-`0x0019F9AF` |
 | ⁴ | `0x0019F9C0`-`0x0019F9DB` |
+
+</details>
+
+The vector free is given the begin `+0x98` and the size `(+0xA8 - +0x98) / 0x18 * 0x18`, whole `0x18`-byte elements up
+to the capacity end¹; the list is walked from the head at `+0x50` and each node is freed as
+`0x18` bytes². This body does not free the manager's own block.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0019F97F`-`0x0019F9AF` |
+| ² | `0x0019F9B4`-`0x0019F9D4` |
 
 </details>
 

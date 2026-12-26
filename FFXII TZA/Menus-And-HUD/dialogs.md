@@ -218,6 +218,74 @@ callers are `0x0027A353`, also in the battle menu, and `0x00229095`.
 
 </details>
 
+### The question box
+
+The question box `0x0023E020` keeps its kind in the byte `+0xC0`, `0x24` to `0x2C`, its owner at `+0xD0` and a close
+countdown at `+0xD8`.
+
+Message 1 sets it up with `0x0023D4F0(box, record byte 0, record byte 1)`, takes the owner from the record's `+0x08`,
+sets the countdown `+0xD8` to 0¹, opens under the root at `0x0208EA28` and builds the text from the title
+`0x4BE` and a body by kind: `0x894`, `0x895`, `0x896`, `0x897`, `0x898`, `0x891`, `0x89A` and `0x89B` for the kinds
+`0x24`, `0x25`, `0x27`, `0x28`, `0x29`, `0x2A`, `0x2B` and `0x2C`, and no text for any other kind².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0023E2C6` |
+| ² | `0x0023E29C`-`0x0023E3A6`, `0x0023E37B` |
+
+</details>
+
+It then opens the question with `0x003948B0(box, box + 0xDC, 0x6021071, options)`, the options zeroed but for bit `0x10`
+of `+0x48`¹. Message 2 counts `+0xD8` down while `0x001EDEC0([+0xB4])` answers non-zero and
+closes the box with `0x00244F00` at 0². Messages `0xF` and `0x12` send `0x1B` and `0x1C` with the
+kind to the owner through `0x00247510`³. Any other message goes on to `0x005C5230`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0023E3AB`-`0x0023E3D2` |
+| ² | `0x0023E25F`-`0x0023E292` |
+| ³ | `0x0023E073`-`0x0023E0A5` |
+| ⁴ | `0x0023E066`-`0x0023E069` |
+
+</details>
+
+Message `0xC` with `0x8100` is Yes. Kind `0x24` calls `0x00305A00`, `0x0027EC40` and `0x00283270(1)`; `0x25` calls
+`0x003058B0`; `0x27` and `0x28` call `0x0017E530` and `0x0017E050`; `0x29` calls `0x0017E520`, `0x001E0F70`, `0x00287C20`,
+`0x002B5C90` and `0x0022A4F0`¹. Kind `0x2A` sends the owner's procedure the message `0xD` with
+`0x2CA1` and the byte `+0xC2`, kind `0x2B` the message `0xD` with `0x2CA5`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0023E136`-`0x0023E194` |
+| ² | `0x0023E1C9`-`0x0023E1EB`, `0x0023E0E4`-`0x0023E116` |
+
+</details>
+
+Kind `0x2C` sends the owner `0xD` with `0x2CA5` and then the screen at `0x0208E6C0`, when there is one, `0xD` with
+`0x2CA6` and 5¹. With `0x8101`, No, the kinds `0x27`, `0x28`, `0x2B` and `0x2C` send the owner
+`0xD` with `0x2CA4`, and kind `0x2A` sends `0xD` with 0 and the byte `+0xC2`². Either answer
+sets the countdown `+0xD8` to 12³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0023E1F0`-`0x0023E24E` |
+| ² | `0x0023E0C5`-`0x0023E134` |
+| ³ | `0x0023E250` |
+
+</details>
+
 ### The item sort bar
 
 `0x00566680` is the sort strip in the item screen, installed by `0x005665B0`. Its message 12¹ takes these
@@ -640,18 +708,23 @@ No other instruction reaches `0x0208EA68`. The table's address is taken only by 
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 1 call with 1 other topic</summary>
+<summary>Show the list</summary>
 
-**Saving, loading and settings** (explained on [resource arena and relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00245020`](widgets.md) (on widgets) | is called by | [`0x00280140`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) |
+- Save load settings: `0x00245020` is called by `0x00280140`; those functions are documented on
+  [resource arena and relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md).
+- Combat AI: `0x00283270` calls `0x00327BE0`; those functions are documented on
+  [gambits](../Enemy-AI-And-Gambits/gambits.md).
+- Combat formula: `0x00305A00` calls `0x00320AB0`; those functions are documented on
+  [party control modes](../Engine-Core/party-control-modes.md).
+- Party: `0x00283270` is called by `0x00328BD0`; those functions are documented on
+  [party control modes](../Engine-Core/party-control-modes.md).
+- Platform online achievements: `0x00283270` is called by `0x00316930`, documented on [frame update
+  order](../Engine-Core/frame-update-order.md); `0x00305A00` calls `0x00316C60`.
+- Rewards progression economy: `0x003058B0` calls `0x00254EE0`; those functions are documented on
+  [debug menu](../Engine-Core/debug-menu.md).
 
 </details>
 

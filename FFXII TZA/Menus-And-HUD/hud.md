@@ -21,9 +21,22 @@ The HUD is one `0x10FD0`-byte object whose pointer is at `0x0209BE80`:
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | `0x0028F8B0` first tears down any old one with `0x0028F2F0` and zeroes the word `0x0209E5E8`, then allocates the object through `0x00271420(0x10FD0)` when the pointer is empty and initialises it with `0x00291750`. | `0x002B9FD0`, `0x0028F8B9`<br>`0x0028F8CF`, `0x0028F8DE` |
-| 2 | `0x00291750` clears all `0x10FD0` bytes, allocates the `0x8030`-byte pool into `+0x10FC0` and prepares it, builds the part at `+0x5380`, the selection marker `+0x7EA0`, the help block `+0x8FA0` and the world-object part `+0x57E0`, and sets `+0x10F90` to -1 and byte `+0x10FA2` to 1. | `0x00272470`<br>`0x0028A080`<br>`0x0028CA30`<br>`0x002BE450`, `0x002BE0A0`<br>`0x003FA760` |
+| 2 | `0x00291750` clears all `0x10FD0` bytes, allocates the `0x8030`-byte pool into `+0x10FC0` and prepares it, builds the part at `+0x5380`, the selection marker `+0x7EA0`, the help block `+0x8FA0` and the world-object part `+0x57E0`, and sets `+0x10F90` to -1 and byte `+0x10FA2` to 1.<br>• `0x002BE450` builds the help block in place as a `0x1110`-byte widget with the procedure `0x002BE490`, opens it with `0x00246AC0` and jumps to `0x00247870(block, 0)`.<br>• `0x003FA760(part)` is the header set-up `0x00275550(part, 0x26C0)` and the word -1 at the part's `+0x249A`. | `0x00272470`<br>`0x0028A080`<br>`0x0028CA30`<br>`0x002BE450`, `0x002BE0A0`<br>`0x003FA760`<br>`0x00245000`<br>`0x002BE456`-`0x002BE47F`<br>`0x003FA766`-`0x003FA776` |
 | 3 | `0x0028F8B0` then clears the two rolling-counter tables, resets the counter list `+0x80`, writes 1 to `+0xAA44`, sets flag bit `0x20` and closes the widget kept at `+0x10F88`. | `0x00296260`, `0x00296240`<br>`0x004FE3C0`<br>`0x0028F8E3`-`0x0028F952` |
 | 4 | The flags are the dword `+0x10F68`; it also sets `+0x10F90` to -1 again and zeroes `+0x10F88` after `0x00244F00`. Its tests of `0x0209BE80` before these stores follow `0x00291750`, which has just cleared the object through that pointer. | `0x0028F922`-`0x0028F95E`<br>`0x0028F8F7`, `0x0028F90F`, `0x0028F930` |
+
+In order `0x0035C560` clears the `0x23C8` bytes at `0x022C8060`, sets bit `0x20` of the dword `0x022C83E8`, which lies in
+that block, runs `0x0028F8B0` and `0x00253480`, calls `0x00290430(1)` and stores the answer of `0x003C5E40()` at the qword
+`0x022C83B8`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0035C564`-`0x0035C598` |
+
+</details>
 
 `0x0028F8B0` runs from `0x0035C560`¹. `0x0028F2F0` releases every list in the pool, the two `+0x10F74` and
 `+0x10F78` widgets through `0x00274840` (`0x002446E0`, `0x002473B0`, `0x002482E0`: focus, message 18 and release), the
@@ -268,13 +281,46 @@ Bits of `+0x10F68` that change what the HUD does:
 
 | Bit value | Set by | Effect |
 |---:|---|---|
-| `0x1` | `0x00290350(v)`, which sets the bit for a v of 0 and clears it for any other (`0x00290357`-`0x00290363`); its one caller is the handler `0x0050D1A0` of the debug verb `debug_settargetlinedispstatus` (`0x207F`) | hides the lines and the `+0x10F20` and `+0x10F40` marks (`0x0028ECA5`) |
+| `0x1` | `0x00290350(v)`, which sets the bit for a v of 0 and clears it for any other (`0x00290357`-`0x00290363`); its one caller is the handler `0x0050D1A0` of the debug verb `debug_settargetlinedispstatus` (`0x207F`), which pops one value and jumps to `0x00290350` with 1 for a non-zero value and 0 for 0 (`0x0050D1A7`-`0x0050D1B7`), so a display status of 0 hides and any other shows | hides the lines and the `+0x10F20` and `+0x10F40` marks (`0x0028ECA5`) |
 | `0x2` | the pump, from `0x0030C300` | group 7 of the pump |
 | `0x8` | `0x00290370` | a target ring is waiting to be built (`0x0028E2EE`) |
 | `0x10`, `0x400` | `0x0028E940(id)`, with the id at `+0x10F60` | the battle menu is built on the next pump (`0x00290CF0`) |
 | `0x100` | `0x0028FAF0`, which does nothing while `[0x0209BE80]` is 0 (`0x0028FAFE`), sets the bit (`0x0028FB00`), runs `0x003F8EC0(+0xA0)` once itself (`0x0028FB18`) and, when `[0x0209BE80]` read again is still not 0 (`0x0028FB27`), resets the counter list `+0x80` through `0x004FE3C0`, which zeroes its qwords `+0x80`, `+0x88` and `+0x90` without walking the list (`0x0028FB31`, `0x004FE3C2`-`0x004FE3C9`); cleared by `0x0028FA70` | group 12 runs (`0x003F8EC0(+0xA0)`) |
 | `0x800` | `0x00290960(1)`, the last step of the field set-up `0x003C5F00` (`0x003C5FA5`), run by `0x00253A30`; cleared by `0x002908C0`, which also closes each `+0x10F30` mark through `0x003F6FD0` and moves a mark left in state 3 to state 4 (`0x002908D0`-`0x00290924`), from the matching teardown `0x003C5E50` (`0x003C5EF2`) | the `+0x10F30` marks are built only while it is set (`0x00291027`) |
 | `0x2000` | `0x002906D0`; cleared by `0x00290610` | `0x00290CF0` and `0x0028F970` do nothing |
+
+The field set-up `0x003C5F00` sets bit `0x1` of `0x02B45A00`, zero-fills the `0x1430` bytes at `0x02B46280` and the `0x120`
+bytes at `0x02B45850`, and fills the 19 dwords from `0x02B45A04` with 1, entries 14 to 18 with 0¹.
+It stores the current field² at `0x02B476B8`, loads its explored mask³, clears the qword
+`0x02B45970`, and runs `0x0028FAF0`, `0x0028FF00` and `0x00290960(1)`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003C5F04`-`0x003C5F6D` |
+| ² | `0x003148F0` |
+| ³ | `0x003C5410` |
+| ⁴ | `0x003C5F72`-`0x003C5FA5` |
+
+</details>
+
+The teardown `0x003C5E50` first runs the menu reset `0x0028F970`. While bit `0x1` of `0x02B45A00` is set it copies the 32
+bytes at `0x02B45978` back into the Map record of the field `0x02B476B8`, when `0x003779F0` answers non-zero for the field
+and `0x002551B0(0, field)` gives a record; the bit is then cleared¹. It runs `0x0035BB70`,
+zero-fills `0x02B46280`, runs `0x0028FA70`, zero-fills `0x02B45850` and `0x02B46280` again, runs `0x0028FF20` and `0x002908C0`,
+and jumps to `0x00290BE0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003C5E59`-`0x003C5EA0` |
+| ² | `0x003C5EA7`-`0x003C5EFB` |
+
+</details>
 
 ### The pool
 
@@ -462,8 +508,9 @@ value `0x01DFE0B4`, as an unsigned whole number, to the counter `0x0208F574`, an
 - "display UI : effects": `0x003BBB60`.
 
 The HUD draw `0x0028EAB0`, run from the frame's UI step `0x00252A70` with the word `0x01E0C2AC`, draws the target rings
-every time¹. The lines and the `+0x10F20` and `+0x10F40` marks are drawn only when all of
-these hold²:
+whenever the ring list `+0x10F00` is not empty¹; with an empty list it clears the current ring
+`+0x10EF0`². The lines and the `+0x10F20` and `+0x10F40` marks are drawn only when all of
+these hold³:
 
 <details>
 <summary>Where in the code</summary>
@@ -471,7 +518,8 @@ these hold²:
 | | Code |
 |---|---|
 | ¹ | `0x0028C590`, `0x0028EBA5` |
-| ² | `0x0028EC7A`-`0x0028ED3B` |
+| ² | `0x0028EB9C` |
+| ³ | `0x0028EC7A`-`0x0028ED3B` |
 
 </details>
 
@@ -506,19 +554,21 @@ The selection marker is drawn after them¹.
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | `0x003F1220` points a packet record at a 32 KB stack buffer, and `0x003F12D0` empties two depth lists that collect sprites placed in the world; the second gets bit `0x1` of its `+0x18`. |   |
-| 2 | It draws the rings, the part `0x003F8C70(+0xA0)` unless `0x00236760` answers non-zero, the world-object part when `+0x7C70` is set, and the `+0x10F30` marks when the word has bit `0x8`. | `0x0028C590`<br>`0x003FA570`, `0x003FA600`<br>`0x003F7200` |
-| 3 | With the conditions above it draws the lines, the `+0x10F20` marks and the `+0x10F40` marks. | `0x003F5100`<br>`0x003F2CF0`<br>`0x003F3260` |
+| 0 | It asks `0x00254560(4)` and then `0x002E1030`. When both answer non-zero it draws nothing: it only runs the seven calls that close the pass (`0x001FBE50`, `0x001EB110`, the marker "Gaussian Filter", `0x0017FD70`, `0x001EB110`, the marker "display UI 2" and `0x001FBD80(1)`) and returns. | `0x0028EADE`-`0x0028EB2B` |
+| 1 | `0x003F1220` points a packet record at a 32 KB stack buffer, and `0x003F12D0` empties two depth lists that collect sprites placed in the world; the second gets bit `0x1` of its `+0x18`. `0x003F1520` empties the screen-space list, and two short packets go out first: `0x00271450` and `0x00271010(1)`, then `0x00271450`, `0x00271720` and `0x00271010(1)`. | `0x0028EB44`-`0x0028EB84` |
+| 2 | It draws the rings, the part `0x003F8C70(+0xA0)` unless `0x00236760` answers non-zero, the world-object part when `+0x7C70` is set, and the `+0x10F30` marks when the word has bit `0x8`. Before `0x003FA600` it loads the ring picture into `+0x10F50` when that is still empty.<br>• `0x003FA570(a, owner, c, part)` walks the part's list at `+0x2490` by each element's `+0x278` and calls `0x003FB3E0(a, c, part, element)` for each; when the part's word `+0x2498` is not 0 it then hands the label `+0x24B0` to `0x003F14D0(owner, label)`. | `0x0028C590`<br>`0x003FA570`, `0x003FA600`<br>`0x003F7200`<br>`0x0024A5A0`, `0x0028EC15`-`0x0028EC32`<br>`0x003FA58A`-`0x003FA5BD`<br>`0x003FA5BF`-`0x003FA5D3` |
+| 3 | With the conditions above it draws the lines, the `+0x10F20` marks and the `+0x10F40` marks. Before the lines it sends `0x00271450`, `0x003F5390` and `0x00270FF0` on its packet record, and the same three on a second record at the start of the line draw; the lines are drawn only when `+0x10F10` is set and the `+0x10F20` marks only when that pointer is set. | `0x003F5100`<br>`0x003F2CF0`<br>`0x003F3260`<br>`0x0028ECB2`-`0x0028ED3B` |
 | 4 | After the "Gaussian Filter" and "display UI 2" markers it draws the part at `+0x10F80` (`0x002C62B0`, the overhead gauges on [Battle menu](battle-menu.md)) when the word has bit `0x4`, and the selection marker. |   |
-| 5 | Last, `0x003F0170` draws both depth lists and `0x003F1530` the screen-space list. |   |
+| 5 | Last, `0x003F0170` draws both depth lists and `0x003F1530` the screen-space list, with `0x0016D6A0(0)` between them. | `0x0028EDCE`-`0x0028EDEB` |
 
 | Function | Does |
 |---|---|
-| `0x003F0170(list)` | projects each sprite (`0x002720F0`, the view `0x02AEDDB0`) to its depth `+0xC8`, keeps those in front with screen x and y inside (0, 4096), sorts them by depth (`0x003F19D0`; links `+0xB0`, `+0xB8`, `+0xC0`) and draws them in order through `0x003F1A60`; the next sprite is at `+0xD0`. The first list uses the depth test (TEST_1 `0x53001`), the second does not (`0x1001`) |
-| `0x003F1A60(sprite, batch)` | draws one sprite at alpha `0x80`; with `+0xEA` bit `0x1` the alpha drops when the camera looks at it from behind the focus unit (`0x003590D0`, a dot product below -0.9, eased over distances 1 to 20). It starts a new batch after 24 sprites or a picture change, then runs `0x003F0610` |
+| `0x003F0170(list)` | projects each sprite (`0x002720F0`, the view `0x02AEDDB0`) to its depth `+0xC8`, keeps those in front with screen x and y inside (0, 4096), storing the depth negated at `+0xC8` for the sort (`0x003F01E3`-`0x003F0219`), sorts them by depth (`0x003F19D0`; links `+0xB0`, `+0xB8`, `+0xC0`) and draws them in order through `0x003F1A60`; the next sprite is at `+0xD0`. A list with bit `0x1` of its `+0x18` set draws without the depth test (TEST_1 `0x1001`), any other with it (`0x53001`) (`0x003F0290`-`0x003F02AF`); the first list uses the test, the second, which has the bit, does not |
+| `0x003F1A60(sprite, batch)` | draws one sprite at alpha `0x80`; with `+0xEA` bit `0x1` it first takes the sprite's position less the point `0x02AED5F0` and the direction `0x003CBFA0` gives for `0x02AED560`, and draws nothing when their dot product is 0 or less (`0x003F1A9F`-`0x003F1ADB`). With that bit the alpha also drops when the camera looks at the sprite from behind the focus unit (`0x003590D0`, a dot product below -0.9, eased over distances 1 to 20): the alpha is 128 x the larger of `(1 + dot) / 0.1` and `(d - 1) / 19`, the second held to 0..1, where d is the length `0x002703F0` gives for that direction and the dot product is taken between the two normalised vectors, the first one now from the focus unit's position (`0x002E9D10`) (`0x003F1AF3`-`0x003F1BC3`). It closes the open batch when it holds 24 sprites or the sprite's picture `+0xE0` or palette word `+0xE8` differs from the batch's (`0x003F1BD4`-`0x003F1C6A`), and opens one when none is open: for a picture whose format field `+0x38 & 0x3F00` is `0x1400` it first sends the picture's TEX0 t as `((t & ~0x2C00000) \| 0x1300000) + ((w * 4) << 37)`, w being the palette word (`0x003F1C90`-`0x003F1D6C`). It copies the sprite's `0xB0` bytes into the batch (`0x00271290`), sets the copy's alpha `+0x4C` to `(a * alpha) >> 7`, runs `0x003F0610` on it and counts it (`0x003F1E21`-`0x003F1E60`) |
 | `0x003F0610(batch, sprite)` | computes the four corners and the texture rectangle; the kind `+0xF0` picks the picture: -1 `chain_item` (1024 x 1024), -2 `targetline_p`, -3 `chainflash` (1024 x 512), any other the picture at `+0xE0` |
 | `0x003F1530(list)` | the screen-space list: projects each entry (from the list's `+0x40`, next at `+0xF8`) unless `+0xEC` bit `0x1` is set, clips it (`0x00249EE0`), sorts by depth `+0x120` (`0x003F1940`; links `+0x108`, `+0x110`, `+0x118`) and draws each with `0x002B0280`; `0x003BBB60` also calls it |
-| `0x003FAB60(..., list, picture, a, b, c, d, ..., type)` | makes one such sprite (`0x003F0040(list)`; no sprite gives 0): `a` at `+0x00`, `c` at `+0x10` and `d` at `+0x40`. For a `type` below 4 the kind `+0xF0` is -1 and `+0x30` takes 16-byte entry `type` of `0x00D11EE0`; for 4 and 5 the kind is -3 with entry `type - 4` of `0x00D11F20`; otherwise the kind is 0 with `b` at `+0x30`. It writes the picture's TEX0 `+0x30` with a palette offset at `+0x20` and register 6 at `+0x28`, sets `+0xEA` bit `0x1`, keeps the picture at `+0xE0` and links the sprite (`0x003F1290`). `0x003FB3E0` (`0x003FB648`), from `0x003FA570`, calls it |
+| `0x003F0040(list)` | gives the next sprite of a list, or 0 when the count `+0xC` has reached the capacity `+8`. The sprite is the `0x100`-byte record at base `+0` + `0x100` x count, and the count is raised. It starts with `+0x0C` = 1.0, a zero-angle rotation at `+0x60` to `+0x6C` (cos, sin, -sin, cos), `+0x80` = 0, the 16 bytes of `0x01EF93F0` at `+0x10` and at `+0x70`, `+0xEC` = -1 and the kind `+0xF0` = 0 (`0x003F0044`-`0x003F00D4`) |
+| `0x003FAB60(..., list, picture, a, b, c, d, ..., type)` | makes one such sprite (`0x003F0040(list)`; no sprite gives 0): `a` at `+0x00`, `c` at `+0x10` and `d` at `+0x40`. For a `type` below 4 the kind `+0xF0` is -1 and `+0x30` takes 16-byte entry `type` of `0x00D11EE0`; for 4 and 5 the kind is -3 with entry `type - 4` of `0x00D11F20`; otherwise the kind is 0 with `b` at `+0x30`. It writes the picture's TEX0 `+0x30` with a palette offset at `+0x20` and register 6 at `+0x28`, sets `+0xEA` bit `0x1`, keeps the picture at `+0xE0` and links the sprite (`0x003F1290`). It also runs `0x003F1230(sprite, turn)` with its tenth argument and then stores its eighth, a float, at `+0x0C` (`0x003FAC4B`-`0x003FAC62`), after `a` has filled `+0x00` to `+0x0F` (`0x003FAB9D`); stores its ninth, a float f, as -f, f, f, -f at `+0x50` to `+0x5C` (`0x003FAC69`-`0x003FACB5`); stores its thirteenth, a word, at `+0xE8` (`0x003FACC1`); and sets `+0xEC` to the sum of its eleventh and twelfth arguments m and n for kind 0 and to 0 for the other two kinds (`0x003FAC01`-`0x003FAC04`, `0x003FAC2E`). The palette offset in `+0x20` is `((n + 2 * m) * 2) << 37`, added to the picture's TEX0 (`0x003FAC5F`-`0x003FAC8F`). `0x003FB3E0` (`0x003FB648`), from `0x003FA570`, calls it |
 | `0x003F12E0(sprite, picture, code, frame)` | binds a sprite to a picture cell found through the picture header's tables (`+0x40`, `+0x42`, `+0x44`): the picture at `+0xE0`, the texture rectangle (`0x00271140`) at `+0x30`-`+0x3C`. `0x003F1430` adds a frame offset; the selection marker's `0x0028D260` and `0x0028D460` use it |
 
 `0x00271140(out, cell, texture word)` gives a cell's texture rectangle as four floats. The width tw is 2 to
@@ -605,20 +655,37 @@ Its caller `0x002BF0E0` (thunk `0x002BE080`) picks the style from what the unit 
 |---|---:|---:|
 | kind 2: a unit that `0x00273710` passes | `3` | `0` |
 | one of the four party members (`0x00273880`) | `1` | `0` |
-| actor class 1, 2 or 7 (`0x00263C20`) | `2` | `1` |
+| actor class 1, 2 or 7 (`0x00263C20`); for kind 6 class 1 or 2 only | `2` | `1` |
 | actor class 3 | `0` | `4` |
 | anything else | `1` | `0` |
 
-Kind 1 closes the rings; kind 6 sends the unit to the selection marker¹; any other kind first
-needs `0x00273710` to pass and closes the rings otherwise².
+`0x002BF0E0(kind, unit)` ends every arm by storing the unit through `0x0035C070`. Kind 1 closes the rings first:
+`0x00290990`, `0x0035C070(0)` and `0x003C53E0(0)`¹. Kind 2 does the same when `0x00273710` refuses the
+unit, and otherwise asks for style 3². Any other kind but 6 closes the rings the same way when
+`0x00273710` refuses, and otherwise takes the style of the table³.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002BF15F`-`0x002BF167` |
-| ² | `0x002BF19D`-`0x002BF1A6` |
+| ¹ | `0x002BF201`-`0x002BF220` |
+| ² | `0x002BF19B`-`0x002BF1D1` |
+| ³ | `0x002BF106`-`0x002BF157` |
+
+</details>
+
+Kind 6 makes neither the `0x00273710` test nor the party test. It takes the style from the actor class alone, 2 for
+class 1 or 2, 0 for class 3 and 1 for any other, class 7 among them, and gives 1 where the other kinds give 0 as the
+second argument of `0x00290370(unit, flag, style)`, which is what sends the unit to the selection marker¹. After `0x00290370` every style arm calls `0x003C5400(0, unit)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BF15F`-`0x002BF199` |
+| ² | `0x002BF1D5`-`0x002BF1EB` |
 
 </details>
 
@@ -628,14 +695,13 @@ Group 3 of the pump calls `0x002917E0(manager, unit, 0, style)` while bit `0x8` 
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | It clears bit `0x8`. A current ring below state 3 is kept for the same unit, or turned to the new unit with state 1, the new colour and a faster spin, `+0xD44` + 0.314 x `0x01DFE0BC`, capped at 0.419 x `0x01DFE0BC`. | `0x0029188E`-`0x002918DD` |
+| 1 | It clears bit `0x8`. A current ring below state 3 is kept for the same unit, or turned to the new unit with state 1, the new colour and a faster spin, `+0xD44` + 0.314 x `0x01DFE0BC`, capped at 0.419 x `0x01DFE0BC`.<br>• The turn zeroes the 16 bytes from `+0xD54` before it sets the state, keeps only bit `0x40` of `+0xD4C`, rebuilds the colour block `+0xBB0` with the style's colour index, the byte `0x00916010[style]` (4, 0, 1 for styles 0, 1, 2), keeps that index at `+0xD7C` and clears `+0xD78`.<br>• When the ring held another unit it also copies `+0xD1C` to `+0xD18`, takes `+0xD14` from `0x00272F30(unit)`, sets bit `0x2` of `+0xD4C`, clears `+0xD38` and `+0xD24`, and copies the vector `+0xC70` to `+0xC80` and `+0xC90` to `+0xCA0`. | `0x0029188E`-`0x002918DD`<br>`0x00271650`<br>`0x0029183A`-`0x002918A1`<br>`0x002918E5`-`0x0029193E` |
 | 2 | Otherwise the old rings fade when there is at most one; with more, bit `0x8` is set again for the next frame. | `0x00291954`-`0x00291975` |
 | 3 | It takes `0xD80` bytes from the pool, or sets bit `0x8` again when the pool is full. | `0x00291B5F` |
-| 4 | It sets state 1 and the unit, converts the picture's sprite into texture coordinates, writes the draw packets with the colour index and appends the ring (`+0xD70` next, `+0xD68` previous). | `0x00291A8F`<br>`0x0028C620`, `0x00291ADB` |
+| 4 | It zeroes the block, keeps it as the manager's current ring `+0x10EF0`, sets state 1 and the unit, and takes the ring picture: the manager's `+0x10F50`, loaded once from the name at `0x01E0C1E0`, kept at the ring's `+0xD00` and, when `0x00181540` answers 0 for it, bound through `0x00181250` and `0x00181000`.<br>• It converts the picture's sprite into texture coordinates. A third argument of 1 sets `+0xD48` to `0x6040003` and of 2 to `0x6040004`, both with bit `0x40` of `+0xD4C` and `+0xD50` = 1; any other leaves `+0xD50` at 0. | `0x0024A5A0`<br>`0x002919A8`-`0x00291A5E`<br>`0x00291A8F`<br>`0x00291A94`-`0x00291AC7` |
+| 5 | It writes the draw packets with the style's colour index, sets `+0xD14` to `0x00272F30(unit)`, `+0xD18` to a tenth of that and the spin `+0xD44` to 0.419 x `0x01DFE0BC`, and appends the ring (`+0xD70` next, `+0xD68` previous); the first ring becomes the list head `+0x10F00`. | `0x0028C620`, `0x00291ADB`<br>`0x00291AE0`-`0x00291B0F`<br>`0x00291B17`-`0x00291B56` |
 
 Each pump `0x0028C4C0` steps every ring¹ and `0x0028D1C0` frees the rings in state 5².
-`0x0028C4F0(list)` closes rings: those in states 0, 1 and 5 become 5, those in state 4 are left, and the others start
-the fade, state 3. `0x0028C560` puts every ring in state 5 and `0x0028C850` counts them.
 
 <details>
 <summary>Where in the code</summary>
@@ -647,11 +713,59 @@ the fade, state 3. `0x0028C560` puts every ring in state 5 and `0x0028C850` coun
 
 </details>
 
+`0x003F0170` sends nothing when no sprite of the list is kept¹. Otherwise, after the registers, it sends one
+`0xA0`-byte block for the sprites that follow: the view `0x02AEDDB0`², the matrix `0x02AEDE70` at `+0x40`³, four floats 2047.0 at `+0x80` and four 1.0 at `+0x90`⁴. The first of those 1.0 is
+replaced by the answer of `0x00254A00` when `0x002DDC50` answers non-zero and `0x00180150` answers 0⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003F024E` |
+| ² | `0x00202C70` |
+| ³ | `0x00202D50` |
+| ⁴ | `0x003F03A6`-`0x003F045E` |
+| ⁵ | `0x003F03F1`-`0x003F042D` |
+
+</details>
+
+From the same block it fills three globals: `0x02B5F1D0` and `0x02B5F1E0` through `0x00202B70` with the block and its
+`+0x40` and `+0x50`, and the float `0x02B5F1F0` = the answer of `0x00229DE0` x the block's `+0x90`¹. It then walks the sorted tree in order - the link `+0xB0` first, the sprite itself, then
+`+0xB8`, going back up through `+0xC0` - handing each sprite to `0x003F1A60`, and closes the batch left open at the end².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003F0468`-`0x003F0499` |
+| ² | `0x003F0520`-`0x003F05E6` |
+
+</details>
+
+`0x0028C4F0(list)` closes rings: those in states 0, 1 and 5 become 5, those in state 4 are left, and the others start
+the fade, state 3. `0x0028C560` puts every ring in state 5 and `0x0028C850` counts them.
+
 | Closer | Also |
 |---|---|
 | `0x00290990` | fades every ring, clears the current one and fades the selection marker (`0x0028C940`) |
 | `0x002909F0` | the same, then kills and frees every ring (`0x0028C560`, `0x0028D1C0`) |
 | `0x00290B10` | fades every ring and marks a fading current ring with `+0xD4C` bit `0x8` |
+
+`0x0028C590(ring)` walks the ring list by `+0xD70`¹. For each ring with `+0xD4C` bit `0x1` it
+sets up a local `0x40`-byte draw state with `0x00271450` and `0x002714A0`, hands it the ring's block `+0xBA0` with
+`0x00272390(state, block, 4)` and runs `0x00271080` and `0x00270FF0` on it² before the draw below.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028C600`-`0x0028C60A` |
+| ² | `0x0028C5A0`-`0x0028C5E3` |
+
+</details>
 
 A ring is two halves of six segments. `0x0028C590` draws each ring with `+0xD4C` bit `0x1`:
 
@@ -659,6 +773,8 @@ A ring is two halves of six segments. `0x0028C590` draws each ring with `+0xD4C`
 |---|---|
 | `0x0028D030(ring)` | for a ring with `+0xD50` = 1: copies the six 13-record segments of each half (`+0x000`, `+0x5D0`) through the VIF writer, after `0x003F3010` puts the view `0x02AEDDB0` and the camera `0x02AED5F0` into each half's matrix block (`+0x4E0`, `+0xAB0`) |
 | `0x0028D980(ring)` | for other rings: the same with 10-record segments, through the sprite batcher too, binding `targetline_p` at the cell `+0xD7C` + 2 x `+0xD78`; `0x0028DC00` draws each segment |
+| `0x0028C620(ring, rect, colour)` | builds the ring's packets. For a ring with `+0xD50` = 1 the half blocks are `+0x4E0` and `+0xAB0` and the six segments come from `0x003F26F0(ring, ring + 0x5D0, 6, ...)` with the word `+0xD48` and the bytes `+0xD4A` and `+0xD4B`; for any other ring the blocks are `+0x3C0` and `+0x990` and the segments come from `0x003F2A70(ring, ring + 0x5D0, 6, 0x20)` (`0x0028C640`-`0x0028C6B0`). Both blocks are filled by `0x003F2F20` with the rectangle; the second then gets `+0xB4` = 0.21 and `+0xBC` = 0.2 (and again the 127.0, 127.0, 127.0 and 0 of `+0xC0` to `+0xCC`), and the first `+0xCC` = 0 (`0x0028C6B5`-`0x0028C70B`). The ring keeps the rectangle's r0 at `+0xC40` and r2 at `+0xC48`, with `+0xC44` = `r1 / 2 - r1 / 10` and `+0xC4C` = `r1 / 2 + r3 + r1 / 10`, and copies the four floats `+0xB0` to `+0xBC` of the first block to `+0xC50` and of the second to `+0xC60` (`0x0028C715`-`0x0028C7D5`). It hands `0x00271650(ring + 0xBB0, +0xD00, 0, colour, 1)` to `0x002716C0(ring + 0xBA0)`, sets `+0xD78` = 0 and `+0xD7C` = the colour, and hands `0x00271530(ring + 0xBF0, 1, 0)` to `0x002716C0(ring + 0xBE0)` (`0x0028C7DB`-`0x0028C83E`) |
+| `0x003F2F20(block, rect)` | fills one half's matrix block from a texture rectangle (r0, r1, r2, r3). It writes the VIF words `+0x00` = `0x13000000`, `+0x04` and `+0x08` = `0x10000000`, `+0x0C` = `0x6C0D8000`, `+0xE0` and `+0xE8` = `0x13000000`, `+0xEC` = `0x17000000` and `+0xE4` = `(0x02EBB7A0 \| 0xA0000007) >> 3`, the address `0x02EBB7A0` (`0x003F2F20`-`0x003F2F90`). The four floats from `+0xA0` are 2047.5 and the three from `+0xC0` 127.0, with `+0xCC` = 0. The rectangle gives `+0xB0` = `r0 / 2`, `+0xB4` = `r1 / 5`, `+0xB8` = `r2 + r0 / 2` and `+0xBC` = `r1 / 2 + r3 - r1 / 5` (`0x003F2F96`-`0x003F3005`) |
 | `0x003F26F0(segments, out, n, ...)`, `0x003F2A70(segments, out, n, ...)` | build `n` segments round the circle, 360 / `n` degrees each, as 13-record (`0xD0`) or 10-record (`0xA0`) packets, and copy them out (`0x00271290`); `0x0028C620` uses both |
 | `0x003F5260(block)` | the same matrix copy for `0x003FBA80`'s block (`0x003FBDC2`): the 64-byte view `0x02AEDDB0` to `+0x10` (`0x00202C70`) and the 16-byte camera `0x02AED5F0` to `+0x50` (`0x00202C90`); `0x003F3010` writes them to `+0x50` and `+0x90` |
 | `0x003F5BE0(block)` | writes the VU1 chunk around `0x003FBA80`'s block (`0x003FBD52`) for the record count `n` in `+0x5C`: three `0x10000000` and an UNPACK header for `n + 5` records, a GIF tag with A+D and two PRIM records (`0x5B`, `0x5C`), a GIF tag with end-of-packet, NLOOP `4n + 2` and the registers ST, RGBAQ, XYZF2 (`0x412`), and after the `n` records FLUSHA and MSCNT (`0x17000000`); it returns the chunk's length |
@@ -786,7 +902,7 @@ When the record's point count `+0x80` is not 0, `0x003FBA80` also draws the trai
 ### The selection marker
 
 The `0x80`-byte marker at `+0x7EA0` keeps two slots. `0x0028CA40(marker, unit)` starts it on a unit's position¹, or on a new unit fades the old slot out and starts the other. Group 16 of the
-pump² turns it by 10 x `0x01DFE0BC` degrees a frame and fades it in or out by 32 / `0x01DFE0B4` a frame.
+pump runs `0x0028C870` on it.
 
 <details>
 <summary>Where in the code</summary>
@@ -794,7 +910,23 @@ pump² turns it by 10 x `0x01DFE0BC` degrees a frame and fades it in or out by 3
 | | Code |
 |---|---|
 | ¹ | `0x002E7F70` |
-| ² | `0x0028C870` |
+
+</details>
+
+The pump¹ moves the fade word `+0x76` by 32 / `0x01DFE0B4` a frame: down to 0 while bit `0x1` of `+0x74` is
+set, up to `0x80` otherwise². It turns the angle `+0x70` by 10 x `0x01DFE0BC` degrees a frame and
+keeps it in 0 to 2 pi, adding 2 pi below 0 and taking 2 pi off at 2 pi or above³. It then runs
+`0x0028CD80` on the marker and `0x0028CE90` on each of the two slots at `+0x30` and `+0x50`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028C870` |
+| ² | `0x0028C87A`-`0x0028C8AD` |
+| ³ | `0x0028C8B1`-`0x0028C902` |
+| ⁴ | `0x0028C907`-`0x0028C928` |
 
 </details>
 
@@ -816,9 +948,22 @@ runs `0x0028DFD0`⁴.
 
 </details>
 
-A new slot sets bit `0x2` on every open slot not yet fading¹, and starts with flag bit
-`0x1`, the unit at `+0x18` and `+0x12` = `0x80`². A unit that `0x003588B0` does not
-resolve keeps the zeroed position³.
+Both the first call and another unit then start a new slot¹; only the same-unit request
+returns without one.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028CAA6`, `0x0028CAF0` |
+
+</details>
+
+A new slot sets bit `0x2` on every open slot not yet fading¹. The slot is picked by bit `0x2`
+of the word `+0x74`, which is flipped each time, so the slots at `+0x30` and `+0x50` take turns². Its `0x20` bytes are zeroed and it starts with flag bit `0x1`, the unit at `+0x18` and the
+byte `+0x12` = `0x80`³. A unit that `0x003588B0` does not
+resolve keeps the zeroed position⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -826,17 +971,138 @@ resolve keeps the zeroed position³.
 | | Code |
 |---|---|
 | ¹ | `0x0028CAF5`-`0x0028CB1D` |
-| ² | `0x0028CB4A`-`0x0028CB62` |
-| ³ | `0x0028CA7D`, `0x0028CB6E` |
+| ² | `0x0028CB1F`-`0x0028CB42` |
+| ³ | `0x0028CB4A`-`0x0028CB62` |
+| ⁴ | `0x0028CA7D`, `0x0028CB6E` |
+
+</details>
+
+`0x002E7F70(unit, out)` returns 0 for a null unit, a null context `+0xC0` or a context whose first dword is -1.
+Otherwise it returns 1, and writes the position through `0x003E5510(record, out)` only when the context's first word is
+not `0xFFFF` and the record's dword `+0x284` is not 0; in those two cases it returns 1 with `out` untouched¹, so the marker keeps the zeroed position there too.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002E7F74`-`0x002E7FBF` |
+
+</details>
+
+`0x002E9A90(handle, out)` zeroes x, y and z when the handle does not resolve¹, the unit has no context
+`+0xC0` or the context's first dword is -1; it leaves them as they were when the context's first word is `0xFFFF` or
+the record's dword `+0x284` is 0; otherwise `0x003E4E90(record, out)`, a jump to `0x003E5810`, writes them. w is 1.0 on
+every path².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003588B0` |
+| ² | `0x002E9A99`-`0x002E9AF7` |
+
+</details>
+
+`0x003E5510(record, out)` copies the three floats at `+0x120` of the section the model block `+0x400` names in its word
+`+2`, sets w to 1.0, and turns the result by the frame `0x003E5FA0(record, 0)` gives, through `0x0046D0C0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E552B`-`0x003E558C` |
+
+</details>
+
+`0x0028D460(slot, marker, list, sprites, scale, fade, turn)` draws one slot's three sprites, and nothing when bit `0x1`
+of the slot's `+0x14` is clear. Its alpha is A = the marker's word `+0x76` x the slot's byte `+0x13` / 128 x `fade` /
+256; an A of 0 draws nothing¹. Its brightness is B = 128 + (`0x0028CD10`(the marker's angle
+`+0x70`) x the slot's word `+0x10` >> 8)².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028D475`-`0x0028D4A7` |
+| ² | `0x0028D59F`-`0x0028D5E3` |
+
+</details>
+
+When the slot's words `+0x10` and `+0x16` are equal it draws once, at the marker's angle with the track read at time
+`+0x10`. When they differ it draws three times with `A / 2`: draw j reads the track at `+0x10 - 16 + 8 * j` and uses
+the angle `a - 2 * d + j * d`, a being the marker's angle and d half of 10 x `0x01DFE0BC` degrees, in radians¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028D513`-`0x0028D59B`, `0x0028D7E3`-`0x0028D808` |
+
+</details>
+
+Each draw reads the track¹, giving a value v and the two words at `+0x04` and `+0x06` of its output. The
+three sprites (`0x003F0040`; the function stops when the list is used up) take the slot's position², `+0x0C`
+= -1.0, the word at `+0x06` x B / 128 on all three colour channels and the word at `+0x04` x A / 128 x B / 128 as
+alpha, each held to 255³. They are bound with `0x003F1430` to the cell `0x0035D480` answers, code
+`0x600`, with bit `0x8` of the slot's `+0x14` as the last argument.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028CB90` |
+| ² | `0x00202C90` |
+| ³ | `0x0028D610`-`0x0028D6C3` |
+
+</details>
+
+The sprite's rectangle `+0x50` starts as the cell's size (the two 12-bit fields of the cell's dword `+0x04`) with its
+corner at (-`0x01E0C458`, -`0x01E0C45C`). It is moved by (k, -k) with `k = (v - 256) * 362 / 65536 * 24`¹ and
+scaled by `scale`²³. Sprite i is turned to `a + i * 2.094`, a being the draw's
+angle or, when `turn` is below 0, its opposite, brought into -pi to pi⁴, and linked into the list⁵⁶.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00270230` |
+| ² | `0x00270880` |
+| ³ | `0x0028D6F5`-`0x0028D77D` |
+| ⁴ | `0x003F1230` |
+| ⁵ | `0x003F1290` |
+| ⁶ | `0x0028D782`-`0x0028D7CB` |
 
 </details>
 
 `0x0028C970` draws it with `0x0028D260` and, per slot, `0x0028D8A0`, whose `0x0028D460` draws three sprites 2.094 radians
-apart. Both read a colour track at `0x00915FB0` (four keys, `0x0028CB90`) and scale it by `0x0028CD10(angle)`:
+apart, as above. Both read a colour track at `0x00915FB0` (four keys, `0x0028CB90`) and scale it by `0x0028CD10(angle)`:
 
 ```python
 0x0028CD10(a) = 0                                            a >= pi = 128 x sin((a / 0.785398) x pi/2)              a <= pi/4 = 128 x sin(pi/2 - ((a - pi/4) / 2.356194) x pi/2)   otherwise
 ```
+
+`0x0028D8A0` skips a slot without bit `0x1` of its `+0x14`¹. It draws once at scale 1.0 with
+alpha `0x100`², and a second time only while the marker angle `+0x70` is below pi: with
+`s = sin(angle / pi * pi / 2)`, at scale `1 + s` and alpha `(int)((1 - s) * 256 * w) >> 8`, w being the slot's word
+`+0x10`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028D8B4`-`0x0028D8C4` |
+| ² | `0x0028D8CA`-`0x0028D8E9` |
+| ³ | `0x0028D8EE`-`0x0028D958` |
+
+</details>
 
 ### Line marks
 
@@ -953,14 +1219,15 @@ The `+0x10F20` and `+0x10F40` marks:
 |---|---|
 | `0x003F2580(list, mark)` | appends a `+0x10F20` mark (next `+0x9B0`, previous `+0x9B8`); `0x002915C0` uses it and `0x003F2600` |
 | `0x003F2600(mark, rect)` | sets a new `+0x10F20` mark: six 10-record segments (`0x003F2A70`), the scale `+0x998` = 1.0, two sprite blocks (`0x003F2F20`) and two label heights, y / 2 - y / 10 and y / 2 + h + y / 10, from the rectangle |
-| `0x003F2CF0(list)` | draws each `+0x10F20` mark with `+0x991` bit `0x1`: twelve segments with the picture `+0x988` at the cell its kind `+0x990` gives, the alpha scaled by `+0x998` |
+| `0x003F2CF0(list)` | draws each `+0x10F20` mark with `+0x991` bit `0x1`: twelve segments with the picture `+0x988` at the cell its kind `+0x990` gives, the alpha scaled by `+0x998`. It walks the marks by `+0x9B0` (`0x003F2D10`, `0x003F2EF6`); for a drawn mark it starts a draw state (`0x00271450`), passes it the picture with the cell `0x002713B0` gives for the kind (`0x002715A0`), stores the same cell in `0x02B5F1F4`, and copies the view `0x02AEDDB0` to `+0x7D0` and `+0x8C0` (`0x00202C70`) and the camera data `0x02AED5F0` to `+0x810` and `+0x900` (`0x00202C90`) (`0x003F2D27`-`0x003F2DA3`). It then runs twelve segments in two runs of six (`0x003F2DB0`-`0x003F2E42`, `0x003F2E50`-`0x003F2EE6`); segment i is the ten 16-byte records at `+0xA0` x i. For each it runs `0x003F5390` and `0x002714A0`, hands the ten records over with `0x00272390` and runs `0x00271080`; then `0x002714A0` again, copies the fifteen records of `+0x780` to the state's write position (`0x00271290`), multiplies the float `+0xCC` of that copy by `+0x998`, moves the position on by `0xF0` and runs `0x00271080` again. After the twelfth it runs `0x00270FF0` (`0x003F2EF1`) |
 | `0x003F3080(mark, on)` | sets or clears `+0x991` bit `0x8`; `0x002907F0` calls it |
 | `0x003F1E90(mark)` | the step of one `+0x10F20` mark, which `0x003F24A0(list)` runs down the `+0x9B0` chain. With `+0x991` bit `0x2` it asks `0x002713E0(+0x960, +0x980)`: on 0 it clears `+0x980` and moves state `+0x9C0` 0 to 5 and 1 or 2 to 3, otherwise `+0x964` grows by `(1 - +0x9AC) x 0.5 x 0x00271380(+0x980)` (doubled in state 2). With bit `0x8`, `+0x998` falls by a third per step and at 0 the state becomes 5. State 1 sets bit `0x1` and becomes 2; states 2 and 3 raise `+0x994` by `max(0.002, (1 - +0x994) / 6)` toward 1.0, set `+0x93C` to 100 x and `+0x84C` to 255 x `+0x994`, and raise `+0x9AC` by the same step; with bit `0x4` the pairs `+0x834`/`+0x83C` and `+0x924`/`+0x92C` ease toward `+0x974`/`+0x97C` by a twelfth, otherwise `+0x9AC x +0x9A8` goes to `+0x80` of the twelve `0xA0`-byte segments; when `+0x994` and `+0x9AC` both reach 1.0 the state becomes 4. State 4 eases the same pairs, lowers `+0x994` by `max(0.002, (1 - +0x994) / 5)` to 0, `+0x84C` by 25.4 and `+0x93C` by 25.4 / 1.5 (never above `+0x84C`), and raises `+0x9AC` to at most 2.0 (`0x003F3D80` below once it is there); at `+0x994` = 0 it clears bit `0x1` and sets state 5. It ends by rebuilding `+0x790` from `+0x960` and `+0x880` (`0x00203170`, `0x002030E0`, `0x00202C70`) |
-| `0x003F3D80(block, n, s, t)` | builds the vector (t, s, t) (`0x00203170`) and transforms `+0x60` and `+0x70` of each of `n` `0xA0`-byte segments from `block + 0x70` with it (`0x00202B70`); the state-4 step calls it with (mark, 6, 1.0, 1.25) and (mark + 0x3C0, 6, 1.0, 1.25) (`0x003F21CC`, `0x003F21E8`) |
+| `0x003F3D80(block, n, s, t)` | builds a scale matrix in a local: the identity (`0x00203170`) with t, s and t put on its diagonal (`0x003F3DB9`-`0x003F3DCA`); it then transforms the vectors `+0x60` and `+0x70` of each of `n` `0xA0`-byte segments from `block`, each in place, with that matrix (`0x00202B70`, `0x003F3DE0`-`0x003F3E0C`); the state-4 step calls it with (mark, 6, 1.0, 1.25) and (mark + 0x3C0, 6, 1.0, 1.25) (`0x003F21CC`, `0x003F21E8`) |
 | `0x003F34D0(list, mark)` | appends a `+0x10F40` mark (next `+0x70`, previous `+0x78`); `0x002911D0` uses it and `0x003F3510` |
 | `0x003F3510(mark, picture, ...)` | sets a new `+0x10F40` mark: the header `0x00275550(mark, 0x80)`, `+0x60` from `0x00272F30`, then `0x003F3660` binds the picture cell, sets the shown bit `0x1` of `+0x50`, the colour (255, 255, 255, 127) and the scale 0.25 |
 | `0x003F30D0(mark)` | the step `0x003F31B0` runs per `+0x10F40` mark: it clears the shown bit when the unit no longer passes `0x002713E0`, fades `+0x4C` in or out by 0.5 x `0x01DFE0BC`, advances the pulse `+0x68` (reset at 0.99) and sets bit `0x2` once faded out |
-| `0x003F3260(list)` | draws each `+0x10F40` mark as two sprites 90 degrees apart (`0x003F3710`) at the angle `0x003F35C0` gives, first a pulsing copy and then the mark |
+| `0x003F3260(list)` | draws each `+0x10F40` mark as two sprites 90 degrees apart (`0x003F3710`) at an angle made from the value `0x003F35C0` gives (`0x003F337B`-`0x003F3396`), first a pulsing copy and then the mark |
+| `0x003F35C0(mark)` | gives a float, not an angle: it forms the vector from the mark to the camera data `0x02AED5F0` with `0x00203080`, sets its w to 0, normalises it (`0x00202DE0`) and returns its dot product (`0x00202D20`) with the up vector (0, 1, 0) (`0x003F35D3`-`0x003F363A`) |
 | `0x003F30A0(list, fn)` | walks a list linked at `+0x70` and calls `fn` for each entry; the teardown `0x0028F2F0` uses it |
 
 The `+0x10F30` marks join two units, a at `+0x2D0` and b at `+0x2D4`:
@@ -1015,6 +1282,7 @@ Group 15 of the pump, `0x002C6180`, steps it:
 | `0x002C6BE0(part, box)` | the same for the box at `+0x1B80`, also moving its ramps `+0x1BC`, `+0x1BE` and `+0x1D0`; a box faded out drops its entry |
 | `0x002C62B0(part, ...)` | the draw: each entry through `0x002C7660`, with bit `0x400` of the script hold mask (`0x002E0FA0`) and the focus unit, then the `+0x1B80` box (`0x002C7F90`) and each open name box at the part's alpha times the box's (`0x003F14D0`) |
 | `0x002C7B10(entry, ...)` | the status mark over a unit: the cell `0x300` sprite of the status `+0x16` (`0x003F12E0`) at the alpha `+0x15`. Statuses 4, 9 and 24 pulse in size along the track `0x00916E90`, status 12 turns along `0x00916ED0`; with `+0x17` bit `0x4` it adds the status numbers (`0x002C84E0`) |
+| `0x002C84E0(entry, unit, alpha, list, list2, sprites, dx, dy, v, pick, at)` | draws the number beside a status mark, and nothing at alpha 0. The entry's byte `+0x29` gives one digit (its low four bits) when its high four bits are 0, else two: the high four bits and then a 0 (`0x002C854C`-`0x002C8571`). Each digit is a sprite from `sprites` (`0x003F0040`) at the entry's position moved by `v` x 0.02 (`0x002708B0`, `0x00202B10`), with `at` copied to its `+0x10`, linked into `list2` when `pick` is 1 and into `list` otherwise (`0x003F1290`). A digit is the cell (the first cell of the picture's current set + the digit) of the picture `0x0035D460` returns, bound as `0x003F12E0` binds a cell: the picture at `+0xE0`, the palette from the cell's byte `+0x07` at `+0xEC`, the TEX0 with it at `+0x20` and the texture rectangle (`0x00271140`) at `+0x30` to `+0x3C` (`0x002C8634`-`0x002C8725`). Its colour is `0x80` on the three channels and its alpha is `alpha` x the track's word `+0x02` / 128. The track (`0x002C6DC0`, seven keys, read at the entry's time word `+0x2A`) is `0x00916DA0` for the first digit and `0x00916DD8` for the second (`0x002C85DB`-`0x002C85FF`, `0x002C872A`-`0x002C8742`). Digit i of n starts at x = `i * c - (n * c) / 2 + [0x0209E618] + dx` with c the dword `0x01E0CF3C`, and y = the track's byte `+0x01` + `0x01E0CF40` + `dy`, and is as large as the cell (`0x002C8745`-`0x002C87C0`) |
 | `0x002C8920(unit, alpha, list, ...)` | queues the cell `0xE00` sprite of the picture `0x0035D460` returns over a unit; `0x002C7660` asks for it for the unit `0x0035BAD0` names when `0x003135C0` and `0x00273460` answer non-zero |
 | `0x002C69A0(pos, sprite, cell, alpha, rgba, picture)` | fills a sprite from a picture cell: the position with w = -1, the texture rectangle, the colour bytes with alpha x `rgba.a` / 128, and half the cell's size to each side; `0x002C7F90`, `0x002C8310` and `0x002C8820` use it |
 | `0x002C6450(part)` | answers whether the focus unit's entry is drawn at full alpha (entry `+0x14` x `+0x1D78` at least `0x4000`), or, with no entry, whether the part is at `0x80`. `0x0028FA00` jumps to it with the part `[0x0209BE80] + 0x10F80` when that part exists and bit `0x8` of its `+0x1D7A` is clear, and answers 0 otherwise (`0x0028FA00`-`0x0028FA25`); `0x00253C70` (`0x00254120`) and `0x002736B0` (`0x002736CC`) call `0x0028FA00` |
@@ -1044,6 +1312,18 @@ blending along the last segment. A `t` before the first key also takes the last 
 |---|---|
 | ¹ | `0x00271AD6`-`0x00271B05` |
 | ² | `0x00271B24` |
+
+</details>
+
+The search runs i from 1 to count - 1 and takes keys i - 1 and i for the first i with `time[i - 1] <= t < time[i]`¹; with no such i it takes keys count - 2 and count - 1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00271AE0`-`0x00271AF1`, `0x00271B43` |
+| ² | `0x00271B01`-`0x00271B13` |
 
 </details>
 
@@ -1158,6 +1438,7 @@ The HUD parts and the screens around them share a few small vector helpers:
 | `0x00202DE0(out, v)`, `0x00202C50(out, m, p)` | normalise x, y, z through `0x00216660` and store 0 in w afterwards (`0x00202DF4`), giving all four lanes 0 when the squared length is NaN, infinite or at most 1.1754944e-38; and transform a point through `0x00216FC0`, x · row 0 + y · row 1 + z · row 2 + row 3, with w = 0 |
 | `0x00270230(out, rect, dx, dy)` | moves both corners of a rectangle by (dx, dy); the marker sprite `0x0028D460` uses it |
 | `0x00270720(out, q)` | the rotation matrix of the quaternion (x, y, z, w) |
+| `0x00270B40(out, m)` | the quaternion of a rotation matrix. With a trace of 0 or more, `s = sqrt(trace + 1)`, `w = s * 0.5` and x, y, z are the three differences of opposite elements times `0.5 / s`, so nothing divides by 0 there (`0x00270B71`-`0x00270BCE`). With a negative trace it takes the largest diagonal element i, `s = sqrt(m[i][i] - m[j][j] - m[k][k] + 1)` with j and k the next two axes (`0x009159D8`), and stores `s / 2` in lane i; an s of exactly 0 is not divided by and leaves the other three lanes 0 (`0x00270BE3`-`0x00270CD9`) |
 | `0x00270A10(out, dir)` | the orientation facing a direction: pitch -atan2(y, max(abs x, abs z)) and yaw atan2(x, z), each kept in (-pi, pi]; it starts from the identity matrix (`0x00203170`), turns it by the pitch (`0x00202E90`) and then by the yaw (`0x00202F00`), and makes the quaternion of that matrix with `0x00270B40` (`0x00270ACF`-`0x00270B06`) |
 | `0x00270CF0(out, a, b, t)` | spherical interpolation from a (t = 0) to b (t of 1 or more), the short way round |
 | `0x00270590(out, p, a, b)` | the point nearest `b` on the line through `p` and `a`: it takes the plane of `p`, `a`, `b` (normal `(a - p) x (b - p)`), a second plane through `p` and `a` at right angles to it, and moves `b` along the second plane's normal onto it (`0x002708E0`, a line and plane intersection); `out` is `b` with w = 1 when that line is parallel to the plane. The world objects call it (`0x003F9078`), and `0x003F9720` (`0x003F9C0F`) |
@@ -1179,6 +1460,22 @@ The root `0x00253780` reaches that builder through `0x0035C630`¹, which runs `0
 
 </details>
 
+The root handles messages 1, 12 and 16 and hands any other to `0x005C5230`¹. On message 16 it
+runs `0x00280980`, `0x002C8EE0`, `0x0017F770`, `0x0029CF10` and `0x0035C630`, sets the dword `0x020927E8` to 1 and creates its
+`0x290`-byte child `0x00252030`². Message 12 acts only when the message's qword `+8` is `0xF`: it
+calls `0x0028FB40()` and releases the root³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00253799`-`0x002537B5` |
+| ² | `0x002537BF`-`0x00253810` |
+| ³ | `0x00245020`, `0x0025381A`-`0x0025382D` |
+
+</details>
+
 The log is built once and lasts the whole run. `0x002BDCE0` does nothing once the help block's `+0x1058` holds the
 log¹, and it builds the pane `+0x1080` (`0xF8` bytes, `0x002C0BE0`) and the log, a `0x40C8`-byte heap
 block², as the pane's child³. The manager itself is built once, from the start-up
@@ -1193,6 +1490,112 @@ block², as the pane's child³. The manager itself is built once, from the start
 | ² | `0x002BDE78`-`0x002BDE90` |
 | ³ | `0x002BDFC8` |
 | ⁴ | `0x0022A415` |
+
+</details>
+
+`0x002BDCE0` runs `0x002BE0A0` and then returns 1 at once when the help block's `+0x1058` holds the log¹. Otherwise it builds three widgets with `0x00244F50`. The pane `+0x1080` (`0xF8` bytes,
+`0x002C0BE0`) gets `0x00247930(pane, 0xBE)` and bit `0x4` of its `+0xEC`. A second `0xE8`-byte widget `+0x1078`, with
+procedure `0x002C0B40`, gets `0x002BEFB0(widget, 8)`, the descriptor `0x002735E0(1)`² and
+`0x00247930(widget, 0xBD)`; without it the builder returns 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BDD16`-`0x002BDD2C` |
+| ² | `0x00247570` |
+| ³ | `0x002BDD31`-`0x002BDE05` |
+
+</details>
+
+The pane's y `+0x9A` is the word `+0x06` of that widget's `[+0x58]` plus the word `0x01E0CE88`. The dword `0x01E0CE90` is
+added when `0x004051D0` answers 1 with a 0 in its output, and the dword `0x01E0CE98` when `0x02092730` is not 2 and the
+block's `+0x1048` or `+0x10D0` is set or bit `0x8` of its byte `+0x10FA`¹. The log (`0x40C8`
+bytes, `0x002BE4F0`) goes to `+0x1058`; without it the builder returns 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BDE0A`-`0x002BDE7F` |
+
+</details>
+
+The log's word `+0x40B0` is 0 and `+0x40B2` is the `+0x1078` widget's y less the pane's. The pane's two heights
+`+0xE0` and `+0xE4` are 3 x the dword `0x01E0CDC4`. The y is worked out again the same way, the pane's height `+0x9E`
+becomes `+0xE4`, and the log takes the pane's width `+0x9C` and that height¹. The log is linked
+under the pane², bit `0x800` of its `+0x40` is cleared when `0x00254A10` answers 0, and the builder returns
+1³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BDEA0`-`0x002BDFB3` |
+| ² | `0x00244960` |
+| ³ | `0x002BDFC8`-`0x002BDFE4` |
+
+</details>
+
+The pane's procedure `0x002C0BE0` switches on messages 1 to 22 through the table at `0x002C0ED0`. The construct message 1
+runs the pane set-up `0x002BEF70` and `0x002BEFB0(pane, 0)`, takes its rectangle from the words `+0x14` to `+0x1A` of the
+message's record when the record's dword `+0x10` is 0, and copies the width to `+0xD8` and `+0xDC` and the height to
+`+0xE0` and `+0xE4`. It installs the descriptor `0x002735E0(1)`¹, clears bit `0x4` of `+0xEC` and bit `0x80`
+of `+0x40`, and runs `0x00247930(pane, 0xB4)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00247570` |
+| ² | `0x002C0C28`-`0x002C0CCB` |
+
+</details>
+
+Message 2 copies the width `+0x9C` and height `+0x9E` to the words `+0x10` and `+0x12` of the sprite at `[[+0x60]]`.
+When the size `+0xDC`, `+0xE4` differs from the one kept at `+0xD8`, `+0xE0`, it keeps the new one and starts
+`0x00247260(pane, width, height, 0, 4, 100)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C0CD7`-`0x002C0D47` |
+
+</details>
+
+Message 3 draws the box. With bit `0x2` of `+0xEC` the alpha `+0x58` of the draw record `[+0x38]` becomes
+`(alpha * w) >> 7` with w the word `+0xEA`, and with bit `0x1` the word `+0x5A` becomes `(v * w) >> 7` with w the word
+`+0xE8`¹. It then calls `0x00392A00` with the pane's width and height, a second rectangle and
+four colours from `0x002DD7E0`: with bit `0x4` the rectangle (0, `0xD6`, 2, `0x18`) and colours `0x58` to `0x5B`;
+without it (0, the width but at most `0xD6`, 2, `0x22`) and colours `0x4C` to `0x4F`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C0D53`-`0x002C0D8F` |
+| ² | `0x002C0D93`-`0x002C0E5E` |
+
+</details>
+
+Message 21 sends message `0x15` with the pane's width and height, sign-extended to two qwords, to the parent `+0x18`
+through `0x002753F0`; messages 17 and 22 are passed to the parent unchanged¹. Message 4 returns
+0, and every other message goes to the default `0x005C5230`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C0E67`-`0x002C0E9E` |
+| ² | `0x002C0EA3`-`0x002C0EAD` |
 
 </details>
 
@@ -1282,6 +1685,23 @@ are both set¹. Among the parts it switches are the minimap², the map overlay p
 
 </details>
 
+The show arm runs, in order: `0x0035DAD0`, `0x00290C00`, `0x00290060`, `0x003C5E00`, `0x003CB440`, `0x002B61B0`, `0x0035D1B0` with
+the dword `0x020927EC`, `0x00290190(0)`, `0x0035D5B0`, the HP gauge choice (`0x0035D560` or `0x0035D550`), `0x00290030` with the
+float 5.0, `0x00290280(1, 1)`, `0x003C9F80` and `0x003BBFA0(2)`¹. The hide arm runs `0x003C8990`,
+`0x0035DAC0`, `0x0028FF20`, `0x003C58B0`, `0x002B6140`, `0x0035D5A0`, `0x0035D0E0` with the dword `0x020927EC`, `0x003C9900` and
+`0x003BBFA0(0)`². Both arms end by clearing bit `0x80` of `0x020927EC`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00251F5F`-`0x00251FD4` |
+| ² | `0x00251FE8`-`0x00252018` |
+| ³ | `0x00251FD9`, `0x0025201D` |
+
+</details>
+
 The switch¹, `0x00255330`² and `0x00254AC0`³ also close the widget at `[0x02B47740]`
 with `0x003C9900`: when it exists, its `+0x40` bit `0x10000` is set to whether `0x002544B0()` answers 1, then `0x00244DD0` runs.
 The switch opens it with `0x003C9F80`⁴: with the widget present it sets `+0x40` bit `0x8000` to whether
@@ -1302,10 +1722,7 @@ The switch opens it with `0x003C9F80`⁴: with the widget present it sets `+0x40
 
 That widget's procedure `0x003C9A30` stores the widget at `0x02B47740` when it is created¹ and closes its
 child `+0xC8` with `0x003C98A0`²: the child's `+0x7C` becomes `(v & 0x3FF7FF) | 0x4B000800`,
-`0x00244DD0` closes it, and bit `0x2` of the widget's `+0xC4` is cleared³.
-The same procedure places that child with
-`0x003C9840`⁴: it copies the words `+0x0C` and `+0x0E` of layout entry 2 (1 when `0x003C5FB0()`
-answers 0) of the widget⁵ to the child's `+0x98` and `+0x9A`.
+`0x00244DD0` closes it, and bit `0x2` of the widget's `+0xC4` is cleared³; with no child it does nothing⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -1315,8 +1732,23 @@ answers 0) of the widget⁵ to the child's `+0x98` and `+0x9A`.
 | ¹ | `0x003C9AE3` |
 | ² | `0x003C9BA8`, `0x003C9D37` |
 | ³ | `0x003C98D1` |
-| ⁴ | `0x003C9B6D`, `0x003C9CB8` |
-| ⁵ | `0x00394690` |
+| ⁴ | `0x003C98B0`-`0x003C98B3` |
+
+</details>
+
+`0x003C98E0` builds the widget only while `0x02B47740` is null and returns at once otherwise¹.
+The same procedure places that child with
+`0x003C9840`²: it copies the words `+0x0C` and `+0x0E` of layout entry 2 (1 when `0x003C5FB0()`
+answers 0) of the widget³ to the child's `+0x98` and `+0x9A`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003C98E0`-`0x003C98FE` |
+| ² | `0x003C9B6D`, `0x003C9CB8` |
+| ³ | `0x00394690` |
 
 </details>
 
@@ -1341,7 +1773,7 @@ Scripts reach it through a word of hide bits, one per verb family:
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | `maskopen`, `maskclose`, `sethpmenu` and their fast and `mesv` forms set or clear their bit of `0x0215F1AC` with `0x002E1C40` ([verb table](../Scripts-And-Script-Commands/verb-table.md)):<br>• `0x002E1C40` also clears that bit of `0x0215F1B4`.<br>• The fast forms then set the same bit of `0x0215F1B4` with `0x002E1C70(1, bit)`.<br>• `maskopen`, `maskclose`, `sethpmenu`, `sethpmenu_436` and `mesvmaskopen` set it the same way while the skip byte `+0x201` of the script's manager slot is set, which `0x00267310` returns; with that byte clear they end in `0x002E1C40` and the bit of `0x0215F1B4` stays clear. | `0x002E1C5A`-`0x002E1C64`<br>`0x003531CE`, `0x00353A8F`, `0x0035609E`, `0x00355DC9`, `0x00353620`<br>`0x00353DD1`, `0x00354842`, `0x003569C1`, `0x00356416`, `0x00354343` |
-| 2 | Each tick `0x002E0940` compares the word with the last one seen. On a change it calls `0x00254440(word != 0, b)`, with b = 1 when any bit of `0x0215F1B4` is set, and clears `0x0215F1B4`. | `0x0215F1B0` |
+| 2 | Each tick `0x002E0940` compares the word with the last one seen. On a change it stores `word != 0` in the byte `0x0215F1A2`, calls `0x00254440(word != 0, b)`, with b = 1 when any bit of `0x0215F1B4` is set, and clears `0x0215F1B4`. It then keeps the word in `0x0215F1B0`. | `0x0215F1B0`<br>`0x002E096D`<br>`0x002E098E` |
 | 3 | `0x00254440(a, b)` sets the dword `0x01E0C320`, keeps a at `0x02092744` and b at `0x020927EC`, and jumps to `0x00255330(a)`, which hides the HUD for 1 and otherwise runs the switch with the saved value `[0x020927E8]`. |   |
 
 `0x00254440` sets bit `0x40` of `0x01E0C320` when the low byte of b has bit `0x80` clear. With that bit set it
@@ -1416,14 +1848,17 @@ that word¹.
 | `0x00254E70` | runs the HUD switch `0x00251F40` with the saved value `[0x020927E8]` |
 | `0x00290EB0(hud)` | while `+0x10F90` holds a caption index (not -1): when the `0xE8`-byte widget at `+0x10D20` or `+0x10E08` (chosen by `+0x10F68` bit `0x80`) still exists (`0x00273A20`) it only calls `0x00245020`; otherwise it builds it in place through `0x00245000` (`0x00290F16`, size `0xE8` at `0x00290F11`) with the procedure `0x00290FF0` (`0x00290F0A`), which on message 4 writes 4 to `[+0x38] + 0x5C` and tail-jumps to `0x003F7F50` (`0x00290FFD`), keeps it at `+0x10F88` (`0x00290F1E`), places it at `+0x10F94`/`+0x10F96`, sets its text with `0x003F8030`, sets `+0x10F90` back to -1 and flips bit `0x80` |
 | `0x003F8030(widget, n)` | the text `0x002F9860([0x00D11E30 + 16n])` at `+0xC0`; the box is the measured text (`0x0029CD90`) plus 4 |
+| `0x003F8250` | the procedure of that list widget. The construct message 1 keeps the bound object of the message at `+0xE0`, runs `0x00247930(widget, 0x65)` and `0x00247570` with entry 6 of `0x002735E0`, clears bit `0x80` of `+0x40` and runs `0x003F8790(widget, 0)` (`0x003F83BA`-`0x003F83F3`). It keeps the count n that answers at `+0x104` and sets the rectangle `+0xE8` to x 0, y `(4 - n) * 18`, width `0xB4`, height `0x50`, copies it to `+0xF0` and `+0xF8`, sets the float `+0x100` to 1.0, and places the widget at x 0, y `[0x01E0C1DC] - 0x5C` with the same width and height (`0x003F83F8`-`0x003F8463`). Message 2 does nothing without a bound object. It runs `0x003F8790(widget, 1)`; when the count changed it sets `+0x100` to 0, copies the rectangle `+0xE8` to `+0xF8` and sets the word `+0xF2` to `(4 - n) * 18`; it keeps the count and then runs `0x003F8140` (`0x003F8351`-`0x003F83B0`). Message 4 copies the bound object's dword `+0x754` to `+0x108` when there is an object, hands the rectangle `+0xE8` to `0x002DD2F0` on the draw record `[+0x38]`, calls `0x002DC290` with the widget's width and height and the pair `0x80000000`, `0x80000000`, and sets the record's float `+0x60` to 0.75 and its word `+0x5A` to `0x80` when `+0x108` is not 0 and to `0x30` when it is (`0x003F82B5`-`0x003F8343`). Messages 14 and 15 return 0 untouched; every other message goes to the default `0x005C5230` (`0x003F8288`-`0x003F829D`) |
 | `0x003F8790(widget, mode)` | run by `0x003F8250` (`0x003F8362`, `0x003F83F3`): matches the four children at `+0xC0`-`+0xD8` against the four ids at `[+0xE0] + 0x740`. A child whose id `+0xE0` is still listed moves to that id's slot, sliding to y = (3 - slot) x 0x12 (`0x002468A0`) when the slot changed; any other child is closed (`0x00244F00`); a listed id with no child gets one from `0x003F8640(widget, id, slot)`, opened with `0x00244960` for mode 0 or `0x00246AD0` otherwise. Every child then takes the widest `+0xD0`, and it returns the number of listed ids |
 | `0x003F8490(widget)` | finds a free slot among the eight `0xE8`-byte child slots from `+0x000`: it steps the index `+0x750`, wrapping from 7 to 0, and returns the first slot for which `0x00273A20` answers 0, or 0 after eight; `0x003F8640` takes its slot this way (`0x003F8688`) |
 | `0x003F8140(widget)` | run by `0x003F8250` on each message 2 (`0x003F83B0`): while `+0x100` is below 1.0 it adds 1/6 (to at most 1.0) and moves the four `i16` at `+0xE8`-`+0xEE` from `+0xF8`-`+0xFE` towards `+0xF0`-`+0xF6` by that fraction |
 | `0x002509A0` | `0x0035C880(0xC, 1)`, which clears bits `0x4` and `0x8` of the battle mode register `0x022C83EC` and sets bit `0x1` (`0x002509B6`), then `0x0028E5F0`; run by `0x002678C0` and `0x0026E0D0` while `0x02099DA7` is 0, which then set it to 1 |
-| `0x0028E5F0` | sets or clears the battle mode register's bit `0x2` from the Escape Mode arming (`0x003669D0`), stops the arming sound (`0x00366990`) and closes the widget at `[0x0209C300]` (`0x002970C0`) |
+| `0x0028E5F0` | sets or clears the battle mode register's bit `0x2` from the Escape Mode arming (`0x003669D0`), stops the arming sound (`0x00366990`: only while bit `0x10` of the word `0x022CBE1A` is set; it stops the handle `0x022CBE1C` with `0x002DF0F0(handle, 0)` when `0x002DEE80(handle)` answers non-zero, and clears the bit, `0x00366994`-`0x003669BE`) and closes the widget at `[0x0209C300]` (`0x002970C0`) |
 | `0x0028E110(text, kind, colour, arg)` | posts a help message: colour `0x80808080` when no colour is given, two times from `0x002BDB20` (kinds 1-5 from the bytes at `0x0209E610`, else 30 x `0x01DFE0B4`; and 150 x `0x01DFE0B4`), through `0x002BDB00`; called by `0x0035B990` |
 | `0x0028E580` | run by `0x00250960(a, b)`, which first calls `0x0035C880(1, 0)` and, when the battle mode register has bit `0x2`, `0x0035C880(0, 4)`, and then jumps here with its two arguments (`0x0025096E`-`0x0025099B`): builds the status display orders once (`0x0035D5C0`, which runs `0x00273BA0` and sets bit `0x200` of `0x022C83E8`), arms Escape Mode at once when the battle mode register (`0x0035C6F0`) has bit `0x2` and bit `0x400` of the script hold mask (`0x002E0FA0`) is clear (`0x00366960`), runs `0x00366950`, and resets the four member cells: `0x00296540(cell, i)` clears `0x20` bytes and sets byte 0 to i, byte 1 and `+0x13` to `0xFF` and the word `+0x04` to `0xFFFF` |
-| `0x0028E900` | resets the help block (`0x002BE050`), which also closes the rings (`0x00290990`) |
+| `0x0028E900` | resets the help block (`0x002BE050`: `0x002BEED0`, then `0x00290990`, `0x0035C070(0)`, `0x003C53E0(0)` and a jump to `0x0028E240`) |
+| `0x002BEED0(block)` | the help block's reset: clears bits `0x3` of the word `+0x103E` and the qword `+0x1030`, closes the rings (`0x00290990`), stores no unit (`0x0035C070(0)`) and calls `0x003C53E0(0)` (`0x002BEEDF`-`0x002BEF0A`); then runs `0x002BEA40` on the part `+0xAC0`, closes the widgets at `+0x1070` and `+0x1068` with `0x00244F00` when they exist and clears both pointers, and clears the qword `+0x1050` (`0x002BEF0F`-`0x002BEF50`) |
+| `0x002BDB00(block, a, b, c, d)` | passes its call on to `0x002BE8D0` with the object at the block's `+0x1058` in place of the block, a 0 put in as the fourth argument and its own fourth and fifth moved to fifth and sixth (`0x002BDB00`-`0x002BDB17`) |
 | `0x0028FEA0(kind, value)` | closes the help window (`0x002BE020`), then through `0x002BE1A0` and `0x002BE300` opens the target information window for `value` at the block's `+0x1030` (`0x002C0F30`, procedure `0x002C0870`), keeping the one held when its `+0x280` bit `0x1` is clear and its `+0x288` already equals `value` (`0x002BE37D`, `0x002BE3A3`); called only by `0x0027B880`, with kind 4 (`0x0027BA8B`) |
 | `0x00290C60`, `0x00290C80` | write the target information window held at the block's `+0x1030`: its dword `+0x298` (`0x002BE27C`), or its word `+0x294` with its `+0x280` bit `0x20` (`0x002BE23C`-`0x002BE24B`); with no window held they store the value at the block's `+0x1040`, or at `+0x103C` with `+0x103E` bit `0x2` (`0x002BE283`, `0x002BE253`-`0x002BE25B`); called by `0x0027B880`, and `0x00290C80` also by `0x002778C0` (`0x00278AA4`) |
 | `0x002E1BB0(v)` | the verb `setgaugehidestatus` (`0x3D4`): `0x004087E0` sets bit `0x100000` of `+0x40` of the gauge window `[0x02B62D80] + 0xC0` for v = 2 and clears it for 0 and 1, unless bit `0x2` of the gauge's `+0xC8` is set; it is the bit `setmeswinhidestatus` sets on a message window |
@@ -1440,16 +1875,31 @@ The Escape Mode register and arming are on [Escape](../Controls-And-Input/escape
 ### The field marker
 
 The field marker is the `0xF8`-byte widget kept at `0x022C83E0` with procedure `0x0035C160` (State below); every field
-past the header is set only by its construct message, so it draws nothing.
+past the header but `+0xF0` is set only by its construct message, so it draws nothing.
+
+The construct message 1 also places the widget: `+0x98` = 0 for x and y, the width `+0x9C` from `0x01E0C1D8` and the
+height `+0x9E` from `0x01E0C1DC`; it clears the byte `+0xC8` and the dword `+0xEC` and runs `0x00247930(widget, 0xDC)` and
+`0x00247950(widget, 1)`¹. Message 12 clears the qword `+0xF0` and message 18 does nothing, both
+returning 0; any message but 1, 4, 12 and 18 goes to the default `0x005C5230`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0035C370`-`0x0035C3C5` |
+| ² | `0x0035C186`-`0x0035C1B8` |
+
+</details>
 
 `FieldMarker` (`0xF8` bytes, offsets from the start of the record):
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
 | `+0x00` | `u8[192]` | header | the widget header, written by the constructor `0x002465F0` (Widgets, The header); procedure `0x0035C160` |
-| `+0xC0` | `i16` | state | the marker's draw state: the draw message 4 runs only for states 2-5 (`0x0035C1BD`-`0x0035C1CA`); states 2, 4 and 5 set the colour bytes `+0x90`-`+0x92` of the draw record [`+0x38`] to the pulse 96 + 32 x sin(frame x pi / 30) (`0x0035C1D0`-`0x0035C22D`), state 3 holds `+0x90` at `0x80` (`0x0035C364`). The construct message 1 sets it to 0 (`0x0035C3AB`); no other instruction writes it |
+| `+0xC0` | `i16` | state | the marker's draw state: the draw message 4 runs only for states 2-5 (`0x0035C1BD`-`0x0035C1CA`); states 2, 4 and 5 set the colour bytes `+0x90`-`+0x92` of the draw record [`+0x38`] to the pulse 96 + 32 x sin(frame x pi / 30) (`0x0035C1D0`-`0x0035C22D`), state 3 holds `+0x90` at `0x80` and sets `+0x91` and `+0x92` to the pulse (`0x0035C364`, `0x0035C227`-`0x0035C22D`). The construct message 1 sets it to 0 (`0x0035C3AB`); no other instruction writes it |
 | `+0xC2` | `u8[2]` | pad0C2 | read and written by no function; nothing fixes its width |
-| `+0xC4` | `u32` | helpOpen | set while the marker holds the help block's rings open: `0x0035C080` closes them with `0x00290990` only when it is non-zero and then clears it (`0x0035C090`, `0x0035C0A5`); `0x0035C100` fades them with `0x00290B10` and clears it (`0x0035C11E`). The construct message 1 sets it to 0 (`0x0035C3B2`); no instruction sets it non-zero |
+| `+0xC4` | `u32` | helpOpen | set while the marker holds the help block's rings open: `0x0035C080` closes them with `0x00290990` only when it is non-zero and then clears it (`0x0035C090`, `0x0035C0A5`); `0x0035C100` fades them with `0x00290B10` and clears it (`0x0035C11E`). The construct message 1 sets it to 0 (`0x0035C3B2`); no instruction sets it non-zero. With a widget `0x0035C080` then calls `0x003C53E0`(0); with or without one it runs `0x0028E900` and jumps to `0x0028E8B0` (`0x0035C0AF`-`0x0035C0BF`). `0x0035C100`(v) does nothing without a widget; it fades and clears without testing `+0xC4`, and calls `0x003C53E0`(0) when v is not 0 (`0x0035C106`-`0x0035C133`) |
 | `+0xC8` | `char[32]` | label | the label text the marker draws: the draw message passes its address to `0x002B3400` as the text of the draw context (`0x0035C2C4`) and `0x002D8650` draws it (`0x0035C34D`); the construct message 1 stores 0 in its first byte (`0x0035C397`), an empty label. The next field bounds it at 32 bytes |
 | `+0xE8` | `i16` | labelWidth | the label's width: the draw message scales it by the depth factor 0.5 + 0.5 x (depth - `0x100000`) / 3145728 (depth clamped to `0x100000`-`0x400000`) and draws the label at x - width / 2 (`0x0035C2DC`-`0x0035C341`) |
 | `+0xEA` | `i16` | labelHeight | the label's height: scaled by the same depth factor; the label is drawn at y - height, above the projected point (`0x0035C2F2`-`0x0035C330`) |
@@ -1470,8 +1920,62 @@ opens; it shows the icon of the first field effect in force.
 | `+0xC1` | `u8` | iconEffect | the field effect whose icon is loaded or being loaded: the tick stores the current effect here when it differs from the icon child's `+0xC0` and the child is idle (its `+0xC1` is 0) or in state 3-4 (`0x003C9D28`, `0x003C9D46`); `0x003C9950` requests the picture kind 7, id `0x0E` + this value (`0x003C997B`); once the picture has loaded the tick gives it to the child's `+0xC0` (`0x003C9C33`, `0x003C9C43`) |
 | `+0xC2` | `u8[2]` | pad0C2 | read and written by no function; nothing fixes its width |
 | `+0xC4` | `u32` | flags | bit `0x1`: the widget is open, set by message 19 (forward run finished, `0x003C9BBF`), cleared by message 15 (closing begins, `0x003C9D75`); bit `0x2`: the icon child is open, set by the tick (`0x003C9CAE`), cleared by `0x003C98A0` when it closes the child (`0x003C98D1`); bit `0x4`: a new icon is wanted, set by the tick (`0x003C9D25`, `0x003C9D43`), cleared once the child is opened with it (`0x003C9CBD`); bit `0x8`: the picture request is in flight, set by `0x003C9950` (`0x003C99AF`), cleared by message 16 (a resource batch has loaded, `0x003C9B2A`). The construct message sets it to 0 (`0x003C9AFF`) |
-| `+0xC8` | `void*` | iconChild | the icon widget, `0xC8` bytes with procedure `0x003C95C0`, built by the construct message (`0x00244F50` at `0x003C9B0C`, stored at `0x003C9B11`); placed by `0x003C9840` (`0x003C9846`, `0x003C986E`), closed by `0x003C98A0` (`0x003C98A9`, `0x003C98C5`), opened by the tick (`0x00246AD0`, `0x003C9CA2`) and released by message 18 unless it is open (`0x003C9D8E`-`0x003C9DAA`) |
+| `+0xC8` | `void*` | iconChild | the icon widget, `0xC8` bytes with procedure `0x003C95C0`, built by the construct message (`0x00244F50` at `0x003C9B0C`, stored at `0x003C9B11`); placed by `0x003C9840` (`0x003C9846`, `0x003C986E`), closed by `0x003C98A0` (`0x003C98A9`, `0x003C98C5`), opened by the tick (`0x00246AD0`, `0x003C9CA2`) and released by message 18 unless it is open (`0x003C9D8E`-`0x003C9DAA`); its own bytes follow the struct |
 | `+0xD0` | `void*` | pictureBuffer | the loaded icon picture: `0x003C9950` frees the previous buffer (`0x003697F0`, `0x003C9967`) and keeps the new request's `+0x08` (`0x003C99C0`); `0x003C9E50` copies 2h rows of w bytes from it into the battle_4_c image and frees it (`0x003C9E58`, `0x003C9F52`, `0x003C9F6D`); message 18 frees it (`0x003C9DB1`, `0x003C9DC2`); the construct message sets it to 0 (`0x003C9B05`) |
+
+The icon child's procedure `0x003C95C0` keeps three bytes: the picture frame `+0xC0`, the state `+0xC1` and a tick count
+`+0xC2`. The construct message 1 takes its rectangle from layout entry 4 of the resource at `[0x0209AC30] + 0x10`¹, runs `0x00247930(widget, 0x64)` and `0x00394700(widget, 3)`, and starts with frame 7, state 0 and count 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002432B0` |
+| ² | `0x003C97B4`-`0x003C9827` |
+
+</details>
+
+Message 14 sets state 2 with a count of 10¹; message 15 sets frame 7 and state 5 with a count of 3². Every other message but 1, 2 and 3 goes to the default `0x005C5230`³;
+message 3 sets the alpha words `+0x58` and `+0x5A` of its draw record `[+0x38]` from the state and the count⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003C9611` |
+| ² | `0x003C95F9`-`0x003C9604` |
+| ³ | `0x003C95EC`-`0x003C95F4` |
+| ⁴ | `0x003C9622`-`0x003C96F4` |
+
+</details>
+
+Message 2 counts down, and only while `0x001EDEC0` answers non-zero for the dword `+0xB4` and the count is not 0. When
+the count reaches 0 the state and the count are replaced from two byte tables indexed by the old state, `0x00D11720` and
+`0x00D11728`: 1 goes to 2 for 10 ticks, 2 to 3 for 12, 3 to 4 for 12, 4 back to 3 for 12, 5 to 6 for 5, and 6 to 0¹. So states 3 and 4 take turns until another message arrives.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003C9701`-`0x003C9755` |
+
+</details>
+
+On entering state 3 the byte `+0xC3` is 1 and on entering state 4 it is 0. The child's sprite then shows the frame
+`+0xC0` plus 7 for 1 and the frame `+0xC0` for 0: the frame goes to the word `+0x0A` of the sprite at `[[+0x60]]` and
+byte 7 of that frame's 8-byte entry in the sprite's table `+0x20` goes to its byte `+0x39`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003C975B`-`0x003C97A9` |
+
+</details>
 
 ### The manager part at +0xA0
 
@@ -1536,6 +2040,23 @@ The selection marker keeps two `0x20`-byte slots at its `+0x30` (The selection m
 
 The part at `+0x7FB0` holds six `0x110`-byte records, one per unit whose level went up (`0x002905D0`, Its parts above). The first `0xF0` bytes of a record become the popup widget the pump `0x00296860` builds in place.
 
+`0x00296860(records, n)` does nothing for an n of 0 or less. For a record whose claim dword `+0xF0` is set it builds a
+widget only when `0x00273A20(record)` answers 0, that is while the record has no live widget¹:
+`0x00245000(record, 0xF0, 0x00299D10, block)` with the queue entry at the cursor and the dword `+0xF4` in the block,
+opened at once with `0x00246AC0`². The entry is then cleared and the cursor word `+0x104` moves
+on, wrapping at 3; `+0xF0` is cleared when the entry under the new cursor is 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00296897`-`0x002968AA` |
+| ² | `0x002968AC`-`0x002968E6` |
+| ³ | `0x002968EB`-`0x00296909` |
+
+</details>
+
 `LevelUpBlink` (`0x110` bytes, offsets from the start of the record):
 
 | Offset | Type | Name | Meaning |
@@ -1545,9 +2066,9 @@ The part at `+0x7FB0` holds six `0x110`-byte records, one per unit whose level w
 | `+0x0C4` | `u32` | liveKey00C4 | the handle of the unit the popup is over: the construct message's second argument (`0x00299F35`-`0x00299F38`), which the pump passes from the record's key `+0xF4` (`0x002968CA`-`0x002968D9`); each update resolves it (`0x00299FC9`-`0x00299FCF`) and `0x00299A30` matches a live record by it (`0x00299A71`) |
 | `+0x0C8` | `u32` | queuedValue | the construct message's first argument (`0x00299F2C`-`0x00299F2F`), the value the pump takes from the queue (`0x002968C5`); `0x002905D0` only ever queues 1 (`0x002905F6`); read by no function |
 | `+0x0CC` | `f32` | fade | the popup's opacity, 0 to 1: 1.0 when built (`0x00299F22`); each update adds [`0x01DFE0BC`] / 6 up to 1.0 while flag bit `0x1` is set and takes it away down to 0 while it is clear (`0x0029A003`-`0x0029A059`); the draw scales the alpha `+0x58` of the widget's draw record `+0x38` by it (`0x00299D72`, `0x00299E65`, `0x00299ECE`-`0x00299EDD`) |
-| `+0x0D0` | `f32[4]` | position | the unit's position, x, y, z and 1.0, which `0x002E9A90` writes from the unit's model (`0x003E5810`, 1.0 at `0x002E9AE2`) on each update while the handle resolves (`0x00299FE2`-`0x00299FEF`); the draw projects it through the view `0x02AEDDB0` (`0x00249080` at `0x00299D91`-`0x00299DBA`) and centres the popup on the screen point (`0x00299E35`-`0x00299E5D`) |
+| `+0x0D0` | `f32[4]` | position | the unit's position, x, y, z and 1.0, which `0x002E9A90` writes from the unit's model (`0x003E5810`, 1.0 at `0x002E9AE2`) on each update while the handle resolves (`0x00299FE2`-`0x00299FEF`); the draw projects it through the view `0x02AEDDB0` (`0x00249080` at `0x00299D91`-`0x00299DBA`) and centres the popup on the screen point (`0x00299E35`-`0x00299E5D`). The draw shows the popup only while that point is on screen: depth `0xFFFFFF` or less, x from -s to [`0x01E0C1D8`] / `0x00183280`() + s and y from -s to [`0x01E0C1DC`] + s, with s the larger of the layout's width and height (`0x00299DA5`-`0x00299E2F`); otherwise it sets the alpha `+0x58` to 0 and leaves bit `0x8` as it is (`0x00299EED`) |
 | `+0x0E0` | `void*` | layout | the popup's layout, record 0 of MRP unit 4 at [`0x0209AC30`] + `0x20` (`0x0035D3F0`) built by `0x002432B0` with the widget as parent (`0x00299F58`-`0x00299F6F`); its width `+0x08` and height `+0x0A` go to the header's `+0x9C` and `+0x9E` (`0x00299F76`-`0x00299F88`) and centre the drawn popup (`0x00299D8A`-`0x00299DB2`, `0x00299E35`-`0x00299E4B`) |
-| `+0x0E8` | `u32` | flags | bit `0x1`: the unit is present, set when built (`0x00299F1B`) and cleared when the handle no longer resolves (`0x00299FD9`), which turns the fade `+0xCC` downward; bit `0x2`: finished, set by the close message 15 (`0x00299D5F`) or when `+0xC0` runs out (`0x0029A081`), and stops the count; bit `0x4`: running, set when built, needed for the fade and the count (`0x00299FF4`-`0x00299FFD`) and for any draw (`0x00299D6B`-`0x00299D85`); bit `0x8`: drawn once, set by the first draw on screen, which draws nothing (`0x00299E56`-`0x00299E78`), after which each draw pulses the brightness `+0x5A` as 128 + 64 sin(pi (frame mod [`0x01E0C550`]) / [`0x01E0C550`]) (`0x00299E7D`-`0x00299ECA`) |
+| `+0x0E8` | `u32` | flags | bit `0x1`: the unit is present, set when built (`0x00299F1B`) and cleared when the handle no longer resolves (`0x00299FD9`), which turns the fade `+0xCC` downward; bit `0x2`: finished, set by the close message 15 (`0x00299D5F`) or when `+0xC0` runs out (`0x0029A081`), and stops the count; bit `0x4`: running, set when built, needed for the fade and the count (`0x00299FF4`-`0x00299FFD`) and for any draw (`0x00299D6B`-`0x00299D85`), and a draw with the bit clear sets the alpha `+0x58` to 0 and clears bit `0x8`, so the next draw with it set is a first draw again (`0x00299D78`-`0x00299D7E`); bit `0x8`: drawn once, set by the first draw on screen, which draws nothing (`0x00299E56`-`0x00299E78`), after which each draw pulses the brightness `+0x5A` as 128 + 64 sin(pi (frame mod [`0x01E0C550`]) / [`0x01E0C550`]) (`0x00299E7D`-`0x00299ECA`) |
 | `+0x0EC` | `u8[4]` | unobservedSpan00EC | read and written by no function; nothing fixes its width |
 | `+0x0F0` | `u32` | claimed00F0 | the record's claim flag, 0 when free: the producer `0x002966E0` sets it to 1 when it claims a free record (`0x002967D3`, `0x0029680F`) and the pump `0x00296860` clears it once the record's queue is empty (`0x00296903`-`0x00296909`); the pump builds the popup only while it is set (`0x00296897`) |
 | `+0x0F4` | `u32` | key00F4 | the unit's handle, written when the record is claimed from the producer's argument (`0x002967DD`, `0x00296819`): `0x002905D0`'s caller passes the levelled unit's handle [unit + 8] (`0x0030C811` in `0x0030C650`); `0x00299A30` matches a claimed record by it (`0x00299A7B`) |
@@ -1606,6 +2127,84 @@ lines from the point⁴ and moves `+0x52B0` past each label it finds⁵.
 
 </details>
 
+`0x003F9720(part, list)` reads the list's records in order (count `0x00264AC0`, record `0x002649B0`) and joins them into
+lines. A record starts a line; the next record joins it while it has the same non-zero group byte `+0x1D`, up to 15
+records¹. A record is passed over when `0x002648F0` answers non-zero for it with a 0 in the
+second byte of its output².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003F9872`-`0x003F988E` |
+| ² | `0x003F9BB5`-`0x003F9BC9` |
+
+</details>
+
+Each record is a segment from the point at its `+0x00` to the point at `+0x10`. The function keeps both points raised
+by 1.0 in y, the segment's length, and the point of the segment's line nearest the part's point `+0x10`¹². The segment is marked near unless that nearest point is 12 or more
+from both ends, or 12 or more from the part's point. Its alpha is `0x80` when the nearest point is within 3 of the
+part's point and falls to 0 at 12: `(1 - (d - 3) / 9) * 128`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00270590` |
+| ² | `0x003F9BDE`-`0x003F9C8A`, `0x003F9D16`-`0x003F9D70` |
+| ³ | `0x003F9C80`-`0x003F9D0B`, `0x003F9D88`-`0x003F9DC6` |
+
+</details>
+
+A finished line gets sprites only when one of its segments had an alpha above 0 and its length L is above 0. The
+sprite count c is `(int)(2 * L)`, at least 2, plus 1 when L is above `c / 2`, and `0x003F9390` places them `L / c` apart¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003F9894`-`0x003F98E8` |
+
+</details>
+
+The label follows only in the pass over list 1, and only when `0x00264920` answers non-zero for the line's group byte¹. The label is the listed one with `+0x23A` = 1 and `+0x238` = the index of the record after
+the line, searched from `+0x52B0` through the list and on from its head²; a label found there
+is filled again only when the text pointer it would get now is not its `+0x230`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003F98ED`-`0x003F9905` |
+| ² | `0x003F990B`-`0x003F995C` |
+| ³ | `0x003F99B4`-`0x003F9A09` |
+
+</details>
+
+The text is the area name `0x00377870` of the word `+0x04` of `0x00264920`'s output when that word is 0 or more and either
+`0x00377A40(0x003148F0())` answers non-zero or the output's byte `+0x03` is not 0; otherwise it is text `0x3EC`.
+
+The label's position `+0xD0` comes from `0x003F8FE0`. With d its distance from the part's point, the alpha `+0x33` rises
+by `0x10` a frame to `0x80` while d is 10 or less and falls by `0x10` a frame beyond that; the scale `+0x34` is 1.0
+below 2, 0.5 from 10 and `(1 - (d - 2) / 8) * 0.5 + 0.5` between¹. When the scale changed, or
+the text is new, the label's box is measured again²: width `+0xF4`, height `+0xF6`, x `+0xF0` =
+`-(width / 2)` and y `+0xF2` = `-16 - height / 2`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003F9A80`-`0x003F9B2C` |
+| ² | `0x0029CD90` |
+| ³ | `0x003F9B31`-`0x003F9B8B` |
+
+</details>
+
 ### The labels of the part at +0xA0
 
 Next to its markers the part at `+0xA0` writes a name: an area's name, or text `0x3EC`. It keeps eight
@@ -1616,15 +2215,18 @@ Next to its markers the part at `+0xA0` writes a name: an area's name, or text `
 - Before its two passes `0x003F8EC0` clears bit `0x2` of `+0x23C` on every listed label³. The passes are
   `0x003F9720(part, 0)`⁴ and `0x003F9720(part, 1)`⁵, over the zone script's lists 0 and 1.
 - For each line of list 1 whose style id names a record⁶, `0x003F9720` takes a label whose
-  `+0x23C` bit `0x1` is clear⁷. It sets
-  `+0x238` and `+0x23A`⁸ and appends the label to the list⁹.
-- It copies the text into `+0x130` through `0x003F92B0`¹⁰, which takes the area name from `0x00377870`
- ¹¹ or text `0x3EC` from `0x002F9860`¹². It lays the text out with `0x002B3400`¹³ and
-  sets `+0x23C` bits `0x1` and `0x2`¹⁴.
+  `+0x23C` bit `0x1` is clear⁷; `0x003F9270` tests the eight labels in order and answers null
+  when all eight have the bit set⁸. It sets
+  `+0x238` and `+0x23A`⁹ and appends the label to the list¹⁰.
+- It copies the text into `+0x130` through `0x003F92B0`¹¹, which takes the area name from `0x00377870`
+ ¹² or text `0x3EC` from `0x002F9860`¹³. It lays the text out with `0x002B3400`¹⁴ and
+  sets `+0x23C` bits `0x1` and `0x2`¹⁵.
 - After the passes `0x003F8EC0` sets the alpha `+0x33` to 0 on each label that no marker claimed again, the ones without
-  bit `0x2`¹⁵. `0x003F8C70` hands to `0x003F14D0` each listed label whose `+0x23C` has bits `0x1` and `0x2`
-  both set¹⁶, and no label while bit `0x1` of `+0x52C6` is clear or the sprite count `+0x52C0`
-  is 0 or less¹⁷.
+  bit `0x2`¹⁶. `0x003F8C70` hands to `0x003F14D0` each listed label whose `+0x23C` has bits `0x1` and `0x2`
+  both set¹⁷, and no label while bit `0x1` of `+0x52C6` is clear or the sprite count `+0x52C0`
+  is 0 or less¹⁸.
+- `0x003F14D0(owner, label)` clears the label's links `+0xF8` and `+0x100` and appends it at the tail of the list whose
+  head is the owner's `+0x40`: next is `+0xF8`, previous `+0x100`¹⁹.
 
 <details>
 <summary>Where in the code</summary>
@@ -1638,16 +2240,18 @@ Next to its markers the part at `+0xA0` writes a name: an area's name, or text `
 | ⁵ | `0x003F8F9D` |
 | ⁶ | `0x003F98F3`-`0x003F9905` |
 | ⁷ | `0x003F9270`, `0x003F9961` |
-| ⁸ | `0x003F9972`, `0x003F997F` |
-| ⁹ | `0x003F99A8`, `0x003F9A2F`, `0x003F9A36` |
-| ¹⁰ | `0x003F9A4E` |
-| ¹¹ | `0x003F9314` |
-| ¹² | `0x003F935C` |
-| ¹³ | `0x003F9A67` |
-| ¹⁴ | `0x003F9A78` |
-| ¹⁵ | `0x003F8FB9` |
-| ¹⁶ | `0x003F8CE0`-`0x003F8CF3` |
-| ¹⁷ | `0x003F8C8F`, `0x003F8C99` |
+| ⁸ | `0x003F9273`-`0x003F92A9` |
+| ⁹ | `0x003F9972`, `0x003F997F` |
+| ¹⁰ | `0x003F99A8`, `0x003F9A2F`, `0x003F9A36` |
+| ¹¹ | `0x003F9A4E` |
+| ¹² | `0x003F9314` |
+| ¹³ | `0x003F935C` |
+| ¹⁴ | `0x003F9A67` |
+| ¹⁵ | `0x003F9A78` |
+| ¹⁶ | `0x003F8FB9` |
+| ¹⁷ | `0x003F8CE0`-`0x003F8CF3` |
+| ¹⁸ | `0x003F8C8F`, `0x003F8C99` |
+| ¹⁹ | `0x003F14D0`-`0x003F151D` |
 
 </details>
 
@@ -1773,7 +2377,7 @@ The field set-up `0x00253A10` is four calls in a row: `0x0035C0D0`, `0x003CA2F0`
 |---|---|---|---|---|---|
 | `0x02B5F1F0` | `f32` | 0 | the horizontal scale of the depth-list sprites: the screen's aspect factor `0x00183280()` (height x 16/9, or `0x001DD110()`, over width) times 1.0, or 0.75 when `0x002DDC50()` answers non-zero and `0x00180150()` answers 0 (`0x00254A00`; `0x003F03C9`-`0x003F048D`). `0x003F0610` multiplies one offset of each of the four corners by it and divides it by the frame width over 512 (`0x0024ABC0`) | `0x003F0170` (`0x003F0499`) | `0x003F0610` (`0x003F0772`, `0x003F07AB`, `0x003F07E4`, `0x003F081D`) |
 | `0x02B5F1F4` | `u32` | 0 | the palette of a `+0x10F40` mark's sprites: `0x003F3260` stores the mark's `+0x48` here before drawing it, and `0x003F3710` hands it to the sprite batcher's state as its palette `+0x3A38` (`0x00181930`, `0x001B2410`). `0x003F2CF0` also stores the cell of a `+0x10F20` mark's kind here (`0x002713B0(+0x990)`), which `0x003F3260` replaces before any read | `0x003F2CF0` (`0x003F2D5D`); `0x003F3260` (`0x003F3327`) | `0x003F3710` (`0x003F3851`), from `0x003F3260` (`0x003F339D`, `0x003F33CF`, `0x003F3420`, `0x003F3452`) |
-| `0x022C8380` | `u32` | 0 (`.bss`) | the unit last given to the target-ring chooser `0x002BF0E0`, or 0 once the rings close: `0x0035C070` is the one store (`mov [0x022C8380], ecx`). The chooser's three arms end by jumping to it with their unit (`0x002BF1CA`, `0x002BF1FC`, `0x002BF220`); its two ring-closing arms call it with 0 after `0x00290990` (`0x002BF1AD`, `0x002BF208`), as do five other ring-closing sites (`0x002BE060`, `0x002BE1E7`, `0x002BE342`, `0x002BE3C6`, `0x002BEEFE`) | `0x0035C070`; 0 by `0x0035D8D0` and `0x0035DA80` after `0x00290450(1)` (`0x0035D8ED`, `0x0035DA99`), and with the block by `0x0035BB70` (`0x022C8060`-`0x022C83A7`, `0x0035BB85`, run by `0x00253A30` and `0x003C5E50`) and `0x0035C560` (`0x022C8060`-`0x022CA427`, `0x0035C573`, run from `0x002539C5`) | no instruction: the only instructions that name the cell are the stores `0x0035C070`, `0x0035D8ED` and `0x0035DA99`, and no address formed in `0x022C7800`-`0x022C83FF` reaches it: the record walks stop below it (four `0xC0` records end at `0x022C837F`), the indexed accessors' callers pass small indices (`0x022C7F90` + i×4 with i the draw index or a constant; `0x022C8084` + i×`0xC0` never lands on it), and no pointer to the window is stored in data |
+| `0x022C8380` | `u32` | 0 (`.bss`) | the unit last given to the target-ring chooser `0x002BF0E0`, or 0 once the rings close: `0x0035C070` is the one store of a unit (`mov [0x022C8380], ecx`); `0x0035D8D0` and `0x0035DA80` store 0 (`0x0035D8ED`, `0x0035DA99`). The chooser's three arms end by jumping to it with their unit (`0x002BF1CA`, `0x002BF1FC`, `0x002BF220`); its two ring-closing arms call it with 0 after `0x00290990` (`0x002BF1AD`, `0x002BF208`), as do five other ring-closing sites (`0x002BE060`, `0x002BE1E7`, `0x002BE342`, `0x002BE3C6`, `0x002BEEFE`) | `0x0035C070`; 0 by `0x0035D8D0` and `0x0035DA80` after `0x00290450(1)` (`0x0035D8ED`, `0x0035DA99`), and with the block by `0x0035BB70` (`0x022C8060`-`0x022C83A7`, `0x0035BB85`, run by `0x00253A30` and `0x003C5E50`) and `0x0035C560` (`0x022C8060`-`0x022CA427`, `0x0035C573`, run from `0x002539C5`) | no instruction: the only instructions that name the cell are the stores `0x0035C070`, `0x0035D8ED` and `0x0035DA99`, and no address formed in `0x022C7800`-`0x022C83FF` reaches it: the record walks stop below it (four `0xC0` records end at `0x022C837F`), the indexed accessors' callers pass small indices (`0x022C7F90` + i×4 with i the draw index or a constant; `0x022C8084` + i×`0xC0` never lands on it), and no pointer to the window is stored in data |
 | `0x022C83E0` | `void*` | 0 | the field marker widget: `0xF8` bytes with procedure `0x0035C160`, which on each draw (message 4) projects the unit of handle `+0xEC` through the view `0x02AEDDB0` (`0x00249110`) and draws a picture there whose brightness swings with the frame counter `0x0208F570` (`0x0035C1D0`-`0x0035C34D`); built once, nothing clears it | `0x0035C0D0` (`0x0035C0F2`), run by the field set-up `0x00253A10` (`0x00253A14`) | `0x0035C0D0`, which builds it only while it is 0 (`0x0035C0D4`); `0x0035C080` (`0x0035C084`, `0x0035C09E`), which closes the help block's rings (`0x00290990`) when the widget's `+0xC4` is set (`0x0035C090`) and clears it, and `0x0035C100` (`0x0035C106`, `0x0035C117`), which tests only that the widget exists (`0x0035C106`-`0x0035C110`), then fades the rings (`0x00290B10`, `0x0035C112`) and clears `+0xC4` (`0x0035C11E`); `0x0035C080` has 20 call sites in 12 functions and `0x0035C100` three in two, among them the leader choice (`0x0029C01B`, `0x0029C02C`) |
 | `0x0209E610` | `u8` | 0 (zero-filled tail of `.data`) | the first of the two times `0x002BDB20` returns for help-message kind 1, in frames: 12 times the frame-rate multiplier `0x01DFE0B4` (1 at 30 fps; 2 at 60 fps, which `0x001EDDC0` stores at `0x001EDDF2` before it enters `0x002BDA90`) | `0x002BDA90` (`0x002BDAA4`), entered by the tail jump at `0x001EDE60` in `0x001EDDC0` | `0x002BDB20` (`0x002BDB42`, from the base `0x0209E610` it loads at `0x002BDB3B`, index kind - 1), called by `0x0028E110` (`0x0028E136`) |
 | `0x0209E611` | `u8` | 0 (zero-filled tail of `.data`) | the first of the two times `0x002BDB20` returns for help-message kind 2, in frames: 15 times the frame-rate multiplier `0x01DFE0B4` (1 at 30 fps; 2 at 60 fps, which `0x001EDDC0` stores at `0x001EDDF2` before it enters `0x002BDA90`) | `0x002BDA90` (`0x002BDAB3`), entered by the tail jump at `0x001EDE60` in `0x001EDDC0` | `0x002BDB20` (`0x002BDB42`, from the base `0x0209E610` it loads at `0x002BDB3B`, index kind - 1), called by `0x0028E110` (`0x0028E136`) |
@@ -1806,7 +2410,7 @@ No other instruction reaches these four.
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 4 calls with 4 other topics</summary>
+<summary>Show the 7 calls with 6 other topics</summary>
 
 **Enemy AI and gambits** (explained on [action definition row](../Battle-Actions/action-definition-row.md))
 
@@ -1838,6 +2442,23 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) | calls | [`0x0032A8A0`](../World-Areas-And-Travel/zone-asset-list.md) Persistent flag: query primary or authored threshold gate (on zone asset list) |
+| [`0x00253C70`](map-screens.md) (on map screens) | calls | [`0x0032A8A0`](../World-Areas-And-Travel/zone-asset-list.md) Persistent flag: query primary or authored threshold gate (on zone asset list) |
+
+**Steam and achievements** (explained on [handbook files](../Game-Files-And-Data-Tables/handbook-files.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x003148F0`](../World-Areas-And-Travel/treasure-chests.md) World transition: get active or pending field id (on treasure chests) | is called by | [`0x003160C0`](../Steam-And-Achievements/achievements.md) (on achievements) |
+| [`0x003779F0`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata) | is called by | [`0x003160C0`](../Steam-And-Achievements/achievements.md) (on achievements) |
+
+**Enemy spawning** (explained on [enemy respawning](../Enemy-Spawning/enemy-respawning.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x003148F0`](../World-Areas-And-Travel/treasure-chests.md) World transition: get active or pending field id (on treasure chests) | is called by | [`0x00233780`](../Enemy-Spawning/enemy-respawning.md) Spawn: swap or push banks (on enemy respawning) |
 
 </details>

@@ -28,8 +28,10 @@ Every loaded source that renders goes through one door: `0x0041E580(manager, sou
 `manager + 0xD90` and jumps to `0x00409FE0`. The manager is `[[0x022C6F28] + 0x48830]` decoded with
 `0x0020E600`. The bank holds `0x50`-byte entries (layout below).
 
-`0x00409FE0` first resolves the source¹ and reads its first dword with no null test², so a source that resolves to 0 faults. It then looks for an entry with the same tag and
-name (`0x0051FE30` with the test `0x0040A1E0`, `0x0040A01B`). A match returns that entry's slot unchanged:
+`0x00409FE0` first resolves the source¹ and reads its first dword with no null test², so a
+source that resolves to 0 faults. It then looks for an entry that holds a section with the source's tag and name
+(`0x0051FE30` with the test `0x0040A1E0`, `0x0040A01B`): the entry's own root, or a direct child of an `@FRP` root
+(`0x00409A30`; any offset of 0 or more is a match, `0x0040A1EF`-`0x0040A1F3`). A match returns that entry's slot unchanged:
 its source is not replaced and its data is not parsed again.
 
 <details>
@@ -470,9 +472,30 @@ base of 0³ is never reached. The sum is
 
 </details>
 
+`0x0051EE30(view, buffer)` pins the buffer's handle `+0x08` with the same `0x003AB880` and keeps the answer at the view's
+`+0x08`, or stores 0 there for a null handle; it then copies the dwords `+0x10`, `+0x14` and `+0x18`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0051EE40`-`0x0051EE67` |
+
+</details>
+
 `0x00409C00(entry)` ends the view: `0x0051EF80` for mode 0, `0x003AB940` for mode 1. The pin is a flag, not
 a count: one release ends every pin on the block. The only user is `0x0041FCF0`, which opens a view at
-`0x0041FFA0` and ends it at `0x0041FFF8`.
+`0x0041FFA0` and ends it at `0x0041FFF8`. `0x0051EF80` is a jump to the same `0x003AB940` with the view's handle `+0x08`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0051EF80`-`0x0051EF84` |
+
+</details>
 
 `0x005371C0(array, fn, first)` uses the same view on a strided array (stride `+0x20`, count `+0x24`): it
 opens it¹, calls `fn` on `count - first` elements counted from element 0,
@@ -489,6 +512,20 @@ bytes), stores the stride and count, and runs it with `first` 0 when `fn` is set
 | ² | `0x0051EF80` |
 | ³ | `0x00537217` |
 | ⁴ | `0x00537225`-`0x00537228` |
+
+</details>
+
+`0x0051F020(buffer, size, clear)` takes the block from `0x003AB8B0(size, dword +0x00)`, stores the handle at `+0x08` and
+the size at `+0x10`, and pins the handle with `0x003AB880`¹. With `clear` equal to 1 it resolves
+the handle with `0x003AB7F0` and sets the `size` bytes to 0 through `0x00861EC0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0051F035`-`0x0051F04B` |
+| ² | `0x0051F050`-`0x0051F066` |
 
 </details>
 
@@ -514,7 +551,7 @@ below), and for each:
 | 1 | clears, in every render record of `[0x022C6F28]` (`0x740` bytes each, chained by the word `+4`), each of the decoded `+0x68`, `+0xE0`, `+0xF8`, `+0x42C`, `+0x430` and `+0x390` that is the source;<br>• the walk starts at the index in the dword `+0x48800` of `[0x022C6F28]` and is skipped when that pointer is null or the index is −1;<br>• a matching `+0x68` is zeroed as a qword with `+0x69C` set to the encoding of a null pointer, `+0xE0` and `+0xF8` are zeroed with `+0xD8` and `+0xF0`, and `+0x42C`, `+0x430` and `+0x390` each get the encoding of a null pointer; | `0x00409DA0`-`0x00409DB9`<br>`0x00409DCA`-`0x00409E83` |
 | 2 | cancels the entry's ticket when `+0x44` is not −1 (`0x003B37E0`; a 0 there matches no ticket); |   |
 | 3 | resets the entry; | `0x00409730` |
-| 4 | removes the slot; when that empties the slot's page, `0x0051F880` unlinks the page from the bank's page list and resets it. | `0x0051FCF0` |
+| 4 | removes the slot; when that empties the slot's page, `0x0051F880` unlinks the page from the bank's page list and resets it, while bit `0x1` of the bank's `+0x00` is set only when the bank's word `+0x22` is above 1;<br>• `0x0051FCF0(bank, index)` resolves the slot table (`+0x30` into `+0x38`) and the page table (`+0x08` into `+0x10`) with `0x003AB7F0`; the slot is `0x10 * index` into the first and the page `0x20 * (index >> dword +0x4C)` into the second. With the live count `+0x58` at 0 it then answers -1;<br>• it lowers the page's count `+0x14`, and a count of 0 calls `0x0051F880(bank, page dword +0x00)` under the test above;<br>• it joins the slot's neighbours: a previous index `+0x04` other than -1 gets the slot's next `+0x08` as its next, and a next other than -1 gets the previous as its previous. A bank head `+0x40` equal to `index` becomes the next and a tail `+0x44` equal to it the previous;<br>• the slot's `+0x00`, `+0x04` and `+0x08` are set to -1 and its `+0x0C` to the answer of `0x0020E620(0)`; the live count is lowered and the answer is the slot's old next. | `0x0051FCF0`<br>`0x0051FD0A`-`0x0051FD47`<br>`0x0051FD4B`-`0x0051FD54`<br>`0x0051FD59`-`0x0051FD7C`<br>`0x0051FD81`-`0x0051FDD5`<br>`0x0051FDD9`-`0x0051FDEC`<br>`0x0051FDEF`-`0x0051FE0C` |
 
 `0x0051F880(bank, page)` first refreshes the directory from its handle `+0x08` when set¹, and
 returns −1 with nothing changed when the bank's page count `+0x22` is 0². Otherwise it
@@ -681,6 +718,23 @@ resets `+0x00` to `0xFFFF` and `+0x44` to −1, zeroes `+0x04`, `+0x30` and `+0x
 buffer up again with `0x0051EE10` (growth `0x800`, `0x00409772`). The cached pointer `+0x38` is not
 cleared. A mode 1 source is not freed here; its loader frees it afterwards.
 
+`0x0051EE10` stores `0x800` as a qword at `+0x14`, so the growth dword `+0x14` is `0x800` and the dword `+0x18` is 0,
+and stores 0 in the dword `+0x00`, the handle qword `+0x08` and the dword `+0x10`¹. `0x0051EE80`
+passes the handle `+0x08` to `0x003AB7C0` and then makes the same four stores².
+`0x003AB7C0(pointer)` does nothing for a null pointer. A pointer with both of its low two bits clear goes to `0x003697F0`
+and any other pointer to `0x00369800`, each by a jump³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0051EE12`-`0x0051EE20` |
+| ² | `0x0051EE89`-`0x0051EEA2` |
+| ³ | `0x003AB7C0`-`0x003AB7DE` |
+
+</details>
+
 ### After a source moves
 
 Compaction can move a mode 1 source. Nothing that moves it repairs the effect data that borrows it.
@@ -835,6 +889,19 @@ The other three masks follow the same accesses; the reset clears slots 0 and 1 w
 | | Code |
 |---|---|
 | ¹ | `0x003DD7ED` |
+
+</details>
+
+Both resets leave the same four stores in each record: the qword `+0x00` (handle and state) is 0, the route byte
+`+0x0D` is 0, the byte `+0x0C` is the manager slot and the word `+0x0E` is the record's index 0 to 15¹. `0x003DD7E0` does this for `5 * 16` records after its three mask stores²; `0x003DD790(g)` for the sixteen from `0x02B581A0 + g * 0x1C0`, before the mask store.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003DD7B0`-`0x003DD7BD`, `0x003DD820`-`0x003DD82D` |
+| ² | `0x003DD810`-`0x003DD83E` |
 
 </details>
 

@@ -192,6 +192,7 @@ not fit returns 3. `0x001EE8E0` uses it for `ColorBufferSampler`, and the passes
 The copy takes `[r]` of the target `r = 0x00186660(0x00189120())`, null when the byte at `r + 8` is set, into
 `[+0x2B0]`². On every call the AO targets `+0x2D0` and `+0x2D8` are then reset to
 `+0x280` and `+0x288`³, and the function returns 0 on every path⁴.
+The copy's third argument is a zeroed `0x18`-byte record on the stack and its fourth is 0⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -202,6 +203,7 @@ The copy takes `[r]` of the target `r = 0x00186660(0x00189120())`, null when the
 | ² | `0x0018F54F`-`0x0018F578` |
 | ³ | `0x0018F57D`-`0x0018F595` |
 | ⁴ | `0x0018F694` |
+| ⁵ | `0x0018F53A`-`0x0018F575` |
 
 </details>
 
@@ -321,6 +323,48 @@ gives the per-frame library calls its work function `0x00193DA0` makes with it.
 
 </details>
 
+`0x00193DA0` takes the library wrapper from `0x0065E5D0()` before each call. With the command's `+0x99` set it calls
+`0x0065E6C0`; otherwise it creates the context with `0x0065E5A0(wrapper, first qword of its argument, target A)` when
+`0x0065E5B0` answers 0. It makes no library call that frame when `0x0065E5B0` still answers 0¹.
+With the Glare option off the glare call gets 1.0 and 0.0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00193DB1`-`0x00193DFC` |
+| ² | `0x00193E59`-`0x00193E69` |
+
+</details>
+
+With the DepthofField option off the depth-of-field call gets the enable 0, the distance 0.0, the f-number 1.0, the
+lens 24.0¹, the auto-focus byte 0 and the point (0.5, 0.5)².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008F3128` |
+| ² | `0x00193F04`-`0x00193F35` |
+
+</details>
+
+The camera values go through `0x006CC260`, which first hands last frame's three values, kept at its own `+0x68`, `+0x6C`
+and `+0x70`, to `0x006DB7C0`, then this frame's to `0x006DB780`, and keeps this frame's. The third value is `0.5 * c` of
+its third float argument `c`¹ both in the call and in what it keeps².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x01CEBB70` |
+| ² | `0x006CC287`-`0x006CC2D3` |
+
+</details>
+
 | Command | From the block | Meaning |
 |---|---|---|
 | `+0x00`, `+0x08`, `+0x10` | render targets | the three targets `0x006CBEA0` hands the library |
@@ -341,8 +385,7 @@ eased over ten frames (`0x0018EF94` to `0x0018F2BD`).
 The ease starts when the slot's byte `+0x152` is 0, its byte `+0x150` is set and
 the float the slot saved at `+0x138` is below 0¹, not on a change of the distance.
 Outside mode 1 with a positive distance `0x0018EEE0` also saves `+0x128` at the slot's `+0x138` and the block's `+0x114`
-and `+0x118` at `+0x140` and `+0x148`, sets `+0x150` and clears `+0x152`, which ends an ease in progress². On every path it then copies the command's `+0x20`, `+0x24` and `+0x28` to the slot's
-`+0xFC`, `+0x100` and `+0x108`³.
+and `+0x118` at `+0x140` and `+0x148`, sets `+0x150` and clears `+0x152`, which ends an ease in progress².
 
 <details>
 <summary>Where in the code</summary>
@@ -351,7 +394,76 @@ and `+0x118` at `+0x140` and `+0x148`, sets `+0x150` and clears `+0x152`, which 
 |---|---|
 | ¹ | `0x0018F0FF`-`0x0018F11B` |
 | ² | `0x0018F263`-`0x0018F2B5` |
-| ³ | `0x0018F2BD`-`0x0018F2EA` |
+
+</details>
+
+On every path it then copies the command's `+0x20`, `+0x24` and `+0x28` into the block¹ for the slot: the
+byte `+0xFC` and the floats `+0x100` and `+0x108`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x01F7F5F0` |
+| ² | `0x0018F2BD`-`0x0018F2EA` |
+
+</details>
+
+The slot is the first argument's dword `+0x49C`; the armed byte `+0x150`, the easing byte `+0x152`, and the floats
+`+0x138`, `+0x140`, `+0x148` and the frame count `+0x15C` each have one entry a slot. Starting the ease sets `+0x152`,
+clears `+0x150` and the count¹. While easing, the two steps go to `+0x154` and `+0x158`, which
+both slots share, and the moved values go into the command's `+0x24` and `+0x28` and back into the slot².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018F11D`-`0x0018F13B` |
+| ² | `0x0018F157`-`0x0018F1D6` |
+
+</details>
+
+The ease ends when the count reaches `10 x [0x01DFE0B4]`, clearing the count, `+0x152` and `+0x150`¹. A mode-1 frame that is not easing takes the distance and the computed f-number as they are
+and clears `+0x150`², so a moving distance inside mode 1 takes effect at once.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018F1E4`-`0x0018F21C` |
+| ² | `0x0018F229`-`0x0018F23A` |
+
+</details>
+
+When no block is kept at `0x01F7F5F0` the builder allocates `0x4A8` bytes¹, builds them with `0x0018CD90` and
+stores the result, null on a failed allocation, without a test². With the command's `+0x98` set
+it calls `0x001889C0` on the manager `0x00189120` gives, `0x005FEFD0(ctx, 0)` and `0x00600A60(ctx, 2)`, runs the colour
+grading `0x0018F8F0(first argument, ctx, target, [+0x280])` with the first argument's float `+0xF0` held at 0.5 for the
+call and put back after, and copies with `0x001EE8E0`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00210EC0` |
+| ² | `0x0018EFBC`-`0x0018EFEC` |
+| ³ | `0x0018F323`-`0x0018F3B6` |
+
+</details>
+
+On every call it then runs `0x001889C0` on the manager, `0x005FEFD0(ctx, 0)` and `0x00600A60(ctx, 0x20)`¹. It clears the first argument's `+0x4A1` after the enqueue².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018F3BB`-`0x0018F3DA` |
+| ² | `0x0018F4E7` |
 
 </details>
 
@@ -362,6 +474,18 @@ With `d` the distance and
 
 The script verb `unkCall_5bd` (`0x05BD`, helper `0x002E30D0`; [verb
 table](../Scripts-And-Script-Commands/verb-table.md)) holds the focus on one bone of a model.
+`0x002E30D0(actor, on, bone, distance)` jumps to `0x00382B50([[actor + 0xC0]], bone, distance)`; with a null actor, `on` =
+0, a null `[actor + 0xC0]` or a first dword there of -1 it jumps to `0x00382B50(-1, 0, 0.0)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002E30D0`-`0x002E3103` |
+
+</details>
+
 `0x00382B50(render index, bone, distance)` stores the three at `0x02AEDFA0`, `0x02AEDFA4` and `0x02AEDFA8`¹; `0x00382910` sets `0x02AEDFA0` to -1 at boot², and the
 verb's off form and the game-over reset pass -1. Each model's render update `0x0053AB50` calls
 `0x00382BF0` with its record index³, which does nothing unless the index is
@@ -488,7 +612,21 @@ optional feature from it (`0x006FFE56` to `0x00700071`, with `r12` = 1):
 | `0x4000000` | `+0x13A` | ambient occlusion | `0x0070AA80` |
 | `0x8000000` | `+0x140`, `+0x141` | post-process antialias, its distance falloff | `0x0070A1F0`, `0x0070A260` |
 
-Each setter first compares its byte with 0 and refuses with "Initialize() with PFXINIT_… flag".
+Each setter first compares its byte with 0 and refuses. For `0x00709F40` and `0x0070A1F0` a refusal stores 0 in the enable
+byte, `+0x9D4` or `+0xC54`, and answers 1; with the built byte set the setter stores its argument there and answers 0¹. The refusal message "Initialize() with PFXINIT_… flag" is printed
+only for a non-zero enable with a zero third argument, and only while the log levels `0x01F3BA80` and `0x01F3BA8C` are 1
+or more².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00709F8A`-`0x00709FA2`, `0x0070A23A`-`0x0070A252` |
+| ² | `0x00709F52`-`0x00709F85`, `0x0070A202`-`0x0070A235` |
+
+</details>
+
 `0x20001` holds none of the three bits, so all of these PPFX features stay off; the game's own AO and
 anti-aliasing passes above are separate code. Depth of field and glare are not behind these bits.
 
@@ -508,9 +646,7 @@ The library's texture utility `CTextureUtil` is a reference-counted singleton (`
 
 </details>
 
-`0x007142F0` returns the instance `[0x02EA1590]` and sets the count to `count + 1` when the count is above 0¹. Otherwise it allocates through `0x006DA880` with the allocator `[0x01F3BA68]`, tagged
-`GPUClassUtil.h` line `0x49`², builds the object with `0x0072F870(object, 0)`³, stores it at `0x02EA1590` and sets the count to 1⁴; a failed allocation
-stores null and still sets the count to 1.
+`0x007142F0` returns the instance `[0x02EA1590]` and sets the count to `count + 1` when the count is above 0¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -518,9 +654,145 @@ stores null and still sets the count to 1.
 | | Code |
 |---|---|
 | ¹ | `0x00714307`, `0x00714356` |
-| ² | `0x00714314`-`0x00714327` |
-| ³ | `0x0071433B` |
-| ⁴ | `0x00714345`-`0x0071434E` |
+
+</details>
+
+Otherwise it allocates through `0x006DA880` with the allocator `[0x01F3BA68]`, tagged
+`GPUClassUtil.h` line `0x49`¹, builds the object with `0x0072F870(object, 0)`², stores it at `0x02EA1590` and sets the count to 1³; a failed allocation
+stores null and still sets the count to 1.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00714314`-`0x00714327` |
+| ² | `0x0071433B` |
+| ³ | `0x00714345`-`0x0071434E` |
+
+</details>
+
+`0x0072F870(object, argument)` runs the base constructor `0x00727200(object, 0)`, sets the vtable `0x00DA5DA8`, zeroes the
+qword `+0x38`, the `0x221D4` bytes from `+0x40` and the six qwords `+0x22218` to `+0x22240`, and calls
+`0x0072F0C0(object, argument)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0072F893`-`0x0072F8E9` |
+
+</details>
+
+`0x007307A0` is `CTextureUtil::InitializeDevice` by its log lines¹. It calls slot `+0x18` of the object at
+`+0x22320` with its second argument, taking `0x80004005` for a null one, and keeps whether that answer was 0 or more². It runs `0x007273E0` and returns its answer, with an ERROR line, when that is negative³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00D9F768` |
+| ² | `0x007307FE`-`0x00730820` |
+| ³ | `0x00730824`-`0x0073086C` |
+
+</details>
+
+With no object at `+0x28` it returns 0¹. Otherwise it calls `0x0072D820` on the shader set
+`+0x38` with the kept flag as the third argument, so a slot `+0x18` answer of 0 or more skips `CreateEffect`, and
+returns a negative answer the same way².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00730871`-`0x0073087C` |
+| ² | `0x00730881`-`0x007308D1` |
+
+</details>
+
+It then runs `0x0073BB50(util, 32.0, 1.0)`, sets the dword `+0x22258` to 1 and clears `+0x22254` and the byte `+0x2225C`¹. When the byte `+0x22250` is set it runs `0x0072F7D0(util, 0)`; then it calls slot 0 of the
+object at `+0x22288` with the object `+0x28`. A negative answer of either is returned².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0073092B`-`0x00730944` |
+| ² | `0x0073094B`-`0x007309B8` |
+
+</details>
+
+It creates its fixed textures through slot `+0x1E8` of the object `+0x28`; each failure logs an ERROR line naming the
+member and returns the answer. All but the fade texture use format `0x1C`:
+
+| Member (from the log text) | At | Size | Filled with |
+|---|---|---|---|
+| `m_pGPUTextureFullColorDitherMatrix` | `+0x22260` | 4 x 4 | the 4 x 4 matrix 0 8 2 10 / 12 4 14 6 / 3 11 1 9 / 15 7 13 5 (rows at `0x00DA6080`, `0x00DA6060`, `0x00DA6070`, `0x00DA6050`), each x 1/16 + 1/32, in bytes x 255.99997 (`0x00DA5E5C`); a pixel's first and fourth bytes hold its value, the second and third its row's first value (`0x00730A55`-`0x00730C20`) |
+| `m_pGPUTextureFilmGrain` | `+0x222A8` | 256 x 256 | the data at `0x00DAF300` (`0x00728330`), only when the byte `+0x222A0` is set (`0x00730C54`) |
+| `m_pGPUTextureSpectrum` | `+0x222B0` | 256 x 1 | entry `i` from `0x006E1AE0` at 350 + i x 380 / 255, entries 0 and 255 black (`0x00730E40`-`0x00730EA4`) |
+| `m_pGPUTextureRadiusGaussianFade` | `+0x222B8` | 64 x 64 | a computed fade, format `0x41` |
+| `m_pGPUTextureZero` | `+0x22270` | 1 x 1 | bytes `0x00` |
+| `m_pGPUTextureGray` | `+0x22278` | 1 x 1 | bytes `0x7F` |
+| `m_pGPUTextureOne` | `+0x22280` | 1 x 1 | bytes `0xFF` |
+| `m_pGPUTextureAnalyzer` | `+0x22298` | 16 x 16 | pixel `i` = four bytes of value `i`, `i` from 0 to 255 |
+
+Between them, when the dword `+0x222C0` is not 0, it copies it to `+0x222C8` and has `0x0075AD30` allocate that many
+records for `+0x222D0`¹, and clears the qword `+0x22268`². The depth surface
+`m_pGPUDepthMeasurement` at `+0x22290` comes from that object's slot `+0x208`, sized by the dwords `+0x08` and `+0x0C`
+of the object whose pointer is at `+0x80` of the object `+0x22288`, format `0x2D`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00730EEC`-`0x00730F19` |
+| ² | `0x00731304` |
+| ³ | `0x0073162C`-`0x00731676` |
+
+</details>
+
+Last it makes the buffers, testing none of their answers¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007317F2`-`0x00731A14` |
+
+</details>
+
+- a `0xC0`-byte one at `+0x22338` through slot `+0x220`, with the dword `+0x22328` = 0, `+0x2232C` = `0xC0` and
+  `+0x22334` = `0x20`;
+- an 8-byte one at `+0x22340` through slot `+0x228` holding the words 0, 1, 2, 3¹, written again through a
+  map unless the buffer's `+0x24` has bit `0x800`²;
+- a `0x20`-byte one at `+0x22348` through slot `+0x228`;
+- with a record count `+0x222C0`, one of count x `0xB0` bytes at `+0x22350` through slot `+0x220`, and one at
+  `+0x22358` through slot `+0x228` with six words a record: 4i, 4i + 1, 4i + 2, 4i + 2, 4i + 1, 4i + 3.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00DA5658` |
+| ² | `0x00731889`-`0x007318AE` |
+
+</details>
+
+It then logs "CTextureUtil::InitializeDevice() succeeded." and returns 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00731A30`-`0x00731A5F` |
 
 </details>
 
@@ -557,11 +829,52 @@ object with `[this + 0xA0]` and the record {1.0, −1.0, 0}³. With no object at
 
 </details>
 
+Its first and last log lines are printed while `0x01F3BA80` and `0x02EA0B40` are 1 or more¹, and the two failure lines, with the text `0x0071B3C0` gives for the result, while `0x01F3BA80` and
+`0x01F3BA90` are².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0072D82F`-`0x0072D863`, `0x0072D96B`-`0x0072D995` |
+| ² | `0x0072D87D`-`0x0072D8B3`, `0x0072D8E2`-`0x0072D918` |
+
+</details>
+
 `0x0072A320` (13,547 bytes) loads the compiled effect once through `0x0078A120`, returns the loader's
 error unchanged when that fails, and then fetches a handle for each technique and uniform it names. Its body
 references 364 distinct strings: 325 `tech_` names and 36 uniforms, among them `fParam_FocusDistance`, three HDR formats
 (`fParam_HDRFormatFactor_LOGRGB`, `_REINHARDRGB`, `_RGBALUM`) and the vignette and lens-distortion
 parameters. Its ten log calls are gated by `0x01F3BA80` together with `0x02EA0B40` or `0x01F3BA90`.
+
+`0x0078A120` answers `0x80070057` when its fifth argument, the place for the result, is null. It zeroes that place,
+calls `0x007906C0(second argument, [this + 0x30], the seventh argument's byte)` and answers `0x80004005` when that gives
+null¹. It allocates `0xE8` bytes (`0x006DA880`, line `0x55C`), builds them with
+`0x00789900(block, this)` and stores the object in the place, null when the allocation fails, and calls
+`0x007897D0(object, loaded)` either way².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0078A144`-`0x0078A17F` |
+| ² | `0x0078A184`-`0x0078A1C8` |
+
+</details>
+
+It releases the loaded data with `0x0078A4F0`; a negative result is logged, with the text `0x0071B3C0` gives, while
+`0x01F3BA80` and `0x01F3BA90` are 1 or more, and answered as it is, else it answers 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0078A1CD`-`0x0078A21A` |
+
+</details>
 
 The largest technique family is `tech_DepthOfField` (53 names), then
 `tech_CompositeColorAndAlphaEffectsMask` (20), `tech_GenerateNormalDepth` (15) and
@@ -569,8 +882,21 @@ The largest technique family is `tech_DepthOfField` (53 names), then
 name's last character, appends `1` to `n`, and fetches each of those under 22 suffixes: the empty suffix, and 21
 HDR conversions such as `_REINHARDRGB_RGB` and `_LOGRGBLUM_RGBFAST` (table `0x02EA2250`).
 
-Handles are 32-bit values stored from `this + 8`¹. One run is addressed from `this + 0x1AA10`²: a five-pass loop³ fills 25 slots from `+0x1A9C0` to `+0x1AA20`, and
-other loops fill arrays of 8 and 4. The last slot is at `+0x221D8`. The placed slots are in
+For each name it asks the effect's slot `0x60` for the handle of each suffixed name and stores it; a handle of 0 makes
+its answer `0x80004005`, and a handle the effect's slot `0xC8` answers below 0 for is stored as 0¹. The first call fills the suffix table while the byte `0x01F3CD60` is set and clears the byte².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0072DF0A`-`0x0072DF37` |
+| ² | `0x0072DD99`-`0x0072DEBE` |
+
+</details>
+
+Handles are 32-bit values stored from `this + 8`¹. One run is addressed from `this + 0x1AA10`²: a five-pass loop³ fills 200 slots, 40 names in each pass, from `+0x1A9C0` to
+`+0x1ACDC`, and other loops fill arrays of 8 and 4. The last slot is at `+0x221D8`. The placed slots are in
 [the handle layout](post-processing-ppfx-handle-layout.tsv): 352 handle stores, fewer than the names, because a
 family row fetches several names under one count and suffix table.
 
@@ -660,15 +986,73 @@ stamps an `END` marker³.
 
 `0x001D5650` reads back ring `(r + 1) mod 5` while ring `r` takes this frame's timestamps, then advances `r`
 (`0x01F81834`, `0x01F81848` under State). Called once a frame, the ring it reads was written four frames earlier,
-once all five have been written. `0x001D6000` then stores the measured time as a double at `+0xD70` of the object `0x001D50D0` returns, and
-clears the marker list¹.
+once all five have been written. `0x001D5650` stores the measured time as a double at `+0xD70` of the object `0x001D50D0`
+returns¹, and `0x001D6170` then clears the marker list.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x001D6170` |
+| ¹ | `0x001D589A` |
+
+</details>
+
+`0x001D6000` calls `0x001D6040`, `0x001D5650` and `0x001D6170` in that order¹. `0x001D6040` stamps
+nothing once the marker count `+0x1C` is 128 and runs `0x001D6170` first while the byte `+0x15` is clear. A marker is 24
+bytes from `+0x30`: the time since `0x02CB60E8`², narrowed to a float and stored as a double, and the
+characters `END` at `+0x08`³. After the frequency poll answers it calls `0x005CCB80(1)`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001D6021`-`0x001D6036` |
+| ² | `0x005CC930` |
+| ³ | `0x001D6055`-`0x001D60A9` |
+| ⁴ | `0x001D612A` |
+
+</details>
+
+`0x001D5650` reads the ring back in one of two ways. With the object's byte `+0x14` set it fetches every query of the
+ring into `+0x1830 + 24 * i`, repeating each fetch until it answers 0, and stores the difference from the first at
+`+0xC30 + 24 * i`¹. With the byte clear it fetches the first and the last query once each and
+takes the difference².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001D5700`-`0x001D579D` |
+| ² | `0x001D57C7`-`0x001D5885` |
+
+</details>
+
+The time it stores is the last difference over the frequency, 0.0 when the ring is skipped, and the float `0x7F7FFFFF`
+when a fetch of the second way does not answer 0. Before it advances the write ring `0x01F81834` it stores the object's
+dword `+0x20` as that ring's query count in `0x01F81868`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001D58AE`-`0x001D58B7` |
+
+</details>
+
+`0x001D6170` zeroes `+0x1C` and `+0x20`, stores the time since `0x02CB60E8` as a float at `+0x18` and -1 at `+0x2C30`,
+zeroes the 128 qwords at `+0xC30` (24 bytes apart), sets the 128 records of 16 bytes at `+0x2430` to -1 and 0 and
+calls `0x001D58F0`; while the byte `+0x15` is clear it then calls `0x001D5970` and sets the byte¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001D617F`-`0x001D61FA` |
 
 </details>
 
@@ -734,7 +1118,7 @@ The post-process command, `0xF0` bytes, that `0x0018EEE0` fills each frame and `
 | `+0x48` | `f32` | flareScreenY | the screen y of the same flare, the block's `+0x370` (`0x0018F404`); read by no function in `0x00193DA0` or its callees |
 | `+0x4C` | `f32[10]` | lightShaft | the light-shaft values, the block's `+0xC4` to `+0xEB` (`0x0018F407`-`0x0018F445`): colour R, G, B (`lightShaftColorR`/`G`/`B`) and 0 for the alpha, `lightShaftLength`, `lightShaftGlareRatio`, `lightShaftMaskDepthThereshold`, `lightShaftAngleAttenuation`, `lightShaftNoiseMask` and `lightShaftNoiseFrequency` as set by `0x00194400` (`0x001C8AF5`); read by no function in `0x00193DA0` or its callees |
 | `+0x74` | `f32[8]` | lightShaftRing | the light-shaft diffraction ring, the block's `+0xA4` to `+0xC3` (`0x0018F448`-`0x0018F476`): `lightShaftDiffractionRing`, `…Radius`, `…Attenuation`, `…SpectrumOrder`, then `…OuterColorR`/`G`/`B`/`A`, as set by `0x00194370` (`0x001C8D33`); read by no function in `0x00193DA0` or its callees |
-| `+0x94` | `f32` | lightShaftOn | the block's byte `+0xEE` as a float (`0x0018F3DF`-`0x0018F3ED`); both writers of that byte, `0x001943C0` and `0x0018D640`, end with 0 on every path (`0x001943DA`, `0x0018D65A`), so the value is 0.0; read by no function in `0x00193DA0` or its callees |
+| `+0x94` | `f32` | lightShaftOn | the block's byte `+0xEE` as a float (`0x0018F3DF`-`0x0018F3ED`); both writers of that byte, `0x001943C0` and `0x0018D640`, end with 0 on every path (`0x001943DA`, `0x0018D65A`), so the value is 0.0; `0x001943C0` first stores its flag in the block's byte `+0xEC` (`0x001943C0`); read by no function in `0x00193DA0` or its callees |
 | `+0x98` | `u8` | deviceByte | the device byte `+0xD48` of the PhyreEngine application object `0x00796E20`() (`0x0018EF57`); when set the builder runs the colour-grading pass and the copy (`0x0018F323`-`0x0018F3B6`) and `0x00193DA0` passes 2.0 and mode 2 to `0x006CC170` (`0x00193E71`-`0x00193E87`) |
 | `+0x99` | `u8` | reinitialise | set when the first argument's `+0x4A1` is set or `+0xDB9` of the object `0x00189120` returns differs from its value last frame (`+0x48C`) (`0x0018EF94`-`0x0018EFAF`); when set `0x00193DA0` calls `0x006CC2F0` on the existing context instead of creating one (`0x00193DB1`) |
 | `+0x9A` | `u8` | linearTonemap | the linear-tonemap byte, the block's `+0x4A2` (`0x0018F316`); with `+0x98` clear `0x00193DA0` passes mode 1 when it is set and -1 when it is clear to `0x006CC170` (`0x00193E8F`-`0x00193EAE`) |
@@ -807,7 +1191,7 @@ device context).
 | `0x01F81830` | `f32` | 0 | the timestamp frequency in ticks per second: `0x001D6040` ends the disjoint query, polls GetData until it answers and stores the frequency it returns as a float (`0x001D60E3`-`0x001D614C`); both this and the Begin in `0x001D6170` run only while the frequency's magnitude is below `1e-6` (`0x001D60BC`-`0x001D60E1`, `0x001D620A`-`0x001D622F`), so it is measured once | `0x001D6040` (`0x001D614C`) | `0x001D6040` (`0x001D60BC`); `0x001D6170` (`0x001D620A`); `0x001D5650`, the divisor of each tick difference (`0x001D5786`, `0x001D5885`) |
 | `0x01F81834` | `i32` | 0 | the ring that takes this frame's timestamps, 0 to 4: `0x001D5650` advances it to `(ring + 1) mod 5`, a signed division by 5 (`0x001D58A7`-`0x001D58D4`) | `0x001D5970`, 0 (`0x001D5A77`); `0x001D5650` (`0x001D58D4`) | `0x001D5650` (`0x001D565B`, `0x001D58A7`); `0x001D6250` (`0x001D6264`, `0x001D629B`), which ends the next query of this ring and marks the ring written in the dword at `0x01F81850` + 4 × ring |
 | `0x01F81840` | `void*` | 0 | the device context the queries run on: the pointer at `+0x110` of the object `0x00624670` returns (`0x001D5A13`-`0x001D5A1F`) | `0x001D5970` (`0x001D5A1F`) | `0x001D5650` (`0x001D572D`, `0x001D57C7`, `0x001D5822`); `0x001D6040` (`0x001D60E3`, `0x001D6100`); `0x001D6170` (`0x001D6231`); `0x001D6250` (`0x001D628B`) |
-| `0x01F81848` | `i32` | 0 | the ring read back this frame, `(0x01F81834 + 1) mod 5`: `0x001D5650` reads that ring only when its written dword at `0x01F81850` is 1 (`0x001D5698`) and gets each query with GetData (`0x001D5720`-`0x001D5751`) | `0x001D5650` (`0x001D5691`) | `0x001D5650` (`0x001D5720`, `0x001D577D`, `0x001D5815`) |
+| `0x01F81848` | `i32` | 0 | the ring read back this frame, `(0x01F81834 + 1) mod 5`: `0x001D5650` reads that ring only when its written dword at `0x01F81850` is 1 (`0x001D5698`) and its query count at `0x01F81868` is above 0 (`0x001D56A7`-`0x001D56B0`), and gets each query with GetData (`0x001D5720`-`0x001D5751`) | `0x001D5650` (`0x001D5691`) | `0x001D5650` (`0x001D5720`, `0x001D577D`, `0x001D5815`) |
 
 </details>
 

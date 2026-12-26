@@ -130,6 +130,40 @@ accessor (member vtable slot 1) gives the array kind at `+0x5C`:
   address is the array base (slot 6) plus index × element size;
 - above 4: the record is left unbound.
 
+A descriptor is skipped when the target object or the name is null, and an empty name leaves the record unbound¹. A segment before a `.` is copied by `0x0059FC20(&segment, name, dot)`
+and the last one by `0x001C26B0(name)`². The walk starts in the class at the binder's `+0x08`;
+after each member the class becomes what slot 1 of the member's `+0x30` object answers³. Each copy is freed through `0x00584730` when its pointer has bit `0x1` clear⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005C08D8`-`0x005C08E4`, `0x005C09EF`-`0x005C09F2` |
+| ² | `0x005C0919`-`0x005C0961` |
+| ³ | `0x005C0906`, `0x005C0985`-`0x005C098F` |
+| ⁴ | `0x005C09A9`-`0x005C09BA`, `0x005C09CB`-`0x005C09DC` |
+
+</details>
+
+The array calls are made on the accessor with the address of the object that holds the final member: slot 4 for the
+count, slot 6 for the base¹. The element size is the dword `+0x38` of what the accessor's slot
+9 answers². The log call is
+`0x005CDAA0(2, text, name of the binder's class, member path, index, count)`³. A null address
+also leaves the record unbound⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005C0A1B`-`0x005C0A42` |
+| ² | `0x005C0A2D`-`0x005C0A36` |
+| ³ | `0x005C0A55`-`0x005C0A88` |
+| ⁴ | `0x005C0AE7`-`0x005C0AEA` |
+
+</details>
+
 The record gets kind 1, the address at `+0x08` and the size at `+0x10`, clamped to 16 bytes.
 
 ### The shader-parameter binder
@@ -258,6 +292,88 @@ controller `+0x30`:
   whose weight is non-zero;
 - additive (`0x005C6020`, `PAnimationAdditiveBlenderController`): `mark[slot[0]] = 1` whenever the
   count is non-zero, then the same rule from `i = 1`.
+
+### The animation set's registrar
+
+The `PAnimationSet` registrar `0x005B1900`, reached by the jump at `0x005A3600` and the call at `0x005C5D25`, runs
+`0x006388C0` on the descriptor `0x02CAE660` and then builds three member records through `0x00632A10`, each once, behind its
+own guard¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005B191E`-`0x005B1B07` |
+
+</details>
+
+| Member | Offset | Record | Guard | Type from | Record vtable |
+|---|---|---|---|---|---|
+| `m_animationClips` | `0x00` | `0x02CB2EF0` | `0x02CB2F50` | `0x005B7AC0(0)` | `0x00D32778` |
+| `m_targets` | `0x10` | `0x02CB2F60` | `0x02CB2FC0` | `0x005B5AE0(0)` | `0x00D327F8` |
+| `m_slotArrayIndices` | `0x20` | `0x02CB2FD0` | `0x02CB3030` | `0x005B7130(0)` | `0x00D32878` |
+
+Before each guard it calls the same type function with the pointer at `0x01F2D0F8`, `0x01F2D100` or `0x01F2D108`¹. The last two arguments of `0x00632A10` are 4 and 8 for `m_animationClips` and 3
+and 8 for the other two². On every call, built or
+not, it sets bit `0x10` of the record's dword `+0x28`³. Each build files an exit
+handler through `0x00808B90`: `0x008A9FB0`, `0x008AA590`, `0x008AA4E0`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005B192A`, `0x005B19DC`, `0x005B1A75` |
+| ² | `0x005B1979`-`0x005B1981`, `0x005B1A0E`-`0x005B1A16`, `0x005B1AA7`-`0x005B1AAF` |
+| ³ | `0x005B19D5`, `0x005B1A6E`, `0x005B1B07` |
+
+</details>
+
+It then registers three script methods through `0x00632FB0(record, descriptor, name, 0)`, each once, behind its own
+guard¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005B1B0E`-`0x005B1D3D` |
+
+</details>
+
+| Method | Record | Guard | Caller vtable | Body |
+|---|---|---|---|---|
+| `appendAnimation` | `0x02CB3040` | `0x02CB3090` | `0x00D34BA8` | `0x005C0320` |
+| `compile` | `0x02CB30A0` | `0x02CB30F0` | `0x00D34BD8` | `0x005C22B0` |
+| `getAnimationClip` | `0x02CB3100` | `0x02CB3150` | `0x00D34F38` | `0x005C39B0` |
+
+A build clears the record's `+0x28`. When the record's `+0x18` is not null and
+`0x005A7A40([record + 0x10], [record + 0x18])` answers null, it links the record at the tail of the list `0x90` bytes
+into the object at its `+0x10`¹. The exit handlers are `0x008A9510`, `0x008A9750` and `0x008A9880`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005B1B51`-`0x005B1B91` |
+
+</details>
+
+On every call the caller object at the record's `+0x30` is written again: its vtable at `+0x30`, the body at `+0x38`,
+and its address at the record's `+0x28`¹. The
+registrar ends in a jump to `0x00639450` on the descriptor².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005B1BAE`-`0x005B1BD1`, `0x005B1C78`-`0x005B1C9B`, `0x005B1D42`-`0x005B1D65` |
+| ² | `0x005B1D6C`-`0x005B1D87` |
+
+</details>
 
 ### Grouping channels by target
 
@@ -457,6 +573,67 @@ The members below are the ones the code of this page's classes uses or the refle
 |---|---|---|---|
 | `+0x2C` | `u8[4]` | pad2C | the four bytes between the array count at `+0x28` and its pointer at `+0x30`, both released by the destructor `0x005AA1D0` (`0x005AA1F1`, `0x005AA1FD`); no registered member covers it (`0x005A9150` registers the `0x38`-byte class at `0x005A919A`) |
 
+The five placement constructors work on the block in `rdx`, skip a null block and answer 1. `0x005A0F60` stores the
+answer of `0x006372A0()` in the qword `+0x00` and 0 in `+0x08`, `+0x10`, `+0x18`, the dword `+0x20`, `+0x28` and the
+dword `+0x30`¹. `0x005A1BA0` stores 0 in the qwords `+0x00`, `+0x10`, `+0x20`, `+0x30` and the
+dwords `+0x08`, `+0x18`, 1.0 at `+0x28` and -1.0 at `+0x2C`². `0x005A3CB0` stores 0 in the qword
+`+0x00`, 3 in the qword `+0x08` and 0 in the dword `+0x10`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005A0F7B`-`0x005A0FA0` |
+| ² | `0x005A1BA0`-`0x005A1BCA` |
+| ³ | `0x005A3CB0`-`0x005A3CC5` |
+
+</details>
+
+`0x005A4C40` stores 0 in the qwords `+0x00`, `+0x08` and `+0x10`¹. `0x005A5800` stores the vtable
+`0x00D31880` and 0 in every field from `+0x08` to `+0x77`; its stores at `+0x08`, `+0x18`, `+0x38`, `+0x40`, `+0x50` and
+`+0x58` are dword stores, so the four bytes after each are left as they were².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005A4C40`-`0x005A4C52` |
+| ² | `0x005A5805`-`0x005A583F` |
+
+</details>
+
+`0x005A8B50` registers `PAnimationNetworkInstance` through `0x00632D80` with the name `0x00D2CB80`, the size `0x78`, the
+alignment 8, the adjust 8 and the parent `0x006372A0()` answers¹. It stores the descriptor vtable
+`0x00D2CF58`, sets bit `0x2` of the descriptor's `+0xFC` and passes the buffers `0x02CAFD20`, `0x02CAFDA0` and `0x02CAFE20` to
+`0x0063DC80`, `0x0063DF90` and `0x0063DFA0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005A8B6B`-`0x005A8BA0` |
+| ² | `0x005A8BA6`-`0x005A8BDF` |
+
+</details>
+
+The destructor `0x005A9F10` stores the vtable `0x00D31880`, frees the block `+0x68` through `0x00584730` with no test, and
+zeroes the pointer `+0x28`¹. It then goes through the four arrays in the order `+0x58`,
+`+0x40`, `+0x18`, `+0x08`: each pointer is freed when bit `0x80000000` of its count is clear and the pointer is not
+null, and both are zeroed².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005A9F27`-`0x005A9F3D` |
+| ² | `0x005A9F41`-`0x005A9FC6` |
+
+</details>
+
 ### Binding records
 
 The structures below are the ones the mechanisms above use.
@@ -589,6 +766,23 @@ the bits of a group word up to the count and takes each set bit's semantic from 
 
 </details>
 
+`0x005C2FE0(object)` answers how many different keys the channels of its array have. It makes a zeroed bit set on the
+stack of `((4 * [0x02CACF18] + 0x1C) & 0xFFFFFFE0) >> 3` bytes¹. For each of the count `+0x08`
+(low 31 bits) channels in the pointer array `+0x10` the key is the channel's dword `+0x40`, combined by OR with
+`index << 2` when the semantic pointer `+0x38` is not null². A key whose bit is still clear
+sets it and counts towards the answer³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005C3001`-`0x005C3047` |
+| ² | `0x005C3060`-`0x005C307D` |
+| ³ | `0x005C307F`-`0x005C30A1` |
+
+</details>
+
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
 | `0x01F2CE54` | `u32` | 0 | `Rotation` (`0x01F2CE40`) `+0x14`: index 0 | `0x00160DF0` (`0x00160E01`, 0) | `0x005C22B0` (`0x005C26EF`, `0x005C29BF`), `0x005C2FE0` (`0x005C3077`), `0x005C8130` (`0x005C8234`, `0x005C82E4`), through a channel's semantic pointer `+0x38` |
@@ -614,6 +808,34 @@ the bits of a group word up to the count and takes each set bit's semantic from 
 
 ### The semantic registry
 
+The `PAnimation` init `0x005C5C80` first runs the animation class registrars in a fixed order. Nineteen direct calls
+come first: `0x005B2560`, `0x005AD8F0`, `0x005AEEC0`, `0x005B0700`, `0x005B0930`, `0x005B0A70`, `0x005AEFB0`, `0x005AF0A0`,
+`0x005AF280`, `0x005AF3B0`, `0x005AFA60`, `0x005AFBC0`, `0x005B0BB0`, `0x005B0C70`, `0x005B0DB0`, `0x005B0E70`, `0x005B1180`, `0x005B12C0`
+and `0x005B1400`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005C5C84`-`0x005C5CDE` |
+
+</details>
+
+Then it runs `0x006388C0` and `0x00639450` on the descriptor `0x02CAE250`; `0x006388C0` on the descriptor `0x005A65B0()`
+answers; `0x005B14E0`; `0x006388C0` and `0x00639450` on `0x02CAE450`; `0x005B1900`; and `0x006388C0` and `0x00639450` on `0x02CAE860`¹. Nine more direct calls follow: `0x005B1D90`, `0x005B1F90`, `0x005B20D0`, `0x005B22F0`, `0x005B23B0`,
+`0x005B2470`, `0x005B2860`, `0x005B2990` and `0x005B2BB0`². No answer of these calls is tested.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005C5CE3`-`0x005C5D3D` |
+| ² | `0x005C5D42`-`0x005C5D6A` |
+
+</details>
+
 The `PAnimation` init `0x005C5C80` also puts the semantics on a registry keyed by name, `0x02CAFCD8`, linked through
 each descriptor's `+0x08`. It inserts `Rotation`, `Translation`, `Scale` and `ShaderParameterF4` itself¹ and the other fifteen through `0x005BEFE0` (15 calls).
 
@@ -629,6 +851,22 @@ each descriptor's `+0x08`. It inserts `Rotation`, `Translation`, `Scale` and `Sh
 Each insert walks the list comparing
 names and returns `0x12` for a name already present (`0x11` for a null name in `0x005BEFE0`); otherwise it stores the
 old head in the descriptor's `+0x08` and makes the descriptor the head.
+
+In `0x005C5C80` each of its own four inserts answers `0x11` when the semantic's name pointer is null and `0x12` when the
+name is already on the list, and the init returns at once with that answer¹. The
+walk for `Rotation` is skipped when the registry is empty². A non-zero answer of any `0x005BEFE0`
+call is returned as it is; after the fifteenth the answer is that of `0x005BEF70`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005C5D76`-`0x005C5DEE`, `0x005C600E` |
+| ² | `0x005C5D85`-`0x005C5D88` |
+| ³ | `0x005C5F05`-`0x005C6013` |
+
+</details>
 
 The `PAnimation` shutdown `0x005CB150` takes
 them off again, the first six inline and the rest through `0x005BFED0`: its walk pointer starts at the head, so its

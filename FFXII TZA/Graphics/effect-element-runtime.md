@@ -107,6 +107,19 @@ pool `+0x110` and clears its counters, lists and flags (byte `+0x138` keeps bits
 clear). It then allocates one block of `+0x20` elements, the count from emitter-record word
 `+0x2B2`, links them into the free list `+0x120` and stamps each with the definition's type.
 
+`0x0043F210(emitter, byte)` also stores its second argument in the byte `+0x19`, zeroes the byte `+0x18`, the word
+`+0x1A`, the dword `+0x1C` and the bytes `+0x139` and `+0x13B`, and leaves 0 at `+0x160`, 1.0 at `+0x164` and 0 at
+`+0x168` and `+0x16C`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0043F23B`-`0x0043F29E` |
+
+</details>
+
 The element size depends on the type. `0x0043F450` handles the main range with `0x0036A230`; its
 default arm passes the sub-range types to `0x004FF440`, which uses `0x0036A190` and returns 1 for a type
 it does not know¹:
@@ -134,6 +147,18 @@ it does not know¹:
 | `0x71` | `0x440` |
 | `0x68` | `0x4D0` |
 | `0x69` | `0xAD0` |
+
+`0x0036A230(size)` is `0x0036A1A0(size, 0)`¹; `0x0036A190` enters the same allocator with a second
+argument of 1.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036A230`-`0x0036A232` |
+
+</details>
 
 ### The update pass
 
@@ -166,6 +191,20 @@ nibble of `0x02096885` is 0 or `0x0209688C` is non-zero³.
 | ¹ | `0x00258D87`-`0x00258DB2` |
 | ² | `0x00258DC1` |
 | ³ | `0x00258E11`-`0x00258E2D` |
+
+</details>
+
+`0x00258E40` selects arena 8 the same way (`0x0036C1D0(8, 10)`, undone by `0x0036C140`). It calls
+`0x003CCF20(2 / [0x01DFE0B4])`, runs `0x003B4840` and `0x003D7DC0`, sets `0x02F8F320` to 1 and runs `0x0024B9B0(0, 3)`¹. It ends in `0x003D8190` when the low four bits of `0x02096885` are clear or the byte `0x0209688C`
+is non-zero, and otherwise returns².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00258E44`-`0x00258E85` |
+| ² | `0x00258E8A`-`0x00258EA5` |
 
 </details>
 
@@ -314,12 +353,24 @@ player for the `0x600` record `index`, or for index 1 the first record that exis
 
 The block at `[0x02EBEFB0]` (instance `+0x130`) holds 16 player pointers, which `0x003A72A0` clears with the counters when
 an instance is made. `0x003A7460(index)` takes a `0x2A0`-byte player for the `0x600` record `index` into the first free
-pointer and initialises it with `0x00333030`.
+pointer and initialises it with `0x00333030`. It does nothing when the record's pointer, the qword at
+`[0x02EBEFA8] + 8 + index x 8`, is null¹ or when all 16 pointers are in use².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003A7478` |
+| ² | `0x003A7490`-`0x003A74A2` |
+
+</details>
 
 `0x003A7360` tears each player down¹ and frees it, then, by the instance's flags, calls
 `0x0024C6B0` (`+0x368` bit `0x80`), `0x0024C870` (`+0x368` bit `0x100`) and `0x003AF330(0)` (`+0x3A0` bit `0x1`,
 which it clears). `0x003A7300` is `0x003A7360` followed by a call to `0x002FC340`² for each non-zero dword
 at `+0x110`–`+0x11C`, which it then clears; `0x003A7420` passes every player to `0x00332FA0`.
+`0x003AF330(v)` stores `v` in the dword `0x02B3F540`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -328,6 +379,52 @@ at `+0x110`–`+0x11C`, which it then clears; `0x003A7420` passes every player t
 |---|---|
 | ¹ | `0x00333350` |
 | ² | `0x003A732E` |
+| ³ | `0x003AF330` |
+
+</details>
+
+### Testing an instance's target
+
+`0x0024E2F0(handle, target)` and `0x0024E6D0(handle, target)` answer whether an instance names a target. Both take the
+kind from bits 28-31 of the handle and walk that kind's list `0x020910F0[kind]` through `+0x348` for the instance whose
+words `+4` and `+6` equal the low and high words of the handle; with no such instance they answer 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024E2FE`-`0x0024E33E`, `0x0024E6DE`-`0x0024E71C` |
+
+</details>
+
+`0x0024E2F0` tests the instance's dword `+8` (jump table `0x0024E3C0`). Kind 3 compares it with the target. Kinds 1 and 7
+pass it through `0x002E9B80` and compare the answer, and -1 never matches¹. Kinds 5, 6 and 9 ask
+`0x003B0BF0(handle)`: with no entry the answer is 0, with the entry's byte `+0x11` equal to 1 the dword `+8` is compared
+as it is, otherwise as for kind 1². Kinds 0, 2, 4, 8 and 10 to 15 answer 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024E387`-`0x0024E396` |
+| ² | `0x0024E361`-`0x0024E376` |
+| ³ | `0x0024E34B`-`0x0024E351` |
+
+</details>
+
+`0x0024E6D0` tests the instance's target slots, the byte `+0x372` count of dwords from `+0x10`. Kind 3 compares each
+with the target¹; kinds 1, 5, 6, 7 and 9 compare `0x002E9B80` of each, skipping an answer of -1²; every other kind answers 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024E765`-`0x0024E785` |
+| ² | `0x0024E789`-`0x0024E7B7` |
+| ³ | `0x0024E733`-`0x0024E74E` |
 
 </details>
 
@@ -400,6 +497,40 @@ blocks queued at `0x02091150` (count `0x02092168`), releases the render targets 
 | ³ | `0x003B2930` |
 | ⁴ | `0x003A81E0`, `0x003A7360`, `0x003A9160` |
 | ⁵ | `0x003697F0` |
+
+</details>
+
+Once the byte `+0x37B` is 0, `0x002FC010` walks the handle list `0x02EC3D60` and, for each handle whose `+0x10` is the
+instance, finishes the instance's sends through `0x002EB740`; it then returns 1. It sets bit `0x20` of the word `+0x36A`
+of `[0x02F97348]`¹ and sends each queued target, the dwords at `+0x10` from the index byte `+0x374` up to
+the count `+0x372`, with code 0². It then sets bit `0x40` and sends one code 1 with value 0,
+once per instance, counted in the byte `+0x375`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002FC089` |
+| ² | `0x002FC0F0`-`0x002FC11B` |
+| ³ | `0x002FC11D`-`0x002FC15D` |
+
+</details>
+
+Both sends are skipped when the word `+0x368` of `[0x02F97348]` is `0x8000` or more¹, and the
+queued targets are not sent when the word `+4` of the record at instance `+0x340` is in the zero-ended word list at
+`0x01EEBCA8`². The handle's context is then freed³ and the handle moves
+to the list `0x02EC3D70` with its dword `+0` masked by `0xF000003F` and its `+0x10` cleared⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002FC0A7`, `0x002FC144` |
+| ² | `0x002FC0B1`-`0x002FC0E4` |
+| ³ | `0x0024F410`, `0x002FC167` |
+| ⁴ | `0x002FC16C`-`0x002FC1C9` |
 
 </details>
 
@@ -514,6 +645,35 @@ word `+0xC` and kind byte `+0xE`, and `0x003AA240(node)` the next node with the 
 kind-`0x52` (`'R'`) node and `0x00501610` for each kind-`0x53` (`'S'`) node of the key, frees the extra
 blocks and sets `+0x1A`. It returns 0 when one of those calls returned 0.
 
+`0x00501610(node)` answers 1 at once for a node without the data block `+0x20`¹. Otherwise, for
+each of the byte `+0x12` palettes, it calls `0x002D81D0(node + 0x28 + 8 x n, entries, 0, the handle +0xB0)`, with 256
+entries when the mode byte `+0x10` is 1 and 16 otherwise, and answers 0 when that call does².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0050162C`-`0x00501636` |
+| ² | `0x0050163C`-`0x0050168F` |
+
+</details>
+
+It then files a command for the palette's bytes in the current list record, `0x02EBEFC0 + 0x18 x` the dword `0x02EBEFF0`:
+`0x003A22A0` takes bits 37 to 50 and bits 51 to 54 of the qword at `+0x28 + 8 x n` and the pair 16, 16 in mode 1 or 8, 2
+otherwise, and `0x003A1DB0` follows¹. The data pointer advances `0x400` bytes per palette in mode
+1 and `0x40` otherwise².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00501695`-`0x0050170E` |
+| ² | `0x005016EF`, `0x00501709`, `0x0050171D` |
+
+</details>
+
 Below, "the half-rate cadence" means the cadence test `0x001EDDA0` returning 0
 ([global state accessors](../Engine-Core/global-state-accessors.md)). `0x003A8390(dt)`
 adds 2 to the instance's frame stamp, the first dword of its `+0x1B8` block, or `2 / [0x01DFE0B4]` in
@@ -551,6 +711,18 @@ pending entry, the later entries move down one place and `0x003A8130(id, kind)` 
 
 ### The emitter step
 
+An emitter whose dword `+0x1B0` is set first asks `0x00250000()`: on an answer of 0 it clears the dword and, when
+`0x001EDDA0()` also answers 0, returns 1 without stepping¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0043EF63`-`0x0043EF86` |
+
+</details>
+
 `0x0043EF40` returns 0 when the emitter has no emitter record¹. Otherwise it updates every
 element on its active list through `0x002F3910(element, emitter, dt)`². It
 then stops emitting when byte `+0x139` is set or its age `+0x2C` has reached a non-zero limit
@@ -583,6 +755,54 @@ gives, each through `0x00441B30(emitter, age, 0)`¹. The tracks are
 
 </details>
 
+After keeping the frame, when the emitter record's byte `+0x2C4` has bits `0xC0` both set, or bits `0xC` equal to 8,
+the step tracks the emitter's own movement¹. It samples the vector track at record `+0x70` at
+the frame². For a record byte `+0x283` of 2 or 5 with a non-zero word `+0x286`, or of 7 with a non-zero
+answer of `0x00441EA0`, it finds that `0x700` path object (`0x003A8240` with the emitter's key `+0x1C`) and turns the
+sample through its matrix³⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0043F00E`-`0x0043F024` |
+| ² | `0x00430B90` |
+| ³ | `0x0039AF70`, `0x00398F90` |
+| ⁴ | `0x0043F02A`-`0x0043F094` |
+
+</details>
+
+On a frame other than 0 it takes the sample less the last one at `+0x140`¹; a difference of 0 in x, y and
+z changes nothing, any other is kept at `+0x150` with the sample at `+0x140`². On frame 0 the
+difference `+0x150` is the parent element's `+0x70` less its `+0x80`, or 0 for an emitter with no parent element
+`+0x130`; the sample goes to `+0x140`, and `+0x160` to `+0x16C` are set to 0, 1.0, 0, 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0043EEB0` |
+| ² | `0x0043F099`-`0x0043F0F5` |
+| ³ | `0x0043F0FE`-`0x0043F15D` |
+
+</details>
+
+`0x0043EEB0(a, b)` replaces the vector `a` with `a - b` in all four lanes, through the vector cells `0x022D92E0` and
+`0x022D92F0`, and calls `0x0036DD80`¹. An emitter with a parent element never fires here: after the
+movement block it returns whether elements remain².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0043EEB6`-`0x0043EF33` |
+| ² | `0x0043F168`-`0x0043F17C` |
+
+</details>
+
 ### Birth
 
 `0x00441B30(emitter, age, parent)` needs an emitter record and a free element¹.
@@ -600,6 +820,35 @@ the free list².
 
 </details>
 
+Before the placement, an emitter record whose byte `+0x2C4` has bits `0xC0` both set, or bits `0xC` equal to 8, births
+nothing on the emitter's frame 0¹. With a parent element it births nothing while the parent's
+whole age `+0x40` is 0, and otherwise first sets the emitter's `+0x150` to the parent's `+0x70` less its `+0x80`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00441BB9`-`0x00441BBD` |
+| ² | `0x00441B8B`-`0x00441BB2` |
+
+</details>
+
+Subtype 0 places nothing: it zeroes the position `+0x80` and the vector `+0x90` and puts 1.0 at `+0x9C`¹. After the dispatch, an element born of a parent adds one of the parent's vectors to its
+position `+0x80`, by the emitter record's byte `+0x283`: the parent's `+0x70` when the byte is 0, or is 2 and the two
+emitter records' words `+0x286` differ; the parent's `+0x60` when the byte is 7, or is 2 and the words are equal;
+nothing for any other value².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004421B3`-`0x004421D9` |
+| ² | `0x00442229`-`0x004422CC` |
+
+</details>
+
 When the record's byte `+0x2C4` has bits `0x3` equal to 2 a coin
 (`0x003A6E60(2)`) can put the element at the tail; otherwise it goes to the head¹.
 It samples the record's spawn tracks into the emitter (`+0xA0`–`+0xF0`) and calls the birth
@@ -612,6 +861,25 @@ dispatcher `0x002F3BC0(element, emitter, age)`².
 |---|---|
 | ¹ | `0x00441C14`-`0x00441C9F` |
 | ² | `0x00441CA6`-`0x00441E71` |
+
+</details>
+
+The tracks are read at the whole age: the scalars at record `+0x30`, `+0x40` and `+0x50`¹ into `+0xF4`,
+`+0xF8` and `+0xFC`; the vectors at `+0xF0`, `+0x130`, `+0x170`, `+0x1B0` and `+0x1F0`² into `+0xA0`,
+`+0xB0`, `+0xC0`, `+0xD0` and `+0xE0`; and the colour at `+0x230`³ into `+0xF0`⁴.
+With bit `0x1` of record byte `+0x2D6` set, the `+0x1B0` sample is instead passed with the birth count less 1 to
+`0x003A2B60` and added to `+0xC0`, and `+0xD0` is zeroed⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004309C0` |
+| ² | `0x00430B90` |
+| ³ | `0x0042FDB0` |
+| ⁴ | `0x00441CA6`-`0x00441E52` |
+| ⁵ | `0x00441D50`-`0x00441E03` |
 
 </details>
 
@@ -644,6 +912,54 @@ at record `+0x20`².
 
 </details>
 
+Between the position copy and the lifetime, the emitter record's byte `+0x283` picks where the world position `+0x70`
+comes from¹. For 2, the path object `0x003A8240(emitter key +0x1C, record word +0x286)` goes to
+`+0x10` and the position `+0x60` is turned through its matrix into `+0x70`². For 6 the
+object's first `0x80` bytes are copied to the element's `+0x150`, `+0x10` points at the copy, and the position is
+turned through the copy.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F2DD6`-`0x002F2FFF` |
+| ² | `0x0039AF70`, `0x00398F90` |
+
+</details>
+
+For 7 the object is the one `0x00441EA0` names, kept in word `+0x204`; the position is turned through it, and when the
+parent element's emitter record has byte `+0x283` equal to 9 the object is also copied to `+0x150` with bit `0x2` of
+`+1` set; that parent element is read from the emitter's `+0x130` with no null test¹. For 9 the
+word `+0x204` is the record's `+0x286` and the object is copied to `+0x150` with bit `0x2` set, without a turn. A
+missing object, or a 7 whose `0x00441EA0` answer is 0, leaves `+0x70` as it was.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F2F06`-`0x002F2F11` |
+
+</details>
+
+For 10 with a parent element the element keeps the parent at `+0x210`, the parent's emitter's key `+0x1C` at `+0x218`
+and its bytes `+0x1B` and `+0x1A` in the words `+0x21C` and `+0x21E`; it sets `+0x10` to its `+0x150`, runs `0x00250010`
+on `+0x150` and `+0x190`, copies the parent's `+0x70` to `+0x180` and `+0x1C0`, and sets bit `0x4` of `+1`¹. Without a parent, 10 leaves `+0x10` at 0 and `+0x70` as it was². Any other value
+copies `+0x60` to `+0x70`³. The position `+0x70` is then copied to `+0x80`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F2E18`-`0x002F2E91` |
+| ² | `0x002F2E24` |
+| ³ | `0x002F2E06` |
+| ⁴ | `0x002F3004`-`0x002F3010` |
+
+</details>
+
 It then copies the sampled spawn values, and the colour `+0x1F0` from the emitter's `+0xF0` when
 definition byte `+0x49` has bit `0x2` (else `0x80808080`). It zeroes the age `+0x3C` / `+0x40` and
 the update count `+0x48`, copies the definition's type byte `+0x44` into the element's byte `+0`,
@@ -658,6 +974,33 @@ trigger 1 here².
 |---|---|
 | ¹ | `0x002F302C`-`0x002F315B` |
 | ² | `0x002F317A`-`0x002F3188` |
+
+</details>
+
+The copied spawn values are the emitter's `+0xF4`, `+0xF8` and `+0xFC` into `+0x50`, `+0x54` and `+0x58` (and again
+into `+0x1F8`, `+0x1FC` and `+0x200`), and its `+0xA0` to `+0xE0` into `+0xC0` to `+0x100`; `+0xE0` and `+0x100` are
+kept a second time at `+0x110` and `+0x120`¹. When the dword `0x02096840` is not `0x80808080` the
+colour is passed through `0x00432300(colour, 0x02096840, colour, 1)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F302C`-`0x002F3174` |
+| ² | `0x002F30A7`-`0x002F30C3` |
+
+</details>
+
+The birth also clears bit `0x1` of `+1` and the word `+2`, sets `+0x140` to `+0x14C` to 0, 1.0, 0, 0, and stores the
+dword `+0x1C` of the emitter published at `0x02EBEF80` in `+0x208`; it returns 1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F3124`-`0x002F319C` |
 
 </details>
 
@@ -698,6 +1041,107 @@ A type above `0xD1`, or one without a main arm, goes to the sub-range dispatcher
 | 4 | With a lifetime set, once the whole age with bit `0x1` cleared exceeds it, fires the spawn slots with trigger 3, releases the element and returns 0. | `0x002F25B2`-`0x002F25DD` |
 | 5 | Computes `n` = whole age minus `+0x44`; returns 0 when `n` is not positive. Otherwise counts the update in `+0x48`, stores the whole age in `+0x40`, and sets `+0x44` to the whole age, or to its remainder by definition word `+0x40` when definition byte `+0x47` is set. | `0x002F25E4`-`0x002F262A` |
 | 6 | Returns `n` at once for a definition type of `0xA0` or more; otherwise goes on to sample the definition's motion tracks at `+0x44`. | `0x002F262D`-`0x002F263C` |
+
+The motion step samples three scalar tracks of the definition at `+0x44`¹: `track(+0x00) * [+0x50]` is
+kept at `+0x1F8`, `track(+0x10) + [+0x54]` at `+0x1FC` and `track(+0x20) + [+0x58]` at `+0x200`². It then runs `n` cycles³. With `+0x1F8` at 0 a cycle sets the velocity
+`+0xB0` to `+0xB0 + +0xC0`, the acceleration being `+0xC0`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004309C0` |
+| ² | `0x002F2693`-`0x002F2707` |
+| ³ | `0x002F2750`-`0x002F2B84` |
+
+</details>
+
+Otherwise the cycle sets the velocity to `v * (0.1 * (+0x1F8 - +0x200)) + +0xC0`¹, passes it to
+`0x003A2900(v, 0.1 * +0x1F8)`² and then sets its y to `y + (-0.1 * +0x1FC)`³.
+`0x003A2900(v, d)` sets x, y and z to `x / d + [0x01EF93F0]`, `y / d + [0x01EF93F4]` and `z / d + [0x01EF93F8]`, and w to
+`w + [0x01EF93F0]`, not divided and from the x cell⁴, calling `0x0036DDA0` when the y or z result
+is 0 and `0x0036DD90` when it is below 0⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003A2B20` |
+| ² | `0x002F2864` |
+| ³ | `0x002F27CE`-`0x002F28CF` |
+| ⁴ | `0x003A2933`-`0x003A2949` |
+| ⁵ | `0x003A290B`-`0x003A2A00` |
+
+</details>
+
+Every cycle then sets the position `+0x60` to `+0x60 + v`, with w set to 1.0, and the acceleration to `+0xC0 + +0xD0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F28E9`-`0x002F29E7` |
+
+</details>
+
+Next in the cycle comes the definition's byte `+0x45`. For 1, a value from `0x002F3750` above the position's y `+0x64`
+ends the element: `0x002F3890`, the spawn slots with trigger 3, the release `0x002F31C0`, and an answer of 0¹. For 2 it bounces when the value is above y: the velocity's y `+0xB4`
+changes sign, y becomes the value, and `+0xB4` becomes `b - b * [def + 0x46] / 100`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F2A50`-`0x002F2A5F`, `0x002F2D37`-`0x002F2D57` |
+| ² | `0x002F2A00`-`0x002F2A46` |
+
+</details>
+
+The cycle ends with the angles `+0xE0` set to `+0xE0 + +0xF0`; each of `+0xE0`, `+0xE4` and `+0xE8` above 6.2831855 is
+brought down by that much, and each below -6.2831855 up by it¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F2A65`-`0x002F2B77` |
+
+</details>
+
+After the cycles an element with bit `0x2` of `+1` copies its path object again (`0x003A8240` with the word `+0x204`):
+bytes `+0x00` to `+0x2F` and `+0x40` to `+0x7F` of the object into `+0x150` and `+0x190`¹. One
+with bit `0x4` looks its parent's emitter up again (`0x003A8F80` with `+0x218`, `+0x21E` and `+0x21C`) and, while
+`0x00441EE0` finds the parent `+0x210` on that emitter's active list, copies the parent's `+0x70` to `+0x180` and
+`+0x1C0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F2B8A`-`0x002F2BE9` |
+| ² | `0x002F2BF0`-`0x002F2C46` |
+
+</details>
+
+A type-0 definition then runs `0x002F3890` and fires its spawn slots with trigger 2, except in the half-rate cadence on
+an odd whole age `+0x40`¹. The closing `0x001EDBB0` question is not asked for an element of type
+`0xD1`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F2C4D`-`0x002F2C76` |
+| ² | `0x002F2CAF`-`0x002F2CB2` |
+
+</details>
 
 Before the base fires an element's spawn slots with trigger 2, and with trigger 3 on the branch taken at `0x002F2A5F`
 when the value from `0x002F3750` exceeds `+0x64`¹, it runs `0x002F3890(element)`; the lifetime firing of step
@@ -851,18 +1295,34 @@ returning 0 when either is missing, the record's word `+0x2B2` is 0 or the defin
 
 </details>
 
-It reuses the emitter that `0x003A8F80(key, byte)` finds for its fifth and sixth arguments, or makes one
-(`0x003A9100`, then `0x0043F450` with the mode, the time, the key, the byte and the parent). When either of
-those returns 0 it returns 0; a new emitter is counted with `0x003A8340(key, +0x13B)`¹.
-It records the parent element at `+0x130` and the byte `+0x11` of `[0x02EBA4F0]` as the tag `+0x13A`².
+It reuses the emitter that `0x003A8F80(key, byte, index)` finds for its fifth, sixth and first arguments¹, or makes one (`0x003A9100`, then `0x0043F450` with the mode, the time, the key, the byte and the
+parent). When either of those returns 0 it returns 0; a new emitter is counted with `0x003A8340(key, +0x13B)`². It records the parent element at `+0x130` and the byte `+0x11` of `[0x02EBA4F0]` as the tag
+`+0x13A`³.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x003A8B5C`-`0x003A8BD1` |
-| ² | `0x003A8BD6`-`0x003A8BEB` |
+| ¹ | `0x003A8AF2`, `0x003A8B5C`-`0x003A8B76` |
+| ² | `0x003A8B5C`-`0x003A8BD1` |
+| ³ | `0x003A8BD6`-`0x003A8BEB` |
+
+</details>
+
+`0x003A8F80` walks the emitters of the block at `[0x02EBEF88]` from its head `+0x08` through each emitter's `+0x08` and
+returns the first whose dword `+0x1C` is the key, whose byte `+0x1A` is the second argument and whose byte `+0x1B` is
+the third, or 0¹. `0x003A9100` takes `0x1C0` bytes from `0x0036A190` and returns 0 when there are
+no bytes left; otherwise it zeroes the pool pointer `+0x110` and links the emitter at the block's tail `+0x10`,
+previous at `+0x00`, next at `+0x08`, and as the head `+0x08` when the list was empty².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003A8F80`-`0x003A8FBD` |
+| ² | `0x003A910D`-`0x003A9150` |
 
 </details>
 
@@ -962,26 +1422,53 @@ index)` finds one. Each subtype has an initialiser, run through `0x004FF110`, an
 | 2 | two anchors and one bend point | `0x00538280` | `0x00537FF0` |
 | 3 | two anchors and two bend points | `0x005386F0` | `0x005383B0` |
 
+`0x004FF0D0` reads the subtype from byte `+0xC2` of the record at object `+0xE0` and jumps to the step; a subtype above
+3 runs no step and answers 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004FF0D0`-`0x004FF103` |
+
+</details>
+
 - An initialiser resets the anchors' state blocks (`+0x110`, `+0x160`) with `0x003A3E20` and runs the
   step once. Subtypes 2 and 3 first sample a fixed bend value (`+0x210`, `+0x290`) into `+0x1B0` and
-  `+0x1B4` when bit `0x2` of the bend's byte (`+0x221`, `+0x2A1`) is set.
+  `+0x1B4` when bit `0x2` of the bend's byte (`+0x221`, `+0x2A1`) is set. `0x003A3E20(block, word)` sets the block's
+  dword `+0x44` to -1 and its word `+0x42` to the second argument¹.
 - A step resolves the anchors with `0x003A56C0` and fails when one is missing. Subtypes 2 and 3 get
   each bend point from its curve (`0x004FE4E0`, records `+0x1F0` and `+0x270`) or from the fixed value
- ¹.
+ ². `0x003A56C0(a, record, c, d)` is `0x003A56F0(a, the record's signed byte +0x102, its dword +0xFC, c, d)`
+  and returns that call's answer³.
 - Subtype 2 then moves along start, bend and end by the progress track `+0x270`, and subtype 3
-  along start, both bends and end by `+0x2F0`, each part sized by its distance².
+  along start, both bends and end by `+0x2F0`, each part sized by its distance⁴.
   `0x004FEAD0` turns the point into the object's matrix.
 - The aim queries `0x00537C50`, `0x00537EE0`, `0x00537F40` and `0x00538780` hand the anchor at `+0xD0`,
   `+0xE0`, `+0x170` or `+0x160` to the anchor query `0x003A4290`, for the aim modes of `0x004FEAD0`.
-- `0x004FF080(object)` resets a new object³: it clears `+0x103` bit `0x1`, `+0x100` and
+  Each anchor is an offset in the record the object's qword `+0xE0` points to, not in the object.
+  - The four aim queries jump to `0x003A4290(anchor, object, state block, the caller's second argument)`, with the
+    object's state block `+0x110` for the anchors `+0xD0` and `+0xE0` and `+0x160` for the anchors `+0x170` and
+    `+0x160`⁵.
+  - The point queries `0x005382F0`, `0x00537F70` and `0x00538320` take the anchors `+0xD0`, `+0x170` and `+0x160` of the
+    same record and jump to the resolver `0x003A56C0(anchor, object, state block, the caller's second argument)`, with
+    the state block `+0x110` for `+0xD0` and `+0x160` for the other two⁶.
+- `0x004FF080(object)` resets a new object⁷: it clears `+0x103` bit `0x1`, `+0x100` and
   `+0xE0` to `+0xFF`, then stores the answer of `0x00250000` in `+0x103` bit `0x2`.
-- Every subtype's step starts with `0x004FE930(object, dt)`⁴. It adds
+- Every subtype's step starts with `0x004FE930(object, dt)`⁸. It adds
   `dt` to the time `+0xF8`, takes the frame `+0xFC` as the whole time less the record's start `+0xC6`, and does
   nothing (returning 0) before the start or past the record's length `+0xC8` when that is not 0.
-- Inside that window `0x004FE930` samples the record's tracks⁵: the point into `+0x80` (keeping the last
+- Inside that window `0x004FE930` samples the record's tracks⁹: the point into `+0x80` (keeping the last
   one at `+0xC0` when the record's `+0xC3` is set), the track at record `+0x40` into `+0x90` and the one at `+0x80`
   into `+0xB0`, and sets `+0x103` bit `0x1`.
-- `0x004FF1B0` and `0x004FF1F0` choose a query by the record's subtype `+0xC2` for `0x0052F560`⁶:
+- Before any of that `0x004FE930` tests byte `+0x103`: at 2 or more, with `0x00250000()` answering 0, it clears every bit
+  but `0x1`, and when `0x001EDDA0()` also answers 0 it returns 1 without stepping¹⁰. The length
+  test compares the frame with its low bit cleared against the length, unsigned¹¹.
+- With the record's `+0xC3` set, the last point is kept at `+0xC0` only when the new sample differs from `+0x80` in x,
+  y or z¹². At frame 0 the sample goes to both `+0x80` and `+0xC0`, and the 16 bytes at
+  `0x02064AB0` are copied to `+0xD0` with 1.0 then stored at `+0xD4`¹³.
+- `0x004FF1B0` and `0x004FF1F0` choose a query by the record's subtype `+0xC2` for `0x0052F560`¹⁴:
   `0x004FF1B0` calls `0x00537F10` for subtype 1 and `0x005382F0` for the others; `0x004FF1F0` calls `0x005382F0` for 0,
   `0x00537F70` for 1 and `0x00538320` for 2 and 3.
 
@@ -990,12 +1477,20 @@ index)` finds one. Each subtype has an initialiser, run through `0x004FF110`, an
 
 | | Code |
 |---|---|
-| ¹ | `0x004FE710` |
-| ² | `0x002F1D90` |
-| ³ | `0x003A80A3`, `0x003A82E4` |
-| ⁴ | `0x00537BC3`, `0x00537CE3`, `0x0053801F`, `0x005383DF` |
-| ⁵ | `0x00430B90` |
-| ⁶ | `0x0052F76A`, `0x0052F6B4` |
+| ¹ | `0x003A3E20`-`0x003A3E27` |
+| ² | `0x004FE710` |
+| ³ | `0x003A56C4`-`0x003A56DD` |
+| ⁴ | `0x002F1D90` |
+| ⁵ | `0x00537C50`-`0x00537C6E`, `0x00537EE0`-`0x00537EFE`, `0x00537F40`-`0x00537F5E`, `0x00538780`-`0x0053879E` |
+| ⁶ | `0x005382F0`-`0x0053830E`, `0x00537F70`-`0x00537F8E`, `0x00538320`-`0x0053833E` |
+| ⁷ | `0x003A80A3`, `0x003A82E4` |
+| ⁸ | `0x00537BC3`, `0x00537CE3`, `0x0053801F`, `0x005383DF` |
+| ⁹ | `0x00430B90` |
+| ¹⁰ | `0x004FE936`-`0x004FE961` |
+| ¹¹ | `0x004FE9BC`-`0x004FE9C1` |
+| ¹² | `0x004FE9E6`-`0x004FEA24` |
+| ¹³ | `0x004FEA2E`-`0x004FEA4C` |
+| ¹⁴ | `0x0052F76A`, `0x0052F6B4` |
 
 </details>
 
@@ -1056,6 +1551,49 @@ object faces³:
 | ⁷ | `0x003A247A`, `0x003A24A3` |
 | ⁸ | `0x004FEF17`-`0x004FEF3B` |
 | ⁹ | `0x004FEF42`-`0x004FEF4F` |
+
+</details>
+
+After the subtraction that gives the aim vector `0x004FEAD0` calls `0x0036DD80`, which stores the 16 bytes at `0x008C5FD0`
+in `0x01EF93F0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004FEE8D` |
+
+</details>
+
+In every mode the function ends the same way¹. When the record's `+0xC5` is set it turns the
+object's point `+0x80` through the object's matrix² and then adds the position it was given³. It copies the matrix rows `+0x00` to `+0x3F` to `+0x40` to `+0x7F`, passes the matrix and the
+`+0xB0` sample to `0x0039ADE0`, sets the point's w to 1.0 and stores the point as the last row of both matrices, `+0x30`
+and `+0x70`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004FEF54`-`0x004FF05C` |
+| ² | `0x0039AF70`, `0x00398F90` |
+| ³ | `0x004FEF54`-`0x004FF006` |
+| ⁴ | `0x004FF00D`-`0x004FF05C` |
+
+</details>
+
+A record subtype above 3 runs no query: in modes 2 and 3 only the last row `0x02CA8100` is set, to the 16 bytes at
+`0x008C5FD0`¹, and in modes 4 and 5 the aim point `0x02CA80C0` is used as
+it stands².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004FECC7`, `0x004FED69`, `0x004FED3E`-`0x004FED4C` |
+| ² | `0x004FEBEB`, `0x004FEC59` |
 
 </details>
 
@@ -1128,6 +1666,18 @@ emitter², first creating its path objects with `0x0046EF10`, and subtype 3 runs
 
 </details>
 
+The fill stores the sub-entry at `+0x00`, the id in the word `+0x08` and the byte at `+0x10`, zeroes the word `+0x0A`,
+the dword `+0x0C` and the word `+0x12`, and keeps the answer of `0x00250000` at `+0x160`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046EE36`-`0x0046EE57` |
+
+</details>
+
 `0x0046E990` adds `dt` to the track's time `+0xC`. It keeps two lists the events start: vibrations
 (count `+0x12`, `0x40` bytes each from `+0x20`) and a second kind of channel (count `+0x13`, 16
 bytes each from `+0x120`). It then fires the events:
@@ -1143,16 +1693,29 @@ An event's byte `+5` bit `0x1` enables it; with bits `0x6` equal to 1 it also ne
 - `0x004FF2C0(event, track)` dispatches on the subtype: 0 and 1 to `0x00538820`, 2 to `0x003B8670`, 3 to
   `0x005372D0`. `0x004FF320(event)` prepares a newly loaded event and returns the address after it:
   subtype 0 is `0x10` bytes, 1 goes to `0x005388F0` (`0x20`), 2 to `0x003B9FB0`, 3 to `0x005375B0`
-  (`0x20`).
+  (`0x20`). `0x003B9FB0(event)` calls `0x004FF2B0(event)` and returns the event `+0x14 + 0x10 x` its byte `+0x11`
+ ¹.
 - `0x00538820` births the emitter record `+0x10` with definition `+0x12` once the track has reached
   the start `+8`; with bit `0x1` of `+0x14` the key gets the event byte in its high byte and
   `0x0046EF10` creates the path objects first.
+  An event whose word `+0x10` is 0 births nothing².
+  - The birth is `0x003A8AE0(record, definition, duration, time offset, key, event byte +0, 0)`: the duration is the end
+    `+0xC` less the start `+8`, or 0 when the event's byte `+2` is set, and the time offset is the track's time `+0xC`
+    less the start³.
+  - The key starts as the track's word `+8`⁴, and `0x0046EF10` is called with the track, the emitter
+    record's pointer, the qword at `[[0x02EBEF90]] + 8 x` the event's word `+0x10`, and the event byte
+   ⁵.
 - `0x005372D0` starts a vibration when the track is within one frame after the start and fewer than
   four run: the kind-`0x58` pattern record at `+0x1C` (resolved by `0x005375B0` from slot byte
-  `+0x10`) goes to a slot¹ with a level from `0x00537410` / 127.
-- `0x0046EDD0` (called by `0x00377230`) and the vibration loop of `0x0046E990` stop a finished vibration² and
-  otherwise set its scale from `0x00537410` / 127³. `0x0046EE70` stops a track's
-  vibrations and channels. `0x0046F330` resets a sub-entry: `0xC0000000` at `+0` and 192 null slots.
+  `+0x10`) goes to a slot⁶ with a level from `0x00537410` / 127.
+- `0x0046EDD0` (called by `0x00377230`) and the vibration loop of `0x0046E990` stop a finished vibration⁷ and
+  otherwise set its scale from `0x00537410` / 127⁸. `0x0046EE70` stops a track's
+  vibrations and channels. It does nothing for a null track.
+  - It calls `0x0035B1A0` on the dword of each of the byte `+0x12` records, `0x40` apart from `+0x2C`
+   ⁹, and then walks the byte `+0x13` entries of `0x10` bytes from `+0x121`: kind 1 calls
+    `0x003EA3E0(dword +0x0B, 0)`, kind 2 calls `0x003EA3E0(0, dword +0x07)`, and every entry's kind byte is zeroed
+   ¹⁰.
+  - `0x0046F330` resets a sub-entry: `0xC0000000` at `+0` and 192 null slots.
 - `0x0046EF10(track, record, byte)` creates the path object of an emitter record whose byte `+0x283`
   is above 1 (`+0x286`) when it does not exist, and recurses into the record's eight spawn slots
   (`+0x288`).
@@ -1162,9 +1725,16 @@ An event's byte `+5` bit `0x1` enables it; with bits `0x6` equal to 1 it also ne
 
 | | Code |
 |---|---|
-| ¹ | `0x0035B2F0`, `0x0035B580` |
-| ² | `0x0035B1A0` |
-| ³ | `0x0035B550` |
+| ¹ | `0x003B9FB9`-`0x003B9FCA` |
+| ² | `0x00538830`-`0x00538837` |
+| ³ | `0x00538887`-`0x005388D6` |
+| ⁴ | `0x0053885C` |
+| ⁵ | `0x00538862`-`0x00538882` |
+| ⁶ | `0x0035B2F0`, `0x0035B580` |
+| ⁷ | `0x0035B1A0` |
+| ⁸ | `0x0035B550` |
+| ⁹ | `0x0046EE8F`-`0x0046EEB4` |
+| ¹⁰ | `0x0046EEBB`-`0x0046EEF5` |
 
 </details>
 
@@ -1424,37 +1994,56 @@ The setup arm also fixes what a definition draws. From a started `0x600` record 
   - type `0x02`: `+0x184` and `+0x185`¹;
   - type `0xA1`: `+0x1B0` and `+0x1B1`²;
   - types `0x84` and `0x96`: `+0x230` and `+0x231`³.
+  - Both first run `0x00500470` on the record and rebase its tracks by their second argument. `0x00539980` rebases
+    `+0x80`, `+0xC0` and `+0x100`⁴, `+0x140`⁵ and `+0x190`, `+0x1A0`, `+0x1B0` and `+0x1D0`
+   ⁶, stores the two bound records (`0x0020E620` of each `0x003AA280` answer) at `+0x234` and `+0x238`, and
+    returns the record `+ 0x240`⁷.
+  - `0x0053A790` rebases `+0x80` and `+0x110`⁸, `+0xC0`⁹ and `+0x160`¹⁰, stores the
+    two bound records at `+0x208` and `+0x20C`, and returns the record `+ 0x210`¹¹.
 - Types with [draw-source blocks](effect-element-types.md#draw-source-blocks) bind through `0x00431610`. Type `0xA2`'s
   setup `0x0053A840` has four blocks, from `+0x410`.
 - The first loader of a kind-`0x50` record, `0x00502CB0`, reads in order:
   - a `u16` row count, a count of texture numbers (byte `+2`, `0x00502CD6`), a count of palette numbers (byte `+3`,
     `0x00502CDD`) and a dword;
-  - the `0x70`-byte rows⁴;
-  - the texture numbers, each resolved as a kind-`0x52` record⁵;
-  - the palette numbers, as kind `0x53`⁶.
+  - the `0x70`-byte rows¹²;
+  - the texture numbers, each resolved as a kind-`0x52` record¹³;
+  - the palette numbers, as kind `0x53`¹⁴.
 - It copies each row into a `0x90`-byte [sprite row](effect-element-types.md#sprite-row-helpers):
   - `+0x00` to `+0x5F` as they are: the four corners as x, y, z, w, then four u, v pairs from `+0x40`;
-  - the colour dword `+0x60`⁷;
-  - the word pair `+0x64` to `+0x68`⁸;
-  - the dword `+0x6C` to `+0x70`⁹, whose second byte (`+0x71`) is the texture.
-- Type `0xA3` (`NhElementType_VRAIN2`) binds no record. Its setup `0x0054EE70`¹⁰ only rebases
+  - the colour dword `+0x60`¹⁵;
+  - the word pair `+0x64` to `+0x68`¹⁶;
+  - the dword `+0x6C` to `+0x70`¹⁷, whose second byte (`+0x71`) is the texture.
+- Type `0xA3` (`NhElementType_VRAIN2`) binds no record. Its setup `0x0054EE70`¹⁸ only rebases
   four track groups.
-  - Its draw `0x00524A50` builds its packet with `0x00544A50`¹¹, which copies the `0x130`-byte template at
-    `0x02AEA270`¹².
-  - `0x004DC6B0` fills the template at start-up¹³. The template unpacks 14 quadwords from `+0x20`
-   ¹⁴, and the first of them is a GIF tag: PRIM `0x49` (line, Gouraud shading, alpha blending, texture
-    off), packed, with the registers RGBAQ, XYZF2, RGBAQ, XYZF2¹⁵.
+  - Its draw `0x00524A50` builds its packet with `0x00544A50`¹⁹, which copies the `0x130`-byte template at
+    `0x02AEA270`²⁰.
+  - `0x004DC6B0` fills the template at start-up²¹. The template unpacks 14 quadwords from `+0x20`
+   ²², and the first of them is a GIF tag: PRIM `0x49` (line, Gouraud shading, alpha blending, texture
+    off), packed, with the registers RGBAQ, XYZF2, RGBAQ, XYZF2²³.
+  - The values the template starts with²⁴: 4090.0 at `+0x30` and `+0x34`, the dword `0x4B7FFF28`
+    at `+0x38` and 0.98 at `+0x3C`; 200 at `+0x40`; 10.0, 1.0, 20.0 and 0.6 at `+0x50` to `+0x5C`; 250 at `+0x60`;
+    `0x80` in each of the five dwords `+0x6C` to `+0x7C`; an identity matrix at `+0x80` to `+0xBC`; and 0, 0, 0, 1.0
+    at `+0xC0` to `+0xCC`.
+  - After the payload the template sets the registers ALPHA_1 to `0x48` and TEST_1 to `0x53001` through an A+D tag of
+    2²⁵, and ends with the commands `0x15000000`, `0x11000000` (the answer of `0x004DC8B0`, which
+    leaves `edx` at the 0 of `0x004DC704`) and 0, `0x50000001` with a tag of `0x8000`, and `0x13000000`
+   ²⁶.
   - `0x004DB270` sends each batch of the template's routine `0x004DB350` under that tag, with bit `0x8000` set
-   ¹⁶. So the type's drops are drawn as untextured coloured lines.
+   ²⁷. So the type's drops are drawn as untextured coloured lines.
   - Birth `0x00524800` allocates definition `+0x1A0` drops and copies the definition's `+0x1A4` and `+0x1C0` onwards
     to the element. Each step `0x00524C20` moves the drops with `0x00543E80(element + 0x230, emitter position)`
-   ¹⁷.
-  - A drop restarts once its y is at or below definition `+0x1A4` plus the emitter's y¹⁸,
+   ²⁸.
+  - Before the move the step samples the definition's track `+0x80` at the element's frame `+0x44`²⁹ into
+    `+0x1F4`, and the tracks `+0x120` and `+0x160`³⁰ into `+0x2A0` and `+0x2B0`³¹.
+  - The emitter position is the emitter's `+0x30`, `+0x34` and `+0x38` with a w of 1.0, or the 16 bytes at `0x008C5FD0`
+    for an element with no emitter at `+0x10`, and is kept at the element's `+0x70`³². After the
+    move it calls `0x003A8950(2, element)`³³.
+  - A drop restarts once its y is at or below definition `+0x1A4` plus the emitter's y³⁴,
     `y <= [definition + 0x1A4] + emitter.y`. It restarts at definition `+0x1C0` plus the emitter's y plus a random
     fraction of `+0x1C4`: `y = [definition + 0x1C0] + emitter.y + r × [definition + 0x1C4]`, with `r` the value
-    `0x003D8E50(1.0)` returns¹⁹.
+    `0x003D8E50(1.0)` returns³⁵.
   - y is the height: [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md) sets a point's y to the
-    ground height plus its height above the ground²⁰.
+    ground height plus its height above the ground³⁶.
   - In `ozm0101.efb` the three elements restart their drops 6.0 to 8.0, 5.0 to 6.0 and 12.0 to 15.0 above the
     emitter, and recycle them at 2.0, 2.5 and 10.0 below it. So the drops move down.
 
@@ -1466,23 +2055,39 @@ The setup arm also fixes what a definition draws. From a started `0x600` record 
 | ¹ | `0x00538AB0`, `0x00538B0A`-`0x00538B3B` |
 | ² | `0x0053A790`, `0x0053A7DC`-`0x0053A80D` |
 | ³ | `0x00539980`, `0x00539A04`-`0x00539A35` |
-| ⁴ | `0x00502D76` |
-| ⁵ | `0x00502DD4`-`0x00502DE0` |
-| ⁶ | `0x00502E54`-`0x00502E60` |
-| ⁷ | `0x00502D60` |
-| ⁸ | `0x00502D6D` |
-| ⁹ | `0x00502D7E` |
-| ¹⁰ | `0x00538910`, `0x0053894B` |
-| ¹¹ | `0x00524BD4` |
-| ¹² | `0x00544A82` |
-| ¹³ | `0x0037E2EC`-`0x0037E2F3` |
-| ¹⁴ | `0x004DC6FD` |
-| ¹⁵ | `0x004DC70F`, `0x004DC716` |
-| ¹⁶ | `0x004DB287`, `0x004DB320` |
-| ¹⁷ | `0x00524CEF`-`0x00524CF6` |
-| ¹⁸ | `0x005441C0`-`0x005441CD` |
-| ¹⁹ | `0x005441F4`, `0x005442B4`-`0x005442CC` |
-| ²⁰ | `0x0033A97C`-`0x0033A990` |
+| ⁴ | `0x00430AF0` |
+| ⁵ | `0x0042FCF0` |
+| ⁶ | `0x004304F0` |
+| ⁷ | `0x0053998F`-`0x00539A4D` |
+| ⁸ | `0x00430AF0` |
+| ⁹ | `0x0042FCF0` |
+| ¹⁰ | `0x004304F0` |
+| ¹¹ | `0x0053A79F`-`0x0053A825` |
+| ¹² | `0x00502D76` |
+| ¹³ | `0x00502DD4`-`0x00502DE0` |
+| ¹⁴ | `0x00502E54`-`0x00502E60` |
+| ¹⁵ | `0x00502D60` |
+| ¹⁶ | `0x00502D6D` |
+| ¹⁷ | `0x00502D7E` |
+| ¹⁸ | `0x00538910`, `0x0053894B` |
+| ¹⁹ | `0x00524BD4` |
+| ²⁰ | `0x00544A82` |
+| ²¹ | `0x0037E2EC`-`0x0037E2F3` |
+| ²² | `0x004DC6FD` |
+| ²³ | `0x004DC70F`, `0x004DC716` |
+| ²⁴ | `0x004DC724`-`0x004DC7FE` |
+| ²⁵ | `0x004DC808`-`0x004DC848` |
+| ²⁶ | `0x004DC853`-`0x004DC88A` |
+| ²⁷ | `0x004DB287`, `0x004DB320` |
+| ²⁸ | `0x00524CEF`-`0x00524CF6` |
+| ²⁹ | `0x0042FDB0` |
+| ³⁰ | `0x00430B90` |
+| ³¹ | `0x00524C45`-`0x00524C92` |
+| ³² | `0x00524C9A`-`0x00524CEA` |
+| ³³ | `0x00524D03` |
+| ³⁴ | `0x005441C0`-`0x005441CD` |
+| ³⁵ | `0x005441F4`, `0x005442B4`-`0x005442CC` |
+| ³⁶ | `0x0033A97C`-`0x0033A990` |
 
 </details>
 
@@ -1706,7 +2311,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x00384F40`](../Battle-Actions/action-results.md) (on action results) |
+| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x00384F40`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula) |
 
 **Rewards: EXP, LP, gil and loot** (explained on [loot drops](../Rewards-EXP-Gil-And-Loot/loot-drops.md), [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md))
 
@@ -1714,6 +2319,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x002FB150`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) Loot: find overlapping pickup index (on loot pickups)<br>[`0x00312280`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle unit: process defeat rewards and loot (on strong and weak mode) |
+| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x002FB150`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) Loot: find overlapping pickup index (on loot pickups)<br>[`0x00312280`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) |
 
 </details>

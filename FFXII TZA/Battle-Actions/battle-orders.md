@@ -348,7 +348,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0031B7E0`](../Engine-Core/identifier-spaces.md) (on identifier spaces) | is called by | [`0x0031EB20`](action-definition-row.md) Battle menu: build command entry list (on action definition row) |
+| [`0x0031B7E0`](../Engine-Core/identifier-spaces.md) (on identifier spaces) | is called by | [`0x0031EB20`](../Menus-And-HUD/battle-menu.md) Battle menu: build command entry list (on battle menu) |
 | [`0x003272A0`](../World-Areas-And-Travel/treasure-chests.md) Battle unit: get party leader (on treasure chests) | is called by | [`0x00318CD0`](../Menus-And-HUD/battle-menu.md) (on battle menu) |
 
 </details>

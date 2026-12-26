@@ -360,7 +360,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x001DC510`](settings-launcher.md) | is called by | [`0x00193AD0`](settings-launcher.md) |
+| [`0x001DC510`](settings-launcher.md) | is called by | [`0x00193AD0`](../Graphics/render-command-list.md) (on render command list) |
 | [`0x002256A0`](settings-launcher.md) | is called by | [`0x00182E80`](../Graphics/render-command-list.md) (on render command list) |
 
 **Menus and HUD** (explained on [graphics settings](../Engine-Core/graphics-settings.md), [yebis ppfx post effects](../Third-Party-Libraries/yebis-ppfx-post-effects.md))

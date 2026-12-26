@@ -69,7 +69,7 @@ PhyreEngine wraps Bullet in its `PPhysics` classes; the Bullet-backed ones are n
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | `0x006883A0` is slot 14 of both vtables of the one `PPhysicsWorld` descriptor `0x02E494D0` (`0x00D70BC8`, which its registrar `0x00690950` installs, then `0x00D70ED0`, which its initialiser `0x00166B30` installs) and has no direct caller. It passes its second argument, an array of `PPhysicsWorld` instances (data `+0x58`, count `+0x70`, stride at `+0x38` of the class record at `+0x50`), to `0x00698C80`. |   |
+| 1 | `0x006883A0` is slot 14 of both vtables of the one `PPhysicsWorld` descriptor `0x02E494D0` (`0x00D70BC8`, which its registrar `0x00690950` installs, then `0x00D70ED0`, which its initialiser `0x00166B30` installs) and has no direct caller. It passes its second argument, an array of `PPhysicsWorld` instances (data `+0x58`, count `+0x70`, stride at `+0x38` of the class record at `+0x50`), to `0x00698C80`.<br>• The initialiser `0x00166B30` calls the registrar `0x00690950` on `0x02E494D0`, clears `0x2` of the dword `0x02E495CC`, stores `0x00D70ED0` and files the exit handler `0x008B2B50` through `0x00808B90`. | `0x00166B34`-`0x00166B60` |
 | 2 | `0x00698C80` returns at once unless the first byte of the physics manager is set. Otherwise, for each `PPhysicsWorld` instance, it builds the Bullet world and walks the world's body lists. With a count `+0x70` of 0 it calls neither. It drops the results of both calls and returns 0 on every path. | `0x006A0310`<br>`0x0069EF20`<br>`0x00698CA5`<br>`0x00698CCF`, `0x00698CDC`, `0x00698CE9` |
 | 3 | `0x0069EF20` calls `0x0069F070` for every rigid body in every list and links each body to its list. |   |
 | 4 | `0x0069F070` removes the body from a Bullet world it is already in (world slot `+0xA0`), builds the Bullet body when it has no Bullet body, builds the world if it is still missing, and puts a body that was in a world back into it. | `0x0069FB10`<br>`0x006A65A0` |
@@ -102,7 +102,7 @@ the function returns 0⁶.
 | 2 | When `+0xE9` is set, it also removes the body from the Bullet world of its list (`+0xC8` → `+0x10` → `+0x60`, each link tested for null) and clears `+0xE9`. | `0x0069F0B7`-`0x0069F0EA` |
 | 3 | With no Bullet body at entry it calls `0x0069FB10` and returns a non-zero result at once. | `0x0069F0F1`-`0x0069F100` |
 | 4 | When the world's `+0x60` is null it calls `0x006A0310`, returns a non-zero result at once, and returns 0 when `+0x60` is still null afterwards. | `0x0069F102`-`0x0069F11A` |
-| 5 | Only when `+0xE9` was set at entry does it call `0x006A65A0` with the body, 1 and the byte `+0xE9` as it is then. It returns 0. | `0x0069F11C`-`0x0069F12E`<br>`0x0069F133` |
+| 5 | Only when `+0xE9` was set at entry does it call `0x006A65A0` with the body, 1 and the byte `+0xE9` as it is then. It returns 0. `0x006A65A0(body, want, now)` does nothing when `want` equals `now`.<br>• Otherwise it stores `want` in the byte `+0xE9`, and first, when the body's `+0xC8`, that object's `+0x10`, that object's world `+0x60` and the body's Bullet body `+0x118` are all set, it acts on the world. For a `want` of 0 it calls world slot `+0xA0` with the Bullet body.<br>• For any other `want` it calls world slot `+0x130` with the Bullet body, the group `1 << [+0xE0]` and the mask word at `+0x78 + 2 * [+0xE0]` of the object at `+0x10`, then `0x0083A030(Bullet body, 0)`. It answers 0. | `0x0069F11C`-`0x0069F12E`<br>`0x0069F133`<br>`0x006A65B0`-`0x006A65B3`<br>`0x006A662B`<br>`0x006A661F`-`0x006A6625`<br>`0x006A65E4`-`0x006A6618` |
 
 `0x0069FB10` is the only caller of the `btRigidBody` constructor and `0x006A0310` the only caller of the
 `btDiscreteDynamicsWorld` constructor.
@@ -194,6 +194,21 @@ through broadphase slot `+0x48` and cache slot `+0x70`⁴.
 
 </details>
 
+`0x00838600` passes its arguments to the base constructor `0x008382D0` with `0xFFFE` and `0xFFFF` placed before its own
+fourth to sixth arguments, and then installs the vtable `0x01CCE310`¹. `0x00858560(world, gravity)`
+stores the vector at the world's `+0x140` and calls `0x00854110(body, gravity)` for each body of the array `+0x130`
+(count `+0x124`) whose state `+0xF4` is neither 2 nor 5 and whose byte `+0x230` has `0x1` clear².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00838612`-`0x00838643` |
+| ² | `0x0085856F`-`0x008585C9` |
+
+</details>
+
 The world is stored at `+0x60`¹ and gets its byte `+0x51` cleared² and 0 at `+0xA0`³. The gravity vector is `+0x00` to `+0x08` with a fourth component of 0⁴.
 Every path past these steps returns 0⁵.
 
@@ -235,7 +250,7 @@ it³.
 | 1 | It returns 0 at once when the body already has a Bullet body (`+0x118`). |   |
 | 2 | It allocates a 128-byte `btCompoundShape` when there is no shape (`+0x120`). The one call to the constructor passes 0 for the dynamic AABB tree, so no compound in the game has one. | `0x0069FBBA` |
 | 3 | Each child shape builds itself (its vtable slot `+0x08`); the first failure is returned. The children's masses (`+0x0C`) are summed. |   |
-| 4 | Each child's scale (`+0x50`) is multiplied by the body's scale (`+0x88`) and set on its Bullet shape (slot `+0x28`). This loop reads `+0x50`, `+0x54` and `+0x58` of every child entry without the null check the build loop has, so a null child entry crashes the build. The child's transform is written into the compound with the body's centre of mass subtracted: x takes minus `+0x28`, y minus `+0x2C`, z minus `+0x30`. | `0x00833390` |
+| 4 | Each child's scale (`+0x50`) is multiplied by the body's scale (`+0x88`) and set on its Bullet shape (slot `+0x28`). This loop reads `+0x50`, `+0x54` and `+0x58` of every child entry without the null check the build loop has, so a null child entry crashes the build. The child's transform is written into the compound with the body's centre of mass subtracted: x takes minus `+0x28`, y minus `+0x2C`, z minus `+0x30`.<br>• `0x00833390(compound, index, transform)` copies the `0x40` bytes into the child record `[+0x28] + 0x60 * index`. With a tree at `+0x60` it asks the child shape (record `+0x40`, slot `+0x08`) for its box at the new transform and calls `0x008416A0(tree, the record's +0x50, &box)`. It ends in a jump to the compound's own slot `+0x78`. | `0x00833390`<br>`0x0083339A`-`0x00833439` |
 | 5 | Mass and inertia are chosen (see the next heading), and a construction info is filled with Bullet's stock defaults (see Layouts). |   |
 | 6 | Friction and restitution come from a material: the body's `+0x98`, or else the `+0x18` of the first child shape whose `+0x18` is set. With neither, the function returns 9 and builds no body. | `0x006A0133`-`0x006A0167` |
 | 7 | A 704-byte, 16-aligned `btRigidBody` is allocated through Bullet's allocator hook and constructed (`0x00852DB0` → `0x008542B0`); failure returns `0xE`. | `0x0085E680` |
@@ -315,6 +330,53 @@ transform.
 
 </details>
 
+`0x006A4A60(body, children)` answers 0 and does nothing for a body with no Bullet body at `+0x118`¹. It reads the byte `+0xE9` once at entry; when it was set, the removal is followed by a 0
+stored there². The angular velocity `+0x78` goes to the Bullet body's `+0x160` and the linear
+velocity `+0x68` to its `+0x150`³. The transform's origin is `R * [+0x28] + [+0x38]` for the
+rotation R that `0x006A57C0` builds from the quaternion `+0x48`, and `0x00853FE0(Bullet body, &transform)` applies it⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006A4A85`-`0x006A4A8F` |
+| ² | `0x006A4A99`-`0x006A4AE6` |
+| ³ | `0x006A4AED`-`0x006A4B64` |
+| ⁴ | `0x006A4B6C`-`0x006A4C49` |
+
+</details>
+
+With `children` not 0 it walks the children counted by `[+0xB0] & 0x7FFFFFFF`: the list is the pointer at `+0xB8`, or
+`+0xB8` itself when the count is 1¹. For a child scale `(x, y, z)` at `+0x50`, the vector
+`(x * [+0x88], y * [+0x8C], z * [+0x90])` is set on the shape at `+0x40` of the child record `0x60 * index` in the
+compound `+0x120` (shape slot `+0x28`). The compound's slot `+0x78` then runs once, also for a count of 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006A4CB0`-`0x006A4CD7` |
+| ² | `0x006A4CDB`-`0x006A4D56` |
+
+</details>
+
+The re-add needs the byte read at entry to be set. It is skipped when `+0xE9` is 1 by then; otherwise it runs when the
+list, its world and the Bullet body are all set, with its own `0x0083A030(Bullet body, 0)`, and `+0xE9` is stored as 1
+whether or not they are¹. `0x0083A030(Bullet body, 0)` then runs once more on every path that
+reached the re-add².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006A4D6A`-`0x006A4DF7` |
+| ² | `0x006A4DFE`-`0x006A4E07` |
+
+</details>
+
 The wake is `0x0083A030(body, 0)`¹. Unless its second argument is set², it leaves a static or kinematic body (`+0xE8` bit `0x1` or `0x2`) as it is³. For any
 other body it sets the activation state `+0xF4` to 1 unless the state is 4 or 5⁴, and it
 clears the dword `+0xF8`⁵.
@@ -339,33 +401,40 @@ Three Bullet functions are not in [`bullet-physics-members.tsv`](bullet-physics-
 - `0x008531F0` is `btRigidBody::applyDamping`, called from `0x00857E70`. It multiplies the linear
   velocity `+0x150` by `(1 - linearDamping)` to the power of the time step (damping at `+0x1E0`, via
   `powf`) and the angular velocity `+0x160` the same way with `+0x1E4`.
+  - `0x00857E70(world, step)` walks the same array as `0x00858560`: for each body whose flags `+0xE8` have neither bit of
+    `0x3` it calls `0x008537B0(body, step)`, `0x008531F0(body, step)` and `0x00853AE0(body, step, body + 0x50)`
+   ¹.
 - When the additional-damping byte `+0x1E8` is set, `0x008531F0` goes on to scale both velocities by
   `+0x1EC` when their squared lengths are below `+0x1F4` (angular) and `+0x1F0` (linear). It then
   pulls each velocity shorter than its damping value toward zero by 0.005, or zeroes it when it is
   no longer than 0.005.
 - `0x008324B0` is the `btCompoundShape` destructor body that the deleting destructor `0x00832530` calls.
-  It writes the `btCompoundShape` vtable `0x01CCD7A8`¹, frees the dynamic AABB tree at `+0x60`
+  It writes the `btCompoundShape` vtable `0x01CCD7A8`², frees the dynamic AABB tree at `+0x60`
   when there is one (`0x00840FC0`, then the aligned free `0x0085E710`), and frees the child array at `+0x28`
-  when it is set and the byte `+0x30` says the shape owns it².
-- `0x008324B0` then sets `+0x30` to 1 and zeroes `+0x28` and the qword at `+0x1C`³,
-  and leaves the `btCollisionShape` vtable in place: it writes `0x01CCD3C8` last⁴.
+  when it is set and the byte `+0x30` says the shape owns it³.
+  - `0x00840FC0(tree)` runs `0x00841010(tree)`, frees the array at `+0x30` with `0x0085E710` when it is set and the byte
+    `+0x38` is not 0, and leaves `+0x30` 0, the byte `+0x38` 1 and the qword `+0x24` 0⁴.
+- `0x008324B0` then sets `+0x30` to 1 and zeroes `+0x28` and the qword at `+0x1C`⁵,
+  and leaves the `btCollisionShape` vtable in place: it writes `0x01CCD3C8` last⁶.
 - `0x006A3E20` converts a 3x3 rotation, rows 16 bytes apart, to a quaternion `x, y, z, w`: from the
   trace when it is positive, otherwise from the largest diagonal element. The linker placed it at
-  `0x006A3E20`, outside both Bullet ranges; its only callers are Bullet's `0x0083B050`⁵,
-  `0x0083B580`⁶ and `0x0084C6B0`⁷.
+  `0x006A3E20`, outside both Bullet ranges; its only callers are Bullet's `0x0083B050`⁷,
+  `0x0083B580`⁸ and `0x0084C6B0`⁹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x008324CE` |
-| ² | `0x008324F3`-`0x008324FB` |
-| ³ | `0x00832505`-`0x0083250D` |
-| ⁴ | `0x00832518` |
-| ⁵ | `0x0083B3DC` |
-| ⁶ | `0x0083B6A8` |
-| ⁷ | `0x0084C855` |
+| ¹ | `0x00857EA0`-`0x00857EE5` |
+| ² | `0x008324CE` |
+| ³ | `0x008324F3`-`0x008324FB` |
+| ⁴ | `0x00840FD7`-`0x00841000` |
+| ⁵ | `0x00832505`-`0x0083250D` |
+| ⁶ | `0x00832518` |
+| ⁷ | `0x0083B3DC` |
+| ⁸ | `0x0083B6A8` |
+| ⁹ | `0x0084C855` |
 
 </details>
 
@@ -489,6 +558,83 @@ Five more words of the library, which run only inside a world too:
 | `0x02EAF3BC` | `i32` | 0 (zero-filled tail of `.data`) | the count of GJK checks: `0x0084CB30` adds 1 on each run, after its two-dimensional test of the shape types 17 and 18 | `0x0084CB30` (`0x0084CCDA`, `inc`) | only that increment |
 | `0x02EAF3C4` | `i32` | 0 (zero-filled tail of `.data`) | the next rigid-body id: `0x008542B0`, which builds a rigid body from its construction info, gives the body the value at `+0x234` and adds 1 | `0x008542B0` (`0x00854490`) | `0x008542B0` (`0x00854477`) |
 | `0x02EAF3C8` | `i32` | 0 (zero-filled tail of `.data`) | the count of continuous-collision sweeps: `0x00857970` adds 1 for a body whose step moves it farther than its non-zero threshold `+0x118` and whose shape type is below `0x14`, then sweeps the shape (`0x00857A39`-`0x00857AAE`) | `0x00857970` (`0x00857A9D`, `inc`) | only that increment |
+
+`0x00840DF0(world, object)` asks the object's shape `+0xD0` (slot `+0x08`) for its box at the transform `+0x10`, then
+subtracts `[0x01F44CC4]` (0.02) from each minimum and adds it to each maximum¹. An object with
+`0x1` of `+0xE8` set, or one whose box diagonal squared is below `[0x01CCE8A8]` (1e12), has the box set on its proxy
+`+0xC8` through slot `+0x18` of the broadphase at the world's `+0x78`, with the world's `+0x28`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00840E02`-`0x00840E8D` |
+| ² | `0x00840E93`-`0x00840EC4`, `0x00840F54`-`0x00840F71` |
+
+</details>
+
+Any other object gets `0x0083A3A0(object, 5)` and no box. The report then needs the byte `0x01F44CC0` set and a drawer at
+the world's `+0x80`; it clears the byte and prints four texts through the drawer's slot `+0x40`: "Overflow in AABB,
+object removed from simulation"¹, the bug-report line², "Please include above information,
+your Platform, version of OS."³ and "Thanks."⁴⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x01CCE6A0` |
+| ² | `0x01CCE6E0` |
+| ³ | `0x01CCE730` |
+| ⁴ | `0x01CCE778` |
+| ⁵ | `0x00840ECA`-`0x00840F41` |
+
+</details>
+
+`0x00857970(world, step)` sets each body's `+0x110` to 1.0 and skips a body whose state `+0xF4` is 2 or 5 or whose flags
+`+0xE8` have a bit of `0x3`¹. For the others `0x00853AE0(body, step, &next)` gives the next
+transform. The sweep runs when the threshold `+0x118` is not 0, the squared move from `+0x40` to the next origin is
+above the threshold squared and the shape type is below `0x14`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008579F0`-`0x00857A24` |
+| ² | `0x00857A2A`-`0x00857A97` |
+
+</details>
+
+The sweep is `0x0083B580(world, sphere, body + 0x10, &next, &result, 0.0)` with a sphere of radius `+0x114` built by
+`0x00831990` (vtable `0x00D7AA18`, type 8) and a result object (vtable `0x01CCF768`) that takes its group and mask from the
+words `+0x08` and `+0x0A` of the proxy `+0xC8`¹. A fraction below 1.0² is stored at
+`+0x110`, the next transform is taken again with `step * fraction`, and `+0x110` is set to 0³.
+The sphere is then destroyed through `0x00830C40`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00857AA3`-`0x00857B68` |
+| ² | `0x01CEBBA8` |
+| ³ | `0x00857B6D`-`0x00857B94` |
+| ⁴ | `0x00857B9B`-`0x00857BA3` |
+
+</details>
+
+Every body not skipped ends with `0x00853B10(body, &next)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00857BA9`-`0x00857BB0` |
+
+</details>
 
 </details>
 

@@ -525,7 +525,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00584740`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation) | is called by | [`0x002125A0`](controllers.md)<br>[`0x00225C40`](controllers.md)<br>[`0x006794D0`](../Sound-And-Music/sound-engine.md) (on sound engine) |
+| [`0x00584740`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation) | is called by | [`0x002125A0`](controllers.md)<br>[`0x00225C40`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x006794D0`](../Sound-And-Music/sound-engine.md) (on sound engine) |
 
 **Platform** (explained on [phyre post effect classes](../PhyreEngine/phyre-post-effect-classes.md))
 

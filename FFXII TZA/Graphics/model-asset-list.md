@@ -181,13 +181,16 @@ section 19 and no row counts it.
 Replacing a file:
 
 - The tables pick a file by index. A replaced file changes the motion everywhere its index is named; the table lists
-  those areas and containers. To change the motion in one area only, point that area's record at another index.
+  those areas and containers. To change the motion in one area only, point that area's record at another index; this
+  works only for a model and motion that `pc_skillmotion.bin` does not list, since a record there wins for every
+  weapon class¹.
 - The file is read whole, with the size the language's `.fst` gives (`0x0032E400`, from `0x003DC8D0`), so a resized file
-  needs its new size in every `.fst`. `0x003DC8D0` keeps the size for a model, motion and weapon class in one of
-  sixteen entries and does not clear them.
-- The cache counts 32 KiB units, `(size + 0x7FFF) >> 15`¹. It files a new entry only while
-  the units of the entries in use plus the new ones stay at 4 or below², and returns 0
-  otherwise. A file larger than 131,072 bytes therefore never fits; the largest shipped one is 130,208 bytes.
+  needs its new size in every `.fst`. `0x003DC8D0` keeps the size for a model, motion and weapon class in one of sixteen
+  entries, which outlive an area change; the debug command `debug_clearskillmotioncache` empties them².
+- The cache counts 32 KiB units, `(size + 0x7FFF) >> 15`³. It files a new entry only while the
+  units of the entries in use plus the new ones stay at 4 or below⁴, and returns 0 otherwise. A
+  file the global table names counts as 0 units⁵. Any other file larger than 131,072 bytes
+  therefore never fits; the largest shipped one is 130,208 bytes.
 - An index no table names is never read, so a file added at such an index needs a table record that names it.
 
 <details>
@@ -195,8 +198,11 @@ Replacing a file:
 
 | | Code |
 |---|---|
-| ¹ | `0x003DCE13`-`0x003DCE22` |
-| ² | `0x003DCE38`-`0x003DCE3E` |
+| ¹ | `0x003DCA8C`-`0x003DCAB0` |
+| ² | `0x003DC420` |
+| ³ | `0x003DCE13`-`0x003DCE22` |
+| ⁴ | `0x003DCE38`-`0x003DCE3E` |
+| ⁵ | `0x003DCE0D`-`0x003DCE11` |
 
 </details>
 
@@ -283,7 +289,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x003202F0`](model-asset-list.md) | calls | [`0x0031B860`](../Battle-Actions/battle-log.md) Battle stats: find owning battle unit (on battle log) |
+| [`0x003202F0`](model-asset-list.md) | calls | [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula) |
 
 **Gameplay** (explained on [identifier spaces](../Engine-Core/identifier-spaces.md))
 
@@ -348,7 +354,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x0032E400`](effect-file-list.md) (on effect file list) | is called by | [`0x00378540`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata) |
 | [`0x0032E620`](effect-file-list.md) (on effect file list) | is called by | [`0x00378540`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata) |
 | [`0x00325B40`](model-asset-list.md) | calls | [`0x00313F60`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) |
-| [`0x0032E400`](effect-file-list.md) (on effect file list) | is called by | [`0x00268750`](../Game-Files-And-Data-Tables/ps2data-bin-families.md) Map ref: begin load resources (on ps2data bin families)<br>[`0x003319D0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x00379A10`](../World-Areas-And-Travel/zone-asset-list.md) (on zone asset list)<br>[`0x003EA820`](../Game-Files-And-Data-Tables/ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
-| [`0x0032E620`](effect-file-list.md) (on effect file list) | is called by | [`0x00268750`](../Game-Files-And-Data-Tables/ps2data-bin-families.md) Map ref: begin load resources (on ps2data bin families)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x003EA820`](../Game-Files-And-Data-Tables/ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
+| [`0x0032E400`](effect-file-list.md) (on effect file list) | is called by | [`0x00268750`](../World-Areas-And-Travel/weather.md) Map ref: begin load resources (on weather)<br>[`0x003319D0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x00379A10`](../World-Areas-And-Travel/zone-asset-list.md) (on zone asset list)<br>[`0x003EA820`](../Game-Files-And-Data-Tables/ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
+| [`0x0032E620`](effect-file-list.md) (on effect file list) | is called by | [`0x00268750`](../World-Areas-And-Travel/weather.md) Map ref: begin load resources (on weather)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x003EA820`](../Game-Files-And-Data-Tables/ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
 
 </details>

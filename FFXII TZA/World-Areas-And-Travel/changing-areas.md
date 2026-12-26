@@ -103,7 +103,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00265270`](../Menus-And-HUD/clan-primer-entries.md) Field data: get variable0 (on clan primer entries) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x00265270`](../Menus-And-HUD/clan-primer-entries.md) Field data: get variable0 (on clan primer entries) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
 | [`0x00314020`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) | calls | [`0x002E09A0`](../Menus-And-HUD/menus.md) (on menus)<br>[`0x0036FD90`](../Controls-And-Input/controls.md) (on controls) |
 | [`0x00314440`](changing-areas.md) | calls | [`0x00182D80`](../Saving-Loading-And-Settings/loading-a-save.md) (on loading a save)<br>[`0x00408B00`](../Controls-And-Input/controls.md) (on controls) |
 | [`0x00314530`](zone-changes-and-mapjump.md) World transition: requeue current field for restore (on zone changes and mapjump) | calls | [`0x00182D80`](../Saving-Loading-And-Settings/loading-a-save.md) (on loading a save) |

@@ -59,6 +59,8 @@ PhyreEngine loads a chunk through `0x00683C30(L, script)`:
 `0x00812F70` wraps the buffer in a reader¹ and calls `lua_load`², which runs the
 parser through `luaD_protectedparser`³. That function takes the address of `f_parser`
 (`0x0081D790`, at `0x0081DF7C`), which nothing calls directly.
+The reader `0x00812170(L, data, size)` answers null when the qword at `data + 0x08` is 0. Otherwise it writes that qword
+to `size`, stores 0 in its place and answers the qword at `data + 0x00`, so the buffer is handed over once⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -68,6 +70,7 @@ parser through `luaD_protectedparser`³. That function takes the address of `f_p
 | ¹ | `0x00812170` |
 | ² | `0x00810180` |
 | ³ | `0x0081DF50` |
+| ⁴ | `0x00812170`-`0x00812188` |
 
 </details>
 
@@ -106,6 +109,34 @@ new closure, counted by its byte `+0x0A`, a new closed upvalue¹.
 | | Code |
 |---|---|
 | ¹ | `0x0081ED90`, `0x0081D84D`-`0x0081D891` |
+
+</details>
+
+`0x0081E2C0(L, status)` tests the thread's recovery point `+0x70`. With one, it stores the status at the point's
+`+0x110` and calls `0x00861EE4(point + 0x10, 1)`¹. With no point it stores the status in the
+thread's byte `+0x0A` and takes the main thread from `+0x108` of the global state `+0x18`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081E316`-`0x0081E32E` |
+| ² | `0x0081E2D0`-`0x0081E2D8` |
+
+</details>
+
+When the main thread has a recovery point, the value at `[L + 0x10] - 0x10`, below the thread's top, is copied to the
+main thread's top, which moves up `0x10`, and the throw goes on from the main thread's point¹.
+When it has no point, the function at global `+0x100` is called when set, and then the import slot `0x008C2D38`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081E2DF`-`0x0081E314` |
+| ² | `0x0081E334`-`0x0081E342` |
 
 </details>
 
@@ -208,6 +239,10 @@ initialises the metamethod names and the lexer's reserved words. None of that is
   instruction;
 - the reserved-word table `0x01CCBBE0` is read only by `luaX_token2str`¹, not by an
   initialiser.
+  - `0x00824340(ls, token)` formats a token below `0x101` through `0x0081BFF0` with the state at `ls + 0x38`: as `'%c'`
+   ² when the byte `0x01CCCBC0 + token + 1` has `0x4` set, else as `char(%d)`³. From `0x101` it
+    takes the name from `0x01CCBBE0[token - 0x101]`; below `0x11E` it formats the name as `'%s'`⁴, and from
+    `0x11E` it answers the name itself⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -215,6 +250,10 @@ initialises the metamethod names and the lexer's reserved words. None of that is
 | | Code |
 |---|---|
 | ¹ | `0x00824340` |
+| ² | `0x01CCBDB4` |
+| ³ | `0x01CCBDC0` |
+| ⁴ | `0x01CCBDCC` |
+| ⁵ | `0x00824343`-`0x008243B0` |
 
 </details>
 
@@ -255,9 +294,11 @@ No library is ever opened:
   the new pair last³, frees the old buffer when it is set and bit `0x80000000` of
   the count is clear⁴, stores the new buffer and count with that bit clear
  ⁵ and returns 0⁶.
-- `0x00685F60` does nothing when the count is 0⁷. Otherwise it frees the buffer when
-  it is set and bit `0x80000000` of the count is clear⁸, then zeroes the buffer and
-  the count⁹. It returns 0 on both paths.
+  - The count used is `[0x02E41570] & 0x7FFFFFFF`, and the new buffer is `0x0017D260((count + 1) << 4, 8)`⁷. The old buffer is freed with `0x00584730`, and only when it also differs from the new one
+   ⁸. A pair is the name pointer at `+0x00` and the opener at `+0x08`.
+- `0x00685F60` does nothing when the count is 0⁹. Otherwise it frees the buffer when
+  it is set and bit `0x80000000` of the count is clear¹⁰, then zeroes the buffer and
+  the count¹¹. It returns 0 on both paths.
 
 <details>
 <summary>Where in the code</summary>
@@ -270,9 +311,11 @@ No library is ever opened:
 | ⁴ | `0x0068455D`-`0x00684576` |
 | ⁵ | `0x0068457B`-`0x0068458A` |
 | ⁶ | `0x00684590` |
-| ⁷ | `0x00685F6C`, `0x00685F9C` |
-| ⁸ | `0x00685F75`-`0x00685F83` |
-| ⁹ | `0x00685F88`-`0x00685F91` |
+| ⁷ | `0x006844CB`-`0x006844E5` |
+| ⁸ | `0x0068455D`-`0x00684576` |
+| ⁹ | `0x00685F6C`, `0x00685F9C` |
+| ¹⁰ | `0x00685F75`-`0x00685F83` |
+| ¹¹ | `0x00685F88`-`0x00685F91` |
 
 </details>
 
@@ -304,6 +347,38 @@ returns 1⁵.
 | ³ | `0x0082573D`-`0x0082574A` |
 | ⁴ | `0x0082572A`-`0x00825737` |
 | ⁵ | `0x00825739` |
+
+</details>
+
+`0x00812A50(L, ok, name)` reads `_errno` first¹. With `ok` not 0 it pushes true with
+`0x00810450(L, 1)` and answers 1². Otherwise it pushes nil³, then the `strerror` text
+through `0x00810540`, as `%s: %s`⁴ after the name or as `%s`⁵ with no name, then the error
+number with `0x00810580`, and answers 3⁶.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00812A6C`-`0x00812A75` |
+| ² | `0x00812A78`-`0x00812A86` |
+| ³ | `0x00810620` |
+| ⁴ | `0x01CB39B0` |
+| ⁵ | `0x008F4438` |
+| ⁶ | `0x00812A8D`-`0x00812AD0` |
+
+</details>
+
+The closer `0x008262E0` takes the userdata with `0x00812780(L, 1, "FILE*")`¹, calls the import slot `0x008C2F00`
+on its first qword and ends in a jump to `0x00812A50(L, result == 0, 0)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x01CCBEF0` |
+| ² | `0x008262E6`-`0x00826315` |
 
 </details>
 
@@ -344,6 +419,24 @@ writes the type tag at `+0x08`³ and the current white, global `+0x54` bits `0x3
 
 </details>
 
+`0x00823670(L, block, old size, new size)` calls the function at global `+0x00` with the qword at global `+0x08`, the
+block and the two sizes¹. A null answer for a new size that is not 0 runs `0x0081A4F0(L, 1)` and
+one more call when the global byte `+0x57` is set²; a null answer after that, or with the byte
+clear, throws status 4 through `0x0081E2C0`³. On success the global total `+0x18` grows by
+`new size - old size`, the old size counting as 0 for a null block⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00823688`-`0x008236A5` |
+| ² | `0x008236A7`-`0x008236CE` |
+| ³ | `0x008236F5`-`0x008236FD` |
+| ⁴ | `0x0082369D`, `0x008236DA`-`0x008236DD` |
+
+</details>
+
 | Object | Constructor | Tag | Size |
 |---|---|---|---|
 | C closure | `0x0081ECA0` (`0x0081ECC0`), from `lua_pushcclosure` `0x00810470` (`0x008104C5`) | `0x26` | `(nupvalues + 2) << 4` (`0x0081ECA6`, `0x0081ECB4`) |
@@ -376,6 +469,9 @@ It picks an arm by tag from the byte table `0x00819D50`:
 - a thread jumps to `0x00813EB0`⁷;
 - a prototype jumps to `0x0081EB50`⁸, which frees its vectors and then its `0x80` bytes⁹;
 - an upvalue jumps to `0x0081EC10`¹⁰, which frees `0x28` bytes¹¹.
+  An upvalue whose value pointer `+0x10` is not its own `+0x18` is first taken out of its list: the qwords `+0x18` and
+  `+0x20` are written to `+0x18` of the entry at `+0x20` and to `+0x20` of the entry at `+0x18`
+ ¹². The free is a jump to `0x00823670(L, upvalue, 0x28, 0)`¹³.
 
 <details>
 <summary>Where in the code</summary>
@@ -393,6 +489,8 @@ It picks an arm by tag from the byte table `0x00819D50`:
 | ⁹ | `0x0081EBEA` |
 | ¹⁰ | `0x00819CEF` |
 | ¹¹ | `0x0081EC33`, `0x0081EC37` |
+| ¹² | `0x0081EC10`-`0x0081EC2C` |
+| ¹³ | `0x0081EC30`-`0x0081EC37` |
 
 </details>
 
@@ -404,11 +502,13 @@ Five kinds of record live inside these objects and are never collected on their 
 - a value is `0x10` bytes, the payload at `+0x00` and the tag at `+0x08`: `lua_createtable` pushes a table as
   the pointer¹, the tag `0x45`² and a step of `0x10`³;
 - a call frame is `0x50` bytes: a thread's base frame sits at its `+0x80`, every further frame comes from
-  `luaE_extendCI` `0x00813E10`⁴ and is freed by `0x00813D90`⁵ or `0x00813E50`⁶;
-- the global state shares the `0x2C0` block `close_state` `0x00813D00` frees with the main thread⁷;
+  `luaE_extendCI` `0x00813E10`⁴ and is freed by `0x00813D90`⁵ or `0x00813E50`⁶.
+  `0x00813E10` asks for the frame with `0x00823670(L, 0, 0, 0x50)`, stores it at `+0x18` of the current frame
+  `[L + 0x20]`, stores the current frame at its `+0x10` and 0 at its `+0x18`, and answers it⁷;
+- the global state shares the `0x2C0` block `close_state` `0x00813D00` frees with the main thread⁸;
 - a table's hash nodes are `0x28` bytes, `1 << lsizenode` of them from `setnodevector` `0x00820260`
- ⁸, run by `luaH_resize` `0x0081F9B0`⁹, which frees the old vector
- ¹⁰; a table without a hash part points at the shared node `0x01CCB8C8`¹¹;
+ ⁹, run by `luaH_resize` `0x0081F9B0`¹⁰, which frees the old vector
+ ¹¹; a table without a hash part points at the shared node `0x01CCB8C8`¹²;
 - a prototype's local-variable and upvalue descriptors are `0x10` bytes each, in vectors its loader allocates
   (`0x0082E103` in `0x0082E050`, `0x0082E7D7` in `0x0082E790`).
 
@@ -423,11 +523,12 @@ Five kinds of record live inside these objects and are never collected on their 
 | ⁴ | `0x00813E24` |
 | ⁵ | `0x00813DDE` |
 | ⁶ | `0x00813E8E` |
-| ⁷ | `0x00813D77` |
-| ⁸ | `0x008202DE`-`0x008202EB` |
-| ⁹ | `0x0081F9FB` |
-| ¹⁰ | `0x0081FB2B` |
-| ¹¹ | `0x00820283` |
+| ⁷ | `0x00813E16`-`0x00813E46` |
+| ⁸ | `0x00813D77` |
+| ⁹ | `0x008202DE`-`0x008202EB` |
+| ¹⁰ | `0x0081F9FB` |
+| ¹¹ | `0x0081FB2B` |
+| ¹² | `0x00820283` |
 
 </details>
 
@@ -571,6 +672,20 @@ The `PScript` fields `0x00683C30` reads:
 ### Columns of lua-runtime-lua-math-unaryfunctionadapter.tsv
 
 One row per function, 13 rows in address order. Each body is 54 bytes: it reads its argument with `0x00812590`, widens it to a double, calls an import stub of its own, narrows the result, pushes it with `0x00810640` and returns 1.
+
+`0x00812590(L, arg)` answers the number from `0x00811640(L, arg, &flag)` when the flag is set. Otherwise it takes the name
+of type 3 and the name of the argument's type¹, both through `0x00811A70`, formats `%s expected, got %s`² with `0x00810540` and raises it through `0x008122D0(L, arg, message)`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008119F0` |
+| ² | `0x01CCA200` |
+| ³ | `0x0081259A`-`0x008125FE` |
+
+</details>
 
 | Column | Holds |
 |---|---|

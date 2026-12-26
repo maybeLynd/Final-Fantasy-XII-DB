@@ -103,6 +103,18 @@ the file size.
 
 </details>
 
+Nothing tests the magic either: `0x002A00F0` reads the header from byte `+3` on¹, and the bytes `MRP` occur
+nowhere in the executable, as text or as an operand. A list with any first three bytes is relocated and used.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002A00F6` |
+
+</details>
+
 `0x002A1A80(file)` does the `+0x20` step and the records' `+0x10`: it adds `+0x20` to the low 32 bits of the file's
 address and encodes the sum¹, then, for each of the `+0x1C` records, adds `+0x10` to the low
 32 bits of the record's own address and encodes that².
@@ -556,14 +568,22 @@ bits `0x3C`. Types 1, 3, 6 and 8 have no arm.
 - Nothing tests `r` before the division: a scrolling node whose `+0x0A` equals its width `+0x10` makes `2r` 0,
   and the `idiv` faults¹³.
 - A text that fits is centred in the node's width¹⁴.
+- The centred x is `+0x0C + (width >> 1) - textWidth / 2`, with the `u16` width `+0x10` and the scaled text width
+ ¹⁵. With bit `0x4` set, both this x and the scrolling x start from `+0x0C`¹⁶, so the `+0x0A` choice of `0x0029FC44` reaches the draw only with bit `0x4` clear.
+- The measure gets the text `+0x18`, the picture `0x0020E600` resolves from `+0x20` and the field under mask `0xFFC0` of
+  `+0x08` as a signed value¹⁷.
 - Type 7 goes to `0x0029ED50`. It clamps the value into 0 to maximum, draws the background strip at full length,
   then the fill strip at `fill length × value / maximum`, then the overlay over the fill.
 - `0x002A0180` draws a strip of length `len` as left cap `L`, middle `len − L − R` and right cap `R` (the pieces' `s16` widths at `+0x04`
   and `+0x14`), the middle only when it is positive; when `len − L − R < 0` it draws only the caps,
   `L × len / (L + R)` and `R × len / (L + R)` wide (`idiv`; `0x002A028D`-`0x002A029B`, `0x002A0351`-`0x002A038C`).
-- With a non-zero last argument¹⁵ `0x002A0180` draws the left cap `L` at `x`, the middle `len − L` after
+- With a non-zero last argument¹⁸ `0x002A0180` draws the left cap `L` at `x`, the middle `len − L` after
   it when `L < len`, and the right cap `R` at `x + len`, past the strip's end, so no cap is shrunk. A strip with
   `len <= 0` draws nothing.
+- Shrunk caps crop their source. Each is drawn from a copy of its 8-byte piece: the left cap's copy gets the new width
+  `L'` in its word `+0x04`¹⁹, and the right cap's copy has `R - R'` added to its word `+0x00`
+  and `R'` stored in its word `+0x04`, and is drawn at `x + L'`²⁰. The middle's source is the
+  piece at `+0x08`. Every call passes the draw's `+0x28` as the picture and 0 as the flags.
 - `0x002A0180` emits each piece with `0x002D8D40(writer, draw, picture, source, x, y, w, h, flags)` (`0x002A0209` to
   `0x002A0410`). Into the VIF packet go the picture bind (TEX0_1 with the palette offset from the draw's `+0x5C`;
   a PSM `0x14` picture is bound as `0x13` with its palette entry in a second record for register `0x16`),
@@ -572,12 +592,12 @@ bits `0x3C`. Types 1, 3, 6 and 8 have no arm.
   destination corners at depth `+0x70`; flag bit `0x2` is added when the two sizes differ. `0x002D8D40` then hands the
   same quad to the renderer (`0x00181890` with the source box, `0x001813F0`).
 - With `+0x20` bit `0x4000000` set and an overlay atlas at `+0x90`, `0x0029ED50` then draws the overlay along the fill
-  with `0x002A0440`¹⁶; the bar drawer `0x0029E840` calls it too¹⁷. `0x002A0440` emits each
+  with `0x002A0440`²¹; the bar drawer `0x0029E840` calls it too²². `0x002A0440` emits each
   vertex with `0x002A1900(vertex, u, v, x, y, alpha, dx, dy, du, dv, draw)`, at twenty sites passing an alpha of
   `0x10` or `0x80`.
 - `0x002A1900` takes the colour from the draw's `+0x94`-`+0x96` and the alpha `+0x97 x alpha / 128`. Its texture
   coordinates are `(u + du + 8) / 16` and `(v + dv + 8) / 16`, and the point `(x + dx, y + dy, [+0x70])` goes
-  through the draw's matrix¹⁸; `0x00181350(vertex, 1)` takes the vertex.
+  through the draw's matrix²³; `0x00181350(vertex, 1)` takes the vertex.
 
 <details>
 <summary>Where in the code</summary>
@@ -598,10 +618,15 @@ bits `0x3C`. Types 1, 3, 6 and 8 have no arm.
 | ¹² | `0x0029FD85`-`0x0029FDC8` |
 | ¹³ | `0x0029FDA1`-`0x0029FDA5` |
 | ¹⁴ | `0x0029FDCC`-`0x0029FDDB` |
-| ¹⁵ | `0x002A01B4` |
-| ¹⁶ | `0x0029F0BF` |
-| ¹⁷ | `0x0029EC7C` |
-| ¹⁸ | `0x00202B70`, `0x00202CA0` |
+| ¹⁵ | `0x0029FDCC`-`0x0029FDDB` |
+| ¹⁶ | `0x0029FD9D`, `0x0029FDD7` |
+| ¹⁷ | `0x0029FC50`-`0x0029FC8C` |
+| ¹⁸ | `0x002A01B4` |
+| ¹⁹ | `0x002A038E`-`0x002A03B1` |
+| ²⁰ | `0x002A03C1`-`0x002A0404` |
+| ²¹ | `0x0029F0BF` |
+| ²² | `0x0029EC7C` |
+| ²³ | `0x00202B70`, `0x00202CA0` |
 
 </details>
 
@@ -664,27 +689,31 @@ own rectangle moved by dx and dy² with `0x002D8D10(draw, atlas, source, destina
 - `0x00394800(widget, i, a, b)` and `0x00394850(widget, i, j, a, b)` write a number¹ into node i, or,
   when node i is type 1, into node 0 or node j of its child widget. `0x00394800` is called from `0x0056FCB0`,
   `0x00573BE0`, `0x0057E6D0` and `0x0057EFE0`, and `0x00394850` from `0x0056F470` (twice), `0x00578860`, `0x005789D0` and
-  `0x0057EFE0`.
+  `0x0057EFE0`. `0x0056FCB0` is a pane procedure.
+  - On message 1 it builds the pane with `0x003946B0(pane, record, 0xE)`, writes the message's dword `+0x10` as a number
+    into node 3 with `0x00394800(pane, 3, 1, 0)`, calls `0x00394700(pane, 0)` and `0x00247930(pane, 0x62)` and answers 0;
+    every other message goes to `0x005C5230`².
 - `0x0029F480(node, colour, which)` writes a colour to `+0x88` and `+0x64` for which 0, `+0x88` alone for 1 and
-  `+0x64` alone for 2; the party list², the battle menu³ and `0x00570530`, `0x00581490`,
+  `+0x64` alone for 2; the party list³, the battle menu⁴ and `0x00570530`, `0x00581490`,
   `0x00581930` use it.
 - `0x0029F580(ref, picture)` binds a picture: the picture at `ref + 0x18` and, at `+0x20`, the cell record that
   the frame code at the item's `+0x0E` selects through the picture header's tables (`+0x40`, `+0x44`); the list
   item `0x00292390` calls it.
-- `0x0029FA40(node)` centres a text node: it measures the text `+0x18`⁴ and sets x `+0x0A` to the
+- `0x0029FA40(node)` centres a text node: it measures the text `+0x18`⁵ and sets x `+0x0A` to the
   node's left `+0x0C` plus half its width less half the text width times the scale `+0x28`; `0x0029FAD0(node)`
   sets `+0x0A` to the scaled text width instead and sets `+0x2D` bit `0x4`.
-- The on-screen keyboard⁵ and `0x0056C490` use the first, the Graphics Settings rows
- ⁶ and `0x0023CAF0` the second.
+  `0x0029FAD0` also clears the field under mask `0xFFC0` of the dword `+0x08`⁶.
+- The on-screen keyboard⁷ and `0x0056C490` use the first, the Graphics Settings rows
+ ⁸ and `0x0023CAF0` the second.
 - `0x00393190(list, on)` sets or clears the drawn bit `0x1` of every node of a list; `0x00393220(node)` returns the
-  item's bit `0x10000000` for a drawn node, else 0⁷.
+  item's bit `0x10000000` for a drawn node, else 0⁹.
 - `0x00243260(list, i, out)` copies node i's x, y, width and height (`+0x0C`-`+0x12`) into `out` and returns
   1, or returns 0 when i reaches the header's count. The verb `fsmenu_getrectlist` (`0x701D`, through
   `0x005685B0`) and `0x0023BD40`, `0x0023CE10`, `0x0023D890`, `0x0023DD10`, `0x0023EA10`, `0x0023ED80`, `0x0023FBE0`, `0x0029A0A0`,
   `0x002D2DB0`, `0x002D4330`, `0x0056C490`, `0x0056D940`, `0x00579230` and `0x0057AC10` use it.
-- `0x00243580(list)` clears the drawn bit `0x1` of every node; the gambit screen⁸, `0x003FCFE0`, `0x003FDDE0`
+- `0x00243580(list)` clears the drawn bit `0x1` of every node; the gambit screen¹⁰, `0x003FCFE0`, `0x003FDDE0`
   and five other callers use it. `0x00243E90(list)` gives every node its item's bit `0x10000000` back as the drawn bit
- ⁹.
+ ¹¹.
 - `0x00243EE0(list)` puts every node back at its item's x and y (item `+4`, `+6`): types 2, 5 and 9 into node
   `+0x0C`/`+0x0E`, type 8 into its grid widget's position `+0x98`/`+0x9A`; `0x002C4720` calls it.
 
@@ -694,14 +723,16 @@ own rectangle moved by dx and dy² with `0x002D8D10(draw, atlas, source, destina
 | | Code |
 |---|---|
 | ¹ | `0x0029F6E0` |
-| ² | `0x002986E0` |
-| ³ | `0x0029A930` |
-| ⁴ | `0x002D8B00` |
-| ⁵ | `0x00286010`, `0x002862A0`, `0x00286500`, `0x00287E60`, `0x002880B0` |
-| ⁶ | `0x0023B6F0` |
-| ⁷ | `0x00407450`, `0x00407720` |
-| ⁸ | `0x00568BB0` |
-| ⁹ | `0x00283E40`, `0x00292390`, `0x002D28E0` |
+| ² | `0x0056FCBA`-`0x0056FD19` |
+| ³ | `0x002986E0` |
+| ⁴ | `0x0029A930` |
+| ⁵ | `0x002D8B00` |
+| ⁶ | `0x0029FB32` |
+| ⁷ | `0x00286010`, `0x002862A0`, `0x00286500`, `0x00287E60`, `0x002880B0` |
+| ⁸ | `0x0023B6F0` |
+| ⁹ | `0x00407450`, `0x00407720` |
+| ¹⁰ | `0x00568BB0` |
+| ¹¹ | `0x00283E40`, `0x00292390`, `0x002D28E0` |
 
 </details>
 
@@ -871,7 +902,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0036A100`](resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00330310`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin primary payload load (on ebp script container)<br>[`0x003306E0`](../EBP-Script-Files/atel-debug-companions.md) (on atel debug companions) |
+| [`0x0036A100`](resource-arena-and-relocation.md) (on resource arena and relocation) | is called by | [`0x00330310`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin primary payload load (on ebp script container)<br>[`0x003306E0`](../EBP-Script-Files/atel-debug-companions.md) (on atel debug companions) |
 
 **Steam and achievements** (explained on [shops](../Items-Equipment-Shops-And-Licenses/shops.md), [gil](../Rewards-EXP-Gil-And-Loot/gil.md))
 

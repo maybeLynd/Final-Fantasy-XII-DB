@@ -317,7 +317,7 @@ Struct PresenceLedger base=`0x02EC3E60` size=`0x2C`:
 placed = !flag(rec.flagId) && mt() % 100 < rec.presence            (flag(0xFF) tests bit 255)
 th = leader && !(leader.status & (KO | Stone | X-Zone)) && augment(leader, 25)
 gives gil = mt() % 100 < rec.gilChance
-gil = rec.randomGil ? mt() % (th ? rec.thGil : rec.gil) + 1 : (th ? rec.thGil : rec.gil)
+gil = th ? rec.thGil : rec.gil;  if (rec.randomGil && gil != 0) gil = mt() % gil + 1
 item = th ? (mt() % 100 < 95 ? rec.thItem1 : rec.thItem2) : (mt() % 100 < 50 ? rec.item1 : rec.item2)
 ```
 
@@ -403,9 +403,9 @@ example) counts each version.
 
 ### The records
 
-Over the 1,114 `us` zone and event scripts (one file is not an `EBP2` container), 385 carry chests, with 1,966
-chest actors and 1,966 distinct records; every chest verb is called 1,966 times, once per chest. The other language
-copies of the 385 scripts hold the same records byte for byte.
+Over the 1,115 `us` zone and event scripts (1,114 `EBP2` containers and one bare image, `evt_t0020.ebp`, without a
+chest), 385 carry chests, with 1,966 chest actors and 1,966 distinct records; every chest verb is called 1,966 times,
+once per chest. The other language copies of the 385 scripts hold the same records byte for byte.
 
 | Fact | Value |
 |---|---|
@@ -431,8 +431,13 @@ What the item words name, over the four words of every record:
 | magicks | 214 | 50 / 65 | 32 / 62 | 30 |
 | technicks | 86 | 18 / 25 | 16 / 23 | 7 |
 
-No word is `0xFFFF` and no gil word is 0, so every opening gives something. The loot chests can give is Teleport
-Stone, Braid Wool and Gysahl Greens.
+No word is `0xFFFF` and no gil word is 0, so every opening picks a reward. The loot chests can give is Teleport Stone,
+Braid Wool and Gysahl Greens.
+
+That reward can still add nothing. The choice does not test what the party owns, and a magick or technick already
+learned is not replaced by anything else. This matters most in the Trials: 38 chests there, always present and never
+emptied, hold one fixed magick (31) or technick (7) for a leader with Treasure Hunter and one fixed item for any
+other.
 
 The 35 pieces of equipment chests give only with Treasure Hunter:
 
@@ -449,8 +454,8 @@ The 35 pieces of equipment chests give only with Treasure Hunter:
 ## Operations
 
 - Per chest, each time `setuptreasure` runs: one presence draw, or no draw when the chest's flag is set.
-- Per opening: the gil-or-item draw, then a draw for which item or for a random gil amount (no draw for a fixed
-  amount); one grant.
+- Per opening: the gil-or-item draw, then a draw for which item or for a random gil amount (no draw for a fixed amount
+  or a word of 0); one grant. The item draw is made even when the word it picks is `0xFFFF`.
 - The 50/50 and 95/5 splits are constants in the code; the presence and gil chances, the four items and the two gil
   words are per record.
 - A chest's contents are drawn at the moment it is opened, so anything that draws the same generator before then
@@ -572,8 +577,8 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x002FA260`](treasure-chests.md) | is called by | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
-| [`0x003004B0`](../Rewards-EXP-Gil-And-Loot/gil.md) (on gil) | is called by | [`0x00316DF0`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Definition runtime: activate and apply configured side effects (on strong and weak mode) |
-| [`0x00300B80`](../Story-Events-And-Hunts/shared-zone-script-actors.md) (on shared zone script actors) | is called by | [`0x00316DF0`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Definition runtime: activate and apply configured side effects (on strong and weak mode)<br>[`0x00323540`](../Party/party-members.md) Definition runtime: deactivate and remove configured items (on party members) |
+| [`0x003004B0`](../Rewards-EXP-Gil-And-Loot/gil.md) (on gil) | is called by | [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members) |
+| [`0x00300B80`](../Story-Events-And-Hunts/shared-zone-script-actors.md) (on shared zone script actors) | is called by | [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members)<br>[`0x00323540`](../Party/party-members.md) Definition runtime: deactivate and remove configured items (on party members) |
 | [`0x003272A0`](treasure-chests.md) Battle unit: get party leader | is called by | [`0x00312B40`](../Battle-Actions/battle-orders.md) (on battle orders) |
 
 **Items, equipment, shops and licenses** (explained on [identifier spaces](../Engine-Core/identifier-spaces.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md))
@@ -679,7 +684,7 @@ Each row is a function this page names (left), whether it calls the functions on
 |---|---|---|
 | [`0x0023B2A0`](treasure-chests.md) | is called by | [`0x0050F850`](treasure-chests.md) |
 | [`0x002650B0`](../Scripts-And-Script-Commands/verb-dispatch.md) (on verb dispatch) | is called by | [`0x0033F100`](treasure-chests.md)<br>[`0x00344000`](../Sound-And-Music/voices.md) (on voices)<br>[`0x00348330`](../Battle-Actions/quickenings-and-summons.md) (on quickenings and summons)<br>[`0x0034B4B0`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x0034F5A0`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x003512A0`](treasure-chests.md)<br>[`0x00351970`](treasure-chests.md)<br>[`0x003538F0`](../Scripts-And-Script-Commands/verb-dispatch.md) (on verb dispatch)<br>[`0x00353ED0`](treasure-chests.md)<br>[`0x003540B0`](treasure-chests.md)<br>[`0x00354230`](treasure-chests.md)<br>[`0x00354400`](treasure-chests.md) |
-| [`0x002650B0`](../Scripts-And-Script-Commands/verb-dispatch.md) (on verb dispatch) | is also called by | [`0x00355210`](treasure-chests.md)<br>[`0x00355570`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences)<br>[`0x00355830`](treasure-chests.md)<br>[`0x00355D20`](treasure-chests.md)<br>[`0x0050D3B0`](treasure-chests.md)<br>[`0x0050D420`](treasure-chests.md)<br>[`0x0050E060`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x0050FAF0`](treasure-chests.md)<br>[`0x005103B0`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x005105A0`](treasure-chests.md)<br>[`0x00510620`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning)<br>[`0x005106D0`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning) |
+| [`0x002650B0`](../Scripts-And-Script-Commands/verb-dispatch.md) (on verb dispatch) | is also called by | [`0x00355210`](treasure-chests.md)<br>[`0x00355570`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences)<br>[`0x00355830`](treasure-chests.md)<br>[`0x00355D20`](chocobos-and-airships.md) (on chocobos and airships)<br>[`0x0050D3B0`](treasure-chests.md)<br>[`0x0050D420`](treasure-chests.md)<br>[`0x0050E060`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x0050FAF0`](treasure-chests.md)<br>[`0x005103B0`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x005105A0`](treasure-chests.md)<br>[`0x00510620`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning)<br>[`0x005106D0`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning) |
 | [`0x002650B0`](../Scripts-And-Script-Commands/verb-dispatch.md) (on verb dispatch) | is also called by | [`0x00510B80`](../Menus-And-HUD/gambit-screen.md) (on gambit screen)<br>[`0x00510C80`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x00510E40`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x00510F30`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x00511010`](../Menus-And-HUD/menu-screens.md) (on menu screens) |
 | [`0x002FAF60`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings) | is called by | [`0x00355210`](treasure-chests.md) |
 | [`0x002FAFD0`](treasure-chests.md) | is called by | [`0x0050FAF0`](treasure-chests.md) |

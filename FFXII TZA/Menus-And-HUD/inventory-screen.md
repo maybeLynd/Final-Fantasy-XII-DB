@@ -57,6 +57,61 @@ row whose category `0x002CDAE0` reports is drawn in colour 2, and a category not
 
 </details>
 
+The procedure handles messages 1, 8 and `0x11F` and, through the ten targets at `0x0056657C`, messages 9, 10, 12, 13,
+14, 16 and 18; every other goes to `0x005C5230`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00565E27`-`0x00565E3B`, `0x005661E3`-`0x00566215`, `0x00566552` |
+
+</details>
+
+- Message 1 ends its row build with `0x00252610(8, 0x40, 8)` and `0x00252610(8, 0, 0x20)`¹, clears
+  bit `0x800` of its `+0x40` and stores -1 at `+0x1D8`².
+- Message 1 then waits for the dword `0x02CA96D4`: it loads it once³ and, while the value loaded is 0, the
+  jump at `0x00566165` goes back to the test at `0x00566163` without loading it again. Past the wait come `0x00292FA0(1)`,
+  `0x002C9490` with the dwords `0x01E0C3DC`, `0x01E0C3BC` and `0x01E0C3E8`, `0x00246AD0([0x0208EA28], screen)` and
+  `0x002470D0(screen)`⁴. Message 16 enters at the same load⁵.
+- Message 8⁶: stores -1 at `+0x1DC`, then `0x002C9EB0(screen, 0x8000, 0)`, `0x00295CC0(0x64)` and
+  `0x002D45C0(list, 1)`, the list being the screen's `+0x1D0`.
+- Message 9⁷: `0x002C9EB0(screen, 0x8001, 0)` and `0x002D45C0(list, 0)`.
+- Message 13⁸: `0x002C9E80(row, 0, out)`; out's word goes to the word `+0x02` of the message's qword
+  `+0x08`.
+- Message 14⁹: `0x002CD470(screen + 0xC0, 0x002526F0(6, 1, 0), 1)`, its answer handed to
+  `0x002D46F0(list, answer)`.
+- Message 18¹⁰: `0x002922F0()`, `0x002814E0(0x4B8)` and a 0 in the menu block's `+0x168`.
+- Message 10¹¹: with a category at `+0x1D8` (above -1) whose pane's input step `0x00565190(id)` answers
+  non-zero it answers 0 at once; otherwise `0x002D3900(list)`.
+- Message `0x11F`¹²: with `0x8000`, `0x002CA010(screen + 0xC0, -1, 0)` and each row coloured `0x002DD7E0(2)`
+  when `0x002CDAE0` reports its category and `0x002DD7E0(0)` otherwise¹³; with `0x8001`,
+  `0x002C9FD0(screen + 0xC0, 0x002DD7E0(2))` and, when `+0x1DC` is not -1, `0x002CA010(screen + 0xC0, that, 1)` and
+  `0x002C9F80(screen + 0xC0, that, 0x002DD7E0(0))`¹⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0056612E`-`0x00566147` |
+| ² | `0x0056614C`-`0x00566153` |
+| ³ | `0x0056615D` |
+| ⁴ | `0x00566167`-`0x0056619B` |
+| ⁵ | `0x0056615D` |
+| ⁶ | `0x005661A7` |
+| ⁷ | `0x00566451` |
+| ⁸ | `0x00566422` |
+| ⁹ | `0x0056623D` |
+| ¹⁰ | `0x00566217` |
+| ¹¹ | `0x00566275` |
+| ¹² | `0x00566476` |
+| ¹³ | `0x002C9F20`, `0x005664E3`-`0x0056654C` |
+| ¹⁴ | `0x0056648C`-`0x005664DA` |
+
+</details>
+
 Message 12 takes three sub-commands:
 
 - `0x8000`, the cursor moved: it closes the previous category's pane¹, opens the new one²

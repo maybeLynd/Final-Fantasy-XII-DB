@@ -1350,7 +1350,7 @@ Other constructors and destructors of this page's classes:
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `u32` | m_materialIndex | m_materialIndex (u32), registered by `0x00666E90` (`0x00632960` at `0x00666F1E`); the cluster loader binds it by name (`0x0059B430`) in the 2,091 shipped .phyre files that declare PMeshSegmentBase; the placement constructor `0x0065EA30` sets it to 0 (`0x0065EA3E`) |
+| `+0x00` | `u32` | m_materialIndex | m_materialIndex (u32), registered by `0x00666E90` (`0x00632960` at `0x00666F1E`); the cluster loader binds it by name (`0x0059B430`) in the 2,091 shipped .phyre files that declare PMeshSegmentBase; the placement constructor `0x0065EA30` sets it to 0 (`0x0065EA3E`); `0x0065EA30`(descriptor, record) answers 1 and writes nothing for a null record; for a record it stores 0 in the dwords `+0x00`, `+0x08` and `+0x28` and the qword `+0x10`, -1 in the dwords `+0x04` and `+0x24` and in the qword `+0x1C`, and 6 in the dword `+0x18` (`0x0065EA30`-`0x0065EA62`); the four bytes at `+0x0C` and `+0x2C` are not written |
 | `+0x2C` | `u8[4]` | bytes2C | the bytes after the dword the placement constructor `0x0065EA30` clears at `+0x28` (`0x0065EA5D`) up to the end of the `0x30`-byte class; no registered member covers it (`0x00662480` registers the `0x30`-byte class at `0x006624D0`) |
 
 `PModifierNetwork` (`0x70` bytes, offsets from the start of the record):
@@ -1365,6 +1365,35 @@ Other constructors and destructors of this page's classes:
 | `+0x54` | `u32` | m_totalStateBlockSize | m_totalStateBlockSize (u32), registered by `0x006D0FA0` (`0x00632960` at `0x006D1434`); the cluster loader binds it by name (`0x0059B430`) in the 3 shipped .phyre files that declare PModifierNetwork; the placement constructor `0x006CFA50` clears it with m_totalPersistentStateSize (`0x006CFA80`) |
 | `+0x58` | `u8` | m_isCompiled | m_isCompiled (u8), registered by `0x006D0FA0` (`0x00632960` at `0x006D14A7`); the cluster loader binds it by name (`0x0059B430`) in the 3 shipped .phyre files that declare PModifierNetwork; the placement constructor `0x006CFA50` clears it (`0x006CFA84`) |
 | `+0x59` | `u8[7]` | pad59 | the bytes after m_isCompiled (u8 at `+0x58`), before the dword the placement constructor `0x006CFA50` clears at `+0x60` (`0x006CFA6C`); no registered member covers it (`0x006CFC50` registers the `0x70`-byte class at `0x006CFCA0`) |
+
+`0x006CFFC0(descriptor)` builds the descriptor of `PModifierNetworkInfoPacket_ModifierInstance` (name at `0x00D8BCD0`):
+`0x00632D80` with the base from `0x006373D0`, size `0x20`, alignment `0x10` and what `0x006372A0` answers; the vtable
+`0x00D8A800`; bit `0x2` set in `+0xFC`; and the lists `0x02E5D9D0`, `0x02E5D9F0` and `0x02E5DA10` handed to `0x0063DC80`,
+`0x0063DF90` and `0x0063DFA0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006CFFDB`-`0x006D004F` |
+
+</details>
+
+Its one caller is `0x00167E90`, with the descriptor `0x02E5E230`¹. After the call it clears bit
+`0x2` of the descriptor's `+0xFC` again², stores the vtable `0x00D8A900` in its first qword³, and ends in a jump to `0x00808B90` with `0x008B71B0`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00167E94`-`0x00167E9B` |
+| ² | `0x02E5E32C`, `0x00167EA0` |
+| ³ | `0x00167EB5` |
+| ⁴ | `0x00167EAE`, `0x00167EC0` |
+
+</details>
 
 `PModifierNetworkDynamicMeshSegment` (`0x18` bytes, offsets from the start of the record):
 
@@ -2640,7 +2669,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x005A08E0`](phyre-modules.md) (on phyre modules) | calls | [`0x005CC930`](phyre-modules.md) (on phyre modules) |
-| [`0x00608A40`](phyre-reflection.md) | calls | [`0x005CD0A0`](../Compiler-And-C-Runtime/runtime-services.md) (on runtime services) |
-| [`0x0079F150`](phyre-application.md) (on phyre application) | calls | [`0x005CC930`](phyre-modules.md) (on phyre modules)<br>[`0x005CD0A0`](../Compiler-And-C-Runtime/runtime-services.md) (on runtime services)<br>[`0x006253D0`](phyre-application.md) (on phyre application) |
+| [`0x00608A40`](phyre-reflection.md) | calls | [`0x005CD0A0`](phyre-application.md) (on phyre application) |
+| [`0x0079F150`](phyre-application.md) (on phyre application) | calls | [`0x005CC930`](phyre-modules.md) (on phyre modules)<br>[`0x005CD0A0`](phyre-application.md) (on phyre application)<br>[`0x006253D0`](phyre-application.md) (on phyre application) |
 
 </details>

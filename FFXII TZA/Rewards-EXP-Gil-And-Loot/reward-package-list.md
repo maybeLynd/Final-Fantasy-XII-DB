@@ -50,6 +50,20 @@ item's name is the name word of the item's own row, as the matching arm of `0x00
 | `+0x08` | `u16` | item2 | an inventory id, `0xFFFF` for no item |
 | `+0x0A` | `u16` | count2 | as `count1` |
 
+The gil and the two items are given one after the other¹, each with its own limit.
+Nothing checks that the whole package fits, and what does not fit is lost. With 99,999,899 gil, 98 Potions and 99
+Teleport Stones, package `0x9003` (300 gil, two Potions, one Teleport Stone) adds 100 gil and one Potion. Taking a
+package subtracts its full amounts, so a give and a take do not always cancel out.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002FD5C0`, `0x002FD5FF`, `0x002FD626` |
+
+</details>
+
 The class-14 handler `0x002FD530` acts only on a relative give on channel 1 and otherwise returns 0 at once¹; it gives the gil and then each item that is not `0xFFFF` through
 `0x003008A0(item, count × give's count, 0, 1, flags)`, and returns 0.
 

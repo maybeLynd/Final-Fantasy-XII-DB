@@ -28,11 +28,118 @@ It is `PVideoPlaybackWin32`'s open, the class its two thread names carry:
 | 1 | It counts the processors in the process affinity mask, or asks `GetSystemInfo` when the mask is empty, and builds the VP8 decoder configuration `{threads, 0x780, 0x438}` (1920 x 1080). |   |
 | 2 | It starts the VP8 decoder: `0x0016DEC0` (`vpx_codec_dec_init_ver`) with the interface `0x0016F070` returns, that configuration, flags 0 and ABI version 10 (call at `0x0067A57D`). |   |
 | 3 | It opens the file with the game's own `mkvparser::IMkvReader`, `0x006CCB00`, which reads through the engine's file stream. | `0x00597930` |
-| 4 | It parses the container: the segment is created and loaded, and each track is read from the track list. | `0x00801210`<br>`0x00803190`<br>`0x008028E0`, `0x008028F0`, `0x00802880` |
+| 4 | It parses the container: the segment is created and loaded, and each track is read from the track list. `0x008028F0` answers the track count, `([+0x30] - [+0x28]) >> 3`; `0x00802880(list, i)` answers the qword at index i of the array `+0x28`, or 0 for an index at or past that count. | `0x00801210`<br>`0x00803190`<br>`0x008028E0`, `0x008028F0`, `0x00802880`<br>`0x008028F0`-`0x008028F8`<br>`0x00802880`-`0x00802898` |
 | 5 | A track of type 1 becomes the video track (`+0x478`). A track of type 2 becomes the audio track (`+0x480`) when its language equals "eng" exactly as the player's flag `+0x538` asks (0 for English, 1 for another language), or when the file has fewer than three tracks. The loop does not stop at a match: with three or more tracks, the last audio track that passes the language test wins. | `0x00D6CDC0` |
 | 6 | It reads the video's frame rate (`0x008024F0`, 29.97 when the file gives 0), width, height and duration. | `0x00802A00`<br>`0x00802500`<br>`0x008020D0` |
 | 7 | With an audio track it starts libvorbis; when that fails the movie plays silent. | `0x00679A50` |
-| 8 | It starts the threads `PVideoPlaybackWin32::_VideoDecodingThread` and, with audio, `PVideoPlaybackWin32::_AudioDecodingThread`. | `0x0067A230`<br>`0x00679A40` |
+| 8 | It starts the threads `PVideoPlaybackWin32::_VideoDecodingThread` and, with audio, `PVideoPlaybackWin32::_AudioDecodingThread`. The thread function `0x0067A230` calls the video work `0x0067A010` with its own argument and returns 0. | `0x0067A230`<br>`0x00679A40`<br>`0x0067A234`-`0x0067A239` |
+
+Before step 1 the open zeroes `+0x530`. When the byte `+0x210` is not 0 it runs the close `0x0067A9B0`, and otherwise
+`0x0067A350(player, 0, 0x5A, 0)`¹. It then zeroes the bytes `+0x4E5` and `+0x534` and the dword
+`+0x278`, sets the byte `+0x4F4` to 1, stores `GetTickCount` at `0x02E3F800` and keeps its third argument as the byte
+`+0x26C`². It answers 0 when the decoder's start or the reader's open gives anything but 0³, and 1 at its end⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067A4AE`-`0x0067A4CE` |
+| ² | `0x0067A4D3`-`0x0067A4FA` |
+| ³ | `0x0067A582`-`0x0067A59E` |
+| ⁴ | `0x0067A949` |
+
+</details>
+
+In step 5 the track's type is `0x00802900(track)` and its language `0x00802510(track)`; a language pointer of 0 counts as
+another language¹. The comparison takes four bytes, so the language must be "eng" and end there².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067A624`-`0x0067A65A` |
+| ² | `0x0067A639`-`0x0067A654` |
+
+</details>
+
+From step 6 it keeps the frame time `1000.0 / rate` as a double at `+0x280`¹, the width at
+`+0x2E0` and the height at `+0x2E4`², and the duration `0x008020D0() * 0.001 * 0.001` as an
+unsigned qword at `+0x270`³. It also stores `width >> 1` at `+0x51C`, `height >> 1` at
+`+0x520`, `width * height` at `+0x524` and `(width * height) >> 2` at `+0x528`⁴, and
+`[+0x270] / rate`, converted to a whole number toward 0, at `+0x518`⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067A6C4`-`0x0067A6D7` |
+| ² | `0x0067A6DF`-`0x0067A6FD` |
+| ³ | `0x0067A703`-`0x0067A777` |
+| ⁴ | `0x0067A74F`-`0x0067A792` |
+| ⁵ | `0x0067A784`-`0x0067A7BE` |
+
+</details>
+
+In step 7 a failed `0x00679A50` zeroes the audio track `+0x480`¹. With audio the open then calls
+`0x006794D0(player + 0x488, channels)`, the channel count being the dword `+0x324`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067A7C6`-`0x0067A7D2` |
+| ² | `0x0067A7D9`-`0x0067A7F0` |
+
+</details>
+
+Before the threads it sets up two queues with `0x006CC5A0`, both with the functions held at `0x01F2EAA8` and `0x01F2EAB0`.
+The frame size `+0x52C` is `[+0x524] + ([+0x524] >> 1)`¹. The player's own queue gets
+`0x2000000` and the frame size²; the queue at `+0xA8` gets `([+0x52C] + 0x10) * [+0x2F0]` and the frame
+size³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067A7F5`-`0x0067A81F` |
+| ² | `0x0067A826` |
+| ³ | `0x0067A82B`-`0x0067A857` |
+
+</details>
+
+For the video thread it zeroes `+0x260`, builds a start record with `0x005CC8C0(record, 0x0067A230)`, adds the player as
+the argument, the values 2 and 1 and the name "PVideoPlaybackWin32::_VideoDecodingThread"¹, and starts it
+on the object `+0x218` with `0x005CD1E0`; the bytes `+0x230` and `+0x2E8` become 1². With audio
+it does the same for `0x00679A40` with `+0x264`, the name at `0x00D6CE48`, the object `+0x238` and the bytes `+0x250` and
+`+0x2E9`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00D6CE18` |
+| ² | `0x0067A85C`-`0x0067A8BA` |
+| ³ | `0x0067A8C3`-`0x0067A914` |
+
+</details>
+
+Last it calls `0x005CD0E0(player + 0x508, 1)`, sets the byte `+0x510` to 1 and the play state `+0x268` to 1, and calls
+`0x005CD5E0(player + 0x4F8)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067A91B`-`0x0067A944` |
+
+</details>
 
 The reader and the segment calls of steps 3 and 4:
 
@@ -55,13 +162,18 @@ The reader and the segment calls of steps 3 and 4:
   segment there with `0x007FFBC0(block, reader, element start, data start, size)`²¹, the size being -1
   when it is all ones or runs past the total²². It stores the segment²³ and
   returns 0, or -1 when the block is null²⁴.
+  - `0x007FFBC0` stores the reader at `+0x00`, the element start at `+0x08`, the data start at `+0x10` and again at
+    `+0x60`, and the size at `+0x18`; it zeroes every other field from `+0x20` to `+0xB0` and returns the block
+   ²⁵.
 - `0x00803190(segment)` returns -1 when the segment's `+0xA0` is not null or `+0xB0` or `+0xA8` is not 0
- ²⁵. It parses the headers with `0x00806F20`²⁶ and returns a negative result as it
-  is and -3 for a positive one²⁷. With a null Info `+0x78` or Tracks `+0x80` it returns -2
- ²⁸.
+ ²⁶. It parses the headers with `0x00806F20`²⁷ and returns a negative result as it
+  is and -3 for a positive one²⁸. With a null Info `+0x78` or Tracks `+0x80` it returns -2
+ ²⁹.
 - Otherwise `0x00803190` calls `0x00803230` until that returns a negative value, which it returns, or 1 or more,
-  which returns 0²⁹. The open tests neither the result of `0x00801210` nor that of
-  `0x00803190`: it reads `+0x288` and goes on³⁰.
+  which returns 0³⁰. The open tests neither the result of `0x00801210` nor that of
+  `0x00803190`: it reads `+0x288` and goes on³¹.
+  `0x00803230` repeats `0x00801550` while its answer is above 1 and returns the first answer of 1 or less
+ ³².
 
 <details>
 <summary>Where in the code</summary>
@@ -92,12 +204,14 @@ The reader and the segment calls of steps 3 and 4:
 | ²² | `0x008013E8`-`0x00801409` |
 | ²³ | `0x00801440` |
 | ²⁴ | `0x00801443`-`0x0080144C` |
-| ²⁵ | `0x00803196`-`0x0080321A` |
-| ²⁶ | `0x008031B5` |
-| ²⁷ | `0x008031C1` |
-| ²⁸ | `0x0080320F` |
-| ²⁹ | `0x008031E0`-`0x00803207` |
-| ³⁰ | `0x0067A5D5`, `0x0067A5E1` |
+| ²⁵ | `0x007FFBC0`-`0x007FFC34` |
+| ²⁶ | `0x00803196`-`0x0080321A` |
+| ²⁷ | `0x008031B5` |
+| ²⁸ | `0x008031C1` |
+| ²⁹ | `0x0080320F` |
+| ³⁰ | `0x008031E0`-`0x00803207` |
+| ³¹ | `0x0067A5D5`, `0x0067A5E1` |
+| ³² | `0x00803240`-`0x00803255` |
 
 </details>
 
@@ -111,7 +225,7 @@ state `+0x268` is 1 or 2 and `+0x25C` is not 2, it runs `0x00679BF0`, which read
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | It sets `+0x25C` to 1 and walks the clusters from the segment's first (`0x008022F0`, next with `0x008025B0`) and the blocks of each, stopping early when `+0x268` becomes 3. |   |
+| 1 | It sets `+0x25C` to 1 and walks the clusters from the segment's first (`0x008022F0`, next with `0x008025B0`) and the blocks of each, stopping early when `+0x268` becomes 3. `0x008022F0` answers the first entry of the array `+0xA0` when that pointer is set and the count `+0xA8` is above 0, and the address of the segment's `+0x20` otherwise. | `0x008022F0`-`0x00802309` |
 | 2 | A block whose track number names no track is skipped after a log line (`0x00D6CDA0`, through `0x0017D280`). A failed step to the next block logs "Error parsing next block of cluster" and returns. |   |
 | 3 | Video blocks (type 1) always pass. Audio blocks (type 2) pass the same language test the open applies: language "eng" matching flag `+0x538`, or fewer than three tracks. | `0x00D6CDC0` |
 | 4 | Each frame of a passing block gets a slot in a queue, video at `+0x00` and audio at `+0x150` when the movie has an audio track (`+0x480`): `0x006CC6A0` reserves the frame length rounded down to 16 plus 16 bytes, the reader's slot 0 (`+0x290`) reads the frame into the slot's data, and a read that returns 0 commits the slot. | `0x006CC710` |
@@ -148,6 +262,82 @@ waits through `0x006CC920`. When the movie closes, `0x0067A9B0` closes the reade
 | ² | `0x00679570` |
 | ³ | `0x0067AA59` |
 | ⁴ | `0x0059BD80` |
+
+</details>
+
+`0x005CD840(event)` calls `WaitForSingleObject` on the handle at the event's `+0x00` with no time-out and answers 0.
+Only a result of `0x80` answers 9, after `GetLastError`, `FormatMessageA` with the flags `0x1300` and, when that gave
+a text, `LocalFree` of it¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005CD844`-`0x005CD8A1` |
+
+</details>
+
+`0x0067A9B0` does nothing unless the play state `+0x268` is 1, and answers 1 in every case¹. It sets the state to 3 and `+0x260` to 1 and calls `0x006CC670` on the player's own queue; with an audio
+track at `+0x480` it also sets `+0x264` to 1 and calls `0x006CC670` on the audio queue `+0x150`².
+It waits on the handle at `+0x508`³, passes it to `0x005CD700` and zeroes the byte `+0x510`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067A9B6`-`0x0067A9C2`, `0x0067AB2E` |
+| ² | `0x0067A9C8`-`0x0067AA02` |
+| ³ | `0x005CD840` |
+| ⁴ | `0x0067AA07`-`0x0067AA1F` |
+
+</details>
+
+The object at `+0x288`, when there is one, goes through `0x008001B0` and the sized release `0x00809950` with `0xB8`, and
+the pointer is zeroed¹. After the reader's close, `0x006CC670` runs on the queue `+0xA8` and,
+with audio, on `+0x150` again². The object `+0x218` goes through `0x005CD330` and `0x005C5230` and
+its byte `+0x230` is zeroed, and the codec `+0x2A8` is destroyed³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067AA26`-`0x0067AA4E` |
+| ² | `0x0067AA5E`-`0x0067AA7B` |
+| ³ | `0x0067AA80`-`0x0067AAAB` |
+
+</details>
+
+With audio, `0x005CD5E0` runs on `+0x4B8` and on `+0x4D0`, the object `+0x238` goes the same way as `+0x218` with its
+byte `+0x250` zeroed, and `0x006CC730(+0x150, 0)` and `0x00679F40` follow¹. Last come
+`0x006CC730(player, 0)` and `0x006CC730(+0xA8, 1)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067AAB0`-`0x0067AB07` |
+| ² | `0x0067AB0C`-`0x0067AB1F` |
+
+</details>
+
+`0x006CCA70` does nothing when the stream pointer `+0x10` is 0 or `0x0059BD80` answers 0 for it¹.
+Otherwise the stream goes through the empty `0x0016D6A0` and the sized release `0x00809950` with `0x30`, and `+0x10` is
+zeroed². `0x0059BD80` releases the object at the stream's `+0x10` through `0x002150D0` and zeroes
+the field, closes a handle `+0x20` above 0 through `0x001D6AA0(dword +0x28, handle)` and sets it to -1, and always
+answers 1³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006CCA79`-`0x006CCA89` |
+| ² | `0x006CCA90`-`0x006CCAB3` |
+| ³ | `0x0059BD89`-`0x0059BDB8` |
 
 </details>
 
@@ -306,35 +496,64 @@ says otherwise.
 - **The codec context, `0x330` bytes.** libvpx's init `0x0016E110` (interface slot `+0x10`) calls `0x0016E070` at
   `0x0016E1B7`. It allocates `0x347` bytes¹, aligns the block to 16 bytes and clears `0x330` bytes
  ². The context keeps the decoder instance at `+0x1B0`.
+  - The allocation is the CRT `malloc`³, and its pointer is kept in the 8 bytes before the aligned block
+   ⁴. The context goes to the codec object's `+0x30`, takes the object's flags `+0x20` at `+0x08` and
+    `0x10` at `+0xE4`, and zeroes `+0x108` and `+0x110`⁵.
+  - When the object's `+0x28` points to a configuration, its 12 bytes are copied to the context's `+0xD8` and `+0x28`
+    is pointed at the copy⁶. `0x0016E070` answers 1 when the allocation fails and 0 otherwise.
+    `0x0016E110` makes the context only when the object's `+0x30` is 0, and answers 2 when `0x0016E070` fails
+   ⁷.
+  - A new context gets `[+0x08] & 0x40000` at `+0x2B8` and 0 at `+0x2BC`⁸; in both cases
+    `+0x1A8` is zeroed and the answer is 0⁹.
 - **The macroblock decoder, `0x12A0` bytes, at `+0x0000`.** The create sets its block pointers through `0x0016FA40`
- ³, and the decode body refreshes it through `0x0016FB80` before each frame⁴. It holds 25 block
+ ¹⁰, and the decode body refreshes it through `0x0016FB80` before each frame¹¹. It holds 25 block
   records of `0x38` bytes from its `+0x860`: 16 luma, 4 + 4 chroma and one second-order block.
+  - `0x0016FB80` writes the dword `+0x20` of the 16 luma records, `((i >> 2) * [+0xE80] + (i & 3)) * 4` for record i
+   ¹². In each group of four chroma records it writes 0, 4, `[+0xE94] * 4` and
+    `[+0xE94] * 4 + 4` at their `+0x20`: at `+0xC00`, `+0xC38`, `+0xC70` and `+0xCA8`, and at `+0xCE0`, `+0xD18`,
+    `+0xD50` and `+0xD88`¹³.
 - **The common state at `+0x12C0`.** `0x00172C30` fills it (above). Its first `0x160` bytes are the error record the
   create's `setjmp` uses (`+0x1318`, `+0x1320`). In the same state are the loop-filter tables at `+0x1ED0` (`0xD10`
   bytes), the last frame's probabilities at `+0x2C29` and the current frame's at `+0x3082` (`0x459` bytes each), and
   the post-processing state at `+0x34F0` (`0xC40` bytes).
-- **The frame buffers.** When a key frame brings a new size, the decode body calls `0x001728C0`⁵. It
-  releases the old set through `0x00172750`⁶, then allocates four `0x90`-byte frame records from `+0x1A40`
-  through `0x00179C80` (`0x00172963`, loop bound 4 at `0x0017297E`), and two more at `+0x1CA0`⁷ and `+0x1D30`
- ⁸.
+- **The frame buffers.** When a key frame brings a new size, the decode body calls `0x001728C0`¹⁴. It
+  releases the old set through `0x00172750`¹⁵, then allocates four `0x90`-byte frame records from `+0x1A40`
+  through `0x00179C80` (`0x00172963`, loop bound 4 at `0x0017297E`), and two more at `+0x1CA0`¹⁶ and `+0x1D30`
+ ¹⁷.
 - **The mode grid.** The same call allocates `0x4C`-byte records for a grid one record wider and one row taller than
-  the frame's macroblocks⁹. It keeps the block at `+0x1EA8`¹⁰ and the first visible
-  record, one row and one record in, at `+0x1EB0`¹¹.
-  `0x00172750` frees it¹² and nulls the pointer¹³.
-- **The readers.** The frame decode `0x00175EF0` runs from `0x0016F840`¹⁴, which the decode body calls at
-  `0x0016EA2D`. It starts the mode reader at `+0x42C0`¹⁵, and the eight partition readers of `0x30` bytes
-  from `+0x4140` through `0x00175A00`¹⁶. On a key frame it resets the current probabilities through
-  `0x00175CA0`¹⁷.
-- **Post-processing.** Get frame `0x0016EA80` runs the post-processor `0x00177A70`¹⁸, which seeds its noise
-  through `0x00177850`¹⁹.
-- **Decoder threads.** The decode body starts the threads through `0x00171480`²⁰, which allocates one
+  the frame's macroblocks¹⁸. It keeps the block at `+0x1EA8`¹⁹ and the first visible
+  record, one row and one record in, at `+0x1EB0`²⁰.
+  `0x00172750` frees it²¹ and nulls the pointer²².
+- **The readers.** The frame decode `0x00175EF0` runs from `0x0016F840`²³, which the decode body calls at
+  `0x0016EA2D`. It starts the mode reader at `+0x42C0`²⁴, and the eight partition readers of `0x30` bytes
+  from `+0x4140` through `0x00175A00`²⁵. On a key frame it resets the current probabilities through
+  `0x00175CA0`²⁶.
+  - `0x00175CA0` goes by the frame type `+0x1E64`. For 0, a key frame, it copies the defaults: 38 bytes from `0x01CDCF30`
+    to `+0x34B5`, 4 from `0x01CDC058` to `+0x308B`, 3 from `0x01CDC034` to `+0x308F`, 3 from `0x01CDC054` to `+0x3092` and
+    `0x420` from `0x01CDC6E0` to `+0x3095`²⁷.
+  - It also zeroes the byte `+0xF63`, the qword `+0xF67`, the dwords `+0xF75`, `+0xF7D`, `+0x2BF8` and `+0x2BFC` and
+    the qword `+0x2C0C`, and stores 1 at `+0x2BF0` and `+0x2BF4`²⁸.
+  - For any other type it stores the four sub-pixel pointers (Sub-pixel predictor pointers, below; the second set has
+    `0x001487F4` at `+0xF98` and `0x001486BC` at `+0xFA0`), and stores 1 at `+0x444C` when that is 0 and `+0x4450` and
+    `+0x4448` are both not 0²⁹.
+  - For every frame it points `+0xF58` at `+0x2C20` and `+0xF00` at the mode record `[+0x1EB0]`, whose first byte it
+    zeroes, copies `+0x1E64` to `+0xF0C` and `+0x1E7C` to `+0xF08`, zeroes `+0xFC0`, and stores -8 at `+0xDD8` when
+    `+0x1E8C` is not 0 and -1 when it is³⁰.
+- **Post-processing.** Get frame `0x0016EA80` runs the post-processor `0x00177A70`³¹, which seeds its noise
+  through `0x00177850`³².
+- **Decoder threads.** The decode body starts the threads through `0x00171480`³³, which allocates one
   `0x18`-byte start record per thread. Each thread has its own macroblock decoder in the array at `[+0x4410]` (count
-  `+0x4390`). The decode body copies the current frame record into each one's `+0xE70`²¹ and refreshes
-  each one through `0x0016FB80`²².
-- **The close.** `vpx_codec_destroy` `0x0016DDD0`²³ calls interface slot `+0x18`, `0x0016E210`. When
-  `+0x4380` is set it stops the threads through `0x00171790`²⁴. It frees the thread memory through
-  `0x00172160`²⁵ and the frame buffers and mode grid through `0x00172750`²⁶. Then it frees the
-  instance²⁷ and the context²⁸ through the CRT free.
+  `+0x4390`). The decode body copies the current frame record into each one's `+0xE70`³⁴ and refreshes
+  each one through `0x0016FB80`³⁵.
+- **The close.** `vpx_codec_destroy` `0x0016DDD0`³⁶ calls interface slot `+0x18`, `0x0016E210`. When
+  `+0x4380` is set it stops the threads through `0x00171790`³⁷. It frees the thread memory through
+  `0x00172160`³⁸ and the frame buffers and mode grid through `0x00172750`³⁹. Then it frees the
+  instance⁴⁰ and the context⁴¹ through the CRT free.
+  - The instance is the context's `+0x1B0`; when the context's `+0x1A8` is not 0 or the instance is null, only the
+    context is freed⁴². `0x00171790` gets the instance's `+0x1E74` as its second argument
+   ⁴³.
+  - Both frees pass the pointer kept in the 8 bytes before the block⁴⁴, the context's only when
+    it is not null, and the close answers 0⁴⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -343,32 +562,49 @@ says otherwise.
 |---|---|
 | ¹ | `0x0016E07E` |
 | ² | `0x0016E0A5` |
-| ³ | `0x0016F3E2` |
-| ⁴ | `0x0016E977` |
-| ⁵ | `0x0016E744` |
-| ⁶ | `0x001728E5` |
-| ⁷ | `0x0017299E` |
-| ⁸ | `0x00172AE1` |
-| ⁹ | `0x00172A3F`-`0x00172A47` |
-| ¹⁰ | `0x00172A73` |
-| ¹¹ | `0x00172A9E` |
-| ¹² | `0x00172897` |
-| ¹³ | `0x001728A2` |
-| ¹⁴ | `0x0016F98E` |
-| ¹⁵ | `0x00175F32` |
-| ¹⁶ | `0x00176BCD` |
-| ¹⁷ | `0x0017625D` |
-| ¹⁸ | `0x0016EB25` |
-| ¹⁹ | `0x00177D86` |
-| ²⁰ | `0x0016E617` |
-| ²¹ | `0x0016E8BF` |
-| ²² | `0x0016E958` |
-| ²³ | `0x0067AAAB` |
-| ²⁴ | `0x0016E245` |
-| ²⁵ | `0x0016E24D` |
-| ²⁶ | `0x0016E259` |
-| ²⁷ | `0x0016E262` |
-| ²⁸ | `0x0016E276` |
+| ³ | `0x008C2B40` |
+| ⁴ | `0x0016E0A1` |
+| ⁵ | `0x0016E0AA`-`0x0016E0C4` |
+| ⁶ | `0x0016E0CE`-`0x0016E0EC` |
+| ⁷ | `0x0016E1A9`-`0x0016E1C0` |
+| ⁸ | `0x0016E1D2`-`0x0016E1E4` |
+| ⁹ | `0x0016E1EA`-`0x0016E1F1` |
+| ¹⁰ | `0x0016F3E2` |
+| ¹¹ | `0x0016E977` |
+| ¹² | `0x0016FB90`-`0x0016FBB7` |
+| ¹³ | `0x0016FBB9`-`0x0016FC03` |
+| ¹⁴ | `0x0016E744` |
+| ¹⁵ | `0x001728E5` |
+| ¹⁶ | `0x0017299E` |
+| ¹⁷ | `0x00172AE1` |
+| ¹⁸ | `0x00172A3F`-`0x00172A47` |
+| ¹⁹ | `0x00172A73` |
+| ²⁰ | `0x00172A9E` |
+| ²¹ | `0x00172897` |
+| ²² | `0x001728A2` |
+| ²³ | `0x0016F98E` |
+| ²⁴ | `0x00175F32` |
+| ²⁵ | `0x00176BCD` |
+| ²⁶ | `0x0017625D` |
+| ²⁷ | `0x00175CB0`-`0x00175D9D` |
+| ²⁸ | `0x00175DA1`-`0x00175DD8` |
+| ²⁹ | `0x00175DE4`-`0x00175E73` |
+| ³⁰ | `0x00175E7D`-`0x00175EDA` |
+| ³¹ | `0x0016EB25` |
+| ³² | `0x00177D86` |
+| ³³ | `0x0016E617` |
+| ³⁴ | `0x0016E8BF` |
+| ³⁵ | `0x0016E958` |
+| ³⁶ | `0x0067AAAB` |
+| ³⁷ | `0x0016E245` |
+| ³⁸ | `0x0016E24D` |
+| ³⁹ | `0x0016E259` |
+| ⁴⁰ | `0x0016E262` |
+| ⁴¹ | `0x0016E276` |
+| ⁴² | `0x0016E216`-`0x0016E231` |
+| ⁴³ | `0x0016E23C` |
+| ⁴⁴ | `0x0016E25E`, `0x0016E272` |
+| ⁴⁵ | `0x0016E26D`-`0x0016E27C` |
 
 </details>
 
@@ -452,6 +688,19 @@ VP8 loop filters, two- and eight-tap filters and sub-pixel variance kernels. Eac
 arguments and what it computes in
 [media-decoder-libraries-libvpx-unreferenced-kernels.tsv](media-decoder-libraries-libvpx-unreferenced-kernels.tsv).
 
+`0x00158C09`, the last entry of the kernel list, takes a source, its stride, a destination, its stride and a weight w,
+and blends 8 rows of 8 bytes into the destination: each byte becomes `(src * w + dst * (16 - w) + 8) >> 4`, the 16 and
+the 8 being the words at `0x030021A0` and `0x030021B0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00158C1F`-`0x00158C8E` |
+
+</details>
+
 ### The VP8 control map
 
 The interface's `+0x20` points at the control map `0x01CDB320`, `{u64 id, handler}` pairs ending with
@@ -492,6 +741,59 @@ The movie player calls no control, so the map is linked data that nothing reads.
 
 </details>
 
+Handlers 1 and 2 answer 8 when the argument's first qword, the frame record, is 0 or the context's `+0x1A8` is not 0¹. Otherwise both build a frame-buffer
+description on the stack from the record's image: the width `+0x20` and height `+0x24`, then both again, the stride
+`+0x58`, the chroma width and height as `(size + 1) >> 1`, then both again, the dword `+0x5C`, the three plane
+pointers `+0x38`, `+0x40` and `+0x48`, and `(stride - width) >> 1`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0016EC27`-`0x0016EC3D`, `0x0016ECEA`-`0x0016ED00`, `0x0016ECCE`, `0x0016EE30` |
+| ² | `0x0016EC43`-`0x0016ECBD`, `0x0016ED06`-`0x0016ED8A` |
+
+</details>
+
+`0x0016EC20` passes the description and the record's first dword, the frame type, to `0x0016F450` on the instance `+0x1B0`
+and returns its answer¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0016EC89`-`0x0016ECC1` |
+
+</details>
+
+`0x0016ECE0` works on the instance's `+0x12C0`. The frame type picks a buffer index: type 1 the dword `+0x9D4`, type 2
+`+0x9D8`, type 4 `+0x9DC`; any other type reports "Invalid reference frame" through `0x0016DE20(block, 1, text)`¹. The buffer is the `0x90`-byte record at `+0x780 + index * 0x90`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0016ED8F`-`0x0016EDAE`, `0x0016EE02`-`0x0016EE11` |
+
+</details>
+
+When its width `+0x00`, height `+0x04`, chroma width `+0x14` and chroma height `+0x18` equal the description's,
+`0x00173FA0(buffer, description)` runs; if not, it reports "Incorrect buffer dimensions"¹. It
+returns the block's first dword².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0016EDB4`-`0x0016EE00` |
+| ² | `0x0016EE16` |
+
+</details>
+
 One function between the decoder's is not libvpx's. `0x001744F0` keeps its register arguments as a variable
 list and calls the C runtime's `__stdio_common_vfprintf` (import slot `0x008C2F10`, `0x00174527`) on the stream
 pointer kept at `0x02EBA3D0`¹: a formatted print to a stream. Its five callers
@@ -516,8 +818,22 @@ are outside the decoder².
 | 1 | It initialises the stream info and comment. | `0x00880AF0`, `0x00880BF0` |
 | 2 | It reads the track's codec private data and feeds the three Vorbis header packets in it to `0x008800C0`, the header reader, which compares the packet's "vorbis" signature (`0x01CEBB50`, at `0x00880134`). | `0x008020C0` |
 | 3 | The packet record at `+0x2F8` starts 3 bytes into the data with the data's length, the dword `+0x304` set to 1 and `+0x308`, `+0x310` and `+0x318` set to 0. After the first header the packet moves on by the returned `n`, after the second by `n + 4`. Only the third result is tested: a non-zero one returns false at once. | `0x00679AC2`, `0x00679ACA`<br>`0x00679AD4`<br>`0x00679A98`-`0x00679AB7`<br>`0x00679ADF`-`0x00679B1C`<br>`0x00679B24`, `0x00679B28` |
-| 4 | It starts the synthesis and block state and allocates an output buffer of 48,000 four-byte samples per channel. When either start returns non-zero it calls `0x006CC730(+0x150, 0)` and returns false. | `0x00881830`, `0x00882200`<br>`0x00679BCC` |
+| 4 | It starts the synthesis and block state and allocates an output buffer of 48,000 four-byte samples per channel. When either start returns non-zero it calls `0x006CC730(+0x150, 0)` and returns false. `0x00881830` runs `0x00881C40` on the state; a non-zero answer clears the state through `0x008818E0` and returns 1, and otherwise `0x00881870` runs and the answer is 0. | `0x00881830`, `0x00882200`<br>`0x00679BCC`<br>`0x00881839`-`0x0088185A` |
 | 5 | Otherwise it sets `+0x4F0` to `0x1000` and sets up the audio queue at `+0x150` with `0x006CC5A0`, giving it `0x800000`, `channels * 0x2000` for the channel count at `+0x324`, and the functions held at `0x01F2EAA8` and `0x01F2EAB0`. The buffer is `channels * 48000 * 4` bytes from `0x00584740`, kept at `+0x4E8` and cleared with `memset`; it returns true. | `0x00679B84`<br>`0x00679B7B`-`0x00679B93`<br>`0x00679B98`-`0x00679BA5`<br>`0x00861EC0`, `0x00679BB9` |
+
+The states are all inside the player: the stream info at `+0x320`, the comment at `+0x348`, the synthesis state at
+`+0x368` and the block state at `+0x3E8`¹. The codec private data is
+read from the audio track kept at `+0x480`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00679A68`, `0x00679A74`, `0x00679B36`, `0x00679B46` |
+| ² | `0x00679A80` |
+
+</details>
 
 `0x008800C0(info, comment, packet)` returns -133 for a null packet¹. It reads the type byte through
 `0x0017CB40`² and six bytes through `0x00880C10`³; a signature other than "vorbis" returns
@@ -543,11 +859,17 @@ are outside the decoder².
 - `0x00880720` stores the two block sizes `1 << e` at the codec setup's `+0x00` and `+0x04`⁵.
 - `0x00880720` returns `0x17` for a header it accepts⁶, so an accepted first header gives
   `0x17 + 7`, the 30 bytes the open steps over.
-- Type 3 needs the info's `+0x08` not 0 and the comment's `+0x18` null⁷ and returns
-  what `0x00880540(comment, reader)` returns⁸.
+- `0x00880720` reads through `0x0017CB40`: 32 bits to the info's `+0x00`, and it returns -134 at once when they are not 0
+ ⁷; then 8 bits to `+0x04`, 32 bits each to `+0x08`, `+0x0C`, `+0x10` and `+0x14`, and the two
+  4-bit exponents⁸.
+  - It accepts a header with `+0x08` and `+0x04` at 1 or more, a first block size of `0x40` or more and a second one
+    from the first up to `0x2000`⁹; for any other it calls `0x00880840(info)` and returns -133
+   ¹⁰.
+- Type 3 needs the info's `+0x08` not 0 and the comment's `+0x18` null¹¹ and returns
+  what `0x00880540(comment, reader)` returns¹².
 - Type 5 needs the info's `+0x08` not 0 and the comment's `+0x18` not null; a null codec setup returns -129
- ⁹, and a setup whose `+0x18` is above 0 fails¹⁰. It returns what
-  `0x00880230(info, reader)` returns¹¹.
+ ¹³, and a setup whose `+0x18` is above 0 fails¹⁴. It returns what
+  `0x00880230(info, reader)` returns¹⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -560,11 +882,15 @@ are outside the decoder².
 | ⁴ | `0x008801D7`, `0x008801F2`, `0x008801F7` |
 | ⁵ | `0x008807D2`, `0x008807E1` |
 | ⁶ | `0x00880805` |
-| ⁷ | `0x008801A7`, `0x008801AD` |
-| ⁸ | `0x008801BC` |
-| ⁹ | `0x00880177` |
-| ¹⁰ | `0x00880192` |
-| ¹¹ | `0x008801A0` |
+| ⁷ | `0x00880739`-`0x0088074C` |
+| ⁸ | `0x00880762`-`0x008807E1` |
+| ⁹ | `0x008807E5`-`0x00880803` |
+| ¹⁰ | `0x0088080C`-`0x00880814` |
+| ¹¹ | `0x008801A7`, `0x008801AD` |
+| ¹² | `0x008801BC` |
+| ¹³ | `0x00880177` |
+| ¹⁴ | `0x00880192` |
+| ¹⁵ | `0x008801A0` |
 
 </details>
 
@@ -579,6 +905,18 @@ state. Only these three movie-player functions call into libvorbis.
 |---|---|
 | ¹ | `0x008822F0`, `0x00880DF0` |
 | ² | `0x00880D70`, `0x00880D40` |
+
+</details>
+
+`0x00880D40(state, n)` adds n to the dword `+0x28` and answers 0; when n is not 0 and the sum would pass the dword
+`+0x24` it answers -131 and adds nothing¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00880D40`-`0x00880D5C` |
 
 </details>
 
@@ -730,6 +1068,11 @@ that every character of the copyright text is printable and that its checksum (`
 linker shares with the game's code. The entry points it uses, and the bank materials they decode, are on
 [Sound engine](../Sound-And-Music/sound-engine.md).
 
+`0x00124C20` reads an HCA header, whose numbers are big-endian, and `0x00121F40` copies them into the decoder. `0x001220D0`
+returns the frame count and the samples to drop at the start and the end (decoder `+0x0C`, `+0x10`, `+0x14`), and
+`0x00122130` the loop's first frame, the samples to skip in it, its last frame and the samples to drop there (`+0x18` to
+`+0x24`). `0x001221B0` sets the samples to skip and the samples left (`+0xF8`, `+0x100`).
+
 The count is raised on every call¹, and the checks run only when the new count is 1².
 The text at `0x01CBA610` is 50 bytes: a newline, the 48 characters and a newline. The loop tests characters 1 to
 48 with the signed compares `c >= 0x20` and `c < 0x7F` (`0x00121DD7`, `0x00121DDF`, bound `0x31` at `0x00121DE6`), so
@@ -787,6 +1130,23 @@ For an Ogg Vorbis material the sound driver uses Tremor, the integer Vorbis deco
 | `0x007F6730` | `ov_raw_tell` | -131 when the state is below 2, else `+0x10` |
 | `0x007F6750` | `ov_read` | 16-bit output: each integer sample shifted right by 9 and clipped; -131 when the state `+0x80` is below 2 (`0x007F6779`); at state 4 it takes the decoded samples (`0x007F8EE0`, `0x007F67A5`); at another state, or with 0 samples, it fetches the next packet (`0x007F4710`, `0x007F67BE`) and returns 0 at the stream's end, -2 (`0x007F67C3`, `0x007F691B`), and any other result of 0 or below as it is (`0x007F67D0`); a negative sample count is returned as it is (`0x007F67E2`); the count is cut to `bytes / (2 * channels)` (`0x007F6825`-`0x007F682C`), with the channels from the info at `+0x68`, indexed by the link `+0x88` when `+0x08` is set and the state is 3 or more (`0x007F67E8`-`0x007F681A`); channel `i` goes to the bytes from `2 * i` at a stride of `2 * channels`, clipped to -32768 to 32767 (`0x007F6870`-`0x007F68AA`); it then consumes the samples (`0x007F8F60`, `0x007F68E3`), adds them to `+0x78` (`0x007F68E8`), stores the link `+0x88` through the fourth argument when it is not null (`0x007F68FC`) and returns `samples * channels * 2` bytes (`0x007F6900`, `0x007F6908`) |
 | `0x007F5850` | `ov_clear` | |
+
+`0x007F8EE0(state, out)`, the decoded samples, answers 0 when the read position `+0x28` is negative or not below the
+sample count `+0x24`¹. Otherwise, with `out` not 0, it fills the array `+0x18` with
+one pointer for each channel, the channel's buffer from the array `+0x10` moved on by `4 * position` bytes, and stores
+that array at `out`; the channel count is dword `+0x04` of the object `+0x08`². It answers the
+samples left, `[+0x24] - [+0x28]`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007F8EE5`-`0x007F8EF7`, `0x007F8F4A` |
+| ² | `0x007F8EF9`-`0x007F8F3B` |
+| ³ | `0x007F8F3E`-`0x007F8F41` |
+
+</details>
 
 `0x007F41A0` is `_bisect_forward_serialno` of Tremor's `vorbisfile.c`, the recursive search for the place where
 each logical stream of a chained file starts. Its arguments are the file, `begin`, `searched`, `end`, the end
@@ -1003,8 +1363,33 @@ libogg is linked in two parts:
 - `framing.c` at `0x007B9D70`: its page seeker `0x007BA7E0` compares the "OggS" capture pattern
   (`0x01CB5780`, at `0x007BA835`) and its checksum code reads the CRC table `0x01CB5380`. Only
   `vorbisfile` calls it.
+  - `0x007B9D70(state, n)` is the buffer grow: when the storage `+0x08` is not above the fill `+0x0C` with n added, it
+    resizes the buffer `+0x00` through the pointer at `0x01F41D08` to `storage + n + 0x400` and raises the storage by
+    `n + 0x400`¹. When the resize gives 0 it calls `0x007BA100(state)` and answers -1
+   ²; in every other case it answers 0.
 - `bitwise.c` at `0x0017C890`, the bit reader and writer: `0x0017C890`, `0x0017C9F0` and `0x0017CB40` index the mask
   table `0x01CEB590` (`0, 1, 3, 7, ...`). libvorbis and Tremor call it.
+  - `0x0017CB40(buffer, n)` reads n bits, 32 at most, from the byte pointer `+0x10` at the bit position `+0x04`, low
+    bits first, across up to five bytes, and keeps `value & mask[n]` from that table³.
+  - With end the old position with n added, it stores `end & 7` as the new bit position and moves the pointer and the
+    byte count `+0x00` on by `end >> 3`⁴. When the count is at least the size `+0x18` less 4, a
+    read that would end past the size fails, and an end of 0 answers 0⁵.
+  - A failed read, and an n above 32, set the count to the size, the pointer to null and the bit position to 1, and
+    answer -1⁶.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B9D7F`-`0x007B9DC9` |
+| ² | `0x007B9DAA`-`0x007B9DB2` |
+| ³ | `0x0017CB95`-`0x0017CC2E` |
+| ⁴ | `0x0017CC0B`-`0x0017CC37` |
+| ⁵ | `0x0017CB68`-`0x0017CB8C` |
+| ⁶ | `0x0017CC41`-`0x0017CC58` |
+
+</details>
 
 `0x007BA7E0(sync, page)` returns 0 when the sync state's `+0x08` has bit `0x80000000` set¹, and when
 fewer than 27 bytes, or fewer than the header and body the header announces, are buffered². It keeps the header length `27 + segments` in `+0x18` and the lacing values' total in
@@ -1019,6 +1404,22 @@ fewer than 27 bytes, or fewer than the header and body the header announces, are
 | ² | `0x007BA82E`, `0x007BA84C`, `0x007BA883` |
 | ³ | `0x007BA845`-`0x007BA877` |
 | ⁴ | `0x007BA891`, `0x007BA8B6` |
+
+</details>
+
+`0x007B9F80(page)` does nothing for a page of 0¹. It zeroes the header bytes `+0x16` to `+0x19` itself², then runs the sum over the header (pointer `+0x00`, length `+0x08`) and the body (pointer
+`+0x10`, length `+0x18`): for each byte, `table[(sum >> 24) ^ byte] ^ (sum << 8)`³. It stores
+the sum in the same four header bytes, low byte first⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B9F87` |
+| ² | `0x007B9FA4`-`0x007B9FB6` |
+| ³ | `0x007B9FB9`-`0x007BA020` |
+| ⁴ | `0x007BA022`-`0x007BA048` |
 
 </details>
 
@@ -1285,6 +1686,21 @@ runs its own; the one-time table set-up `0x0016F1F0` runs `0x00172580` and `0x00
 | `0x02EBA2F8` | `u32` | 0 (zero-filled tail of `.data`) | run-once word of `0x001740A0`, which fills the intra-predictor tables below | `0x0016F1F0` (`0x0016F24E`, `0x0016F268`, `0x0016F27C`; `0x0016F25D`, `lock inc`) | the same `lock cmpxchg` instructions |
 | `0x02EBA2E4` | `u32` | 0 (zero-filled tail of `.data`) | 1 once `0x0016F1F0` has run its two set-ups; it skips them while the word is not 0 | `0x0016F1F0` (`0x0016F28B`, 1) | `0x0016F1F0` (`0x0016F1F4`) |
 
+The set-up `0x00172680` guards with `0x02EBA2F4` is a processor probe: `cpuid` leaf 0, then leaf 1, then, when `ecx` holds
+both bits of `0x18000000`, `xgetbv`, and, when its low byte holds both bits of `0x6` and the highest leaf is 7 or
+more, leaf 7. The results go to the stack and to no other place¹. A caller that finds the word
+already taken calls `Sleep(0)` until it is 2².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0017269D`-`0x0017270D` |
+| ² | `0x0017271E`-`0x00172742` |
+
+</details>
+
 ### Intra-predictor tables
 
 `0x001740A0` stores the addresses of the intra-prediction functions in three tables: pairs from `0x02EBA310` to `0x02EBA378` and a third table of ten entries from `0x02EBA380`.
@@ -1320,6 +1736,76 @@ that names an address reads an entry of the third table after its first.
 | ² | `0x00174317`, `0x001743DC` |
 | ³ | `0x0017427F`-`0x0017428C` |
 | ⁴ | `0x00174407`-`0x00174414` |
+
+</details>
+
+Each predictor takes the destination in `rcx`, its stride in `rdx`, the row above in `r8` and the left column,
+gathered into an array, in `r9`. `0x001742D0` first gathers eight bytes down each of two columns, at `r9` and at its
+fifth argument, with the stride of its sixth argument, into two stack arrays¹. It then calls
+the chosen predictor once for each chroma plane: destination the seventh and then the eighth argument, the stride the
+ninth, the row above its second and then its third argument, and the matching array².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0017431C`-`0x001743D8` |
+| ² | `0x0017441C`-`0x00174442` |
+
+</details>
+
+`0x001790A0(above, left, left stride, mode, dst, dst stride, corner)` gathers four bytes down the left column into a
+stack array¹, copies the qword at `above` to the stack with the corner byte just before it², and calls entry `mode` of the table `0x02EBA380` with the destination, its stride, the copied
+row and the array³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001790B9`-`0x0017910A` |
+| ² | `0x0017910E`-`0x00179121` |
+| ³ | `0x00179125` |
+
+</details>
+
+`0x00149450` (the third pair's first entry) and `0x00149370` (third table, entry 1) write, for each row and column,
+`left[row] + above[col] - corner`, saturated to 0-255, the corner being the byte at `r8 - 1`. `0x00149450` writes a
+16x16 block two rows a pass, row i and row i + 8, in eight passes with aligned loads and stores¹; `0x00149370` writes the four rows of a 4x4 block².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0014945A`-`0x001494F7` |
+| ² | `0x00149370`-`0x001493DA` |
+
+</details>
+
+`0x00148C40` (the second entry of the pair taken when both flags are 1) fills an 8x8 block with one byte,
+`(sum of the 8 bytes above + sum of the 8 left bytes + 8) >> 4`, the 8 being the words at `0x03001DF0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00148C40`-`0x00148C9A` |
+
+</details>
+
+`0x00148AF0` (third table, entry 9) reads only the four left bytes b0 to b3 and extends them with b3. With
+`a(i) = (b[i] + b[i+1] + 1) >> 1` and `t(i) = (b[i] + 2 * b[i+1] + b[i+2] + 2) >> 2`, row k for k from 0 to 2 is a(k),
+t(k), a(k + 1), t(k + 1), and row 3 is b3 in all four bytes¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00148AF0`-`0x00148B5B` |
 
 </details>
 
@@ -1447,6 +1933,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x001FDF70`](yebis-ppfx-post-effects.md) (on yebis ppfx post effects) | is called by | [`0x00193AD0`](../Saving-Loading-And-Settings/settings-launcher.md) (on settings launcher)<br>[`0x001B4590`](../Menus-And-HUD/fonts.md) (on fonts) |
+| [`0x001FDF70`](yebis-ppfx-post-effects.md) (on yebis ppfx post effects) | is called by | [`0x00193AD0`](../Graphics/render-command-list.md) (on render command list)<br>[`0x001B4590`](../Menus-And-HUD/fonts.md) (on fonts) |
 
 </details>

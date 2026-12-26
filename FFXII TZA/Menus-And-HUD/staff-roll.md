@@ -365,7 +365,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x001EDEC0`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen) | is called by | [`0x002B7B80`](map-screens.md) (on map screens)<br>[`0x002BAF80`](widgets.md) (on widgets)<br>[`0x002BC3E0`](widgets.md) (on widgets)<br>[`0x002D2DB0`](widgets.md) (on widgets)<br>[`0x00366B80`](../Controls-And-Input/escape.md) (on escape) |
-| [`0x00249FD0`](../Game-Files-And-Data-Tables/ui-typed-lists.md) (on ui typed lists) | calls | [`0x003A1DB0`](../PhyreEngine/the-frame.md) Render command: submit current buffer and swap (on the frame) |
+| [`0x00249FD0`](../Game-Files-And-Data-Tables/ui-typed-lists.md) (on ui typed lists) | calls | [`0x003A1DB0`](../Graphics/authored-presentation-commands.md) Render command: submit current buffer and swap (on authored presentation commands) |
 | [`0x00249FD0`](../Game-Files-And-Data-Tables/ui-typed-lists.md) (on ui typed lists) | is called by | [`0x002B8EE0`](map-screens.md) (on map screens) |
 | [`0x002D8BB0`](staff-roll.md) | is called by | [`0x0053E0B0`](staff-roll.md) |
 | [`0x002DDC50`](battle-numbers.md) (on battle numbers) | is called by | [`0x003649A0`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps)<br>[`0x00366110`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps)<br>[`0x003F0170`](hud.md) (on hud)<br>[`0x00505570`](battle-numbers.md) (on battle numbers)<br>[`0x00505E00`](battle-numbers.md) (on battle numbers) |

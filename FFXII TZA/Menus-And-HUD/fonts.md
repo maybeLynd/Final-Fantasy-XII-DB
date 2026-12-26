@@ -275,6 +275,36 @@ The atlas fills row by row: `jp/font00` records 0-36 sit on row 0 and record 37 
 A `.ker` is these records to the end of the file. Pairs such as `('T', '.', -3)` and `('F', ',', -1)` show the first
 field is the left glyph; no file except `us/fontex_subtitle` has the reverse of such a pair.
 
+The reader `0x001B5230` relies on nothing but the file's end. It finds the font by the request's path key¹ and files one pair per 12 bytes through `0x001FDC10` while the read position is below the end²: there is no header, count, version or checksum, and with `size % 12` not 0 the last pair
+reads `12 - size % 12` bytes past the end, up to 11.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001B5243`-`0x001B5284` |
+| ² | `0x001B52A0`-`0x001B52CA` |
+
+</details>
+
+Its two messages, `Font data Load over buffer end data!!!` when the position does not land on the end and
+`Failed Load Kerning data` when no font has the key¹ or the font entry's `+0x28` pointer is null², go to the bare `ret` `0x0016D6A0` and are never shown³. A request whose data
+pointer at `+0x20` is null skips the walk and both messages⁴. It then frees the file⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001B5295` |
+| ² | `0x001B529E` |
+| ³ | `0x001B52CC`-`0x001B52E7` |
+| ⁴ | `0x001B52A7` |
+| ⁵ | `0x001B52EC`-`0x001B530F` |
+
+</details>
+
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
 | `+0x00` | `u32` | key | the hash of a resource path |
@@ -469,6 +499,18 @@ drawing, `0x002AC2F0` looks a pair up for every glyph that has a kerning code po
 | 2 | `0x001FDDD0` looks up `kern[current][previous]` and returns the adjustment, or 0. | `0x001FDDE6`, `0x001FDE24` |
 | 3 | `0x0017F8E0` returns `ceil(adjust / scale)`. | `0x001E9C17`, `0x0017F908` |
 | 4 | The draw loop `0x002A9F00` adds it to the pen before the glyph. | `0x002AA0D2`-`0x002AA0E8` |
+
+The lookup takes the previous glyph's code point whatever font it came from¹, so a glyph from another font
+can still be the left half of a pair.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001E9780` |
+
+</details>
 
 So the authored pairs apply as authored. The current glyph then becomes the previous one¹.
 
@@ -704,7 +746,7 @@ The same maps turn plain characters into text codes. Each holds one `u16` code p
 | `.ker` files | 34, 25 requested |
 | `.fex` files | 14, 12 requested |
 | glyph records | 22,440 in the 62 listed `.dat` files |
-| kerning pairs that can apply | 12,363 of the 26,816 requested, 8,167 of them non-zero |
+| kerning pairs with both glyphs in their own font | 12,363 of the 26,816 requested, 8,167 of them non-zero |
 | font ids | font00 1, fontex_expand 2, fontex_subtitle 3, fontguide 4, fontquest 5, fonttutorial 6, fontmonster 7, font_venus 11, font_bookman 13, font_iwa_g12 14, font_square 15, font_stf 17-22 |
 
 The `fontex_expand` lists are mostly `plan_map` keys (449 of 482 in `jp`) and the `fontex_subtitle` lists mostly

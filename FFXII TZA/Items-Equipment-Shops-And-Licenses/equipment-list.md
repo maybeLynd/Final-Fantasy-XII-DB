@@ -202,6 +202,9 @@ with its slot words `+0x50` as the loadout and with the free-copy test when `fla
 | `sources` | where the piece of equipment is obtained, one part per kind of source, with each shop's place and opening, how a scene gift is handed over, the trophy trade and the hunt reward, the treasure chests that hold it with the odds ("Where each piece of equipment comes from" above), or for a part moved to [`item-sources.tsv`](item-sources.tsv) its count; for the six guest weapons, `no source for the player` and who wears them; `-` for a row with no source |
 | `licence` | the licence squares that grant it, by name and node, or `no licence needed` ("The licence it needs" above) |
 
+The equipment section is byte for byte the same in the `battle_pack.bin` of all nine languages; only its place in the
+file differs, so take it from the pack's directory word `+0x38`.
+
 ## Related
 
 - [Equipment row: every field of a weapon, shield, armor, accessory or ammunition data row and its bonus record](equipment-row.md)

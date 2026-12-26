@@ -96,6 +96,20 @@ and the count is above 1² and zeroes the pair³.
 
 </details>
 
+The source of the copy is not the copy slot's second argument itself but the record `0x005F2DE0` answers for it; the
+destination is the third argument¹. The call of `0x00646C00(destination + 0x38, source + 0x38)`
+is a jump, so its answer is the slot's².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005CF616`-`0x005CF621` |
+| ² | `0x005CF624`, `0x005CF64B`-`0x005CF654` |
+
+</details>
+
 ### Segment overrides
 
 When the instance's word `+0x98` is non-zero, step *i* of the loop reads the instance's
@@ -132,10 +146,12 @@ ring buffer¹, whose data starts `0x10` bytes in.
   bytes before `palette`): `m_localToWorldMatrix` (`+0x08`) expanded from 4×3 to 4×4 as `0x006045E0`
   does, or the identity when there is no world matrix or bit `0x1` of `m_flags` (`+0x58`) is set. It then jumps to
   `0x005FF200`.
-- `0x005FF200(instance, palette)` fills entry *i* from the instance's matrix array at `+0x18`. With bit
-  `0x2` of `m_flags` set it copies the matrices as they are. Otherwise entry *i* is the product
- ¹ of the palette entry named by the mesh's index *i* (an `i32` array at mesh `+0x58`;
-  −1 names the world matrix) and the instance's matrix *i*.
+- `0x005FF200(instance, palette)` fills entry *i* from the instance's matrix array at `+0x18`. With bit `0x2` of
+  `m_flags` set it copies the matrices as they are. Otherwise entry *i* is the product¹ of the palette
+  entry named by the mesh's index *i* (an `i32` array at mesh `+0x58`; −1 names the world matrix) and the instance's
+  matrix *i*.
+- The loop goes up from 0 and reads the parent's entry as already filled, so a parent must come before its children;
+  nothing bounds the index².
 
 <details>
 <summary>Where in the code</summary>
@@ -143,6 +159,7 @@ ring buffer¹, whose data starts `0x10` bytes in.
 | | Code |
 |---|---|
 | ¹ | `0x00185100` |
+| ² | `0x005FF4F0`-`0x005FF502` |
 
 </details>
 
@@ -159,6 +176,22 @@ dynamicInstance)` adds up what one segment's draw needs. `flags` is the variant 
 - a dynamic mesh instance whose `+0x08` is set adds `dynamic`: `0x00670E00(that object, segment)` ×
   `0x88`, rounded up to 16, plus `0x80` when the segment's 16-byte record in its `+0x28` array has a
   non-zero `+0x0C`.
+  - `0x00670E00` reads the first index `+0x00` and the length `+0x04` of that 16-byte record and counts, over that many
+    `0x18`-byte entries of the object's `+0x18` array from the first index on, the entries whose first dword is 0
+   ¹. A length of 0 gives 0².
+  - The array base is used only when the first index is below the count `+0x10` with its bit `0x80000000` cleared;
+    otherwise the entries are read from a null base³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00670E0C`-`0x00670FD5` |
+| ² | `0x00670E3E`-`0x00670E41` |
+| ³ | `0x00670E1E`-`0x00670E38` |
+
+</details>
 
 `table` is `(n + 1) × 8 + 0x10` bytes rounded up to 16, where `n` is the variant entry's count at
 `+0x28`, plus the resource parameters¹ among the parameter buffer's definitions
@@ -172,6 +205,45 @@ dynamic object. `total` includes `table`. All three counts have bit `0x80000000`
 |---|---|
 | ¹ | `0x005FD5F0` |
 | ² | `0x005EB431`, `0x005EB436`, `0x005EB46A` |
+
+</details>
+
+The table that `0x0060C020` fills is a count and then the addresses of use counters.
+`0x005F08E0(buffer, definitions, out)` adds one address for each definition whose type `0x005FD5F0` accepts: it reads the
+value stored at the definition's `+0x10`, a type and an index `i`, and picks the counter by that type¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005F0920`-`0x005F0B46` |
+
+</details>
+
+| Stored type | Object | Records | Counter |
+|---|---|---|---|
+| `0x13`, `0x4A`, `0x90`, `0x91` | value `+0x10` | `+0x20`, `0x10` bytes | record `+0x0C` |
+| `0x42` | value `+0x10` | `+0x38`, `0x58` bytes | record `+0x38` |
+| `0x44` | value `+0x10` | `+0x38`, `0x40` bytes | record `+0x20` |
+| `0x14`, `0x15`, `0x48`, `0x49`, `0x4B`, `0x4C` | value `+0x10` | `+0x20`, `0x28` bytes | record `+0x20` |
+| `0x4C` without `+0x10` | value `+0x20` | none | object `+0x04` |
+| the same six types without those | value `+0x18` | `+0x28`, `0x48` bytes | record `+0x20` |
+| `0xDE`-`0xE1` | value `+0x10` | `+0x28`, `0x48` bytes | record `+0x20` |
+| `0xE2` | value `+0x10` | `+0x20`, `0x48` bytes | record `+0x20` |
+
+Any other stored type and a null object add nothing. `0x0060C020` itself can add two addresses that `n` leaves out: the
+counter of the per-camera block¹ and, without a dynamic index data block, that of the segment's
+own index data block². The table needs at most `n + 2` addresses, and the size above has room
+for the count and all of them. The same counter can be there twice and is then counted twice.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0060C077`-`0x0060C08F` |
+| ² | `0x0060C12D`-`0x0060C17F` |
 
 </details>
 
@@ -189,16 +261,25 @@ dynamic object. It stores `table` last² and adds it to `total`³.
 
 </details>
 
-`0x00600B30(renderer, total, blocks)` tests the renderer's parameter ring (`+0x28` start, `+0x30` end,
-`+0x38` cursor, `+0x40` limit) for `total` bytes and its render-block ring (`+0x50`, `+0x58`, `+0x60`,
-limit `+0x68`) for `blocks` × `0x80` bytes, and stores nothing. `blocks` is the variant entry's `+0x08`
-count. It returns false when either ring fails, and true otherwise:
+`0x00600B30(renderer, total, blocks)` tests the renderer's parameter ring (`+0x28` start, `+0x30` end, `+0x38` cursor,
+`+0x40` limit) for `total` bytes and its render-block ring (`+0x50`, `+0x58`, `+0x60`, limit `+0x68`) for `blocks` ×
+`0x80` bytes, and stores nothing. The size of the blocks is kept in 32 bits¹. `blocks` is the variant
+entry's `+0x08` count. It returns false when either ring fails, and true otherwise:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00600B82` |
+
+</details>
 
 - A request that fits before the ring's end fails when the cursor is at or before the limit and
   cursor + size passes it¹.
-- A request that has to wrap to the start, or is larger than the whole ring, fails whenever the cursor
-  is at or before the limit². With the limit behind the cursor it passes,
-  whatever start + size is, so the wrapped block can run past the limit.
+- A request that has to wrap to the start, or is larger than the whole ring, fails whenever the cursor is at or before
+  the limit². With the limit behind the cursor it passes, whatever start + size is, so the
+  wrapped block can run past the limit, and true is no promise that the block fits.
 
 <details>
 <summary>Where in the code</summary>
@@ -251,6 +332,76 @@ mesh instance.
 
 </details>
 
+`0x00609D80` goes through the variant entry's stream definitions (count `+0x28`, `0x18` bytes each at `+0x30`). It gives
+each the first stream of the dynamic groups whose `+0x08` type pointer is the definition's. It writes the data block,
+the stream and a zero buffer index into the per-instance block at the definition's `u16 +0x10`¹. Its result has one bit per definition supplied, in their order.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00609EA0`-`0x00609F14` |
+
+</details>
+
+The record `out` + `0x30` names is an index block built after the groups in the per-instance block¹. Its count is the size of the signed `+0x0C`: a positive value means 4-byte indices (type 8),
+a negative one 2-byte indices (type 12).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00609F54`-`0x00609FD6` |
+
+</details>
+
+That block is a `PIndexDataBlockD3D11` from `0x00662A80`, with one empty buffer record and byte `+0x0D` 3; `0x00609D80`
+then sets its type, count, size and byte `+0x0E` to 4, and gives it no Direct3D buffer¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00662A8F`-`0x00662ABA`, `0x00609FBE`-`0x00609FD6` |
+
+</details>
+
+`0x0060A010` then supplies the definitions whose bit is still clear, in two rounds:
+
+- For each vertex input of the pass (`0x48`-byte pass record, count `+0x38`, pointers at `+0x40`) it takes the open
+  definition with the input's type, the word `+0x14` equal to the input's `+0x10` and the same name. Failing that it
+  takes the first of that type whose byte `+0x17` is the input's `+0x12`¹. It gets the first
+  stream of the type whose byte `+0x11` is the input's `+0x13`².
+- Every definition still open gets the first stream of its type³. When there is none the
+  function returns `0x13`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0060A100`-`0x0060A19A` |
+| ² | `0x0060A1D0`-`0x0060A231` |
+| ³ | `0x0060A27A`-`0x0060A3A9` |
+
+</details>
+
+In both rounds a segment `+0x28` below a data block's stream count limits the search in that block to that one stream¹. A match stores the data block, the stream and the data block's `+0x18`
+as the buffer index².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0060A20A`-`0x0060A212`, `0x0060A2DA`-`0x0060A2E2` |
+| ² | `0x0060A358`-`0x0060A362` |
+
+</details>
+
 For each parameter it walks, `0x00602EA0` reads the type byte `+0x03`¹ and handles types `0x30` and
 `0x31`. Any other type prints the type-id message at `0x00D4B3C8`² once,
 setting the byte `0x02CE9D9C`³, and the walk goes on to the next parameter⁴.
@@ -281,14 +432,63 @@ parameter ring and passes everything to `0x0060C020`, which writes the segment's
 
 </details>
 
+`0x0060C020` writes one `0x80`-byte block for each `0x2C0`-byte record of the variant entry (`+0x10`, count `+0x08`),
+without the first when its last argument is non-zero and there are two or more¹. The opcode is
+`0x01`, or `0x02` when its ninth argument is not 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0060C1B3`-`0x0060C1C9` |
+| ² | `0x0060C274` |
+
+</details>
+
+The blocks share one table of the resources they use, a count and then pointers to counters. `0x0060C020` adds the
+number of blocks to each counter¹, and the render thread takes 1 off for each block, drawn or
+not².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0060C1D6`-`0x0060C1F2` |
+| ² | `0x0060A66A`-`0x0060A693` |
+
+</details>
+
+Neither the table nor the blocks are tested for a null answer of their ring¹, so a
+draw depends on the free-space test `0x00600B30` above.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0060C1AF`, `0x0060C250`-`0x0060C279` |
+
+</details>
+
 ### The per-instance shader parameters
 
-`0x00600F30(renderer, draw, lights, extra)` takes `variant entry +0x38` + `extra` bytes from the
-renderer's parameter ring (wrapping to the start when the cursor would pass the end), writes the
-block's size (`+0x38`, without `extra`) into its first `u32`, and returns it, or null when it does
-not fit. It then walks the variant entry's parameter definitions (`PShaderParameterDefinition`,
-`0x18` bytes; count `+0x18`, array `+0x20`) and computes a value for each by its `m_parameterType`
-(`+0x02`).
+`0x00600F30(renderer, draw, lights, extra)` takes `variant entry +0x38` + `extra` bytes from the renderer's parameter
+ring (wrapping to the start when the cursor would pass the end), writes the block's size (`+0x38`, without `extra`)
+into its first `u32`, and returns it.
+
+When it does not fit from the start either, it returns null and leaves the cursor at the ring's start¹. It then walks the variant entry's parameter definitions (`PShaderParameterDefinition`, `0x18`
+bytes; count `+0x18`, array `+0x20`) and computes a value for each by its `m_parameterType` (`+0x02`).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00600FFE`-`0x0060101F` |
+
+</details>
 
 The top three bits of `+0x12` pick the light: entry 0–3 of the light record `lights` (the four
 pointers and the count at `+0x20` that `NUM_LIGHTS` fills). The low 13 bits are the size and `+0x10`
@@ -348,12 +548,26 @@ The shadow types read the light's `m_shadowCaster` and its `PShadowSplit` record
 - `0xD3`–`0xD6`: the matrix at `+0x80` of split 0–3. With `m_dataType` (`+0x03`) `0x30` it is
   written as 4×3 (the first three floats of each row), otherwise 4×4. A split the caster lacks logs
   `Shadow split transform %d requested by shader; shadow caster only has %d splits.`.
-- `0xD7`: the matrices of all splits, up to `m_arrayElementCount` (`+0x00`), written straight into
-  the block at the offset, 4×3 or 4×4 the same way.
+- `0xD7`: the matrices of all splits, up to `m_arrayElementCount` (`+0x00`), written straight into the block at the
+  offset, 4×3 or 4×4 the same way.
+- For `0xD7` the size and offset of the definition are tested as for a copy¹, but a
+  failed test only makes the destination null²: the matrices are still
+  written, to address 0 and up. Without a light the number of matrices written is `m_arrayElementCount`, so a count
+  above the declared size writes past the parameter.
 - `0xD9`–`0xDC`: the shadow map of split 0–3 as a texture capture record `{0x42, map texture +0x0C,
   caster +0x58, texture}`, the map taken from split `+0xC0`. A split with no map logs `Error: shadow
   caster has no shadow map for this split.` once (byte `0x02CE9D9D`); a map whose byte `+0x08` is set
   gives a null texture.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0060202D`, `0x006021DE`-`0x006021F9` |
+| ² | `0x00602025`-`0x0060202B`, `0x006021E3`-`0x006021F4` |
+
+</details>
 
 With no light, `0xD3`–`0xD6` write the identity, `0xD7` writes identity matrices for the whole array,
 and `0xD9`–`0xDC` a record with a null texture.
@@ -391,17 +605,30 @@ stream of a type, the test `SKINNING_ENABLED` uses.
 
 </details>
 
-`0x00600BE0(list, type)` returns the first `0x18`-byte record of a list (count `+0x28`, array `+0x30`)
-whose `+0x00` is `type`, or null for a null type; `0x006718B0` uses it to decide which of a segment's
-stream groups get a data block of their own. It also returns null when no record matches¹, and masks bit `0x80000000` of the count².
+`0x00600BE0(list, type)` returns the first `0x18`-byte record of a list (count `+0x28`, array `+0x30`) whose `+0x00` is
+`type`, or null for a null type; `0x006718B0` uses it to decide which of a segment's stream groups get a data block of
+their own. A group starts at the segment's first entry and at each later one whose first dword is 0¹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00600C0E` |
-| ² | `0x00600BEC` |
+| ¹ | `0x00671934`-`0x0067195E` |
+
+</details>
+
+Each group takes a `0x88`-byte slot, but one without a listed type gets a null pointer in the output¹. The number of groups is that of `0x00670E00` when the segment's first entry has a 0 there.
+`0x00600BE0` also returns null when no record matches², and masks bit `0x80000000` of its list's count³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00671A81`-`0x00671AD2` |
+| ² | `0x00600C0E` |
+| ³ | `0x00600BEC` |
 
 </details>
 
@@ -592,7 +819,18 @@ The structures below are the ones the mechanisms above use.
 ## Operations
 
 - `0x0060EC30(instance, value)` writes `value` to `+0x28` of every segment of the mesh at the object's
-  `+0x00`. The game's `0x001E5540` calls it for each object in its list at `+0x18`.
+  `+0x00`. The game's `0x001E5540` calls it for each object in its list at `+0x18`. The value it hands on is its fourth
+  argument, and it first stores its second and third arguments, two floats, at its own `+0x1FC` and `+0x200`; the list
+  runs from `+0x18` to `+0x20`, 8 bytes an object¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001E5554`-`0x001E55A4` |
+
+</details>
 
 ## State
 

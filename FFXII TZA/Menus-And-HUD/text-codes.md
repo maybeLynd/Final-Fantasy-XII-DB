@@ -285,6 +285,20 @@ The four blank control bytes scale with the text size and letter spacing¹.
 
 </details>
 
+Each also clears the previous glyph¹, and so does the page end `0x03`², so no kerning applies
+across them. A change of font does not clear it: `0x001E9D20` leaves it alone, and the next glyph is looked up in the
+new font with the old glyph as its left half ([Fonts](fonts.md)).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002ACCDE` |
+| ² | `0x002AC6C5` |
+
+</details>
+
 ### Layout and size escapes
 
 | Escape | Does |
@@ -305,7 +319,7 @@ The four blank control bytes scale with the text size and letter spacing¹.
 
 | Escape | Does |
 |---|---|
-| `0F )` | the text colour; 0 is the default grey `0x80808080` (`0x002AD3F7`) |
+| `0F )` | the text colour, red, green and blue only; 0 is the default grey (`0x002AD3F7`); below |
 | `0F +` | a render-state byte, sent to the draw packet (`0x002AD821`-`0x002AD86F`) |
 | `0F .` | inserts an argument of the message: a string, or a number through `0x002AE610` (`0x002AD8F9`) |
 | `0F -` | draws a number with up to 8 digits (`0x002AD8AB`, `0x002AE610`) |
@@ -315,6 +329,46 @@ The four blank control bytes scale with the text size and letter spacing¹.
 | `0F 40`-`0F 6B` but `0F V` and `0F _` (below) | an inline icon: the letter picks the sprite; R, S, Z, `[` and `\`, and every icon while `0x001E0C10()` answers non-zero, follow the controller type (`0x002AEB20`, `0x002AEC11`, `0x009165F0`, `0x00916670`) |
 | `0F *` | ruby text: a short text drawn at 0.65 of the size (`0x009166F0`), centred above the next bytes (`0x002AD47C`) |
 | `0F !` | switches to the alternate font record (`0x002AD151`) |
+
+The code carries an alpha byte too, but the interpreter puts the old alpha back after it¹, so
+a colour code never changes the alpha. The byte counts only in the test for 0, which looks at all four²:
+`00 00 00 00` is the default grey, and black with any other alpha is black.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002AD3F7`, `0x002AD45D` |
+| ² | `0x002AD40A` |
+
+</details>
+
+A colour other than 0 also clears the low four bits of the text's state byte `+0x9F` and keeps the old byte at `+0xA8`
+when nothing is kept there yet (`0xFF`). Colour 0 brings the kept byte back, and the high four bits stay in both cases¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002AD438`-`0x002AD451`, `0x002AD78B`-`0x002AD7A1` |
+
+</details>
+
+The byte after `)` holds the number of colour bytes in its bits `0x7`, and the top bits of the first five from bit
+`0x8` up. With a number of 0 the next byte is an index into the font pack's colour table¹, and all four
+bytes come from there².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0039BA00` |
+| ² | `0x003FFBE9`-`0x003FFC15` |
+
+</details>
 
 `0x002AEB20(state, text, pen)`, text being the address of the text pointer, takes the icon as the letter `[[text]]` less
 `0x40`, and a value from `0x20` goes through `0x002AB8F0(icon)`, after which the variant bit is 0¹. The icons `0x12`, `0x13`, `0x1A`, `0x1B` and `0x1C`, and every icon while `0x001E0C10()`² answers non-zero, are the first group: they take a sprite from the table `0x009165F0` when `0x001E0C30()`
@@ -805,7 +859,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x001EDDA0`](../Graphics/effect-lifecycle.md) (on effect lifecycle) | is called by | [`0x0025DF00`](../Characters-And-Objects/field-runtime.md) World actor: update runtime and script execution state (on field runtime) |
+| [`0x001EDDA0`](../Graphics/effect-element-runtime.md) (on effect element runtime) | is called by | [`0x0025DF00`](../Characters-And-Objects/field-runtime.md) World actor: update runtime and script execution state (on field runtime) |
 
 **Party** (explained on [player movement](../Movement-And-Pathfinding/player-movement.md))
 

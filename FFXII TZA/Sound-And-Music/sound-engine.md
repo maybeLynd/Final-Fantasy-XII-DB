@@ -62,6 +62,19 @@ A source voice holds up to eight send slots (destination and gain, 16 bytes each
 (`+0x270`). Its open call `0x007E0980(voice, rate, channels, format, buffer, callback, sends, effects)` refuses more than
 eight channels or format 0 and sets state 1.
 
+The call stores the rate at `+0x94`, the channels at `+0xAC`, the format at `+0x90`, the buffer at `+0x210` and the
+callback at `+0x88`. Each list comes with a count: the send count goes to `+0x268` and that many 16-byte sends to
+`+0x218`, the effect count to `+0x290` and that many pointers to `+0x270`. The answer is 0, and -1 for a refusal¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E0983`-`0x007E0A36` |
+
+</details>
+
 ### One tick of a source voice
 
 The voice pass calls `0x007E0B60` once per 256-frame block for every live source voice:
@@ -79,6 +92,22 @@ The voice pass calls `0x007E0B60` once per 256-frame block for every live source
 
 A source voice queues at most two buffers. `0x007E0A40` refuses a third, and refuses a byte count that is not a whole
 number of frames (`(format 1 ? 2 : 4) x channels` bytes).
+
+`0x007E0A40(voice, buffer, bytes, value, position)` also answers -1 while the state `+0x80` has no bit other than `0x4`
+set¹. With no buffer queued it stores the position as a double at `+0x98`². Under the critical section `+0x58` it fills the 32-byte entry at
+`+0xC0 + 0x20 * ((+0xB4 + +0xB0) % 2)`: the buffer at `+0x00`, the byte count at `+0x08`, the position at `+0x10` and
+the value at `+0x18`. It raises the count `+0xB0` and answers 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E0A4E`-`0x007E0A64` |
+| ² | `0x007E0AB8`-`0x007E0AC5` |
+| ³ | `0x007E0ACD`-`0x007E0B37` |
+
+</details>
 
 ### Where samples come from
 
@@ -103,6 +132,17 @@ the HCA decoder¹ or the Vorbis stream². The feed below runs the block decoders
 | 3 | Ogg Vorbis | `0x007F6750` |
 | 7 | CRI HCA, to float | `0x001242F0` |
 
+`0x007F7350(a, b)` answers `(2 * a) / b - 12`, in unsigned integers¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007F7353`-`0x007F735B` |
+
+</details>
+
 Any other codec prints "Voice::Initialize failed no support format!!! %d"¹ and the voice does not play.
 Every voice gets a `SimpleFilter` as effect 0²; a sound effect of type 6 adds a `Flanger`³,
 and a music whose header is version 1 or later with bit `0x1` of `+0x0A` set adds a `GranularPitchShift`⁴, built bypassed; no shipped music sets that bit. The sends go to the bus the sound header names, or to a master
@@ -121,16 +161,74 @@ port, falling back to port 1⁵.
 
 </details>
 
+The voice's constructor `0x007E9FA0` writes the classes `0x01CB92A8`, `0x01CB92B8` and `0x01CB92D8` at `+0x00`, `+0x08` and
+`+0x10`, initialises the critical section `+0x18`, zeroes the qwords `+0x40` to `+0x70` except `+0x58`, which gets the
+class `0x01CB4E88`, and builds the filter at `+0x80` with `0x007D9530`¹. It sets the loop flag
+`+0x120` to 1 and zeroes the four qwords from `+0x100` and the `0x340` bytes from `+0x128`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E9FAA`-`0x007EA003` |
+| ² | `0x007EA00A`-`0x007EA03D` |
+
+</details>
+
 The feed `0x007EAA60` runs from the voice's buffer callback `0x007ED4C0`:
 
-1. While the source voice holds fewer than two buffers and the end flag `+0x12C` is clear, it decodes one buffer.
-2. It queues the buffer with the running sample position `+0x130` (`0x007EB95B` on failure).
-3. With the loop flag `+0x120` set it wraps over the material's loop region `+0xC`-`+0x10`; otherwise the end of the
-   data sets `+0x12C`.
-4. For an in-memory HCA material whose header byte `+0xD` is set, each frame byte is first XORed with the 256-byte table
-   `0x01F41D30`.
+| Step | What happens | Where in the code |
+|---|---|---|
+| 1 | While the source voice holds fewer than two buffers and the end flag `+0x12C` is clear, it decodes one buffer. |   |
+| 2 | It queues the buffer with the running sample position `+0x130` (`0x007EB95B` on failure). |   |
+| 3 | With the loop flag `+0x120` set it wraps over the material's loop region `+0xC`-`+0x10`; otherwise the end of the data sets `+0x12C`. |   |
+| 4 | For an in-memory HCA material whose codec header has byte `+0x00` at least 1 and byte `+0xD` set, each frame byte is first XORed with the 256-byte table `0x01F41D30`. Byte `j` of the material's data takes the entry `(material byte +0x1C + j) & 0xFF`, so the count runs on from frame to frame. | `0x007EAEE2`-`0x007EAF58` |
+
+The codec header stands at material + its `u16 +0x02`, and the HCA file's own header at the codec header plus the byte
+`+0x01`, `0x10` in all music. All 348 music materials have the XOR byte set, with 248 different start values.
+
+An HCA material plays fewer samples than its frames hold. The `fmt` chunk gives the frame count, the samples to drop
+at the start and those to drop at the end, which `0x001220D0` returns from decoder `+0x0C`, `+0x10` and `+0x14`. Without
+a loop the voice plays `frames × 1024 - start - end` samples¹. A start later in the material
+skips whole frames and then the rest of the first one².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007EC225`-`0x007EC243` |
+| ² | `0x007EC2B3`-`0x007EC2DF` |
+
+</details>
+
+With the material's loop in use, the count comes from the decoder's own loop instead¹. `0x001221B0` stores the samples to skip and the samples left at decoder `+0xF8` and `+0x100`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00122130`; `0x007EC301`-`0x007EC350` |
+
+</details>
 
 When the voice has ended and its source voice is empty, `0x007ED4C0` sets the voice's state to 4.
+
+The callback works under the voice's critical section `+0x18` and does nothing in state 4¹.
+Before the feed, for a bank (`0x007B2470` of the handle `+0x48`) whose slot 1 answers 2 and a material whose header byte
+`+0x05` is 1 or 2, it runs `0x007E4860(0x007E2EB0(bank, voice), the callback's second argument)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007ED4CE`-`0x007ED4DC` |
+| ² | `0x007ED4E2`-`0x007ED532` |
+
+</details>
 
 ### The voice's controls
 
@@ -152,9 +250,49 @@ A `Voice` keeps its source voice at `+0x68` and a state at `+0x70`: 1 once open,
 | effect value | `0x007EDB10` | sets a value of effect 1, 2 or 3 at `+0x108` |
 | sends | `0x007EDAF0`, `0x007EDE70`, `0x007EE470` | set a send level on the source voice (its slot 16); `0x007EE470` can scale the current one |
 
+`0x007D99A0(value)` answers `[0x01F41D24] * powf(10.0, (1.0 - value) * [0x01F41D2C])`, both factors being floats¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007D99A4`-`0x007D99C5` |
+
+</details>
+
+`0x007EA9C0` answers -1 for a voice with no source voice `+0x68` or in state 4¹. With
+a true flag it sets the parameter only when slot 1 of the object at `+0x88` answers true, through slot 2 of the filter
+`+0x80` with `0x400`, the value `(float)0x007AED00() * 0.5` and 0.0². It answers 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007EA9CA`-`0x007EA9DB`, `0x007EAA4C` |
+| ² | `0x007EA9E1`-`0x007EAA26` |
+| ³ | `0x007EAA33`-`0x007EAA3F` |
+
+</details>
+
+`0x007EDAF0(voice, n, level)` is a jump to slot 16 of the source voice with the send number `n + 1` and the level, and
+`0x007EDE70(voice, level)` the same with the send number 0; each answers -1 with no source voice¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007EDAF0`-`0x007EDB0A`, `0x007EDE70`-`0x007EDE86` |
+
+</details>
+
 A value that is not a finite number prints "set invalid volume!!", "set invalid pitch!!", "set invalid lowpass value!!"
 or "set invalid granular pitch value!!". `0x007EBA40` gives a time read from the source voice, and `0x007EE430` and
-`0x007EE450` pass two values on to it¹.
+`0x007EE450` pass two values on to it¹. `0x007E2660` stores its dword argument at the source
+voice's `+0xA8` and answers 0 while the state `+0x80` has a bit other than `0x4` set, and answers -1 without a store
+otherwise².
 
 <details>
 <summary>Where in the code</summary>
@@ -162,12 +300,27 @@ or "set invalid granular pitch value!!". `0x007EBA40` gives a time read from the
 | | Code |
 |---|---|
 | ¹ | `0x007E2660`, `0x007E2680` |
+| ² | `0x007E2660`-`0x007E2675` |
+
+</details>
+
+`0x007E2680` stores `-n` of its integer argument n as a double at `+0xA0` and answers 0 while the state is not 0, and
+answers -1 otherwise¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E2680`-`0x007E26A1` |
 
 </details>
 
 The decoders read an in-memory material through three callbacks `Voice::Initialize` hands them: `0x007EE730` copies
 whole frames from the read position `+0x138`, `0x007EE7C0` sets that position and `0x007EE900` returns it. A streamed
 material is read through `0x007EE800`, which takes the bank's stream for this voice¹.
+`0x007EE7C0(voice, offset, mode)` stores the offset in mode 0, adds it to the position in mode 1, and in mode 2 stores
+the dword `+0x18` of the object at `+0x60` less the offset; any other mode changes nothing, and the answer is always 0².
 
 <details>
 <summary>Where in the code</summary>
@@ -175,6 +328,7 @@ material is read through `0x007EE800`, which takes the bank's stream for this vo
 | | Code |
 |---|---|
 | ¹ | `0x007E2EB0`, `0x007E31B0` |
+| ² | `0x007EE7C3`-`0x007EE7F6` |
 
 </details>
 
@@ -183,6 +337,7 @@ material is read through `0x007EE800`, which takes the bank's stream for this vo
 `HCAMixerVoice` (slot 1 `0x007DD040`) mixes several HCA inputs through the CRI mixer `0x00121D40` into one source voice.
 It is built only by `0x007DCD70`, the only writer of `[0x02EAE088]`, when the configuration's `hcam` flag is set. A voice
 joins it instead of opening its own source voice only when its HCA header byte `+0xC` is set¹.
+`0x007DCAA0(a, b)` is a jump to `0x007DCAC0([0x02EAE088], a, b)`².
 
 <details>
 <summary>Where in the code</summary>
@@ -190,6 +345,7 @@ joins it instead of opening its own source voice only when its HCA header byte `
 | | Code |
 |---|---|
 | ¹ | `0x007DCAA0` |
+| ² | `0x007DCAA0`-`0x007DCAAD` |
 
 </details>
 
@@ -211,7 +367,8 @@ whose nodes `0x007DCC60` builds.
 ### The external source
 
 `ExternalSourceVoice` (slot 1 `0x007B93A0`) is a voice its caller feeds with 16-bit buffers through `0x007B93E0`.
-`0x006794D0` is its only creator; it opens it at 48000 Hz with three buffers of 48000 frames each¹.
+`0x006794D0` is its only creator; it opens it at 48000 Hz with three buffers of 48000 frames each¹. The voice is opened by `0x007A4930(object + 8, 48000, channels, 1, object, 0, -1)`, and each of
+the three buffers, kept at `+0x10`, `+0x18` and `+0x20`, holds `2 * channels * 48000` bytes².
 
 <details>
 <summary>Where in the code</summary>
@@ -219,6 +376,19 @@ whose nodes `0x007DCC60` builds.
 | | Code |
 |---|---|
 | ¹ | `0x006794FC`-`0x00679533` |
+| ² | `0x006794DD`-`0x0067953C` |
+
+</details>
+
+The creator then runs `0x005CD5E0` on the object's `+0x30`, zeroes the dword `+0x28` and the bytes `+0x40` and `+0x5C`,
+and ends in a jump to `0x005CD500` on the object's `+0x48`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00679538`-`0x00679562` |
 
 </details>
 
@@ -261,11 +431,95 @@ The driver's start-up `0x007AEF30` fixes the mix format:
 | Setting | Value |
 |---|---|
 | rate | 48000 Hz (`0x007AC691`) |
-| channels | 8 (`0x007AC698`); any other count is refused with "enable SIMD, need rendering channel 8" |
+| channels | 8 (`0x007AC698`); a count below 8 is refused with "enable SIMD, need rendering channel 8", a count above 8 without it (`0x007AEF4B`-`0x007AEFD7`) |
 | frames per block | 256 (`0x007A4F46`) |
 | source voice pool | the sum of three start-up counts, each capped: `min(+0x20, 2 x ([0x02EAD3E8] + 32)) + min(+0x24, 128) + min(+0x28, 32)` of the start-up block, unsigned (`0x007A4EC0`-`0x007A4EFD`) |
 | buses | the root bus (busIndex 0) is a master voice (`0x007AE930`, `0x007ACAA9`-`0x007ACAC7`); each other `bus ` record is a submix (`0x007AEC10`, `0x007ACB1A`); the shipped chunk has one bus, `Master`, so no submix is built |
 | masters | one (`0x02EAD358`); a second (`0x02EAD360`) only with start-up byte `+0x1C` set, which is 0 |
+
+`0x007AEF30(block)` reads the channels from the block's dword `+0x04` and answers -1 for more than 8¹. It then zeroes the two master cells². For fewer than 8 it formats the text at
+`0x01CB4A00` with `0x0019C5D0`, appends a line end, passes it to `OutputDebugStringA` and `0x007A5570(2, text)` and answers
+-1³. For 8 it keeps the rate `+0x00` at `0x02EAD348`, 8 at `0x02EAD34C`, the frames `+0x08` at
+`0x02EAD354` and `frames << 5` at `0x02EAD350`, and starts the device with `0x007DDED0`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AEF4B`-`0x007AEF5E` |
+| ² | `0x007AEF6E` |
+| ³ | `0x007AEF7B`-`0x007AEFD7` |
+| ⁴ | `0x007AEFDC`-`0x007AF080` |
+
+</details>
+
+The block handed to `0x007DDED0` holds the rate, 8, the callbacks `0x007AF740` and `0x007AF570`, the frames, the start-up
+dwords `+0x14` and `+0x18` and the byte `+0x1C`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AEFDC`-`0x007AF07C` |
+
+</details>
+
+Each master is `0x60` zeroed bytes from `0x007AD550(0x60, 1)` with its port number in the first dword: port 1 always and
+port 2 only with the byte `+0x1C` set¹. Its dword `+0x5C` is zeroed. With
+`unit = 0x007DDD60(port) * 4`, the 4 being entry 2 of {0, 2, 4}, which `0x007E3260` always picks, its buffer size `+0x58`
+is `size = (int)(frames * 0x007DDE20(port) * 1.1 / rate * unit)` and then `size - size % unit`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AF085`-`0x007AF0E8` |
+| ² | `0x007AF0FA`-`0x007AF17E` |
+
+</details>
+
+Four zeroed buffers of that size from `0x007AD460(0x10, size, 1)` go to `+0x38` to `+0x50`, the float `+0x10` is 1.0 and
+`+0x14` to `+0x33` are zeroed¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AF181`-`0x007AF1D5` |
+
+</details>
+
+Two zeroed buffers of `4 * [0x02EAD34C]` bytes go to `0x02EAD378` and `0x02EAD380`¹. The count of
+both pools is the masters built plus the start-up dwords `+0x0C` and `+0x10`:
+`0x007DF790(0x02EAD200, [0x02EAD350], count, 1, 0x10)` and `0x007DF790(0x02EAD250, 0x2B8, count, 1, 0x10)`, `0x2B8` being the
+largest of `0x78`, `0xD0` and `0x2B8`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AF1E2`-`0x007AF255` |
+| ² | `0x007AF257`-`0x007AF2DA` |
+
+</details>
+
+It builds the list `0x02EAD2A0` with `0x007AED10` and the dword `+0x0C` and the list `0x02EAD2D0` with `0x007AEE20` and the
+dword `+0x10`, deletes every node of the allocated list from `0x02EAD310` through its slot 0 with the argument 1, zeroes
+`0x02EAD308`, `0x02EAD390`, `0x02EAD310` and `0x02EAD318`, and answers 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AF2DF`-`0x007AF347` |
+
+</details>
 
 The device asks for each block through `0x007DF690`, which runs `0x007AF740` under the lock `0x02EAE0B0`:
 
@@ -364,6 +618,22 @@ The masters and buses take their blocks from the same pool `0x02EAD250`. `0x007A
 of an output port (`0x007DF930`, then `0x007DFB20` with a buffer from `0x02EAD200`), and `0x007AEC10` builds a submix
 (`0x007DFF20`, then `0x007E0130`; `0x007DFF80` frees its two buffers) and links it into `0x02EAD2D0`.
 
+Under the critical section `0x02EAD1B0`, `0x007AE930` looks for the port in the two entries of the table `0x02EAD358`,
+comparing each entry's first dword with its fifth argument, and answers -1 when an empty entry comes first or neither
+matches¹. On a match it takes a block from `0x02EAD250` with `0x007DF750` and builds it with
+`0x007DF930`, the master being 0 when no block is free, and keeps the master at the entry's `+0x08`. It opens it with
+`0x007DFB20(master, a block of 0x02EAD200, second, third, fourth)`, stores the master at `out` and answers 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AE952`-`0x007AE99A` |
+| ² | `0x007AE9CC`-`0x007AEA19` |
+
+</details>
+
 The voice pass `0x007B0000` runs once per block:
 
 | Step | What happens | Where in the code |
@@ -373,13 +643,38 @@ The voice pass `0x007B0000` runs once per block:
 | 3 | It finishes the submixes and then the masters. | `0x007E01F0`<br>`0x007DFBB0` |
 
 A source voice moves from open (1) to playing (3, slot 3 `0x007E2710`) or paused (2, slot 4 `0x007E2760`), and stop (slot 5
-`0x007E07F0`) sets 4, which the next pass retires.
+`0x007E07F0`) sets 4, which the next pass retires. Both moves are made under the critical section `+0x08` and are
+refused with -1 while the state has no bit other than `0x4` set, that is in state 0 and after a stop; otherwise they
+answer 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E2724`-`0x007E274A`, `0x007E2774`-`0x007E279A` |
+
+</details>
 
 ### The command queue
 
 Game calls do not touch voices directly; they post actions. A poster takes an action from the free list `0x02EAD028`
-(`0x007AB460`; when no action is left it prints "Action exhausted!!") and appends it with `0x007AB550`. The driver thread
+(`0x007AB460`; when no action is left it prints "Action exhausted!!") and appends it with `0x007AB550`. `0x007AB550(action)`
+answers `0xFF000001` and queues nothing when there is no free cell at `0x02EAD050`. Otherwise the action goes to the
+cell's `+0x08`, the cell becomes the first queued one `0x02EAD058` when the queue is empty and follows the last one
+`0x02EAD060` when it is not, the count `0x02EAD06C` is raised and the answer is 0.
+
+Both paths leave the critical section `0x02EAD070`¹. The driver thread
 drains the queue in order in `0x007AB5C0`, by the action's type through the 54-entry jump table `0x007AC080`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AB556`-`0x007AB5B5` |
+
+</details>
 
 Types `0x00`-`0x04`, `0x07` and `0x08` first find a category with `0x007AAA20(id)`: entry `id` of the table at
 `[0x02EAD008]` while `id` is below `[0x02EAD000]`, and the arm does nothing when that is null. A category's sound list is at `+0x28` of its `+0x58` object, or of
@@ -460,6 +755,35 @@ sound and `0x1C` for music), pause `0x007A8590` (5) and set volume `0x007A81F0` 
 | `AudioSampleThread` | `0x007DD950`, created at `0x007DE9B2` | waits up to 1000 ms on the device events (`0x007DD66A`); a buffer event renders blocks (`0x007DEC50`), a timeout or reset rebuilds the device (`0x007DD9F0`) |
 | mock device | `0x007DEB80`, created at `0x007DE19C` | a 5 ms timer standing in for the device when the WASAPI device fails to start (`0x007DD9F0`) |
 | job worker | `0x007B6D40`, started at `0x007B6FE4` | runs the jobs of a 48-entry ring (`0x02EAD8B0`) |
+
+`0x007DD950` calls `CoInitializeEx(0, 0)`, runs the loop `0x007DD600` on its argument, calls `CoUninitialize` and returns
+the loop's answer¹. `0x007B6F70(block)` starts the job worker with
+`_beginthreadex(0, 0, 0x007A5550, 0x02EAD810, 0, id)`, after it stores the body `0x007B6D40` at `0x02EAD818` and zeroes
+`0x02EAD820`, the stop flag and the dwords `0x02EAD894`, `0x02EAD898` and `0x02EAD89C`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007DD959`-`0x007DD973` |
+| ² | `0x007B6F90`-`0x007B6FE4` |
+
+</details>
+
+With a thread it sets the priority to the block's dword `+0x00` and, unless the block's dword `+0x04` is -1, the
+affinity mask to that dword¹. It zeroes the 48 ring entries of 16 bytes from `0x02EAD8B0` and the
+running-job fields and answers 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B6FF1`-`0x007B7010` |
+| ² | `0x007B7016`-`0x007B7047` |
+
+</details>
 
 The update thread takes its priority from start-up block `+0x44` (`SetThreadPriority`, `0x007A524E`) and its affinity
 mask from `+0x4C` (`SetThreadAffinityMask`, `0x007A5263`); the spatial thread's mask is `0x7C`¹. The sample
@@ -660,11 +984,24 @@ initialisation guard and reaches none of it.
 
 </details>
 
+Each of the four initialisers ends in a jump to `0x00808B90` with an exit routine as its argument: `0x00169640` with
+`0x008B8630`, `0x00169660` with `0x008B8640`, `0x001696D0` with `0x008B8670` and `0x00169F50` with `0x008B8D80`¹. Each of the four exit
+routines is a bare return.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00169642`-`0x0016964F`, `0x00169662`-`0x0016967E`, `0x001696D2`-`0x001696EE`, `0x00169F52`-`0x00169F6E` |
+
+</details>
+
 ### The external sources
 
 The update pass keeps every open external source in a list linked through each source's `+0x4F0` (previous) and
-`+0x4F8` (next); `0x007B9050` puts a newly opened source at the front, and `0x007B99B0` takes out a source whose byte
-`+0x488` is set and whose `+0x68` object's slot 2 answers 0 or less¹.
+`+0x4F8` (next); `0x007B9050` puts a newly opened source at the front, and `0x007B99B0(step)` takes out a source whose
+byte `+0x488` is set and whose `+0x68` object is absent or answers 0 or less from its slot 2¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -672,6 +1009,20 @@ The update pass keeps every open external source in a list linked through each s
 | | Code |
 |---|---|
 | ¹ | `0x007B99F2`-`0x007B9A86` |
+
+</details>
+
+It reads the first source under the critical section `0x02EADD48` and takes that lock again for each removal¹. A source it takes out has slot 5 of its `+0x68` object called, when
+there is one, and is destroyed through its own slot 0 with the argument 1; a source it keeps is advanced with
+`0x007B9AF0(source, step)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B99BB`-`0x007B99D9`, `0x007B9A23`-`0x007B9A93` |
+| ² | `0x007B9A99`-`0x007B9ABD` |
 
 </details>
 
@@ -710,6 +1061,34 @@ address" names the helpers a function hands the list to.
 | `0x02EAD318` | `void*` | 0 | allocated source-voice list `+0x18`, last node | `0x00169830` (`0x0016985B`); `0x007AEF30` (`0x007AF347`); `0x007B0000` (`0x007B026F`); `0x008B87B0` (`0x008B87FA`); through the address: `0x007AF490` (from `0x007AEA20`) | no instruction |
 
 No other instruction reaches these globals.
+
+Three exit routines clear the lists. `0x008B87B0` stores the class `0x01CB49E8` at `0x02EAD300`, deletes every node from
+`0x02EAD310`, following `+0x10`, through its slot 0 with the argument 1, zeroes the count `0x02EAD308` and the two
+pointers, and stores the base class `0x01CB49F8`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008B87B6`-`0x008B8802` |
+
+</details>
+
+`0x008B8850` stores the class `0x01CB49C8` at `0x02EAD2A0` and `0x008B88D0` the class `0x01CB49D8` at `0x02EAD2D0`. Each releases
+its node array¹: through slot 0 of the first node with the argument 3 when the qword before
+the array is not 0, else by freeing from 8 bytes before the array with `0x00210EB0`. Each then zeroes the count² and the 32 bytes from the array pointer, and stores the base class `0x01CB49F8`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x02EAD2B0`, `0x02EAD2E0` |
+| ² | `0x02EAD2AC`, `0x02EAD2DC` |
+| ³ | `0x008B8854`-`0x008B88B0`, `0x008B88D4`-`0x008B8930` |
+
+</details>
 
 </details>
 

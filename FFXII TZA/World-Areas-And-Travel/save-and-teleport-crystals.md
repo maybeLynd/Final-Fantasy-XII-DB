@@ -73,7 +73,7 @@ clears and copies named in the last row:
 
 | Bit | Set by | Reader | Meaning |
 |---|---|---|---|
-| `+0x1062` bit `0x1` | `setsaverambattlestatus(v)` `0x303` `0x0034F870` → `0x00314B80(v == 0)` | `getsaverambattlestatus` `0x308` `0x00350FD0`; `0x00377700` returns 1 only while the bit is 0 and byte 2 of the area's record has bit `0x1` clear | battle off |
+| `+0x1062` bit `0x1` | `setsaverambattlestatus(v)` `0x303` `0x0034F870` → `0x00314B80(v == 0)` | `getsaverambattlestatus` `0x308` `0x00350FD0`, which returns 1 while the bit is 0 (`0x00314A60`, `0x00350FD9`-`0x00350FED`); `0x00377700` returns 1 only while the bit is 0 and byte 2 of the area's record has bit `0x1` clear | battle off |
 | bit `0x2` | `setsaveramsummonstatus(v)` `0x304` `0x0034FDC0` → `0x00314CD0(v == 0)` | `getsaveramsummonstatus` `0x309` `0x00351380` only | summoning off |
 | bit `0x4` | `setsaveramtelepostatus` (above) | `getsaveramtelepostatus`; `0x0026DB30` | teleporting off |
 | bit `0x8` | `setsaveramsavestatus` (above) | `getsaveramsavestatus` | saving off |

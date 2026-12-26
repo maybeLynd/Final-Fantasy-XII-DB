@@ -223,32 +223,58 @@ the file ends with a -1 where a record would start
 
 ### Applying a track
 
-`0x003714A0` builds two tables per skeleton bone, from group 0's records: the track and the record that
-name that bone. Then for each track:
+`0x003714A0` does nothing without a base table at the record's `+0x6E8` or with −1 at the skeleton's `+0x08`¹. A town table that is asked for but absent gives way to the base table².
 
-- **Kind 0** (needs two groups or more). The driving bone is looked up in the skeleton that the posed
-  skeleton's `+0x0C` names. It takes that bone's angle `+0x190 + 4 × angle` and
-  the same angle of the bone's matrix at `+0x230`¹ and uses their difference
-  in degrees; `0x00180060` / `0x00180090` can replace it with a set value.
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00371588`-`0x0037159B` |
+| ² | `0x00371612`-`0x00371623` |
+
+</details>
+
+For each of the two tables, once, it builds two arrays with an `i32` per skeleton bone from group 0's records, −1
+where no record names the bone: the track at record `+0x6F8` or `+0x700` and the record at `+0x708` or `+0x710`; a
+later record for the same bone replaces an earlier one¹. Then for each track of the chosen
+table:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00371640`-`0x00371756` |
+
+</details>
+
+- **Kind 0** (needs two groups or more). The driving bone is looked up in the skeleton that the posed skeleton's
+  `+0x0C` names. It takes that bone's angle `+0x190 + 4 × angle` and the same angle of the bone's matrix at `+0x230`
+ ¹ and uses their difference in degrees; `0x00180060` / `0x00180090` can replace it with a set
+  value, negated when the difference is 0 or less².
+- When any of the bone's three angles is beyond 3.13985 radians either way (179.9 degrees, `0x00D110D8`), the angle used
+  is first folded: pi less its size, with its sign kept³.
 - `0x00180060` answers the byte `+0xCF1` of the object `0x001D50D0()` gives and `0x00180090`
   its float `+0xCF4`; each answers 0 when `0x001D50D0()` gives no object
- ².
+ ⁴.
 - Kind 0 then finds the pair of groups `k`, `k + 1` whose keys (group `+0x00`, groups `0x28` bytes apart)
   hold the value `v`, the first or last pair when `v` lies outside them. With
   `t = (v - key[k]) / (key[k + 1] - key[k])` each record's three angles (record `+0x04`-`+0x0C`) become
-  `(1 - t) x a[k] + t x a[k + 1]`, so `t` runs past 0 or 1 beyond the end keys³.
-- **Kind 1**. It asks `0x004776D0` for the value of sequencer slot `+0x02`⁴ and applies the
+  `(1 - t) x a[k] + t x a[k + 1]`, so `t` runs past 0 or 1 beyond the end keys⁵.
+- **Kind 1**. It asks `0x004776D0` for the value of sequencer slot `+0x02`⁶ and applies the
   group whose id equals it; with no such group nothing is applied.
 - Either way the angles are turned into radians, written to bone `+0x190`–`+0x198` and every bone
-  linked through `+0x278`, and rebuilt into the bone's rotation with `0x0046D380`⁵.
+  linked through `+0x278`, and rebuilt into the bone's rotation with `0x0046D380`⁷.
 - `0x0046D380(matrix, x, y, z)` looks each angle, in radians, up in the sine table `0x01F004E0` of 32768 entries: the
   index is `angle / 2pi x 32768`, truncated and masked with `0x7FFF`, and the cosine is the entry `0x2000` further
-  on, wrapping⁶.
+  on, wrapping⁸.
 - With `sx` for the sine of `x` and `cx` for its cosine, `0x0046D380` writes the rows `(cy cz, cy sz, -sy, 0)`,
   `(sx sy cz - cx sz, sx sy sz + cx cz, sx cy, 0)`,
-  `(cx sy cz + sx sz, cx sy sz - sx cz, cx cy, 0)` and `(0, 0, 0, 1)`⁷.
-- Here the matrix is the scratch `0x02CA43D0`; the posing code copies its first three rows to bone `+0xC0`-`+0xEC`
-  and the bone's `+0x1B0`-`+0x1B8` to `+0xF0`-`+0xF8` (`0x00371D2C`-`0x00371E0D`, the same from `0x0037208C`).
+  `(cx sy cz + sx sz, cx sy sz - sx cz, cx cy, 0)` and `(0, 0, 0, 1)`⁹.
+- Here the matrix is the scratch `0x02CA43D0`; the posing code copies its first three rows to bone `+0xC0`-`+0xEC`, the
+  bone's `+0x1B0`-`+0x1BC` to `+0xF0`-`+0xFC` and its `+0x1D0`-`+0x1DC` to the scale `+0x100`-`+0x10C`
+  (`0x00371D2C`-`0x00371E49`, the same from `0x0037208C`).
 - Switching between the base and town tables saves and restores the affected bones' state through
   the arrays at record `+0x720`.
 
@@ -258,12 +284,14 @@ name that bone. Then for each track:
 | | Code |
 |---|---|
 | ¹ | `0x003719F7`-`0x00371A4A` |
-| ² | `0x00180064`-`0x00180073`, `0x00180094`-`0x001800B0` |
-| ³ | `0x00371B13`-`0x00371C82` |
-| ⁴ | `0x00371F64` |
-| ⁵ | `0x00371D27`, `0x00372087` |
-| ⁶ | `0x0046D39E`-`0x0046D485` |
-| ⁷ | `0x0046D49F`-`0x0046D550` |
+| ² | `0x00371AF9`-`0x00371B0F` |
+| ³ | `0x00371A57`-`0x00371AD6` |
+| ⁴ | `0x00180064`-`0x00180073`, `0x00180094`-`0x001800B0` |
+| ⁵ | `0x00371B13`-`0x00371C82` |
+| ⁶ | `0x00371F64` |
+| ⁷ | `0x00371D27`, `0x00372087` |
+| ⁸ | `0x0046D39E`-`0x0046D485` |
+| ⁹ | `0x0046D49F`-`0x0046D550` |
 
 </details>
 

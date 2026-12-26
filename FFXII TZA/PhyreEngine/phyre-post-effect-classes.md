@@ -133,6 +133,21 @@ argument of `0x0060B980`:
 
 </details>
 
+`0x0064AD60` first releases the two statics `0x02D351F0` and `0x02D35278` through `0x00674230` when `0x00671B10` answers
+non-zero for them, then runs `0x00673860` on the array `0x02D35170` and `0x00610350` on the static `0x01F2E8E0`¹. After the two calls of `0x00671690` and the store of 0 in `0x02D34710` it runs `0x0062BA00` on
+`0x02D34718` when bit `0x80` of the dword `0x02D34734` is set, and on `0x02D35140` when bit `0x80` of the dword `0x02D3515C`
+is set².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0064AD66`-`0x0064ADB1` |
+| ² | `0x0064AE4C`-`0x0064AE89` |
+
+</details>
+
 ### How instances come to exist
 
 Each class's `PClassDescriptorConcrete<T>` vtable carries a construct-in-place factory at slot 10
@@ -146,6 +161,78 @@ base constructor `0x00645520` and stores the class vtable `0x00D628A0` and the d
 |---|---|
 | ¹ | `0x0064029E`-`0x006402B9` |
 | ² | `0x006402BD` |
+
+</details>
+
+Every post-effect constructor starts with the base constructor `0x006461B0`. It stores the vtable `0x00D61E50`, zeroes the
+qwords `+0x08` to `+0x28`, the dword `+0x30`, the qword `+0x38` and the width and height `+0x44`/`+0x48`, and writes
+the word `0x100` at `+0x40`, which leaves the configured byte 0 and `m_enabled` 1¹. It then
+makes the material-item array at `+0x30` one zeroed inline entry: `+0x38` = 0 and the count `+0x30` = 1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006461C6`-`0x006461F3` |
+| ² | `0x0064621E`, `0x0064623C` |
+
+</details>
+
+`0x00657690(effect, width, height)` stores the two sizes and answers 0. For an effect whose configured byte `+0x40` is
+set it first calls `0x0065C330(effect)`, and a non-zero answer is returned with nothing stored¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0065769F`-`0x006576BB` |
+
+</details>
+
+The `PAtmosphericsBase` constructor `0x00645520` stores 2 at `+0x80` and the vtable `0x00D62800`¹
+before the defaults its cells below give. `PCelShadingBase`'s `0x006457E0` stores the vtable `0x00D62710`, 1.0 at `+0x58`,
+0 at `+0x50`, 0.5 at `+0x5C` and 0.9 at `+0x60` before the two colours². `PGlowBase`'s
+`0x00645E50` stores the vtable `0x00D623F0`, 3 at `+0x58`, 0 at `+0x50`, and 1.0, 0.7 and 5.0 at `+0x5C`, `+0x60` and
+`+0x64`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0064552E`, `0x00645538` |
+| ² | `0x006457EE`-`0x0064580C` |
+| ³ | `0x00645E5E`-`0x00645EAE` |
+
+</details>
+
+`PDeferredLightingBase`'s `0x006458A0` stores the vtable `0x00D61EA0` and fills the 128 slots and the slot at `+0x4050`¹. It then sets `m_ambientColor` to (0.2, 0.2, 0.2, 1.0), `m_fogColor` to (0, 0, 0, 1.0),
+`+0x40F0` to 100.0, `+0x40F4` to 20.0, `m_fogAmount` to 0, `+0x4104` and `+0x4108` to 1.0, `+0x410C` to 1.0 and the
+count `+0x4110` to 0². It passes the object at `+0x4130` to `0x00615CD0`, zeroes the 15 qwords
+`+0x4158` to `+0x41C8` and sets the byte `+0x41D0` to 1³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006458C6`-`0x00645A45` |
+| ² | `0x00645A4C`-`0x00645ABA` |
+| ³ | `0x00645AE0`-`0x00645B5D` |
+
+</details>
+
+Last it writes the bytes 1, 1, 2 and 2 at `+0x4130` to `+0x4133` and sets bit `0x40` of the dword `+0x414C`, each only
+while bit `0x80` of that dword is clear¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00645B64`-`0x00645BAA` |
 
 </details>
 
@@ -253,6 +340,51 @@ PPostEffectBase (the fields the base slots use):
 | `+0x44` | `u32` | width |  |
 | `+0x48` | `u32` | height |  |
 
+`0x006442E0` registers `PDeferredLightingBase` through `0x00632D80` with the namespace `0x006373D0()` answers, the name
+`0x00D59DE8`, the size `0x41D8`, the alignment 8, the parent `0x02D34740` and the adjust 0¹.
+`0x00645000` registers `PPostEffectBase` with the name `0x00D5E3B8`, the size `0x50`, the alignment 8, the parent
+`0x006372A0()` answers and the adjust 8².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006442F6`-`0x0064432A` |
+| ² | `0x0064501B`-`0x00645050` |
+
+</details>
+
+Both then store the descriptor vtable¹, set bit `0x2` of the descriptor's `+0xFC` and pass
+three buffers to `0x0063DC80`, `0x0063DF90` and `0x0063DFA0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00D5A4C8`, `0x00D5E7E0` |
+| ² | `0x00644330`-`0x00644369`, `0x00645056`-`0x0064508F` |
+
+</details>
+
+`0x00649070` first runs `0x006388C0` on the descriptor `0x02D34740`, the `PPostEffectBase` one¹. Each member
+record is built once, behind its own guard: `0x02D37000` for `m_effectMaterial` with the type `0x02CB6B80`, the offset
+`0x10` and the next argument 2 (guard `0x02D37058`), and `0x02D37060` for `m_enabled` with the type `0x00630490()` answers,
+the offset `0x41` and the next argument 0 (guard `0x02D370B8`)². Each build also files an exit
+handler through `0x00808B90`, `0x008B0940` and `0x008B0960`. The call ends in `0x00639450` on the descriptor³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0064908B` |
+| ² | `0x006490AD`-`0x00649170` |
+| ³ | `0x0064918E`-`0x0064919F` |
+
+</details>
+
 The generated class table is
 [phyre-post-effect-classes-posteffect-class-family.tsv](phyre-post-effect-classes-posteffect-class-family.tsv). Instruction-level
 access tables per class:
@@ -289,6 +421,46 @@ access tables per class:
 
 </details>
 
+`0x006568D0(effect, _, material)` answers `0x15` while the pointer `+0x4120` or `+0x4128` is null, and the answer of
+`0x00654B00` when that is not 0¹. Otherwise it looks up 22 names on the material through
+`0x0018D240` and stores each handle in the effect, then answers 0². The handles lie past the
+`0x41D8` bytes of the base, in the `0x4330`-byte `PDeferredLighting`:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006568DA`-`0x0065690B` |
+| ² | `0x00656911`-`0x00656AF5` |
+
+</details>
+
+| Offset | Name | Stored at |
+|---|---|---|
+| `+0x4260` | `ColorBuffer` | `0x00656927` |
+| `+0x4268` | `ShadowBuffer` | `0x0065693D` |
+| `+0x4270` | `LightBuffer` | `0x00656953` |
+| `+0x4278` | `DeferredPos` | `0x00656969` |
+| `+0x4280` | `DeferredDir` | `0x0065697F` |
+| `+0x4288` | `DeferredColor` | `0x00656995` |
+| `+0x4290` | `DeferredSpotAngles` | `0x006569AB` |
+| `+0x4298` | `DeferredAttenParams` | `0x006569C1` |
+| `+0x42A0` | `DeferredShadowMask` | `0x006569D7` |
+| `+0x42A8` | `DeferredAmbientColor` | `0x006569ED` |
+| `+0x42B0` | `DeferredLightConstantBuffer` | `0x00656A03` |
+| `+0x42B8` | `DeferredDirectionalLightConstantBuffer` | `0x00656A45` |
+| `+0x42C0` | `NumDeferredLights` | `0x00656A2F` |
+| `+0x42C8` | `NumDeferredDirectionalLights` | `0x00656A5B` |
+| `+0x42D0` | `LightingOutputBuffer` | `0x00656A71` |
+| `+0x42D8` | `RWLightingOutputBuffer` | `0x00656A87` |
+| `+0x42E0` | `DeferredInstantIntensity` | `0x00656AB3` |
+| `+0x42E8` | `DeferredInstantScatteringIntensity` | `0x00656AC2` |
+| `+0x42F0` | `InstantLightColorBuffer` | `0x00656AEE` |
+| `+0x42F8` | `DeferredInstantLights` | `0x00656A19` |
+| `+0x4300` | `RWScatteredLightingOutputBuffer` | `0x00656A9D` |
+| `+0x4328` | `DeferredLightCount` | `0x00656ADF` |
+
 `PDeferredLightingSlot0080` (`0x80` bytes, offsets from the start of the record):
 
 | Offset | Type | Name | Meaning |
@@ -307,7 +479,7 @@ access tables per class:
 | `+0x2C` | `f32` | xAxisZ | z of the light's x axis (`0x0065AADA`, scaled at `0x0065ADC8`); 0 from the constructor (`0x00645910`, after 1.0 at `0x006458FF`) |
 | `+0x30` | `f32[4]` | colour | the light's colour, copied whole into the shader parameter DeferredColor (`0x0065AF27`-`0x0065AF79`); four 1.0 from the constructor (`0x00645913`-`0x00645928`) |
 | `+0x40` | `u8[16]` | bytes040 | 16 bytes the constructor sets to 0 (`0x00645928` high half, `0x00645930`, `0x00645934` low half); the light renderer `0x0065A960`, the only reader of the slots among the class's methods, reads none of them (every slot displacement it uses is listed in Project notes); nothing fixes the width |
-| `+0x50` | `i32` | kind | the light kind: `0x0065A960` submits the pass `0x02D373C0` with the object at `+0x4120` for 0 (`0x0065B109`-`0x0065B151`), the pass `0x02D373E0` with `+0x4128` for 2 (`0x0065B164`-`0x0065B1AA`) and the pass `0x02D37400` with the class's material items `+0x30` for 1 (`0x0065B1B6`-`0x0065B1EE`); 2 is the spot light, whose transform takes its width from the cone angle `+0x60` (`0x0065ABB5`-`0x0065ABCF`); 0 from the constructor (`0x00645934`) |
+| `+0x50` | `i32` | kind | the light kind: `0x0065A960` submits the pass `0x02D373C0` with the object at `+0x4120` for 0 (`0x0065B109`-`0x0065B151`), the pass `0x02D373E0` with `+0x4128` for 2 (`0x0065B164`-`0x0065B1AA`) and the pass `0x02D37400` with the class's material items `+0x30` for 1 (`0x0065B1B6`-`0x0065B1EE`); 2 is the spot light, whose transform takes its width from the cone angle `+0x60` (`0x0065ABB5`-`0x0065ABCF`); 0 from the constructor (`0x00645934`); for kinds 0 and 2 that object is the instance `0x0060B980` gets and its `+0x20` the record's second qword (`0x0065B11E`-`0x0065B134`, `0x0065B177`-`0x0065B18D`); for 1 the instance is [`0x02D34710`] and the second qword the address `+0x30` (`0x0065B1D4`-`0x0065B1F2`); another kind submits nothing and the call answers 0 (`0x0065B1B9`, `0x0065B206`) |
 | `+0x54` | `f32` | attenuationStart | the first value of the shader parameter DeferredAttenParams (`0x0065B02D`-`0x0065B085`): the distance where the fall-off starts; 50.0 from the constructor (`0x00645938`) |
 | `+0x58` | `f32` | range | the light's range: the second value of DeferredAttenParams (`0x0065B028`) and the scale of the transform's direction row and, for kinds other than 2, of its width (`0x0065ABA1`-`0x0065ABAC`); 100.0 from the constructor (`0x0064593F`) |
 | `+0x5C` | `f32` | innerConeAngle | the spot light's inner angle: DeferredSpotAngles is (inner - 1e-6, outer + 1e-6, cos of each) (`0x0065AF8E`-`0x0065AFCF`); 0 from the constructor (`0x0064593F` high half) |
@@ -317,6 +489,80 @@ access tables per class:
 | `+0x6C` | `f32` | f32One006C | 1.0 from the constructor (`0x00645952`); the light renderer `0x0065A960`, the only reader of the slots among the class's methods, does not read it |
 | `+0x70` | `f32` | f32Max0070 | 3.4028235e38 (FLT_MAX, `0x7F7FFFFF`) from the constructor (`0x00645959`); the light renderer `0x0065A960` does not read it |
 | `+0x74` | `u8[12]` | tail074 | 12 bytes the constructor sets to 0 (`0x00645959` high half, `0x00645961`); the light renderer `0x0065A960` reads none of them; nothing fixes the width |
+
+The call is `0x0065A960(effect, context, slot)`. Each of its seven parameters is written only when its handle in the
+effect is not null: `+0x4278`, `+0x4280`, `+0x4168` for the transform, `+0x4288`, `+0x4290`, `+0x4298` and `+0x42A0`,
+in that order¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0065A9DA`, `0x0065AA57`, `0x0065AAC7`, `0x0065AF1B`, `0x0065AF7E`, `0x0065B01C`, `0x0065B08A` |
+
+</details>
+
+A write copies the value into the parameter buffer at `+0x08` of the material copy `+0x4118`: the handle's word
+`+0x10` is the offset and its word `+0x12`, masked with `0x1FFF`, the size¹. When the offset
+and the size together pass the dword at the start of the buffer, or the offset is below 4, nothing more is done and
+the call answers 3².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0065AA0D`-`0x0065AA46` |
+| ² | `0x0065AA28`-`0x0065AA35`, `0x0065AA4D` |
+
+</details>
+
+`DeferredAttenParams` ends in two zeros¹. Before the transform's arithmetic its four rows, the slot's
+(`+0x0C`, `+0x1C`, `+0x2C`), (`+0x00`, `+0x04`, `+0x08`), (`+0x10`, `+0x14`, `+0x18`) and (`+0x20`, `+0x24`, `+0x28`),
+get the fourth values 0, 0, 0 and 1.0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0065B03C` |
+| ² | `0x0065AADA`-`0x0065AB74` |
+
+</details>
+
+After the parameters the call runs `0x005FFE40(context, 8)`¹ and stores the pass at the context's
+`+0x80`. The draw is `0x0060B980(context, instance, record, 0)` with the context's dword `+0x220` and a zero byte as the
+fifth and sixth arguments; the record is the pair (`0x008C6C98`, object)².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0065B0FC`-`0x0065B104` |
+| ² | `0x0065B110`-`0x0065B151` |
+
+</details>
+
+| Kind | Pass | Instance | Object in the record |
+|---:|---|---|---|
+| 0 | `0x02D373C0` | effect `[+0x4120]` | `+0x20` of that instance |
+| 2 | `0x02D373E0` | effect `[+0x4128]` | `+0x20` of that instance |
+| 1 | `0x02D37400` | `[0x02D34710]` | the address effect `+0x30` |
+
+A kind other than these three draws nothing. The call answers the answer of `0x0060B980` when that is not 0, and 0
+otherwise¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0065B157`-`0x0065B15F`, `0x0065B1B0`-`0x0065B1B9`, `0x0065B202`-`0x0065B206` |
+
+</details>
 
 ### Reflected members
 
@@ -423,3 +669,21 @@ The members below are the ones the code of this page's classes uses or the refle
 - [Phyre reflection](phyre-reflection.md): class descriptors and their factory slots.
 - [Phyre asset files](phyre-asset-files.md): the packed namespace each cluster carries.
 - [YEBIS post effects](../Third-Party-Libraries/yebis-ppfx-post-effects.md): the other post-effect library in the executable.
+
+### Calls to and from other topics
+
+The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
+
+<details>
+<summary>Show the 23 calls with 2 other topics</summary>
+
+**Game files and data tables** (explained on [phyre field schema](phyre-field-schema.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00630490`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics) | is called by | [`0x00586170`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00587370`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00588570`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00589770`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x0058A970`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x0058BB70`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x0058CD70`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x0058DF70`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x0058F170`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00590370`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00591570`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x005916F0`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics) |
+| [`0x00630490`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics) | is also called by | [`0x00591870`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x005919F0`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00591B70`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00591CF0`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00591E70`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00591FF0`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00592170`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x005922F0`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00592470`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x005925F0`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00592770`](../Compiler-And-C-Runtime/image-hardening.md) (on image hardening) |
+
+</details>

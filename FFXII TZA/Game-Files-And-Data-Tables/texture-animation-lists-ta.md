@@ -153,6 +153,19 @@ the frame at `+0x204` and marks `+0x208` when it changed.
 
 </details>
 
+The material gets the frame later, in the draw `0x001E2AF0`. With a set at `+0x210` and the mark set, it clears the mark
+and hands the frame's texture to `0x001E6040` for the current material's `TextureSampler`¹. The
+mark is the object's, so only the first of its materials drawn after a change gets the new texture.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001E3564`-`0x001E359B` |
+
+</details>
+
 - **The texture.** `0x001E62E0` takes the first entry of the array at `+0x20` of `[[object + 0x18]]`: the
   qword at `+0x08` for a count of 1, the first qword `+0x08` points to for more¹.
   It looks `TextureSampler` up in the entry's `+0x00`² and reads the entry's parameter block

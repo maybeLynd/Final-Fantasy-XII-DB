@@ -26,6 +26,21 @@ Matrices are 16 floats, row-major, with the translation in the last row.
 | `0x00185AF0(out, m)` | that inverse as a 4×4 matrix with the last column `(0, 0, 0, 1)`: it copies the x, y and z lanes of each row of `m` to a stack matrix (`0x00185B0C`–`0x00185B7B`), inverts that with `0x001871B0` (`0x00185B80`), copies the x, y and z lanes of each result row to `out` and writes the w lanes itself, 0 for rows 0 to 2 (`0x00185B8A`, `0x00185BAA`, `0x00185BCB`) and 1.0 for row 3 (`0x00185BEC`), so the unset w lanes of `0x001871B0` never reach `out`; the w lanes of `m` take no part. It returns `out` (`0x00185BF3`) |
 | `0x0018A4A0(out, camera)` | copies the `0xC0` bytes of a `PCamera` (dword moves, one qword at `+0xB0`) and returns `out` (`0x0018A614`); the script getter `0x00678140` uses it, reaching it by a tail jump (`0x0067815C`), and it is called at `0x006ACF59` and `0x006AD7C9` |
 
+`0x006ACF30(_, source, out)` calls `0x006AD250(source)` and hands `0x0018A4A0` the `+0x08` of `out` and the `+0x08` of the
+object it got, or a null source when that call answered 0; it then copies the object's dwords `+0xC8` and `+0xD0` to
+`out`¹. `0x006AD7A0` does the same through `0x006AD9D0` and also copies `+0xD4`². Neither tests the object before those dword reads³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006ACF3A`-`0x006ACF75` |
+| ² | `0x006AD7AA`-`0x006AD7F1` |
+| ³ | `0x006ACF5E`, `0x006AD7CE` |
+
+</details>
+
 ### The renderer's camera
 
 `0x0060CE50(renderer, camera)` stores the camera at `+0xA8` and builds two matrices. Its callers hand it the
@@ -51,6 +66,19 @@ from its near and far planes, aspect ratio and field of view.
 | | Code |
 |---|---|
 | ¹ | `0x008C5D68` |
+
+</details>
+
+`0x006AD750(_, object)` does nothing for a null object. Otherwise it runs `0x00184E60` on the object's `+0x08`, stores 1.0
+at `+0xC8`, the vtable `0x008C5D68` at `+0x00`, pi/4 at `+0xD0` and 1.0 at `+0xD4`, and calls `0x00189C20(object)`. It
+answers 1 either way¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006AD759`-`0x006AD797` |
 
 </details>
 

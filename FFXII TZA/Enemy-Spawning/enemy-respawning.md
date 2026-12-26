@@ -1023,7 +1023,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00313F60`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x00313F60`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
 
 **Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md))
 

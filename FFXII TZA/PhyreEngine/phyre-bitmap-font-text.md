@@ -79,6 +79,18 @@ the constructor has just zeroed it⁶.
 
 </details>
 
+`0x006629F0(block)` zeroes `+0x00`, `+0x08`, `+0x10` and `+0x18`, stores the word `0x300` at `+0x1C`, zeroes the dword
+`+0x20` and calls `0x006725F0(block + 0x20, 1)`, zeroes `+0x70`, `+0x78` and `+0x80` and returns the block¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00662A0D`-`0x00662A3C` |
+
+</details>
+
 It then runs `0x0060DF70(+0x140, text)`¹ and stores `material + 8`, the material object's buffer
 array, at `+0x160` (`0x0067B371`; `0x0067B36D` takes `[+0x140] + 0x60` instead only when that sum is zero), and
 returns the text.
@@ -198,6 +210,53 @@ string.
 
 </details>
 
+The string buffer is replaced only when `n + 1` differs from the whole dword `+0x240`. The new one comes from
+`0x0017D260(n + 1, 1)`; a failed allocation returns `0xD`¹. The old buffer is freed through
+`0x00584730` unless bit `0x80000000` of `+0x240` is set². A non-null object at `+0x250` then gets
+its vtable slot `+0x10` called³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067BFAD`-`0x0067C058` |
+| ² | `0x0067C00F`-`0x0067C02F` |
+| ³ | `0x0067C074`-`0x0067C098` |
+
+</details>
+
+Each vertex block is sized with `0x00671690(block, 8, 4n, 1)`, whose non-zero result is returned. When the product of
+the block's dwords `+0x00` and `+0x04` differs from its `+0x78`, `0x00674230` runs if `0x00671B10` answers non-zero, and
+`+0x78` takes the product¹. The first block's record `+0x10` gets the
+address `0x02D3AB18` at its `+0x08` and the second's `0x02D3AB48`, each with 1 in the byte `+0x10` and 0 in the dword
+`+0x00`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067C09B`-`0x0067C0D4`, `0x0067C10D`-`0x0067C140` |
+| ² | `0x0067C0E3`-`0x0067C103`, `0x0067C148`-`0x0067C165` |
+
+</details>
+
+The index block `+0xC0` gets 0 at `+0x00`, `4n - 1` at `+0x04`, `6n` at `+0x08` and `0xC` in the byte `+0x0C`¹. Its size is `6n * 0x006BA720(0xC)`; when that differs from `+0x70`, `0x00674420` runs if
+`0x00671B20` answers non-zero, and `+0x70` takes it². The commit goes to the buffer after
+`+0x10`, back to 0 at the count `+0x18`; on success `+0x10` keeps that number and the byte `+0x0E` is cleared³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067C168`-`0x0067C176` |
+| ² | `0x0067C179`-`0x0067C19C` |
+| ³ | `0x0067C217`-`0x0067C23F` |
+
+</details>
+
 `0x0067C5A0` returns a non-zero result of `0x0067BF70` without the rebuild¹; otherwise it measures
 the string at `+0x248` and ends in `0x0067B530(text, length)`², whose result it returns.
 
@@ -297,6 +356,67 @@ Kerning comes from `0x0067B4C0`: the record's `m_kernPairs` entries starting at 
 font's kerning table are triples of 32-bit integers; the first whose first value is the next
 character's code gives its second value divided by 64. At the end the index count becomes six per
 glyph drawn and both vertex buffers are committed.
+
+A length of 0 returns 0 with nothing done¹. Otherwise the qword `+0x258` is zeroed², and both vertex blocks get the vertex count `(length - lineFeeds) << 2` in their dword `+0x04`, the line
+feeds counted as bytes `0x0A` of the string³.
+When the second block's buffer cannot be taken, the first block's is committed and the error returned⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067B555`-`0x0067B55B` |
+| ² | `0x0067B598` |
+| ³ | `0x0067B59F`-`0x0067B5CB`, `0x0067B5D9`-`0x0067B5E7`, `0x0067B64F`-`0x0067B653` |
+| ⁴ | `0x0067B60E`-`0x0067B64A` |
+
+</details>
+
+A glyph's four positions are (x, top), (x + `m_width`, top), (x + `m_width`, bottom) and (x, bottom), with x the pen's
+x with `m_offset[0]` added, top the pen's y with `m_offset[1]` added and bottom lower by `m_height`¹. Its texture coordinates run from `m_uv` to `m_uv` with `m_width` across and `m_height` down,
+or with `m_height` across and `m_width` down for a rotated glyph, each over the dwords `+0x28` and `+0x2C` of the
+object at the font's `+0x30`². The pen then moves by `m_advance`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067B7B8`-`0x0067B80E` |
+| ² | `0x0067B656`-`0x0067B67A`, `0x0067B818`-`0x0067B8AC` |
+| ³ | `0x0067B8B0`-`0x0067B8B5` |
+
+</details>
+
+The pass keeps four measures in the text. `+0x258` is the largest pen x reached¹. `+0x264` is raised to each glyph's top and `+0x268` lowered to each glyph's bottom². `+0x25C` gains the tallest `m_height` of each line at its line feed and, at the end, that of
+the last line and every line drop³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067B96C`-`0x0067B97B`, `0x0067B9BA`-`0x0067B9C6` |
+| ² | `0x0067B93C`-`0x0067B95E` |
+| ³ | `0x0067B764`-`0x0067B776`, `0x0067BA50`-`0x0067BA69` |
+
+</details>
+
+At the end the index block's `+0x00` is 0, its `+0x08` is six per glyph drawn and its `+0x04` is four per glyph drawn
+less 1, or 0 when no glyph was drawn¹. Each commit goes to the buffer after the block's
+`+0x18`, back to 0 at the count `+0x20`, and on success stores that number at `+0x18` and 0 in the byte `+0x1C`²; a failed first commit returns before the second³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067BA1F`-`0x0067BA55` |
+| ² | `0x0067BA72`-`0x0067BAD8` |
+| ³ | `0x0067BAA2` |
+
+</details>
 
 The kerning table is the pointer at `+0x28` of the font¹, reached through the material object
 `+0x238` and its font `+0x40`; the division is `n * 0.015625` with the float at `0x00D22698`². An
@@ -467,6 +587,18 @@ The members below are the ones the code of this page's classes uses or the refle
 | `+0x24` | `f32[2]` | m_advance | m_advance (f32[2], a fixed-size array), registered by `0x0067D3B0` (`0x00632A70` at `0x0067D762`); the cluster loader binds it by name (`0x0059B430`) in the 2 shipped .phyre files that declare PBitmapFontCharInfo |
 | `+0x2C` | `u8` | m_rotated | when set, `0x0067B530` swaps the glyph's texture coordinates (`0x0067B818`); m_rotated (u8), registered by `0x0067D3B0` (`0x00632960` at `0x0067D7DC`); the cluster loader binds it by name (`0x0059B430`) in the 2 shipped .phyre files that declare PBitmapFontCharInfo; cleared by the placement constructor `0x0067C660` (`0x0067C672`) |
 | `+0x2D` | `u8[3]` | pad2D | the bytes after m_rotated (u8 at `+0x2C`) up to the end of the `0x30`-byte record; no registered member covers it (`0x0067CB20` registers the `0x30`-byte class at `0x0067CB70`) |
+
+The placement constructor `0x0067C660` also zeroes the dword `+0x10` and the qwords `+0x1C` and `+0x24`¹. A null second argument skips every store, and it returns 1 either way².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067C675`-`0x0067C67C` |
+| ² | `0x0067C660`-`0x0067C680` |
+
+</details>
 
 ### Text objects and character records
 

@@ -199,7 +199,7 @@ stores the dword `0x10000` at its `+0`² and runs `0x002FAFD0`:
 | 2 | `rand % 100` at or above byte `+0xB` gives an item, below it gil. |   |
 | 3 | The alternate contents apply when the unit `0x003272A0` returns exists and the record at its `+0x698` has `+0x6B` or `+0x7B` bit `0x2` set and none of the bits `0x80000003` in its dwords `+0x64` and `+0x3C`. | `0x002FB049`, `0x002FB0CD`<br>`0x002FB050`, `0x002FB053` |
 | 4 | Item: a second `rand % 100` picks word `+0x10` (below 95) or `+0x12` with the alternate flag, otherwise `+0xC` (below 50) or `+0xE`. `0xFFFF` gives nothing; any other id gives one. |   |
-| 5 | Gil: word `+0x16` with the alternate flag, otherwise `+0x14`. A word of 0 gives nothing. With record flag `+8` bit `0x40` the amount is `rand % word + 1`. |   |
+| 5 | Gil: word `+0x16` with the alternate flag, otherwise `+0x14`. A word of 0 gives nothing and makes no draw. With record flag `+8` bit `0x40` the amount is `rand % word + 1`. | `0x002FB073` |
 
 The verb then acts on the kind `0x002FAFD0` stored. For an item (kind 0) it adds an item entry to the message
 (`0x0035E500(record, 0, item, 1)`, `0x0050FB8E`) and grants the item through `0x00300B80(item, 1, 0)`¹; for gil
@@ -684,7 +684,7 @@ inventory call   0x003008A0(item id, n, set, mode, arg): record = id >> 12, inde
                  inventory class = record + 5, the record's count at 0x01EEBCFC + record × 0x58
 discovery bits   [0x02EBF190] + 4: bit 0x1 and 0x01EECF98[school] for magicks, bit 0x40 technicks, bit 0x80 Quickenings 0xC000..0xC011, bit 0x100 Espers 0xC012..0xC01E
 gil              0x003004B0(n, notify) = max(0, gil + n); 0x00254EE0 stores min(total, 99,999,999) and logs counter 6 or 7
-chest record     +0 index in the field, +8 flags (bit 0x40 random gil), +9 opened-flag id, +0xA presence %, +0xB item %
+chest record     +0 index in the field, +8 flags (bit 0x40 random gil), +9 opened-flag id, +0xA presence %, +0xB gil %
 chest contents   +0xC/+0xE item words, +0x10/+0x12 alternate item words, +0x14 gil, +0x16 alternate gil
 presence ledger  0x02EC3E60: 3 × {u32 field, u32 value bits, u32 mask bits}, cursor 0x02EC3E84, count 0x02EC3E88
 party record     [0x02EBF190] + 8 + selector × 0x1C8: +0 flags (bit 0x8 first activation, bit 0x10 active), +0x50 u16[5] equipment,
@@ -760,7 +760,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x00226BE0`](world-lock.md) (on world lock) |
-| [`0x00377C20`](party-during-scenes.md) (on party during scenes) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x00377C20`](party-during-scenes.md) (on party during scenes) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
 
 **Input gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
 

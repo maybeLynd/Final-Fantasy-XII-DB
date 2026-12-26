@@ -308,6 +308,18 @@ containers (`0x0015D230` a vector, `0x001601C0` a list, `0x0015D260` and `0x0016
 
 </details>
 
+The vector initialiser `0x0015D230` constructs only the allocator at `0x01F832A0`, with the name `EASTL vector`¹, through `0x001EDF00`; it writes no begin, end or capacity and registers `0x008A6E90`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008C5F58` |
+| ² | `0x0015D234`-`0x0015D252` |
+
+</details>
+
 `0x0015C560` builds the current cut name `0x01F81358`. It constructs the allocator twice, a stack temporary passed
 the name `EASTL basic_string`, which `0x001EDF00` does not keep, and then the member `0x01F81370`¹.
 
@@ -373,6 +385,17 @@ size of each; the other 76 are on
   pair through `0x001FBFC0`¹², and after `0x001FD310`¹³ frees each temporary vector's block
   through slot `+0x18` when its `begin` is not null¹⁴.
 - On both paths `0x001FC640` returns the address of the node's value, node `+0x28`¹⁵.
+- `0x001FBFC0(new, source)` copies a vector of 4-byte elements: it copies the allocator `+0x18` through `0x001EDF00`,
+  takes a block for the source's count from slot `+0x10` of that allocator, or no block for a count of 0, sets begin,
+  end and capacity, copies the bytes with `memmove`¹⁶ and moves the end past them¹⁷.
+- `0x001FD310(map, out, hint, pair)` inserts with a position hint. When the hint is the last node or the end, the map is
+  not empty and the last key is below the new key, it links a new node after the last one¹⁸.
+  - When the new key lies between the hint's key and the next node's key¹⁹, it links a new node before the
+    next one if the hint's first link is not null, and otherwise calls `0x001FD6C0`²⁰. The keys
+    compare unsigned.
+- A new node is `0x48` bytes from slot `+0x10` of the allocator at map `+0x30`; the key goes to its `+0x20` and
+  `0x001FBFC0` copies the vector to its `+0x28`. `0x0016D840` links it, the count `+0x28` rises by 1 and the node goes out
+  through `out`. Every other case goes through the general insert `0x001FD190`²¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -394,6 +417,12 @@ size of each; the other 76 are on
 | ¹³ | `0x001FC701` |
 | ¹⁴ | `0x001FC713`, `0x001FC72E`, `0x001FC737`, `0x001FC752` |
 | ¹⁵ | `0x001FC756` |
+| ¹⁶ | `0x008C2A40` |
+| ¹⁷ | `0x001FBFD5`-`0x001FC048` |
+| ¹⁸ | `0x001FD3F4`-`0x001FD469` |
+| ¹⁹ | `0x0016D6D0` |
+| ²⁰ | `0x001FD357`-`0x001FD3EF` |
+| ²¹ | `0x001FD46B`-`0x001FD487` |
 
 </details>
 
@@ -420,6 +449,65 @@ whole file into a stream and hands it to `0x00200E60`; the screen-layout files a
 | | Code |
 |---|---|
 | ¹ | `0x00905008` |
+
+</details>
+
+`0x00200E60(value, stream)` first reads two characters and returns when either is 0; otherwise it puts both back¹. It then reads one character at a time while the stream's state is 0. `"` starts a string, `{`
+an object and `[` an array²; `-` or a digit starts a number, which `0x00201890` reads after the
+character is put back³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00200E88`-`0x00200EC8` |
+| ² | `0x00200F04`-`0x00200F19` |
+| ³ | `0x00200FC1`-`0x00200FD8`, `0x00201191`-`0x002011A0` |
+
+</details>
+
+A matched `null` empties the value¹ and sets its type dword to 6 with a null pointer²; `true` and `false` go to `0x00202740(value, 1)` and `0x00202740(value, 0)`³. Any other character, and a literal that stops matching part way, is passed over and the loop
+reads on.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002001F0` |
+| ² | `0x00201159`-`0x0020116A` |
+| ³ | `0x00201173`-`0x00201187` |
+
+</details>
+
+For an array it gives the value an empty vector through `0x002026D0` and reads the elements with
+`0x00201720(stream, vector)`, the vector being the qword at the value's `+0x08`¹. For an object
+it gives the value an empty map through `0x002028B0` and reads the members with `0x00201C40(stream, map)`, the map taken
+the same way².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002011AA`-`0x0020121F` |
+| ² | `0x00201229`-`0x002012F5` |
+
+</details>
+
+For a string it builds an empty string. A value whose type dword is already 0 has the string assigned to the one at
+its `+0x08` through `0x001A5760`; any other value is emptied, gets type 0 and a new `0x20`-byte string from `0x00210EC0`,
+or a null pointer when that fails¹. `0x00201EB0(stream, string)`, the string being the qword at
+the value's `+0x08`, then reads the text².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002012FF`-`0x00201404` |
+| ² | `0x00201432`-`0x00201439` |
 
 </details>
 
@@ -574,11 +662,14 @@ The 52 token strings are four copies of the same 13: copy 1 from `0x01F83090` to
 - `true` and `false`: `0x00200E60` matches them letter by letter (`true` at `0x00200FDE`, `0x00201005`, `0x00201038`,
   `0x0020106B`; `false` at `0x00201084`, `0x002010AB`, `0x002010DE`, `0x00201111`, `0x00201144`);
 - for a boolean value, `0x001FF210` passes the address of `true` or `false` (`0x001FF41E`, `0x001FF425`, chosen at
-  `0x001FF42F`) to `0x001FE820`, which copies its `begin`⁴ and `end`⁵ into a string value;
-- `0123456789ABCDEFabcdef`⁶: `0x00200E60` starts a number on a character from entry 0 to entry 9
- ⁷, the number reader `0x00201890` tests for a leading `0`⁸, and the string reader
-  `0x00201EB0` accepts a `\u` digit in entries 0 to 9, 10 to 15 or 16 to 21⁹;
-- `\/` of copy 4¹⁰, by JsonBox's `SolidusEscaper` `0x002165B0`
+  `0x001FF42F`) to `0x001FE820`, which copies its `begin`⁴ and `end`⁵ into a string value.
+  - `0x001FE820(value, source)` sets the value's type dword `+0x00` to 0, takes a `0x20`-byte string from `0x00210EC0`,
+    zeroes its three pointers, copies the source's allocator `+0x18` through `0x001EDF00` and assigns the text through
+    `0x001A4BF0`. The string, or null when the allocation fails, goes to the value's `+0x08`⁶;
+- `0123456789ABCDEFabcdef`⁷: `0x00200E60` starts a number on a character from entry 0 to entry 9
+ ⁸, the number reader `0x00201890` tests for a leading `0`⁹, and the string reader
+  `0x00201EB0` accepts a `\u` digit in entries 0 to 9, 10 to 15 or 16 to 21¹⁰;
+- `\/` of copy 4¹¹, by JsonBox's `SolidusEscaper` `0x002165B0`
   ([Third-party libraries](third-party-libraries.md)).
 
 <details>
@@ -591,11 +682,12 @@ The 52 token strings are four copies of the same 13: copy 1 from `0x01F83090` to
 | ³ | `0x00200F1F`, `0x00200F42`, `0x00200F75`, `0x00200FA8` |
 | ⁴ | `0x001FE879` |
 | ⁵ | `0x001FE875` |
-| ⁶ | `0x01F830F0` |
-| ⁷ | `0x00200FCA` |
-| ⁸ | `0x0020197F` |
-| ⁹ | `0x00202281` |
-| ¹⁰ | `0x01FD4058` |
+| ⁶ | `0x001FE846`-`0x001FE889` |
+| ⁷ | `0x01F830F0` |
+| ⁸ | `0x00200FCA` |
+| ⁹ | `0x0020197F` |
+| ¹⁰ | `0x00202281` |
+| ¹¹ | `0x01FD4058` |
 
 </details>
 

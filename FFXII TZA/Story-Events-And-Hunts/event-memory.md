@@ -155,7 +155,7 @@ The buffer comes from `0x00267990(size)`¹, which allocates the file's size in a
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `char[8]` | magic | "EVMEMLST" |
+| `+0x00` | `char[8]` | magic | "EVMEMLST"; no code tests it: the bytes occur nowhere in the executable |
 | `+0x08` | `u16` | count | 8 |
 | `+0x0A` | `u16[8]` | ids | the field ids that get no event memory |
 

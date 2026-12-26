@@ -1,5 +1,5 @@
 address	form	role	element
-0x001B7210	-	default n elements: +0x04 = 0xFFFFFFFF, +0x18 = 6, +0x1C..+0x27 = 0xFFFFFFFF, the rest 0, an index data block at +0x40 (0x00662A80)	0xC0 bytes
+0x001B7210	-	default n elements: +0x04 = 0xFFFFFFFF, +0x18 = 6, +0x1C..+0x27 = 0xFFFFFFFF, the dwords +0x00 +0x08 +0x28 +0x30 and the qwords +0x10 +0x38 = 0, an index data block at +0x40 (0x00662A80); the bytes between keep their old values	0xC0 bytes
 0x001B80C0	PSharray	store a pointer at element n; 3 when n is not below the count	8 bytes
 0x001EF1A0	PSharray	resize without keeping the old elements: new storage is zeroed, old owned storage freed; called by 0x001EE1D0	8 bytes
 0x00598360	PArray	allocate (alignment 4), copy, the rest left as allocated	4 bytes

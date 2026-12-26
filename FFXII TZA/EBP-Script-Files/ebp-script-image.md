@@ -543,7 +543,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00264790`](ebp-script-image.md) | is called by | [`0x003160C0`](../Steam-And-Achievements/achievements.md) (on achievements) |
+| [`0x00264790`](../Menus-And-HUD/map-screens.md) (on map screens) | is called by | [`0x003160C0`](../Steam-And-Achievements/achievements.md) (on achievements) |
 | [`0x003779F0`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata) | is called by | [`0x003160C0`](../Steam-And-Achievements/achievements.md) (on achievements) |
 
 **World, areas and travel** (explained on [actor record fields](../Characters-And-Objects/actor-record-fields.md), [frame update order](../Engine-Core/frame-update-order.md))

@@ -91,6 +91,22 @@ ramps the reciprocal of Q, a value of 0 counting as 1; `0x202` ramps the gain; `
 `0x007D16C0` ramps the old shape towards a neutral setting over half the time, and `0x007D1A10` then switches the shape and
 ramps from neutral to the stored values. A time of 0 recomputes at once.
 
+While the filter's byte `+0x30` is set the three values are stored straight into `+0x20`, `+0x24` and `+0x28` with no
+ramp¹. Otherwise they go to the ramps at `+0x38`, `+0x68` and `+0x98` through `0x007CA560`, the
+frequency's curve picked against the ramp's present value from `0x007A9E00`, the other two with curve 0². Any other id reaches only the time test, and the recompute is the filter's vtable slot
+`+0x40`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007D1893`-`0x007D18FD` |
+| ² | `0x007D18A3`-`0x007D1932` |
+| ³ | `0x007D193C`-`0x007D195D` |
+
+</details>
+
 `0x007D0AC0` builds it as shape 1 at 2,000 Hz, 1/Q 1.414 and gain 1.0, with pass-through coefficients, and stores
 `1 / device rate` at `0x01F41D18`. `0x007D1C80` turns the frequency into `w = f * 2pi * [0x01F41D18]` and fills the five
 coefficients by shape:
@@ -108,7 +124,8 @@ coefficients by shape:
 | `8` | all-pass | `0x007D0D30` |
 
 Each coefficient function stores `a1, a2, b0, b1, b2` in that order, from `alpha = sin(w) * 0.5 * (1/Q)`. All but the
-all-pass divide by `(1 + alpha) / 0.9999`, so their poles sit just inside the unit circle:
+all-pass, the peaking filter and the low shelf take `(1 + alpha) / 0.9999` as the divisor of every entry, so their
+poles sit just inside the unit circle:
 
 | Function | `b0` | `b1` | `b2` | `a1` | `a2` |
 |---|---|---|---|---|---|
@@ -117,10 +134,20 @@ all-pass divide by `(1 + alpha) / 0.9999`, so their poles sit just inside the un
 | `0x007D0DD0` | `alpha` | 0 | `-alpha` | `-2 cos w` | `1 - alpha` |
 | `0x007D1280` | 1 | `-2 cos w` | 1 | `-2 cos w` | `1 - alpha` |
 | `0x007D1330` | `1 + alpha * A` | `-2 cos w` | `1 - alpha * A` | `-2 cos w` | `1 - alpha / A` |
+| `0x007D1140` | `A * ((A + 1) - (A - 1) cos w + s)` | `2A * ((A - 1) - (A + 1) cos w)` | `A * ((A + 1) - (A - 1) cos w - s)` | `-2 * ((A - 1) + (A + 1) cos w)` | `(A + 1) + (A - 1) cos w - s` |
 | `0x007D0D30` | `1 - alpha` | `-2 cos w` | `1 + alpha` | `-2 cos w` | `1 - alpha` |
 
-`A` is the gain; the peaking filter divides by `1 + alpha / A` instead. The shelves `0x007D1140` and `0x007D0F60` use the
-same `A` with `2 * sqrt(A) * alpha`. The bodies receive `w` and the ramped values from `0x007D1C80`.
+`A` is the gain; the peaking filter's divisor is `1 + alpha / A` instead. The shelves `0x007D1140` and `0x007D0F60` use
+the same `A` with `s = 2 * sqrt(A) * alpha`, and the low shelf's divisor is `((A + 1) + (A - 1) cos w + s) / 0.9999`¹. The bodies receive `w` and the ramped values from `0x007D1C80`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007D1183`-`0x007D1274` |
+
+</details>
 
 `0x007D1C80` reads the frequency ramp at `+0x38` the way `0x007A9E00` reads the 1/Q ramp `+0x68` and the gain ramp
 `+0x98`: the target `+0x44` while the ramp time `+0x4C` is 0¹, otherwise
@@ -258,6 +285,8 @@ The taps are `+-2/pi` and `+-2/(3pi)`, which `0x007DAAB0` stores at `+0x58`-`+0x
 `0x007D9200` turns them into its block: threshold `+0x148`, slope `+0x14C`, gains `+0x150` and `+0x154`, attack
 `exp(-2 / (attack * rate))` at `+0x158` and release `exp(-1 / (release * rate))` at `+0x15C`. The rate `+0x138` is
 the builder's argument. It looks the side chain up¹ and keeps it at `+0x168` only when its type is 4.
+`0x007AC3E0(mixer, bus, index)` answers the qword at `+0x10 + 8 * index` of entry `bus` of the mixer's bus array
+`+0x08`, for a bus from 0 to below the count `+0x10` and an index of 0 to 3, and 0 otherwise².
 
 <details>
 <summary>Where in the code</summary>
@@ -265,6 +294,7 @@ the builder's argument. It looks the side chain up¹ and keeps it at `+0x168` on
 | | Code |
 |---|---|
 | ¹ | `0x007AC3E0` |
+| ² | `0x007AC3E0`-`0x007AC405` |
 
 </details>
 
@@ -311,7 +341,16 @@ output gain, worked out once per block⁴.
 
 `SideChainInput` is a pass-through effect that keeps a copy for a compressor to listen to. `0x007D82E0` copies the
 block into its buffer (`+0x48`, sized by `0x007AECD0` at build) and to the output, then scales every sample in the
-buffer by `+0x54` and adds `+0x58`.
+buffer by `+0x54` and adds `+0x58`. `0x007AECD0` answers the dword `0x02EAD350`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AECD0` |
+
+</details>
 
 ### The surround reverb
 

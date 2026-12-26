@@ -53,6 +53,32 @@ bit `0x2`², and the id, calls `0x0031C5D0`, and returns the three words at the 
 
 </details>
 
+The pane sets bit `0x2` when the quest's cleared bit is set¹. No selector has a second triple,
+so a hunt already marked cleared gives nothing: `0x003F4C30` returns 0 for an empty reward.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003F4C86`-`0x003F4CAA` |
+
+</details>
+
+Only the first word of the triple is read as a package. The second and third count only as key items, ids `0x8000` to
+`0x8FFF`, and any other id there is passed over¹. From the package it takes gil above 0, a key
+item once whatever its count, and any other item with a count above 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003F4CC6`-`0x003F4CF9` |
+| ² | `0x003F4D2F`-`0x003F4D9C` |
+
+</details>
+
 The record is on the stack, the class in its dword `+0x00` and the id in its word `+0x06`; no other
 byte of it is written before the call¹. A negative answer of `0x0031C5D0` is the
 failure: `0x0030AAC0` then answers -1 and

@@ -96,6 +96,11 @@ Measured over all 10,036 EBP2 containers in the nine language trees.
 [`ebp-position-entries-records.tsv`](ebp-position-entries-records.tsv) lists every record of the 517 tables, 25,687
 rows, read from the `us` tree; every figure above reproduces from the same read over all nine trees.
 
+No shipped region makes the placement `0x00236450` divide by zero ([enemy
+spawning](../Enemy-Spawning/enemy-spawning.md)). The 376 different box sizes have no side below 1.0, and
+the ellipses come in five sizes: 2 × 2, 4 × 4, 15 × 15, 25 × 25 and 32 × 31. For each x those can draw, the root
+for z stays above 0.
+
 | Column | Holds |
 |---|---|
 | `script` | the zone script, its path under the language folder of `ps2data/plan_master` |

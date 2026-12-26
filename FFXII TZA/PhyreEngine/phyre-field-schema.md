@@ -324,8 +324,8 @@ The members below are the ones the code of this page's classes uses or the refle
 |---|---|---|---|
 | `+0x38` | `f32[4]` | m_initialPosition | m_initialPosition (f32[4]), registered by `0x00696470` (`0x00632960` at `0x00696665`); no shipped .phyre file declares PPhysicsRigidBodyBase; the script method setInitialPosition (registered at `0x00696F49`) writes it through `0x006A5790`; the constructor `0x006912F0` clears `+0x38` to `+0x43` (`0x0069133D`, `0x00691341`) |
 | `+0x58` | `f32[4]` | m_inertiaTensor | m_inertiaTensor (f32[4]), registered by `0x00696470` (`0x00632960` at `0x0069674B`); no shipped .phyre file declares PPhysicsRigidBodyBase; the constructor `0x006912F0` clears `+0x58` to `+0x63` (`0x0069134C`, `0x00691354`) |
-| `+0x68` | `f32[4]` | m_initialLinearVelocity | m_initialLinearVelocity (f32[4]), registered by `0x00696470` (`0x00632960` at `0x006967BE`); no shipped .phyre file declares PPhysicsRigidBodyBase; the constructor `0x006912F0` clears it (`0x00691358`, `0x0069135C`) |
-| `+0x78` | `f32[4]` | m_initialAngularVelocity | m_initialAngularVelocity (f32[4]), registered by `0x00696470` (`0x00632960` at `0x00696831`); no shipped .phyre file declares PPhysicsRigidBodyBase; the constructor `0x006912F0` clears it (`0x0069135F`, `0x00691363`) |
+| `+0x68` | `f32[4]` | m_initialLinearVelocity | m_initialLinearVelocity (f32[4]), registered by `0x00696470` (`0x00632960` at `0x006967BE`); no shipped .phyre file declares PPhysicsRigidBodyBase; the constructor `0x006912F0` clears `+0x68` to `+0x73` (`0x00691358`-`0x0069135C`) |
+| `+0x78` | `f32[4]` | m_initialAngularVelocity | m_initialAngularVelocity (f32[4]), registered by `0x00696470` (`0x00632960` at `0x00696831`); no shipped .phyre file declares PPhysicsRigidBodyBase; the constructor `0x006912F0` clears `+0x78` to `+0x83` (`0x0069135F`-`0x00691363`) |
 | `+0x88` | `f32[4]` | m_scale | m_scale (f32[4]), registered by `0x00696470` (`0x00632960` at `0x00696A93`); no shipped .phyre file declares PPhysicsRigidBodyBase; the constructor `0x006912F0` sets it to (1, 1, 1) (`0x00691369`-`0x0069137D`) |
 | `+0xE1` | `u8[3]` | bytesE1 | the bytes after m_collisionGroup (u8 at `+0xE0`, registered by `0x00696470` at `0x00696D3E`; the constructor `0x006912F0` sets it to `0xF` at `0x006913D2`) up to m_mass (`+0xE4`); no registered member covers it (`0x006902F0` registers the `0x118`-byte class at `0x00690340`) |
 | `+0xE4` | `f32` | m_mass | m_mass (f32), registered by `0x00696470` (`0x00632960` at `0x0069650C`); no shipped .phyre file declares PPhysicsRigidBodyBase; the script method getMass (registered at `0x006970DD`) returns it through `0x006A3B00`; the constructor `0x006912F0` clears it (`0x006913D9`) |
@@ -355,10 +355,10 @@ The members below are the ones the code of this page's classes uses or the refle
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `f32[4]` | m_contactPoint | the point the ray hit, w 1.0; m_contactPoint (f32[4]), registered by `0x00698500` (`0x00632960` at `0x0069858E`); no shipped .phyre file declares PRaycastResult; the world raycast `0x006A1A70`, which the script methods castRayFromScript (`0x006A1C70`) and castRayFromScriptWithCollisionGroup (`0x006A1D20`) call and `0x00697AC0` registers (`0x00697BBB`, `0x00697E19`), runs a Bullet ClosestRayResultCallback (vtable `0x00D7AB10`, `0x006A1B23`) through slot `+0x30` of the Bullet world (`0x006A1B79`) and, on a hit, writes the hit point into a `0x30`-byte result of this layout (`0x006A1BF3`-`0x006A1C06`) with w 1.0 (`0x006A1C0B`) |
+| `+0x00` | `f32[4]` | m_contactPoint | the point the ray hit, w 1.0; m_contactPoint (f32[4]), registered by `0x00698500` (`0x00632960` at `0x0069858E`); no shipped .phyre file declares PRaycastResult; the world raycast `0x006A1A70`, which the script methods castRayFromScript (`0x006A1C70`) and castRayFromScriptWithCollisionGroup (`0x006A1D20`) call and `0x00697AC0` registers (`0x00697BBB`, `0x00697E19`), runs a Bullet ClosestRayResultCallback (vtable `0x00D7AB10`, `0x006A1B23`) through slot `+0x30` of the Bullet world (`0x006A1B79`) and, on a hit, writes the hit point into a `0x30`-byte result of this layout (`0x006A1BF3`-`0x006A1C06`) with w 1.0 (`0x006A1C0B`); it returns 0 at once when the world pointer `+0x60` is null (`0x006A1AA7`-`0x006A1AB2`); the callback's filter comes from the collision group argument g: 15 gives the group and the mask `0xFFFF`, any other g the group 1 << g and the mask word at `+0x78` + g * 2 of the first argument (`0x006A1B41`-`0x006A1B62`); it clears the dword `+0x0C` of the result after the cast (`0x006A1B7C`) and returns 1 on a hit and 0 without one (`0x006A1C33`, `0x006A1C37`) |
 | `+0x10` | `f32[4]` | m_contactNormal | the hit normal at unit length, w 0; m_contactNormal (f32[4]), registered by `0x00698500` (`0x00632960` at `0x00698601`); no shipped .phyre file declares PRaycastResult; `0x006A1A70` scales the callback's normal to unit length (`0x006A1BB9`-`0x006A1BDD`) and writes it here (`0x006A1C17`-`0x006A1C30`) |
 | `+0x20` | `void*` | m_collisionObject | the object the ray hit; m_collisionObject (ptr), registered by `0x00698500` (`0x00632960` at `0x00698674`); no shipped .phyre file declares PRaycastResult; the placement constructor `0x0068A4B0` clears it (`0x0068A4B7`); `0x006A1A70` fills it through `0x0069ECE0` (`0x006A1BE9`), which stores the gameplay object behind the Bullet collision object (`0x0069ED14`, `0x0069ED42`) |
-| `+0x28` | `void*` | m_collisionObjectClassDescriptor | the hit object's class; m_collisionObjectClassDescriptor (ptr), registered by `0x00698500` (`0x00632960` at `0x006986E6`); no shipped .phyre file declares PRaycastResult; `0x0068A4B0` clears it (`0x0068A4BB`); `0x0069ECE0` stores PPhysicsRigidBody's descriptor `0x02E48BD0` or PPhysicsCharacterController's `0x02E47ED0` (`0x0069ED1C`, `0x0069ED4A`); the script method getAsyncRaycastResultFromScript (`0x006A3770`, registered at `0x00697FAD`) reads entries of this layout, `0x30` bytes apart, from the world's array at `+0xB0` (`0x006A3797`), returns this object and class when entry `+0x0C` and both pointers are set (`0x006A37A1`-`0x006A37EA`), and copies out the point with w 1.0 and the normal with w 0 (`0x006A37F1`-`0x006A3818`) |
+| `+0x28` | `void*` | m_collisionObjectClassDescriptor | the hit object's class; m_collisionObjectClassDescriptor (ptr), registered by `0x00698500` (`0x00632960` at `0x006986E6`); no shipped .phyre file declares PRaycastResult; `0x0068A4B0` clears it (`0x0068A4BB`); `0x0069ECE0` stores PPhysicsRigidBody's descriptor `0x02E48BD0` or PPhysicsCharacterController's `0x02E47ED0` (`0x0069ED1C`, `0x0069ED4A`); the script method getAsyncRaycastResultFromScript (`0x006A3770`, registered at `0x00697FAD`) reads entries of this layout, `0x30` bytes apart, from the world's array at `+0xB0` (`0x006A3797`), returns this object and class when entry `+0x0C` and both pointers are set (`0x006A37A1`-`0x006A37EA`), and copies out the point with w 1.0 and the normal with w 0 (`0x006A37F1`-`0x006A3818`); an index at or above the world's count `+0x38` (`0x006A3783`-`0x006A3787`), an entry whose float `+0x0C` is 0, or a null pointer at entry `+0x20` or `+0x28` gives the failure result instead: object 0 and the class `0x006372A0` returns (`0x006A3839`-`0x006A384F`), with the point and the normal left unwritten |
 
 `PRenderTargetBase` (`0x10` bytes, offsets from the start of the record):
 
@@ -411,6 +411,30 @@ object `0x02CBC018`² and the default sampler state `0x02CBC368`³.
   `m_textureBufferIndex`⁴.
 - A `PShaderParameterCaptureBufferSampler` record with a null `m_samplerState` (`+0x08`) receives `0x02CBC368`
  ⁵.
+- The builder first takes a block of `(size + 15) & ~15` bytes, size being the buffer's dword `+0x00`, from the
+  caller's linear allocator: cursor `+0x38`, end `+0x30`, start `+0x28`. A block that does not fit before the end is
+  taken from the start again; when it does not fit there either the cursor is left at the start and the builder
+  returns 0⁶.
+  - Otherwise it copies the buffer's own size into the block⁷ and returns the copy
+   ⁸.
+- It walks the buffer's entries, `0x18` bytes each, from the pointer `+0x18`, the count being dword `+0x10` without
+  `0x80000000`⁹. An entry's record is the copy with the entry's word
+  `+0x10` added; it counts as absent when that offset is below 4 or the offset with the low 13 bits of word `+0x12`
+  added passes the copy's size¹⁰.
+- Only entries whose type byte `+0x02` is `0x13`, `0x42`, `0x44`, `0x47` to `0x4C`, `0x90`, `0x91` or `0xDE` to `0xE2`
+  are handled¹¹. The record's own type dword `+0x00` then selects the case
+ ¹², and every case ends by storing its value in the record's dword `+0x04`¹³, 0 when
+  the case found nothing.
+  - A handled entry whose record counts as absent is read through a null pointer at `0x00602B45`; no test guards it.
+- Record types `0x48`, `0x49` and `0x4B` take dword `+0x0C` of the object at record `+0x10`, or else dword `+0x18` of
+  the object at record `+0x18`¹⁴. Type `0x4C` does the same, using record `+0x18` only while the
+  qword `+0x20` is null¹⁵.
+- Type `0x4A` takes dword `+0x04` of the object at record `+0x10`¹⁶; types `0x4F` and `0xDE` to
+  `0xE1` take its dword `+0x18`¹⁷; types `0x50` and `0xE2` take its dword `+0x10`
+ ¹⁸.
+- A record whose own type has no case is handed on by the entry's type byte: `0x42` to `0x001B81B0` with the default 2D
+  texture, `0x44` to `0x0060E5A0` with the default object `0x02CBC018` and `0x47` to `0x00194540` with the default sampler
+  state¹⁹; its dword `+0x04` is then set to 0.
 
 <details>
 <summary>Where in the code</summary>
@@ -422,6 +446,20 @@ object `0x02CBC018`² and the default sampler state `0x02CBC368`³.
 | ³ | `0x00602B77`, `0x00602B91` |
 | ⁴ | `0x00602CA3` |
 | ⁵ | `0x00602BA2`, `0x00602BAC` |
+| ⁶ | `0x00602A49`-`0x00602A86`, `0x00602CED` |
+| ⁷ | `0x00602A8C`-`0x00602A9A` |
+| ⁸ | `0x00602CB9` |
+| ⁹ | `0x00602A9F`-`0x00602AAB`, `0x00602CA6`-`0x00602CAE` |
+| ¹⁰ | `0x00602AF0`-`0x00602B18` |
+| ¹¹ | `0x00602B1B`-`0x00602B43` |
+| ¹² | `0x00602B45`-`0x00602B6C` |
+| ¹³ | `0x00602CA3` |
+| ¹⁴ | `0x00602BB5`-`0x00602BEE` |
+| ¹⁵ | `0x00602BC6`-`0x00602BDB` |
+| ¹⁶ | `0x00602BF6`-`0x00602C03` |
+| ¹⁷ | `0x00602C0B`-`0x00602C18` |
+| ¹⁸ | `0x00602C20`-`0x00602C29` |
+| ¹⁹ | `0x00602C2E`-`0x00602C90` |
 
 </details>
 
@@ -564,6 +602,282 @@ object `0x02CBC018`² and the default sampler state `0x02CBC368`³.
 |---|---|---|---|
 | `+0x10` | `void*` | inputLayout10 | the Direct3D input layout built from m_streams: `0x0061E0B0` passes one input element per named stream and the program's m_compiledCode to the device's CreateInputLayout (slot `+0x58`) and stores the result here (`0x0061E1D2`); no registered member covers it (`0x00615220` registers the `0x18`-byte class at `0x00615270`) |
 
+### Physics object constructors and destructors
+
+Each shape placement constructor takes the object address as its second argument, skips a null address and returns 1
+either way. Before its own members it stores the same shape base part: 0 in the byte `+0x08`; 1.0 in the dwords
+`+0x24`, `+0x2C`, `+0x38`, `+0x50`, `+0x54` and `+0x58`; 0 in the dwords `+0x0C`, `+0x10`, `+0x18` to `+0x20`,
+`+0x28`, `+0x30`, `+0x34` and `+0x3C` to `+0x4C`; and 0 in the qword `+0x68`. It stores nothing at `+0x14`, `+0x5C` or
+`+0x64`. The dword `+0x60` takes the shape kind:
+
+| Constructor | Class | Vtable | Kind `+0x60` | Stores |
+|---|---|---|---|---|
+| `0x0068D190` | `PPhysicsBoxBase` | `0x00D79880` | 0 | `0x0068D195`-`0x0068D210` |
+| `0x0068D220` | `PPhysicsCapsuleBase` | `0x00D799E8` | 1 | `0x0068D229`-`0x0068D2AB` |
+| `0x0068AEB0` | `PPhysicsCylinderBase` | `0x00D79970` | 2 | `0x0068AEB9`-`0x0068AF34` |
+| `0x00689D50` | `PPhysicsPlaneBase` | `0x00D79A60` | 3 | `0x00689D59`-`0x00689DDB` |
+| `0x00688ED0` | `PPhysicsTaperedCapsule` | `0x00D709F8` | 5 | `0x00688ED9`-`0x00688F65` |
+| `0x00687DC0` | `PPhysicsTaperedCylinder` | `0x00D76218` | 6 | `0x00687DC9`-`0x00687E55` |
+
+`0x0068D220` also clears the qword `+0x80`¹, the slot that holds the capsule's built shape pointer.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0068D29A` |
+
+</details>
+
+The four shape builds (slot `+0x00` of the Bullet shape classes) share one frame. A build is made only while the
+class's shape pointer is null; the block comes from `0x0085E680(size, 0x10)` and a null block skips the constructor. The
+pointer is then stored, `0xE` is returned when it is null, and otherwise it is copied to the qword `+0x68` and 0 is
+returned.
+
+With the pointer already set the build only repeats that copy and returns 0, except `0x006A0280`, which stores the
+pointer at `+0x78` and `+0x68` together¹ and on the repeat path returns 0 and stores nothing².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006A02E9`, `0x006A02ED` |
+| ² | `0x006A029C`-`0x006A02A1`, `0x006A02FB` |
+
+</details>
+
+| Build | Class | Shape pointer | Block | Guard | Result |
+|---|---|---|---|---|---|
+| `0x0069F770` | `PPhysicsBoxBullet` | `+0x80` | `0x50` | `0x0069F794` | `0x0069F834`-`0x0069F850` |
+| `0x0069F870` | `PPhysicsCapsuleBullet` | `+0x88` | `0x60` | `0x0069F882` | `0x0069F8B6`-`0x0069F8D4` |
+| `0x0069F8E0` | `PPhysicsCylinderBullet` | `+0x80` | `0x60` | `0x0069F8F2` | `0x0069F94E`-`0x0069F96C` |
+| `0x006A0280` | `PPhysicsSphereBullet` | `+0x78` | `0x50` | `0x006A029C` | `0x006A02E9`-`0x006A02FB` |
+
+`0x0069F770` first runs `0x00831D90` on the block¹. Each half extent `+0x70`, `+0x74` and `+0x78` becomes
+`extent * shape float - [shape + 0x40]`, with the shape's floats `+0x20`, `+0x24` and `+0x28`, and the three are
+stored with a fourth float 0 at shape `+0x30`². `0x006A0280` first runs `0x00831990` on the block³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0069F7D2` |
+| ² | `0x0069F7E8`-`0x0069F82B` |
+| ³ | `0x006A02C5` |
+
+</details>
+
+`0x006A0540`, slot `+0x08` of the vtables `0x00D798A8` and `0x00D79998`, runs slot `+0x00`¹ and returns a
+non-zero build result at once². It returns 9 when the rigid body's compound shape `+0x120` is
+null³. Otherwise it calls slot `+0x28` of the shape at `+0x80` with `m_scale`, the floats
+`+0x50` to `+0x58`, and a fourth float 0⁴, builds the transform from object `+0x20` with
+`0x006A2600`⁵, adds the shape through `0x00832590`⁶ and returns 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006A0565` |
+| ² | `0x006A0567`-`0x006A0569` |
+| ³ | `0x006A056B`, `0x006A05D9` |
+| ⁴ | `0x006A0575`-`0x006A05AE` |
+| ⁵ | `0x006A05B1`-`0x006A05BA` |
+| ⁶ | `0x006A05D0` |
+
+</details>
+
+`0x0068A1D0`, slot `+0x08` of `0x00D79A88`, builds the plane only while `+0x80` is null¹: a `0x70`-byte block
+aligned to `0x10` from `0x0017D260`², zeroed by `0x00861EC0`³, goes to
+`0x00837700` with the normal as four floats, the fourth 0, and the constant⁴. It keeps the result
+at `+0x80`⁵ and returns `0xE` when that is null⁶. A null block from `0x0017D260`
+skips the build and goes straight to the add with `+0x80` still null⁷.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0068A203` |
+| ² | `0x0068A219`-`0x0068A221` |
+| ³ | `0x0068A233`-`0x0068A23C` |
+| ⁴ | `0x0068A246`-`0x0068A27D` |
+| ⁵ | `0x0068A283` |
+| ⁶ | `0x0068A28A`-`0x0068A28F` |
+| ⁷ | `0x0068A231` |
+
+</details>
+
+The add hands `0x00832590` the compound shape `+0x120`, the transform `0x006A2600` builds from object `+0x20` and the
+shape¹ and returns 0; it returns 9 instead when `+0x120` is null² or the body's
+motion type `+0xE8` is 1³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0068A2A9`-`0x0068A2C8` |
+| ² | `0x0068A296` |
+| ³ | `0x0068A2A0`, `0x0068A2D1` |
+
+</details>
+
+Slot `+0x18` of each physics shape class's vtable is its deleting destructor: the 20 functions `0x006930D0` to
+`0x00693920` in the table below (`0x00693390`, between them, belongs to `PPhysicsCharacterCamera`), and `0x0068B400`,
+`0x006883D0` and `0x0068EC80`. Each takes the object and a flag byte, stores the vtables of the classes it takes apart,
+releases what those classes own, stores the base vtable `0x00D79790` (`PPhysicsShapeBase`) and returns the object
+(`0x006932B9`-`0x00693316` in `0x006932A0`).
+
+With the flag's mask `0x1` clear nothing more is done. With `0x1` and `0x4` both set the empty
+`0x0016D6A0(object, size)`, slot `+0x10`, is called; with `0x1` set and `0x4` clear the object is released with
+`0x00584730` (`0x006932F1`-`0x00693310` in `0x006932A0`).
+
+| Function | Class | Vtables stored before `0x00D79790` | Owned objects | Size |
+|---|---|---|---|---|
+| `0x006930D0` | `PPhysicsBox` | `0x00D798A8` | `+0x80` | `0x88` |
+| `0x00693160` | `PPhysicsBoxBase` | none | none | `0x80` |
+| `0x006931B0` | `PPhysicsBoxBullet` | `0x00D798A8` | `+0x80` | `0x88` |
+| `0x00693240` | `PPhysicsCapsule` | `0x00D79A10`, `0x00D79998` (in `0x00691AB0`) | `+0x88`, `+0x80` | `0x90` |
+| `0x006932A0` | `PPhysicsCapsuleBase` | `0x00D79998` | `+0x80` | `0x88` |
+| `0x00693330` | `PPhysicsCapsuleBullet` | `0x00D79A10`, `0x00D79998` (in `0x00691AB0`) | `+0x88`, `+0x80` | `0x90` |
+| `0x006933E0` | `PPhysicsCylinder` | `0x00D79998` | `+0x80` | `0x88` |
+| `0x00693470` | `PPhysicsCylinderBase` | none | none | `0x80` |
+| `0x006934C0` | `PPhysicsCylinderBullet` | `0x00D79998` | `+0x80` | `0x88` |
+| `0x00693550` | `PPhysicsMesh` | `0x00D79920` | through `0x006A28C0` | `0x90` |
+| `0x006935C0` | `PPhysicsMeshBase` | none | none | `0x78` |
+| `0x00693610` | `PPhysicsMeshBullet` | `0x00D79920` | through `0x006A28C0` | `0x90` |
+| `0x00693680` | `PPhysicsPlaneBase` | none | none | `0x80` |
+| `0x006936D0` | `PPhysicsPlaneBullet` | `0x00D79A88` | `+0x80` | `0x88` |
+| `0x00693760` | `PPhysicsShape` | none | none | `0x70` |
+| `0x006937B0` | `PPhysicsShapeBase` | none | none | `0x68` |
+| `0x00693800` | `PPhysicsShapeBullet` | none | none | `0x70` |
+| `0x00693850` | `PPhysicsSphere` | `0x00D79830` | `+0x78` | `0x80` |
+| `0x006938D0` | `PPhysicsSphereBase` | none | none | `0x78` |
+| `0x00693920` | `PPhysicsSphereBullet` | `0x00D79830` | `+0x78` | `0x80` |
+| `0x0068B400` | `PPhysicsPlane` | `0x00D79A88` | `+0x80` | `0x88` |
+| `0x006883D0` | `PPhysicsTaperedCapsule` | none | none | `0x88` |
+| `0x0068EC80` | `PPhysicsTaperedCylinder` | none | none | `0x88` |
+
+An owned object, when its pointer is not null, is destroyed through slot `+0x00` of its own vtable with the argument
+1, and the pointer and the qword `+0x68` are then cleared. `0x006936D0` and `0x0068B400` call that slot with 0, release
+the object with `0x00584730` and clear only `+0x80`¹. The two mesh
+destructors call `0x006A28C0(object)` instead².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006936F3`-`0x00693714`, `0x0068B423`-`0x0068B444` |
+| ² | `0x00693573`, `0x00693633` |
+
+</details>
+
+The capsule pair calls `0x00691AB0`, which stores `0x00D79A10`, destroys `+0x88`, stores `0x00D79998`, clears `+0x88` and
+`+0x68`, destroys `+0x80`, then stores `0x00D79790` and clears `+0x80` and `+0x68`¹.
+`PPhysicsBox` and `PPhysicsCylinder` store the vtable of the Bullet class they derive from, and `PPhysicsCapsuleBase`,
+which derives from `PPhysicsCylinder`, stores the same `0x00D79998`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00691ABA`-`0x00691B19` |
+
+</details>
+
+The `PPhysicsCharacterCamera` constructor `0x00690F00` stores the class vtable `0x00D79AE8`¹ and
+these floats: 0.5 at `+0x10`, 4.0 at `+0x14`, 2.8 at `+0x18`, 0.1 at `+0x1C`, 2.0 at `+0x20`, 6.0 at `+0x24`, 3.0 at
+`+0x30`, 0.5 at `+0x34` and 1.0 at `+0x70`². It clears `+0x48` to `+0x53`, `+0x58` to `+0x63`
+and `+0x68` to `+0x6F`³ and the ten qwords `+0x1B8` to `+0x207`⁴, stores
+nothing at `+0x44`, `+0x54` or `+0x64`, and returns the object⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00690F07`-`0x00690F0E` |
+| ² | `0x00690F00`-`0x00690F6B` |
+| ³ | `0x00690F59`-`0x00690F67` |
+| ⁴ | `0x00690F72`-`0x00690FB1` |
+| ⁵ | `0x00690FB8` |
+
+</details>
+
+The `PPhysicsCharacterControllerBase` constructor `0x00690FC0` clears `+0x00` to `+0x13`¹,
+`+0x38` to `+0x43`², `+0xC8` to `+0xDF`³, the byte `+0x106` and the
+qwords `+0x108` and `+0x110`⁴. It writes a 4x4 identity at `+0x48` to `+0x87` and another at
+`+0x88` to `+0xC7`: 1.0 at `+0x48`, `+0x5C`, `+0x70`, `+0x84` and at `+0x88`, `+0x9C`, `+0xB0`, `+0xC4`, 0 in the
+other dwords⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00690FCB`-`0x00690FD2` |
+| ² | `0x00690FF7`, `0x00690FFB` |
+| ³ | `0x0069108A`-`0x00691098` |
+| ⁴ | `0x006910EF`-`0x006910FC` |
+| ⁵ | `0x00690FFE`-`0x00691080` |
+
+</details>
+
+It stores six floats: 10.0 at `+0xEC`, 60.0 at `+0xF0`, 1.5 at `+0xF4`, 0.8 at `+0xF8`, 0.6 at `+0xFC` and 5.0 at
+`+0x100`¹. It runs `0x00681640` on `+0x118`², stores nothing at `+0x14`,
+`+0x24`, `+0x34` or `+0x44`, and returns the object³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006910AC`-`0x006910DE` |
+| ² | `0x00691103`-`0x0069110A` |
+| ³ | `0x0069110F` |
+
+</details>
+
+The `PPhysicsRigidBodyBase` constructor `0x006912F0` clears `+0x00` to `+0x0B`¹ and, after
+overlapping stores, leaves 1.0 at `+0x0C`, `+0x14` and `+0x20` with 0 in the other dwords from `+0x10` to `+0x37`². It writes 1.0 at `+0x54`³, clears `+0x48` to `+0x53`⁴,
+`+0x98` to `+0xB3` and `+0xB8` to `+0xBF`⁵, `+0xC8` to `+0xDF`⁶ and the
+qwords `+0xF0` and `+0xF8`⁷.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00691308`, `0x0069130B` |
+| ² | `0x0069130E`-`0x0069133D` |
+| ³ | `0x0069134C` |
+| ⁴ | `0x00691345`, `0x00691349` |
+| ⁵ | `0x00691387`-`0x006913A2` |
+| ⁶ | `0x006913BD`-`0x006913CB` |
+| ⁷ | `0x006913E8`, `0x006913EF` |
+
+</details>
+
+It stores 0.5 at `+0xC0` and `+0xC4`¹ and runs `0x00681640` on `+0x100`².
+It stores nothing at `+0x44`, `+0x64`, `+0x74`, `+0x84`, `+0x94` or `+0xB4`, and returns the object³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006913A9`, `0x006913B3` |
+| ² | `0x006913F6`-`0x006913FD` |
+| ³ | `0x00691403` |
+
+</details>
+
 ## Shipped data
 
 <details>
@@ -580,7 +894,7 @@ object `0x02CBC018`² and the default sampler state `0x02CBC368`³.
 | class records with `w7` bit `0x1` | 0 |
 | `w7` values | 0 (523,918), 8 (66,379), 32 (49,068), 2 (38,322), 12, 34 and 40 (2,184 each), 20 (5) |
 | fixed-size arrays (`w5` non-zero) | 16 pairs, counts 2 to 23 |
-| class names with a registered descriptor of that name | 177 of 177 (`PBase` and `PClassDescriptor` from `0x006318A0` and `0x00631C40`: `0x006318A0` builds `PBase` at `0x02CF8270` with size 1, alignment 1 and no parent (`0x00631913`-`0x0063194A`); `0x00631C40` builds `PClassDescriptor` at `0x02CF8470` with size `0x100`, alignment `0x10`, the parent and adjustment its initialiser `0x00163E30` gives, `PBase` and `0x30`; both store the name, the default namespace `0x01F2E330` at `+0x70` and the next index from `0x02CF8260`, building that namespace first when its guard `0x02CF94EC` shows it unbuilt (`0x006319E4`, `0x00631DA6`)) |
+| class names with a registered descriptor of that name | 177 of 177 (`PBase` and `PClassDescriptor` from `0x006318A0` and `0x00631C40`: `0x006318A0` builds `PBase` at `0x02CF8270` with size 1, alignment 1 and no parent (`0x00631913`-`0x0063194A`); `0x00631C40` builds `PClassDescriptor` at `0x02CF8470` with size `0x100`, alignment `0x10`, the parent and adjustment its initialiser `0x00163E30` gives, `PBase` and `0x30`, after which `0x00163E30` sets the mask `0x2` in the descriptor's dword `+0xFC` (`0x00163E4D`), stores `0x02CF7F60`, `0x02CF8060` and `0x02CF8160` at its `+0xC0`, `+0xC8` and `+0xD0` and the vtable `0x00D56768` at `+0x00` (`0x00163E54`-`0x00163E8C`), and registers the exit routine `0x008AF0B0` through `0x00808B90` (`0x00163E62`, `0x00163E97`); both store the name, the default namespace `0x01F2E330` at `+0x70` and the next index from `0x02CF8260`, building that namespace first when its guard `0x02CF94EC` shows it unbuilt (`0x006319E4`, `0x00631DA6`)) |
 | pairs registered statically under that class | 527 of 527 |
 | member records whose `w4` & `0x7FFFFFFF` equals the run-time attribute word | 2,192,621 of 2,192,621 |
 | static member registrations in the executable | 895 (680 plain, 165 array, 29 fixed-size, 21 enum) over 278 descriptors |
@@ -631,6 +945,26 @@ the instances³.
   ancestors', with an exact comparison, so a file member can land on a base-class member.
 - **Member types.** `w1` selects a type-table entry or a class record, and the entry's matched type
   becomes the member's file type.
+- **Records it fills.** One `0x18`-byte record per type: the file's type entry at `+0x00`, the matched tree node at
+  `+0x08` and the name at `+0x10`².
+  - One `0x30`-byte record per class: the parent's record at `+0x00` (record `w0 - 1`, null when `w0` is 0 or below),
+    the file's class record at `+0x08`, the matched descriptor at `+0x10`, the name at `+0x18`, its first member
+    record at `+0x20`³ and at `+0x28` the address `w8 - 1` bytes past the end of the string pool, null
+    when `w8` is 0⁴.
+- One `0x38`-byte record per member: the class record at `+0x00`, the file's member record at `+0x08`, the matched
+  member at `+0x10`, the name at `+0x18`, the member's file type at `+0x20` and, for a class-typed member, that
+  class's record at `+0x28`⁵.
+- **Member type choice.** With `n` the number of types, a `w1` below `n` picks type record `w1` and its matched node;
+  a `w1` of `n` or more picks class record `w1 - n - 1` and its matched descriptor⁶.
+- **Logging.** The three messages are written only when the fifth argument byte is not 0⁷. The member message, "Unable to find type for '%s::%s' on load. Has the type been registered?", is also
+  skipped when the member's type is a class whose `w7` has `0x1` set⁸.
+- **Unmatched classes.** A class whose `w7` has `0x1` set and that matches nothing is passed with its name to
+  `0x0059BE00` when the third argument is not null, and takes that result as its descriptor⁹.
+- **Last pass.** Every class record with a matched descriptor then goes to `0x0059BA40` with the logging byte and to
+  `0x0059D2D0` with the fourth argument byte¹⁰.
+- **Name hash.** The tree key is a 32-bit hash `h` that starts at `0x7B5` and becomes `h * 0x21 + (c & 0x1F)` for each
+  character `c`¹¹; nodes with an equal hash are then compared by name
+ ¹².
 
 <details>
 <summary>Where in the code</summary>
@@ -638,6 +972,17 @@ the instances³.
 | | Code |
 |---|---|
 | ¹ | `0x0063BA10` |
+| ² | `0x0059B5AC`-`0x0059B5BD` |
+| ³ | `0x0059B836` |
+| ⁴ | `0x0059B799`-`0x0059B7E2` |
+| ⁵ | `0x0059B931`-`0x0059B98D` |
+| ⁶ | `0x0059B8E5`-`0x0059B92B`, `0x0059B940`-`0x0059B959` |
+| ⁷ | `0x0059B58E`, `0x0059B769`, `0x0059B962` |
+| ⁸ | `0x0059B909`-`0x0059B914`, `0x0059B96B` |
+| ⁹ | `0x0059B786`-`0x0059B796` |
+| ¹⁰ | `0x0059B9C8`-`0x0059BA21` |
+| ¹¹ | `0x0059B4C0`-`0x0059B4E5`, `0x0059B65C`-`0x0059B685` |
+| ¹² | `0x0059B532`-`0x0059B55B` |
 
 </details>
 
@@ -812,7 +1157,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00584740`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation) | is called by | [`0x002125A0`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x00225C40`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x006794D0`](../Sound-And-Music/sound-engine.md) (on sound engine) |
+| [`0x00584740`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation) | is called by | [`0x002125A0`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x00225C40`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x006794D0`](../Sound-And-Music/sound-engine.md) (on sound engine) |
 
 **Controls and input** (explained on [controllers](../Controls-And-Input/controllers.md))
 

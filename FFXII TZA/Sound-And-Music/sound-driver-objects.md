@@ -60,9 +60,68 @@ source, gives 0². The music calls below use it, so they accept either.
 
 </details>
 
+`0x007B4EF0(out, a, b)` makes a sequence. It zeroes the handle, takes a block from the sequence pool `0x02EAD5B0`¹, answering -1 when no block is free, and puts it in a node of the list `0x02EAD600`², whose
+slot goes to the handle's word `+2` with kind 3 and the next serial `0x02EAD5A4`³. `0x007E6960`
+builds the object and `0x007E71F0` opens it with the handle, the qword at `a` and the qword `+0x08` of `b`; that answer
+is returned⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007DF750` |
+| ² | `0x007B5580` |
+| ³ | `0x007B4F00`-`0x007B4F5F` |
+| ⁴ | `0x007B4F62`-`0x007B4F9E` |
+
+</details>
+
+`0x007B5D20(out, a, b, c, a float, a byte)` makes a voice. When the qword `+0x08` of `c` is 0 it stores the class
+`0x01CB4E78` at the head of `c`, answers -1 and leaves the handle as it was¹. Otherwise it zeroes
+the handle, takes a block from the voice pool `0x02EAD6D0`, answering -1 when no block is free, and puts it in a node of
+the list `0x02EAD720`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B5D3A`-`0x007B5D5A` |
+| ² | `0x007B5D5F`-`0x007B5D9E` |
+
+</details>
+
+The voice handle gets kind 5, the next serial `0x02EAD6C4`, and in its word `+2` the block's index in the pool¹, not the slot `0x007B5580` wrote². The lookup `0x007B5E50` uses that word as the
+node's slot³. `0x007E9FA0` builds the object and `0x007EBAD0` opens it with the handle, the qwords
+at `a` and `b`, the qword `+0x08` of `c`, the float and the byte; that answer is returned⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007DF910` |
+| ² | `0x007B5DA3`-`0x007B5DC7` |
+| ³ | `0x007B5E5D`-`0x007B5E7B` |
+| ⁴ | `0x007B5DCB`-`0x007B5E20` |
+
+</details>
+
 The handle helpers `0x007A4380` (-1), `0x007A5F10`
 (0), `0x007A46E0`, `0x007A4C40`, `0x007A4C70`, `0x007A47A0`, `0x007A9060` and `0x007A9080` build or copy a handle value, and
 `0x007A59E0`, `0x007A59F0`, `0x007A5B20`, `0x007A5B00` and `0x007A5660` do the same for the four-byte `Lay` handles.
+`0x007A47A0(bus, out, parameter)` builds the value `([bus] << 16) | (parameter & 0xFFFF)`, with `[bus]` the word at
+`bus`, stores it at `out` through `0x007A46E0` and returns `out`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A47A6`-`0x007A47BF` |
+
+</details>
 
 ### Pools and lists
 
@@ -96,6 +155,55 @@ links a fresh list's nodes into its free chain.
 
 </details>
 
+Each list has its own node builder `(list, count)`, five copies of one body. It first frees an array the list already
+has, the way the exit handlers do, and zeroes `+0x0C` and `+0x10` to `+0x2F`¹. A count of 0
+ends there with an answer of -1 and leaves the capacity `+0x08` as it was². Otherwise the count
+goes to `+0x08` and `0x007AD460(8, 0x28 * count + 8, 0)` allocates the array, the size being -1 when the product
+overflows³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B4685`-`0x007B46C1` |
+| ² | `0x007B46C4`-`0x007B46CC` |
+| ³ | `0x007B46D5`-`0x007B4701` |
+
+</details>
+
+The count is stored as a qword at the start of the allocation and the array begins 8 bytes in¹.
+Every node gets its class at `+0x00`, 0 at `+0x08`, `+0x10`, `+0x1C` and `+0x20`, and -1 at `+0x18`². The array, or 0 when the allocation failed, goes to `+0x10`, and the builder ends in
+`0x007B6AA0(list)`, called in both cases, whose answer of 0 it returns³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B470B`-`0x007B470E` |
+| ² | `0x007B471A`-`0x007B473E` |
+| ³ | `0x007B4742`-`0x007B474C` |
+
+</details>
+
+The node classes are `0x01CB4D20` for the two sound lists¹, `0x01CB4D98` for the sequence list²,
+`0x01CB4E58` for the track list³, `0x01CB4E98` for the voice list⁴ and `0x01CB4F60` for the event
+list⁵. The other four builders have the instructions of `0x007B4670` at the same offsets from their entries.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B471A` |
+| ² | `0x007B519A` |
+| ³ | `0x007B59AA` |
+| ⁴ | `0x007B5F3A` |
+| ⁵ | `0x007B678A` |
+
+</details>
+
 `0x007DF790(pool, size, count, d, align)` works under the pool's lock. With `a = max(align, 8)` it keeps the block
 size `(max(size, 8) + a - 1) / a * a` at `+0x40` and the count at `+0x44`¹. It allocates
 `block * count + a - 1` bytes through `0x007AD550` with `d`² and keeps the allocation at `+0x28`; when
@@ -114,6 +222,126 @@ that gives 0 it answers -1³. Otherwise it stores the start `(p + a - 1) / a * a
 
 </details>
 
+The step from one block to the next is `(size >> 3) << 3` of the block size `+0x40`¹, which is the block size itself for every pool the driver builds: their alignments are 8 and
+`0x10`. The count is stored before the allocation², so it stays at `+0x44` when the answer is -1.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007DF83B`-`0x007DF843`, `0x007DF84F`-`0x007DF859` |
+| ² | `0x007DF7C1` |
+
+</details>
+
+Every builder takes a pointer to its start-up values and first drops what an earlier run left. The sound builder
+`0x007B4770` runs the teardown `0x007B4840` and returns a negative answer of it¹. The other five
+free the list's node array the way the exit handlers do, zero the list's `+0x0C` and `+0x10` to `+0x2F` and free the
+pool with `0x007DF890`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B4779`-`0x007B4780` |
+| ² | `0x007B51FD`-`0x007B524A`, `0x007B5A0D`-`0x007B5A5A`, `0x007B5F9D`-`0x007B5FEA`, `0x007B7C19`-`0x007B7C68`, `0x007B8179`-`0x007B81C8` |
+
+</details>
+
+The sound, sequence, track and voice builders keep the first dword of the argument as the count, at `0x02EAD4C0`,
+`0x02EAD5A0`, `0x02EAD630` and `0x02EAD6C0`, and answer -1 for a count of 0¹. The track builder also keeps the second dword as the limit `0x02EAD634`². The pool calls are `0x007DF790(pool, size, count, d, align)` with:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B4782`-`0x007B4791`, `0x007B524F`-`0x007B525E`, `0x007B5A5F`-`0x007B5A6E`, `0x007B5FEF`-`0x007B5FFE` |
+| ² | `0x007B5A7C`-`0x007B5A89` |
+
+</details>
+
+- sounds: `0x02EAD4F0`, `0x540`, the count, 0, 8¹;
+- sequences: `0x02EAD5B0`, `0xC8`, the count, 0, 8²;
+- tracks: `0x02EAD640`, `0x3D0`, the count, 0, 8³;
+- voices: `0x02EAD6D0`, `0x470`, the count, 0, `0x10`⁴;
+- music: `0x02EADBC0`, `0x8D8`, 8, 4, 8⁵;
+- instruments: `0x02EADC80`, `0x208`, 32, 4, 8⁶.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B479A`-`0x007B47B1` |
+| ² | `0x007B526C`-`0x007B5283` |
+| ³ | `0x007B5A7F`-`0x007B5A9C` |
+| ⁴ | `0x007B600F`-`0x007B6023` |
+| ⁵ | `0x007B7C6D`-`0x007B7C8B` |
+| ⁶ | `0x007B81CD`-`0x007B81EB` |
+
+</details>
+
+A negative answer from the pool call is returned as it is. The list builder follows with the same count: `0x007B4670` on
+`0x02EAD540` and then on `0x02EAD570`, `0x007B50F0`, `0x007B5900`, `0x007B5E90`, `0x007B7B00(0x02EADC10, 8)` and
+`0x007B8060(0x02EADCD0, 32)`, and its negative answer is returned too¹. Every builder answers 0
+otherwise.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B47BA`-`0x007B47E4`, `0x007B528C`-`0x007B52A3`, `0x007B5AA5`-`0x007B5ABC`, `0x007B602C`-`0x007B6043`, `0x007B7C94`-`0x007B7CA7`, `0x007B81F4`-`0x007B8207` |
+
+</details>
+
+Three builders do one thing more before that answer. The sound builder empties the sound hash table:
+`0x007E27B0(0x01F40C50)` zeroes its 257 bucket qwords from `+0x08`¹. The
+music builder stores the first dword of its argument as the track budget `0x02EADBB4`². The
+instrument builder sets the flag `0x02EADC74` and stores the first dword of its argument at `0x02EADC78`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B47E6`-`0x007B47ED`, `0x007E27B0`-`0x007E27E9` |
+| ² | `0x007B7CA9`-`0x007B7CAB` |
+| ³ | `0x007B8209`-`0x007B8212` |
+
+</details>
+
+`0x007B4840` frees the node array of sound list 2 and then of sound list 1, each the way the exit handlers do, zeroing
+the list's `+0x0C` and `+0x10` to `+0x2F` after each¹, frees the sound pool `0x02EAD4F0` with
+`0x007DF890`² and answers 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B4844`-`0x007B48D3` |
+| ² | `0x007B48DB` |
+
+</details>
+
+`0x007B69C0` does the same for the event list `0x02EAD7E0` and the event pool `0x02EAD790`¹. When the
+table `0x02EAD760` is not 0 it then calls slot 0 with 1 on each of its `0x02EAD754` pointers that is not 0, frees the
+table with `0x007AD540`, and stores 0 in the table pointer and in the count². It answers 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B69C4`-`0x007B6A13` |
+| ² | `0x007B6A18`-`0x007B6A87` |
+
+</details>
+
 The instrument pool is never built in the shipped game. The driver start `0x007A4D50` calls the instrument builder
 `0x007B8170` only when start-up block `+0x28` is not 0¹, and `0x00210760` stores 0 there: its
 8-byte store at `0x00210831` writes `0x20` to `+0x24` and 0 to `+0x28`. So the instrument pool and list stay empty, the
@@ -129,8 +357,49 @@ flag `0x02EADC74` that only the builder sets² stays 0, and `0x007B8220` answers
 
 </details>
 
+The start-up block `0x00210760` hands to `0x007A4D50` holds, by offset: `+0x00` the allocate function `0x00210EC0` and
+`+0x08` the free function `0x00210EB0`; `+0x10` the address of the caller's object `+0x28`; `+0x18` `0x400`; `+0x1C` 1;
+`+0x20` `0x60`; `+0x24` `0x20`; `+0x28` 0; `+0x2C` `0x40`; `+0x30` `0x400`; `+0x38` the configuration buffer; `+0x40`
+the qword `0xF`; `+0x48` and `+0x4C` `0x7C`; and byte `+0x50` 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00210814`-`0x00210882` |
+
+</details>
+
+The second block, for the spatial layer `0x007A5B50`, holds 1 at `+0x00`, `0x80` at `+0x04`, `0x200` at `+0x08`, a zero
+qword at `+0x10`, 0 at `+0x18`, `0x7C` at `+0x1C`, 1 at `+0x20` and 1.0 at `+0x24`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0021089A`-`0x002108D6` |
+
+</details>
+
 `0x007AF380` puts a node at the front of a list and `0x007B5580` at the
 back; both print "list append error full!" when no node is free. `0x007B2880` takes a node out, and `0x007B14C0` empties a bank list.
+
+`0x007B2880(list, slot)` answers -1 for a slot below 0, at or above the capacity `+0x08`, or whose node has bit `0x1` of
+`+0x1C` clear¹. Otherwise it unlinks the node from its neighbours, moving the
+list's first `+0x20` or last `+0x28` when the node was at that end, clears the bit, puts the node at the front of the
+free chain `+0x18`, lowers the count `+0x0C` and answers 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B2880`-`0x007B28A5`, `0x007B2912` |
+| ² | `0x007B28A7`-`0x007B290D` |
+
+</details>
 
 ### Finding by number
 
@@ -154,11 +423,17 @@ bucket.
 - A bank whose header byte `+0x05` has bit `0x1` set, a music bank only from version byte `+0x04` 2, also needs
   the number `u16 +0x08` of its first sound or music to equal the id's low 16 bits⁵. Other banks match on the high 16 bits alone, and a bank whose content type `+0x48` is
   neither 1 nor 2 never matches⁶.
+- A bucket entry is the bank's address plus 8⁷, and the next entry is the qword `+0x10` of what the
+  entry's own slot 2 returns⁸.
+  - The sound-bank header comes from the bank's slot 5 and its first sound from `0x007CFB00(0x007CFB30(header), out, 0)`;
+    the music-bank header comes from slot 6 and its first music from `0x007D0550(0x007D0580(header), out, 0)`
+   ⁹. The header and record holders are released through `0x007CF580` and
+    `0x007CFFE0`¹⁰.
 - `0x007B4540(id)` finds a playing sound by its sound number and its bank's number; `0x007B7860(id)` does the same for a
   music.
 - `0x007A4CA0(out, id)` gives the handle of the playing sound or music with that id, by the bank's content type
   `+0x48`: 1 for a sound bank, 2 for a music bank.
-- `0x007A4BB0(out, id)` gives the handle of the bank that holds the id, under the bank lock⁷.
+- `0x007A4BB0(out, id)` gives the handle of the bank that holds the id, under the bank lock¹¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -171,7 +446,11 @@ bucket.
 | ⁴ | `0x007B2441` |
 | ⁵ | `0x007B22EC`-`0x007B231A`, `0x007B237E`-`0x007B23B2` |
 | ⁶ | `0x007B235D` |
-| ⁷ | `0x007B24F0` |
+| ⁷ | `0x007B2275` |
+| ⁸ | `0x007B23FB`-`0x007B2408` |
+| ⁹ | `0x007B22E2`-`0x007B2311`, `0x007B2374`-`0x007B23A9` |
+| ¹⁰ | `0x007B2350`, `0x007B23E8`, `0x007B23F6`, `0x007B2437` |
+| ¹¹ | `0x007B24F0` |
 
 </details>
 
@@ -183,11 +462,12 @@ bucket.
 |---|---|---|
 | 1 | It zeroes the handle and checks the data's tag: `sabf` makes a sound bank; `mabf` goes to `0x007B18A0`, which makes a music bank the same way; any other data answers -1. | `0x007B1684`<br>`0x007CFF90`<br>`0x007D07A0`<br>`0x007B16BE` |
 | 2 | It takes a bank block, answering -1 when no block is free, and a node in the least-filled bank list, and writes a kind 1 handle. | `0x007DF750`<br>`0x007B16FC` |
-| 3 | It builds an `OnMemoryBank` (`0x007E29C0`, over the `Bank` base `0x007D07C0`) and runs its slot 8 with the data and the content type, 1 or 2. |   |
+| 3 | It builds an `OnMemoryBank` (`0x007E29C0`, over the `Bank` base `0x007D07C0`) and runs its slot 8 with the data and the content type, 1 or 2. `0x007E29C0` runs the base constructor, stores the class `0x01CB83F8` at `+0x00` and a second class `0x01CB8458` at `+0x08`, zeroes the qword `+0x50` and returns the object. | `0x007E29C9`-`0x007E29EB` |
 | 4 | It adds the bank to the hash table and answers 0. It stores the bank in its node only when the node's slot is in the list and live. On failure, a negative answer from slot 8, it gives back the node and the block, zeroes the handle and answers -1. | `0x007B184A`, `0x007B185C`<br>`0x007B1822`-`0x007B183A`<br>`0x007B17E2`-`0x007B1813` |
 
 `0x007A4AC0` and `0x007A4B30` do the same for a streaming sound bank¹ and a streaming music bank², described on [Sound streaming](sound-streaming.md). `0x007A88F0(bank, nowait)` releases a bank through
-`0x007D0A10`; with `nowait` 0 it then sleeps 1 ms at a time until the handle finds nothing. `0x007A8CA0` answers whether a
+`0x007D0A10`; with `nowait` 0 it then sleeps 1 ms at a time until the handle finds nothing. `0x007D0A10` sets the bank's
+byte `+0x1C` to 1 and answers 0³. `0x007A8CA0` answers whether a
 bank handle still finds its bank, `0x007A89F0` gives its content type, and `0x007A8C30` gives its readiness: slot 3 for
 a sound bank and slot 4 for a music bank.
 
@@ -198,6 +478,7 @@ a sound bank and slot 4 for a music bank.
 |---|---|
 | ¹ | `0x007B1AB0` |
 | ² | `0x007B1E10` |
+| ³ | `0x007D0A10`-`0x007D0A16` |
 
 </details>
 
@@ -259,6 +540,76 @@ with bit `0x40000000` set through `0x007A8EA0`, and adds the music's track need 
 from the music's sections and mode transitions in an in-memory bank, and a streaming bank gives its stream count
 `+0x94`. Over the budget `0x02EADBB4`, 32, it prints "track count exceeded numMusicTracks" and goes on.
 
+`0x007B7460(block, number, a, bank handle, b, c, d)` finds the bank with `0x007B2470` and asks its slot 1. For an answer
+of 1 it takes the bank data from slot 6 and answers -1 when `0x007D07A0` does not find a music bank in it¹. A number with bit `0x40000000` has the bit cleared and is replaced by the index `0x007A8EA0`
+finds, -1 when it finds nothing².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B74C1`-`0x007B7533` |
+| ² | `0x007B7540`-`0x007B7585` |
+
+</details>
+
+`0x007A8EA0(bank data, number, out)` walks the music records below the count word `+0x04` of the bank header:
+`0x007D0550(bank data, record, index)` gives each record, and the word `+0x08` of its header is compared with the
+number. On a match it stores the index at `out` and answers 0; with no match it stores -1 and answers -1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A8EBA`-`0x007A8F35` |
+
+</details>
+
+A number below 0, or at or above the count word `+0x04` of the bank header, prints "music number is out of range" with
+the number and the count and answers -1¹. Otherwise the record of that
+music² is kept for the creation³. A bank whose slot 1 does not answer 1 skips all
+of this and has no record⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B7589`-`0x007B75C0`, `0x007B763A`-`0x007B76CA` |
+| ² | `0x007D0550` |
+| ³ | `0x007B75EB`-`0x007B761B` |
+| ⁴ | `0x007B76CF`-`0x007B76D1` |
+
+</details>
+
+The track need is added under the lock `0x02EADC40`: `0x007B7960` counts it when slot 1 answers 1, and otherwise the
+bank's byte `+0x94` is the need¹. `0x007C05C0(block)` builds the object when the block is not 0;
+`0x007C6FB0(object, values)` is called either way, with 0 for the object when the block is 0, and its answer returned².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B76D5`-`0x007B7780` |
+| ² | `0x007B7786`-`0x007B77A3` |
+
+</details>
+
+The values are, by offset: `+0x00` the qword at `a`, `+0x08` the qword at the bank handle, `+0x10` the class
+`0x01CB4400`, `+0x18` the record, `+0x20` `b`, `+0x28` the number, `+0x30` `c` and `+0x38` the dword `d`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B74C6`-`0x007B74F8`, `0x007B761B`, `0x007B76DC` |
+
+</details>
+
 When `0x007B7460` answers a negative value, `0x007B72B0` takes the node out, gives back the block, puts `0x02EADBB0`
 back to its value before the call and answers -1, leaving the handle in `out`¹. Otherwise
 it stores the music in its node when the node's slot is in the list and live, and answers 0². Neither `0x007B72B0` nor `0x007B7460` calls the hash-table add `0x007E2880`, which the sound
@@ -309,7 +660,7 @@ the driver thread⁵:
 | `0x007A8390` | 2, 8 | `0x11` | `0x0C` | slot 18 (`0x007BECD0`): ramps one of the `0x30`-byte values at `+0x248` |
 | `0x007A7E00` | 2, 8, 9 | `0x12` | | slot 10 (`0x007BE510`): sets bit `0x1` of `+0x518` and writes 1 and 5.0 at `+0x1DC`, `+0x20C` and `+0x23C`; 0 clears them |
 | `0x007A8300` | 2, 8, 9 | `0x13` | | slot 11 (`0x007BEC70`): sets bit `0x2` of `+0x518` and writes 1 and 5.0 at `+0xAC`; 0 clears them |
-| `0x007A7CC0` | 2, 8, 9 | `0x14` | | slot 12 (`0x007BE3E0`): stores a byte at `+0x3F8` |
+| `0x007A7CC0` | 2, 8, 9 | `0x14` | | slot 12 (`0x007BE3E0`): stores a byte at `+0x3F8` and 1 in byte `+0x5E` (`0x007BE3E0`-`0x007BE3E8`) |
 | `0x007A7D50` | 2, 8, 9 | `0x15` | | slot 13, low-pass |
 | `0x007A7C30` | 2, 8, 9 | `0x16` | | slot 14 (`0x007BE3D0`): stores `+0x508` |
 | `0x007A7B10` | 2, 8, 9 | `0x17` | | slot 15 (`0x007BE360`): stores `+0x50C` |
@@ -364,6 +715,22 @@ classes call `0x007A7010` to ask whether a sound plays ([Audio manager](audio-ma
 | | Code |
 |---|---|
 | ¹ | `0x007C6490` |
+
+</details>
+
+`0x007A7010` picks the lock and the lookup from the handle's kind byte: `0x007B44B0` and `0x007B44C0` for kind 2, `0x007B7950`
+and `0x007B77E0` for kind 8, and `0x007B8050` and `0x007B7FD0` for kind 9¹. It enters the lock, looks
+a copy of the handle up, asks the object's slot 21, and leaves the lock before it turns the state into its answer². Kind 7 has its own path: the lock of `0x007BC2A0`, the lookup `0x007BC2B0`, the source's slot 2,
+and the lock left on each of its returns³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A7124`-`0x007A7198` |
+| ² | `0x007A719D`-`0x007A71D0` |
+| ³ | `0x007A7046`-`0x007A70EF` |
 
 </details>
 
@@ -455,7 +822,7 @@ those of the sequence list `0x02EAD600` and its helpers; the other lists and que
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `void*` | vtable | the list's class, set by its static initialiser (`0x00169C9A`); its exit handler puts back `0x01CB4470` (`0x008B8B89`) |
+| `+0x00` | `void*` | vtable | the list's class, set by its static initialiser (`0x00169C9A`); its exit handler puts back the base class, `0x01CB4470` (`0x008B8B89`), or `0x01CB4F90` for the music and instrument lists (`0x008B8E09`, `0x008B8E99`) |
 | `+0x08` | `i32` | capacity | the nodes the list holds, set by its builder (`0x007B5155`); every lookup bounds the slot with it (`0x007B5088`) |
 | `+0x0C` | `i32` | used | nodes in use: an append raises it (`0x007AF459`, `0x007B565C`), `0x007B2880` lowers it (`0x007B2908`), `0x007B6AA0` clears it (`0x007B6AF5`) |
 | `+0x10` | `void*` | nodes | the DriverListNode array, allocated by the builder through `0x007AD460` with its count before it (`0x007B518B`) |
@@ -495,7 +862,7 @@ those of the sequence list `0x02EAD600` and its helpers; the other lists and que
 
 The driver keeps its pools, lists and queues in the globals from `0x02EAD010`. Every one is 0 in the file (the
 zero-filled tail of `.data`) until the static initialisers and the driver start `0x007A4D50` fill it; the exit handlers
-`0x008B86A0`-`0x008B8E40` clear the lists and queues again. The counts come from the start-up block `0x00210760` fills¹.
+`0x008B86A0`-`0x008B8EC0` clear the lists and queues again. The counts come from the start-up block `0x00210760` fills¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -503,6 +870,42 @@ zero-filled tail of `.data`) until the static initialisers and the driver start 
 | | Code |
 |---|---|
 | ¹ | `0x00210855`-`0x0021087B` |
+
+</details>
+
+The nine handlers from `0x008B8A10` have one body. Each stores the object's own class at its head, then frees the array
+at `+0x10` (`+0x08` in a queue): when the qword before the array is not 0 it calls slot 0 of the first node with 3,
+and otherwise frees from 8 bytes before the array with `0x00210EB0`. It then zeroes the count, the 16 bytes from the
+array pointer and the 16 bytes after them, and stores the base class at the head. The capacity is left as it was.
+
+From each entry, the class is stored at `+0x12`, the qword before the array is tested at `+0x1E`, and the base class
+is stored at `+0x59`:
+
+- `0x008B8A10`: sound list 2 `0x02EAD570`, class `0x01CB4C90`, base `0x01CB4470`¹.
+- `0x008B8AB0`: sound list 1 `0x02EAD540`, class `0x01CB4C90`, base `0x01CB4470`².
+- `0x008B8B30`: sequence list `0x02EAD600`, class `0x01CB4D38`, base `0x01CB4470`³.
+- `0x008B8BB0`: track list `0x02EAD690`, class `0x01CB4DE0`, base `0x01CB4470`⁴.
+- `0x008B8C20`: voice list `0x02EAD720`, class `0x01CB4E68`, base `0x01CB4470`⁵.
+- `0x008B8CD0`: event list `0x02EAD7E0`, class `0x01CB4EA8`, base `0x01CB4470`⁶.
+- `0x008B8DB0`: music list `0x02EADC10`, class `0x01CB4F70`, base `0x01CB4F90`⁷.
+- `0x008B8E40`: instrument list `0x02EADCD0`, class `0x01CB5080`, base `0x01CB4F90`⁸.
+- `0x008B8EC0`: Lay command queue `0x02EADDA0`, class `0x01CB5790`, base `0x01CB57A0`; the count is `+0x2C`
+ ⁹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008B8A14`-`0x008B8A70` |
+| ² | `0x008B8AB4`-`0x008B8B10` |
+| ³ | `0x008B8B34`-`0x008B8B90` |
+| ⁴ | `0x008B8BB4`-`0x008B8C10` |
+| ⁵ | `0x008B8C24`-`0x008B8C80` |
+| ⁶ | `0x008B8CD4`-`0x008B8D30` |
+| ⁷ | `0x008B8DB4`-`0x008B8E10` |
+| ⁸ | `0x008B8E44`-`0x008B8EA0` |
+| ⁹ | `0x008B8EC4`-`0x008B8F20` |
 
 </details>
 
@@ -598,6 +1001,51 @@ for `0x007BAE50` and the `Lay` runner `0x007BAEC0`.
 | | Code |
 |---|---|
 | ¹ | `0x007ABFB9`-`0x007ABFFB` |
+
+</details>
+
+`0x007AB240(queue, count)` first frees the cells the queue already has, the way the exit handlers do, and zeroes `+0x08`
+to `+0x27` and the count `+0x2C`¹. A count of 0 answers `0xF0000000`².
+Otherwise the count goes to `+0x28` and `0x007AD460(8, 0x18 * count + 8, 0)` allocates the cells with the count as a
+qword before them³. Every cell gets the class `0x01CB45D8` and two zero qwords⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AB255`-`0x007AB28C` |
+| ² | `0x007AB28F`-`0x007AB293` |
+| ³ | `0x007AB2B0`-`0x007AB2F3` |
+| ⁴ | `0x007AB2FE`-`0x007AB323` |
+
+</details>
+
+The array goes to `+0x08` and `+0x10`, each cell but the last gets the next cell at `+0x10`, `+0x18`, `+0x20` and
+`+0x2C` are zeroed, and the answer is 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AB332`-`0x007AB37B` |
+
+</details>
+
+`0x007BAE50(action)` takes the first free cell `0x02EADDB0`; with no free cell it answers `0xFF000001`¹. It stores the action at the cell's `+0x08`, makes the cell the first queued one `0x02EADDB8`
+when the queue is empty and otherwise links it after the last one, raises the count `0x02EADDCC`, makes it the last
+queued cell `0x02EADDC0` and answers 0². On both paths it leaves the lock `0x02EADDD0`, which it
+does not enter itself³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007BAE56`-`0x007BAE62` |
+| ² | `0x007BAE69`-`0x007BAEA1` |
+| ³ | `0x007BAEA8`-`0x007BAEAF` |
 
 </details>
 

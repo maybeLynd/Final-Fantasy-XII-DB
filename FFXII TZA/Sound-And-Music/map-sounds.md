@@ -54,6 +54,20 @@ plays nothing³.
 
 </details>
 
+`0x002DF010(id)` answers 0 while `0x003603C0()` is not 0¹. Otherwise it ends in a jump to
+`0x001DBDB0(flag, id, 0x40, 0x7F)`: the id goes with bit `0x80000000` cleared, and the flag is 1 for an id with that bit
+clear and 0 for one with it set².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002DF018`-`0x002DF021` |
+| ² | `0x002DF029`-`0x002DF048` |
+
+</details>
+
 ### Emitters
 
 The pack's `SP1` block holds the map's sound emitters. For each one, `0x003638B0` reads its first word as a list index
@@ -191,6 +205,13 @@ R = record +0x10, or 0.01 when that is 0 or less  # 0x00361A7A-0x00361A86
 percent = byte +0x0C + weather slot - 1  # 0x00361A8F-0x00361A98
 v = (near - far) * (R - D) / R + far  # 0x00361AA9-0x00361AD4
 volume = v * percent / 100, from 0 to 127  # 0x00361AD6-0x00361AEA
+p = 100 while 0x002DEBF0 answers 2, else byte [0x022CBB2C]  # 0x00361858-0x00361868
+width = byte +0x1B * p / 100  # 0x003618D4-0x003618EB
+a = -(bearing - facing), wrapped; offset 0 when D is 0  # 0x003619B9-0x003619ED
+a above pi/2: a = pi - a, behind;  a below -pi/2: a = -pi - a, behind  # 0x003619ED-0x00361A1E
+offset = a / (pi/2) * 64  # 0x00361A21-0x00361A2D
+pan = offset * width / 100 + 64, from 0 to 127  # 0x00361A51-0x00361A77
+volume = volume * [0x022CBA92] / 127  # 0x00361B00-0x00361B1C
 ```
 
 The volume is 0 when the weather byte is 0 or `D` is above `R`¹. The arc comes first: while
@@ -208,6 +229,39 @@ volume 0 and pan 64². `0x00361810` returns `D`, or 1.0 from the arc path³.
 
 </details>
 
+The 0.01 stands for the range in this test only. The sound driver gets record `+0x10` as it is, and a range of 0 or
+less is never heard there ([Spatial sound](spatial-sound.md)). In the shipped maps that is so for 69 listed ellipses.
+
+The bearing for the pan is the wrapped `0x00861F02` angle of the same two differences as the distance, and the facing is
+the one `0x00361810` is passed¹. While `0x002DEBF0` answers 2, a sound that is behind, on an
+emitter whose shape byte is below `0x80`, has its pan replaced by `256 - pan`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003619BE`-`0x003619D9` |
+| ² | `0x00361B1E`-`0x00361B39` |
+
+</details>
+
+For any other answer the record's byte `+0x2C` moves by the step `[0x022CBAA4]`, up for a sound that is behind and down
+for one that is not, and is held from 0 to 64; the signed step is kept in the byte `+0x2E`¹.
+The volume then becomes `volume * (0x1000 + ([0x022CBAA8] - 64) * amount) / 0x1000`². With either
+answer a non-zero answer of `0x003606A0` makes the volume 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00361B45`-`0x00361B78` |
+| ² | `0x00361B6F`-`0x00361B90` |
+| ³ | `0x00361B93`-`0x00361B9D` |
+
+</details>
+
 | Shape | Point | `inset` | `height` | Arc |
 |---|---|---|---|---|
 | 0 ellipse | `0x00361DE0`, extents `+0x30`, `+0x34`, angle `+0x50` | 0 | `+0x38` | `+0x54`, `+0x58` |
@@ -216,7 +270,16 @@ volume 0 and pan 64². `0x00361810` returns `D`, or 1.0 from the arc path³.
 | other | the listener's own position (`0x0036327D`-`0x00363283`) | 0 | -1.0 | none (4.1415930 passed) |
 
 Bit `0x80` of the shape byte is cleared for the dispatch. `0x00361B22` reads it: a byte of `0x80` or more skips the pan
-reversal for a sound behind the listener.
+reversal for a sound behind the listener, which runs only while `0x002DEBF0` answers 2¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00361B1E`-`0x00361B30` |
+
+</details>
 
 An emitter whose `+0x1A` is not negative is a reverb level and starts no sound: `0x003638B0` returns the value without
 reading the list¹. `0x003631B0` keeps a returned value only when `D` is exactly 0, so only inside
@@ -271,6 +334,21 @@ instruction reads the count.
    waits in `0x022CBA7C` until `0x003633B0` or `0x00363410` sets `0x022CBB2D`, which starts it through `0x00363840`: a
    playing ambience fades out over 15 frames (`0x002DF190(current, 0xF)`), and with no ambience playing `0x003636A0` releases
    the previous map's kept ambiences (below).
+
+   With a waiting id above 0, `0x00363840` copies the playing handle `0x022CBA70` to `0x022CBA74`, stores `0xB4` in
+   `0x022CBA78`, starts `0x002DEF40(id, 0x40, byte 0x022CBA92)` into `0x022CBA70` and copies `0x022CBA92` to `0x022CBA93`
+  ¹. With an id of 0 or below it ends in a jump to `0x00363E40(0xB4)` when a handle is playing
+   and does nothing when no handle is².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036384E`-`0x00363883` |
+| ² | `0x0036388E`-`0x003638A5` |
+
+</details>
 4. With no ambience for the slot, the current one fades out over 180 frames (`0x002DF190(current, 0xB4)`).
 
 Every update `0x00362850` also runs the two ambience steps:
@@ -351,6 +429,21 @@ when `0x022CBA88` is not negative. It then sets `0x022CBA88` to -1 and clears `0
 | ⁴ | `0x003637F0`-`0x00363810` |
 | ⁵ | `0x002DEB40` |
 | ⁶ | `0x00363817`-`0x0036382A` |
+
+</details>
+
+`0x002DEB40(value)` looks for the first of the sixteen 8-byte entries `0x0215EF50`-`0x0215EFCF` whose word `+0x04` equals
+the value, and does nothing when there is no such entry¹. It lowers the entry's word `+0x06` by
+one. When that leaves it at 0 or below, an entry whose byte `+0x01` is 0 gets -1 in the word `+0x04`, and any other
+entry gets its word `+0x06` set back to 1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002DEB40`-`0x002DEB61` |
+| ² | `0x002DEB62`-`0x002DEB80` |
 
 </details>
 
@@ -439,8 +532,8 @@ bytes from `0x02B59360`, indexed `manager x 8 + slot`, and slot `k` reads sub-fi
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | `eventsoundread` `0x151` (`0x00344660` -> `0x003DF3E0`) empties the slot, sets its bit in the manager's mask at `0x02B59C20` and asks for the sub-file. The verb does nothing while the manager is skipping, and `0x003DF440` parks a slot in state 1 instead of reading during a skip. | `0x003DEC90`<br>`0x003DF440`, `0x0032F2F0`<br>`0x00267310` |
-| 2 | When the read is in, `0x003DF2C0` splits the sub-file into its two parts, the list and its `SeSep` records, and `0x003DF360` opens the banks, keeps the bank handle at slot `+0x00` and sets state 4. That handle is `0x002DF070`'s answer, the last `0x001DBE60` result, or 0 when it opens no bank. | `0x0036B970`<br>`0x002DF070`<br>`0x002DF07D`, `0x002DF0DE`, `0x003DF3BF` |
+| 1 | `eventsoundread` `0x151` (`0x00344660` -> `0x003DF3E0`) empties the slot, sets its bit in the manager's mask at `0x02B59C20` and asks for the sub-file. The verb does nothing while the manager is skipping, and `0x003DF440` parks a slot in state 1 instead of reading during a skip.<br>• `0x00344660` passes `0x003DF3E0` the dword `+0x28` of the `0x002640C0` record, the answer of `0x0032F240` for that dword, and `k`; a negative answer or a skipping manager skips the call, and `0x00314D40(1)` runs before it. | `0x003DEC90`<br>`0x003DF440`, `0x0032F2F0`<br>`0x00267310`<br>`0x00344681`-`0x003446B2` |
+| 2 | When the read is in, `0x003DF2C0` splits the sub-file into its two parts, the list and its `SeSep` records, and `0x003DF360` opens the banks, keeps the bank handle at slot `+0x00` and sets state 4. That handle is `0x002DF070`'s answer, the last `0x001DBE60` result, or 0 when it opens no bank.<br>• `0x003DF2C0(slot)` does nothing when `0x0036B970` answers 0. It keeps the two parts at the slot's `+0x18` and `+0x20`, calls `0x0032F3A0(byte +0x11, list word +0x12 % 10)` when the list's word `+0x10` is not 0, and `0x003DF360(byte +0x11, byte +0x12, list, records)`. It then stores 0 at `+0x18` and 4 in the state byte `+0x10` itself. | `0x0036B970`<br>`0x002DF070`<br>`0x002DF07D`, `0x002DF0DE`, `0x003DF3BF`<br>`0x003DF2DF`<br>`0x003DF2E1`-`0x003DF343`<br>`0x003DF348`-`0x003DF350` |
 | 3 | `eventsoundreadsync` `0x152` waits on `0x00345250` while the slot is in state 2, 3 or 4. | `0x003DF0F0`, `0x003DF0A0` |
 
 `eventsoundplay` `0x153` (`0x00345930` -> `0x003DF200`) plays list entry `word & 0xFFFFFF` of slot `(word >> 24) - 4`
@@ -647,12 +740,23 @@ pack's slot 10 gives the same id, so the first word's meaning does not change be
 
 `mrm0102` holds a level in both lists, so the second list's level is the one sent.
 
+An ellipse with a half-size of 0 is a point in this test, but the driver's outline uses 0.1 for that half-size¹. 348 ellipses have both at 0 and 108 one.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002DEAB0`-`0x002DEACA` |
+
+</details>
+
 | Column | Meaning |
 |---|---|
 | `own_pack`, `block_pack` | the pack holding the emitter and the pack giving the list |
 | `record_offset`, `record_bytes` | the record's offset in the `SP1` section and its length |
 | `index_entries` | the emitter index's entries that name the record |
-| `walk`, `cells` | `grid` or `always` (the second list), and the cells whose list names it |
+| `walk`, `cells` | `grid` or `always` (the second list), and the cells whose list names it, each cell once even when its list holds the entry twice |
 | `role` | `sound` or `reverb`, from `+0x1A` |
 | `list_index`, `list_count` | the first word, and the entries of the block pack's list |
 | `list_state` | `listed`, `negative`, or `not_read` for a reverb level |

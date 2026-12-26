@@ -21,8 +21,8 @@ reaches (`battle_pack.bin` directory entry `+0xEC`). Row *n* is augment id *n*, 
 The `term` column is the name every catalogue in the database uses for an augment (the party table, the
 bestiary, the enemy orders):
 
-- **88 augments are granted by a license**, and the license's name is the game's name for them: Brawler (9),
-  Martyr (21), Battle Lore, Magick Lore, Potion Lore and the rest. Each is granted by exactly one license.
+- **87 augments are granted by a license**, and the license's name is the game's name for them: Brawler (9), Martyr
+  (21), Battle Lore, Magick Lore, Potion Lore and the rest. Each is granted by exactly one license.
 - **Which licenses grant augments.** License data (entry `+0x34`) grants augment rows through its node types 15 to
   18 (byte `+0x05`: types 15-17 are group `0x1B` and 18 group `0x1C` in `0x003241D0`'s table `0x00324260`, both class
   2 in `0x00323890`). Type 30, the Second Board node 360, names augment 128, Second Board: it is group `0x1E`, class 3, so the

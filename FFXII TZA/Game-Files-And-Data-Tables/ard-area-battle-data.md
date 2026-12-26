@@ -263,6 +263,13 @@ A script container (`.ebp`) can carry a second `FF12AR03` block in directory slo
 
 Only `+0x2C` and the trailer offset `+0x0C` of this block are read; its `st2e` slots are never bound.
 
+In all 271 shipped blocks slots 0, 1, 2 and 7 hold the same offset `0x30`, the motion table, and slots 3 to 6 are 0.
+The 266 trailers hold 1,001 records. All nine language trees carry the same blocks.
+
+No block has the same model, class and motion twice, and none names a pair of the global table. 59 records of 11 zone
+scripts also stand in slot 7 of their own area's `.ard` file, each with the same file index, so it does not matter
+that the `.ard` is asked first.
+
 ### Motion-file overrides
 
 `0x003DCA30(model, motion, class, &kind, &file)` picks the file of an action motion, always of kind
@@ -290,6 +297,18 @@ A null table or a count of 0 is passed over⁴.
 
 </details>
 
+A match is chosen before its file is sized. When the global table names a file of size −1, the area's tables are not
+tried in its place: a new request answers `0x80000001`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003DCE25`-`0x003DCE2A`, `0x003DCED5` |
+
+</details>
+
 Besides requesting the file, `0x003DCBC0` zeroes each of the sixteen skill-motion entries at `0x02B57F70` except its id
 `+0x08`, set to `i | 0x10`, and its index `+0x13`, set to `i`¹. It sets the class byte
 `+0x0A` of the sixteen size-cache entries at `0x02B580B0` to `0xFF`², zeroes `0x02B58174`, sets `0x02B58170`
@@ -308,6 +327,20 @@ to 1 and nulls `0x02B58180`, `0x02B58178` and `0x02B58188`³.
 
 With a size above 0 it allocates the buffer in arena 4 with tag 3 (`0x0036C1D0(4, 5)`, `0x0036C1A0(3)`,
 `0x0036A190`), labels it and files the read with completion `0x003DC330`, which stores the buffer in `0x02B58188`.
+The size is `0x0032E400(9, 5)`¹; the label is `PCSkill`, given with `0x0036C660`, and the read is
+`0x0032E620(9, 5, buffer, size, request)` with the completion in its request². `0x0036C110` follows
+the read³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003DCC59`-`0x003DCC62` |
+| ² | `0x003DCC80`-`0x003DCCCD` |
+| ³ | `0x003DCCD2` |
+
+</details>
 
 ### Preloading the trailer's models
 
@@ -466,7 +499,7 @@ it runs `0x0035A270(0)` and `0x0035A490` before step 1, which set further keep b
 
 After step 3 it runs `0x0035AB50(0)`; `0x0035AD40` and `0x0035AB50` clear keep bits and lane holds. It then zeroes
 `0x02099DA0` and `0x02099DA6`¹ and ends with `0x002EA870(0)`, `0x002EA690`, `0x002ECBE0(0)` and
-`0x002EBDE0(0)`.
+`0x002EBDE0(0)`².
 
 <details>
 <summary>Where in the code</summary>
@@ -474,6 +507,7 @@ After step 3 it runs `0x0035AB50(0)`; `0x0035AD40` and `0x0035AB50` clear keep b
 | | Code |
 |---|---|
 | ¹ | `0x0025B02F`, `0x0025B036` |
+| ² | `0x0025B026`-`0x0025B050` |
 
 </details>
 
@@ -547,15 +581,16 @@ The cache's next-entry index:
 - An override in slot 7 applies only where the global table has no entry for the model and motion.
 - List a model in the trailer to have it loaded with the area and kept into the next one; the lane
   mask picks which of its parts.
-- Give a model, motion and weapon class the same motion file size in every area: `0x003DC8D0` keeps the
-  sizes of up to sixteen recent motion lookups at `0x02B580B0`, keyed by those three and never cleared
-  after start-up, and a later request reuses the cached size.
-- `pc_skillmotion.bin` is read once at start-up¹ into a buffer of its kind 9 size from the language's
-  size table², so a grown file needs its new size in every `.fst`. A size of 0 or less leaves the
-  global table empty, and every lookup goes to the area's tables³.
+- Give a model, motion and weapon class the same motion file size in every area: `0x003DC8D0` keeps the sizes of up to
+  sixteen recent motion lookups at `0x02B580B0`, keyed by those three, and a later request reuses the cached size, also
+  after an area change. The debug command `debug_clearskillmotioncache` (`0x20A4`) empties the class key of all
+  sixteen entries¹.
+- `pc_skillmotion.bin` is read once at start-up² into a buffer of its kind 9 size from the language's
+  size table³, so a grown file needs its new size in every `.fst`. A size of 0 or less leaves the
+  global table empty, and every lookup goes to the area's tables⁴.
 - The global lookup takes the count at `+0x00` and the records from `+0x10` without checking either against the
-  buffer⁴. The first record whose [bound id](../Scripts-And-Script-Commands/script-name-bindings.md#the-bound-id-what-a-script-names) and motion match gives the file
- ⁵, whatever its weapon class, so an entry there wins over every area's slot 7 and the second root's
+  buffer⁵. The first record whose [bound id](../Scripts-And-Script-Commands/script-name-bindings.md#the-bound-id-what-a-script-names) and motion match gives the file
+ ⁶, whatever its weapon class, so an entry there wins over every area's slot 7 and the second root's
   table for that model and motion.
 
 <details>
@@ -563,11 +598,12 @@ The cache's next-entry index:
 
 | | Code |
 |---|---|
-| ¹ | `0x003DCBC0` |
-| ² | `0x003DCC59` |
-| ³ | `0x003DCC62`, `0x003DCA5D` |
-| ⁴ | `0x003DCA5F`-`0x003DCA88` |
-| ⁵ | `0x003DCA8C` |
+| ¹ | `0x003DC420`-`0x003DC43A` |
+| ² | `0x003DCBC0` |
+| ³ | `0x003DCC59` |
+| ⁴ | `0x003DCC62`, `0x003DCA5D` |
+| ⁵ | `0x003DCA5F`-`0x003DCA88` |
+| ⁶ | `0x003DCA8C` |
 
 </details>
 

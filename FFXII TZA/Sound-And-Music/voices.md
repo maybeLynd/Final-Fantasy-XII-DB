@@ -249,6 +249,19 @@ when the old one ends.
 The speaker argument of `voiceplay_28b` and `voiceplay_28c` has no effect: `0x003EA180` writes only through slot field
 `+0x38`, which is always 0.
 
+`0x003EA180(slot, index, value, speaker)` first stores the language's table at the slot's `+0x30`¹. The line record would be at `+0x38 + 0x18 * index`, with the third argument at its `+0x10`
+and the speaker at its `+0x14`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003EA1AE`-`0x003EA1BF` |
+| ² | `0x003EA1C8`-`0x003EA1DF` |
+
+</details>
+
 `voiceplay_b5`¹, `voiceplay_28b`², `voiceplay_28c`³ and `voicestandby`⁴ push the missing arguments (speaker -1, pan `0x40`, volume `0x7F`) and a start flag, 1, or 0 for
 `voicestandby`, and jump to `0x003581B0`. It splits the cue into the slot, `cue >> 24`, and the index, the low 24 bits⁵. A negative speaker becomes the first word of its second argument⁶, and it
 calls `0x003EA180` with it⁷.
@@ -321,8 +334,11 @@ and the index below the count:
  ³.
 - `0x003EA430` and `0x003EA540` pan the cue's stream and set its volume⁴, for the results of
   `voicepan`⁵ and `voicevolume`⁶.
-- `0x003EA330(slot)` hands every cue's load handle and stream to `0x003EA3E0` and clears its pending bit, stream and
-  handle.
+- `0x003EA330(slot)` hands every cue's load handle `+0x14` and stream `+0x10` to `0x003EA3E0` and clears its pending bit,
+  stream and handle⁷. It does so only for a slot whose state `+0x04` is 3 and whose language
+  table is not null⁸, and it stores that table at `+0x30` first⁹.
+  - `0x003EA3E0(handle, stream)` waits while the handle is set and `0x002DEE90` reports it busy, calling `0x0035EA30(0)` on
+    each wait, and then destroys a set stream through `0x002DF690`¹⁰.
 
 <details>
 <summary>Where in the code</summary>
@@ -335,17 +351,27 @@ and the index below the count:
 | ⁴ | `0x002DF610`, `0x002DF6A0` |
 | ⁵ | `0x00352E80` |
 | ⁶ | `0x00353C20` |
+| ⁷ | `0x003EA3AA`-`0x003EA3BC` |
+| ⁸ | `0x003EA34C`-`0x003EA360` |
+| ⁹ | `0x003EA357` |
+| ¹⁰ | `0x003EA3EE`-`0x003EA41D` |
 
 </details>
 
-`0x003E98B0(slot)` frees a slot: one still loading becomes state 4; a parked or ready one has its lines closed¹, both tables and the block at `+0x38` freed, and returns to state 0.
+`0x003E98B0(slot)` frees a slot: one still loading becomes state 4; a parked or ready one is passed to `0x003EA330`, which
+closes the lines of a ready one only, has both tables and the block at `+0x38` freed, and returns to state 0.
+
+On every path it first stores the language's table, the pointer `+0x20 + 8 * 0x002DEBB0()` of the slot, at `+0x30`¹; the free path zeroes `+0x30` again². A slot in any state other than 1, 2 and 3 is
+left as it is³.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x003EA330` |
+| ¹ | `0x003E98CE`-`0x003E98DE` |
+| ² | `0x003E9932` |
+| ³ | `0x003E98E2`-`0x003E98EF` |
 
 </details>
 
@@ -353,7 +379,18 @@ and the index below the count:
 
 A set of verbs lets a scene speak a line through whichever party member can say it. `battlevoice_regist_ctrl_data`
 `0x46B` (`0x00344000` -> `0x003EBE70`) takes a control table, keeps it at `0x02B5EC60`, allocates a `0x100`-byte block
-named `VOICEWK` at `0x02B5EC68` and picks a member for every group into the eight words at `0x02B5EC70`:
+named `VOICEWK` at `0x02B5EC68` and picks a member for every group into the eight words at `0x02B5EC70`. `0x00344000` makes
+the table from the popped number: it takes the block of `0x002640C0`, pops the argument with `0x00267E10` and passes the
+answer of `0x002650B0(block, calling script, number)` to `0x003EBE70`¹. The picking:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00344015`-`0x00344045` |
+
+</details>
 
 1. `0x00321EA0` runs the search `0x00321F10` first with the party test and, when that finds no answer, again without it.
 2. `0x00321F10` gives each group in turn one of its candidates, `0xC4` bytes per group with a count at `+0x04` and

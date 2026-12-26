@@ -59,6 +59,18 @@ compared as well.
 
 </details>
 
+`0x00273880(id)` answers 1 when one of the four party slots holds the handle `id` at `+0x04` of its status record, and 0
+otherwise. For slot i it takes `0x0035BB20(i)`, or when that is null the record `0x0031FE70(0, i, out)` fills on its stack¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002738A3`-`0x002738D7` |
+
+</details>
+
 ### In execution order
 
 | Step | What happens | Where in the code |

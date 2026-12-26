@@ -23,7 +23,7 @@ The PE entry point is `0x00808EE4`. Everything before the game's `WinMain` happe
 | 3 | It reads the start-up state `0x02EAECF8`. A value of 1 (start-up already running) fast-fails with code 7; a value of 0 is set to 1. | `0x00808DB5`<br>`0x00808DC3` |
 | 4 | It runs the C table through `_initterm_e`. A non-zero result ends start-up with exit code `0xFF`. | `0x00808DDB`<br>`0x00808DE4` |
 | 5 | It runs the C++ table through `_initterm`, which returns nothing to test, and sets the state to 2. | `0x00808DFC`<br>`0x00808E01` |
-| 6 | It releases the lock, checks two dynamic-TLS callback slots (`0x00809C78`, `0x00809C80`, both null in the image), fetches the command line and calls `0x007A3770` with the image base `0x00120000`. | `0x00808E8A` |
+| 6 | It releases the lock, checks two dynamic-TLS callback slots (`0x00809C78`, `0x00809C80`, both null in the image; `0x00809C78` returns the address `0x02F974E8` and `0x00809C80` the address `0x02F974E0`), fetches the command line and calls `0x007A3770` with the image base `0x00120000`. | `0x00808E8A` |
 
 `0x007A3770` is `WinMain`: it calls `IsDebuggerPresent` and then the game's main routine `0x007980A0` on
 both arms. When `WinMain` returns, the start-up routine calls the runtime's `exit`¹.
@@ -115,6 +115,18 @@ word from `__p__commode` to 0³, and calls `0x00808988(1)`⁴, `atexit(0x00809CD
 
 </details>
 
+`0x00809CD4` walks a table of function pointers whose start and end are both `0x01D529C0`, so it calls nothing; each
+non-null entry would be passed to `0x00809958` and then called¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00809CE3`-`0x00809D0C` |
+
+</details>
+
 A zero result from `0x00808988` or a non-zero one from `_configure_narrow_argv` fast-fails with code 7¹. `__setusermatherr(0x005C5230)` runs only when `0x00809C6C` returns 1, which needs the
 dword `0x01F44870` to be 0²; the file holds 1 there.
 
@@ -136,6 +148,18 @@ names the parts: `.CRT$XCAA` holds `0x00808D5C` (it installs the runtime's unhan
 `0x00809B54` and sets the new-handler mode), `.CRT$XCL` holds `0x0016A290` and `0x0016A29C`, and `.CRT$XCU`
 holds the other 1,169. The order is link order, not address order: 593 of the 1,171 steps go upward.
 Initialisers from one source file sit together.
+
+The filter `0x00809B54` answers 0 for every exception record but a C++ one: code `0xE06D7363`, 4 parameters and a magic
+of `0x19930520` to `0x19930522` or `0x01994000`. For that one it calls `terminate` through the stub `0x00862052`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00809B58`-`0x00809B86` |
+
+</details>
 
 The pre-terminator and terminator tables (`.CRT$XP*`, `.CRT$XT*` at `0x008C56B8`–`0x008C56E0`) hold only
 nulls.
@@ -250,7 +274,7 @@ first.
 
 Library initialisers register theirs the same way: the Bullet initialiser `0x00859D20` builds the static at `0x02EAF400`¹ and registers `0x008B90A0`², which puts back the vtable `0x01CCF348`, releases the buffer
 `[0x02EAF620]` through `0x0085E710` when it is set and `0x02EAF628` is set, clears both fields and runs `0x00839FD0` on the
-object.
+object. `0x00839FD0` only stores the vtable `0x01CCE3A8` in the object³.
 
 <details>
 <summary>Where in the code</summary>
@@ -259,6 +283,7 @@ object.
 |---|---|
 | ¹ | `0x00852E10` |
 | ² | `0x00859D95` |
+| ³ | `0x00839FD0`-`0x00839FD7` |
 
 </details>
 
@@ -422,6 +447,18 @@ argument is 0. Both steps are `0x0061ECF0`, which only returns 1.
 
 </details>
 
+After the CPU probe `0x00809458`, `0x0080893C` calls `0x0061ECF0`, and again, and answers 1; when the first answers 0 it
+answers 0, and when the second does it calls `0x0061ECF0(0)` and answers 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00808959`-`0x0080897D` |
+
+</details>
+
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
 | `0x02EAED38` | `u8` | 0 (zero-filled tail of `.data`) | 1 when the runtime was set up for a DLL; 0 in this executable | `0x0080893C` (`0x00808953`), its own value back | `0x0080893C` (`0x00808942`), `0x00808B14` (`0x00808B1A`) |
@@ -575,6 +612,51 @@ The array words of `0x01F2E828` lie between `0x01F2E820`, which `0x0064A0E0` and
 `0x00808850` (`_Facet_Register`) puts each facet the locale code registers at the front of a list of `0x10`-byte nodes,
 `{next, facet}`, allocated by `0x00210EC0`; `0x00194F50`, `0x0019B2F0`, `0x001AA6C0` and `0x00203E60` call it. At exit `0x008B905C`
 takes each node off the front and deletes it through its scalar deleting destructor `0x008087C4`.
+
+`0x00194F50(locale)` is the facet lookup for `codecvt<wchar_t, char, _Mbstatet>`. It works under a `_Lockit` built with
+the import `0x008C25F0` and ended with `0x008C25F8`¹, and keeps the pointer `0x01F810E8`. It turns
+the facet id at the import `0x008C2768` into an index² and takes that entry of the pointer array at `+0x10`
+of the object at the locale's `+0x08` when the index is below that object's qword `+0x18`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00194F73`, `0x00195046` |
+| ² | `0x008C2628` |
+| ³ | `0x00194F7A`-`0x00194FA8` |
+
+</details>
+
+With no entry there and a non-zero byte `+0x24` in that object, it looks the index up the same way in the global
+locale (`_Getgloballocale`, `0x008C2630`; `0x00194FB5`-`0x00194FCB`). With still no entry it uses the kept pointer, and when
+that is null too it calls `_Getcat`¹ with the address of the kept pointer and the locale².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008C2658` |
+| ² | `0x00194FD4`-`0x00194FE6` |
+
+</details>
+
+An answer of -1 throws "bad cast" through `0x00861ECC`¹; otherwise the new facet is stored in
+`0x01F810E8`, its method at slot `+0x08` is called and it goes to `0x00808850`². The entry found,
+or the new facet, is the answer³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00194FEC`-`0x0019501D` |
+| ² | `0x00195023`-`0x0019503B` |
+| ³ | `0x0019504C` |
+
+</details>
 
 `0x0019B2F0(locale)` works under a lock object it builds with the import `0x008C25F0` and
 ends with `0x008C25F8`¹. It turns the id at the import `0x008C25A8`

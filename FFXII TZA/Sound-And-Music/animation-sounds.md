@@ -134,6 +134,20 @@ Types 4 and 5 are also silent when `0x003326C0` finds nothing for emitter word `
 
 </details>
 
+Types 5 and 6 share one nibble, the high one of byte `+2`, so a pick of the one steers the next of the other¹. The pick is kept before the sound is found and before the spatial
+test, and nothing takes it back when either refuses². A cry nobody hears still changes the next
+one.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046C531`-`0x0046C55F`, `0x0046C572`-`0x0046C59D` |
+| ² | `0x0046CD9D`-`0x0046CDFC` |
+
+</details>
+
 ### Where it is heard from
 
 `0x0046C6E0` and `0x0046C8F0` find the point by type from one table, and the source's radius is half the character's
@@ -291,9 +305,9 @@ calls `0x003A0E50` with the sound id and returns its result⁵.
 | Mode | Does |
 |---:|---|
 | `0` | the chain above. Footsteps are dropped while a record test with `0x1A` holds; types 11 and 12 play only for the party's focus character; type 7 not while the last voice still plays. A new voice of types 4-7 stops the playing one, kept at `+0x18` with its type at `+0x1C` |
-| `1`, `2`, `3` | a direct sound id from one of three bank getters, centred, at `volume * 64 / 128`; not authored |
+| `1`, `2`, `3` | a direct sound id from one of three bank getters, centred, at `volume * 64 / 128`; a volume of 0 counts as 128, a result of 0 or less plays nothing, and 127 is the most (`0x0046CFED`-`0x0046D03B`). Mode 1 is authored once, in `t0006.cm`; modes 2 and 3 are in no `.ca` or `.cm` file |
 | `4` | an explicit sound number at the character, bit `0x80000000` added below `0x100` |
-| `5` | with type 1, stores `0xC00` in emitter word `+5` |
+| `5` | with type 1, stores `0xC00` in emitter word `+5`, group 0 and variant `0x0C`; then plays the group and variant in that word as mode 0 does, without its tests and its pick (`0x0046CDBE`-`0x0046CDD9`) |
 
 `0x003A0E50(id, position, record)` makes the sound. An id with bit `0x40000000` set is a battle-voice line, bank `id >> 8 & 0xFF`
 and line `id & 0xFF`, played at the point in the Config voice language¹; any other id plays from a block
@@ -316,6 +330,18 @@ kind from emitter byte `+0x07`: kind 0 through the battle-voice stop⁴, kind 1 
 That kind is written when a voice of types 4-7 starts: `0x003A10F0(id)` returns 1 when bit `0x40000000` of the id is clear
 (a block-bank sound) and 0 when it is set (a battle-voice line), and `0x0046D055`-`0x0046D05E` stores it at `+0x07`
 beside the handle `+0x18` and the type `+0x1C`.
+
+Only mode 0 writes them, and with them a new countdown of 3 to 11 in byte `+4`¹, so any cry of
+types 4-7 puts off the idle cry of type 7.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046D042`-`0x0046D06B` |
+
+</details>
 
 The battle routine `0x00307300` plays mode 4 at a battle record's actor through `0x00329F70`¹, which passes
 the record's `+0x08` to `0x0046CBB0`. That finds the actor's render record (`0x740` bytes each from `[0x022C6F28]`) and

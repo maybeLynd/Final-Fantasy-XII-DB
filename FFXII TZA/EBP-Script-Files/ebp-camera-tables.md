@@ -554,7 +554,7 @@ and, in the byte, 1 while `frames >= clock`².
 
 `0x002554E0(segment, channel, paths)` takes `eyePath` and then `targetPath`. A word without bit `0x8000` gives a
 zero offset¹; otherwise path `word & 0x3FFF` is evaluated at progress 8 (eye, channel
-`+0x148`) or 9 (target, `+0x14C`) by `0x003CC710` with bit `0x4000` and by `0x003CC6C0` without it², into channel `+0xF0` (eye) or `+0x100` (target), whose fourth float is set to 1.0³.
+`+0x148`) or 9 (target, `+0x14C`) by `0x003CC710` with bit `0x4000` and by `0x003CC6C0` without it², into channel `+0xF0` (eye) or `+0x100` (target), whose fourth float is set to 1.0³. The two words are read from the segment's `+0x1E` and `+0x20`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -564,6 +564,7 @@ zero offset¹; otherwise path `word & 0x3FFF` is evaluated at progress 8 (eye, c
 | ¹ | `0x0025552F`, `0x00255532` |
 | ² | `0x0025553F`-`0x00255560` |
 | ³ | `0x00255565` |
+| ⁴ | `0x00255506`, `0x00255574` |
 
 </details>
 

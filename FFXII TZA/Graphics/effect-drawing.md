@@ -26,13 +26,166 @@ pass `0x00259030`.
 
 </details>
 
+`0x0022B0B0(pass, capture)` gates each effect request on the pass: layers 1, 2, 3, 5 and 6 run when `0x003583F0(pass)`
+answers non-zero and layer 4 when `0x00358350(pass)` does¹. `0x00375500(layer)` runs before the request for layers 2 and 6 and after it for layers 3 and 5².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022B31C`, `0x0022B34B`, `0x0022B3EF`, `0x0022B50B`, `0x0022B5A2`, `0x0022B64B` |
+| ² | `0x0022B356`, `0x0022B404`, `0x0022B5B7`, `0x0022B671` |
+
+</details>
+
+For `pass` = 1 the draw first runs `0x001829F0`, `0x001829A0(1)`, `0x001EC490(1)` and `0x00214C30(1)`, clears `0x02064ADC` and
+`0x02064AE0` and sets `0x01FD49E8` to whether `0x00358380(1)` answers non-zero; any other pass runs `0x00183060(0)`, clears
+the same two words and sets `0x01FD49E8` to 1¹. It then opens with `0x00183120(1)` and the marker
+`mainLoopDraw`, then `0x0024D540(pass)`². A skip request in `0x01FD4A70` ends it there: the request
+is cleared and `0x02064AE4` set³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022B10D`-`0x0022B15E` |
+| ² | `0x0022B168`-`0x0022B191` |
+| ³ | `0x0022B196`-`0x0022B1AE` |
+
+</details>
+
+Before layer 1 the draw runs `0x00182370` alone when `0x02064AE4` is set¹. Otherwise, for capture
+0, it runs `0x00182370` when `0x00182410()` answered non-zero and `0x00182390` when it answered 0, and then in every case
+`0x0036D400(a, b)`, with a set when `0x00358300(pass)` answers non-zero or for a capture and b the same for `0x003582E0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022B1C0`-`0x0022B1D2` |
+| ² | `0x0022B1D4`-`0x0022B238` |
+
+</details>
+
+Next come `0x00332420(3)` under `0x003582C0(pass)` or `0x003582A0(pass)`; `0x00377230` under `0x00358350(pass)`; `0x003769E0`,
+`0x00377520` and `0x0036F410` under `0x00358380(pass)`; and `0x00332420(0)` under the first gate again¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022B23D`-`0x0022B29F` |
+
+</details>
+
+Then, under `0x003583D0(pass)`, a block that waits until two reads of `0x02EBA3F8` agree and runs `0x0036F2C0`,
+`0x005C5230(0, 0)`, `0x00184900`, `0x005C5230(0, 0)` and `0x0036F2F0`; and in every case `0x00182220`, `0x001809E0` and `0x001830C0`¹. Between layers 1 and 2 come `0x0017F270` and, under `0x00358380(pass)`, `0x0036FBB0` and `0x0036F430`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022B2A4`-`0x0022B317` |
+| ² | `0x0022B331`-`0x0022B346` |
+
+</details>
+
+Between layers 2 and 3: `0x00332420(1)` under `0x003582C0(pass)`; `0x0017F2F0`, `0x0017F070` and `0x00332420(2)` under
+`0x003582A0(pass)`; `0x00183120(0)`; the marker `mask border 0` around `0x0017F670(0)`; and, when `0x0017FE10()` and
+`0x01FD49E8` are both non-zero, the marker `AO render` around `0x0017F670(1)`, `0x001826E0` and `0x0017ECF0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022B36A`-`0x0022B3EA` |
+
+</details>
+
+Between layers 3 and 4: the early `Water effect` pass; `0x001826E0` when `0x0017FE10()` is 0; `0x0036F450` under
+`0x00358380(pass)`; `0x00229F20(e)` when `0x0017FE10()` is 0, with e 1 when `0x0017FE20()` is 0; the late `Water effect` pass;
+`0x00182370` when `0x00182410()` answered 0; and, with `0x01FD49E8` non-zero, `0x00182A10` and `0x02064ADC` = 1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022B40E`-`0x0022B4A6` |
+
+</details>
+
+The marker `post-processing render` with `0x00182970([0x01FD4A6C])` runs once, before layer 4 when `0x00180040()` answers 0
+and after it when it answers 1¹. It needs `0x02064ADC` set and `0x02064AE0` clear, and for a pass
+other than 0 the word `0x020926E4` without bits `0x1`, `0x8` and `0x10`; it then sets `0x02064AE0`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022B4B0`-`0x0022B56D` |
+
+</details>
+
+Between layers 4 and 5: `0x00182730`; `0x0036F440` under `0x00358380(pass)`; the marker `PS2 DOF` around `0x001827E0`¹. Between layers 5 and 6 a flag f is set when the byte `0x02064AD3` is 2 and `0x00358330(1)`
+answers non-zero². Unless f is set with `pass` = 0, `0x0017F370(0)` runs when `0x0017F280()`
+answers 0 and capture is 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022B577`-`0x0022B59D` |
+| ² | `0x0022B5C1`-`0x0022B5D8` |
+| ³ | `0x0022B5DD`-`0x0022B5F0` |
+
+</details>
+
+The marker `Gaussian Filter` then holds `0x0017F720(0)` when f is set for a pass other than 1 or clear for a pass other
+than 0. In the other cases it holds `0x0017FD70()` for a capture or when `0x003583B0(pass)` answers 0, and nothing
+otherwise¹. After it come `0x00251010(pass)` for a capture, else `0x00252A70` under
+`0x003583B0(pass)`². The marker `mask border 2` around `0x0017F670(2)` is inside layer 6's gate³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022B5F5`-`0x0022B63B` |
+| ² | `0x0022B616`-`0x0022B646` |
+| ³ | `0x0022B656`-`0x0022B66C` |
+
+</details>
+
+After layer 6: `0x002450B0([0x0208EA40])` when capture is 0 and `0x003583B0(pass)` and `0x00357780()` both answer non-zero;
+`0x0017F720(1)` when f is set with `pass` = 0; then `0x0017F6B0`, `0x001823B0` and the closing marker¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022B685`-`0x0022B6C3` |
+
+</details>
+
 The menu draw callback `0x0022BEB0` asks for layers 1 to 5 as well, while a monster is shown (`0x00181DD0()` non-zero)
 and `0x002EF030()` is 1, each request behind `0x003583F0(0)` or `0x00358350(0)` (`0x0022BECC`-`0x0022BF55`,
 [frame update order](../Engine-Core/frame-update-order.md)). It never asks for layer 6.
 
 Two more requests ask for layer 3 alone: the bone-trail draw `0x0051BC70`¹, which ends the render root's
 model pass `0x0041E4D0` ([bone trails](bone-trails.md)), and `0x0051D1D0`, which the section 8 draw stage `0x00425DC0`
-runs first (`0x0051D1ED`, [model files](model-files-cm-ca.md)).
+runs first (`0x0051D1ED`, [model files](model-files-cm-ca.md)). `0x00425DC0` then walks the active records of
+`[0x022C6F28]`, from the head dword `+0x48800` along each record's word `+4` to -1, the records `0x740` bytes apart, and
+calls `0x003E6680(record)` on each².
 
 <details>
 <summary>Where in the code</summary>
@@ -40,6 +193,7 @@ runs first (`0x0051D1ED`, [model files](model-files-cm-ca.md)).
 | | Code |
 |---|---|
 | ¹ | `0x0051BC9E` |
+| ² | `0x00425DC9`-`0x00425E02` |
 
 </details>
 
@@ -64,6 +218,34 @@ files a `GiEndScene`¹.
 | | Code |
 |---|---|
 | ¹ | `0x001B2600` |
+
+</details>
+
+`0x001B2530(object, pass, layer)` first stores in the byte `+0x98` whether `0x00182560()` answered 0, and calls
+`0x00182250()` when it did; it then calls `0x001823E0(3)` and `0x00182250()`¹. The texture for id
+`0xE00` is `0x0017FEE0(layer > 5)` when `0x0017D980()` answers non-zero and `0x0017FE60(layer > 5)` otherwise; id `0xDFF`
+takes `0x0017FEE0(layer > 5)` and id 0 takes `0x0017FDE0()`, each through `0x002D7E00(id, texture, 0)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001B254C`-`0x001B256F` |
+| ² | `0x001B2574`-`0x001B25C7` |
+
+</details>
+
+After `GiEndScene` the closing call `0x001B2600` runs `0x001823E0(3)` when the byte `+0x98` is set¹. `0x00862C40(&pass, &layer)` copies `+0x90` and `+0x94` through its two pointers and does
+nothing when either pointer or the object `[0x01F7F4D8]` is null².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001B260E`-`0x001B2621` |
+| ² | `0x00862C40`-`0x00862C6B` |
 
 </details>
 
@@ -92,6 +274,19 @@ while `0x02F8F310` bit `0x4` is set, else `0x00862E50` and `0x00862E90(2)`, the 
 | ² | `0x00258F5A`, `0x00259009` |
 | ³ | `0x00258FE3`-`0x00258FF8` |
 | ⁴ | `0x00258F0E`-`0x00258F30` |
+
+</details>
+
+`0x0039D570(mode)` with 0 runs `0x008652B0` and `0x008652F0(2)`; with any other value it runs `0x00862E50` and `0x00862E90(2)`¹. `0x00862E90(mode)` runs `0x001FB840` on the node `0x02EAF8F8` and then `0x0020E630(node, mode)`;
+`0x00863010(mode)` does the same on the node `0x02EAF908`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0039D574`-`0x0039D599` |
+| ² | `0x00862E98`-`0x00862EB2`, `0x00863018`-`0x00863032` |
 
 </details>
 
@@ -248,6 +443,21 @@ Between the bit `0x1` and bit `0x2` work, while the open layer `+0x94`¹ is 2, i
 
 </details>
 
+`0x002D7D90(id, target, width, height, flag)` calls `0x002D7E30(id, 0x00182B20(target), flag, 0)` and then fills the id's
+`0x30`-byte entry of the table `0x0209E6B0`: the width at `+0x1C`, the height at `+0x20` and the target at `+0x10`¹. The group draw passes the flag 0². Each instance's next pointer `+0x348` is read
+before its tests³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D7DAA`-`0x002D7DEF` |
+| ² | `0x0024D434` |
+| ³ | `0x0024D3C0` |
+
+</details>
+
 ### Widescreen and mask-border flags
 
 `0x0024E4B0` classifies the current instance's context while the pass id `+0x90` of `[0x01F7F4D8]` is
@@ -301,6 +511,23 @@ Kinds 4 and 8 answer no. A table entry answers yes when its byte 0 is set, with 
 word `+2` / 100; a bound of 512 entries applies. For kind 2 the answer and factor are the matched
 row's bytes `+1` and `+2`.
 
+`0x008647C0(holder)` calls `0x0016D6A0(1)`, takes `0xE0` bytes from the arena `[0x01F7F4C0]`¹, sets the vtable
+`0x01CCFB08` and keeps the command at the holder's `+0x08`². It stores the answer of `0x0024D140`
+as 0 or 1 in the byte `+0xD0`, the factor in `+0xD4` and the answer of `0x002105C0()` in the byte `+0xD1`, and answers
+the command plus `0x10`, or null without a command³. The stores are made with no null test⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001A1470` |
+| ² | `0x008647D4`-`0x0086480B` |
+| ³ | `0x0086480F`-`0x0086484B` |
+| ⁴ | `0x0086482A`-`0x00864845` |
+
+</details>
+
 `0x0024F790`, run by the EFB loader `0x0026FB90`, picks the map's rows: it takes the text after the
 backslash of the map-art context's name `+0x241`¹, finds the matching 16-byte record in `0x02F93340`, and
 stores its first row in `0x01E0C290` and the row count in `0x02092710` (up to the next record, or to
@@ -320,8 +547,9 @@ stores its first row in `0x01E0C290` and the row count in `0x02092710` (up to th
 `0x002F4020` returns when the type byte is outside `[0x022BE7D8]`..`[0x01EEBAE0]`, or when `+0x224` is set
 while the cadence test returns 0¹. With definition byte `+0x4D` non-zero, a
 counter in word `+2` and the cadence test set a skip bit in byte `+1` bit `0x1`, and a set bit skips
-the draw². It stores definition byte `+0x75` at `0x02AEF41C`, calls the type's
-draw method, and clears `0x02AEF41C` again³.
+the draw². Through `0x003A3D10(value)` it stores definition byte `+0x75` at `0x02AEF41C`, calls
+the type's draw method, and clears `0x02AEF41C` again³; a skipped
+element makes neither store⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -330,12 +558,48 @@ draw method, and clears `0x02AEF41C` again³.
 |---|---|
 | ¹ | `0x002F402A`-`0x002F405B` |
 | ² | `0x002F4070`-`0x002F40E6` |
-| ³ | `0x002F40EC`-`0x002F4124`, `0x002F4369` |
+| ³ | `0x002F40EC`-`0x002F4124`, `0x002F4369`-`0x002F436B` |
+| ⁴ | `0x002F40E6` |
+
+</details>
+
+With the definition byte `+0x4D` non-zero the element's word `+2` becomes `count + 1`. Nothing more happens, and the
+element draws, while that count is below `0x001EDDA0() * byte` and the dword `0x01DFE0B4` is 0¹;
+`0x01DFE0B4` is 1 in the file. Otherwise the count becomes `count - 1`, or `count - [0x01DFE0B4]` (the word) when
+`0x001EDDA0() * byte` is 0². The skip bit is then the inverse of its old value when `0x001EDDA0()`
+is non-zero, and `((count + 1) >> 1) & 1` when it is 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F4070`-`0x002F409A` |
+| ² | `0x002F409C`-`0x002F40B9` |
+| ³ | `0x002F40BD`-`0x002F40DF` |
 
 </details>
 
 The debug console's "Particle Draw Type Range" entries set the bounds through `0x002F1CD0(low,
 high)`; they ship as 0 and `0xD1`, so every type draws.
+
+The draw method is picked in two steps: the byte at `0x002F443C + type - 1` is an arm number, and the dword at
+`0x002F4380 + 4 * arm` is the arm¹. A type of 0, a type above `0xD1` and every type whose byte is
+`0x2E` go to `0x0043ED30(element, emitter)`². Types 2 and 8 also pass the emitter, to `0x004490D0`
+and `0x0044A620`³; every other arm passes the element alone. Type `0xD1`
+has the arm `0x002F4354`, which calls the empty function `0x0016D6A0`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F40F9`-`0x002F4124` |
+| ² | `0x002F4103`, `0x002F435E` |
+| ³ | `0x002F4133`-`0x002F4139`, `0x002F4184`-`0x002F418A` |
+| ⁴ | `0x002F4354`-`0x002F4357` |
+
+</details>
 
 ### The draw list
 
@@ -445,6 +709,35 @@ each does nothing when the arena lacks room. `0x003A2C80(callback, data, size, p
 from `0x004781A0`, stores the copy at `+0x00` and the callback at `+0x10`, so the drain calls it with
 the copy.
 
+`0x003A2C80` takes `n = (size + 15) >> 4` blocks of 16 bytes and tests the room only for a size other than 0¹. The entry is number `0x02F8F2C6` of the `0x28`-byte entries at `[0x02F8F2F8]`, and that count
+becomes `count + 1`². It holds the cursor `0x02F8F2D0` at `+0x00`, the key at `+0x08` with the
+pass in its top byte `+0x0B`, the size at `+0x0C` and the callback at `+0x10`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003A2C9C`-`0x003A2CCB` |
+| ² | `0x003A2CD1`-`0x003A2CF1` |
+| ³ | `0x003A2CF9`-`0x003A2D0A` |
+
+</details>
+
+The entry's dword `+0x20` is `4 * [0x02AEF41C] + 2 * f`, with f 1 when `0x0024E460()` answers non-zero or `0x02AEF418` is
+not 0¹. For a size other than 0, `16 * n` bytes of the data are copied to the cursor and the
+cursor moves on by as many².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003A2D0E`-`0x003A2D34` |
+| ² | `0x003A2D3C`-`0x003A2D5E` |
+
+</details>
+
 `0x003A3010(data, size, key)` and `0x003A31A0`, called from effect types¹, build a GS packet around the data, with the blend
 word of the current mode, and file it at `+0x00` with no callback and no command. The drain does
 nothing with such an entry: it calls a callback when there is one and otherwise submits only when
@@ -547,7 +840,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00181DD0`](effect-drawing.md) | is called by | [`0x00332C40`](../Sound-And-Music/spatial-sound.md) (on spatial sound)<br>[`0x003B99D0`](effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003D7CE0`](effect-drawing.md)<br>[`0x003D7DC0`](effect-drawing.md)<br>[`0x003D7E90`](effect-drawing.md) |
+| [`0x00181DD0`](effect-drawing.md) | is called by | [`0x00332C40`](../Sound-And-Music/spatial-sound.md) (on spatial sound)<br>[`0x003B99D0`](effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003D7CE0`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x003D7DC0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x003D7E90`](effect-drawing.md) |
 | [`0x00229EA0`](effect-drawing.md) | is called by | [`0x003638B0`](../Sound-And-Music/map-sounds.md) (on map sounds) |
 | [`0x0022A770`](../Engine-Core/frame-update-order.md) (on frame update order) | calls | [`0x0036F460`](../Engine-Core/frame-update-order.md) (on frame update order) |
 | [`0x0024D540`](effect-drawing.md) | calls | [`0x003B3D20`](effect-drawing.md) |
@@ -564,7 +857,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00181DD0`](effect-drawing.md) | is called by | [`0x0022B8C0`](graphics-thread-handshake.md) (on graphics thread handshake) |
 | [`0x00183090`](effect-drawing.md) | is called by | [`0x0022A580`](../Engine-Core/frame-update-order.md) (on frame update order) |
 | [`0x00184740`](effect-drawing.md) | is called by | [`0x0022A770`](../Engine-Core/frame-update-order.md) (on frame update order) |
-| [`0x001B2530`](effect-drawing.md) | calls | [`0x0017D980`](../Engine-Core/game-application.md) (on game application) |
+| [`0x001B2530`](effect-drawing.md) | calls | [`0x0017D980`](effect-drawing.md) |
 | [`0x001DB840`](../Engine-Core/ps2-vif1-vu1-emulation.md) (on ps2 vif1 vu1 emulation) | calls | [`0x001A1470`](gi-render-commands.md) (on gi render commands) |
 | [`0x001FBD80`](effect-drawing.md) | calls | [`0x001A1470`](gi-render-commands.md) (on gi render commands) |
 | [`0x001FBD80`](effect-drawing.md) | is called by | [`0x0022B8C0`](graphics-thread-handshake.md) (on graphics thread handshake) |
@@ -572,14 +865,14 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x0022A580`](../Engine-Core/frame-update-order.md) (on frame update order) | is called by | [`0x0022A490`](../Engine-Core/game-application.md) (on game application) |
 | [`0x0022A770`](../Engine-Core/frame-update-order.md) (on frame update order) | calls | [`0x001EC690`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x001EC760`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x00374FD0`](screen-fades.md) (on screen fades) |
 | [`0x0022A770`](../Engine-Core/frame-update-order.md) (on frame update order) | is called by | [`0x0022A580`](../Engine-Core/frame-update-order.md) (on frame update order) |
-| [`0x0022B0B0`](graphics-thread-handshake.md) (on graphics thread handshake) | is called by | [`0x0022A770`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x0022AF50`](graphics-thread-handshake.md) (on graphics thread handshake) |
+| [`0x0022B0B0`](effect-drawing.md) | is called by | [`0x0022A770`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x0022AF50`](graphics-thread-handshake.md) (on graphics thread handshake) |
 | [`0x0024D540`](effect-drawing.md) | calls | [`0x00229EA0`](effect-drawing.md) |
 | [`0x0024D540`](effect-drawing.md) | is called by | [`0x0022B8C0`](graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x0022BC20`](graphics-thread-handshake.md) (on graphics thread handshake) |
 | [`0x0024DE30`](effect-drawing.md) | is called by | [`0x001EC760`](../Engine-Core/frame-update-order.md) (on frame update order) |
-| [`0x002F4020`](effect-drawing.md) | calls | [`0x001EDDA0`](effect-lifecycle.md) (on effect lifecycle) |
+| [`0x002F4020`](effect-drawing.md) | calls | [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) |
 | [`0x00358350`](effect-drawing.md) | is called by | [`0x0022B8C0`](graphics-thread-handshake.md) (on graphics thread handshake) |
 | [`0x003583F0`](effect-drawing.md) | is called by | [`0x0022A770`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x0022AF50`](graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x0022B000`](graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x0022B8C0`](graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x0022BC20`](graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x00374FD0`](screen-fades.md) (on screen fades) |
-| [`0x003B8670`](effect-file-loading.md) (on effect file loading) | calls | [`0x001EDDA0`](effect-lifecycle.md) (on effect lifecycle) |
+| [`0x003B8670`](effect-file-loading.md) (on effect file loading) | calls | [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) |
 | [`0x00862E50`](effect-drawing.md) | calls | [`0x001A1470`](gi-render-commands.md) (on gi render commands) |
 | [`0x00862FD0`](effect-drawing.md) | calls | [`0x001A1470`](gi-render-commands.md) (on gi render commands) |
 | [`0x008647C0`](effect-drawing.md) | calls | [`0x001A1470`](gi-render-commands.md) (on gi render commands) |
@@ -600,8 +893,8 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0022B0B0`](graphics-thread-handshake.md) (on graphics thread handshake) | calls | [`0x00357780`](../Menus-And-HUD/hud.md) (on hud) |
-| [`0x003B8670`](effect-file-loading.md) (on effect file loading) | calls | [`0x0024B6F0`](effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024C870`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024F9B0`](effect-file-loading.md) (on effect file loading)<br>[`0x00265200`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x0026AF80`](effect-file-loading.md) (on effect file loading)<br>[`0x0026B5A0`](effect-file-loading.md) (on effect file loading) |
+| [`0x0022B0B0`](effect-drawing.md) | calls | [`0x00357780`](../Menus-And-HUD/hud.md) (on hud) |
+| [`0x003B8670`](effect-file-loading.md) (on effect file loading) | calls | [`0x0024B6F0`](effect-file-loading.md) (on effect file loading)<br>[`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024C870`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024F9B0`](effect-file-loading.md) (on effect file loading)<br>[`0x00265200`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x0026AF80`](effect-file-loading.md) (on effect file loading)<br>[`0x0026B5A0`](effect-file-loading.md) (on effect file loading) |
 
 **Party** (explained on [frame update order](../Engine-Core/frame-update-order.md))
 

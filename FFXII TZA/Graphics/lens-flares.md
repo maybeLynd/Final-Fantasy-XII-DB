@@ -78,7 +78,7 @@ of 0 returns at once³. `0x00376A80` empties all eight slots and both counters: 
 
 Every accessor
 checks that `slot[handle & 0xFF]` still holds the handle and does nothing, or returns 0, otherwise
-(`0x00377010` and `0x00377090` also refuse a handle of 0, `0x00377026`, `0x003770A6`):
+(`0x00377010`, `0x00377090` and `0x00376A20` also refuse a handle of 0, `0x00377026`, `0x003770A6`, `0x00376A31`-`0x00376A33`):
 
 | Function | Does |
 |---|---|
@@ -153,6 +153,18 @@ element `+0x290` and returns 1³.
 | ¹ | `0x004610B7` |
 | ² | `0x004610D0` |
 | ³ | `0x00461213`-`0x0046122E` |
+
+</details>
+
+`0x0044B960` steps the state `0x01EF93E8` five times, stores it and returns its 32 bits through `0x022D92F0`¹. While the dword `0x022D9138` is 0 it leaves the state alone and returns the bits of 1.0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0044B96D`-`0x0044BA16` |
+| ² | `0x0044B960`-`0x0044B967`, `0x0044BA1D`-`0x0044BA2D` |
 
 </details>
 
@@ -231,6 +243,21 @@ writes its values into the template and passes `0x02AEA3B8`, `0xC08` bytes, with
 | `0xBA` | the `TEX0_1` value: x and y its two words, z the register number 6 (`0x004C20CB`) |
 | `0xBB` | the GIF tag of the parts (`0x004C20D5`-`0x004C20F3`), whose count the program fills in |
 
+At boot `0x004C2040` also puts 2000.0 in cell 0 x and y, 2048.0 in its z and w, 4090.0 in cell 1 x and y and 1.0 in cell
+1 z¹. After the cells it writes a `DIRECT` of 2 at `+0xBEC` with the tag words `0x8001` and
+`0x10000000`, the qword `0xE`, and the pair 0 and 8 at `+0xC00` and `+0xC08`, then `0x15000000` at `+0xC10` and
+`0x13000000` at `+0xC14` with zeros after it².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004C2074`-`0x004C209E` |
+| ² | `0x004C20FD`-`0x004C2148` |
+
+</details>
+
 The program starts its first pass with the count in cell 2 lane y¹ and its second with lane x². For the second pass it subtracts cell 0's z and w from its x and y³.
 
 <details>
@@ -271,9 +298,19 @@ query list³, and for each slot with a handle and flag bit `0x8` clear:
 | 4 | Flag bit `0x1` runs the dimming `0x00376AC0` (below). |   |
 | 5 | The four corners of the float square, at the slot's depth, are transformed by the matrix `0x02AEEB20` and then by the render manager's matrix `+0x6C8` (`0x0017ED50`, which applies it with the row transform `0x0017E7E0` and keeps the product at `0x01F7F550`), each divided by its w. The first and last corners, the depth and the current visibility go into the query list. | `0x001849E0` |
 
-A slot without a handle still adds an empty entry. The pass ends with `0x00182530`. The two
+A slot without a handle still adds an empty entry. The pass ends with `0x00182530`, which does nothing when `0x0018CA40`
+returns no command list and otherwise jumps to `0x0018C040` with that list¹. The two
 screen-capture states run `0x00376D80` instead, which sets flag bit `0x8` on every live slot, freezing its
 fades, and copies `+0x08`, `+0x10`, `+0x18` and `+0x20` into the word after each.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00182534`-`0x0018254A` |
+
+</details>
 
 ### Ending the freeze
 
@@ -408,10 +445,7 @@ bytes, `0x001B2655`) and the pointer `+0x1C8`, and returns the manager⁴.
 </details>
 
 `0x001B2630` leaves the query pointers `+0x1D0` and the pending bytes `+0x210` as the allocation returned them.
-`0x001B2A30` zeroes the pending bytes and creates the queries on its first run, while `+0x1C8` is 0¹. `0x001B31D0` returns the manager. `0x001B2680` appends one entry, seven words, to the list
-at `+0x04` and raises the count `+0x00`, without testing the count against 8²;
-`0x001B26D0` clears the list. `0x001849E0` hands its seven values to `0x001B2680` and adds nothing while `0x001B31D0()`
-returns 0³.
+`0x001B2A30` zeroes the pending bytes and creates the queries on its first run, while `+0x1C8` is 0¹. `0x001B31D0` returns the manager.
 
 <details>
 <summary>Where in the code</summary>
@@ -419,8 +453,33 @@ returns 0³.
 | | Code |
 |---|---|
 | ¹ | `0x001B2BB4`-`0x001B2BCF` |
-| ² | `0x001B2680`-`0x001B26CD` |
-| ³ | `0x00184A07`-`0x00184A0A` |
+
+</details>
+
+`0x001B2680` appends one entry, seven words, to the list
+at `+0x04` and raises the count `+0x00`, without testing the count against 8¹;
+`0x001B26D0` clears the list: it zeroes the count and, through `memset`, the `0xE0` bytes from `+0x04`, eight
+`0x1C`-byte entries².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001B2680`-`0x001B26CD` |
+| ² | `0x001B26D0`-`0x001B26E2` |
+
+</details>
+
+`0x001849E0` hands its seven values to `0x001B2680` and adds nothing while `0x001B31D0()`
+returns 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00184A07`-`0x00184A0A` |
 
 </details>
 
@@ -515,6 +574,49 @@ is `0x00607ED1`), which sets the start and the cursor to the block and the end `
 
 </details>
 
+Before that call `0x00607E20(context, block, size, size2)` runs `0x00615BC0`, takes an object from `0x00624670`, sets it up
+with `0x00624960(object, context + 0x14, context + 0x18, local)` and registers it with `0x00607FA0(0x02CBBE00, object)`,
+then calls `0x00616700`¹. It creates the semaphore at `+0x130` with
+`0x005CD160(+0x130, 0x100, 0x100)`, sets the byte `+0x138` and keeps the semaphore's address at `+0x78`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00607E4D`-`0x00607E8A` |
+| ² | `0x00607E92`-`0x00607EB1` |
+
+</details>
+
+A non-zero answer of `0x005CD160` or of `0x00607F00` is returned as it is; after two zero answers the byte `+0x224` is set
+to 1¹. `0x00607F00` is given the block, `size & ~0xF`, the address that many bytes after the
+block as its third argument, `size2` and `0x100`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00607EAD`-`0x00607EDA` |
+| ² | `0x00607E8F`, `0x00607EB5`-`0x00607ED1` |
+
+</details>
+
+`0x00607F00(context, block, second, size, size2, n)` keeps the address `0x02CB7FD0` at `+0x98`, zeroes `+0x40` and
+`+0x68`, and stores `(size & ~0xF) / n` at `+0x48`. The second region starts at `second`, kept at `+0x50` and `+0x60`,
+and ends at `+0x58`, `second + ((size2 >> 7) << 7)`; `+0x70` is `((size2 >> 7) / n) << 7`. It then calls
+`0x0060FA10(context)` and answers 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00607F12`-`0x00607F8D` |
+
+</details>
+
 The render manager's constructor `0x00184F20` stores that context at `+0x08`¹, from `0x00189000` at
 `0x0017D06F`, which passes application `+0xE8`. So `0xF0` bytes always fit at the start of the ring, and
 `0x001B26F0` never writes through a null block.
@@ -545,11 +647,22 @@ entry:
 - it asks the slot's query for its 64-bit sample count. When the count is ready, the visibility is the
   count divided by the rectangle's area in back-buffer pixels (width `0x00182EB0`, height `0x00182E80`),
   0 when the area is 10 pixels or less, clamped to 0 to 1. A rectangle outside the screen or a depth
-  outside 0 to 1 gives 0 and no new query;
+  outside 0 to 1 gives 0 and no new query.
+  - The width is the dword `+0x10` and the height the dword `+0x14` of the object `0x001DDAB0` returns¹; with no object they are 1920 and 1080²;
 - when the count is not ready it keeps last frame's value and issues a new query only if no query is
   pending;
 - to issue, it begins the query, draws the rectangle as a six-vertex quad at depth `z × 0.5 + 0.5`,
   ends the query and sets the pending byte.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00225680`, `0x002256A0` |
+| ² | `0x00182EB4`-`0x00182ECF`, `0x00182E84`-`0x00182E9F` |
+
+</details>
 
 Last it copies the eight entries, with their visibility, to `+0xE4` under the lock. `0x001B27E0`, through
 `0x00184AA0`, copies them out under the lock and clamps each visibility again.
@@ -790,9 +903,9 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0022B0B0`](graphics-thread-handshake.md) (on graphics thread handshake) | calls | [`0x00357780`](../Menus-And-HUD/hud.md) (on hud) |
-| [`0x0022B8C0`](graphics-thread-handshake.md) (on graphics thread handshake) | calls | [`0x00263560`](../Scripts-And-Script-Commands/world-lock.md) (on world lock)<br>[`0x0037CF00`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
-| [`0x0022BC20`](graphics-thread-handshake.md) (on graphics thread handshake) | calls | [`0x00263560`](../Scripts-And-Script-Commands/world-lock.md) (on world lock) |
+| [`0x0022B0B0`](effect-drawing.md) (on effect drawing) | calls | [`0x00357780`](../Menus-And-HUD/hud.md) (on hud) |
+| [`0x0022B8C0`](graphics-thread-handshake.md) (on graphics thread handshake) | calls | [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x0037CF00`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
+| [`0x0022BC20`](graphics-thread-handshake.md) (on graphics thread handshake) | calls | [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) |
 
 **Party** (explained on [frame update order](../Engine-Core/frame-update-order.md))
 

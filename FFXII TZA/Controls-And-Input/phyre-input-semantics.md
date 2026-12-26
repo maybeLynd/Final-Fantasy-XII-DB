@@ -101,6 +101,21 @@ name. `0x00875F00`, `0x008762F0` and `0x008766D0` build them once each, under th
 
 </details>
 
+`0x006B6820(descriptor, name, size, alignment, getter, resolver)` makes the three qwords at `+0x08`, `+0x10` and `+0x18`
+point at `+0x08`, zeroes the dword `+0x20` and the qword `+0x28`, and stores the name at `+0x30`, the two dwords at
+`+0x38` and `+0x3C`, the getter at `+0x40`, the resolver at `+0x48` and the vtable `0x00D80970` at `+0x00`. The node at
+`+0x50` goes to the front of the list whose head is `0x01F2EBB8`: its `+0x00` takes the old head, its `+0x08` the
+address `0x01F2EBB8`, and both the head and the old head's `+0x08` take the node. It returns the descriptor¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006B6820`-`0x006B6891` |
+
+</details>
+
 These are the type-reference hooks of [Phyre reflection](../PhyreEngine/phyre-reflection.md): the
 loader resolves a semantic member through `+0x48`. The PInputs module register `0x00875E10`
 ([Phyre modules](../PhyreEngine/phyre-modules.md)) adds the three descriptors to the type tree¹.
@@ -111,6 +126,22 @@ loader resolves a semantic member through `+0x48`. The PInputs module register `
 | | Code |
 |---|---|
 | ¹ | `0x00875EA0`, `0x00875EBA`, `0x00875EE1` |
+
+</details>
+
+Before the descriptors `0x00875E10` calls 28 functions, the first `0x0086DA70` (below) and the last `0x0086D990`;
+`0x0086D670`, which registers `m_name` of `PInputAction`, is the 27th¹. It then passes six
+descriptors to `0x006388C0`, in this order: those of `0x008762F0`, `0x008793D0`, `0x008766D0`, `0x00876AE0`, `0x00876EC0` and
+`0x00875F00`², and returns 0. The three not named above, `0x008793D0`, `0x00876AE0` and `0x00876EC0`,
+are built by functions this page does not cover.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00875E14`-`0x00875E9B` |
+| ² | `0x00875EA0`-`0x00875EE9` |
 
 </details>
 
@@ -146,6 +177,44 @@ The other 19 classes (`PInputSourceTouchDragX` and `Y`, `TouchTwoFingerDragX` an
 `TouchRotate`, `MotionQuatX`-`W`, `MotionAngularVelocityX`-`Z`, `MotionLinearAccelerationX`-`Z` and
 `VisionTrackerX`-`Z`, vtables `0x01CD6348`-`0x01CD6588`) are `0x28` bytes and have no semantic member.
 
+`0x0086DA70` first hands the descriptor `0x02EB52F0` to `0x006388C0`¹ and ends by jumping to `0x00639450` with it². Each member is built once, behind a guard, by
+`0x00632960(member, 0x02EB52F0, type, name, offset, flags, 0, 0)` and gets a teardown through `0x00808B90`:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0086DA8B` |
+| ² | `0x0086DC6D`-`0x0086DC7E` |
+
+</details>
+
+| Member | Offset | Type from | Flags | Member object | Guard | Teardown |
+|---|---|---|---|---|---|---|
+| `m_typeSemantic` | `0x10` | `0x00875F00` (`0x0086DACC`) | 2 | `0x02EB6EF0` | `0x02EB6F48` | `0x008B97C0` |
+| `m_id` | `0x18` | `0x00630180` (`0x0086DB3F`) | 0 | `0x02EB6F50` | `0x02EB6FA8` | `0x008B96C0` |
+| `m_invert` | `0x1C` | `0x00630490` (`0x0086DBAE`) | 0 | `0x02EB6FB0` | `0x02EB7008` | `0x008B96F0` |
+| `m_scale` | `0x20` | `0x006301F0` (`0x0086DC1D`) | 0 | `0x02EB7010` | `0x02EB7068` | `0x008B97B0` |
+
+The class registrars below share one body. Each calls `0x00632D80(descriptor, 0x006373D0(), name, size, a, base, b)`,
+stores the descriptor vtable, sets bit `0x2` of the descriptor's dword `+0xFC` and hands three statics to `0x0063DC80`,
+`0x0063DF90` and `0x0063DFA0`, in that order. It returns the descriptor. For `PInputSource`, `PInputAction` and
+`PInputMapper` the base is the answer of `0x006372A0()`.
+
+| Registrar | Name | Size | a | Base | b | vtable | The three statics |
+|---|---|---|---|---|---|---|---|
+| `0x0086B410` | `PInputSource` | `0x28` | `0x10` | `0x006372A0()` | 8 | `0x01CD1170` | `0x02EB5260`, `0x02EB5290`, `0x02EB52C0` |
+| `0x0086B2B0` | `PInputAction` | `0x28` | 8 | `0x006372A0()` | 8 | `0x01CD0FE8` | `0x02EB5170`, `0x02EB51A0`, `0x02EB51D0` |
+| `0x0086B4C0` | `PInputSourceJoypadAxis` | `0x38` | 8 | `0x02EB52F0` | 0 | `0x01CD2DB8` | `0x02EB43C0`, `0x02EB4400`, `0x02EB4440` |
+| `0x0086BCE0` | `PInputSourceMouseButton` | `0x38` | 8 | `0x02EB52F0` | 0 | `0x01CD3868` | `0x02EB4480`, `0x02EB44C0`, `0x02EB4500` |
+| `0x00791CD0` | `PInputMapper` | `0x2C8` | 8 | `0x006372A0()` | 0 | `0x01CB10F0` | `0x02EAB830`, `0x02EABB00`, `0x02EABDD0` |
+| `0x005D9890` | `PMeshInstanceSegmentContext` | `0x48` | 8 | `0x02E522F0` | 0 | `0x00D38028` | `0x02CBC700`, `0x02CBC750`, `0x02CBC7A0` |
+
+The sites are `0x0086B42B`-`0x0086B49F`, `0x0086B2CB`-`0x0086B33F`, `0x0086B4D6`-`0x0086B549`, `0x0086BCF6`-`0x0086BD69`,
+`0x00791CEB`-`0x00791D5F` and `0x005D98A6`-`0x005D9919`. The class's static initialiser replaces the descriptor vtable the
+registrar stores: `0x0016A400` puts `0x01CD3048` over the `0x01CD2DB8` of `0x0086B4C0`.
+
 ### How a source comes into being
 
 Each class's constructor sits in slot 10 of its class descriptor's vtable, which the class's static initialiser
@@ -153,6 +222,38 @@ installs (`0x0016A440` stores `0x01CD24E8`, whose slot 10 `0x01CD2538` holds the
 `0x00869670`; the 25 initialisers are `0x0016A400`-`0x0016AA00`). For the key, pad-button, mouse-button and mouse-delta
 classes the entry only calls the real constructor (`0x00869670` calls `0x0086C460` at `0x0086968F`); the other entries
 construct in place.
+
+`0x0016A400`, `0x0016A440` and `0x0016AA00` share one shape: each has the class registrar build the descriptor, clears bit
+`0x2` of the descriptor's dword `+0xFC`, stores the descriptor vtable and hands a teardown to `0x00808B90`:
+
+- `0x0016A400` builds `0x02EB55F0` (`PInputSourceJoypadAxis`) through `0x0086B4C0`, clears the bit in `0x02EB56EC`, stores
+  `0x01CD3048` and registers `0x008B9240`¹;
+- `0x0016A440` builds `0x02EB54F0` (`PInputSourceJoypadButton`) through `0x0086B560`, clears the bit in `0x02EB55EC`, stores
+  `0x01CD24E8` and registers `0x008B9260`²;
+- `0x0016AA00`, the last, builds `0x02EB6BF0` (`PInputSourceVisionTrackerZ`) through `0x0086C3C0`, clears the bit in
+  `0x02EB6CEC`, stores `0x01CD0820` and registers `0x008B9540`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0016A400`-`0x0016A430` |
+| ² | `0x0016A440`-`0x0016A470` |
+| ³ | `0x0016AA00`-`0x0016AA30` |
+
+</details>
+
+`0x00869670(descriptor, object)` runs `0x0086C460` on its second argument only when that is not null, and returns 1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00869687`-`0x00869695` |
+
+</details>
 
 No instruction calls a slot-10 entry directly. The default-buffer builder `0x00639A60` calls it through the descriptor¹ to build the class's default instance at descriptor `+0xC0`. A source a cluster creates is a
 byte copy of that instance (`0x0063C961`-`0x0063C974`: the descriptor's `+0x38` bytes from `+0xC0`); only a descriptor
@@ -274,6 +375,24 @@ only returns 1, so nothing tears the mapper down.
 
 </details>
 
+`0x00792DD0` clears the mapper field by field; it does not zero the whole `0x2C8` bytes. It clears the qwords `+0x00`,
+`+0x08`, `+0x18` to `+0x20`, `+0x30` to `+0x80`, the 18 pad pointers `+0x88` to `+0x110`, the seven keyboard pointers
+`+0x118` to `+0x148`, `+0x150` to `+0x160`, `+0x16C`, `+0x178` to `+0x188`, `+0x198`, `+0x228` and `+0x2C0`, the
+dwords `+0x10` and `+0x194` and the word `+0x168`.
+
+`0x00792DD0` sets the dword `+0x174` to `0x10000` and `+0x2B8` to `0x17`, and returns the mapper¹. `+0x198` and `+0x228` are each cleared by `0x00874D60`, which stores one zero qword and returns
+its argument².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00792DDF`-`0x00792EFF` |
+| ² | `0x00792E07`-`0x00792E1A`, `0x00874D60`-`0x00874D6A` |
+
+</details>
+
 ### Reading a source: the evaluator chain
 
 The application's input object at `+0xDF8`, which its script method `getInputMapper` returns¹, is a
@@ -346,6 +465,80 @@ For a pad axis with codes 1, 2, 4 or 5 the value is zeroed only when both it and
 
 </details>
 
+The type compares are not exclusive: `0x0079DA10` runs down all of them for every source, and an arm whose type does not
+match is passed over. So `0x00796FC0(3, m_id)` and `0x00796FC0(4, m_id)` are called and the vision byte
+`mapper + 0x2B4 + m_id` is read for a source of any type¹.
+The key arm needs `m_id` below 7 and the pad-button arm `m_id` below 18; the pad-axis arm and the vision read index by
+`m_id` with no bound².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0079DE77`-`0x0079DE7F`, `0x0079E109`-`0x0079E111`, `0x0079E235` |
+| ² | `0x0079DA7D`, `0x0079DCE0`, `0x0079DAE3`, `0x0079E235`-`0x0079E242` |
+
+</details>
+
+A pad axis with a null pad gives 0.0 for codes 1, 2, 4 and 5 and skips the slot call for any other code¹. The slot call passes the code and its answer `a` gives `a * sign`². A pad button whose byte is set gives the sign, or minus the sign for the negative semantic;
+for codes 17 and 18 that value `v` becomes `v * 0x0079C6C0(mapper, code)`³. A mouse button whose
+byte is clear gives 0.0⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0079DAFF`-`0x0079DB02`, `0x0079DCB6`-`0x0079DCB9` |
+| ² | `0x0079DCBB`-`0x0079DCC5` |
+| ³ | `0x0079DCFF`-`0x0079DD73` |
+| ⁴ | `0x0079DDB7` |
+
+</details>
+
+`0x0079C6C0(mapper, code)` walks the 18 pad pointers from `+0x88`. For each pad it calls the pad's slot 4 with the code
+when the code is `0x11` or `0x12`, and takes 0.0 for any other code. It stops at the first null pointer or the first
+value that is not 0.0 and returns the last value¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0079C6D4`-`0x0079C712` |
+
+</details>
+
+The touch arms run only when `0x00796FC0(3, m_id)` answers a device¹. `TouchDragX` and `TouchDragY` need the
+device's byte `+0x174` set and its bytes `+0x176` and `+0x177` clear².
+`TouchPinch` needs `+0x176` set and `TouchRotate` needs `+0x179` set³. Each value becomes
+`value * sign`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0079DE87` |
+| ² | `0x0079DE9C`-`0x0079DEBD`, `0x0079DEE1`-`0x0079DF02` |
+| ³ | `0x0079E0C3`, `0x0079E0E7` |
+
+</details>
+
+The two-finger drags need `+0x177` set. The vectors (`+0x118`, `+0x11C`) and (`+0xF8`, `+0xFC`) are each brought to
+length 1 with `sqrtf`, and the drag counts only when their dot product is above `cosf(0.5236)`; 0.5236 radians is 30
+degrees. The X value is (`+0x120` + `+0x100`) × sign × 0.5 and the Y value (`+0x124` + `+0x104`) × sign × 0.5¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0079DF36`-`0x0079DFE4`, `0x0079E002`-`0x0079E0AC` |
+
+</details>
+
 ### The one entry
 
 `0x0079CFB0` has no caller. Its only reference is the `lea` at `0x00794A52`, where `0x007943E0` builds the caller object
@@ -361,6 +554,17 @@ class¹. `0x007943E0` runs from the application's slot 1, `0x0079F9E0`². `0x007
 | ¹ | `0x007949E2` |
 | ² | `0x0079F9E4` |
 | ³ | `0x0079CFE3`, `0x0079E31B` |
+
+</details>
+
+After `0x007943E0`, `0x0079F9E0` calls `0x00794E80`, `0x00795590` and `0x00795320` and returns 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0079F9E4`-`0x0079F9F8` |
 
 </details>
 
@@ -489,6 +693,45 @@ codes 1-3.
 | `+0x14` | `u8[4]` | pad14 | the four bytes between the source count at `+0x10` and the source pointer at `+0x18`, the array header the destructor `0x0086C830` clears (`0x0086C8BB`, `0x0086C8BF`); no registered member covers it (`0x0086B2B0` registers the `0x28`-byte class at `0x0086B300`) |
 | `+0x18` | `void*` | sources | m_inputSources, the source pointers `0x0079E2C0` walks |
 
+`0x0086C830` first stores the vtable `0x01CD65A8`. With an owner at `+0x20` it hands each source of the array to
+`0x0063ABF0(owner, source + 8)`, or 0 for a null source, for the count under mask `0x7FFFFFFF`¹.
+The array storage `+0x18` is freed with `0x00584730` when the pointer is not null and bit `0x80000000` of the count
+dword is clear: a count of 0 skips the first test² but not the second³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0086C84C`-`0x0086C89A` |
+| ² | `0x0086C89C`-`0x0086C8B5` |
+| ³ | `0x0086C8C2`-`0x0086C8D7` |
+
+</details>
+
+`0x0086C830` then sets the pointer and the count to 0 (`0x0086C8DD`-`0x0086C8E1`, and `0x0086C8BB`-`0x0086C8BF` after the first
+test). Last, it frees the qword `+0x08` with `0x00584730` when that is not null and its bit `0x1` is clear¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0086C8E4`-`0x0086C8F5` |
+
+</details>
+
+`0x00873C40` returns the qword `+0x08` less bit `0x1` of its low byte, the name pointer without its ownership bit¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00873C40`-`0x00873C4B` |
+
+</details>
+
 `PInputMapper` (`0x2C8` bytes, offsets from the start of the record):
 
 | Offset | Type | Name | Meaning |
@@ -533,7 +776,7 @@ codes 1-3.
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 7 calls with 4 other topics</summary>
+<summary>Show the 30 calls with 6 other topics</summary>
 
 **Application** (explained on [game application](../Engine-Core/game-application.md))
 
@@ -557,7 +800,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00792350`](../PhyreEngine/phyre-application.md) (on phyre application) | calls | [`0x005CD0A0`](../Compiler-And-C-Runtime/runtime-services.md) (on runtime services) |
+| [`0x00792350`](../PhyreEngine/phyre-application.md) (on phyre application) | calls | [`0x005CD0A0`](../PhyreEngine/phyre-application.md) (on phyre application) |
 
 **Graphics** (explained on [game application](../Engine-Core/game-application.md), [random number generators](../Random-Numbers/random-number-generators.md), [movies](../Graphics/movies.md))
 
@@ -566,5 +809,14 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x0063A990`](phyre-input-semantics.md) | is called by | [`0x0018D850`](../Graphics/render-parameters-and-shader-assets.md) (on render parameters and shader assets)<br>[`0x001946E0`](../Random-Numbers/random-number-generators.md) (on random number generators)<br>[`0x001B72B0`](phyre-input-semantics.md) |
+
+**Game files and data tables** (explained on [phyre field schema](../PhyreEngine/phyre-field-schema.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00630490`](phyre-input-semantics.md) | is called by | [`0x00586170`](phyre-input-semantics.md)<br>[`0x00587370`](phyre-input-semantics.md)<br>[`0x00588570`](phyre-input-semantics.md)<br>[`0x00589770`](phyre-input-semantics.md)<br>[`0x0058A970`](phyre-input-semantics.md)<br>[`0x0058BB70`](phyre-input-semantics.md)<br>[`0x0058CD70`](phyre-input-semantics.md)<br>[`0x0058DF70`](phyre-input-semantics.md)<br>[`0x0058F170`](phyre-input-semantics.md)<br>[`0x00590370`](phyre-input-semantics.md)<br>[`0x00591570`](phyre-input-semantics.md)<br>[`0x005916F0`](phyre-input-semantics.md) |
+| [`0x00630490`](phyre-input-semantics.md) | is also called by | [`0x00591870`](phyre-input-semantics.md)<br>[`0x005919F0`](phyre-input-semantics.md)<br>[`0x00591B70`](phyre-input-semantics.md)<br>[`0x00591CF0`](phyre-input-semantics.md)<br>[`0x00591E70`](phyre-input-semantics.md)<br>[`0x00591FF0`](phyre-input-semantics.md)<br>[`0x00592170`](phyre-input-semantics.md)<br>[`0x005922F0`](phyre-input-semantics.md)<br>[`0x00592470`](phyre-input-semantics.md)<br>[`0x005925F0`](phyre-input-semantics.md)<br>[`0x00592770`](../Compiler-And-C-Runtime/image-hardening.md) (on image hardening) |
 
 </details>

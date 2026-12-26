@@ -515,6 +515,66 @@ with the caller's luminance Y², and makes them an RGB colour with `0x006E1530`.
 
 </details>
 
+`0x00710FC0(effect, index, temperature, value)` and `0x007110C0` hold the temperature between 2000.0¹ and
+25000.0²³. Their M is the `0x40`-byte block at
+`+0x7A4 + 0x40 * index` of the effect, and each sets the byte `+0x924 + index` to 1 and returns 0⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00D10FA8` |
+| ² | `0x00D99814` |
+| ³ | `0x00710FD0`-`0x00710FFC`, `0x007110D0`-`0x007110FC` |
+| ⁴ | `0x00711038`-`0x007110A7`, `0x00711138`-`0x007111A7` |
+
+</details>
+
+Both give `0x007125B0` the luminance 1.0, `value` as the target, a pointer to a dword 0 and a last flag byte of 1. Their
+one difference is the flag byte before it: 0 from `0x00710FC0` and 1 from `0x007110C0`, which makes `0x007125B0` return
+`1.0 / c[j]` for each channel¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00711008`, `0x00711108`, `0x007127BD`-`0x00712818` |
+
+</details>
+
+`0x00712380(out, temperature)` holds the temperature T between 2000.0 and 25000.0¹. Below 4000.0,
+`x = 1.208 - 0.012 * ln(T) * ln(T)`². From 4000.0 to 7000.0,
+`x = 2967800 / T^2 - 4607000000 / T^3 + 99.11 / T + 0.244063`³. Above 7000.0,
+`x = 1901800 / T^2 - 2006400000 / T^3 + 247.48 / T + 0.23704`⁴. In every case
+`y = 2.87 * x - 3 * x * x - 0.275`, and x and y go out as two floats⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0071238D`-`0x007123A7` |
+| ² | `0x007123BB`-`0x007123D7` |
+| ³ | `0x007123FC`-`0x00712428` |
+| ⁴ | `0x00712432`-`0x0071245E` |
+| ⁵ | `0x00712466`-`0x00712498` |
+
+</details>
+
+`0x006E1530(out, v, m)` is a general transform: `out[i] = v.x * m[i] + v.y * m[4 + i] + v.z * m[8 + i] + m[12 + i]` over
+the floats of `m`, for i from 0 to 2; it returns `out`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006E1534`-`0x006E15D4` |
+
+</details>
+
 On its first call, while the byte `0x01F3CA50` is 1, it clears the byte¹, takes the chromaticity
 `0x00712380` computes for 6500 K², makes it an RGB colour with the caller's luminance³, and
 keeps the reciprocals of the three channels, `[0x02EA1708 + 4 × j] = 1.0 / white[j]`⁴. Every
@@ -530,6 +590,52 @@ call multiplies the requested temperature's colour by them, `c[j] = c[j] × [0x0
 | ³ | `0x006E1530` |
 | ⁴ | `0x00712748`-`0x00712760` |
 | ⁵ | `0x007127D0`-`0x007127E0` |
+
+</details>
+
+A temperature of exactly 6500.0¹ never reaches `c[j] * [0x02EA1708 + 4 * j]`: all three channels get the
+magnitude of the target float, or 1.0 when the target is 0, and the fourth output dword is the dword the fifth
+argument points to². Every other temperature goes through the two guards `0x02EA1700` and
+`0x02EA1714`, which guard no store of their own³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00D99810` |
+| ² | `0x007125C4`-`0x0071261B` |
+| ³ | `0x00712620`-`0x007126AE` |
+
+</details>
+
+The first such call also builds the matrix at `0x02EA16C0` with `0x006E2660`¹. After
+`c[j] * [0x02EA1708 + 4 * j]` a non-zero sixth argument makes each channel `1.0 / c[j]`².
+`0x00712910` then gets the colour, the target and the seventh argument as its weight choice³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007126C8`-`0x007126D6` |
+| ² | `0x007127BD`-`0x00712818` |
+| ³ | `0x0071281D`-`0x00712830` |
+
+</details>
+
+While the seventh argument is 0 each channel is then held between 0 and 1, and a channel above 0 is raised to the
+power `0x3EE8BA2F`¹, about 0.4545, with `powf`². The output is the three channels
+and, as the fourth dword, the dword the fifth argument points to³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00D9976C` |
+| ² | `0x00712844`-`0x007128A6` |
+| ³ | `0x007128B6`-`0x007128F5` |
 
 </details>
 

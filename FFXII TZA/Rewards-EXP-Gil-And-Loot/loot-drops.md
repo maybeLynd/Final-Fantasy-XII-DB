@@ -124,14 +124,14 @@ Each roll is its own function:
   `+0x21` is negative or at least `0x022C3164`, or row 0⁸. The walk sums signed bytes from
   `row + 0x22`, as many as the table has rows (`dword[table+4]` = 4), and returns the first index whose
   running sum exceeds `r`, or 0⁹.
-- The same walk reads one byte past the row: with the shipped row size of `0x25`, a row holds three
-  weights and the fourth byte read is the next row's `+0x00` (four zero bytes after the last row in the
-  file). In shipped data the three weights always sum to 100, so the fourth never decides.
-- `Loot_RollAdditionalItemChance(item, condition, chance)`¹⁰: returns 0 without drawing when
-  the item or condition is `0xFFFF` or when `BattleEncodedId_QueryMode0Positive(condition)`¹¹
-  says the party does not own the condition item¹²; otherwise succeeds when
+- The same walk could read one byte past the row: a row of `0x25` bytes holds three weights, and a fourth would be the
+  next row's `+0x00`. It stops at the first sum above `r`¹⁰, and the three shipped weights
+  always sum to 100, so it never gets there. It would with an edited row whose three weights sum to less.
+- `Loot_RollAdditionalItemChance(item, condition, chance)`¹¹: returns 0 without drawing when
+  the item or condition is `0xFFFF` or when `BattleEncodedId_QueryMode0Positive(condition)`¹²
+  says the party does not own the condition item¹³; otherwise succeeds when
   `r < chance`. Every condition is a key item (below), whose class answers mode 0 with its owned bit
- ¹³.
+ ¹⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -147,10 +147,11 @@ Each roll is its own function:
 | ⁷ | `0x00318820` |
 | ⁸ | `0x003189D6` |
 | ⁹ | `0x0031893B`-`0x00318948` |
-| ¹⁰ | `0x00318510` |
-| ¹¹ | `0x0030B0E0` |
-| ¹² | `0x0031851E`-`0x0031853A` |
-| ¹³ | `0x002FD970` |
+| ¹⁰ | `0x00318920`-`0x0031892A` |
+| ¹¹ | `0x00318510` |
+| ¹² | `0x0030B0E0` |
+| ¹³ | `0x0031851E`-`0x0031853A` |
+| ¹⁴ | `0x002FD970` |
 
 </details>
 
@@ -159,6 +160,19 @@ Each roll is its own function:
 The drop roll draws once for the profile (only while `0x022C3164 > 0`),
 once per slot whose word is not `0xFFFF`, once per kept slot, and once per extra that passes its guard:
 between 0 and 13 draws, depending on the data and on earlier outcomes.
+
+The developer override is asked only for an empty slot or after a failed chance¹. If it names
+an empty slot, the quantity draw is still made², but no item comes of it.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003181F8`-`0x00318213` |
+| ² | `0x00318220` |
+
+</details>
 
 On a continuing kill the chain update draws the coin¹ and, before it, the level roll of
 `0x003183D0`², except at level 3³ and when the kills since the last
@@ -197,7 +211,7 @@ bonus:
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | `0x00319530` rolls `r` and walks the seven unsigned weights at `0x01EED3B8 + level*7`; it returns the first index whose running sum exceeds `r`, or 0 when no index does or when the level is above 3. | `0x00311146`<br>`0x003195B8`, `0x003195EC` |
+| 1 | `0x00319530` rolls `r`, which uses a draw at every level, 0 included, and walks the seven unsigned weights at `0x01EED3B8 + level*7`; it returns the first index whose running sum exceeds `r`, or 0 when no index does or when the level is above 3. | `0x00311146`<br>`0x00319582`<br>`0x003195B8`, `0x003195EC` |
 | 2 | For outcomes 1-6 the tick gathers the party members (`0x00311173`-`0x003111B7`; outcomes 3 and 5 only the picker, `0x003111DD`-`0x003111F1`). The members are the nine entries of party map 1 (`0x00320AB0(i, 1)`), kept at `0x022C1740` when `(+0x64 \| +0x3C) & 0x80000003` is 0 or `0x00377C20` reports a town. An outcome of 0 or above 6 ends the bonus. | `0x00311173`-`0x003111B7`<br>`0x0031114E`-`0x0031115D` |
 | 3 | It applies action `0xF5`, "Chain Bonus", through `BattleFormula_ResolveTargetResult` / `BattleFormula_ApplyTargetResult` with the variant `0x00D102C0[outcome]` = `{-1, 0, 1, 2, 2, 3, 3}`. | `0x0031124D`, `0x0031126C` |
 
@@ -432,7 +446,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00312280`](strong-and-weak-mode.md) Battle unit: process defeat rewards and loot (on strong and weak mode) | calls | [`0x00316A50`](../Steam-And-Achievements/achievements.md) (on achievements) |
+| [`0x00312280`](exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) | calls | [`0x00316A50`](../Steam-And-Achievements/achievements.md) (on achievements) |
 
 **Sound and music** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
 
@@ -448,7 +462,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
 
 **Input gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
 

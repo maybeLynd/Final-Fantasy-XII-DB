@@ -259,6 +259,65 @@ its box is drawn in that pass when `+0x40` bit `0x80` is also set².
 It returns 1 when a float at box `+0x10`-`+0x18` is not 0 or the scale is not 1.0. `0x00246450` returns the position
 alone, with the same bit `0x80` offset.
 
+`0x00244A20(widget, box)` does nothing to the run while `+0x7C & 0x30` is 0. Otherwise, with `d` the run's descriptor
+half `[+0x68]` and `p` the progress float `+0x78`, it takes the kind `(+0x7C >> 7) & 7` when `+0x7C & 0x40` is set,
+else the byte `d[0]`¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00244A30`-`0x00244A61` |
+
+</details>
+
+- kind 1 slides the box: `+0x00 += int(d.i16[0x06] * (1 - p))` and `+0x02 += int(d.i16[0x08] * (1 - p))`
+ ¹;
+- kind 2 grows the rectangle `x`, `y`, `w`, `h` at `+0x08`-`+0x0E` by the anchor byte `d[0x0A]`: 1 sets
+  `h = int(h * p)` and moves `y` on by `int(0.5 * h - 0.5 * h * p)`, keeping it centred; 2 does the same with `w` and
+  `x`; 3 sets `h = int(h * p)` alone; 4 sets `w = int(w * p)` and `h = int(h * p)`; any other value does both centred
+ ².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00244C10`-`0x00244C40` |
+| ² | `0x00244A80`-`0x00244C0E` |
+
+</details>
+
+Then, for every kind, a non-zero byte `d[4]` makes the alpha `+0x24` `int(alpha * p)`¹. Every
+kind but 2 then changes `+0x1C` by the byte `d[0x0B]` and `+0x20` by `d[0x0C]`: with `s` the old value, 1 gives
+`s * p`, 2 gives `s * (2 - p)`, 3 gives `s * (sinf(p * pi) + p)` and 4 gives `0.05 * p + 0.95`; any other value leaves
+it². A non-zero float `d[0x10]` adds `2 * pi * d[0x10] * (1 - p)` to `+0x18`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00244C44`-`0x00244C5A` |
+| ² | `0x00244C66`-`0x00244D2D` |
+| ³ | `0x00244D32`-`0x00244D60` |
+
+</details>
+
+Last, while the tween bit `0x8` of `+0x80` runs, the float `+0x84` goes to box `+0x10`, `+0x14` or `+0x18` for the
+slot `(+0x80 >> 10) & 0xF` of 0, 1 or 2¹. The default descriptor `0x00915198` is kind 0 with
+`d[4]` = 1 and no curves in its opening and its closing part, so only the alpha follows `p`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00244D74`-`0x00244DC1` |
+
+</details>
+
 The box itself is a nine-piece panel. `0x00245E60` sets up a draw record¹ and calls `0x002455A0` when
 `+0x40` bit `0x100` is set, otherwise `0x00245170`². `0x00245170(widget, record)` draws nothing while
 `0x002DD4B0()` (the dword `0x0215E6D0`) is 0. Otherwise:
@@ -362,7 +421,10 @@ clear the bit².
 
 ### The per-tick update and the input turn
 
-Five UI tick functions¹ each flip the parity `0x0208ED5C`² and run the drain `0x00248030` over the root widgets:
+Five UI tick functions¹ each flip the parity `0x0208ED5C`² and run the drain `0x00248030` over the root widgets. `0x002508E0` calls `0x002481A0` and then `0x00248030` on
+the roots `0x0208EA38`, `0x0208EA40` and `0x0208EA48`, the first only when its qword `+0x18` is not null. `0x00248190` and
+`0x002481C0` follow, then `0x00244970` on the same three roots under the same test, then `0x00250CA0`, and the body ends in
+a jump to `0x003676B0(1)`³. The drain:
 
 <details>
 <summary>Where in the code</summary>
@@ -371,6 +433,7 @@ Five UI tick functions¹ each flip the parity `0x0208ED5C`² and run the drain `
 |---|---|
 | ¹ | `0x00250540`, `0x002506D0`, `0x00250730`, `0x002507C0`, `0x002508E0` |
 | ² | `0x002481A0` |
+| ³ | `0x002508E4`-`0x00250957` |
 
 </details>
 
@@ -1008,7 +1071,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0031EB20`](../Battle-Actions/action-definition-row.md) Battle menu: build command entry list (on action definition row) | calls | [`0x00327A10`](widgets.md) Gambit config: classify action target pair compatibility |
+| [`0x0031EB20`](battle-menu.md) Battle menu: build command entry list (on battle menu) | calls | [`0x00327A10`](widgets.md) Gambit config: classify action target pair compatibility |
 
 **Battle actions** (explained on [call signatures](../Engine-Core/call-signatures.md), [quickenings and summons](../Battle-Actions/quickenings-and-summons.md), [command availability](../Battle-Actions/command-availability.md), [action definition row](../Battle-Actions/action-definition-row.md), [force fight mode](../Engine-Core/force-fight-mode.md))
 
@@ -1019,7 +1082,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | [`0x002778C0`](widgets.md) | calls | [`0x00311B20`](battle-menu.md) Battle unit: issue command by focus handles with optional party fanout (on battle menu)<br>[`0x00311CD0`](../Engine-Core/call-signatures.md) (on call signatures) |
 | [`0x0027AA70`](widgets.md) | calls | [`0x00311CD0`](../Engine-Core/call-signatures.md) (on call signatures) |
 | [`0x002D5EB0`](../Battle-Actions/concurrence-list.md) (on concurrence list) | calls | [`0x00309C00`](../Battle-Actions/quickenings-and-summons.md) (on quickenings and summons)<br>[`0x00309C40`](../Battle-Actions/quickenings-and-summons.md) (on quickenings and summons)<br>[`0x0030DB70`](menu-screens.md) (on menu screens) |
-| [`0x0031EB20`](../Battle-Actions/action-definition-row.md) Battle menu: build command entry list (on action definition row) | calls | [`0x002F95D0`](../Status-Effects-And-KO/battle-buffs.md) Battle action: compute modified resource cost amount (on battle buffs)<br>[`0x002F9820`](../Rewards-EXP-Gil-And-Loot/gil.md) Battle unit: uses gil action cost channel (on gil)<br>[`0x002FFCF0`](../Engine-Core/force-fight-mode.md) Battle action: check action availability reason (on force fight mode)<br>[`0x00306480`](../Battle-Actions/command-availability.md) Battle action: check unit action availability (on command availability)<br>[`0x00317BC0`](../Battle-Actions/command-availability.md) (on command availability) |
+| [`0x0031EB20`](battle-menu.md) Battle menu: build command entry list (on battle menu) | calls | [`0x002F95D0`](../Status-Effects-And-KO/battle-buffs.md) Battle action: compute modified resource cost amount (on battle buffs)<br>[`0x002F9820`](../Rewards-EXP-Gil-And-Loot/gil.md) Battle unit: uses gil action cost channel (on gil)<br>[`0x002FFCF0`](../Engine-Core/force-fight-mode.md) Battle action: check action availability reason (on force fight mode)<br>[`0x00306480`](../Battle-Actions/command-availability.md) Battle action: check unit action availability (on command availability)<br>[`0x00317BC0`](battle-menu.md) (on battle menu) |
 
 **Status effects and KO** (explained on [frame update order](../Engine-Core/frame-update-order.md))
 

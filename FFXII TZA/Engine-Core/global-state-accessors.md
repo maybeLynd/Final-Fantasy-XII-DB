@@ -78,6 +78,25 @@ first storing 1.0 into it when it is 0 or below.
 | `callers` | distinct functions that call the accessor or tail-jump to it, directly or through a jump thunk (a function whose whole body is one jump to it; the thunk's callers count) |
 | `address_refs` | places that hold the accessor's address instead of calling it: instructions that form it (`lea` from `rip`, a 64-bit immediate) and eight-byte data cells in the image |
 
+### Small reader bodies
+
+[`small-reader-bodies.tsv`](small-reader-bodies.tsv) lists the other small functions that only read: 1,158 bodies of
+at most 64 bytes that end in a `ret`, make no call and no jump out of themselves, write no memory except their own
+stack, and read memory at least once. The one-instruction getters above are not repeated there. Each row gives the
+whole body and every memory read it makes, so the row states what the function answers:
+
+| Column | Meaning |
+|---|---|
+| `addr` | the function's entry address |
+| `size` | the body's length in bytes, its last `ret` included |
+| `reads` | each memory read in order, separated by `;`, as its width and the address read: `[rcx+0xB8]` is the field `+0xB8` of the first argument, `[[rcx+0xB8]+0xF0]` the field `+0xF0` of the object whose address that field holds, and `[0x02098E20]` a global; a register the body has computed in another way is written in brackets, `(rdx)`, and so is one that two paths through the body reach with different values |
+| `insns` | the body, decoded in order and separated by `;`, with a rip-relative operand written as the address it reaches and a branch as the address it jumps to |
+
+The widths are byte, word, dword, qword, float, double and 16 bytes, with "signed" before byte, word or dword for a
+sign-extending load. `0x00265830`, for example, reads `byte [rcx+0x3]` and answers 0.0 unless that byte `& 0xE0` is
+`0x60`, when it answers the float `[[[rcx+0xB8]+0xF0]+0x24]`; `0x002671C0` reads `qword [0x02098E20]`, `byte [0x02098E21]`
+and `byte [0x02099DA1]`, the test [frame update order](frame-update-order.md) states.
+
 ## Related
 
 - [Game application](game-application.md): the singletons the application sets up at boot.

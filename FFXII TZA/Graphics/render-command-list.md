@@ -97,6 +97,35 @@ allocate 0x18 bytes (15 classes), 0x20 (16), 0x28 (3) or 0x30 (2).
 
 </details>
 
+`0x001AB570(vector, position, value)` inserts one pointer at `position`. With room left it copies the last element one
+slot on, moves the elements from `position` up by 8 bytes with `memmove`, stores the value and adds 8 to the end
+`+0x08`; a `value` address that lies between `position` and the end is first moved on by 8, since the element it names
+moves too¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001AB58C`-`0x001AB5C7` |
+
+</details>
+
+A full vector takes its new block from slot `+0x10` of the allocator at `+0x18`, with 8 bytes per element; a new count
+that comes out as 0 takes no block¹. It copies the elements before `position`, stores the
+value, copies the rest, frees the old block through slot `+0x18` with its capacity in bytes and stores begin, end and
+capacity².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001AB5D5`-`0x001AB616` |
+| ² | `0x001AB619`-`0x001AB6A1` |
+
+</details>
+
 Each class constructor starts with the base `0x00212CC0` and stores its argument after the base
 fields. `RazorMarkerPushObj`'s `0x001F1C30` takes a zeroed 0x200-byte buffer¹ at `+0x18`
 and copies the marker name into it, at most 0x1FF characters. `SetRendererCameraObj`'s `0x001F1E80`
@@ -168,7 +197,16 @@ is set: the scope `AO render`, `MaskBorderObj(1)` and a depth copy; with `water`
 write; `0x00183060(x)` stores `x != 0` in `0x01F7F50E`, which `0x0017FE50` returns.
 
 `0x001809E0`, also in the frame bodies, runs `0x001A5A70` and `0x001AA2C0` on the map-art context when its
-byte `+0x2E5` is set.
+byte `+0x2E5` is set. `0x001A5A70` copies the context's qword `+0x90` to `+0x98`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001A5A70`-`0x001A5A77` |
+
+</details>
 
 The copy source comes from the render manager's target tables:
 
@@ -202,13 +240,27 @@ The copy source comes from the render manager's target tables:
 - The target rebuild `0x00188B10` resizes ten of the manager's targets to the fit size²
   and copies `+0xB28` into `+0xB08`³; `0x00188DA0` gives four of them
   `0x02CB8084` through `0x001EE180`.
+  - `0x00188DA0` first clears the manager's byte `+0x01`, calls slot `+0x10` of the device at `+0x08` and then
+    `0x00610330` on it⁴. After the first target it copies `+0xB28` to `+0xB08`⁵.
+  - In `0x00188DA0`, `+0xB58` takes `+0xB60` when the byte `+0xDB9` is 0 and the byte `+0xDBA` is not 0, and `+0xB68`
+    otherwise; `0x001F16C0(+0xB10, +0xB58)` follows, and the body ends in `0x00193930(0x00193D50())`
+   ⁶.
 - The rebuild then calls `0x0060F6B0` on the device `+0x08` with 0, 0, W, H and 0, W x H being 3840 x 2160 when
-  byte `+0xDB8` is set or `+0xC30` is 3 and `+0xAD8` x `+0xADC` otherwise⁴, and at its end
-  sets byte `+0xDCC` to 1⁵.
-- The rebuild also prunes the object `[0x01F81210]`⁶, which `0x00182CA0` and `0x00182B40`
+  byte `+0xDB8` is set or `+0xC30` is 3 and `+0xAD8` x `+0xADC` otherwise⁷, and at its end
+  sets byte `+0xDCC` to 1⁸.
+- The rebuild also prunes the object `[0x01F81210]`⁹, which `0x00182CA0` and `0x00182B40`
   use: `0x001B6B50` removes every entry for which `0x001B6A70` returns 1, after that function has
   queued the `+0x20` of each node of the entry's list `+0x78` for a deferred call to `0x001B6C30`
- ⁷ and emptied its map `+0x70`; it returns 1 when the entry's `+0x60` is 0.
+ ¹⁰ and emptied its map `+0x70`; it returns 1 when the entry's `+0x60` is 0.
+- `0x00188B10` clears the manager's bytes `+0x00` and `+0x01` with one word store, calls `0x00258130`, `0x00259360` and
+  `0x0025A890`, then slot `+0x10` of the device `+0x08` and `0x00610330` on it¹¹.
+  - Its ten targets, each resized with `0x001EEE80(target, 0x00182EB0(), 0x00182E80())`, are in order `+0xB28`, `+0xB30`,
+    `+0xB10`, `+0xB18`, `+0xB20`, `+0xB60`, `+0xB68`, `+0xB48`, `+0xB50` and `+0xB78`¹². After
+    the seventh, `+0xB58` takes `+0xB60` when byte `+0xDB9` is 0 and byte `+0xDBA` is not 0, and `+0xB68` otherwise
+   ¹³.
+  - After the tenth come `0x001F16C0(+0xB10, +0xB58)`, `0x00193AD0(0x00193D50(), 0x00182EB0(), 0x00182E80())` and
+    `0x001B6B50(0x001B6C40())`¹⁴. It runs `0x0060D4F0(device, 0, 0)` before the `0x0060F6B0` call, and
+    `0x0060D190` with four 0.0 floats, `0x005FEFD0(device, 1)` and `0x00600A60(device, 0)` after it¹⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -218,10 +270,18 @@ The copy source comes from the render manager's target tables:
 | ¹ | `0x00625F00`, `0x0062BCB0` |
 | ² | `0x00182EB0`, `0x00182E80` |
 | ³ | `0x00188B8A` |
-| ⁴ | `0x00188CF0`-`0x00188D46` |
-| ⁵ | `0x00188D81` |
-| ⁶ | `0x001B6C40` |
-| ⁷ | `0x00185A90` |
+| ⁴ | `0x00188DA6`-`0x00188DBB` |
+| ⁵ | `0x00188DE0` |
+| ⁶ | `0x00188E16`-`0x00188E5B` |
+| ⁷ | `0x00188CF0`-`0x00188D46` |
+| ⁸ | `0x00188D81` |
+| ⁹ | `0x001B6C40` |
+| ¹⁰ | `0x00185A90` |
+| ¹¹ | `0x00188B22`-`0x00188B44` |
+| ¹² | `0x00188B49`-`0x00188C9D` |
+| ¹³ | `0x00188C22`-`0x00188C44` |
+| ¹⁴ | `0x00188CA2`-`0x00188CDD` |
+| ¹⁵ | `0x00188CE2`-`0x00188D77` |
 
 </details>
 
@@ -475,6 +535,23 @@ setting a pass byte on the list that the character draw body `0x001F5D70` reads:
 Each sets its byte to 1 before the walk and to 0 after it. A sixth caller, `0x001F06D0`, walks forward
 with mask 6 (characters and maps) at `0x001F07C7`.
 
+Around that walk `0x001F06D0(shadow, context)` calls `0x005DC190` on the objects at `+0x08` and `+0x10`, `0x0060D4F0` three
+times, with the first of those in slot 0 and null in slots 1 and 7, `0x0060DB50` with the second, and `0x0060F6B0` with a
+width of `3 * [+0x844]` and the height `+0x848`¹. Then come `0x0060D190` with four floats of 1.0,
+`0x005FEFD0(context, 3)` and `0x0060CE50` with the address `+0x300`². After the walk it calls
+`0x005FEA50(context, 0x0016D6A0, 0)` and `0x00600A60(context, 0)`, and `0x0016D6A0` on its two locals³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001F06F1`-`0x001F076C` |
+| ² | `0x001F0771`-`0x001F07B0` |
+| ³ | `0x001F07CC`-`0x001F07F9` |
+
+</details>
+
 ### Removal and teardown
 
 `0x0018B0B0(list, object)` replaces every entry equal to `object` with null and keeps the count;
@@ -552,19 +629,21 @@ walk ran them.
 ### What the execute bodies read
 
 - Byte `0x01DFE0C4` is 1 in the image and is written only by `0x001F2870` (from `cl`) and `0x001F39B0`
-  (1). The ambient-occlusion¹, Gaussian², post-process³ and
-  subsurface-scattering⁴ executes do no work while it is 0.
-- `AmbientOcclusionObj`⁵ runs when render-parameter byte `+0x198` is set⁶.
-- When the device's bit `0x1` bracket is open⁷, that execute first closes it with
-  `0x00600A60(device, 6)`⁸. It then calls `0x0018F510(block, device, a, b, c, d)`⁹,
+  (1). `0x001F39B0` is a command execute: before the store it puts the command's dword `+0x18` at `+0x49C` of the object
+  `0x00193D50` returns, through `0x001F9A60`¹.
+  - The ambient-occlusion², Gaussian³, post-process⁴ and
+  subsurface-scattering⁵ executes do no work while it is 0.
+- `AmbientOcclusionObj`⁶ runs when render-parameter byte `+0x198` is set⁷.
+- When the device's bit `0x1` bracket is open⁸, that execute first closes it with
+  `0x00600A60(device, 6)`⁹. It then calls `0x0018F510(block, device, a, b, c, d)`¹⁰,
   the ambient-occlusion pass on [post-processing](post-processing.md), with the render manager's
-  `a = [+0xB08 + 8 × [+0xC30]]`¹⁰, `b = [+0xB10]`¹¹, `c = [+0xB58]`¹² and
-  `d = [+0xB18]`¹³.
-- After `0x0018F510` the same execute calls `0x00188730` on the render manager¹⁴, reopens the
-  bracket with `0x005FEFD0(device, 0)` when it closed it¹⁵, and sets `0x01F7F594` to 1¹⁶.
-- `GaussianFilterObj`¹⁷ runs when any of `+0x19A`, `+0x3E8` or `+0x180` is set¹⁸.
+  `a = [+0xB08 + 8 × [+0xC30]]`¹¹, `b = [+0xB10]`¹², `c = [+0xB58]`¹³ and
+  `d = [+0xB18]`¹⁴.
+- After `0x0018F510` the same execute calls `0x00188730` on the render manager¹⁵, reopens the
+  bracket with `0x005FEFD0(device, 0)` when it closed it¹⁶, and sets `0x01F7F594` to 1¹⁷.
+- `GaussianFilterObj`¹⁸ runs when any of `+0x19A`, `+0x3E8` or `+0x180` is set¹⁹.
 - `PostProcessObj`'s constructor `0x001F1B80` stores its mode at `+0x18` and sets the screen index
-  `0x01F82EC0` to 0 for mode 0 or increments it otherwise¹⁹; it is the index's only writer.
+  `0x01F82EC0` to 0 for mode 0 or increments it otherwise²⁰; it is the index's only writer.
 - `ApplyJsonForCutSceneObj`'s execute `0x001F29C0` passes its `+0x18` to `0x001C3C30` and ignores the device.
 
 <details>
@@ -572,25 +651,26 @@ walk ran them.
 
 | | Code |
 |---|---|
-| ¹ | `0x001F28CB` |
-| ² | `0x001F30E8` |
-| ³ | `0x001F330A` |
-| ⁴ | `0x001F3749` |
-| ⁵ | `0x001F28B0` |
-| ⁶ | `0x001F28BE` |
-| ⁷ | `0x00609710`, `0x001F28F4` |
-| ⁸ | `0x001F2909` |
-| ⁹ | `0x001F2969` |
-| ¹⁰ | `0x001867B0` |
-| ¹¹ | `0x001867C0` |
-| ¹² | `0x00186660` |
-| ¹³ | `0x001867A0` |
-| ¹⁴ | `0x001F2976` |
-| ¹⁵ | `0x001F299E` |
-| ¹⁶ | `0x001F29A3` |
-| ¹⁷ | `0x001F3090` |
-| ¹⁸ | `0x001F309E`-`0x001F30BA` |
-| ¹⁹ | `0x001F1BB5` |
+| ¹ | `0x001F39B9`-`0x001F39C9`, `0x001F9A60` |
+| ² | `0x001F28CB` |
+| ³ | `0x001F30E8` |
+| ⁴ | `0x001F330A` |
+| ⁵ | `0x001F3749` |
+| ⁶ | `0x001F28B0` |
+| ⁷ | `0x001F28BE` |
+| ⁸ | `0x00609710`, `0x001F28F4` |
+| ⁹ | `0x001F2909` |
+| ¹⁰ | `0x001F2969` |
+| ¹¹ | `0x001867B0` |
+| ¹² | `0x001867C0` |
+| ¹³ | `0x00186660` |
+| ¹⁴ | `0x001867A0` |
+| ¹⁵ | `0x001F2976` |
+| ¹⁶ | `0x001F299E` |
+| ¹⁷ | `0x001F29A3` |
+| ¹⁸ | `0x001F3090` |
+| ¹⁹ | `0x001F309E`-`0x001F30BA` |
+| ²⁰ | `0x001F1BB5` |
 
 </details>
 
@@ -711,12 +791,16 @@ serves the map draw-list build `0x002F5550`.
 - `0x00465F60(n)`, called with `0x100` from `0x0036F4D0` just before `0x003A1D50`, clears both records
  ¹, zeroes the index and gives each a block of its own of `n` records through
   `0x004FE3D0`, which allocates with `0x003EC8D0(6, n × 16)`.
+  `0x004FE3D0(buffer, n)` first frees the old block through `0x003EC8A0(buffer)` while the dword `+0x14` is 0
+ ².
+  - It zeroes `+0x00`, `+0x08` and the qword `+0x10`, which takes `+0x14` with it, and for an `n` other than 0 stores
+    the new block at `+0x00` and `+0x08` and `n` at `+0x10`³.
 - `0x00466070(count, offset)` re-points them: for an offset of 0 or more into the arena `[0x01FD4A78]`
-  at `offset` and `count + offset`², for a negative offset back to blocks of their own
- ³.
+  at `offset` and `count + offset`⁴, for a negative offset back to blocks of their own
+ ⁵.
 - `0x002F5550` calls it with `0x100` and 0, then `0x004660F0`, which flips the index and resets the new
   buffer's cursor, and `0x00465FF0`, which appends two records to the other buffer: the first with
-  `0x10000000` in its first and last dwords, the second `{0x70000000, 0}`⁴.
+  `0x10000000` in its first and last dwords, the second `{0x70000000, 0}`⁶.
 - `0x00466120`, which `0x002F5550` also calls, does nothing: both its calls go to `0x005C5230`, which
   returns 0.
 
@@ -726,9 +810,11 @@ serves the map draw-list build `0x002F5550`.
 | | Code |
 |---|---|
 | ¹ | `0x004FE3C0` |
-| ² | `0x004FE420` |
-| ³ | `0x004FE3D0` |
-| ⁴ | `0x0046601A`-`0x00466043` |
+| ² | `0x004FE3DA`-`0x004FE3E6` |
+| ³ | `0x004FE3EB`-`0x004FE411` |
+| ⁴ | `0x004FE420` |
+| ⁵ | `0x004FE3D0` |
+| ⁶ | `0x0046601A`-`0x00466043` |
 
 </details>
 

@@ -61,6 +61,19 @@ tail jump to `0x0042ED60`³.
 
 </details>
 
+Between `0x00370DF0` and its closing jump to `0x00370DE0`, `0x004262E0` walks the records from the dword `+0x48800` of the
+array, each next one by the signed word `+0x04`, until -1, and calls `0x00422A30(record)` for every record whose
+`+0x284` has bit `0x4`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004262E9`-`0x00426336` |
+
+</details>
+
 `0x0041E3A0(root, 10, 10, 5, 5, 0x13, 0x2A00, 0x16000)` points each bank at storage inside the root and
 initialises it. It forwards only three of its counts; the reference container always takes 64 nodes.
 
@@ -102,6 +115,37 @@ bank².
 |---|---|
 | ¹ | `0x0051B970` |
 | ² | `0x0046E0F0` |
+
+</details>
+
+`0x0041E550` zeroes the root's qwords `+0xD90`, `+0xD98`, `+0xDA0` and `+0xDA8` and ends in `0x0051C270`¹. `0x0051FB70` zeroes the descriptor's `+0x00`, `+0x08`, `+0x10`, `+0x20`, the word `+0x24`,
+`+0x30`, `+0x38`, `+0x48`, `+0x50` and `+0x58` and stores -1 in the qwords `+0x18` and `+0x40`². `0x00478040` runs `0x0051FB70` and then stores `0xFFFF` in the word `+0x60` and 0 in the bytes
+`+0x62` and `+0x66`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041E550`-`0x0041E56E` |
+| ² | `0x0051FB70`-`0x0051FBA6` |
+| ³ | `0x00478049`-`0x00478059` |
+
+</details>
+
+`0x0051BA20` runs `0x0041CCA0` on the descriptor and ends in `0x0051F2D0` on it¹. `0x00478030` ends in
+`0x0051FF30` with the callback `0x00478270` as its second argument². `0x0041E340` calls
+`0x003A1E10(0x100, 0x200)` first, then `0x0051B970` on `+0xDA8` and `0x0046E0F0` on `+0xD98`, then `0x0051C3C0` after loading
+`+0xDA0`, and ends in `0x003A1E10(0x200, 0)`; the two calls of `0x0016D6A0` in it reach a body that only returns³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0051BA29`-`0x0051BA36` |
+| ² | `0x00478030`-`0x00478037` |
+| ³ | `0x0041E349`-`0x0041E392` |
 
 </details>
 
@@ -194,6 +238,19 @@ the bone matrix at `+0x80`³; entry `+0xA8` is the owning record's index.
 
 </details>
 
+`0x00370F60(entry, bone)` answers null for a bone whose low word is `0xFFFF`, before the entry is read¹; otherwise its answer is `0x0020E600(entry dword +0x84) + 0x290 x bone + 0x80`.
+`0x00373030(entry, matrix)` ends in `0x0046D100(0x0020E600(entry dword +0x84) + 0x1F0, matrix)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00370F69`-`0x00370F71` |
+| ² | `0x00373036`-`0x00373053` |
+
+</details>
+
 ### Allocation
 
 `0x0042FB80` is the only caller of the allocator. It refuses when the live count is 160, builds the
@@ -207,6 +264,19 @@ calls `0x004279B0(key, name, …)` with the 32-byte name of the current model co
 | | Code |
 |---|---|
 | ¹ | `0x00D12474` |
+
+</details>
+
+`0x00409090(container)` walks the pointers from `0x01EFF940`, which a null pointer ends, and answers `container + 0x10` at
+the first one whose dword differs from the container's dword `+0x00`. With an empty list, or with every dword equal,
+it answers the fixed string at `0x00D122D8`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00409090`-`0x004090C4` |
 
 </details>
 
@@ -287,6 +357,18 @@ held clear, clears `+0x290` bit `0x1` and moves the record to the end of the act
 | | Code |
 |---|---|
 | ¹ | `0x0041FCF0` |
+
+</details>
+
+`0x003E68E0(record)` answers 1 only when the record's qword `+0x400` is not null and the first byte of what `0x003E56A0`
+returns is not 0; otherwise 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E68E4`-`0x003E6901` |
 
 </details>
 
@@ -441,6 +523,48 @@ for each record it retires³.
 
 </details>
 
+`0x0042F4C0(record)` returns for a null record or a parent word `+0x06` of -1. When `0x003E5CF0` answers `0x11` to `0x15`
+and the first child word `+0x08` is not -1, it calls `0x0042F310(child, parent, 0x10A)` and detaches that child with
+`0x00426EC0(0x003326C0(child))`¹. With bit `0x40` of the byte `+0x3D1` clear it calls
+`0x004288B0(record, -1)` on the live record its word `+0x00` names. It then clears that bit, detaches the record with
+`0x00426EC0` and calls `0x00421B00(record)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0042F506`-`0x0042F537` |
+| ² | `0x0042F540`-`0x0042F589` |
+
+</details>
+
+The rest needs a live parent. With the record's word `+0x2F2` other than 0, the word `+0xB6` of its model instance¹, when there is one, takes `0x00421CD0(record)`, and each of the parent's `+0xC2` words from `+0x90` goes
+through `0x004780B0(root +0xDA0, word)` and `0x00409FA0(that answer's +0x30, 0x52564640, parent + 0x3C)`². With the word at 0, a parent word `+0x2C8` that holds the record's id becomes -1 with the
+byte `+0x40C` zeroed; else a parent word `+0x2CA` that holds it becomes -1³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E55B0` |
+| ² | `0x0042F5BD`-`0x0042F640` |
+| ³ | `0x0042F649`-`0x0042F66F` |
+
+</details>
+
+When the parent's `+0x284` has bit `0x8000000` and the record had it on entry, the bit is cleared in both¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0042F677`-`0x0042F694` |
+
+</details>
+
 `0x004200A0` runs `0x0046C240` on the sound emitter `+0x5F0`, `0x0041E860` on the record, `0x003AEF30` on the
 tween object `+0x550`, `0x003E69A0` (which hands the handles `+0x448` and `+0x44C` to `0x003D8300` when they are
 non-zero) and `0x00512C80` on `+0x650`¹. It hands the dword `+0x64C` to `0x0024CFF0`, which
@@ -453,6 +577,33 @@ ends a running effect job, when it is non-zero and zeroes it².
 |---|---|
 | ¹ | `0x004200AD`-`0x004200DC` |
 | ² | `0x004200E1`-`0x004200F2` |
+
+</details>
+
+`0x0046C240` zeroes the emitter's first byte¹. `0x003AEF30` zeroes the object's first dword and the first byte
+of every entry on the chain from its qword `+0x18`, each next entry at `+0x48`².
+`0x00512C80(block)` follows the pool records of `0x02CA81F0`, 16 bytes each, from the block's byte `+0x0C` through each
+record's byte `+0x0E` until `0xFF`, clearing bits `0x0F` of each record's byte `+0x0F` and taking 1 off the count byte
+`0x02EBA481` for each.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046C240` |
+| ² | `0x003AEF30`-`0x003AEF4A` |
+
+</details>
+
+It then clears bits `0x0F` of the block's own `+0x0F`, stores `0xFF` in its bytes `+0x0C` and `+0x0D` and 0 in `+0x0E`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00512C80`-`0x00512CC9` |
 
 </details>
 
@@ -506,6 +657,61 @@ and zeroes `+0x6B8`¹. It frees each of the buffers `+0x6C0`, `+0x6D0`, `+0x6F8`
 
 The clear `0x0041F730` zeroes all `0x740` bytes and writes the defaults: word `+0x00` = -1, links -1,
 fade channels at 1.0 (`0x003E5D00` for channels 0 to 9), colours `+0x210` and `+0x220` at 1.0.
+
+After the zeroing `0x0041F730` stores -1 in the words `+0x00` to `+0x0A`, `+0x64`, `+0xCC`, `+0xCE`, `+0x24C`, `+0x2AC`,
+`+0x2C8`, `+0x2CA`, `+0x2F8` and `+0x408`, in the dwords `+0x18`, `+0xC4`, `+0xC8`, `+0x288`, `+0x2C4`, `+0x434`,
+`+0x450`, `+0x6A4` and `+0x718`, and in the bytes `+0x2AF` and `+0x412`. The words `+0x60`, `+0x2F0` and `+0x40F` take
+`0xFFFF`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041F771`-`0x0041F7C4`, `0x0041F9B2`-`0x0041FA4E`, `0x0041FAC6`-`0x0041FBB5` |
+
+</details>
+
+The floats `+0xA4` to `+0xBC` take 100, 200, 300, 400, 500, 600 and 700¹. 1.0 goes to `+0x12C`,
+`+0x13C`, `+0x14C`, the nine floats `+0x15C` to `+0x17C`, `+0x20C`, `+0x260` to `+0x26C`, `+0x274` to `+0x280`,
+`+0x2A4`, `+0x31C`, `+0x32C` to `+0x33C`, `+0x49C`, `+0x4A8` and `+0x63C`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041F7CE`-`0x0041F80A` |
+| ² | `0x0041F814`-`0x0041F986`, `0x0041F9C8`-`0x0041FAE8` |
+
+</details>
+
+`+0x2B0`, `+0x2B4` and `+0x2B8` take -1.0 and `+0x2BC` takes 30.0. The dword `+0x2A0` takes `0xF` and `+0x2F4` takes
+`0x03050303`. `+0x414` takes 0.166667, `+0x41C` 0.011111, `+0x420` 0.013333, `+0x424` 0.066667, `+0x428` 0.2 and
+`+0x4B0` 0.03. The qwords `+0x438` and `+0x440` take `0x0000FFFF0000FFFF`, the word `+0x4B4` takes `0x1000` and the
+dword `+0x738` takes 1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041F82F`, `0x0041F9DC`-`0x0041FA8D`, `0x0041FAB5`-`0x0041FADE`, `0x0041FBD3` |
+
+</details>
+
+Bit `0x2` of the dword `+0x4A4`, bit `0x20` of the byte `+0x4B7` and bit `0x2` of the flag byte `+0x66D` are set¹. The two matrices `+0x180` and `+0x1C0` are set with `0x0046D110`, and
+`0x003E37E0` runs on `+0x580`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041FAAE`, `0x0041FB24`-`0x0041FB3B`, `0x0041FB1D` |
+| ² | `0x0041F97F`-`0x0041F99C`, `0x0041FB5A` |
+
+</details>
 
 ### Parents and children
 
@@ -645,6 +851,21 @@ both set the fourth float to 1.0 and clear `+0x284` bit `0x200`. `0x00421010(rec
 first of the `@FCP` bones for special ids `0x104` to `0x106` that is set, or 0 (always 0 below
 `@FCP` version 3).
 
+`0x00421030(record)` passes when the record and every record up its parent words `+0x06` have bit `0x8` and both bits
+`0x30` of `+0x284`, the walk ending at a parent word of -1. On a pass it sets bit `0x40` and clears bit `0x400` of the
+record's `+0x284`; otherwise it clears bit `0x40`¹. A parent whose `+0x284` is 0 is taken as
+null, and the next test reads through it².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00421030`-`0x004210C1` |
+| ² | `0x00421079`-`0x00421084` |
+
+</details>
+
 `0x00422D90(file, index)` resolves the block with `0x003AB7F0`, finds its `@FRM` entry¹ and
 returns the payload at `+0x30` of the address `0x00408F80` gives, cut to 32 bits and sign-extended², or 0 when the block is null or has no `@FRM` entry³.
 
@@ -667,6 +888,21 @@ It runs `0x0041CFC0`, hands the three floats `+0x2B0` to `+0x2B8` to `0x0041D7E0
 restarts the entry (`0x0041D110` when its `+0x24` is 1, otherwise `+0x0C` bit `0x2`, `+0x24` = 1 and
 `0x0041D790`), sets bit `0x800` of `+0x0C` (and `0x20000` for mode 1), stores `1 / frames` at
 `+0x354`, clears bit `0x100` when `+0x344` is −1, and calls `0x00423AB0(record, +0x2BC)`.
+
+`0x0041D790(entry)` sets bit `0x10000000` of `+0x0C`, calls `0x0041D820(entry, float +0x344, 1)` unless that float is
+-1.0, clears the bit and stores 1 in the word `+0x24`¹. `0x00423AB0(record, value)` stores the
+float at the record's `+0x2BC`. With an entry id `+0xC4` other than -1 it takes
+`0x0051B9E0(qword +0xDA8 of 0x0020E600(record dword +0x10), id)` and, when that is not null, calls `0x0041C7C0(it, value)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041D79A`-`0x0041D7CB` |
+| ² | `0x00423AB6`-`0x00423AF7` |
+
+</details>
 
 With
 `+0x284` bit `0x100000` set or 0 frames it instead stops the alternate entry `+0xC8` (`+0x0C` bit `0x2`,
@@ -849,6 +1085,21 @@ After `0x004215A0` it sets channel 1 to 0 for a hidden piece ([character fades](
 
 </details>
 
+`0x00426E40(parent, child)` stores the parent's word `+0x00` at the child's `+0x06`. A parent whose first child word
+`+0x08` is -1 takes the child's word `+0x00` there. Otherwise the walk starts at the record that word names and
+follows the words `+0x0A` to the record whose `+0x0A` is -1, which takes the child's word¹. A
+record on the walk whose `+0x284` is 0 is taken as null, and the read of its `+0x0A` goes through it².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00426E40`-`0x00426EB9` |
+| ² | `0x00426E78`-`0x00426E7C`, `0x00426EA7`-`0x00426EAB` |
+
+</details>
+
 On a keyed skeleton, slot 15 is the ride¹; the named path skips this. It sets the parent's `+0x284` bit `0x8000000` and the child's bits `0x4000000` and `0x8000000`,
 and bit `0x40` of `+0x4B7` on both. It runs `0x0041CFC0` on both records' active presentation entries², loads
 the child's angles `+0x120` from `0x02064AB0`, and calls `0x00512C80` on the child's `+0x650`. When the child has an
@@ -1006,6 +1257,34 @@ translation row `+0x1B0` to `+0x1B8`⁵, and then the local matrix⁶.
 
 </details>
 
+When the parent is non-null and its word `+0x2C8` or `+0x2CA` holds the record's id `+0x00`, the local matrix's
+diagonal is first multiplied by the parent's three scales, `d[i] * s[i]`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E5770`, `0x003E5790`, `0x003E57B0`; `0x00420B3F`-`0x00420B96` |
+
+</details>
+
+The transform then goes to `+0x40` of the record's skeleton node, `0x002ED570` on the `+0xD98` bank of the object that
+`+0x10` names, at index `+0x18`¹. With a parent it is combined² with a diagonal of
+`1.0 / s[i]` for each of the parent's scales³; without one it is copied as it is⁴. The node is not tested, so a record whose `+0x18` is -1 writes near address `0x40`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00420A79`-`0x00420AA5` |
+| ² | `0x0046D350` |
+| ³ | `0x00420C4F`-`0x00420CB1` |
+| ⁴ | `0x00420CC0`-`0x00420CC3` |
+
+</details>
+
 `0x00420A40` has four direct callers: the root step callback `0x0042C410`¹, the transform commit `0x00427BD0`², the child step callback `0x0042C8F0`³, and `0x0042CF70`⁴, the child callback of the
 walk `0x00425FB0(0x0042D7A0, 0x0042CF70, ...)` that `0x00426500` runs⁵.
 
@@ -1090,6 +1369,18 @@ they set other bits or write other structures, and `0x0041F730` zeroes each reco
 of `+0x294` bit `0x2000` is `0x004278D0` (`or 0x2000`). `0x002EB4A0` jumps to it when the record's `+0x284` is not 0;
 the `motiontrigger` script verb reaches it that way, through its result callback `0x00343A20`, and so do
 `0x003057D0`, `0x0030BC40` and `0x00325260`.
+
+`0x002EB4A0(actor)` returns for a null actor, a null qword `+0xC0`, or a first dword of that object of -1 or a first
+word of -1. The record is `[0x022C6F28]` + `0x740` x that word¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002EB4A0`-`0x002EB4D1` |
+
+</details>
 
 With `flag` set, work
 on a record also raises `+0x294` bit `0x2000000` on the top of its parent chain, and `0x00427BD0` then composes
@@ -1299,12 +1590,24 @@ The event's kind picks the source resource `+0x390`:
 | 0 | the registered script motion slot that the bits under mask `0xF00000` (manager slot) and `0xF0000` (slot) name (`0x003DD740`, state 4 only); `0x00423230` then clears bit `0x1000` of the current entry's `+0x2C8` |
 | 1, 2 | `+0x430`, or `+0x42C` by the low two bits of `+0x40B` |
 | 3, 4 | `+0x430` (kind 3; `0x302F` and `0x3009` as kinds 1 and 2) or `+0x42C` (kind 4) |
-| 5 | `+0x42C` while `0x00423170` holds; otherwise the skill-motion cache entry for the actor's model and the index (`0x003DC7D0`, `0x003DCA00`), or `+0x42C` with `+0x3B4` set to `0x203D` when there is no cache entry |
+| 5 | `+0x42C` while `0x00423170` holds; otherwise the skill-motion cache entry for the actor's model and the index (`0x003DC7D0`, `0x003DCA00`), or `+0x42C` with `+0x3B4` set to `0x203D` when there is no cache entry (`0x00427691`); a post that goes on then writes its own event over that word (`0x004276DD`) |
 
 `0x004230A0(record, event)` then refuses kinded events of index `0x37` while the character object's byte `+0xB4` is 0
 and `0x39` and `0x3A` while its `+0xAC` is 2, which clears the source. `0x00422FD0(record, resource,
 event)`, asked by `0x00423B10`, holds when `+0x284` bit `0x10000` is set and the resource's entry for the
 event index (index 0 for kind 5, `0x00408F80`) has bit `0x10000` or `0x20000` of its `+0x04`.
+
+`0x203D` also comes as a real event: the action selector `0x003098D0` returns it while the unit's flag `0x80000000` is
+set¹. It then takes the row of kind 2, not that of kind 5.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003098E9`-`0x003098F5` |
+
+</details>
 
 `motionplay_bb(motion, frames)` (`0x00BB`, `0x0034AB50`, through `0x003DD8D0`) and `puppetmotionplay_41f` (`0x041F`,
 `0x00347B00`, through `0x003DD980`, for a puppet) post a kind-0 event: a motion id whose top byte is `0x10` to `0x1F`
@@ -1366,10 +1669,17 @@ Korean and the two Chinese languages, 544 bytes; its 33 records are on
   0; otherwise the entry is filed with 0 units¹⁰.
 - `0x003DC780(id)` drops a user; an entry of 0 units that reaches no users in state 3 is released at
   once. `0x003DC6A0` releases every ready entry without users: state 4, and `0x10` added to the id.
-- `0x003DC4A0`, from `0x002E65A0` in the field frame `0x0022A770`, works only after a change¹¹: it unregisters
-  and frees every releasing entry's block¹² and frees the entry, then starts
-  each queued one¹³: a block in arena 6 and a read of the file `0x003DCA30` names, whose
-  completion `0x003DC340` sets state 3 and registers the block¹⁴.
+  It stores 1 at `0x02B58170` for each entry it releases¹¹. An id whose bits `0xFFFF0` are all 0 after the
+  add becomes the entry's index byte `+0x13` with bit `0x10` set¹².
+- `0x003DC380(key, motion, class, store)` scans the 16 entries of `0x02B57F70`, `0x14` bytes each, for a state byte
+  `+0x06` of 0 and answers 0 when no entry has it¹³.
+  - With a store flag other than 0 it stores the key at `+0x0C`, the motion word at `+0x10` and the class byte at
+    `+0x12`, zeroes the word `+0x04` and the dword `+0x00` and answers the entry; with a flag of 0 it stores nothing
+    and answers 1¹⁴.
+- `0x003DC4A0`, from `0x002E65A0` in the field frame `0x0022A770`, works only after a change¹⁵: it unregisters
+  and frees every releasing entry's block¹⁶ and frees the entry, then starts
+  each queued one¹⁷: a block in arena 6 and a read of the file `0x003DCA30` names, whose
+  completion `0x003DC340` sets state 3 and registers the block¹⁸.
 - `0x003DC7D0(actor, index)` finds a ready entry for the actor's model and motion, matching the class
   too when `0x00322710` holds, and `0x003DCA00(id)` returns its block; `0x003DCB90(id)` returns the state.
 
@@ -1388,10 +1698,40 @@ Korean and the two Chinese languages, 544 bytes; its 33 records are on
 | ⁸ | `0x003DCE38`-`0x003DCE3E` |
 | ⁹ | `0x003DCE79` |
 | ¹⁰ | `0x003DCE0D`-`0x003DCE22` |
-| ¹¹ | `0x02B58170` |
-| ¹² | `0x0041E490`, `0x00369800` |
-| ¹³ | `0x003DC5B0` |
-| ¹⁴ | `0x0041E580` |
+| ¹¹ | `0x003DC6E0` |
+| ¹² | `0x003DC6D1`-`0x003DC6F5` |
+| ¹³ | `0x003DC3AB`-`0x003DC3BD` |
+| ¹⁴ | `0x003DC3CA`-`0x003DC3F7` |
+| ¹⁵ | `0x02B58170` |
+| ¹⁶ | `0x0041E490`, `0x00369800` |
+| ¹⁷ | `0x003DC5B0` |
+| ¹⁸ | `0x0041E580` |
+
+</details>
+
+The queued read picks its file again¹ but takes its byte count from the size cache, whose key is only the
+model, motion and class². When two areas name files of different sizes for one key,
+a cached size of the first can therefore be used to read the second.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003DC5EA` |
+| ² | `0x003DC60D`, `0x003DC904`-`0x003DC919` |
+
+</details>
+
+State 3 does not prove that the block was registered: `0x003DC340` sets it before the registration, and a bank with no
+free slot answers −1 without changing it¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003DC34A`, `0x003DC371`, `0x0040A03D` |
 
 </details>
 

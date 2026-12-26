@@ -500,6 +500,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00263E30`](character-se-tables-chse.md) Actor work: get battle unit raw | is called by | [`0x0031EB20`](../Battle-Actions/action-definition-row.md) Battle menu: build command entry list (on action definition row) |
+| [`0x00263E30`](character-se-tables-chse.md) Actor work: get battle unit raw | is called by | [`0x0031EB20`](../Menus-And-HUD/battle-menu.md) Battle menu: build command entry list (on battle menu) |
 
 </details>

@@ -154,6 +154,67 @@ The full-size base goes into the first entry when bits `0x1FF` of the FRAME_1 va
 into the second otherwise. Readers of the entries include `0x0024B7B0`, `0x0036F550`, `0x0036F9F0`,
 `0x00374280`, `0x003745C0`, `0x00431830` and `0x004FD4B0`.
 
+`0x0024B7B0(arg)` runs only when word `0x020926E4` has bit `0x40` and `arg` is 0¹. It files four
+records with `0x00375900`. Two are `0x60` bytes with byte `+0x00` = 4, word `+0x02` = 4, byte `+0x1C` bits `0x9` set,
+the qword `+0x30` = `0x620113700` and the qword `+0x50` = `0x00182B20([0x020926D0])`; the low bits of their byte `+0x01`
+are 2 and then 3. The third has byte `+0x00` = `0x0B`, byte `+0x01` = 5, word `+0x02` = 4, word `+0x1D` = `0x202` and
+the qword `+0x20` = `0x1C00`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024B7CD`-`0x0024B7DC` |
+
+</details>
+
+The fourth has byte `+0x00` = `0x0C`, byte `+0x01` = 7, word `+0x02` = 4, word `+0x1D` = `0x200`, byte `+0x1F` = 1,
+the qword `+0x30` = `0x1C00` and the qword `+0x40` = `[0x020926D0]`. It then sets the first surface entry's TEX0 value
+`0x02AEECF0` to `([0x02AEECF0] & 0xFFFFFFFE20113700) | 0x620113700`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024B94E`-`0x0024B975` |
+
+</details>
+
+`0x00431830(obj, out, out2, n)` picks a draw's TEX0 / CLAMP pair by the byte `[obj + 0xA0]`:
+
+- Kind 4 copies the two qwords of surface entry `[obj + 0xA8]` from `0x02AEE900 + 0x3F0 + 16 * that byte` and answers
+  the entry's address¹.
+- Kind 1 takes the object `0x0020E600([obj + 0xB0])` names, then the object `0x0020E600` names by its dword `+0x184`, and
+  that object's first qword E: `out` gets E's qword `+0x10` and the dword `[obj + 0xCC]`, and E is the answer
+ ².
+- Kind 2 takes A = `0x0020E600([obj + 0xB4])` and B = `0x0020E600([obj + 0xB8])` and gives A's qword `+0x10` and the dword
+  `+0xCC` the same way. With B and a zero byte `[obj + 0xD0]`, the dword `out + 4` keeps its low 5 bits and takes the
+  rest from B's dword `+0x2C + 8 * [obj + 0xA4]` when the signed byte `[obj + 0xA3]` is negative, else from A's dword
+  `+0x24 + 8 * [obj + 0xA4]`.
+  - With a non-zero byte `+0xD0` the palette comes from `0x00431B10`, and a failure there answers 0
+   ³.
+- Kind 3 takes `0x0020E600([obj + 0xBC])`. When `[obj + 0xC0]` names an object it calls `0x005039A0` with bit `0x40` of
+  the word `[obj + 0xAA]` and `n`, and uses the returned row's signed word `+0x0A` as the frame in place of `n`; a
+  null row answers 0⁴.
+  - `0x00502EA0` then gives a record R; `0x005030F0` fills the pair from the object `[obj + 0xBC]` names, R and `out`, and
+    `out2` gets R's `+0x40`, `+0x44`, `+0x58 - +0x40` and `+0x5C - +0x44`⁵.
+- Kind 0, a kind above 4 and any missing object answer 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00431885`-`0x004318CC` |
+| ² | `0x00431AA2`-`0x00431AFF` |
+| ³ | `0x004319A0`-`0x00431A9D` |
+| ⁴ | `0x0043191A`-`0x00431923` |
+| ⁵ | `0x00431927`-`0x0043199E` |
+
+</details>
+
 ### GS screen coordinates
 
 The map draw still builds the screen transform of the PS2 drawing area. `0x00467940(view)` writes into
@@ -163,10 +224,21 @@ integers at `+0x44` and `+0x48` of the same block and the two depths are at `+0x
 2048 is the centre of the GS drawing coordinates.
 
 `0x00276430(…, widget, x, y, u, v, rect, scale)`, run by `0x00272590`, sets the same kind of transform for a 2D
-widget draw: an identity matrix at `0x0209AB90` scaled by `scale`, the offset `2048 - screen / 2 + x` and
-`+ y` from the screen size `0x01E0C1D8`, `0x01E0C1DC`, the widget's position `/ 4096`, its colour bytes `/ 128`
-and the four-word rectangle; it first writes the widget's colour scaled by its brightness `+0x5A` and alpha
-`+0x58` into `+0x94`: `rgb = (byte +0x90..+0x92 x s16 +0x5A) >> 7` and `a = (byte +0x93 x s16 +0x58) >> 7`¹.
+widget draw: an identity matrix at `0x0209AB90` with `scale` in its x and y elements¹, the
+offset `2048 - screen / 2 + x` and `+ y` from the screen size `0x01E0C1D8`, `0x01E0C1DC`, the widget's position `/ 4096`,
+its colour bytes `/ 128` and the four-word rectangle.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002764C6`, `0x002764D6` |
+
+</details>
+
+It first writes the widget's colour, with its brightness `+0x5A` and alpha `+0x58` applied, into `+0x94`:
+`rgb = (byte +0x90..+0x92 x s16 +0x5A) >> 7` and `a = (byte +0x93 x s16 +0x58) >> 7`¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -174,6 +246,35 @@ and the four-word rectangle; it first writes the widget's colour scaled by its b
 | | Code |
 |---|---|
 | ¹ | `0x0027643F`-`0x0027649F` |
+
+</details>
+
+`0x00272590(widget, x, y, u, v, rect, scale)` takes the cursor of the current packet list,
+`[0x02EBEFC0 + 24 * [0x02EBEFF0] + 8]`, and calls `0x00276430` with `cursor + 0x20` as the first argument and its own seven
+after it¹. `0x00276430` overwrites the first argument's register `rcx` with the brightness word
+at `0x0027643F`, before any use of it, so the `0x80` bytes the packet unpacks are not written through it.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002725AA`-`0x00272600` |
+
+</details>
+
+Round those bytes `0x00272590` writes VIF words: three `0x10000000` at `cursor + 0x10` to `+0x18` and the UNPACK word
+`0x6C088000` at `cursor + 0x1C`, and after the `0x80` bytes `0x10000000`, `0x13000000`, `0x145D76F5` and `0x10000000`.
+The third is a call word whose low bits come from the address `0x02EBB7AC`. The chunk header gets `0x11000000` at
+`+0x08` and `0x10000000` at `+0x0C`. After `0x0016D6A0` it moves the cursor on by the length with its low 4 bits cleared
+and calls `0x003A1DB0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00272605`-`0x00272697` |
 
 </details>
 
@@ -259,8 +360,7 @@ The map's file reaches the set-up through an eight-slot table at `0x02EBB820` (`
 `+0x00` the data, `+0x08` a count, `+0x10` a word set to 2, `+0x14` a name). The binders `0x0026E760`
 and `0x0026E7D0`, both from `0x00378120`, register the data with `0x003EC9A0`, which takes the next free
 slot from a round-robin cursor: `slot = [0x02EBB9E0]`, then `[0x02EBB9E0] = ([0x02EBB9E0] + 1) % 8`, repeated while
-`slot` holds data, at most eight times; a free slot adds 1 to `0x02EBB9E4`¹. It writes a
-fixed placeholder name and returns the slot number.
+`slot` holds data, at most eight times; a free slot adds 1 to `0x02EBB9E4`¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -268,6 +368,22 @@ fixed placeholder name and returns the slot number.
 | | Code |
 |---|---|
 | ¹ | `0x003EC9A0`-`0x003ECA66` |
+
+</details>
+
+It writes a fixed name `+0x14`, the seven characters at `0x00D11C00` cut after any `/` or `\` in them¹. It also stores the data at `+0x00`, -1 in the count `+0x08`² and 2 in the dword
+`+0x10`, which also zeroes the word `+0x12`³, and returns the slot number. When eight tries give no free
+slot it stores the data through a null pointer⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003ECA06`-`0x003ECA4A` |
+| ² | `0x003EC9F9` |
+| ³ | `0x003ECA4A` |
+| ⁴ | `0x003EC9E2`-`0x003EC9ED` |
 
 </details>
 
@@ -289,6 +405,20 @@ when the count is positive¹ and clears the slot.
 16, the GS coordinate form. The model instance's draw setup `0x004FD4B0` converts the instance's
 `+0xD0` with the first and writes the fourth integer into the bits under mask `0xFF00000000000000` of the GS FOG register
 (`0x0A`); the point projector `0x00272180` and the map screen code `0x003C29A0` use the second.
+
+`0x00272180(out, matrix, point)` transforms with `0x00202C50(v, matrix, point)`¹ and takes `v.xyz / w` with
+`w = m[+0x0C] * x + m[+0x1C] * y + m[+0x2C] * z + m[+0x3C]`; it puts `w` in the fourth element, hands `v` to
+`0x00862930(out, v)` and answers `1 / w`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002721AA` |
+| ² | `0x002721AF`-`0x00272228` |
+
+</details>
 
 ### The texture record bank
 
@@ -356,7 +486,7 @@ pointers are stored as `0x0020E620(p)`, the 32-bit `p` less the dword `0x01F8353
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | free the old slot table at `+0x218` and copy the bank's count to `+0x224`; | `0x003EC8A0` |
+| 1 | free the old slot table at `+0x218` and, when the bank pointer `+0x150` is set, copy its count to `+0x224`; with `+0x224` at 0 or below it stops here, so `0x02CA6004` and `0x02CA6008` keep their values and `+0x218` stays 0; | `0x003EC8A0`<br>`0x002F73A9`-`0x002F73B7`<br>`0x002F73BD`-`0x002F73C5` |
 | 2 | for every texture record: track the largest mip-chain footprint, add 1 for a 4-bit record or 4 for any other to a second total, and set the word `+0x0E` to 0; | `0x00466190`, `0x002F7436`-`0x002F743B`<br>`0x002F744A`-`0x002F7455`<br>`0x002F7445` |
 | 3 | publish the largest footprint to `0x02CA6004` and the total to `0x02CA6008`, then take the budget from `0x00467AA0`; | `0x00467B10`<br>`0x00467B00` |
 | 4 | for every instance record whose flag word `+0x0C` has bit `23 + slot` set and whose texture index `+0x04` is at most `0x3FFF`, unless it repeats the texture index and byte `+0x1D` of the last record counted: increment `+0x0E` of that texture record and of each record after it up to the first whose `+0x0C` word is 0 or the bank count `+0x224`; | `0x002F738E`-`0x002F7397`, `0x002F74C9`<br>`0x002F74D4`-`0x002F74E3`<br>`0x002F7500`<br>`0x002F7504`-`0x002F753D` |
@@ -468,6 +598,20 @@ width from `0x003A1FE0` in the bits under mask `0x3F000000000000` and the format
 |---|---|
 | ¹ | `0x003A2090` |
 | ² | `0x0024B150` |
+
+</details>
+
+`0x0024B150(obj)` closes a tag. It runs `0x003A2020(obj + 0x08)` first, then takes the count `(cursor - tag) / 16 - 1`
+with the cursor read from `[obj + 0x10] + 8`. The tag's first qword becomes the count with bit `0x10000000` set; its
+second qword becomes `(count << 32) | 0x5100000011000000`, or 0 for a count of 0. The tag pointer `[obj]` is cleared
+at the end¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024B156`-`0x0024B1B3` |
 
 </details>
 
@@ -633,9 +777,11 @@ The content helpers write fixed packets:
   `0x00332510`), writes one DIRECT chunk into the current GS command buffer¹: an A+D GIF tag
   with end-of-packet², ZBUF_1 `0x4E` and ZBUF_2 `0x4F` from `0x022D8ED0`, FBA_1 `0x4A` = 0,
   TEST_1 `0x47` = `0x50000` (depth test, greater or equal) and ALPHA_1 `0x42` = `0x44`.
+  - Before it `0x004264A0` stores `0x002E9B80(0x003590D0())` in the word `[0x022C6F28] + 0x4882C`, or `0xFFFF` when `0x003590D0`
+    answers 0, and calls `0x00425FB0(0x0042D050, 0x0042CBF0, [0x022C6F28])`³.
 - `0x44` is the blend `(Cs − Cd) × As + Cd`. `0x003A2020` fills the tag's loop count, `0x00428980` gives
   the chunk header FLUSH and DIRECT with the record count, and `0x00504490` flips the buffer
- ³.
+ ⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -644,7 +790,8 @@ The content helpers write fixed packets:
 |---|---|
 | ¹ | `0x005044B0` |
 | ² | `0x003A2090` |
-| ³ | `0x003A1DB0` |
+| ³ | `0x004264A4`-`0x004264F3` |
+| ⁴ | `0x003A1DB0` |
 
 </details>
 
@@ -661,6 +808,9 @@ Recompiled VU1 microprograms keep VU registers in fixed globals next to the emul
 - `0x01E02830` holds `(0, 0, 0, 1.0)`, the fixed contents of the VU's register vf00. `0x004B1190` loads
   its address 17 times as the second operand of its lane helpers, which include `0x004B9D80`,
   `0x004B9E60` and `0x004B9A10`. `0x0022CC20` writes those four words again; 63 functions call it.
+  `0x004B9A10(a, b, c)` sets `[a + 0x0C] = [a + 0x0C] + [b + 0x0C] * [c + 0x04]`.
+  - `0x004B9E60(out, b, c)` stores a word with bit `0x4` when `[b + 0x04]` equals `[c + 0x0C]` and bit `0x40` when
+    `[c + 0x0C]` is the greater³.
 - `0x004ADD10`, another installed program, reads VU memory cells directly through `0x02064E30`.
 
 <details>
@@ -670,6 +820,7 @@ Recompiled VU1 microprograms keep VU registers in fixed globals next to the emul
 |---|---|
 | ¹ | `0x002F05F8` |
 | ² | `0x004B7C31`, `0x004B7CE4`, `0x004B895F`, `0x004B8A12` |
+| ³ | `0x004B9E60`-`0x004B9E8E` |
 
 </details>
 
@@ -785,6 +936,33 @@ switch `0x022D8EDC` to 0 before it files its light. Opcode `0x0A` and `0x0024D9C
 
 </details>
 
+`0x0024D9C0` also calls `0x003B81A0(0)` and `0x003ACA90(2)`, clears bit `0x1` of `0x02EBEF68`, bit `0x400` of word `0x020926E4`,
+the bits under `0x7` of byte `0x02F8F29E` and bit `0x1` of `0x02EBDBBC`, calls `0x003B5310(0)` and `0x003AF330(0)`, sets bit
+`0x4` of `0x02092162`, calls `0x003AFD30(1)` and ends in a jump to `0x003B6930(4)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024D9C0`-`0x0024DA33` |
+
+</details>
+
+The script function `0x00356160` pops two values with `0x00267DB0` and an integer with `0x00267E10`. It makes an identity
+matrix¹, applies `0x00202F00(m, m, second)` and `0x00202E90(m, m, first)`, transforms the vector (0, 0, 1.0)
+with `0x00202B70`, sets its fourth element to 1.0 and calls `0x003A1890(v)` and `0x003DEA70(integer, v)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00203170` |
+| ² | `0x00356188`-`0x00356211` |
+
+</details>
+
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
 | `0x0209A6F8` | `u32` | 0 (zero-filled tail) | 1 lets the bound map draw, 0 keeps `0x0026E290` from drawing it; copied to the map's `+0x120` every world step | `0x0026E640`, 1 (`0x0026E6BA`); `0x0024D9C0`, 1 (`0x0024D9C6`); `0x003B8670`: opcode `0x0A`, 1 (`0x003B96B3`), opcode `0x0B`, 0 (`0x003B9730`) | `0x0026EB30` (`0x0026ED4E`) |
@@ -810,6 +988,7 @@ identity with `0x00203170` (`0x00276494`-`0x002764A5`, four 16-byte stores), the
 |---|---|---|---|---|---|
 | `0x0209A760` | - | `f32` | the call's fifth argument `u`, as a float | `0x00276430` (`0x0027652E`) | `0x00274CB0`, subtracted from and added to the transformed corners' x (`0x00274FAE`, `0x00274FD7`, `0x00274FFF`, `0x00275028`, `0x00275050`, `0x0027507D`) |
 | `0x0209A764` | - | `f32` | the sixth argument `v`, as a float | `0x00276430` (`0x00276541`) | `0x00274CB0`, the same for y (`0x00274FBF`, `0x00274FDF`, `0x00275010`, `0x00275030`, `0x00275061`, `0x00275085`) |
+| `0x0209AB90` | `+0x00` | `f32` | the matrix's x scale: `scale` | `0x00203170`, 1.0 (`0x00203177`, 16 bytes over `+0x00` to `+0x0F`); `0x00276430` (`0x002764C6`) | `0x00217060` (`0x00217075`) |
 | `0x0209ABA4` | `+0x14` | `f32` | the matrix's y scale: `scale` | `0x00203170`, 1.0 (`0x00203181`, 16 bytes over `+0x10` to `+0x1F`); `0x00276430` (`0x002764D6`) | `0x00217060` (`0x002170A1`) |
 | `0x0209ABC0` | `+0x30` | `f32` | the x offset: `2048 - [0x01E0C1D8] / 2 + x` | `0x00203170`, 0 (`0x00203197`, 16 bytes over `+0x30` to `+0x3F`); `0x00276430` (`0x0027651E`) | `0x00217060` (`0x002170AD`) |
 | `0x0209ABC4` | `+0x34` | `f32` | the y offset: `2048 - [0x01E0C1DC] / 2 + y` | `0x00203170`, 0 (`0x00203197`); `0x00276430` (`0x00276539`) | `0x00217060` (`0x002170D8`) |
@@ -824,6 +1003,82 @@ identity with `0x00203170` (`0x00276494`-`0x002764A5`, four 16-byte stores), the
 | `0x0209ABF0` | `+0x60` | `f32` | `scale` × 8 | `0x00276430` (`0x0027661C`) | `0x00274CB0` (`0x002750C7`, `0x00275110`) |
 | `0x0209ABF4` | `+0x64` | `f32` | the widget's float `+0x00` / 4096 | `0x00276430` (`0x00276567`) | `0x00274CB0` (`0x00274FC7`, `0x00275018`, `0x0027506D`) |
 | `0x0209ABF8` | `+0x68` | `f32` | the widget's float `+0x14` / 4096 | `0x00276430` (`0x0027657F`) | `0x00274CB0` (`0x00274FCF`, `0x00275020`, `0x00275075`) |
+
+`0x00274CA0(points, colour, count)` is `0x00274CB0(points, colour, 0, count)`: it moves its third argument into the
+fourth, zeroes the third and jumps¹. `0x00274CB0(points, colourA, colourB, count)` draws a ribbon
+along `count` points of two floats each. It calls `0x00276320` first, then `0x00181560()`, `0x00181910(0x3001)`,
+`0x001816B0(0x44)`, `0x00181870(4)`, `0x00181890(1, 1, 0, 0, 0, 0)` and `0x00181930(0x10, 0x10, "w_line01", 1)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00274CA0`-`0x00274CA6` |
+| ² | `0x00274D20`-`0x00274DC5` |
+
+</details>
+
+Point i gets `0x20` bytes at `cursor + 0x30 + 0x20 * i` of the current packet list. The first `0x10` hold the colour:
+a copy of `colourA` through `0x00202C90` when `colourB` is null, else `colourA + (colourB - colourA) * t` with `t` going
+from 0 in steps of `1 / (count - 1)`¹. The first and the last point get
+0 as the colour's fourth float². Then come the point's two floats, 0 and 1.0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00274CF7`-`0x00274D1C`, `0x00274E6A`-`0x00274EE7` |
+| ² | `0x00274EEC`-`0x00274EFA` |
+| ³ | `0x00274F01`-`0x00274F22` |
+
+</details>
+
+The point after the current one is transformed too; the last point uses itself¹. The x and y of
+the previous, current and next transformed points are each moved to
+`([0x0209A760] or [0x0209A764]) + (value - that) * ([0x0209ABF4] or [0x0209ABF8])`. `0x00203080` of the moved next and previous
+gives the direction, brought to the length `[0x0209ABF0]` in x and y with `0x00202FE0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00274F4B`-`0x00274F93` |
+| ² | `0x00275097`-`0x002750CF` |
+
+</details>
+
+Two vertices of `0x30` bytes go to `0x00181350(vertices, 2)`: the moved current point plus (direction y, -direction x)
+and minus the same, each with the current point's third and fourth elements¹. Their four colour
+integers are `(i32)(colour[k] * [0x0209ABE0 + 4 * k])` for k 0 to 3².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00275182`-`0x00275229` |
+| ² | `0x0027511D`-`0x002751D0` |
+
+</details>
+
+The texture coordinates are floats of integers. The first is the same in both vertices: it starts at
+`(i32)([0x0209ABD0] * 16.0)` and grows by `(i32)([0x0209ABD8] * 16.0)` each point¹. The second is
+`(i32)([0x0209ABD4] * 16.0)` in one vertex and that plus `(i32)([0x0209ABDC] * 16.0)` in the other². With a count of 0 or less no point is drawn. The draw ends with `0x002724A0` on the packet
+list's local record and `0x00181330()`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0027522E` |
+| ² | `0x00274E3D`-`0x00274E58`, `0x002751F0`, `0x00275223` |
+| ³ | `0x00275291`-`0x0027529B` |
+
+</details>
 
 ### The display records, the surface entries and the other words
 
@@ -882,6 +1137,69 @@ end equals `[0x02F8F200]`²; otherwise it raises `0x0215E6B0` to the count³ and
 
 </details>
 
+`0x002D83B0(word, width, height, format, a5, a6)` answers 0 without placing when the word `0x02F8F1F2` is not 0¹ or the walk reaches the block's end². The walk starts at position `[0x02F8F204]`. A
+gap of more than one unit before an entry is taken: the later entries' place and length words `+0x02` and `+0x04` move
+up one entry, while their word `+0x00` and copy `+0x08` stay³, and the texture goes in the gap⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D83BC`-`0x002D83D2` |
+| ² | `0x002D843C` |
+| ³ | `0x002D8460`-`0x002D8477` |
+| ⁴ | `0x002D8443`-`0x002D8477` |
+
+</details>
+
+Placing stores the place in the word's low 14 bits, calls `0x002D7E30(place, a5, 0, a6)`, clears the qword at
+`0x0209E6C0 + 0x30 * place` and calls `0x002D8050(word, width, height, format)`. The entry gets the place, a length of 1,
+a zero word `+0x00` and a copy of the word at `+0x08`; the answer is 1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D849A`-`0x002D8508` |
+
+</details>
+
+The palette placer `0x002D81D0(word, -, format, data)` walks the block at `0x02F8C200` from position `[0x02F8F20C]` the same
+way and answers 0 when the word `0x02F8D9F2` is not 0¹. At the first empty entry it answers 0
+when the run's end equals `[0x02F8F208]`². Unlike the texture placer it goes on to place when the
+walk reaches the block's end³. Its entry gets only the place and a length of 1, with no zero word and no
+copy of the word⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D81D9`-`0x002D81EC` |
+| ² | `0x002D82A2`-`0x002D82AF` |
+| ³ | `0x002D8263` |
+| ⁴ | `0x002D8298`-`0x002D829B`, `0x002D82BD`-`0x002D82C0` |
+
+</details>
+
+The palette's place goes into the bits under `0x7FFE000000000` of the word¹. In the record
+`0x0209E6B0 + 0x30 * place` a non-zero dword `+0x18` first releases what is held: `0x00182CA0` of the qword `+0x10`, or
+`0x00183720` of the qword `+0x00`. Then `+0x00` = `data`, the dword `+0x08` = `0x005C3A30(data)` for non-null data,
+`0x00863060(place, data, size, 0)` runs and `+0x10`, `+0x18` and `+0x28` are cleared. The word keeps its low 51 bits and
+takes `(format & 0xF) << 51` and bit `0x2000000000000000`; the answer is 1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D82D3`-`0x002D82FB` |
+| ² | `0x002D8305`-`0x002D8393` |
+
+</details>
+
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
 | `0x0215E6B0` | `i32` | 0 (zero-filled tail of `.data`) | the largest number of entries `0x002D83B0` has walked before placing a texture at the end of the run | `0x002D83B0` (`0x002D8494`, only when the count is greater, a signed compare) | `0x002D83B0` (`0x002D848C`), the compare before that store; no other RIP-relative instruction names it |
@@ -913,7 +1231,7 @@ end equals `[0x02F8F200]`²; otherwise it raises `0x0215E6B0` to the count³ and
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 3 calls with 3 other topics</summary>
+<summary>Show the 8 calls with 5 other topics</summary>
 
 **Gameplay** (explained on [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md))
 
@@ -937,6 +1255,23 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00203170`](legacy-ps2-gs-layer.md) | is called by | [`0x00356160`](effect-anchors-and-targets.md) (on effect anchors and targets) |
+| [`0x00203170`](legacy-ps2-gs-layer.md) | is called by | [`0x00356160`](legacy-ps2-gs-layer.md) |
+
+**Battle actions** (explained on [jump thunks](../Engine-Core/jump-thunks.md), [frame update order](../Engine-Core/frame-update-order.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x003590D0`](effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x00317E60`](../Movement-And-Pathfinding/player-movement.md) (on player movement)<br>[`0x00319090`](../Characters-And-Objects/battle-units.md) (on battle units) |
+
+**Controls and input** (explained on [startup constants](../Engine-Core/startup-constants.md), [controls](../Controls-And-Input/controls.md), [on screen keyboard](../Controls-And-Input/on-screen-keyboard.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x003590D0`](effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x00226BE0`](../Scripts-And-Script-Commands/world-lock.md) (on world lock) |
+| [`0x005C3A30`](legacy-ps2-gs-layer.md) | is called by | [`0x001E0A10`](../Menus-And-HUD/status-and-equip-screen.md) (on status and equip screen)<br>[`0x001E0D80`](../Controls-And-Input/on-screen-keyboard.md) (on on screen keyboard) |
 
 </details>

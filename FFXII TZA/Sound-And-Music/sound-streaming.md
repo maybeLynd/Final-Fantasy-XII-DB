@@ -42,6 +42,33 @@ returns the bank³.
 
 </details>
 
+The `Bank` base constructor `0x007D07C0` writes the vtables `0x01CB6FD8` at `+0x00` and `0x01CB7038` at `+0x08`, -1 to the
+dword `+0x28`, and 0 to `+0x10`, the use count `+0x18`, the byte `+0x1C`, `+0x20`, `+0x30`, `+0x38`, `+0x40` and the
+dword `+0x48`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007D07C2`-`0x007D07FD` |
+
+</details>
+
+`0x007E2CE0` writes the three `StreamingBank` vtables again, deletes each of the byte `+0x94` streams at `+0xB0` that is
+not null through its slot 0 with the argument 1, and deletes the critical section `+0x58`¹. It
+then writes the vtable `0x01CB84C0` at `+0x50` and ends in the `Bank` base destructor `0x007D0810`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E2CEA`-`0x007E2D50` |
+| ² | `0x007E2D56`-`0x007E2D6E` |
+
+</details>
+
 ### A stream's read states
 
 Each stream has its own lock at `+0x08` and a read state at `+0x30`:
@@ -58,8 +85,8 @@ Each stream has its own lock at `+0x08` and a read state at `+0x30`:
 
 `0x007E3450` advances a requested stream: in state 2 it empties the ring¹ and reads the `mtrl` chunk
 header; it then reads the material's header, and once the data is in it sets state 6 and seeks to the start time the
-request gave². `0x007E42F0` answers whether a stream is past state 5. `0x007E4F70` stops every stream of a
-bank.
+request gave². `0x007E42F0` answers whether a stream is past state 5. `0x007E4F70` stops every running stream
+of a bank that has been set up (below).
 
 <details>
 <summary>Where in the code</summary>
@@ -88,7 +115,7 @@ bank.
   6. `0x007E4800(stream, voice)` gives it back through `0x007E4410`, which refuses below state 6 with
   "AudioStream::MarkAsUnused invalid readState_". `0x007E2EB0(bank, voice)` finds the stream a voice owns.
 - A music claims the whole bank: `0x007E4D50(bank, music)` sets the bank's owner `+0xA8` when it is free, and
-  `0x007E4720(bank, music)` clears it and gives back every stream it owned.
+  `0x007E4720(bank, music)`, when it is the owner, clears it and gives back the bank's streams (below).
 
 <details>
 <summary>Where in the code</summary>
@@ -104,6 +131,61 @@ bank.
 
 </details>
 
+`0x007CF8B0(reader, out)` works on the file at the reader's `+0x08`. The chunk table starts at the file's word `+0x06`
+past its start, and for a file whose byte `+0x04` is 2 or more also past `(byte +0x09 + 0x10) & 0xF0`¹. It holds byte `+0x08` entries of 16 bytes; the first whose dword `+0x00` equals `0x01CB6EF0`,
+the letters `mtrl`, gives the chunk: `out + 0x08` takes the file's address with the entry's dword `+0x08` on it, and
+`out + 0x00` the vtable `0x01CB6E00`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007CF8B4`-`0x007CF8DD` |
+| ² | `0x007CF8E0`-`0x007CF92C` |
+
+</details>
+
+The case of no such entry is not handled: the offset is then read from address 8¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007CF915`-`0x007CF917` |
+
+</details>
+
+`0x007E4720(bank, music)` holds the bank's lock `+0x58` throughout¹. When the owner `+0xA8` is
+not this music it answers -1 and changes nothing². Otherwise it clears the owner
+and answers 0; only for a ready bank (`+0x80` = 4) does it go through the byte `+0x94` streams, reading each stream's
+owner `+0x98` under the stream's lock and calling `0x007E4410(stream)` for every stream whose owner is not null³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E4738`, `0x007E47E8` |
+| ² | `0x007E473E`-`0x007E4745`, `0x007E47E0` |
+| ³ | `0x007E474E`-`0x007E47CD` |
+
+</details>
+
+`0x007E4F70(bank)` holds the bank's lock only while it tests `+0x80`: with 0 there it answers -1¹. Otherwise, under each stream's lock, a stream whose state `+0x30` is not 0 takes the material -1 at
+`+0x34`, state 1 and a null owner `+0x98`; a stream in state 0 is left as it is². It answers 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E4F7E`-`0x007E4F97`, `0x007E4FAB` |
+| ² | `0x007E4FD8`-`0x007E4FFD` |
+
+</details>
+
 ### Reading
 
 The voice feed reads from the ring buffer through:
@@ -113,12 +195,44 @@ The voice feed reads from the ring buffer through:
 | `0x007E2F40` | the address of the read position: base `+0x40` plus `+0x5C` modulo the ring size `+0x58` |
 | `0x007E31B0` | the bytes readable in one piece from there, stopping at the loop mark `+0x60`, the end mark `+0x64` and the ring's end |
 | `0x007E4680(stream, n)` | moves the read position on by up to that many bytes |
-| `0x007E4860(stream, n)` | lowers the buffered count `+0x4C` by `n`, never below 0, and drops a pending skip `+0x7C` once its countdown `+0x80` runs out |
+| `0x007E4860(stream, n)` | lowers the buffered count `+0x4C` by `n`, never below 0, and drops a pending skip `+0x7C` once its countdown `+0x80` runs out; that subtraction of the skip can leave `+0x4C` below 0 (`0x007E48A4`) |
 | `0x007E4210`, `0x007E42A0` | whether the read position has reached the loop mark or the end mark |
 | `0x007E4E20`, `0x007E4E40` | set the loop flag `+0x84` while no end mark is set, and at the end mark wrap back into the material's loop region |
 | `0x007E4500` | for an Ogg Vorbis material (codec byte `+0x05` = 3), sets the end mark from its extra data once that much is buffered |
-| `0x007E2F90` | the share of the ring that is filled: 0 below state 7, and 1.0 once a material without a loop has been read to its end |
+| `0x007E2F90` | the share of the ring that is filled: 0 below state 7, and 1.0 once a material has been read to its end, by the two tests below |
 | `0x007E3150` | the stream's material header |
+
+`0x007E2F90` holds the stream's lock `+0x08`. Below state 7 it answers 0.0¹. It answers 1.0 when
+the material header's dword `+0x10` is not above its dword `+0x0C`, compared unsigned, and the stream's `+0x6C` is not
+below its `+0x70`, compared signed². In every other case it answers
+`(float)(+0x68 - +0x5C + +0x4C) / (float)+0x58`, the ring size³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E2FAC`-`0x007E2FB2` |
+| ² | `0x007E2FD4`-`0x007E2FE9` |
+| ³ | `0x007E2FF3`-`0x007E300B` |
+
+</details>
+
+`0x007E4680(stream, n)` cuts `n` to the answer of `0x007E31B0(stream)` and moves both the read position `+0x5C` and the
+buffered count `+0x4C` on by it¹. `0x007E4860` subtracts `n` from `+0x4C` and replaces a result
+below 0 by 0². With a pending skip `+0x7C` above 0 it also subtracts `n` from the countdown
+`+0x80`; once that is 0 or less it subtracts the skip from `+0x4C`, which may then go below 0, and zeroes the skip³. Both hold the stream's lock `+0x08` and answer 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E46A1`-`0x007E46B2` |
+| ² | `0x007E487E`-`0x007E488C` |
+| ³ | `0x007E488F`-`0x007E48A7` |
+
+</details>
 
 A sound's slot 37¹ asks `0x007E3030`, which gives the fill share of the bank's first stream.
 
@@ -138,12 +252,25 @@ and `+0x68` to 0, state 6). A codec it cannot seek prints "SeekData no support f
 material takes the offset from its seek table and prints "MaterialVorbisExtraData::GetSeekOffset failed!" when there is
 no seek offset, and warns that seeking "will cause timing overlap when streaming Ogg vorbis file".
 
+For HCA, codec 7, the offset is `((sample + start) >> 10) × frame bytes`, with the samples to drop at the start at
+codec header `+0x0A` and the frame size at `+0x04`, 682 bytes in all music¹. The offset is a
+whole frame; the decoder then drops the samples of that frame before the one asked for².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E4A61`-`0x007E4A78` |
+| ² | `0x007ECDB5`-`0x007ECDD2` |
+
+</details>
+
 ### Releasing a bank
 
 A streaming bank is released on the job worker: `0x007E5040`, unless the bank is already released (`+0x1C`) or its
 job is still queued¹, queues the bank's job object `+0x50`². Every path then ends in
-`0x007D0A70`³, which stops the bank's sounds and music only for a bank whose byte `+0x1C` is set⁴ and does nothing for the others. `0x007E4260` answers that the bank has finished once it is
-released, its use count `+0x18` is 0 or less and its job is done.
+`0x007D0A70`³, which stops the bank's sounds and music only for a bank whose byte `+0x1C` is set⁴ and does nothing for the others.
 
 <details>
 <summary>Where in the code</summary>
@@ -157,8 +284,11 @@ released, its use count `+0x18` is 0 or less and its job is done.
 
 </details>
 
+For a bank with the byte set the calls are `0x007B4960(bank, 0.0)`, `0x007B7CC0(bank, 0.0)` and, when `0x007B8220()` answers
+non-zero, `0x007B8230(bank, 0.0)`; `0x007D0A70` always answers 0¹. `0x007E4260` answers that the bank
+has finished once it is released, its use count `+0x18` is 0 or less and its job is done.
 `0x007B6C50` puts a job in the 48-entry ring `0x02EAD8B0` with a fresh non-zero id and wakes the
-worker¹; with the ring full it gives id 0 and returns -1. `0x007B7070(id)` answers whether that job is
+worker²; with the ring full it gives id 0 and returns -1. `0x007B7070(id)` answers whether that job is
 running or queued.
 
 <details>
@@ -166,7 +296,8 @@ running or queued.
 
 | | Code |
 |---|---|
-| ¹ | `0x007B6D40` |
+| ¹ | `0x007D0A7F`-`0x007D0AA6` |
+| ² | `0x007B6D40` |
 
 </details>
 
@@ -253,6 +384,40 @@ finished bank out (`0x007B2880`, from `0x007B2A12`).
 
 </details>
 
+`0x007B2600(list, n)` first deletes a node array the list already has: through the first node's slot 0 with the argument
+3 when the qword before the array is not 0, else by `0x00210EB0` on the block 8 bytes before it¹.
+It zeroes the qwords `+0x10`, `+0x18`, `+0x20` and `+0x28` and the dword `+0x0C`; for `n` = 0 it stops there and
+answers -1². Otherwise `+0x08` takes `n` and `0x007AD460(8, 0x28 * n + 8, 0)` gives a block whose
+first qword is `n`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B2615`-`0x007B2635` |
+| ² | `0x007B2641`-`0x007B2658` |
+| ³ | `0x007B2665`-`0x007B269B` |
+
+</details>
+
+Each `0x28`-byte node after that qword takes the vtable `0x01CB4C80`, 0 at `+0x08` and `+0x10`, -1 in the dword `+0x18`,
+0 in the dword `+0x1C` and 0 at `+0x20`¹. The array goes to `+0x10`, null when the block was
+refused, and `0x007B6AA0(list)` runs in both cases². At exit `0x008B89A0` writes the vtable
+`0x01CB4AF8` at `0x02EAD490`, deletes the array in the same two ways, zeroes `0x02EAD49C` and `0x02EAD4A0`-`0x02EAD4BF`, and
+leaves the vtable `0x01CB4470`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B26AA`-`0x007B26CE` |
+| ² | `0x007B26D2`-`0x007B26DC` |
+| ³ | `0x008B89A4`-`0x008B8A00` |
+
+</details>
+
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
 | `0x02EAD498` | `i32` | 0 | list `+0x08`, capacity: the nodes the list holds | `0x00169B10`, 0 with `+0x0C` (`0x00169B2D`); through the address: `0x007B2600` (`0x007B2665`), from `0x007B2700` | through the address: `0x007B6AA0` (`0x007B6AB1`, `0x007B6AE6`), from `0x007B2600` (`0x007B26DC`); `0x007B2880` (`0x007B2888`), from `0x007B2920` |
@@ -289,6 +454,47 @@ generation and released waiters remain, and the last released waiter resets the 
 | | Code |
 |---|---|
 | ¹ | `0x007B6E66`-`0x007B6F30` |
+
+</details>
+
+The worker runs while the stop flag `0x02EAD890` is 0, testing it first and at the end of every turn¹. A turn that finds a job copies its 16-byte ring entry to `0x02EAD8A0`,
+releases the lock `0x02EAD828`, calls slot 1 of the job object `0x02EAD8A8` when it is not null, takes the lock again and
+zeroes the id `0x02EAD8A0` and the object `0x02EAD8A8`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B6D44`-`0x007B6D4D`, `0x007B6F43`-`0x007B6F4C` |
+| ² | `0x007B6DC6`-`0x007B6E5A` |
+
+</details>
+
+A turn that finds no job adds itself to the waiters `0x02EAD880` and reads the generation `0x02EAD888` under the lock
+`0x02EAD850`, releases both locks and waits on the event with no time limit¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B6E66`-`0x007B6EAA` |
+
+</details>
+
+After each wake it tests, under `0x02EAD850`, that `0x02EAD884` is above 0 and the generation has changed, and waits again
+when either fails¹. It then takes `0x02EAD828` before `0x02EAD850` and lowers `0x02EAD880` and
+`0x02EAD884` by one each². Every turn ends by releasing `0x02EAD828`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B6EB0`-`0x007B6EE6` |
+| ² | `0x007B6EE8`-`0x007B6F0F` |
+| ³ | `0x007B6F36` |
 
 </details>
 

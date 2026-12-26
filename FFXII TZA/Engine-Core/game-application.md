@@ -132,7 +132,17 @@ Three more words that the boot and the application object write:
 their hot-key bit `0x4` differs from `on`, writes them back with that bit changed (action `0x3B`): the
 boot turns the Sticky Keys shortcut off and the shutdown's `0x0017DAC0(1)` turns it on
 (platform). `0x001DBA40` starts the sound engine
-([sound engine config](../Sound-And-Music/sound-engine-config.md)).
+([sound engine config](../Sound-And-Music/sound-engine-config.md)). It runs `0x00210AF0`, then `0x002125A0`, and ends in
+`0x00210760(0x00210B30())`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001DBA44`-`0x001DBA5A` |
+
+</details>
 
 Slot 3, `0x0017CF30`, configures the device (`0x0018D850` with `0x00193D50()`, `0x00182EB0()`, `0x00182E80()`
 and the device byte `+0xD48` of `0x00796E20()`), ensures the two `AsyncJobManager` instances
@@ -198,6 +208,7 @@ jumps to `0x001C1810`¹.
 
 After the constants come `0x001B1BA0`, `0x001B1580` on `0x001B1C00()`, `0x0022A4B0`, the screen fade¹, a `0x10`-byte object at `0x01F7F4E0`², `0x001AD3E0`, the procedural-texture
 context³, `0x001D62D0`, `0x00194AB0`, `0x00194AA0(0x00194AF0())` and `0x001DB1E0` (a tail jump, `0x0017D63E`).
+`0x001D5600` zeroes the qword `+0x00` and the word `+0x08` of that object and returns it⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -207,6 +218,7 @@ context³, `0x001D62D0`, `0x00194AB0`, `0x00194AA0(0x00194AF0())` and `0x001DB1E
 | ¹ | `0x001D8CD0` |
 | ² | `0x001D5600` |
 | ³ | `0x001C0D40` |
+| ⁴ | `0x001D5600`-`0x001D560A` |
 
 </details>
 
@@ -413,6 +425,50 @@ It then zeroes the word `+0xDB9`, the qword `+0xDBC`, the word `+0xDC4`, the dwo
 
 </details>
 
+`0x00184CE0` builds two cameras in the block, at `+0x00` and `+0x190`: each gets `0x00184E60` on its `+0x08`, 1.0 at
+`+0xC8`, the table `0x008C5D68`, pi/4 at `+0xD0`, 1.0 at `+0xD4` and a call of `0x00189C20`. After each, twelve floats
+follow it, at `+0xD8` and at `+0x268`: all 0 but the second, the fourth and the seventh, which are 1.0. A controller
+is then built by `0x0062DD10` at `+0x108` and at `+0x298`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00184D05`-`0x00184E3B` |
+
+</details>
+
+`0x0062DD10` runs the base constructor `0x006CB5F0`, stores the table `0x00D562A8`, stores 1.0 at `+0x38`, `+0x4C`, `+0x60`
+and `+0x74` and 0 in the rest of `+0x38` to `+0x77`, and returns the object¹. `0x001850B0` runs
+`0x0062DD70` on the element's `+0x298` and `+0x108` and stores the table `0x008C5D50` at `+0x190` and `+0x00`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0062DD19`-`0x0062DD5A` |
+| ² | `0x001850BD`-`0x001850E3` |
+
+</details>
+
+`0x00184CB0` zeroes the three qwords `+0x00` to `+0x10`, calls `0x001EDF00(this + 0x18, 0x008C5F58)` with the text "EASTL
+vector" and returns the object¹. `0x001869E0(manager, n)` returns the qword at `+0xB50 + 8 × n`
+while the byte `+0xDBB` is not 0, and the qword at `+0xB48 + 8 × n` otherwise². `0x00182370`
+ends in `0x00186110(0x00189120())`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00184CB6`-`0x00184CD6` |
+| ² | `0x001869E0`-`0x001869FD` |
+| ³ | `0x00182374`-`0x00182380` |
+
+</details>
+
 The ring step `0x00186230` first advances the index `+0xCB8` to (index + 1) & 3, then calls each 16-byte entry
 {function, argument} of that slot's vector, from its begin `+0xC38 + 32 × index` to its end `+0xC40 + 32 × index`,
 as function(argument) in order, and empties the slot by setting its end to its begin¹.
@@ -460,6 +516,19 @@ mode 1. A pump result of 0 returns 9; anything else returns 0.
 
 </details>
 
+`0x0018B3F0(vector, count)` is a resize. A count above the current one appends the difference through `0x0018ADB0` with a
+null fill value¹; a count at or below it moves the end to begin + 8 × count².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018B40E`-`0x0018B42B` |
+| ² | `0x0018B43B`-`0x0018B46B` |
+
+</details>
+
 `0x0017D6E0(dt, mode)` is the pump. It clears `0x01F7F4B8` (a dword store, `0x0017D706`), runs the render manager's
 deferred callback ring (`0x00186230`: one of four slots at `+0xC38`, index `+0xCB8`; reached through the thunk
 `0x00185C20` on `0x00189120()`, `0x0017D70E`-`0x0017D716`) while `0x01FD4A68` is clear,
@@ -467,7 +536,7 @@ and then loops over passes:
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | `0x0022CB90()`; when the pacing predicate `0x001E05F0` holds and this is not the second pass, `0x001E0550` arms `0x01F82D31` and clears `0x01F82D30`. The predicate, with `0x01E02801` set, runs `0x001E03F0()` and holds when `0x00187540` on the render manager returns 0 and `0x001E04F0()` is at or below `0x01F82D28`; with `0x01E02801` clear it resets `0x01DFDDF8` to the largest double and `0x01F82D28` to 0 and fails; |   |
+| 1 | `0x0022CB90()`; when the pacing predicate `0x001E05F0` holds and this is not the second pass, `0x001E0550` arms `0x01F82D31` and clears `0x01F82D30`. The predicate, with `0x01E02801` set, runs `0x001E03F0()` and holds when `0x00187540` on the render manager returns 0 and `0x001E04F0()` is at or below `0x01F82D28`; with `0x01E02801` clear it resets `0x01DFDDF8` to the largest double and `0x01F82D28` to 0 and fails;<br>• `0x001E04F0` returns `0x00184950()` times the period, a double: 1/60 when `0x0017FE30()` is a multiple of 10 (`n % 10 == 0`) and 0.0166833 otherwise. | `0x001E04F9`-`0x001E0535` |
 | 2 | the pause byte's getter `0x001997D0` is called and its result handed to the return stub `0x0016D6A0`, a compiled-out hook; `0x01F7F4B0 = dt`; `0x001A1460(0x01F7F4C0)`; `0x001DB600()`; the render manager's `0x00189CE0` and `0x00189570`; |   |
 | 3 | the recycle queue `0x001BDAC0`, the `AsyncLoadManager` `0x001A1310`, the first `AsyncJobManager` `0x0019A170()`, only handed to the return stub `0x0016D6A0`, so no function of the manager runs here, the map-art context `0x001A9ED0(ctx, dt)`, the procedural-texture context `0x001C0DD0`, the model asset cache `0x001BC190`, `0x001CC600()`; | `0x01F81248`<br>`0x01F81160`<br>`0x01F810F8`<br>`0x0017D795`-`0x0017D79D`<br>`0x01F81168`<br>`0x01F81258`<br>`0x01F81240` |
 | 4 | the movie player `0x001B8400(player, dt)` (`0x01F81218`: `+4` is the status `getmoviestatus` reads through `0x00184860`, `0x001B82F0` starts a movie); |   |
@@ -664,6 +733,19 @@ with `+0x0C >= +0x14` it sets `level = min(level, 255)` and the mode to 2, and i
 
 </details>
 
+The update does nothing while its byte `+0x00` is 0¹. With `+0x30` equal to 1 and the mode 2 it ends in
+the fade-out start `0x001D8FF0` once the pass count `+0x04` reaches `+0x08` less the fade-out length `+0x18`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001D9086` |
+| ² | `0x001D9124`-`0x001D9143` |
+
+</details>
+
 ### The screen captures
 
 The render pass list `0x00187950` services two captures through the render manager:
@@ -721,6 +803,22 @@ Only the constructor (0), `0x00186010` (2) and `0x00187550` (0) store to `+0xCD8
 
 </details>
 
+In state 1 `0x00188730` wraps the two targets with `0x005DC190`, binds the colour one with `0x0060D4F0(device, wrapper, 0)`
+and the depth one with `0x0060DB50(device, wrapper)`, and sets the viewport with
+`0x0060F6B0(device, 0, 0, width, height, 0)`¹. The width and height are the dwords `+0x28` and
+`+0x2C` of the colour target's texture, its qword `+0x00`; the texture pointer is taken as null when the target's byte
+`+0x08` is not 0, and the two reads follow with no test².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00188755`-`0x001887D8` |
+| ² | `0x001887A2`-`0x001887CB` |
+
+</details>
+
 With the boot byte `+0xDB8` set, `0x00187860` also runs a 3840 × 2160 capture, keyed by the state
 `+0xDAC`:
 
@@ -733,6 +831,36 @@ With the boot byte `+0xDB8` set, `0x00187860` also runs a 3840 × 2160 capture, 
 | 7 | 7 | grabs on the first call (`0x01F7F5AC` = 1), then on each call writes the last grab and grabs again |
 | 0 | 0 | no action (jump table `0x0018792C` entry 0 to the return `0x001878DF`) |
 | 2, 5, any value above 7 or below 0 | 0 | no action; the state is reset to 0 (table entries 2 and 5, and the unsigned `ja` at `0x0018787C`, to `0x001878D5`) |
+
+`0x00185FB0` runs `0x00188730`, stores -1 in the dword `+0x20` of the object `0x0018B4E0()` answers, zeroes `0x17BB000`
+bytes at the buffer `+0xDB0`, calls `0x00600070(device +0x08, buffer)`, calls slot `+0x10` of the device and ends in
+`0x00610330(device)`¹. `0x00610330` jumps to `0x00610210` with the answer of `0x005FD0E0()` as its
+first argument².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00185FB9`-`0x00186001` |
+| ² | `0x00610334`-`0x00610340` |
+
+</details>
+
+`0x00600070(device, buffer)` posts a block. When `0x00600B30(device, 0, 1)` answers 0 it calls slot `+0x10` of the device
+first. It takes `0x80` bytes at the cursor `+0x60`, or at the base `+0x50` when the cursor plus `0x80` passes the
+limit `+0x58`. With room it moves the cursor to the end of the block, stores the block at `+0x88` when that is null
+and its end at `+0x90`, writes the dword `0x10` at the block's `+0x00` and the buffer at `+0x08`, and returns 0; with
+no room it leaves the cursor at the base and returns `0xD`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00600086`-`0x00600103` |
+
+</details>
 
 `0x001876E0` writes `/Capture 4K/capture%03d.tga` (counter `0x01F7F5A4`), or in state 7 `/Capture
 4K/capture_series%03d_%04d.tga` (series `0x01F7F5A8`, frame `0x01F7F5AC`): an 18-byte header and 2,160 rows of `0x2D00`
@@ -778,7 +906,7 @@ at `0x01F82CD8`, `0x40` bytes built by `0x001D89D0` in the init burst with a fad
 | 1 | `0x001831A0` arms it (`0x001D8A90`: when the start time `+0x08` is 0, the armed byte `+0x1D` = 1). The save-load post-load sequence and the zone change's restore path (`0x00314530`, [zone changes](../World-Areas-And-Travel/zone-changes-and-mapjump.md)) call `0x001831A0`. | `0x00582860` |
 | 2 | Each update `0x001D8700` stamps the start time on the first armed pass (`0x005CC930` minus `0x02CB60E8`); once 5 s have passed it sets the shown byte `+0x1C`, clears the armed byte and restarts the fade timer `+0x20`. |   |
 | 3 | While shown, `0x001D8690` sets the alpha `+0x28`: timer / fade time × 255, capped at 255, on the way in; 255 minus that on the way out (`+0x24` set), clearing the shown byte once the timer passes the fade time. The update then adds `dt` to the timer and to the clock `+0x10`, and draws with the angle clock × π through `0x001D7A20`. |   |
-| 4 | `0x001D7A20` draws nothing when qword `+0x10` of `[0x01F82CD0]` is 0 or the pause flag reads set. Otherwise it sets the sprite state, places the four corners of the layout rectangle of `[0x01F82CD0]` centred for a 1920 × 1080 or 512 × 448 frame, writes the alpha into each, rotates them by the angle while the running byte `[0x0018A7D0()]` is 0, and emits them. | `0x001D7A44`-`0x001D7A65`, `0x00199780`<br>`0x001D8600`<br>`0x001D8790`<br>`0x001B06D0`, `0x001B03D0` |
+| 4 | `0x001D7A20` draws nothing when qword `+0x10` of `[0x01F82CD0]` is 0 or the pause flag reads set. Otherwise it sets the sprite state, places the four corners of the layout rectangle of `[0x01F82CD0]` centred for a 1920 × 1080 or 512 × 448 frame, writes the alpha into each, rotates them by the angle while the running byte `[0x0018A7D0()]` is 0, and emits them.<br>• `0x001D7A20` reads its rectangle from the object at `+0x18`, its texture rectangle from the object at `+0x28` and its texture from `+0x20`, laid out as in `0x001D72F0`, and opens and closes the scene the same way.<br>• On the batcher it calls `0x001B1910`, then `0x001D8600(object)`, `0x001B2490(4)` and `0x001B2410` with the same arguments. Each vertex takes its alpha dword `+0x1C` from the dword `+0x28` of what `0x001D8A60()` answers, and the rotation is `0x001D8790(0x001D8A60(), angle, the four vertices)`. | `0x001D7A44`-`0x001D7A65`, `0x00199780`<br>`0x001D8600`<br>`0x001D8790`<br>`0x001B06D0`, `0x001B03D0`<br>`0x001D7A6B`-`0x001D7B31`<br>`0x001D7B35`-`0x001D7B44`, `0x001D7D90`-`0x001D7D9D`<br>`0x001D7B49`-`0x001D7BB5`<br>`0x001D7CA1`-`0x001D7CBB`<br>`0x001D7D46`-`0x001D7D57` |
 | 5 | `0x00183070` dismisses it: it zeroes the start time, clears the armed byte and, unless a fade-out already runs, starts one. | `0x001D8770` |
 
    The actor drive pass `0x0025D9E0` calls it, and so do
@@ -884,7 +1012,21 @@ These cells sit in the static block at `0x02064AA0`, the main loop cells of [Fra
 ### The device-check pane
 
 The pane is the `0xD0`-byte widget kept at `0x02CA99D0` with procedure `0x0057E8D0` that the save and load screen
-`0x00582860` builds.
+`0x00582860` builds. On message 1 the procedure keeps the pane at `0x02CA99D0`, zeroes `+0xC8` and `+0xC0`, attaches it
+with `0x00244960([0x0208EA28], pane)`, runs `0x00247870(pane, 0)` and gives it the priority `0x00247930(pane, 0x64)`, and
+returns 0¹. Message 18 clears `0x02CA99D0` and returns 0²; any other
+message goes to `0x005C5230`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0057E901`-`0x0057E93D` |
+| ² | `0x0057E8F2`-`0x0057E900` |
+| ³ | `0x0057E8E8`-`0x0057E8ED` |
+
+</details>
 
 `DeviceCheckPane` (`0xD0` bytes, offsets from the start of the record):
 
@@ -991,6 +1133,34 @@ Globals:
 
 The render manager (`0xDD8` bytes at `[0x01F7F598]`, built by `0x00184F20`, its render targets made by the installer `0x00186CD0` through `0x001EE040(width, height, format, samples)`): the fields below are the ones the manager's functions use beyond those named above.
 
+`0x001EE040(width, height, format, samples, flag5, flag6)` builds the `0xA0`-byte factory at `0x01F82E50` on first use
+(`0x00584740(0xA0)`, `0x00633040`; `0x001EE06E`-`0x001EE09B`). The texture is `0x0063A990(factory, 1, 0x02CBB900, 0)`, sized by
+`0x0060DD70(texture, width, height, format, 0)`. Bit `0x2` of its `+0x18` follows the sixth argument; after
+`0x00610990(texture)` bit `0x200` follows the fifth¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EE0A2`-`0x001EE0FF` |
+
+</details>
+
+The target is the qword `+0x60` of what `0x006394E0(factory, 1, 0x02CB76A0, 0)` answers, set up by
+`0x00615C90(target, texture)`. The samples argument goes to the target's byte `+0x09` and bit `0x1` of its `+0x0C` is
+set; the target is returned¹. A null answer of `0x006394E0`, or a null `+0x60`, skips `0x00615C90`² but not those two stores, which then write through a null pointer.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EE106`-`0x001EE156` |
+| ² | `0x001EE120`-`0x001EE138` |
+
+</details>
+
 `RenderManager` (`0xDD8` bytes, offsets from the start of the record):
 
 | Offset | Type | Name | Meaning |
@@ -1021,7 +1191,7 @@ The render manager (`0xDD8` bytes at `[0x01F7F598]`, built by `0x00184F20`, its 
 | `+0xBE0` | `void*[10]` | fixedTargetsB | a second set of ten targets of the same sizes (`0x001870AE`-`0x001870D4`); `0x001867E0` returns entry i, the last for i of 10 or more (`0x001867E0`-`0x001867F0`) |
 | `+0xCD5` | `u8[3]` | span0CD5 | the three bytes between the byte `+0xCD4` and the capture state `+0xCD8` |
 | `+0xCDC` | `u8[4]` | span0CDC | the four bytes between the capture state `+0xCD8` and the capture colour target `+0xCE0` |
-| `+0xCE0` | `void*` | captureColourTarget | the colour target `0x00188730` binds while the capture state `+0xCD8` is 1 (`0x00188748`-`0x00188788`), its width `+0x28` and height `+0x2C` giving the viewport (`0x0018879B`-`0x001887D8`); 0 from the installer (`0x001870FF`) |
+| `+0xCE0` | `void*` | captureColourTarget | the colour target `0x00188730` binds while the capture state `+0xCD8` is 1 (`0x00188748`-`0x00188788`), the width `+0x28` and height `+0x2C` of its texture (the target's qword `+0x00`, read while its byte `+0x08` is 0) giving the viewport (`0x0018879B`-`0x001887D8`); 0 from the installer (`0x001870FF`) |
 | `+0xCE8` | `void*` | captureDepthTarget | the depth target `0x00188730` binds with it (`0x0018876A`-`0x00188796`); 0 from the installer (`0x00187106`) |
 | `+0xCF4` | `u8[4]` | span0CF4 | the four bytes between the capture width `+0xCF0` and the capture buffer `+0xCF8` |
 | `+0xD00` | `f32` | clearArg0 | first of the four float arguments of the last FastClearObj command, kept by `0x00185CD0` (`0x00185D01`) before it forwards them to `0x0018B710` (`0x00185D71`); called from `0x00182280` (`0x001822E6`); 0 from the installer (`0x0018717C`) |
@@ -1063,6 +1233,17 @@ At start: the framework calls slot 2 (mount), slot 3 (device and the init job); 
 managers and closes the latch. Every frame: the framework calls slot 4 (the pump, the game step,
 the frame end), slot 7 (input) and slot 8 (render), each gated on the latch. Slots 21 and 22 store
 and read back the pause byte; slots 23 and 24 scale the framework's time by `0x0017E440()`.
+`0x0017E440` returns the dword `+0x10D4` of the console object `0x001D50D0()` converted to a float, or the float at
+`0x008C5A98`, 640.0, when there is no object¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0017E444`-`0x0017E463` |
+
+</details>
 
 ## State
 
@@ -1140,19 +1321,21 @@ No other instruction has the displacement `0x113C` or `0x113D`.
     `0x0022A600`-`0x0022A632`), tests the copy at `0x0022A713`: clear, it runs `0x001E05E0()` and, when that is 0,
     `0x001832F0()`, before `0x00375B80(0)`; set, it goes to `0x00375B80(0)` at once.
   - The field frame `0x0022A770` runs `0x002506D0` only while the byte is set (`0x0022A8CA`,
-    [frame update order](frame-update-order.md)).
+    [frame update order](frame-update-order.md)). `0x002506D0` adds `0x00184950()` to `0x0208F570` only while the dword
+    `0x02064AA0` is 0. It then calls `0x002481A0`, `0x00248030` on the root `0x0208EA48` alone, `0x00248190`, `0x002481C0`,
+    `0x00244970` on the same root and `0x00250CA0`, and ends in `0x003676B0(1)`⁸.
   - The UI tick `0x00250540` first runs `0x00184960` with 1 or 2 (by `0x001EDE70()` and `0x00181DD0()`,
     `0x00250546`-`0x0025056B`) and then tests it at `0x00250570`-`0x00250577`. While the byte is set (paused) it runs only
     the short block `0x00250579`-`0x002505C4`: the `0x00184950()` add into `0x0208F570` when the pump's flag `0x02064AA0` is
     clear, `0x002481A0`, `0x00248030` and `0x00244970` on `0x0208EA48`, `0x00248190`, `0x002481C0`, `0x00250CA0`, then the tail
     `0x003676B0(1)`.
   - While it is clear the tick continues at `0x002505C9`: it adds 1 or 2 (by `0x001EDE70()` and `0x00181DD0()`,
-    `0x00250546`-`0x00250565`) to `0x0208F570`, zeroes `0x020927DC`⁸, tail-jumps to `0x002508E0` when
-    `0x00229EA0()` is 5⁹, and otherwise runs the full tick from `0x002505EF`.
+    `0x00250546`-`0x00250565`) to `0x0208F570`, zeroes `0x020927DC`⁹, tail-jumps to `0x002508E0` when
+    `0x00229EA0()` is 5¹⁰, and otherwise runs the full tick from `0x002505EF`.
   - The full tick is `0x003C9FD0(3)`, `0x00254CC0` (it does not read that 1 or 2), `0x002481A0`, `0x00248030`
     on each of the three
     objects `0x0208EA20`-`0x0208EA30` whose `+0x18` is non-null and on `0x0208EA40` and `0x0208EA48`, `0x00248190`,
-    `0x002481C0`, `0x00244970` on the same objects, `0x00250CA0`, and the tail `0x00367200` of the 1 or 2¹⁰,
+    `0x002481C0`, `0x00244970` on the same objects, `0x00250CA0`, and the tail `0x00367200` of the 1 or 2¹¹,
     which ends the body; `0x002508D0` is a `ret` inside `0x002507C0`, not part of this tick.
   - Both paths of `0x00250540` call `0x002481A0`, the parity flip of `0x0208ED5C` ([widgets](../Menus-And-HUD/widgets.md)).
   - Two console drawers read it through `0x001997D0` and `0x00199780` directly: `0x001D7A20` draws nothing while it is set
@@ -1173,9 +1356,10 @@ No other instruction has the displacement `0x113C` or `0x113D`.
 | ⁵ | `0x0017CFD9` |
 | ⁶ | `0x0017E4E4`-`0x0017E4F1` |
 | ⁷ | `0x0022A67A` |
-| ⁸ | `0x002505D0` |
-| ⁹ | `0x002505EA` |
-| ¹⁰ | `0x002506BE` |
+| ⁸ | `0x002506D4`-`0x0025071D` |
+| ⁹ | `0x002505D0` |
+| ¹⁰ | `0x002505EA` |
+| ¹¹ | `0x002506BE` |
 
 </details>
 

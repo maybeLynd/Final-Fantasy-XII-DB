@@ -499,7 +499,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | [`0x0017D6E0`](../Engine-Core/game-application.md) (on game application) | calls | [`0x001A1220`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager) |
 | [`0x0024A440`](script-language-differences.md) | calls | [`0x0024A1D0`](../Game-Files-And-Data-Tables/cl2-menu-colour-tables.md) (on cl2 menu colour tables)<br>[`0x0024A4E0`](../Game-Files-And-Data-Tables/cl2-menu-colour-tables.md) (on cl2 menu colour tables) |
 | [`0x002A7950`](script-language-differences.md) | calls | [`0x0024A440`](script-language-differences.md) |
-| [`0x00473E80`](script-language-differences.md) | calls | [`0x002DF8E0`](../Engine-Core/debug-menu.md) (on debug menu) |
+| [`0x00473E80`](script-language-differences.md) | calls | [`0x002DF8E0`](../Game-Files-And-Data-Tables/standard-file-formats.md) (on standard file formats) |
 
 **Rewards: EXP, LP, gil and loot** (explained on [bestiary](../Enemy-Spawning/bestiary.md))
 
@@ -524,7 +524,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00229E40`](script-language-differences.md) | is called by | [`0x0028AAA0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002AC5F0`](../Menus-And-HUD/text-drawing.md) (on text drawing) |
+| [`0x00229E40`](script-language-differences.md) | is called by | [`0x0028AAA0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002AC5F0`](../Menus-And-HUD/text-codes.md) (on text codes) |
 | [`0x0053DD10`](../Scripts-And-Script-Commands/event-scenes.md) Input device: query availability state always1 (on event scenes) | is called by | [`0x003C80C0`](../Menus-And-HUD/map-screens.md) (on map screens) |
 
 **World, areas and travel** (explained on [mpk map pack](../World-Areas-And-Travel/mpk-map-pack.md))

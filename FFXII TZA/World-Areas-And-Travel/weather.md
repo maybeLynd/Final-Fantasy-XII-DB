@@ -222,6 +222,22 @@ and no instruction reads `0x02099D98` by its address.
 
 </details>
 
+The loader first zeroes `0x02099D88`, `0x02099D98` and `0x02099D90` and does nothing more when `0x0032E400(9, 4)` answers a
+negative size¹. A negative size for file 2 skips the second read and leaves `0x02099D98` null². `0x00267930(size)` works under arena 5 (`0x0036C1D0(5, 5)`, closed by `0x0036C140`): it allocates
+the bytes with `0x0036A100`, tags the block through `0x0036C660` with the name `0x0036C750` gives for
+`..\..\katano\ateldecode.c` and the number `0x1676`, and returns the block³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026875A`-`0x00268782` |
+| ² | `0x0026880E`-`0x0026881D` |
+| ³ | `0x0026793A`-`0x00267977` |
+
+</details>
+
 `test_area_ref.bin` is 321 `u16` values, one per area index 0 to 320: value n is the first field whose
 `map_ref.bin` row has area n. The fields of each area are consecutive, so value n + 1 minus 1 is area n's last
 field, and area 320 ends at field 1,314. An area holds 1 to 28 fields.
@@ -240,10 +256,24 @@ slot. Lane 0 is never read because the slot index is biased by one.
 | `0x02099DB0` | `lane[2]` | `0x0026DA5B` | no reader (the store is the global's only reference) |
 | `0x02099DBC` | `u8 table18[lane[0]]`, 0 or 1; 0 when out of range | `0x0026D946`, `0x0026DA7D` | `0x00264D50`; also written by `0x0026AB40` as `(arg != 0)` |
 
-The two lookup tables are the count-prefixed arrays at `header[+0x10]` and `header[+0x18]`; the
-bound is a signed compare against each count dword, so a patched table moves it. The lane byte `+0`
-also drives the target-local terrain class `0x00263DD0`, which reads `[0x02099D90] + 4 + group * 4` with
-the group word `+0x8A` of the unit's field record.
+The two lookup tables are the count-prefixed arrays at `header[+0x10]` and `header[+0x18]`; the bound is a signed
+compare against each count dword, so a patched table moves it. Neither the lane nor the field row gives the target's
+terrain class.
+
+`0x00263DD0` reads it from `[0x02099D90] + 4 + ground * 4`, where `ground` is the word `+0x8A` of the target's movement
+body, the ground type of the polygon under it ([doors, gates and map
+changes](doors-gates-and-map-changes.md#the-ground-field-and-bit-0x1000)). So one field can hold several terrain
+classes. The load completion `0x002678A0` sets `[0x02099D90]` to the table's address, and `0x00263DD0` does not test the
+index against the count¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00263E00` |
+
+</details>
 
 ### The MWeather table
 
@@ -483,7 +513,7 @@ constants:
 |---|---|---|
 | 1 | it frees the three light handles at `0x02ADD120` to `0x02ADD128` and the handle `0x02ADD11C` and applies the slot with `0x0026E8D0`; | `0x003ABCA0` |
 | 2 | for each of the first `0x0209A2D0` records at `0x0209A2E0` (at most three, 0x30 bytes apart) it files a light request of type 1 (first dword `0x1002001`, the record's `+0x20` vector at request `+0x10` and its `+0x00` vector at `+0x30`) through `0x003AB960` and keeps the handle at `0x02ADD120` onwards; |   |
-| 3 | `0x00379760` files a type-6 request (`0x1042006`) whose colour is `0x0209A370` to `0x0209A378` times the three floats at `0x02EBF460`, the `+0x40` of light group 0, with `0x0209A37C` as the fourth value, and keeps it at `0x02ADD11C`. | `0x0037AD10` |
+| 3 | `0x00379760` files a type-6 request (`0x1042006`) whose colour is `0x0209A370` to `0x0209A378` times the three floats at `0x02EBF460`, the `+0x40` of light group 0, with `0x0209A37C` as the fourth value, and keeps it at `0x02ADD11C`. `0x0037AD10(g, out)` writes the address `0x02EBF460 + g × 0x50` through `out`, and 0 for a `g` of 5 or more by a signed compare. | `0x0037AD10`<br>`0x0037AD10`-`0x0037AD2E` |
 
 `0x0037ACA0(group)`, run from the refresh `0x003DE920`, clears the group's byte `+0x4C`; for group 0
 while `0x02EBF420` is empty it tail-jumps to `0x003774C0`, which frees the same four handles.
@@ -661,9 +691,21 @@ example `rbn_a18` to 236 or 253, `ozm_a01` to 247 or 264). The rule:
 - After that the season is `(getplayloophour() - offset) % 3`: 0 gives the Rains and anything else the
   Dry, so the Rains come back for one play-time hour in three. `getplayloophour` (`0x0034A0E0` →
   `0x002542B0`) is the hours of the frame counter at `[0x020927C0] + 0x47E8`, modulo 9,999.
+  - `0x002542B0(hours, minutes, seconds)` works on that 64-bit counter `c` without sign: `c / 216000 % 9999` goes
+    through its first argument, `c / 3600 % 60` through its second and `c / 60 % 60` through its third
+   ¹.
 - The exits set map-jump group flag `0x107` for the Rains or `0x108` for the Dry and release the
   other. The scripts test the story counter directly, and `mapjumpgroupflagrom.bin` plays no part,
   because these ids lack bit `0x4000`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002542C7`-`0x00254370` |
+
+</details>
 
 ### Boot and the first apply
 
@@ -690,12 +732,12 @@ the map-side globals, and `0x002628B0`² sets `0x0209A6FC` to 1 at the zone's st
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `u8[4]` | magic | "MRF" and the version byte 2 |
+| `+0x00` | `u8[4]` | magic | "MRF" and the version byte 2; no code tests "MRF": the bytes occur nowhere in the executable |
 | `+0x04` | `i32` | rowsOff | image-relative offset of the field rows, 8 bytes each (`0x0026D910`, `0x00264F10`) |
 | `+0x08` | `i32` | blocksOff | offset of the 16-byte weather blocks (`0x0026D910`) |
 | `+0x0C` | `u8[4]` | unused | zero in the shipped file; read and written by no function: the image pointer `0x02099D88` is loaded by `0x00264ED0`, `0x00264F10`, `0x00264F40`, `0x00264F90`, `0x00264FD0`, `0x002678A0`, `0x00268750`, `0x0026D910` and `0x0026DB30`, and no instruction of the nine reads or writes it; nothing fixes its width |
 | `+0x10` | `i32` | table10Off | count dword then u32[count]: the environment class per environment index (`0x0026DA10`-`0x0026DA26`) |
-| `+0x14` | `i32` | table14Off | offset of a count dword then u32[count], the terrain class per field group: the load completion `0x002678A0` adds it to the base (`0x002678A7`) and keeps the sum at `0x02099D90`, which `0x00263DD0` indexes by the unit's group word without a bound check (`0x00263E00`) |
+| `+0x14` | `i32` | table14Off | count dword then u32[count]: the terrain class per ground type (`0x002678A0`-`0x002678A7`) |
 | `+0x18` | `i32` | table18Off | count dword then u8[count]: the terrain boolean per environment index (`0x0026DA66`-`0x0026DA7D`) |
 | `+0x1C` | `u8[20]` | unused2 | zero in the shipped file; read and written by no function: no instruction of the nine functions that load the image pointer `0x02099D88` (`0x00264ED0`, `0x00264F10`, `0x00264F40`, `0x00264F90`, `0x00264FD0`, `0x002678A0`, `0x00268750`, `0x0026D910`, `0x0026DB30`) reads or writes `+0x1C` to `+0x2F`; nothing fixes its width |
 
@@ -721,7 +763,7 @@ the map-side globals, and `0x002628B0`² sets `0x0209A6FC` to 1 at the zone's st
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `u8[6]` | magic | "GRMI01" |
+| `+0x00` | `u8[6]` | magic | "GRMI01"; no code tests it: the bytes occur nowhere in the executable |
 | `+0x06` | `u16` | count | selector count, 776 shipped; `0x003777C0` refuses a selector at or above it |
 
 The bits follow from `+8`: entry `3 * selector + slot - 1` occupies 9 bits, low bit first; bits `0x7`
@@ -770,11 +812,11 @@ The three files row by row, decoded with the layouts above:
 
 | table | rows | what each row holds |
 |---|---:|---|
-| [`weather-fields.tsv`](weather-fields.tsv) | 1,315 | one field of `map_ref.bin` (row n is field n): its selector, block, area and group, the group's terrain class, and for each weather slot the lane's four bytes, its environment index, the combat class and terrain flag the two lookup tables give it (0 out of range, as the code reads), and the MWeather wind preset, wind class, azimuth sector and elevation class of that selector and slot |
+| [`weather-fields.tsv`](weather-fields.tsv) | 1,315 | one field of `map_ref.bin` (row n is field n): its selector, block, area and group, and for each weather slot the lane's four bytes, its environment index, the combat class and terrain flag the two lookup tables give it (0 out of range, as the code reads), and the MWeather wind preset, wind class, azimuth sector and elevation class of that selector and slot |
 | [`weather-maps.tsv`](weather-maps.tsv) | 708 | one map with a zone script, by field id: its map and region name, the script, its three chances (`weatherProbability`, the same in all ten language copies), what the roll on entering does from each slot (`0x0025ACA0`, `0x0025ABA0`), each slot's environment index, combat class and wind class from the field's row, and what those classes do to magick damage by element in that slot ([Elements](../Damage-And-Battle-Formulas/elements.md#weather-and-terrain-scaling), before the target's terrain class, and not with Weatherproof). The roll columns give the roll alone: a slot the zone's setup actor sets stays, whatever its chance, because the roll after it is dropped (`0x0026D951`) |
 | [`weather-mweather-entries.tsv`](weather-mweather-entries.tsv) | 2,328 | every selector 0 to 775 and slot 1 to 3 of `gramap_weatherinfo.bin`: the entry number, its 9 bits, the wind preset, the azimuth sector and the elevation class |
 | [`weather-test-area-ref.tsv`](weather-test-area-ref.tsv) | 321 | one value of `test_area_ref.bin`: the area index, its offset, the area's first and last field and its field count |
-| [`weather-terrain-groups.tsv`](weather-terrain-groups.tsv) | 32 | the `+0x14` table, the terrain class per field group: 0 for 17 groups, 1 for one, 2 for two, 3 for three and 4 for nine |
+| [`weather-terrain-groups.tsv`](weather-terrain-groups.tsv) | 32 | the `+0x14` table, the terrain class per ground type: 0 for 17 ground types, 1 for one, 2 for two, 3 for three and 4 for nine |
 | [`weather-sky-instances.tsv`](weather-sky-instances.tsv) | 999 | one sky instance (flag `0x10000000`) of a map pack, over 195 packs: the scene drawn (five packs use another map's scene through `0x01EF9490`), the instance number, flag word and weather slots, the mesh instance and mesh, segments, indices and indexed vertices, `m_extraFlag`, material, effect variant, `TextureSampler` texture and the file it loads; 11 instances have no mesh instance in the scene |
 | [`weather-sky-textures.tsv`](weather-sky-textures.tsv) | 1,052 | one texture binding of a material that a sky instance draws or that binds a texture named `sky`: the scene, material, effect variant, parameter, texture, the file it loads, and how many sky and other instances draw the material |
 | [`weather-slot-effects.tsv`](weather-slot-effects.tsv) | 2,124 | one map of [`weather-maps.tsv`](weather-maps.tsv) and slot: the slot's chance, its environment index, combat and wind class, the effect banks the field loads, the rows of channels 0 and 31 the slot makes and how many other slots do not make, the element types they play with a count (and, for types without a picture, how they draw), the pictures drawn with a count, and the screen surfaces sampled |

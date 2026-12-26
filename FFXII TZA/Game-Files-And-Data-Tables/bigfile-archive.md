@@ -104,6 +104,18 @@ in one `fread` into `+0x00` and closes the file.
 
 </details>
 
+The path copy runs to the terminator with no length test, and neither the path buffer nor the index buffer from
+`0x00210EC0` is tested for null¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001F4372`-`0x001F439C`, `0x001F4440`-`0x001F4448` |
+
+</details>
+
 It hashes that buffer with MD5 (`CryptCreateHash`, `0x8003`) and compares the two 64-bit halves with
 the stored digest; on a mismatch it returns false with no message. None of the six CryptoAPI results
 is tested; only the digest buffer is compared. The digest covers the header, keys, records, names and
@@ -117,11 +129,25 @@ After the check the opener:
 |---|---|---|
 | 1 | Finds the record array after the keys, the name table after the records, and the block-size table after the names (`+0x68`). |   |
 | 2 | Computes the block count `+0x60` from the last record: its first block plus `size >> 16`, plus one when `size & 0xFFFF` is non-zero. |   |
-| 3 | Builds a one-byte-per-block array at `+0x70`: 0 where the block-size entry is 0, otherwise 1; then, for each entry, its last block is set to 0 when the entry's block-size value equals `size & 0xFFFF`. |   |
+| 3 | Builds a one-byte-per-block array at `+0x70`: 0 where the block-size entry is 0, otherwise 1; then, for each entry, its last block is set to 0 when the entry's block-size value equals `size & 0xFFFF`. Before the inserts it empties the tree at `+0x08`: while the tree's `+0x18` is neither the tree itself nor null it calls `0x0067FE20(tree, node)`, and then `0x006803D0(tree + 0x30)` on the node pool. | `0x001F45E3`-`0x001F4603` |
 | 4 | Rebases each record's `nameOffset` to a pointer (adding the name table's start) and inserts the record under its key into a red-black tree at `+0x08` (`0x001F4720` → `0x001F3FD0`); nodes hold the key at `+0x18` and the record pointer at `+0x28`, ordered by the halves as signed 64-bit values, `+0x18` first and `+0x20` on a tie. | `0x001F4008`-`0x001F4028` |
 | 5 | `0x001F4720` takes a node from the pool's free list (refilled by `0x00680150` when empty, `0x001F4755`), copies the key and the record pointer in, has `0x001F3FD0` link it as a leaf under the last node of the walk, rebalances and returns 0. | `0x001F4055`<br>`0x0067F700` |
 | 6 | A key already in the tree is not inserted again: `0x001F3FD0` returns the node that holds it, `0x001F4720` puts the new node back on the free list and returns `0x12`, and the opener ignores the result, so the first record with that key is the one a lookup finds. A free list still empty after the refill returns `0xE` with nothing inserted. | `0x001F4028`, `0x001F405C`<br>`0x00680200`<br>`0x001F4677`<br>`0x001F47B8` |
 | 7 | Allocates fifteen `0x30`-byte reader handles (`0x2D8` bytes, a count of 15 first) at `+0xA8`, and opens the archive in each one. | `0x00215290` |
+
+The fifteen handles come from one `0x2D8`-byte block: the qword count 15 at `+0x00` and fifteen `0x30`-byte handles
+from block `+0x08`, built by `0x00808FE4` with the constructor `0x00214FC0` and the destructor `0x00215040`. The array
+address goes to `+0xA8`, null when the allocation fails, and each handle then gets `0x00215290(handle, path, archive)`¹. The opener answers 1 after that and 0 on every refusal².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001F4687`-`0x001F46FF` |
+| ² | `0x001F4701`-`0x001F4705` |
+
+</details>
 
 ### Finding a file
 
@@ -394,6 +420,19 @@ The manager `0x01F81110` (`0x80` bytes, `0x0019B190` → `0x0019AE70`) holds thi
 bytes built by `0x0019B200(manager + 8, 30)`, which constructs each with `0x0019A3B0` (`0x0019A2A0`: three
 part descriptors, each with its own 64 KiB buffer) and creates a semaphore with thirty counts.
 
+`0x0019B190` builds the manager only while `0x01F81110` is 0: it takes `0x80` bytes from `0x00210EC0`, zeroes the qword
+`+0x08`, the dword `+0x10` and the qword `+0x18`, runs `0x0019AE70` and stores the address; a failed allocation stores
+null¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0019B19F`-`0x0019B1DB` |
+
+</details>
+
 `0x0019B200(bank, count)` stores the count at `bank + 0x08`¹. It first destroys and frees a
 record array already at `bank + 0x10` (`0x00809054` with `0x0019A500`, `0x00809950`). The new array is
 `count × 0x98` bytes after an 8-byte count²; when that allocation returns null the
@@ -429,6 +468,9 @@ array pointer is 0³. After storing the array⁴ it closes a semaphore already a
 - After the read, `0x0019A9B0` lowers the use count under the manager's critical section `+0x48`; at 0
   it resets the record⁹, clears the busy word and releases one semaphore count (the manager's
   `+0x08`, `0x0019A9F7`). A null record returns at once¹⁰.
+  - The reset writes a 0 byte at `+0x00` and through the pointers `+0x08`, `+0x10` and `+0x18`, zeroes the qwords
+    `+0x20` and `+0x28`, frees `+0x38` with `0x00809950(buffer, 8)` when `+0x30` is non-zero, and zeroes the dwords
+    `+0x30`, `+0x88` and `+0x40`¹¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -445,6 +487,7 @@ array pointer is 0³. After storing the array⁴ it closes a semaphore already a
 | ⁸ | `0x0019A744`-`0x0019A759` |
 | ⁹ | `0x0019B130` |
 | ¹⁰ | `0x0019A9B3` |
+| ¹¹ | `0x0019B13A`-`0x0019B179` |
 
 </details>
 
@@ -599,7 +642,7 @@ The reader's own records and banks are listed field by field in
 | entries | 89,414; 89,388 with bytes and 26 of size 0 (`jsondata/cutscenes/*.json`) |
 | keys | all 89,414 equal the MD5 of their entry's name; every name is lower case |
 | `+0x04` | equals `+0x00` in all 89,388 entries with bytes |
-| offsets | each entry starts where the one before it ends, from `indexSize` to 16 bytes before the end |
+| offsets | in index order each of the 89,388 entries with bytes starts where the one before it ends, from `indexSize` to 16 bytes before the end; the 26 empty entries all carry the offset `0x6138C000000000`, which lies outside the file |
 | blocks | 957,553 (the last entry's first block plus its block count); 189,861 full raw blocks; 1,697 entries end in a raw tail |
 | top folders | `gamedata` 39,653, `ps2data` 39,578, `prefetchdata` 9,351, `jsondata` 832 |
 | extensions | `.phyre` 35,984, `.txt` 10,253, `.ebp` 10,045, `.sab` 4,609, `.mot` 4,392, `.efx` 3,288, `.ca` 3,164, `.dat` 2,948, `.ah` 2,564, `.snd` 2,304 |

@@ -160,9 +160,9 @@ each of party slots 0-3 that the action may target while it has KO, Stone or X-Z
 |---|---|---|
 | 1 | It clears it. A unit that is inactive, has KO, Stone or X-Zone without the field's bit `0x8000`, or is an enemy-table unit whose spawn record's first byte has a bit of `0x30` keeps it empty. | `0x00324881`-`0x003248D0` |
 | 2 | It marks every active unit that passes the eligibility test `0x002FFEF0`. An enemy-table unit whose class row byte `+0x18 & 0x0E` is 4 notices all of them, and steps 3-6 are skipped. | `0x00324920`-`0x0032496E`<br>`0x003248E3`-`0x00324909`, `0x00324976` |
-| 3 | **Sight.** The query `0x003919B0` around the unit's position `+0xE0` uses its floats `+0x64`, `+0x68` and `+0x160`. A result is kept when it is not an Invisible unit of another side, its height differs by at most `+0x68`, and the test `0x0032A4D0` passes. | `0x0030BCB0`<br>`0x0032497E`-`0x00324ABA` |
+| 3 | **Sight.** The query `0x003919B0` around the unit's position `+0xE0` uses its floats `+0x64`, `+0x68` and `+0x160`. A result is kept when it is not an Invisible unit of another side, its height differs by at most `+0x68`, and the test `0x0032A4D0` passes.<br>• `0x003919B0(a, b, c, d)` runs the sector query `0x00391710(a)` into a list on its stack and returns what `0x003911D0(b, c, list, count, d)` answers. | `0x0030BCB0`<br>`0x0032497E`-`0x00324ABA`<br>`0x003919DA`-`0x003919F8` |
 | 4 | **The two radii,** enemy-table units only. Units within the class row's byte `+0x25` that lack augment 33 (Veil) and pass `0x0032A4D0` are kept. Units within byte `+0x26` below 40 % HP that lack augment 34 (Life Cloak) are kept. Each radius also bounds the height difference. | `0x00324AC0`-`0x00324BF5`<br>`0x00324BFB`-`0x00324D2E` |
-| 5 | **Being hit,** enemy-table units only. A unit whose entry in `+0xDD4 + 4 * slot` is still ahead of the tick counter `0x0208D45C` is kept. An action's first pass over a target sets the attacker's entry to the counter plus `10 * (int)(0x01DFE0B8 * 30.0)`, 300 as shipped, and so does the special-sequence target loop `0x0030EC00` through `0x00317670`. | `0x00324D34`-`0x00324DCF`<br>`0x00319206`-`0x0031923F`<br>`0x0030ED0C`, `0x003176AE` |
+| 5 | **Being hit,** enemy-table units only. A unit whose entry in `+0xDD4 + 4 * slot` is still ahead of the tick counter `0x0208D45C` is kept. An action's first pass over a target sets the attacker's entry to the counter plus `10 * (int)(0x01DFE0B8 * 30.0)`, 300 as shipped, and so does the special-sequence target loop `0x0030EC00` through `0x00317670`.<br>• `0x00317670(target, attacker)` stores it in the target's table at the attacker's slot byte `+0xEA9`; a slot above `0x1F` stores nothing. | `0x00324D34`-`0x00324DCF`<br>`0x00319206`-`0x0031923F`<br>`0x0030ED0C`, `0x003176AE`<br>`0x0031768F`-`0x003176AE`, `0x0030ED06` |
 | 6 | With bit `0x10` of the battle flags `0x02089340`, the unit's current target `+0x710` is kept. | `0x00324DD1`-`0x00324E09` |
 | 7 | **Lure.** When a kept unit of another side has Lure, only Lure units and units of its own side or of no side go into the list. | `0x00324E30`-`0x00324ECB` |
 
@@ -301,7 +301,6 @@ The header of an order set, followed by its 24-byte orders ([Gambits](gambits.md
 A pair already tested gives its kept
 answer unless `refresh` is set¹; otherwise the test casts a line between the two units'
 positions, raised by the height `0x00263940` gives², and keeps the answer for both units.
-`0x0032A650`, run by the field frame `0x00234590`³, clears the block⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -310,8 +309,26 @@ positions, raised by the height `0x00263940` gives², and keeps the answer for b
 |---|---|
 | ¹ | `0x0032A510`-`0x0032A52B` |
 | ² | `0x0032A54C`-`0x0032A5D8` |
-| ³ | `0x002346EA` |
-| ⁴ | `0x0032A663` |
+
+</details>
+
+The cast is `0x002315E0` through the grid `0x02EC1378`, from the first unit's point to the second's, each with a fourth
+word of 1.0¹. The pair is clear only for a result of 0 or 1²; a null
+grid answers blocked without a cast³. The tested bits of both units are set before the cast⁴, the clear bits only for a clear pair⁵.
+`0x0032A650`, run by the field frame `0x00234590`⁶, clears the block⁷.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032A5AC`-`0x0032A5D8` |
+| ² | `0x0032A5DD`-`0x0032A5E2` |
+| ³ | `0x0032A5C9`-`0x0032A5CC` |
+| ⁴ | `0x0032A530`-`0x0032A548` |
+| ⁵ | `0x0032A5E4`-`0x0032A610` |
+| ⁶ | `0x002346EA` |
+| ⁷ | `0x0032A663` |
 
 </details>
 
@@ -373,7 +390,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00313F60`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x00313F60`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
 
 **Items, equipment, shops and licenses** (explained on [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md), [identifier spaces](../Engine-Core/identifier-spaces.md))
 

@@ -363,8 +363,8 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00236760`](strong-and-weak-mode.md) | is called by | [`0x00300E40`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle unit: teardown and despawn (on equipping an item) |
 | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) | calls | [`0x00329CC0`](strong-and-weak-mode.md) Battle slot map: initialize mapping classes |
 | [`0x0023AC80`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: initialize definition record (on equipment) | is called by | [`0x0023A570`](../Characters-And-Objects/battle-unit-construction.md) Battle unit: apply unit definition (on battle unit construction) |
-| [`0x00312280`](strong-and-weak-mode.md) Battle unit: process defeat rewards and loot | calls | [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) |
-| [`0x00316DF0`](strong-and-weak-mode.md) Definition runtime: activate and apply configured side effects | is called by | [`0x00329CC0`](strong-and-weak-mode.md) Battle slot map: initialize mapping classes |
+| [`0x00312280`](exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) | calls | [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) |
+| [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members) | is called by | [`0x00329CC0`](strong-and-weak-mode.md) Battle slot map: initialize mapping classes |
 
 **Sound and music** (explained on [config screen](../Menus-And-HUD/config-screen.md))
 
@@ -403,7 +403,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00239960`](../Party/scenario-presets.md) (on scenario presets) | calls | [`0x0023AC80`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: initialize definition record (on equipment)<br>[`0x00320A40`](../Menus-And-HUD/gambit-screen.md) (on gambit screen) |
 | [`0x0030C470`](stat-growth-per-level.md) (on stat growth per level) | calls | [`0x0030F340`](../Damage-And-Battle-Formulas/hp-and-ko.md) Battle stats: reconcile current hp to effective maximum (on hp and ko)<br>[`0x0030F5A0`](../World-Areas-And-Travel/save-and-teleport-crystals.md) Battle stats: reconcile resources to effective capacity (on save and teleport crystals) |
 | [`0x0030C470`](stat-growth-per-level.md) (on stat growth per level) | is called by | [`0x0023AC80`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: initialize definition record (on equipment) |
-| [`0x00312280`](strong-and-weak-mode.md) Battle unit: process defeat rewards and loot | calls | [`0x00320AB0`](../Engine-Core/subsystem-update-flags.md) (on subsystem update flags) |
+| [`0x00312280`](exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) | calls | [`0x00320AB0`](../Engine-Core/subsystem-update-flags.md) (on subsystem update flags) |
 
 **Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md), [enemy respawning](../Enemy-Spawning/enemy-respawning.md), [startup constants](../Engine-Core/startup-constants.md), [global state accessors](../Engine-Core/global-state-accessors.md))
 
@@ -424,16 +424,16 @@ Each row is a function this page names (left), whether it calls the functions on
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00233C10`](strong-and-weak-mode.md) | calls | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
-| [`0x00236740`](strong-and-weak-mode.md) | is called by | [`0x00316DF0`](strong-and-weak-mode.md) Definition runtime: activate and apply configured side effects |
+| [`0x00236740`](strong-and-weak-mode.md) | is called by | [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members) |
 | [`0x00239960`](../Party/scenario-presets.md) (on scenario presets) | calls | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
 | [`0x0023AC80`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: initialize definition record (on equipment) | is called by | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
 | [`0x0023AF50`](../Party/starting-inventory.md) Inventory: initialize primary state from authored table (on starting inventory) | is called by | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
-| [`0x0030C470`](stat-growth-per-level.md) (on stat growth per level) | is called by | [`0x00316DF0`](strong-and-weak-mode.md) Definition runtime: activate and apply configured side effects |
-| [`0x003172E0`](../Party/party-members.md) Party configuration: add selector00 to06 to available index4 to8 (on party members) | calls | [`0x00316DF0`](strong-and-weak-mode.md) Definition runtime: activate and apply configured side effects |
-| [`0x00317480`](../Party/party-members.md) (on party members) | is called by | [`0x00316DF0`](strong-and-weak-mode.md) Definition runtime: activate and apply configured side effects |
-| [`0x00326110`](../Party/party-members.md) Party configuration: set empty index selector (on party members) | calls | [`0x00316DF0`](strong-and-weak-mode.md) Definition runtime: activate and apply configured side effects |
-| [`0x00329080`](../Scripts-And-Script-Commands/party-verbs.md) Party configuration: set definition selector for index (on party verbs) | calls | [`0x00316DF0`](strong-and-weak-mode.md) Definition runtime: activate and apply configured side effects<br>[`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids)<br>[`0x00323540`](../Party/party-members.md) Definition runtime: deactivate and remove configured items (on party members) |
-| [`0x00329CC0`](strong-and-weak-mode.md) Battle slot map: initialize mapping classes | calls | [`0x00316DF0`](strong-and-weak-mode.md) Definition runtime: activate and apply configured side effects<br>[`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids)<br>[`0x00323540`](../Party/party-members.md) Definition runtime: deactivate and remove configured items (on party members) |
+| [`0x0030C470`](stat-growth-per-level.md) (on stat growth per level) | is called by | [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members) |
+| [`0x003172E0`](../Party/party-members.md) Party configuration: add selector00 to06 to available index4 to8 (on party members) | calls | [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members) |
+| [`0x00317480`](../Party/party-members.md) (on party members) | is called by | [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members) |
+| [`0x00326110`](../Party/party-members.md) Party configuration: set empty index selector (on party members) | calls | [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members) |
+| [`0x00329080`](../Scripts-And-Script-Commands/party-verbs.md) Party configuration: set definition selector for index (on party verbs) | calls | [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members)<br>[`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids)<br>[`0x00323540`](../Party/party-members.md) Definition runtime: deactivate and remove configured items (on party members) |
+| [`0x00329CC0`](strong-and-weak-mode.md) Battle slot map: initialize mapping classes | calls | [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members)<br>[`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids)<br>[`0x00323540`](../Party/party-members.md) Definition runtime: deactivate and remove configured items (on party members) |
 | [`0x00329CC0`](strong-and-weak-mode.md) Battle slot map: initialize mapping classes | is called by | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
 | [`0x00394460`](strong-and-weak-mode.md) | calls | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
 
@@ -443,7 +443,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00236760`](strong-and-weak-mode.md) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x00236760`](strong-and-weak-mode.md) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
 | [`0x002DDE60`](../Saving-Loading-And-Settings/game-settings.md) (on game settings) | calls | [`0x001E0FF0`](../Saving-Loading-And-Settings/game-settings.md) (on game settings)<br>[`0x001E1020`](../Saving-Loading-And-Settings/game-settings.md) (on game settings) |
 | [`0x00394460`](strong-and-weak-mode.md) | calls | [`0x002501E0`](strong-and-weak-mode.md) |
 
@@ -460,8 +460,8 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x0023AC80`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: initialize definition record (on equipment) | calls | [`0x0031A630`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot direct (on equipment)<br>[`0x00323910`](../Items-Equipment-Shops-And-Licenses/buying-a-license.md) Battle stats: set license node state and apply side effects (on buying a license) |
 | [`0x0023AF50`](../Party/starting-inventory.md) Inventory: initialize primary state from authored table (on starting inventory) | calls | [`0x00300BA0`](../Items-Equipment-Shops-And-Licenses/inventory.md) (on inventory) |
 | [`0x0030C470`](stat-growth-per-level.md) (on stat growth per level) | calls | [`0x00324100`](../Characters-And-Objects/battle-unit-construction.md) Battle stats: compute license derived rank (on battle unit construction) |
-| [`0x00316DF0`](strong-and-weak-mode.md) Definition runtime: activate and apply configured side effects | calls | [`0x00300B80`](../Story-Events-And-Hunts/shared-zone-script-actors.md) (on shared zone script actors)<br>[`0x0030C410`](../Items-Equipment-Shops-And-Licenses/inventory.md) (on inventory) |
-| [`0x00317480`](../Party/party-members.md) (on party members) | calls | [`0x003237C0`](../Party/party-members.md) Battle stats: compute lp including owned license costs (on party members) |
+| [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members) | calls | [`0x00300B80`](../Story-Events-And-Hunts/shared-zone-script-actors.md) (on shared zone script actors)<br>[`0x0030C410`](../Items-Equipment-Shops-And-Licenses/inventory.md) (on inventory) |
+| [`0x00317480`](../Party/party-members.md) (on party members) | calls | [`0x003237C0`](../Items-Equipment-Shops-And-Licenses/licenses.md) Battle stats: compute lp including owned license costs (on licenses) |
 
 **Movement and pathfinding** (explained on [frame update order](../Engine-Core/frame-update-order.md), [mpk map pack](../World-Areas-And-Travel/mpk-map-pack.md), [party slots](../Party/party-slots.md), [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md), [navigation mesh and pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md), [battle units](../Characters-And-Objects/battle-units.md))
 
@@ -470,7 +470,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x002342F0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) | calls | [`0x0031BD60`](../Party/party-slots.md) (on party slots)<br>[`0x00322220`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x00327360`](../Party/party-slots.md) (on party slots)<br>[`0x0033A380`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00383740`](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md) Navigation: get world bounds xz (on navigation mesh and pathfinding)<br>[`0x003924B0`](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md) (on navigation mesh and pathfinding) |
-| [`0x00312280`](strong-and-weak-mode.md) Battle unit: process defeat rewards and loot | calls | [`0x00319490`](loot-pickups.md) (on loot pickups) |
+| [`0x00312280`](exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) | calls | [`0x00319490`](loot-pickups.md) (on loot pickups) |
 
 **Party** (explained on [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [party control modes](../Engine-Core/party-control-modes.md))
 
@@ -479,7 +479,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00239960`](../Party/scenario-presets.md) (on scenario presets) | calls | [`0x00329080`](../Scripts-And-Script-Commands/party-verbs.md) Party configuration: set definition selector for index (on party verbs) |
-| [`0x00316DF0`](strong-and-weak-mode.md) Definition runtime: activate and apply configured side effects | is called by | [`0x003172E0`](../Party/party-members.md) Party configuration: add selector00 to06 to available index4 to8 (on party members)<br>[`0x00326110`](../Party/party-members.md) Party configuration: set empty index selector (on party members)<br>[`0x00329080`](../Scripts-And-Script-Commands/party-verbs.md) Party configuration: set definition selector for index (on party verbs) |
+| [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members) | is called by | [`0x003172E0`](../Party/party-members.md) Party configuration: add selector00 to06 to available index4 to8 (on party members)<br>[`0x00326110`](../Party/party-members.md) Party configuration: set empty index selector (on party members)<br>[`0x00329080`](../Scripts-And-Script-Commands/party-verbs.md) Party configuration: set definition selector for index (on party verbs) |
 | [`0x003172E0`](../Party/party-members.md) Party configuration: add selector00 to06 to available index4 to8 (on party members) | calls | [`0x00321100`](../Party/party-members.md) (on party members)<br>[`0x003261D0`](../Party/party-members.md) Party configuration: reconcile roster from current selectors (on party members) |
 | [`0x00326110`](../Party/party-members.md) Party configuration: set empty index selector (on party members) | calls | [`0x003261D0`](../Party/party-members.md) Party configuration: reconcile roster from current selectors (on party members) |
 | [`0x00326110`](../Party/party-members.md) Party configuration: set empty index selector (on party members) | is called by | [`0x003170E0`](../Party/party-members.md) Party configuration: add selector07 to25 to available primary index (on party members) |
@@ -493,7 +493,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00312280`](strong-and-weak-mode.md) Battle unit: process defeat rewards and loot | calls | [`0x00316A50`](../Steam-And-Achievements/achievements.md) (on achievements) |
+| [`0x00312280`](exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) | calls | [`0x00316A50`](../Steam-And-Achievements/achievements.md) (on achievements) |
 | [`0x00583D60`](../Saving-Loading-And-Settings/save-file-format.md) Save image: finalize header and checksum (on save file format) | calls | [`0x00315390`](../Items-Equipment-Shops-And-Licenses/shops.md) (on shops)<br>[`0x003166F0`](../Steam-And-Achievements/achievements.md) (on achievements) |
 
 **Graphics** (explained on [exp lp and level ups](exp-lp-and-level-ups.md), [ps2 cpu emulation](../Engine-Core/ps2-cpu-emulation.md))
@@ -502,7 +502,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00312280`](strong-and-weak-mode.md) Battle unit: process defeat rewards and loot | calls | [`0x0028FB80`](../Menus-And-HUD/hud.md) (on hud) |
+| [`0x00312280`](exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) | calls | [`0x0028FB80`](../Menus-And-HUD/hud.md) (on hud) |
 | [`0x0057FB00`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen) | calls | [`0x002DC290`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen) |
 
 **Random numbers** (explained on [loot drops](loot-drops.md))
@@ -582,7 +582,7 @@ Each row is a function this page names (left), whether it calls the functions on
 |---|---|---|
 | [`0x002342F0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) | calls | [`0x0030E990`](../Status-Effects-And-KO/status-changes.md) (on status changes) |
 | [`0x0030C470`](stat-growth-per-level.md) (on stat growth per level) | calls | [`0x0030F690`](../Damage-And-Battle-Formulas/augments.md) Battle stats: remove statuses from mask and recompute (on augments)<br>[`0x0030FED0`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle stats: recompute derived state and auto statuses (on equipping an item) |
-| [`0x00312280`](strong-and-weak-mode.md) Battle unit: process defeat rewards and loot | is called by | [`0x0030E360`](../Engine-Core/identifier-spaces.md) Battle stats: change status and process side effects (on identifier spaces) |
+| [`0x00312280`](exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) | is called by | [`0x0030E360`](../Status-Effects-And-KO/status-changes.md) Battle stats: change status and process side effects (on status changes) |
 
 **Story, events and hunts** (explained on [identifier spaces](../Engine-Core/identifier-spaces.md))
 
@@ -599,7 +599,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) | calls | [`0x00313840`](../Engine-Core/party-control-modes.md) (on party control modes) |
-| [`0x0023FBE0`](strong-and-weak-mode.md) | calls | [`0x0023ED80`](../Menus-And-HUD/config-screen.md) (on config screen)<br>[`0x00291D80`](../Menus-And-HUD/dialogs.md) (on dialogs) |
+| [`0x0023FBE0`](strong-and-weak-mode.md) | calls | [`0x0023ED80`](../Menus-And-HUD/config-screen.md) (on config screen)<br>[`0x00291D80`](../Menus-And-HUD/shop-screens.md) (on shop screens) |
 | [`0x002B9FD0`](strong-and-weak-mode.md) | is called by | [`0x0027FB70`](../Story-Events-And-Hunts/tutorials-scenes.md) (on tutorials scenes)<br>[`0x0028F8B0`](../Menus-And-HUD/hud.md) (on hud) |
 
 **World, areas and travel** (explained on [force fight mode](../Engine-Core/force-fight-mode.md), [script variables](../Scripts-And-Script-Commands/script-variables.md), [changing areas](../World-Areas-And-Travel/changing-areas.md), [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md), [party control modes](../Engine-Core/party-control-modes.md), [loading a save](../Saving-Loading-And-Settings/loading-a-save.md), [debug menu](../Engine-Core/debug-menu.md), [game over](../World-Areas-And-Travel/game-over.md), [menu map files](../Game-Files-And-Data-Tables/menu-map-files.md), [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md))
@@ -615,7 +615,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00236760`](strong-and-weak-mode.md) | is called by | [`0x003145E0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) World transition: stage field transition (on zone changes and mapjump)<br>[`0x005843E0`](../World-Areas-And-Travel/chocobos-and-airships.md) World transition snapshot: restore persistence pair for active slot (on chocobos and airships)<br>[`0x00584580`](../Saving-Loading-And-Settings/save-data-fields.md) World transition snapshot: capture persistence pair for active slot (on save data fields) |
 | [`0x00239960`](../Party/scenario-presets.md) (on scenario presets) | is called by | [`0x002342F0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
 | [`0x002EF640`](strong-and-weak-mode.md) | is called by | [`0x00229B40`](../Saving-Loading-And-Settings/save-data-fields.md) World transition snapshot: capture runtime state (on save data fields)<br>[`0x003145E0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) World transition: stage field transition (on zone changes and mapjump)<br>[`0x005843E0`](../World-Areas-And-Travel/chocobos-and-airships.md) World transition snapshot: restore persistence pair for active slot (on chocobos and airships) |
-| [`0x00312280`](strong-and-weak-mode.md) Battle unit: process defeat rewards and loot | calls | [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
+| [`0x00312280`](exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) | calls | [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
 | [`0x00329CC0`](strong-and-weak-mode.md) Battle slot map: initialize mapping classes | calls | [`0x003148F0`](../World-Areas-And-Travel/treasure-chests.md) World transition: get active or pending field id (on treasure chests) |
 | [`0x00394130`](../Saving-Loading-And-Settings/loading-a-save.md) (on loading a save) | calls | [`0x00267C90`](../Saving-Loading-And-Settings/loading-a-save.md) (on loading a save)<br>[`0x00268320`](../World-Areas-And-Travel/weather.md) World persistence: reset banks and mark initialization state (on weather)<br>[`0x00314440`](../World-Areas-And-Travel/changing-areas.md) (on changing areas)<br>[`0x00314DC0`](../Saving-Loading-And-Settings/loading-a-save.md) World transition: set active or pending field id (on loading a save) |
 | [`0x0057FB00`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen) | calls | [`0x00264F90`](../World-Areas-And-Travel/zone-asset-list.md) Map ref: get persistence group id (on zone asset list)<br>[`0x003778B0`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen) |

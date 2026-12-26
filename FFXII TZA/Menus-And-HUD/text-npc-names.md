@@ -146,7 +146,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002AC5F0`](text-drawing.md) (on text drawing) | calls | [`0x00229E40`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences) |
+| [`0x002AC5F0`](text-codes.md) (on text codes) | calls | [`0x00229E40`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences) |
 | [`0x002B0280`](text-drawing.md) (on text drawing) | calls | [`0x00229E40`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences) |
 | [`0x00379D20`](text-npc-names.md) | is called by | [`0x0022A0B0`](../Saving-Loading-And-Settings/languages.md) (on languages) |
 
@@ -166,9 +166,9 @@ Each row is a function this page names (left), whether it calls the functions on
 |---|---|---|
 | [`0x00263990`](enemy-names-on-screen.md) (on enemy names on screen) | is called by | [`0x002B0280`](text-drawing.md) (on text drawing) |
 | [`0x002639E0`](text-npc-names.md) | is called by | [`0x002B0280`](text-drawing.md) (on text drawing) |
-| [`0x002AC5F0`](text-drawing.md) (on text drawing) | calls | [`0x003A1DB0`](../PhyreEngine/the-frame.md) Render command: submit current buffer and swap (on the frame) |
-| [`0x002AC5F0`](text-drawing.md) (on text drawing) | is called by | [`0x002AAE40`](text-drawing.md) (on text drawing) |
-| [`0x002B0280`](text-drawing.md) (on text drawing) | calls | [`0x003A1DB0`](../PhyreEngine/the-frame.md) Render command: submit current buffer and swap (on the frame) |
+| [`0x002AC5F0`](text-codes.md) (on text codes) | calls | [`0x003A1DB0`](../Graphics/authored-presentation-commands.md) Render command: submit current buffer and swap (on authored presentation commands) |
+| [`0x002AC5F0`](text-codes.md) (on text codes) | is called by | [`0x002AAE40`](text-drawing.md) (on text drawing) |
+| [`0x002B0280`](text-drawing.md) (on text drawing) | calls | [`0x003A1DB0`](../Graphics/authored-presentation-commands.md) Render command: submit current buffer and swap (on authored presentation commands) |
 | [`0x002B0280`](text-drawing.md) (on text drawing) | is called by | [`0x003F1530`](hud.md) (on hud) |
 
 **Game files and data tables** (explained on [music table](../Sound-And-Music/music-table.md), [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md), [small bin tables](../Game-Files-And-Data-Tables/small-bin-tables.md), [startup constants](../Engine-Core/startup-constants.md))

@@ -58,7 +58,8 @@ camera snapshot on [Phyre frame](../PhyreEngine/the-frame.md).
 
 The installer `0x0017D4C0` creates the arena object at `0x01F7F4C0`¹: `0x001A14E0` gives it
 a 32 MB block (`0x2000000`, through `0x001A1420`), with base `+0x00`, cursor `+0x08`, end `+0x10` and
-a mark `+0x18`.
+a mark `+0x18`. `0x001A1420(arena, size)` takes the block from `0x0017D260(size, 0x10)`, stores the answer as base and
+cursor and the answer plus the size as end, and returns the arena; the answer is not tested².
 
 <details>
 <summary>Where in the code</summary>
@@ -66,6 +67,7 @@ a mark `+0x18`.
 | | Code |
 |---|---|
 | ¹ | `0x0017D501` |
+| ² | `0x001A1431`-`0x001A144A` |
 
 </details>
 
@@ -115,6 +117,21 @@ scene². At the end it keeps the mode at `0x01F83068` and sets `0x01F83060` to 1
 | ¹ | `0x00182250` |
 | ² | `0x001FBD9B` |
 | ³ | `0x001FBE07`, `0x001FBE0D` |
+
+</details>
+
+`0x001FBE50` first calls `0x0016D6A0(1)` and files the command: it takes 8 bytes from the arena `[0x01F7F4C0]`¹,
+stores the vtable `0x009044A0` in them when the block is not null, and stores the block at `0x01F83088`. It then calls
+`0x001FB840(0x01F83080)` and `0x0020E630(0x01F83080, mode)` with the mode `0x01F83068`, and for a mode other than 3 calls
+`0x0018BFA0(0x0018CA40(), 1)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001A1470` |
+| ² | `0x001FBE56`-`0x001FBEB9` |
 
 </details>
 
@@ -203,6 +220,21 @@ with the merge sort `0x003A3A50` on the `u32` at `+0x08`¹ and walks them:
 | 2 | flag bit `0x1` calls `0x003A2BD0` first; |   |
 | 3 | a non-null function at `+0x10` is called with `+0x00`; | `0x003A38C6` |
 | 4 | otherwise, when `+0x00` is null: flag bit `0x4` clear files the node `+0x18` with `0x0020E630(node, 2)`; flag bit `0x4` set appends the node to the array `0x02AEF420` (count `0x02AEF414`). | `0x003A38DE` |
+
+`0x003A2BD0` files `0x00865320` and `0x00865360(2)`, calls `0x001FBE50`, runs the frame copy
+`0x0039D0C0(0, 0x3FFF, 512, 448, 0, 1, 0)` and calls `0x001FBD80(2)`. It then opens with `0x00862FD0` and `0x00863010(2)`
+while bit `0x1` of `0x02F8F310` is set, else `0x00862E50` and `0x00862E90(2)`, and files `0x00865130` and `0x00865170(2)`¹. `0x00865170(mode)` and `0x00865360(mode)` each run `0x001FB840` and then `0x0020E630(node, mode)` on
+their class node, `0x02EB3830` and `0x02EB3850`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003A2BD4`-`0x003A2C63` |
+| ² | `0x00865178`-`0x00865192`, `0x00865368`-`0x00865382` |
+
+</details>
 
 An empty list skips all of this¹. Before the walk the drain copies bit `0x1` of `0x02F8F310` into bit
 `0x4` and opens with `0x00862FD0` and `0x00863010(2)` while bit `0x1` is set, else `0x00862E50` and `0x00862E90(2)`². After it, it stores 0 as the count, the drained count at `0x02F8F2CC` and its peak at
@@ -348,6 +380,32 @@ calls is returned as it is; when the thread starts, the state becomes 1 and the 
 
 </details>
 
+The thread record is a local: `0x005CC8C0(record, 0x005FE1F0)` fills it, then `0x00607D20` stores 1 at its `+0x18`, the name
+at `+0x20`, the stack size `0x10000` at `+0x08` and the queue at `+0x10`, and `0x005CD1E0(queue, record)` starts the
+thread¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00607DA8`-`0x00607DEF` |
+
+</details>
+
+`0x005CD500` and `0x005CD5E0` call `ResetEvent` and `SetEvent` on the handle at `+0x00` of their argument and return 0
+when the call succeeds. When it fails they take the text of `GetLastError()` with `FormatMessageA` (flags `0x1300`,
+language `0x400`), free it with `LocalFree` and return 9¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005CD504`-`0x005CD558`, `0x005CD5E4`-`0x005CD638` |
+
+</details>
+
 The thread `0x006106A0(queue)` first stores `GetCurrentThreadId()` at `+0x298C`¹
 and calls `0x005C5230(queue + 0x20, "RenderThread", 0x2000)` and `0x005C5230(0x01F2ED08, queue + 0x20)`;
 `0x005C5230` is `xor eax, eax; ret`, so the two calls change nothing. Each
@@ -423,7 +481,8 @@ At exit `0x008ADDE0` stops the thread through
 `0x00610420`, which, while the state is 1, sets it to 2, calls `0x00609720(queue, 0, 0, 0)`, waits for
 the thread¹ and closes the 256 slot events and the two handles (`0x005CD700`,
 `CloseHandle`). It then closes the handles of the four records, clears `0x02CE6FC0` and runs the
-members' destructors.
+members' destructors. The four `0x10`-byte records are at `0x02CE6F80`: one whose flag byte `+0x08` is set is closed
+with `0x005CD700` and the flag cleared².
 
 <details>
 <summary>Where in the code</summary>
@@ -431,6 +490,19 @@ members' destructors.
 | | Code |
 |---|---|
 | ¹ | `0x005CD330` |
+| ² | `0x008ADE00`-`0x008ADE2B` |
+
+</details>
+
+The destructors are `0x0016D6A0`, a bare return, run directly or through the array walker `0x00809054`, except `0x006BA860`
+on the member at `0x02CE4740`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008ADE31`-`0x008ADE92` |
 
 </details>
 
@@ -441,7 +513,8 @@ a time.
 
 For opcode `0x2F` `0x0060A410` builds a three-qword frame on its stack: the context, the address of a local and
 the qword at the block's `+0x10`, the posted value itself¹, and calls `block+0x08` with it². `0x001F4A10` takes the device as
-`context + 0x18C0`³ and tail-jumps the command's slot 1 with it⁴.
+`context + 0x18C0`³ and tail-jumps the command's slot 1 with it⁴. When `0x00624660` gives no
+device, `0x001F4A10` returns without calling the command⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -452,6 +525,7 @@ the qword at the block's `+0x10`, the posted value itself¹, and calls `block+0x
 | ² | `0x0060A8BD`-`0x0060A8D6` |
 | ³ | `0x00624660` |
 | ⁴ | `0x001F4A35` |
+| ⁵ | `0x001F4A21`-`0x001F4A24`, `0x001F4A39` |
 
 </details>
 
@@ -487,6 +561,38 @@ the word `+0x8890`. It returns the device².
 |---|---|
 | ¹ | `0x006C8775`-`0x006C8803`, `0x006C8852`, `0x006C8859` |
 | ² | `0x006C884F` |
+
+</details>
+
+`0x00615ED0(block)` returns the block after these stores¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00615EE9`-`0x00615FEA` |
+
+</details>
+
+- Rasterizer: `+0x00` 0, `+0x04` 3, `+0x08` 1, `+0x0C` to `+0x18` 0, `+0x1C` 1, `+0x20` 0, `+0x24` 1 and `+0x28` 0.
+  The 1 at `+0x24` is stored last, over the zero qword at `+0x24`¹.
+- Depth-stencil: `+0x2C` 1, `+0x30` 1, `+0x34` 2, `+0x38` 0, the word `+0x3C` `0xFFFF`, and the dwords 1, 1, 1, 8
+ ² at `+0x40` and again at `+0x50`. `+0x60` is a zero qword.
+- Blend: eight `0x20`-byte entries from `+0x68` to `+0x167`. Each starts with the dwords 0, 2, 1, 1³ and
+  continues with the dwords 2, 1, 1 and the byte `0x0F`; the three bytes after that byte, the entry's `+0x1D` to
+  `+0x1F`, are copied from stack bytes the function does not write⁴.
+- The four state pointers `+0x168` to `+0x180` and the byte `+0x188` are 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00615F09`, `0x00615FEA` |
+| ² | `0x00D56070` |
+| ³ | `0x00D56060` |
+| ⁴ | `0x00615F2D`-`0x00615FBA` |
 
 </details>
 
@@ -529,7 +635,47 @@ CreateGeometryShader, `+0x78` CreatePixelShader and `+0xB8` CreateSamplerState.
 `0x1` the rasterizer state at `+0x168` and, from the same description with fill mode 2 (wireframe), a second at
 `+0x170`; with bit `0x2` the blend state at `+0x180`; with bit `0x4` the depth-stencil state at `+0x178`. `0x0061C550`
 names these objects, all but the wireframe state at `+0x170` (`"BlendState"`, `"DepthStencilState"`, `"RasterState"`
-and the buffer names above). `0x00624C30` passes all bits for each of its eight blocks.
+and the buffer names above). `0x00624C30` passes all the bits for each of its eight blocks.
+
+`0x0061DE20` returns 9 when a device create call fails or leaves the state pointer null¹ and 0 otherwise². The
+device is the object at `+0x108` of the block `0x005FD050` returns; the rasterizer states come from its slot `+0xB0`
+with the description at state `+0x04`, the blend state from slot `+0xA0` with `+0x60` and the depth-stencil state from
+slot `+0xA8` with `+0x2C`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0061DE76`-`0x0061DE88`, `0x0061DEEF`-`0x0061DEFF`, `0x0061DF35`-`0x0061DF47`, `0x0061DF8E`-`0x0061DF9C`, `0x0061DFCE` |
+| ² | `0x0061DFAF` |
+
+</details>
+
+The wireframe description is a `0x28`-byte copy of `+0x04` with its first dword set to 2¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0061DEA9`-`0x0061DEC9` |
+
+</details>
+
+`0x0061C550(object, -, name, value)` does nothing for a null object or a null name. It copies the name to a stack
+buffer, adds an underscore and the 16 upper-case hex digits of the value, highest byte first, and calls the object's
+vtable slot `+0x28` with the 16-byte identifier at `0x01CC7190`, the GUID {429B8C22-9188-4B0C-8742-ACB0BF85C200} that
+Direct3D calls `WKPDID_D3DDebugObjectName`, the length of the name plus 17, and the buffer¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0061C586`-`0x0061C65F` |
+
+</details>
 
 `0x006DA850(batcher)` empties the batcher at `+0x880`: it clears the dword `+0x08` and the vertex
 count word `+0x8010`. `0x006C9CD0` calls it at the end of the build and the scene end `0x006C9B20`
@@ -564,6 +710,18 @@ field differs from its committed copy, among them:
 The commit `0x006C8920` copies the `0x190`-byte block at `+0x208` to `+0x398` (`0x006CACA0`, after
 `0x0062BA30` on the old copy) and every pending field to its committed copy, and picks the shader
 pair `+0x190`/`+0x198` from `+0x110` to `+0x148` by the flag `+0x851` and the word `+0x852`.
+
+`0x0062BA30(block)` releases the four state objects `+0x168`, `+0x170`, `+0x180` and `+0x178`, in that order, each
+through its vtable slot `+0x10` when it is not null, and zeroes each pointer¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0062BA3F`-`0x0062BA9C` |
+
+</details>
 
 `0x006DA470(batcher, type, vertices, n, indices, m)` appends an indexed draw:
 
@@ -620,6 +778,44 @@ The others used are `+0x030`, `+0x038`, `+0x040`, `+0x048`, `+0x058`, `+0x078`, 
 `+0x0D8`. The 0x7FE0-byte staging area holds 682 vertices of 0x30 bytes, the same batch size the
 GS replay uses.
 
+The four forwards jump to `0x00627E60` (`+0x098`), `0x006285C0` (`+0x0A0`), `0x00628620` (`+0x0A8`) and `0x00628520`
+(`+0x0B0`) with the state description `+0x208` as the object¹. The one
+slot of the second vtable, `0x006C88A0`, steps the object pointer back by 8 and jumps to the scene end `0x006C9B20`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006CAB47`, `0x006CABF7`, `0x006CAC07`, `0x006CABE7` |
+
+</details>
+
+`0x006C88B0`, while the byte `+0x208F0` is set, calls slot `+0x168` of the immediate context (`[this + 0x848] + 0x110`)
+with 1 and `this + 0x20900`, runs `0x00629680(this + 0x208, byte +0x20920)` and clears the byte. In every case it then
+copies the dword `+0x208` to `+0x20934` and zeroes `+0x208`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006C88B6`-`0x006C890B` |
+
+</details>
+
+Slot `+0x160`, `0x006CB540`, calls slot `+0x78` of the immediate context with the buffer
+`[this + 0xA8 + 8 x [this + 0xB0]]` and 0, zeroes `+0xB0` and returns the qword `+0xC0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006CB546`-`0x006CB575` |
+
+</details>
+
 Every drawing command (`GiColorRect`, `GiNormal`, `GiPolyGT4T`, `GiPrim`, `GiScreenImage`,
 `GiSprite`, `GiTrans`, `GiTransNz`) calls `+0x78`, then `+0x98`, then `+0x80`. Only `GiColorRect`,
 `GiPolyGT4T`, `GiPrim`, `GiScreenImage` and `GiSprite` take the staging area through `+0x000`;
@@ -635,7 +831,9 @@ Every drawing command (`GiColorRect`, `GiNormal`, `GiPolyGT4T`, `GiPrim`, `GiScr
   `0xDFF` while `0x02EC3ECC` is 0. It stores the first qword of the record `0x002D7FA0(id)` returns
   (from the 0x30-byte table `0x0209E6B0`) at `+0xD0`¹, and the first qword of the
   record `0x002D7EE0(+0xF8)` returns at `+0xD8`² and that record's dword `+8` at `+0xE0`.
-- `GiZNormalOnOff`³ calls `0x00210560` with 0 or `0x70000` by its `+0x08` and sets device
+  - `0x002D7EE0(q)` returns the fixed record `0x0209E680` when bits `0x3F00000` of q are below `0x300000`, and otherwise
+    the record `0x0209E6B0 + ((q >> 37) & 0x3FFF) x 0x30`³.
+- `GiZNormalOnOff`⁴ calls `0x00210560` with 0 or `0x70000` by its `+0x08` and sets device
   state through `+0xA0`, `+0x88` and `+0xA8`.
 
 <details>
@@ -645,7 +843,8 @@ Every drawing command (`GiColorRect`, `GiNormal`, `GiPolyGT4T`, `GiPrim`, `GiScr
 |---|---|
 | ¹ | `0x00864CD3`-`0x00864CD6` |
 | ² | `0x00864CE9`-`0x00864CEC` |
-| ³ | `0x00864D70` |
+| ³ | `0x002D7EE3`-`0x002D7F14` |
+| ⁴ | `0x00864D70` |
 
 </details>
 
@@ -686,6 +885,38 @@ of them their own arm; `0x12` takes the table's exit.
 
 </details>
 
+Opcode `0x01` draws through `0x005FDEA0`¹ and `0x02` through `0x005FE010`². For a block
+with a dynamic object the draw is left out when one of the segment's `0x88`-byte records has a non-zero dword `+0x78`
+and byte `+0x1C`, or when the block's index data block (block `+0x68`, `0x0060A60E`), used if the segment's 16-byte
+record has a non-zero `+0x0C`, has a non-zero dword `+0x70` and byte `+0x0E`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0060A5E6`-`0x0060A665` |
+| ² | `0x0060A69A` |
+| ³ | `0x0060A5EF`-`0x0060A657` |
+
+</details>
+
+Opcode `0x03`, a compute dispatch, fills the next of two `0x70`-byte records at context `+0x28A8`, which take turns by
+the index `+0x2988`, from the block's six qwords `+0x08` to `+0x30`. It sets the pass through `0x00608DD0`, dispatches
+the three group counts at block `+0x40`, `+0x44` and `+0x48`¹, and takes 1 off each counter of the table
+at block `+0x38`², which `0x006007B0` had raised by the number of blocks³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00621F80` |
+| ² | `0x0060A74A`-`0x0060A7F1` |
+| ³ | `0x00600A20`-`0x00600A36` |
+
+</details>
+
 Opcodes `0x05` and `0x06`¹ copy 32 bytes of their payload and call
 `0x00608F20(state, ...)`. It fills the next of two `0x70`-byte records at `0x02CBC590`, picked by the index
 `0x02CB7FC8`, which it then sets to `(index - 1) & 1`, so the two records alternate².
@@ -701,6 +932,37 @@ that differs, or all four when `+0x28` differs³, and passes that mask on⁴.
 | ² | `0x00608F38`-`0x00608F57` |
 | ³ | `0x00608FBF`-`0x00609010` |
 | ⁴ | `0x0060B860`, `0x0060EC80` |
+
+</details>
+
+`0x00608F20(state, a, b, c)` stores `a` at the record's `+0x28`, the four qwords `b` points at in `+0x38` to `+0x50` and
+`c` at `+0x20`¹. With no record bound, `[state]` null, the mask is all four bits and `0x0060B860`
+is not called². With one bound, `0x0060B860` gets the old `+0x28`, the tracker at `state + 0x08`,
+the old record and the mask; when the old `+0x28` differs from `a` it also calls `0x005C5230` and `0x00627140` on the old
+one³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00608F5D`-`0x00608F86` |
+| ² | `0x00608F8A`-`0x00608FBA` |
+| ³ | `0x00609014`-`0x0060903C` |
+
+</details>
+
+Whenever `+0x28` is new, the tracker takes `c` at its `+0x10`, `a` at `+0x18` and the record's `+0x30` at `+0x20`, and
+`0x00629AA0` and `0x00629C70` run for `a`¹. Every call ends with
+`0x0060EC80(a, tracker, record, mask)` and `0x00623180(a, tracker, record)` and stores the record at `[state]`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00608FA6`-`0x00608FB6`, `0x00609041`-`0x00609066` |
+| ² | `0x0060906B`-`0x00609094` |
 
 </details>
 
@@ -779,6 +1041,47 @@ depth target `+0xB58`, and a viewport¹ of the manager's size, or 3,840 × 2,160
 
 </details>
 
+In any capture state but 1, with the dword `+0xC30` equal to 3, `0x00188730` binds the target `+0xB20` alone:
+`0x0060D4F0(device, wrapper, 0)`, then `0x0060D4F0(device, 0, 1)` and `0x0060D4F0(device, 0, 7)`, then
+`0x0060DB50(device, 0)`, and the viewport `0x0060F6B0(device, 0, 0, 0xF00, 0x870, 0)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001887F3`-`0x0018886A` |
+
+</details>
+
+Otherwise `0x00188730` wraps four targets: the scene target `+0xB08 + 8 × [+0xC30]`, `+0xB18`, `+0xB38` and `+0xB58`.
+The first is bound with `0x0060D4F0(device, wrapper, 0)` and the second with `0x0060D4F0(device, wrapper, 1)`; the third
+is bound with index 7 only when `0x005C5230()` answers other than 0 and the dword `+0x18` is 0, and the fourth goes to
+`0x0060DB50`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018887A`-`0x00188923` |
+
+</details>
+
+The viewport of this arm is `0xF00` by `0x870` while the byte `+0xDB8` is not 0 or the dword `+0xC30` is 3, and the
+dwords `+0xAD8` by `+0xADC` otherwise¹. Each arm ends by calling the return stub `0x0016D6A0` on
+every wrapper it made: two in state 1, one in the `+0xC30` = 3 arm and four in the last².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00188928`-`0x0018897E` |
+| ² | `0x001887DE`-`0x001887EE`, `0x00188870`, `0x00188984`-`0x001889AD` |
+
+</details>
+
 ## Layouts
 
 <details>
@@ -844,8 +1147,8 @@ that `0x0060A410` handles, 2 for the 40 it passes to `0x00607410`.
 
 | Column | Holds |
 |---|---|
-| `handler_note` | the whole body of a handler that does nothing: `mov eax,0x17; ret` for `0x0060D760` (8 rows), `xor eax,eax; ret` for `0x005C5230` (`0x2E`), and for `0x12` that its arm is the dispatcher's shared exit; empty on the other 37 |
-| `payload_read` | the block offsets the level-2 arm reads, in the order it reads them, with the payload from `+0x8`; empty on the 7 level-1 rows and on `0x12`, `0x19`, `0x1A` and `0x2E` |
+| `handler_note` | the whole body of a handler that does nothing: `mov eax,0x17; ret` for `0x0060D760` (8 rows), `xor eax,eax; ret` for `0x005C5230` (`0x2E`), and for `0x12` that its arm is the dispatcher's shared exit; for `0x01`, `0x02` and `0x03` what the handler does; empty on the other 34 |
+| `payload_read` | the block offsets the level-2 arm reads, in the order it reads them, with the payload from `+0x8`, and for `0x01`, `0x02` and `0x03` the range the level-1 arm reads; empty on the other 4 level-1 rows and on `0x12`, `0x19`, `0x1A` and `0x2E` |
 | `render_emitters` | the functions that write the opcode into a block they take straight from the device ring (ring at context `+0x50` to `+0x58`, cursor `+0x60`), separated by commas; empty on 30 rows |
 
 </details>

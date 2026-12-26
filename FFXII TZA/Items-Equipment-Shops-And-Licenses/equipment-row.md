@@ -201,17 +201,18 @@ Reach is in tenths (`0x00309300` at `0x0030938B`); the recipe is the plain Attac
 `0x003861FD`, [Weapon formulas](../Damage-And-Battle-Formulas/weapon-formulas.md)); the augment is the one the item gives
 (`0x0030FED0` at `0x003100EF`, [Augments](../Damage-And-Battle-Formulas/augments.md)).
 
-Most combat readers do not test the group: they read the weapon fields of the main-hand item, stats `+0x50`. They
-read the element, status chance and statuses from the off-hand item instead when the weapon's `+0x11` is 23 or
-above as an unsigned byte¹. That includes the -1 of two-handed weapons, whose
-off hand is empty, so they fall back to the weapon's own fields.
+Most combat readers do not test the group: they read the weapon fields of the main-hand item, stats `+0x50`. They read
+the element, status chance and statuses from the off-hand item instead when the weapon's `+0x11` is 23 to 26 as an
+unsigned byte, the ammunition weapons¹. The -1 of two-handed
+weapons is outside that range, so they use their own fields. With 23 to 26 and an empty off hand the fields are 0;
+nothing falls back to the main hand.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0038BEDE`, `0x0038FA54`, `0x00384D09` |
+| ¹ | `0x0038BEDE`-`0x0038BF32`, `0x0038FA54`, `0x00384D09`-`0x00384D5C` |
 
 </details>
 
@@ -353,8 +354,8 @@ is compared.
 - Changing `+0x24` changes nothing: no code reads it.
 - A weapon's damage formula is `+0x19`; its element `+0x1E`; its on-hit statuses `+0x1F` and `+0x20`.
 - The class `+0x09` decides how the game reads `+0x18`-`+0x1A`: a row moved to another group changes meaning.
-- To let a two-handed weapon take a shield, set its `+0x11` to 18. A value of 23 or above, or -1, makes combat read
-  the element and statuses from whatever is in the off hand.
+- To let a two-handed weapon take a shield, set its `+0x11` to 18. A value of 23 to 26 makes combat read the element
+  and statuses from whatever is in the off hand.
 - Bonuses that every item can carry, stats, held statuses, immunities and elements, live in the bonus record, so
   two rows can share one record.
 

@@ -185,8 +185,25 @@ level = int(start + (end - start) * frame / duration) * strength    (integer div
 ```
 
 The larger of that and the level already there is kept, the frame counts up, and at the duration the track moves
-to the next pair. A pair with duration 0 ends its track, and a slot whose two tracks have both ended goes to state
-4.
+to the next pair. A pair with duration 0 ends its track, and a slot whose two tracks have both ended goes to state 4.
+The product with the strength is converted to an integer toward zero (`cvttss2si`, `0x0035B062`, `0x0035B0F0`) before the
+signed compare with the output word and the store¹. `0x0035AF20` never
+reads its argument: `ecx` is first used after the load from `0x02EC0B61`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0035B066`-`0x0035B070`, `0x0035B0F4`-`0x0035B0FE` |
+| ² | `0x0035AF3D` |
+
+</details>
+
+So a pair of duration d gives the d values from frame 0 to d - 1, and the next pair's level is never reached. Pattern
+1, `15:155 0:160`, sends 155 to 159, three steps each. The step after that only finds the end and sets state 4. When
+one call runs many steps, the words keep the highest value of all of them, also from a slot that has ended by then.
+`0x0035AE30` sends the words before it frees ended slots, and freeing does not clear them.
 
 ### Pausing
 

@@ -92,6 +92,19 @@ element¹.
 
 </details>
 
+`0x007AD460(align, size, tag)` asks the driver heap `[0x02EAD0B0]` for `size + align + 0x17` bytes and answers 0 when the
+heap gives 0. At the block's start it writes `0x5EAD5EAD`, the tag at `+0x04` and the total at `+0x08`. It answers
+`(block + 0x17 + align) & ~(align - 1)` and stores the block's own address in the 8 bytes before that answer¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AD46F`-`0x007AD4C5` |
+
+</details>
+
 `mcr `, `epsp`, `eps ` and `curv` build nothing. `mcr ` is read where it lies each time a macro runs¹,
 `epsp` and `eps ` each time a preset is applied², and `curv` by the curve binders.
 
@@ -281,6 +294,78 @@ The constructor zeroes `+0x10`-`+0x47`, `+0x50`-`+0x51`, `+0x58`-`+0x6B` and `+0
 
 </details>
 
+The pass `0x007AA770(category, seconds)` first advances the ramps. The volume-change flag starts as the byte `+0x50` and
+the pitch-change flag as `+0x51`, and both bytes are cleared¹. For each
+volume ramp whose active byte `+0x20` is not 0 it raises the elapsed time `+0x10` by the seconds; at or past the
+duration `+0x14` it stores the duration there and clears the active byte. The pitch ramps go the same way².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AA79A`-`0x007AA7A5`, `0x007AA805`-`0x007AA80D` |
+| ² | `0x007AA7AF`-`0x007AA863` |
+
+</details>
+
+A volume ramp that was active sets the volume-change flag and a pitch ramp the pitch-change flag¹. It then takes the seconds off the pause fade `+0x68` and stores 0 when the result is below 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AA7DA`, `0x007AA83A` |
+| ² | `0x007AA865`-`0x007AA87B` |
+
+</details>
+
+It takes the category's volume¹ and pitch² and walks the handle list from the node at `+0x28`,
+the list of the shared category `+0x58` when there is one³. A node's handle `+0x20` is resolved
+by its low byte: 2 with `0x007B44C0`, 8 with `0x007B77E0`, 9 with `0x007B7FD0`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A9F40` |
+| ² | `0x007A9D30` |
+| ³ | `0x007AA87F`-`0x007AA8A4` |
+| ⁴ | `0x007AA8B8`-`0x007AA8F4` |
+
+</details>
+
+When the object's slot 24 answers this category's index `+0x60`, it gets the volume through slot 5 when the volume
+changed and the pitch through slot 6 when the pitch changed¹. The walk goes on to the node's
+next `+0x10` and ends at a node whose in-use bit, bit `0x1` of `+0x1C`, is clear².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AA901`-`0x007AA936` |
+| ² | `0x007AA939`-`0x007AA947` |
+
+</details>
+
+A node whose handle has another type, or resolves to no object, is taken out when its slot number `+0x18` is 0 or
+more, below the capacity `+0x10`, and names a node in use: the pass unlinks it, clears its in-use bit, puts it at the
+head of the free chain `+0x20`, lowers the count `+0x14` and goes on to the node that followed it¹. When the slot number fails those tests the walk takes the same node again². The pass answers 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AA94C`-`0x007AA9D3` |
+| ² | `0x007AA956`-`0x007AA96E`, `0x007AA9D7` |
+| ³ | `0x007AA9E8`, `0x007AAA16` |
+
+</details>
+
 A category's bytes `+0x52`-`+0x57` and `+0x6C`-`+0x6F` are written only by the `0x88`-byte clear in `0x007AAA40`¹ before `0x007A96F0` runs, and read by no instruction; nothing fixes their width.
 
 <details>
@@ -434,6 +519,33 @@ class through the jump table at `0x007ACCF0`⁶.
 
 </details>
 
+Before any element is read, `0x007AC4F0(mixer, parameters)` fills a block for the voice set-up `0x007AEF30`: 48,000, 8,
+the parameters' dwords `+0x00` and `+0x0C`, the `bus ` count, the dwords `+0x04` and `+0x08` and the byte `+0x10`¹. A negative answer ends the builder with -1 before any element, port 2, the HCA mixer and the
+two closing calls². Every other path answers 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AC67D`-`0x007AC6C3` |
+| ² | `0x007AC6C8`-`0x007AC6CF`, `0x007ACCA5` |
+| ³ | `0x007ACCC2` |
+
+</details>
+
+`0x007ADA30(element, out, i)` gives effect record i at `E + u32[table + 4 * i]`, E being the bus element and the table
+placed as above, with no test of i, and writes `out` as the pair (`0x01CB47D0`, address)¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007ADA34`-`0x007ADA6F` |
+
+</details>
+
 `0x007AD950(chunk, out, i)` gives bus element `i` by the same rule, with `B = C + u16[C + 0x02]`:
 
 ```python
@@ -460,6 +572,38 @@ The shipped `bus ` has version 2, `B = C + 0x10` and one offset, `0x20`.
 | `name` | read in place through bus `+0x30` |
 | effect record `+0x01` type | the class built, through the jump table `0x007ACCF0` (`0x007AC883`-`0x007AC89B`); the bus build reads no other byte of the record |
 
+The bus of a version-0 chunk gets its voice from `0x007AE930(bus 0 +0x08, 0, 0, 1.0, 1)`¹. For
+each element the builder takes the table slot `busIndex` with no test of the index². A send is
+sixteen bytes on the builder's stack: the target bus's voice, read from that bus's `+0x08`, and the level³. The stack has room for five sends and for five effect interfaces.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AC6DE`-`0x007AC6FE` |
+| ² | `0x007AC770`-`0x007AC774` |
+| ³ | `0x007AC7C8`-`0x007AC7DC`, `0x007AC816`-`0x007AC826` |
+
+</details>
+
+An effect whose block cannot be had takes no slot, like a type that builds nothing¹. The slot
+an effect takes is the next free one, so the built effects sit together from `+0x10` on². The
+`Compressor`'s builder also gets what `0x007AED00` answers, as a float³. An `EmptyEffect` is
+filled in place: the vtable `0x01CB4690` and the interface vtable `0x01CB46D8` at `+0x08`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007ACA52`-`0x007ACA5C` |
+| ² | `0x007ACA5E`-`0x007ACA6C` |
+| ³ | `0x007AC94E`-`0x007AC95D` |
+| ⁴ | `0x007AC8BA`-`0x007AC8CE` |
+
+</details>
+
 The root bus reads no sends¹. A send takes the voice the target bus has at that moment², and a bus's voice is 0 until its own element has been built³. The voice of a bus with sends
 is made by `0x007AEC10`:
 
@@ -481,6 +625,50 @@ is made by `0x007AEC10`:
 | 3 | `0x007E0130` fills the voice: the interface list goes to `+0x90`, eight bytes each, and the send list to `+0x38`, sixteen bytes per send (`0x007E0184`-`0x007E01A2`; the store at `0x007E0198` runs after the source pointer has moved on `0x10`), with no test of any entry. | `0x007E0153`-`0x007E0173` |
 
 A send to a bus whose element comes later is therefore copied in as a null voice.
+
+`0x007E0130(voice, a, sends, send count, interfaces, count)` also keeps `a` at the voice's `+0x30`, the interface count
+at `+0xB0` and the send count at `+0x88`¹. It then allocates two buffers with
+`0x007AD460(0x10, 4 * 0x007AECE0(), 1)` and keeps them at `+0xB8` and `+0xC0` without testing them². It answers 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E0142`-`0x007E0175` |
+| ² | `0x007E01A4`-`0x007E01D5` |
+
+</details>
+
+The root bus's voice is made by `0x007AE930(out, interfaces, count, level, 1)`, and the builder stores the answer in bus
+0's `+0x08`¹. Any other bus calls `0x007AEC10(bus +0x08, sends, send count, interfaces, count)`,
+which stores the voice through its first argument².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007ACAAE`-`0x007ACAD8` |
+| ² | `0x007ACB06`-`0x007ACB1A`, `0x007AECA5` |
+
+</details>
+
+`0x007AEC10` works under the critical section `0x02EAD188`. It builds the voice from the pool block with `0x007DFF20` and
+does not stop for an empty pool: it calls `0x007E0130` with the null voice¹. The second argument
+it gives `0x007E0130` is a block from the pool `0x02EAD200`². It then links the voice into
+`0x02EAD2D0` with `0x007AF380` and answers 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AEC43`-`0x007AEC88` |
+| ² | `0x007AEC63`-`0x007AEC6F` |
+| ³ | `0x007AEC8D`-`0x007AECB3` |
+
+</details>
 
 #### The bus object
 
@@ -505,6 +693,19 @@ clears them² and stores the pointers³:
 | `+0x10` | `void*[4]` | effects | the built effects in record order; slots past the last stay 0 | `0x007AC642`-`0x007AC66A`; `0x007ACA67` |
 | `+0x30` | `void*` | name | the bus name in the copy | `0x007AC79B` |
 | `+0x38` | `AudioParameterRamp[5]` | levels | ramp k is the level of output k: the root bus's own level, or `send0` (when present) and then each send target in order; each ramp has vtable `0x01CB44A0` and is cleared (`0x007AC600`-`0x007AC61C`), and a level ramp gets start 0, target the level, duration 0, curve 0, not active, not limited | `0x007ACAEC`-`0x007ACAFE`; `0x007ACB50`-`0x007ACC1F` |
+
+The bus table comes from `0x007AD550(8 * count, 0)` and is not tested¹. A bus whose `0x128` bytes
+cannot be had leaves a null slot, and the store of its voice field that follows goes through that null².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AC574`-`0x007AC59D` |
+| ² | `0x007AC5D7`, `0x007AC620`-`0x007AC636` |
+
+</details>
 
 An effect takes only its type from the file. `0x007AC4F0` sets its byte `+0x10` to 1¹ and hands its interface
 `+0x08` to the bus voice; its settings come from `eps ` when a preset is applied: `0x007AD240` finds the effect's block in
@@ -624,7 +825,8 @@ return result  # 0x007B42CB, 0x007B430C
 - An instruction whose two lengths add up to 0 runs again at the same offset on every pass: unless it is `0x01`, the
   macro never ends, as nothing counts the passes.
 - Before the loop, the macro returns 0 for a sound waiting for its bank (slot 38, `0x007B31C9`-`0x007B31D5`) and for
-  N = 0³, and -1 for N at or above the count⁴.
+  N = 0³, and -1 for N at or above the count⁴. It also returns 0 for a second argument that is
+  not 0, 1 or 3, and for 3 with a record below version `0x0E`⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -635,6 +837,23 @@ return result  # 0x007B42CB, 0x007B430C
 | ² | `0x007B3F4B`-`0x007B3F54`, `0x007B3E3B`-`0x007B3E44`, `0x007B3EDB`-`0x007B3EE4` |
 | ³ | `0x007B322C` |
 | ⁴ | `0x007B326F` |
+| ⁵ | `0x007B3213`-`0x007B3220`, `0x007B433A` |
+
+</details>
+
+The macro element comes from `0x007AE1A0(chunk, out, N)`¹. The selection is the list `0x02EAD570`: the start
+empties it² and, inside the critical section `0x02EAD4C8`, appends each qualifying sound of the sound list
+with `0x007AF380(list, 0, sound)`³. The walk of the sound list ends at a node whose in-use bit is
+clear.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B32C0` |
+| ² | `0x007B6AA0` |
+| ³ | `0x007B32F3`-`0x007B336C` |
 
 </details>
 
@@ -663,6 +882,21 @@ the selection² and one that passes stays, so an empty selection stays empty.
 |---|---|
 | ¹ | `0x02EAD590` |
 | ² | `0x007B2880` |
+
+</details>
+
+A filter takes a failing sound out with `0x007B2880(selection, the node's slot number)` and goes on to the node's next
+only when that answers 0 or more; on a negative answer it tests the same node again (`0x007B34AD`-`0x007B34C6`, the same
+in every filter). After a passing sound it ends when the node's in-use bit is clear¹. `0x15`
+reads the bank through `0x007BD8D0(sound)` and releases what slot 5 gave with `0x007CF580`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B34C8`-`0x007B34D2` |
+| ² | `0x007B391A`-`0x007B394E` |
 
 </details>
 
@@ -718,6 +952,65 @@ compares `f32` values (`ucomiss`/`comiss`, `0x007B2C5B`-`0x007B2C8B`); their mod
 | `0xAA` | `0x007B41C7` | with `+0x06` = 0, pauses every selected sound with fade `+0x08` (command `0x0C`, `0x007A8590`); any other `+0x06` does nothing (`0x007B41E3`) |
 | `0xAB` | `0x007B424D` | with `+0x06` = 0, resumes every selected sound with fade `+0x08` (command `0x0D`, `0x007A7A20`); any other `+0x06` does nothing (`0x007B4265`) |
 
+In `0xA0` every stop is `0x007A84A0(handle, fade, -1)` with the handle the sound's slot 22 gives¹. With selector 2 the quietest starts at 99999.0² and a selected sound takes it
+only when its volume is below; the new sound is refused when its own volume is below the lowest found³. With selector 3 the farthest starts at 0.0 and the new sound is refused when its own
+`distance` value is above the highest found⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B3D51`-`0x007B3D7B` |
+| ² | `0x01CB4D28` |
+| ³ | `0x007B3DF3`-`0x007B3E44` |
+| ⁴ | `0x007B3E97`-`0x007B3EE4` |
+
+</details>
+
+So with an empty selection selector 2 refuses any new sound quieter than 99999.0 and selector 3 any new sound whose
+`distance` value is above 0. When the new sound is not refused and no selected sound took the measure, nothing is
+stopped¹. A selector above 3 does nothing². `0xA2`, `0xA7`, `0xA8` and
+`0xA9` do nothing when `0x007AAA20` gives no category for `+0x06`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B3E49`, `0x007B3EE9` |
+| ² | `0x007B3E8F`-`0x007B3E91` |
+| ³ | `0x007B3F7E`, `0x007B4127`, `0x007B416C`, `0x007B41AC` |
+
+</details>
+
+`0x007A84A0(handle, fade, v)` reads the handle's low byte as its type. A handle of 0 answers `0x82000000`. Types 2, 8
+and 9 take a command from `0x007AB460`, store `0x0B` at its `+0x00`, the handle at `+0x08`, the fade at `+0x10` and `v`
+at `+0x14`, and post it with `0x007AB550`. Type 7 takes one from `0x007BAD60`, stores `0x0A`, the handle and the fade,
+with no `+0x14`, and posts it with `0x007BAE50`. Any other type answers -1, and a negative answer of `0x007AB460` or
+`0x007BAD60` is returned with nothing posted¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A84BE`-`0x007A8565` |
+
+</details>
+
+The state getter `0x007BD9A0` answers 3 for a state `+0x54` of 7, tested first; then 4 for a `+0x58` of 2; then 1 for
+state 1, 0 for state 0 and 2 for any other state¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007BD9A0`-`0x007BD9C7` |
+
+</details>
+
 Every action from `0xA0` to `0xAB` first compares the number of selected sounds¹ with `+0x05` by the code
 `+0x04`² and does nothing when the test fails. `0xA5` and `0xA6` then take `n`, the count past that
 threshold³:
@@ -748,8 +1041,13 @@ The targets are these:
 - A sound's volume is its record's `+0x0C` times its four ramps `+0x88`, `+0xC8`, `+0x108` and `+0x148`
  ². `0xA3` and `0xA4` are the only calls of `0x007BE4D0`, the setter of the fourth, which
   also clears the ramp's curve pointer `+0x180` and passes curve 0, so the ramp is linear³.
-- The trigger `0x007BD240` hands the start delay `+0x51C` to each sequence it arms⁴.
-- The `default` value `+0x514` is what a switched sound reads for the name `default`⁵.
+  - The sound's `f32` `+0x64` is one more factor of the product⁴, and the record's `+0x0C` counts as 0
+    while the sound's slot 38 answers true⁵.
+  - A ramp with a curve pointer (ramp `+0x38`) takes its curve from `0x007AE260`, running it backwards when the start is
+    above the target⁶; one without takes `0x007A9E50` with the ramp's curve number
+   ⁷.
+- The trigger `0x007BD240` hands the start delay `+0x51C` to each sequence it arms⁸.
+- The `default` value `+0x514` is what a switched sound reads for the name `default`⁹.
 
 <details>
 <summary>Where in the code</summary>
@@ -759,8 +1057,72 @@ The targets are these:
 | ¹ | `0x007A9F40` |
 | ² | `0x007BDBFC`-`0x007BDCD2` |
 | ³ | `0x007BE4D4`-`0x007BE4EB` |
-| ⁴ | `0x007BD317`, `0x007E7300` |
-| ⁵ | `0x007BDA63` |
+| ⁴ | `0x007BDCD8` |
+| ⁵ | `0x007BDBD6`-`0x007BDBEE` |
+| ⁶ | `0x007BDC10`-`0x007BDC8C` |
+| ⁷ | `0x007BDC92`-`0x007BDCC1` |
+| ⁸ | `0x007BD317`, `0x007E7300` |
+| ⁹ | `0x007BDA63` |
+
+</details>
+
+The start step `0x007BD120(sound)` works by the state `+0x54`. In state 1 or 2 it runs the sound's macro,
+`0x007B31A0(sound, 0)`, and a result of 4 stores state 7 and answers 0¹. In states 1 to 3 it
+looks up the category of the record's byte `+0x06`²: a null category stores state 7 and answers -1. It
+adds the sound with `0x007A9A10(category, handle +0x18)`: a negative answer stores state 7 and answers -1, 1 stores
+state 7 and answers 0, and 2 stores state 3 and answers 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007BD126`-`0x007BD14D` |
+| ² | `0x007AAA20` |
+| ³ | `0x007BD14E`-`0x007BD1AC` |
+
+</details>
+
+It then takes the bank of the handle `+0x20`¹. When the bank's slot 1 answers 2 it calls
+`0x007E4D50(bank, sound)`, and a negative answer stores state 4 and answers 0; so does a `+0x58` of 2². Otherwise it runs its own slot 43, stores state 5 and, when the pointer `+0x38` is not null,
+calls that object's slot 1 with the value `+0x40`; it answers 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B2470` |
+| ² | `0x007BD1AD`-`0x007BD1FD` |
+| ³ | `0x007BD1FF`-`0x007BD22A` |
+
+</details>
+
+`0x007BD5E0(sound)` answers -1 while the bank's slot 3 answers false, and also when the sound's own slot 38 answers true¹. Otherwise the key is `(param << 16) | number`: `param` the `u16` `+0x0A` of the record that
+the bank's slot 5 gives, `number` the sound record's `u16` `+0x08`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007BD5E6`-`0x007BD620` |
+| ² | `0x007BD622`-`0x007BD668` |
+
+</details>
+
+`0x007BD6F0(sound, a, b, c)` zeroes the three outputs and then adds into them the present values of the three ramps
+`+0x1B8`, `+0x1E8` and `+0x218`: the target when the duration is 0, else
+`start + curve(elapsed / duration) * (target - start)` with the curve from `0x007A9E50`¹. It
+wraps the first into -1 to 1 by steps of 2 and holds the second and the third between -1 and 1², and answers 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007BD70D`-`0x007BD833` |
+| ² | `0x007BD837`-`0x007BD8B8` |
 
 </details>
 
@@ -789,7 +1151,7 @@ The filters compare a sound's whole number, signed, with `0x007B2BD0` and its fl
 at or above the count logs `[sead][!!error!!]set effect preset number invalid [%d]`². A negative index
 passes that test and resets every bus to its `bus ` chunk values and re-enables every effect³.
 A preset's records set a bus ramp⁴ or switch an effect on or off, and an effect's settings
-come from `eps ` through `0x007ADDC0`, one section per effect type, with block sizes from `0x01CB49A0` and `0x01CB4990`.
+come from `eps ` through `0x007ADDC0`, one section per effect type.
 
 <details>
 <summary>Where in the code</summary>
@@ -803,7 +1165,45 @@ come from `eps ` through `0x007ADDC0`, one section per effect type, with block s
 
 </details>
 
+`0x007ADDC0(chunk, type, index, out)` takes the section at `C + u32[C + u16[C + 0x02] + 4 * type]` and copies the
+section's byte `+0x05` to `out`¹. An index below 0, or at or above the section's byte `+0x04`,
+answers 0; otherwise the block is at `section + u16[section + 0x02] + size * index`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007ADDC4`-`0x007ADDE6` |
+| ² | `0x007ADDE9`-`0x007ADE43` |
+
+</details>
+
+The size by type, 0 to 10, is 0, `0x80`, `0x20`, `0x10`, `0x10`, `0x10`, 0, `0x10`, 0, `0x10`, `0x20`: the first eight
+from `0x01CB49A0` and `0x01CB4990`, the last three as constants¹. The type is not tested, and the
+eleven sizes are a list on the function's stack.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007ADDF7`-`0x007ADE2A` |
+
+</details>
+
 `0x007ADE50` gives one preset, `0x007ADF10` one of its effect records and `0x007ADA80` one of its bus records.
+`0x007ADA80(preset, out, i)` gives bus record i at `D + u16[D + 0x08] + 0x10 * i`, D being the preset, with no test of
+i, as the pair (`0x01CB4840`, address)¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007ADA80`-`0x007ADAA3` |
+
+</details>
 
 ### Events
 
@@ -829,8 +1229,9 @@ chunk no `EventData` is built⁵.
 
 </details>
 
-Command `0x33` starts an event¹: `0x007EE910` builds the `Event` and `0x007EE990` sets it running (state 1) and runs its first step. `0x007EEA00(event, seconds)` counts its wait
-down and then runs commands until one waits. A command has a header length at `+0x01`, an opcode at `+0x02` and a
+Command `0x33` starts an event¹: `0x007EE910` builds the `Event` and `0x007EE990` sets it running (state 1)
+and runs its first step; with a null element it stores state 2 and runs none. `0x007EEA00(event, seconds)` counts its
+wait down and then runs commands until one waits. A command has a header length at `+0x01`, an opcode at `+0x02` and a
 payload length at `+0x04`:
 
 <details>
@@ -852,6 +1253,33 @@ payload length at `+0x04`:
 | `0x200`-`0x205` | category volume, pitch, pause, resume and the two byte pairs |
 | `0x300` | applies an effect preset |
 | `0x301` | sets a bus value |
+
+`0x007EE910(event)` writes the vtable `0x01CB97B0` at `+0x00` and `0x01CB4920` at `+0x10` and clears the state `+0x08`, the
+qwords `+0x18` and `+0x20`, the wait `+0x28`, the byte `+0x2C` and the dword `+0x30`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007EE912`-`0x007EE93B` |
+
+</details>
+
+`0x007EE990(event, arg)` keeps the argument's qword `+0x00` at event `+0x20` and its qword `+0x10`, the element, at
+`+0x18`. With a null element it stores state 2 and answers -1 with no step run¹. Otherwise it
+stores state 1, clears `+0x28`, `+0x2C` and `+0x30` and answers what `0x007EEA00(event, 0.0)` answers. Either way it
+writes `0x01CB4910` at the argument's `+0x08`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007EE996`-`0x007EE9B4` |
+| ² | `0x007EE9B7`-`0x007EE9E9` |
+
+</details>
 
 Reading past the element's total size prints "Event::Update exceeded TotalCommandSize" and ends the event.
 
@@ -1006,6 +1434,23 @@ constant 48,000².
 |---|---|
 | ¹ | `0x007ACC6B`-`0x007ACC9B` |
 | ² | `0x007AC691` |
+
+</details>
+
+After the elements the builder makes port 2 with `0x007AE930(mixer +0x18, 0, 0, 1.0, 2)` when the parameters' byte
+`+0x10` is not 0¹ and calls `0x00121000`². The HCA mixer's block is four dwords: the
+channels, `0x007AECE0()`, `0x007AECE0()` again and the rate, handed to `0x007DCD70`³. The last call
+is `0x007AF550`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007ACC41`-`0x007ACC61` |
+| ² | `0x007ACC66` |
+| ³ | `0x007ACC72`-`0x007ACC9B` |
+| ⁴ | `0x007ACCA0` |
 
 </details>
 

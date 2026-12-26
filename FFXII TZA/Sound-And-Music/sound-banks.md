@@ -93,8 +93,68 @@ their own number, and `se007` by id 1. The index file is read into a block¹ and
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | A block already registered adds one to the use count at `+0x0E`, and the new copy of the file is freed. |   |
-| 2 | A new block takes a free record, marks it in the bitmap at `0x02AEF3F0`, and is passed to `0x002DEF00(slot & 0x3F, file)`, which builds a `SebAudioBank` through `0x001DBD20`, `0x00210B60` and `0x0021B430`. | `0x003A1650` |
+| 2 | A new block takes a free record, clears the record's bit in the bitmap at `0x02AEF3F0` (`0x003A0DD3`-`0x003A0DE8`; `0x003A1650` sets it once the bank is built), and is passed to `0x002DEF00(slot & 0x3F, file)`, which builds a `SebAudioBank` through `0x001DBD20`, `0x00210B60` and `0x0021B430`. | `0x003A1650` |
 | 3 | `0x00223AD0` reads the index, stores the block registry slot at bank `+0x3C` and the block number at `+0x38`, and opens the block's `.win.sab`. | `0x00223CB1`-`0x00223D05` |
+
+`0x003A0C90` walks the block list while the record's block `+0x04` is not above the new block, a signed compare, and
+keeps the last record it passed¹. When that record holds the same block it raises `+0x0E` by
+one and answers the handle with bit `0x80000000` clear². Otherwise the new record is linked
+after it, or after the list's head when no record was passed.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003A0CC0`-`0x003A0CE0` |
+| ² | `0x003A0D05`-`0x003A0D19` |
+
+</details>
+
+The new record is unlinked from the free list with `0x003A1750`. It gets the block at `+0x04` and the qword `0x10000` at
+`+0x0C`: state 0, permanent 0, use count 1 and `+0x10` = 0¹. The answer is the handle with bit
+`0x80000000` set².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003A0DBB`, `0x003A0DCA` |
+| ² | `0x003A0DEA` |
+
+</details>
+
+`0x00223AD0(bank, slot, block, load id, index)` first calls `0x00223A20(bank)`. For each present slot it takes a 10-byte
+node from `0x00220CD0(0x00221710())` and files it in the bank's map at `+0x58` under the slot's number: it looks the
+number up from the root `+0x70`, adds a map entry with `0x001FB470` when there is not one, and stores the node at the
+entry's `+0x28`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00223B9D`-`0x00223C50` |
+
+</details>
+
+After the slots it stores the first 16 bytes of the index at bank `+0x40`, the load id at `+0x28` and state 1 at
+`+0x30`¹. The file request comes from `0x002120E0(0x002125E0())`: dword `+0x00` = 1, the callback
+`0x00222200` at `+0x08`, the bank at `+0x10`, byte `+0x18` = 1, the name copied to `+0x20` and the address of bank
+`+0x50` at `+0x120`². It is queued with `0x002121C0(manager, request, flag)`. The flag is 1 when
+`0x0017D930()` and `0x001D6B40(name)` both answer non-zero, else 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00223C76`-`0x00223CA0` |
+| ² | `0x00223CDA`-`0x00223D1B` |
+| ³ | `0x00223D22`-`0x00223D7D` |
+
+</details>
 
 `0x003A1650(file)` answers -1 when the file handle gives no data¹. When `0x003A0C90` answers -1
 or a handle with bit `0x80000000` clear, a block already registered, it frees the file² and answers
@@ -136,7 +196,8 @@ record `+0x10`, the file handle at `+0x14` and state 1 at `+0x0C`, sets the reco
   `0xFFFF`.
 - `0x003A0EA0`, run by `0x0036D890`, walks the records marked in the bitmap `0x02AEF3F0`. A record whose `+0x10` is set
   and for which `0x002DEE90` answers 0 gets state 2 at `+0x0C`, `+0x10` = 0 and its bitmap bit (by `+0x08`)
-  cleared, and its file handle `+0x14` is released² and freed³.
+  cleared, and its file handle `+0x14` is released² and freed³. `0x0036D890` calls `0x00360B50`
+  before `0x003A0EA0` and ends in a jump to the empty `0x0016D6A0`⁴.
 - `0x003A1290(handle)` answers the record's byte `+0x0C` for `0x002E60F0`.
 
 <details>
@@ -147,6 +208,7 @@ record `+0x10`, the file handle at `+0x14` and state 1 at `+0x0C`, sets the reco
 | ¹ | `0x003A1750` |
 | ² | `0x0036D200` |
 | ³ | `0x00369800` |
+| ⁴ | `0x0036D894`-`0x0036D8A2` |
 
 </details>
 
@@ -248,6 +310,8 @@ that word `+0x08` shifted left by 9 plus the slot, with no bound on the slot².
 `0x003A11F0(slot)` builds the same id without the `0x00267330` test, for `0x00249CA0`. `0x003A1100` and `0x003A1070` build ids
 from the blocks at `0x02AEF400` and `0x02AEF404`. Both answer -1 while `0x02AEF400` is -1¹, which
 happens when block 1's callback `0x003A1330` stores a failed registration there².
+`0x003A1070` also answers -1 when `0x00267330(0)` is not 0³ and when the handle `0x02AEF404` is -1 or
+its record does not match⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -256,6 +320,8 @@ happens when block 1's callback `0x003A1330` stores a failed registration there�
 |---|---|
 | ¹ | `0x003A1106`, `0x003A1076` |
 | ² | `0x003A1344`, `0x003A134A` |
+| ³ | `0x003A108A`-`0x003A1093` |
+| ⁴ | `0x003A1095`-`0x003A10C8`, `0x003A10DB` |
 
 </details>
 
@@ -295,6 +361,19 @@ Effect and sound files carry `SeSep` records that name six-digit banks; 4,318 fi
 calls `0x001DBE60(id, record + 0x10)` for each. `0x0021A040` skips an id already loaded, and `0x00222DC0` stores the id and
 `id / 1000` and copies the record's `u32` and `u8` twice into the bank (`+0x40`/`+0x44`, `+0x45`/`+0x49`).
 
+`0x00222DC0(bank, id, load id, record)` also stores the load id at `+0x28` and state 1 at `+0x30`, and queues the same
+kind of request as the block bank's: callback `0x00222200`, the bank, byte `+0x18` = 1, the name and the address of bank
+`+0x50`, through `0x002121C0(manager, request, 0)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00222E1E`, `0x00222E61`, `0x00222E9C`-`0x00222EEE` |
+
+</details>
+
 The sound records of effect files open their banks through the table of 32 entries of `0x84` bytes at `0x02EBBA00`.
 The effect loader `0x00504060` adds an entry for a kind-1 record and opens its banks, or adds a reference to it¹; an entry holds the kind, a reference count `+0x02`, the bank id `+0x04` and up to 30 play handles:
 
@@ -319,6 +398,48 @@ The effect loader `0x00504060` adds an entry for a kind-1 record and opens its b
 |---|---|
 | ¹ | `0x002DEE80` |
 | ² | `0x002DF050` |
+
+</details>
+
+`0x003D7CE0(kind, id)` answers -1 for an entry it already holds, after raising its count by one, and -1 when all 32
+entries are taken. Otherwise it fills the first entry whose kind word is 0: kind, count 1, id, the 30 handles zeroed
+and `0x00181DD0()` stored at `+0x80`, and answers the entry's index¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003D7D00`-`0x003D7DA2` |
+
+</details>
+
+`0x00504060(node, payload)` first frees the node's old block `+0x28`¹ and, when the old id `+0x14` is not 0
+and the kind byte `+0x18` is 1 or 3, calls `0x003D7F30(kind, id)`². It copies the payload's size
+`+0x00` to node `+0x10`, the id `+0x04` to `+0x14` and the kind byte `+0x08` to `+0x18`, allocates the size³, keeps the block at `+0x28` and copies the bytes from payload `+0x10`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003697F0` |
+| ² | `0x00504075`-`0x005040B6` |
+| ³ | `0x0036A100` |
+| ⁴ | `0x005040BB`-`0x005040FE` |
+
+</details>
+
+Kind 3 calls `0x003D7CE0(3, id)`. Kind 1 calls `0x003D7CE0(1, id)`; unless the answer is -1 it runs
+`0x002DF070(block, size - 4)`, keeps the result at node `+0x2C` and calls `0x002DEE90(-1)`¹. The
+function answers `payload + 0x10 + 2 * size`: the size is added at `0x0050410A` and again at `0x00504161`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00504117`-`0x00504154` |
 
 </details>
 
@@ -369,6 +490,36 @@ through `0x0032E620`¹. Both requests carry the handle
 
 </details>
 
+The two completions are the same code. Each locks the language's buffer with `0x0036A0B0`, sizes it with `0x0036C100` and
+calls `0x002DF450(slot, bank, data, size, language)`: the slot is the record's signed byte `+0x01`, raised by 2 when
+byte `+0x02` is not 0, and the bank is the `i16` at `+0x14`¹. The answer
+goes to `+0x08` for `jp` and `+0x04` for `us`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036EA36`-`0x0036EA6F`, `0x0036EAF6`-`0x0036EB2F` |
+
+</details>
+
+An answer of 0 frees the buffer¹, zeroes its handle and sets the state byte to 3. Any other answer sets
+state 3 only when the other language's field is not 0². A handle of -1
+is read as a null record. `0x001DC130` passes its five arguments on to the method `0x002111F0` of the manager `0x00210B30()`
+gives³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00369800` |
+| ² | `0x0036EA74`-`0x0036EA96`, `0x0036EB34`-`0x0036EB56` |
+| ³ | `0x001DC14E`-`0x001DC16A` |
+
+</details>
+
 `0x0036F000` answers 1 only when no record of either table is in state 1 or 2, so every voice load has finished.
 
 ### What names each bank
@@ -401,6 +552,22 @@ chocobo mode and `0x5B` in summon mode ([Music](music.md)).
 | | Code |
 |---|---|
 | ¹ | `0x003EAA70` |
+
+</details>
+
+`0x00222740(bank, track, load id)` takes a reader from `0x00220C70(0x00221710())` into bank `+0x48`, stores the load id at
+`+0x28`, the track at `+0x50` and state 1 at `+0x30`, builds the name with `%s%03d%s` and `.win.mab`¹ and gives it to the reader with `0x00225C40`². It takes the sound object from
+`0x00221D10(bank)` and calls `0x007A4B30(sound + 8, [reader + 0x08], 0x100000, reader, 8, sound)`, then
+`0x00225590(sound, track)`, `0x002255A0(sound, 1)` and `0x00225580(sound, 1)`. It ends with state 2 and `0x00212A70(load id)`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00908940`, `0x00908930` |
+| ² | `0x00222771`-`0x002227EF` |
+| ³ | `0x002227F4`-`0x0022286B` |
 
 </details>
 
@@ -484,6 +651,45 @@ The records the game reads in a sound bank's `snd ` chunk:
 | `+0x04` | `u8` | playable | 0 makes `0x007A8CF0` refuse the sound (`0x007A8DE3`); 1 in every playable shipped sound |
 | `+0x08` | `u16` | number | the number `0x007A8F40` matches when an id carries bit `0x40000000` (`0x007A8F94`-`0x007A8F9D`); equal to the record's position in every block and voice bank |
 
+`0x007A8CF0(handle, number)` runs inside the critical section `0x007B24F0()` gives. It answers 0 when `0x007B2470` finds no
+bank for the handle or the bank's method `+0x20` answers 0¹. A bank whose dword `+0x48` is 1 is
+a sound bank: its method `+0x28` gives the file and `0x007CFB30` the `snd ` chunk. With the file's flag bit `0x1` the
+answer is whether entry 0's `playable` byte is not 0, whatever the number².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A8D1A`-`0x007A8D52` |
+| ² | `0x007A8D94`-`0x007A8DB2` |
+
+</details>
+
+Without it a negative number, or one at or above the chunk's count `u16 +0x04`, answers 0, and any other the number's
+`playable` byte¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A8DB8`-`0x007A8DEB` |
+
+</details>
+
+Any other bank is read as music through its method `+0x30` and `0x007D0580`. From version 2 with flag bit `0x1` every
+number is present; otherwise a number is present when it is 0 or more and below the chunk's count `u16 +0x04`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A8E28`-`0x007A8E49` |
+
+</details>
+
 The music header fields that name its sections (the readers are on [Interactive music](interactive-music.md)):
 
 | Offset | Type | Name | Meaning |
@@ -494,10 +700,13 @@ The music header fields that name its sections (the readers are on [Interactive 
 
 A section header gives its name offset at `u16 +0x02` and its name length at byte `+0x04`.
 
-A material record holds its header size at `u16 +0x02`, the channels at byte `+0x04`, the codec at `+0x05`, the
-rate at `u32 +0x08` and the loop region at `+0x0C`-`+0x10` (`0x007EBAD0`, [Sound engine](sound-engine.md)). The
-codec header's size follows at `u32 +0x14` and the sample data's size at `+0x18`; in every shipped material the
-header, the codec header and the data end exactly at the next material or at the file's end.
+A material record holds its header size at `u16 +0x02`, the channels at byte `+0x04`, the codec at `+0x05`, the rate
+at `u32 +0x08` and the loop region at `+0x0C`-`+0x10` (`0x007EBAD0`, [Sound engine](sound-engine.md)). The codec
+header's size follows at `u32 +0x14` and the sample data's size at `+0x18`; in a `.sab` bank the header, the codec
+header and the data end exactly at the next material or at the file's end.
+
+In a music bank that end is rounded up to 16 bytes: of the 348 music materials 49 need no padding and 299 have 2 to 14
+zero bytes, 2,490 in all. So find a material through the offsets of the `mtrl` chunk, not by adding up the sizes.
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
@@ -505,7 +714,7 @@ header, the codec header and the data end exactly at the next material or at the
 | `+0x08` | `i16` | block | the number in the file name |
 | `+0x0A` | `i16` | slotCount | 128 |
 | `+0x0C` | `u32` | fileSize | the file's length |
-| `+0x10` | `i32[128]` | slotOffset | each slot's offset, counted from `+0x210`, the end of this table; -1 for an empty slot |
+| `+0x10` | `i32[128]` | slotOffset | each slot's offset, counted from `+0x10 + 4 * slotCount`, the end of this table, `+0x210` for 128 slots (`0x00223BBA`-`0x00223BC5`); -1 for an empty slot |
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
@@ -592,7 +801,7 @@ Reorchestrated section 1 and OST section 2.
 |---|---|
 | `section_0_original`, `section_1_reorchestrated`, `section_2_ost` | the name each section header gives (name offset `u16 +0x02`, length byte `+0x04`); the same as `section0` to `section2` of sound-music-bank-files.tsv on all 116 rows |
 | `material_per_version` | the material each version plays, the material `u16 +0x04` of its section's one layer, written `Original 0, Reorchestrated 1, OST 2`; that form on 94 rows, `Original 2, Reorchestrated 1, OST 2` on 15, `Original 2, Reorchestrated 2, OST 2` on 6 and `Original 0, Reorchestrated 2, OST 2` on 1 |
-| `seconds_per_version` | the playing time of each version's material in seconds, in the same form; on all 116 rows the three add up to `material_seconds` of the bank in sound-music-bank-files.tsv |
+| `seconds_per_version` | the length of all coded frames of each version's material in seconds, in the same form; on all 116 rows the three add up to `material_seconds` of the bank in sound-music-bank-files.tsv |
 | `versions_with_one_sample_data` | the versions that play the same material: `Original and OST` on 15 rows, `Original and Reorchestrated and OST` on 6, `Reorchestrated and OST` on 1; `-` on the 94 rows where the three versions play three materials |
 | `material_no_version_plays` | the material numbers that no version's layer names: `0` on 15 rows, `0, 1` on 6, `1` on 1, 28 materials in all; `-` on 94 rows |
 | `same_sample_data_in_other_banks` | for each version whose material holds the same sample data as a material of another bank, `Version (material m) = track T material n`, entries separated by `; `; filled on 20 rows, `-` on 96 |
@@ -651,6 +860,21 @@ attack line, each later variant plays the line before its Japanese counterpart, 
 
 </details>
 
+`0x00224F10(controller, a2, variant, pan, volume, language)` loads the language with `0x00224C40`, calls `0x00222050` and
+takes a sound object from `0x00221D60`. It gives it `0x00225580(sound, a2)`, the variant with `0x002257D0`,
+`0x00225590(sound, 1)`, `0x002256E0(sound, 8)`, `0x00221C70(controller, sound, 0)`, `0x002256F0(sound, pan, 0)` and
+`0x002257E0(sound, volume, 0)`. A non-zero answer of the play `0x007A78B0(sound + 8, 0.0, 0.0, -1)` sets
+`0x00225590(sound, 2)`. It ends in a jump to the controller's method `+0x50` with the sound¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00224F39`-`0x00224FF0` |
+
+</details>
+
 ### Files nothing loads
 
 The `.orb.sab` banks and `shout64` and `shout65` are Unused, because a limit in the code stops them. The other
@@ -687,7 +911,7 @@ tables of Layouts and Shipped data.
 | `music_name` | in sound-music-bank-files.tsv, the name at the header's `nameOffset`: `music` and the track in three digits (`music007`) on all 116 rows |
 | `section0`, `section1`, `section2` | in sound-music-bank-files.tsv, the names of sections 0, 1 and 2, the same as the three section columns of music-versions.tsv |
 | `sound_name` | in sound-se-bank-files.tsv, the name of the six-digit bank's one sound, the same as its file name without `.win.sab` (`se001001`) on all 4,097 six-digit banks; empty on the 248 block banks |
-| `material_seconds` | in the music, SE and voice tables, the playing time of the bank's HCA materials added together, in seconds to two decimals; one material's time is the frame count of its `fmt` chunk times 1,024, divided by its rate. Music banks 24.02 to 1,342.91, block banks 3.20 to 511.04, six-digit banks 0.11 to 153.81, `.win.sab` voice banks 4.31 to 7.94; empty on the 132 `.orb.sab` voice banks, whose materials use codec 4 |
+| `material_seconds` | in the music, SE and voice tables, the length of all coded frames of the bank's HCA materials added together, in seconds to two decimals; one material's length is the frame count of its `fmt` chunk times 1,024, divided by its rate, with the samples the decoder drops at the start and the end still in it ([Sound engine](sound-engine.md)). Music banks 24.02 to 1,342.91, block banks 3.20 to 511.04, six-digit banks 0.11 to 153.81, `.win.sab` voice banks 4.31 to 7.94; empty on the 132 `.orb.sab` voice banks, whose materials use codec 4 |
 | `referenced_by` | in the music table, each source that names the track, separated by `; `: `music table N runs` and `music table N rungs` (the music table's runs and ladder rungs), `<verb> N calls in N scripts` for each loading verb (`musicread`, `musicplay`, `setnowmapmusicno`, `musicphraseplay`, `musicreplay`, `musicplaysync`, `musiccrossplay`, `musiccrossplay_22f`), `game-over task (0x003EF3D0, 0x003EF42C)` on track 7, `chocobo mode 0x5A` on track 90 and `summon mode 0x5B` on track 91 with the code that sets them, and `event <script> (local variable set to <track>)` on tracks 104, 109, 115 and 208; empty on tracks 24, 25, 43, 106 and 112 |
 | `referenced_by` | in the block table, `charseinfo blockN: N rows (...)`, the `charseinfo` field (`block0`, `block1` or `block2`) that names the block, with the first codes of those rows, on 217 rows; `start-up block N (...)` with the addresses of the code on `se000`, `se002` and `se007`; empty on the 28 blocks of Files nothing loads |
 | `referenced_by` | in the voice table, `charseinfo voiceBank: N rows (...)` with the first codes of those rows, or `bestiary voice_bank: N rows`, both on 4 rows, separated by `; `; empty on 80 rows |
@@ -743,6 +967,10 @@ material. A six-digit bank has one material and that word holds other values.
 A track's own number, `u16` `+0x04`, equals its position except in five tracks: position 5 of `se000` holds 124, and
 positions 13 to 16 of `se353` hold 15, 16, 13 and 14. Two materials of `se000`, positions 5 and 123, belong to no
 track. They are the two codec-0 materials.
+
+The game goes by position, not by these numbers: a sound's candidate names a sequence position, the sequence's start
+instruction a track position, and the track a material position ([Sound
+variations](sound-variations.md#playing-a-sequence)).
 
 What names a sound:
 
@@ -804,7 +1032,7 @@ or more, and `bank_used` the state from the bank tables.
 | sounds: `material`, `channels`, `codec`, `rate` | the material's position and its values: codec 7 is HCA and 4 is the `.orb` codec |
 | sounds: `loop_a`, `loop_b` | the loop region, `+0x0C` and `+0x10` of the material, in hexadecimal |
 | sounds: `codec_header_size`, `data_size` | `+0x14` and `+0x18` of the material, in bytes |
-| sounds: `samples`, `seconds` | the HCA header's sample count, and that over the rate to three decimal places; `-` for codec 4 |
+| sounds: `samples`, `seconds` | the HCA header's frame count times 1,024, dropped samples included, and that over the rate to three decimal places; `-` for codec 4 |
 | sounds: `snd_05` to `snd_51` | the `snd ` record's other fields that vary, as stored, the name giving the offset; `snd_0a` is a `u16`, `snd_0c` and `snd_24` `u32` in hexadecimal, the rest bytes |
 | sounds: `seq_28`, `seq_2a`, `seq_2c` | the `seq ` record's fields, as stored: two `u16`, and a `u32` in hexadecimal |
 | sounds: `bank_named_by`, `bank_used` | the `named_by` or `referenced_by` cell and the `used` cell of the bank's row in [sound-se-bank-files.tsv](sound-se-bank-files.tsv) or [sound-voice-bank-files.tsv](sound-voice-bank-files.tsv) |
@@ -826,7 +1054,7 @@ or more, and `bank_used` the state from the bank tables.
 | 2 | `0x007CF6B0` finds a chunk by tag: with version 2 or more it starts the directory after the name, rounded down to 16, plus `dirDelta`, and walks `chunkCount` records of 16 bytes. A tag that is not there gives a null chunk. | `0x007CF6B7`-`0x007CF6D4`<br>`0x007CF6DC`-`0x007CF704`<br>`0x007CF710` |
 | 3 | A chunk's offset is added to the file's base. Nothing compares an offset or `chunkCount` with `fileSize`. | `0x007D05A9` |
 | 4 | The voice path `0x007EDE90` reads `+0x0A` and, when it is 1, passes zero as the front-back pan. | `0x007EE01D`<br>`0x007EE02B`-`0x007EE031` |
-| 5 | `0x00223AD0` checks the index's block number against the one asked for only through `_guard_check_icall`, which does not branch. | `0x00223B53`-`0x00223B5F` |
+| 5 | `0x00223AD0` checks the index's block number against the one asked for only through a call of the empty `0x0016D6A0`, which does not branch. | `0x00223B53`-`0x00223B5F` |
 | 6 | It walks `slotCount` slots, skips an offset of -1, and copies each slot's `u32` and `u8` into a 10-byte node at `+0x00`/`+0x04` and again at `+0x05`/`+0x09`. It reads nothing past the slot's fifth byte. The `SeBlock` string does not occur in the executable, so no code compares the magic. | `0x00223B72` |
 | 7 | The driver reads every record through small wrapper classes, named by their run-time types. A chunk wrapper skips the chunk's name padding (`(byte +0x09 + 0x10) & 0xF0` from version 2) and indexes its offset table at `u16` `+0x02`; the record accessors that check the index refuse one at or past the count `u16` `+0x04`: |   |
 
@@ -863,6 +1091,35 @@ value is `y[k] + 0x007A9E50((x - x[k]) / (x[k + 1] - x[k]), ease[k]) x (y[k + 1]
 | Step | What happens | Where in the code |
 |---|---|---|
 | 8 | A six-digit or block bank whose file cannot be read stops the game. The load thread leaves the bank's data pointer at 0 when the file gives no length, and the completion stores to address 0: `0x00222F9E` for a six-digit bank, `0x00223E1E` for a block bank. | `0x00212293`-`0x0021229E` |
+
+   With data, each completion takes the bank's sound object from `0x00221D10(bank)` and calls
+   `0x007A48C0(sound + 8, data, sound, owner)`, with the bank as the owner for a six-digit bank and 0 for a block bank.
+   It then calls `0x00225590(sound, [bank + 0x38])`, `0x002255A0(sound, 1)` and `0x00225580(sound, 4)` for a six-digit bank
+   or `0x00225580(sound, 2)` for a block bank¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00222F3A`-`0x00222F90`, `0x00223DBA`-`0x00223E10` |
+
+</details>
+
+   On both paths the completion then stores state 2 at `+0x30` and calls `0x00212A70([bank + 0x28])`. When the bank
+   holds a listener, at `+0x60` in a six-digit bank and `+0x98` in a block bank, it ends in a jump to the listener's
+   method `+0x18` with the bank¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00222FA5`-`0x00222FCD`, `0x00223E25`-`0x00223E50` |
+
+</details>
+| Step | What happens | Where in the code |
+|---|---|---|
 | 9 | The six-digit pool holds 256 banks. When every bank is taken and the sweep frees no bank, the take answers 0 and `0x0021A0BF` stores through it at address `0x60`. | `0x00212860`<br>`0x00219A4F` |
 | 10 | A block sound plays only when its slot is in the index, `id & 0x1FF`, the slot is below the bank's sound count and the sound's byte `+0x04` is set; otherwise nothing plays. | `0x002245D3`, `0x0022462A`<br>`0x007A8DB8`-`0x007A8DC6`<br>`0x007A8DE3`<br>`0x00224651` |
 | 11 | `0x00223AD0` reads the slot count as a signed word, so a negative count registers no slots. | `0x00223B72`, `0x00223BBA` |
@@ -929,7 +1186,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00266D10`](../Engine-Core/frame-update-order.md) (on frame update order) | calls | [`0x00263560`](../Scripts-And-Script-Commands/world-lock.md) (on world lock)<br>[`0x002EBE40`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering)<br>[`0x003DAE30`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) |
+| [`0x00266D10`](../Engine-Core/frame-update-order.md) (on frame update order) | calls | [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x002EBE40`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering)<br>[`0x003DAE30`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) |
 
 **Saving, loading and settings** (explained on [frame update order](../Engine-Core/frame-update-order.md), [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md))
 

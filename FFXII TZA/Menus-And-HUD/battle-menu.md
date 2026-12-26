@@ -43,6 +43,20 @@ and keeps a stack of the lists opened in the cursor block at `[0x0209BE80] + 0xA
 
 </details>
 
+`0x0035D660(id)` answers 0 without the call when bit `0x400` of `0x002E0FA0()` is set, when `0x003669D0()` is not 0, or, for
+id 1, when bit `0x1` of `0x022C8060` is clear and the dword `0x022C806C` is 0¹. Otherwise it calls
+`0x0028FD50(id)` and answers 1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0035D668`-`0x0035D697` |
+| ² | `0x0035D699`-`0x0035D6A0` |
+
+</details>
+
 Each widget dispatches through its own tables: the manager answers 21 messages¹, the panel 10² and the list widget 14³.
 
 <details>
@@ -90,7 +104,9 @@ still set⁴.
 
 With no manager there it calls the builder `0x00276650`¹, which builds nothing while `0x00253BA0`
 answers 0 ([Force fight mode](../Engine-Core/force-fight-mode.md), `0x0027668C`-`0x00276693`), and then
-clears bits `0x10` and `0x400` and the word `+0x10FA0`².
+clears bits `0x10` and `0x400` and the word `+0x10FA0`². The call is
+`0x00276650(slot, cursor block, word +0x10F60 | ((request & 0x4) << 5), (request >> 10) & 1, word +0x10FA0)`, the
+request being the dword `+0x10F68`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -99,6 +115,7 @@ clears bits `0x10` and `0x400` and the word `+0x10FA0`².
 |---|---|
 | ¹ | `0x00290DC0` |
 | ² | `0x00290DC7`-`0x00290DD1` |
+| ³ | `0x00290D81`-`0x00290DC0` |
 
 </details>
 
@@ -215,6 +232,100 @@ or lists it¹. An action list keeps the actions of the list's kind byte `+0x1E` 
 
 </details>
 
+`0x00317BC0(action, unit, out)` answers 0, 1 or 3 and, when `out` is not 0, stores a reason there¹. A code other than 0 from `0x00306480(action, the unit's stats +0x698, 0)` answers 0 with that
+code². An action whose item `0x003093D0` gives is not `0xFFFF` and whose count
+`0x00309EC0(item, 0)` is 0 or less answers 0 with reason `0x12`³. Next, a value other than 0 from
+`0x0030E9C0(stats, 0x8800203B)` answers 1 with that value as the reason⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00317C5A`-`0x00317C5F` |
+| ² | `0x00317BEC`-`0x00317BF6` |
+| ³ | `0x00317BF8`-`0x00317C1C` |
+| ⁴ | `0x00317C20`-`0x00317C3D` |
+
+</details>
+
+Last, the code of `0x002FFCF0(action, unit)` is the reason, and the answer is 1 when it is not 0 and 3 when it is 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00317C3F`-`0x00317C58` |
+
+</details>
+
+`0x00318CD0(unit, mode, row, out)` answers 0 to leave the row out, 1 or 2 to grey it and 3 to list it, and stores the
+reason at `out` when that is not 0; the reason starts at `0x2C`¹. The
+gates below are bits of the dword `+0x04` of `[0x02EBF190]`, and a row whose gate bit is clear is left out. Mode 0 goes
+by the row, 0 to `0x13`, through the table `0x00319038`²; rows with no rule answer 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00318CE7`-`0x00318CEF`, `0x00318DB0`-`0x00318DB7` |
+| ² | `0x00318D6C`-`0x00318D82` |
+
+</details>
+
+- Row 0: the answer and reason of `0x00317BC0(0x96, unit, reason)`¹.
+- Row 1, gate `0x1`: greyed with reason `0x17` while bit `0x8` of `0x022C314C` is set; greyed with the value of
+  `0x0030E9C0(stats, 0x8800223B)` when that is not 0; listed when `0x00317C80(unit, 0, 1)` is not 0, else greyed with
+  reason `0x27`².
+- Row 2: listed at once for a unit with bit `0x10` of its first byte whose stats have byte `+0x05` at 0 and byte
+  `+0x04` from `0x1B` to `0x27`³. Otherwise gate `0x40`: greyed with `0x18` while bit `0x10` of
+  `0x022C314C` is set, with the value of `0x0030E9C0(stats, 0x8800203B)`, or with `0x28` when `0x00317C80(unit, 0, 2)` is 0;
+  else listed⁴.
+- Row 3: greyed with `0x19` while bit `0x20` of `0x022C314C` is set, or with the value of `0x0030E9C0(stats, 0x8800203B)`;
+  else listed⁵.
+- Row 5, gate `0x100`, and row 6, gate `0x80`: answer 2 for a unit with no stats, with stats byte `+0x05` not 0 or
+  with byte `+0x04` above 6; else greyed with the value of `0x0030E9C0(stats, 0x8800203B)`, or with `0x29` (row 5) or
+  `0x2A` (row 6) when `0x00317C80(unit, 0, 5 or 6)` is 0; else listed⁶.
+- Row `0xB`: listed, unless `0x003272A0()` gives a unit with bit `0x10` of its first byte whose stats make
+  `0x0030E9C0(stats, 0x8800203B)` answer a value, which greys the row with that value⁷.
+- Row `0xD`: by the byte `0x00254560(5)` answers: 1 lists the row, 2 greys it, any other value leaves it out
+ ⁸.
+- Row `0x12` is listed when a bit of `0x41` is set in the gate dword, row `0x13` when a bit of `0x180` is
+ ⁹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00318D84`-`0x00318D9A` |
+| ² | `0x00318DCD`-`0x00318E0E`, `0x00318D5B`-`0x00318D67` |
+| ³ | `0x00318E13`-`0x00318E39` |
+| ⁴ | `0x00318E3F`-`0x00318EA0` |
+| ⁵ | `0x00318EA8`-`0x00318EE0` |
+| ⁶ | `0x00318EFA`-`0x00318F63`, `0x00318F6D`-`0x00318FCE` |
+| ⁷ | `0x00318FD3`-`0x00319005` |
+| ⁸ | `0x0031900F`-`0x0031902E` |
+| ⁹ | `0x00318D9E`-`0x00318DAB`, `0x00318EE7`-`0x00318EF5` |
+
+</details>
+
+Mode 1 serves rows 0 to 4 with the gate words 2, 4, 8, `0x10` and `0x20` at `0x01EED2B8`: greyed with `0x17` while bit
+`0x8` of `0x022C314C` is set, with the value of `0x0030E9C0(stats, 0x8800223B)`, or with `0x27` when
+`0x00317C80(unit, 1, row)` is 0; else listed¹. Any other mode, and a mode 1 row above 4, answers
+0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00318CFA`-`0x00318D6A` |
+
+</details>
+
 ### The list codes
 
 `0x0031EB20` reads the list code at the block's `+0x00`. Codes 1 to 35 go through the 35 index bytes at `0x0031FBA4` to
@@ -229,6 +340,38 @@ code starts from an empty list: count `+0x40` = 0 and default entry `+0x44` = -1
 | ¹ | `0x0031EB43`-`0x0031EB6F` |
 | ² | `0x0031EB4C` |
 | ³ | `0x0031EB40`, `0x0031EB46` |
+
+</details>
+
+The builder answers the row count `+0x40`, or a negative code:
+
+- -1 for a code with no arm and for an id `0x00322C50` refuses at the start of an arm¹;
+- -2 when the acting handle `+0x08` gives no unit through `0x0031B7E0`, the unit has no stats, or its statuses `+0x3C`
+  and `+0x64` hold a bit of `0x80000003` and `0x00313F60` answers 0²;
+- -4 when `0x002FFCF0(action +0x1C, unit)` is not 0³;
+- -8 for a member byte `+0x2C` above `0x27` under code `0x1D`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031FB63` |
+| ² | `0x0031EC0D` |
+| ³ | `0x0031F283`-`0x0031F293` |
+| ⁴ | `0x0031F878` |
+
+</details>
+
+Bit `0x1` of the block's `+0x48` asks for a list without a member: codes 6 to 9, `0xB` and `0x19` then skip the unit
+and every check that needs one¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031EB71`-`0x0031EB7C`, `0x0031EBF7`, `0x0031ED58`-`0x0031ED87`, `0x0031F8A7`-`0x0031F8B5` |
 
 </details>
 
@@ -260,7 +403,7 @@ code starts from an empty list: count `+0x40` = 0 and default entry `+0x44` = -1
 | `0x18` | the list that action `0x9B` opens, menu kind 9 (`0x0027E2D8`): the builder flags the `0x9B` row with `0x20` (`0x0031F17F`-`0x0031F187`), and the classifier answers 9 for such a row (`0x0027C5AA`); a confirmed row issues action `0x9C`, or `0x9D` for the member's current entry and for Remove (`0x0027C613`-`0x0027C665`) | no rows in the shipped executable: the builder's arm returns the empty list, no instruction stores to the page's row cells or count but the builder's, and the action that opens the list, `0x9B` (with `0x9C` and `0x9D` it issues), is a Reserve row of the action table ([Action list](../Battle-Actions/action-list.md)) | - |
 | `0x19` | the actions of one kind that a member owns: the Party Menu's list panel, magicks (`0x002C3960`), and its four-pane panel, technicks, Quickenings and summons (`0x002C47FF`, `0x002C4972`, `0x002C4E79`) | the id list at `0x0208CD20` for the block's `+0x14`, or at `0x0208CE70` for school `+0x18` ([Action definition row](../Battle-Actions/action-definition-row.md); `0x0031F8ED`-`0x0031F920`) | the list's own count (`0x0031F976`); this arm has no 512 test |
 | `0x1A` | the actors that `0x0046B4C0` lists, for the party list (`0x0035BCC3`) | actor managers 0-2 (`0x0031F5CB`, `0x0031F6FE`) | 512 (`0x0031F620`) |
-| `0x1B` | a party member's foe list: the builder runs it in place of `0xC` and `0x10` (`0x0031F305`) | `0x0046B870`, actor managers 0-2 | 512 (`0x0031F620`) |
+| `0x1B` | a unit's list of the other side: the builder runs it in place of `0xC` and `0x10` for a party-side unit and in place of `0xC` to `0xF` for a unit with stats byte `+0x05` at 1 (`0x0031F2E0`-`0x0031F317`) | `0x0046B870`, actor managers 0-2 | 512 (`0x0031F620`) |
 | `0x1C` | the target list of menu kind 19, and the tab checks at `0x002769F6`, `0x0027C7D8` and `0x0027C9CE` | `0x0046B690`, actor managers 0-2 | 512 (`0x0031F620`) |
 | `0x1D` | the licenses a member owns, for the Party Menu's four-pane panel (`0x002C4B3B`) | bit *n* of the member record's `+0x194` for license node *n* ([Licenses](../Items-Equipment-Shops-And-Licenses/licenses.md); `0x0031F850`-`0x0031F862`) | the node count `[0x02EBF038] + 4` (`0x0031F81F`); 512 (`0x0031F82D`) |
 | `0x1E` | no call in the exe passes this code | no rows: `0x0031F70C` returns the empty list | - |
@@ -269,6 +412,180 @@ code starts from an empty list: count `+0x40` = 0 and default entry `+0x44` = -1
 | `0x21` | no call in the exe passes this code | no rows: `0x0031F70C` returns the empty list | - |
 | `0x22` | a page of the gambit actions ([Gambits screen](gambit-screen.md); `0x0056A930`, `0x0056AF65`) | the grid at `0x0208D308`, page `+0x3C` below `[0x0208D300]` (`0x0031F9AF`-`0x0031F9BF`) | the page width `[0x0208D301]` (`0x0031F9C5`); 512 (`0x0031F9E0`); the first id that `0x00322C50(0x14)` refuses (`0x0031FA10`) |
 | `0x23` | a page of the gambit conditions (`0x0056B1D4`, `0x0056BD0F`) | the grid at `0x0208D318`, page `+0x3C` below `[0x0208D310]` (`0x0031FAA6`-`0x0031FAB2`) | the page width `[0x0208D311]` (`0x0031FAB8`); 512 (`0x0031FAD0`); the first id that `0x00322C50(0xB)` refuses (`0x0031FB00`) |
+
+`0x0031E880(out, max, index)` builds the list of the code `0x00D107D8[index]` with `0x0031EB20` in a local block and copies
+up to `max` of its row ids to `out`, answering how many it copied¹. For
+index 2 it copies a row only when bit `0x10` of `0x02089340` is set and the row's unit, through `0x003588B0` and
+`0x00263E30`, has stats byte `+0x05` equal to 1 and bits `0xE` of byte `+0x18` of its record `+0xE68` equal to 4².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031E8AA`-`0x0031E8C4`, `0x0031E946`-`0x0031E965` |
+| ² | `0x0031E8F6`-`0x0031E944` |
+
+</details>
+
+#### Command rows
+
+For codes 6 to 9, a command table holds two bytes a row, a class byte and the command id; an id of `0xFF` is skipped¹. `0x00D10650` and `0x00D10660` hold the same six rows (0, `0x12`, `0x13`, `0xB`, `0xD`, 3);
+`0x00D1065C` holds 5 and 6; `0x00D10680` holds the class-1 rows 0 to 4 and the class-0 row 2. For class 0, id `0x13` is
+skipped while `0x003135C0` is not 0 and id `0xB` while it is 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031EC50`-`0x0031EC6A` |
+| ² | `0x0031EC70`-`0x0031EC96` |
+
+</details>
+
+Each row starts with its bytes `+0x03` and `+0x04` at 0¹. With a member,
+`0x00318CD0(unit, class, id, reason)` decides: 0 drops the row, 1 sets bit `0x2` and the reason byte `+0x04`, 2 sets
+bits `0x8` and `0x2` with the reason, 3 changes nothing². For a party-side unit (stats byte
+`+0x05` at 0) a 0 from `0x0032A320(block +0x04, stats byte +0x04, class, id)` then sets bit `0x2` with reason `0x2B`³. A class-1 row gets bit `0x4`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031EC5E` |
+| ² | `0x0031ECAD`-`0x0031ECE6` |
+| ³ | `0x0031ECEA`-`0x0031ED1E` |
+| ⁴ | `0x0031ED23`-`0x0031ED29` |
+
+</details>
+
+#### Target rows
+
+The target arm answers -1 when `0x00322C50(0x14, action, 1)` refuses the action `+0x1C`¹. For the
+`0x1B` swap it stores `0x1B` as the code, calls itself and puts the code back². Each candidate
+goes through `0x00322A80(unit, candidate stats, action, a, b, c)`, a being 1 for code `0xE`, b 1 for every code but
+`0x10` and c 1 for codes `0xC` and `0x10`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031F225`-`0x0031F239` |
+| ² | `0x0031F305`-`0x0031F317` |
+| ³ | `0x0031F29D`-`0x0031F2D9`, `0x0031F395`-`0x0031F3C4` |
+
+</details>
+
+A negative answer drops the candidate. Otherwise the row's dword `+0x04` starts at 0; an answer of 0 sets its bit
+`0x2`; 2 marks the row as the pick; 3 marks it when no row is marked yet; 4 stores the row index as the default entry
+`+0x44`¹. The row's dword `+0x00` is the unit's handle `+0x08`, or for code `0xF` byte `+0x04`
+of the member record². At the end a marked row gets bit `0x1` and the
+default entry becomes -2³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031F3CD`-`0x0031F402` |
+| ² | `0x0031F405`-`0x0031F410`, `0x0031F503`-`0x0031F50F` |
+| ³ | `0x0031F52B`-`0x0031F53D` |
+
+</details>
+
+Code `0xF` takes positions 4 to 8 that `0x00322C50(0x17, position, 0)` accepts and whose byte at
+`[0x02EBF190] + 0x5A7E + position x 2` is `0x27` or less; the candidate is the member record
+`[0x02EBF190] + 8 + byte x 0x1C8`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031F435`-`0x0031F495` |
+
+</details>
+
+#### Actor rows
+
+Codes `0x1B` and `0x1C` need the action and the unit as the target arm does; code `0x1A` takes neither¹. After the lister, each handle of `0x0046BA50(m)`, `0x0046BA90(m)` of them, is kept when there is
+no unit or `0x003230E0(unit, stats, action, 1, 1)` is not 0; the stats are those of `0x00263E30(0x003588B0(handle))` while
+bit `0x10` of `0x02089340` is set and 0 otherwise². The row is the handle with a dword `+0x04` of
+0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031F552`-`0x0031F5B9` |
+| ² | `0x0031F5F7`-`0x0031F687` |
+| ³ | `0x0031F689`-`0x0031F69B` |
+
+</details>
+
+The default entry `+0x44` is the row with the smallest value of `0x0031E630`, from 0 up to but not including
+100,000,000.0¹, among the handles for which bit `0x1` of `0x002647E0(handle)` is clear².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00D10824` |
+| ² | `0x0031F54A`, `0x0031F69E`-`0x0031F6D8` |
+
+</details>
+
+#### Other list codes
+
+Codes `0x12` to `0x15` take a slot's unit when bit `0x10` of its first byte is set, it has stats and its statuses pass
+the test of the acting unit above¹; the on-screen codes `0x13` and `0x15` also need
+`0x00322360(unit)` to answer other than 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031F750`-`0x0031F785` |
+| ² | `0x0031F714`-`0x0031F726`, `0x0031F7AE`-`0x0031F7C2` |
+
+</details>
+
+Code `0x19` answers an empty list for a member byte `+0x2C` above `0x27`, for a member record with byte `+0x05` not 0
+and for one with byte `+0x04` above `0x19`¹. The school list is used only for kind 1 with a
+school `+0x18` other than `0xFF`². With a member asked for, an id is kept only when
+`0x00306480(id, record, 0)` answers 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031F882`-`0x0031F8E7` |
+| ² | `0x0031F902`-`0x0031F920` |
+| ³ | `0x0031F930`-`0x0031F95A` |
+
+</details>
+
+Codes `0x22` and `0x23` answer -2 for a member byte above `0x27` and -1 for a page at or past the page count¹. Each row's byte `+0x02` starts at 0. Under `0x22` it takes a value
+other than 0 from `0x00306480(id, record, 1)`, or else from `0x00327A10(id, the block's word +0x38, 1)`². Under `0x23` it is `0xF` when `0x0030B0E0(id)` answers 0, or else a value other than 0 from
+`0x00327A10(the block's word +0x34, id, 0)`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031F982`-`0x0031F9BF`, `0x0031FA7C`-`0x0031FAB2` |
+| ² | `0x0031FA16`-`0x0031FA4C` |
+| ³ | `0x0031FB06`-`0x0031FB3D` |
+
+</details>
 
 ### Row painters
 
@@ -301,6 +618,96 @@ A row whose greyed flag is set is drawn at half brightness: its colour scale `+0
 |---|---|
 | ¹ | `0x0027E60C`-`0x0027E61B`, `0x0027D2BA`-`0x0027D2D3` |
 | ² | `0x0027E782` |
+
+</details>
+
+The three painters `0x00276BE0`, `0x0027D240` and `0x0027BC10` share one shape. With a row count `+0x500` of 0 or less they
+draw the empty row¹. Otherwise they set the
+colour scale `+0x5A`, put the row's text in the page's `+0x1578` and draw with `0x002D8650(widget, 0, 0, page + 0x1550)`²:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00276BEA`-`0x00276C71`, `0x0027D24A`-`0x0027D2B8`, `0x0027BC1A`-`0x0027BCA1` |
+| ² | `0x00276CCB`, `0x0027D323`, `0x0027BD49` |
+
+</details>
+
+- `0x00276BE0`: scale `0x40` for a row whose byte 3 has bit `0x2`, else `0x80`; the text is
+  `0x002B58B0(qword +0x18 of 0x0035D330(0x15, row id), 0)`¹.
+  - On the row with id `0xD` it then draws the ON/OFF mark with `0x00242600`: x is the word `+0x9C` of the widget
+    `[page + 0x1510]` plus `0x01E0C36C`, y is `0x01E0C370`, and the last argument is bit `0x80` of the first dword of the
+    record `0x002732E0(page dword +0x4C8)` gives, 0 with no record².
+- `0x0027D240`: the same scale and text, with class `0x18` in place of `0x15` when the row's byte 3 has bit `0x4`
+ ³.
+- `0x0027BC10`: scale `0x40` for a row whose byte 2 has bit `0x1`, else `0x80`; the text is `menu_command.bin` `0x404`
+  for the id `0xFFFF`, else `0x002B58B0(qword +0x18 of 0x0035D380(1, id), 0)`⁴. After the draw it
+  puts back the scale `+0x5A` and the byte `+0x15EF` it found⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00276C76`-`0x00276CBC` |
+| ² | `0x00276CD0`-`0x00276D1F` |
+| ³ | `0x0027D2BA`-`0x0027D303` |
+| ⁴ | `0x0027BCAB`-`0x0027BD1B` |
+| ⁵ | `0x0027BD53`-`0x0027BD64` |
+
+</details>
+
+`0x0027CE70(page, draw, row)` draws one action line. For an empty list (`+0x500` of 0 or less) it shows text `0x3EA`
+when the page's `+0x4D4` is 3 and `0x7D2` otherwise, kept at `+0x1578`, with the colour bytes `+0x91` and `+0x92` at
+`0x30`, `+0x93` at `0x80` and a pulsing byte `+0x90`, `(int)(32 * 0x00861F0E(0x0208F570 * pi / 30) + 96)` of the frame
+counter `0x0208F570`¹. Otherwise:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0027CE89`-`0x0027CF18` |
+
+</details>
+
+- A row is 8 bytes at `+0x510`: the id, the cost at `+0x02` and the flags at `+0x04`. The draw record's word `+0x5A`
+  is `0x40` for a row with flags bit `0x1` and `0x80` for any other¹.
+- A row with flags bit `0x20` takes its name from `0x0035D380(1, id)`, the id being `0x00273270` of the page's `+0x4C8`,
+  when that is not `0xFFFF`²; every other row takes the name of `0x0035D330(0x14, row id)`
+ ³. `0x002B58B0` gives the text kept at `+0x1578`⁴.
+- When the page's `+0x50C` is 2 the cost is drawn first as that many Mist marks with `0x002D8CB0`; a row named through
+  `0x0035D380` draws none⁵.
+  - Mark i is at the widget's width, less the offset for the cost (`0x0209AC00`, `0x01E0C384`, `0x01E0C388`, `0x01E0C38C` for
+    costs 0 to 3), less `0x01E0C37C`, plus `i x 0x01E0C390`, at the height `0x01E0C380`, 2 more when `0x00254A10()` answers 0
+   ⁶.
+  - Before the marks the picture is looked up in the atlas `[page + 0x1530]`, and the draw record's byte `+0x5C` is
+    set from the entry's byte `+0x0F`: the byte its high nibble picks from the table at the atlas's word `+0x12`, plus
+    its low nibble⁷.
+- For ids `0x9C` and `0x9D`, when `0x00273270` of `+0x4C8` is not `0xFFFF`, the word `+0x5A` is reversed: `0x80` with
+  flags bit `0x1` and `0x40` without, and bit `0x1` also sets the page's byte `+0x15EF` to 6 for this line
+ ⁸. The name is drawn with `0x002D8650`⁹.
+- When `+0x50C` has a bit other than `0x2` the cost follows as a number, `0x0029CB80(0x4694, cost)`, measured with
+  `0x0029CD00` and drawn at the widget's width less the number's width less `0x01E0C378`¹⁰. The byte `+0x15EF` is put back at the end¹¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0027CF64`-`0x0027CF7D` |
+| ² | `0x0027CF81`-`0x0027CFBD` |
+| ³ | `0x0027D10D`-`0x0027D11A` |
+| ⁴ | `0x0027D11F`-`0x0027D12A` |
+| ⁵ | `0x0027CFC2` |
+| ⁶ | `0x0027CFC7`-`0x0027D0FC` |
+| ⁷ | `0x0027CFDA`-`0x0027D07F` |
+| ⁸ | `0x0027D131`-`0x0027D17F` |
+| ⁹ | `0x0027D184`-`0x0027D193` |
+| ¹⁰ | `0x0027CF92`-`0x0027CF9C`, `0x0027D19D`-`0x0027D205` |
+| ¹¹ | `0x0027CF43`, `0x0027D21C` |
 
 </details>
 
@@ -453,7 +860,8 @@ The tab strip `0x0027C870` shows one tab per target list the action allows.
 
 The filter skips, for filter 1, rows with flag bit `0x2` and units whose status words hold KO, Stone or bit
 `0x80000000` (`0x00273710`, mask `0x80000003`), and for every filter units whose byte `+0x0A`¹ has bit `0x4`
-(filter 0) or bit `0x1` (otherwise).
+(filter 0) or bit `0x1` (otherwise). `0x002647E0(handle)` reads the byte from the unit `0x003588B0` gives for the handle;
+a handle that gives no unit answers -1, in which every tested bit is set².
 
 <details>
 <summary>Where in the code</summary>
@@ -461,6 +869,7 @@ The filter skips, for filter 1, rows with flag bit `0x2` and units whose status 
 | | Code |
 |---|---|
 | ¹ | `0x002647E0` |
+| ² | `0x002647E4`-`0x002647F7` |
 
 </details>
 
@@ -518,6 +927,35 @@ matrix, point)` projects a point and divides by its depth; `0x00272250` turns th
 
 </details>
 
+`0x002E9D10(id, out)` writes the position of the unit `0x003588B0` gives for the id, and writes nothing when there is no
+such unit¹. With no slot record at the unit's `+0xC0`, or one whose first dword is -1, it
+writes 0, 0, 0 and 1.0². Otherwise the slot's word picks a `0x740`-byte record of the table at
+`0x022C6F28`, and when that record's dword `+0x284` is not 0, `0x003E5700(record, out)` writes the position; the fourth
+float is then set to 1.0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002E9D19`-`0x002E9D21` |
+| ² | `0x002E9D23`-`0x002E9D77` |
+| ³ | `0x002E9D34`-`0x002E9D62` |
+
+</details>
+
+A slot word of -1 or a zero `+0x284` leaves the first three floats and writes only the 1.0¹. `0x002703F0(v)` returns `x * x + y * y + z * z` of the vector, the squared length².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002E9D3B`, `0x002E9D58`, `0x002E9D77` |
+| ² | `0x002703F0`-`0x0027040E` |
+
+</details>
+
 ### Refreshing an open list
 
 `0x0027D740(page)` rebuilds an open page while its `+0x1528` bit `0x400` is set. On entry it sets the cursor `+0x153C`
@@ -548,8 +986,9 @@ record](../Characters-And-Objects/party-member-status-record.md) gives it¹. The
 
 </details>
 
-1. A command or action list is rebuilt with `0x0031EB20`; an action list (page kind 11) keeps the cursor on the row
-   with the same id, and the cursor is clamped to the last row.
+| Step | What happens | Where in the code |
+|---|---|---|
+| 1 | A command or action list is rebuilt with `0x0031EB20`; an action list (page kind 11) keeps the cursor on the row with the same id, and the cursor is clamped to the last row. A negative answer from `0x0031EB20` sets the row count `+0x500` to 0, and `0x00250270` then runs on the list. | `0x0027D86C`-`0x0027D877`, `0x0027D898`-`0x0027D8A3` |
 
    Such a list also counts as changed for step 4 when the value `0x0027C220` gives for the row under the cursor differs
    from the one before the rebuild¹: for page kinds 6 to 11, a marked row's byte
@@ -595,6 +1034,36 @@ under the camera matrix `0x02AEDDB0`¹; no distance is computed. `0x0035BC50` so
 | | Code |
 |---|---|
 | ¹ | `0x00272A73`-`0x00272AA0` |
+
+</details>
+
+`0x002729A0(list)` does nothing for a row count `+0x40` of 0 or less¹. It copies the rows aside
+and remembers the id of the selected row `+0x44`, or the id `0x0035BAD0()` gives when `+0x44` is negative². After `0x002748E0` the rows are stored in key order, and `+0x44` becomes the new index of the
+row whose id is the remembered one³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002729C4`-`0x002729C9` |
+| ² | `0x00272A2A`-`0x00272A44` |
+| ³ | `0x00272AD7`-`0x00272B10` |
+
+</details>
+
+`0x00249110(out, matrix, points, n)` runs `0x0024AD00`, which stores, for each point p with `q = matrix * p`, the integers
+`(int)(16.0 * q.xyz / q.w)` and, in the fourth dword, 16¹. It then turns the first two dwords
+of each of the `n` results into frame coordinates, `((v - 0x8000) >> 4) + (0x01E0C1D8 >> 1)` for the first and the same
+with `0x01E0C1DC` for the second².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024AD61`-`0x0024AEF5` |
+| ² | `0x00249123`-`0x00249169` |
 
 </details>
 
@@ -745,6 +1214,59 @@ The answer `0x17` also follows the actions `0x9C` and `0x9D` that the classifier
 
 </details>
 
+`0x0027C3D0(out, list, row)` answers `0x16`, the refusal, for a list with a count `+0x40` of 0 or less and `0x1A` for a
+row at or past the count¹. The row is the 8 bytes at `list + 0x50 + row x 8`, and the member is
+the list's dword `+0x08`. The list code at `+0x00` picks the arm through the byte table `0x0027C6B8`²; a code below 6 or above `0x1C`, and every code with no arm, answers 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0027C3D6`-`0x0027C3F8` |
+| ² | `0x0027C40A`-`0x0027C435` |
+
+</details>
+
+- Codes 6 and 9 store `0xFFFF` at `out`, refuse a row whose byte `+0x03` has bit `0x2`, and go by the row id, 0 to
+  `0x14` (`0x0027C437`-`0x0027C462`, table `0x0027C6D0`).
+  - Ids 0 and 4 store action `0x96` at `out` and answer `0x10`¹; id 3 answers 4, id 5 answers
+    6, id 6 answers 7, id 7 answers 5, id `0x12` answers 2, id `0x13` answers 3 and id `0x14` answers `0x14`
+   ². Id `0xB` answers `0x16` when `0x00241A50(1)` is not 0 and `0x1B`
+    otherwise³.
+  - Id `0xD` is the Gambits row above. Every other id answers 0.
+- Code 8, the schools: bit `0x2` of byte `+0x03` refuses; with bit `0x4` clear the answer is `0xF`, with it set the
+  row id plus `0xA`⁴.
+- Code `0xB`, an action list: bit `0x1` of the row's flags `+0x04` refuses⁵. Ids `0x9C` and
+  `0x9D` are issued at once on the member, `0x00311CD0(member, member, id, 0)`, and answer `0x17`
+ ⁶.
+  - Any other id answers 9 when flags bit `0x20` is set⁷; otherwise the id goes to `out` and
+    the answer is 0 when the flags hold all of `0x3C0`, else `0x10` plus bit `0x10` of the flags moved down to bit
+    `0x1`⁸.
+- Codes `0xC` to `0x10` and `0x1A` to `0x1C` refuse a row with bit `0x2` of its flags `+0x04` and answer 0 for any
+  other⁹.
+- Code `0x18` refuses a row with bit `0x1` of byte `+0x02`; otherwise it issues `0x9D` on the member when the row id
+  is `0xFFFF` or equals `0x00273270(member)`, and `0x9C` when it is another id, and answers `0x17`
+ ¹⁰.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0027C464`-`0x0027C472` |
+| ² | `0x0027C47D`-`0x0027C4BD`, `0x0027C532`, `0x0027C542` |
+| ³ | `0x0027C4CD`-`0x0027C4EB` |
+| ⁴ | `0x0027C552`-`0x0027C57B` |
+| ⁵ | `0x0027C584`-`0x0027C58B` |
+| ⁶ | `0x0027C5F2`-`0x0027C608` |
+| ⁷ | `0x0027C5AA`-`0x0027C5AF` |
+| ⁸ | `0x0027C5BF`-`0x0027C5E9` |
+| ⁹ | `0x0027C67A`-`0x0027C690` |
+| ¹⁰ | `0x0027C613`-`0x0027C66F` |
+
+</details>
+
 A new list of the same panel is rebuilt in place and pushed on the stack; a target list opens in a new panel. Cancel
 pops the stack and closes the menu when it is empty¹.
 
@@ -782,6 +1304,52 @@ The menu never asks for the whole party (fan-out 0 at all six call sites). Dismi
 | | Code |
 |---|---|
 | ¹ | `0x0027AB01` |
+
+</details>
+
+The confirmation `0x0027AA70` handles messages 1, 2, 12, 24 and 53 and passes every other one to `0x005C5230`¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0027AAA1`-`0x0027AACF` |
+
+</details>
+
+- Message 1 sets its rectangle from `0x01E0C1D8` and `0x01E0C1DC`, keeps the unit handle, dword `+0x08` of the message, at
+  `+0x494`, and builds the text in a `0x200`-byte buffer with `0x002B4090` from the text `0x002F9860(0x7D0)` and the name
+  `0x00272CB0(handle)`. It then clears bit `0x80` of its `+0x40`, builds the Yes/No child at `+0xC0` with
+  `0x00241BF0(child, record, 0x410)`, attaches it¹ and calls `0x00254740(4)`².
+- Message 2, each frame: once the child is no longer running (`0x00273A20` answers 0) the confirmation releases itself
+ ³.
+  - While bit `0x2` of `+0x490` is clear it asks the menu manager for itself with message `0x28`⁴ and
+    cancels when `0x00265680()` answers 0, when `0x00254550(0x00254500(), the manager's word +0x61C0)` is not 0, or when a
+    pad bit of `0x01E0C2A4` is set in `0x02F9736A`⁵.
+  - The cancel clears bit `0x1` and sets bit `0x2` of `+0x490`, posts message `0x21` with the values 1 and 0, plays
+    sound 3 when only the pad asked for it, and closes the child with `0x00244F00`⁶.
+- Message 12, the child's answer: a value of `0x8100` at `+0x08` sets bit `0x1` of `+0x490` and calls
+  `0x00296B80(0x0028F800())`; any other value clears bit `0x1` and posts message `0x21` with 1 and 0. Both set bit `0x2`
+  and close the child⁷. Message 53 only closes the child⁸.
+- Message 24 calls `0x002544C0(4)` and ends there while bit `0x1` of `+0x490` is clear. With the bit set it issues the
+  action, `0x00311CD0(handle, handle, 0x113, 0)`, plays sound 5 when the answer is negative, asks for the manager with
+  message `0x28` and sets bit `0x40` of the manager's `+0x61CC`⁹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00244960` |
+| ² | `0x0027AC8F`-`0x0027AD3F` |
+| ³ | `0x00245020`, `0x0027ABAD`-`0x0027ABC0` |
+| ⁴ | `0x00275440` |
+| ⁵ | `0x0027ABCA`-`0x0027AC3B` |
+| ⁶ | `0x0027AC41`-`0x0027AC85` |
+| ⁷ | `0x0027AB4B`-`0x0027ABA3` |
+| ⁸ | `0x0027AB9C` |
+| ⁹ | `0x0027AAD9`-`0x0027AB3F` |
 
 </details>
 
@@ -896,6 +1464,108 @@ at `+0x4D8` and becomes the active line `+0x4E0` once that is empty⁴.
 
 </details>
 
+The host `0x002BE490` handles only message 2 and hands every other one to `0x005C5230`¹. On message
+2, when `0x001EDEC0(dword +0xB4)` is not 0, it calls `0x002BF4F0(block, word +0x10F8)` and clears that word on an answer
+of 1; it then runs `0x002BE290` on `+0xAC0` and answers 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BE496`-`0x002BE4A3` |
+| ² | `0x002BE4A8`-`0x002BE4E0` |
+
+</details>
+
+`0x002BF4F0(block, cell)` answers 0 when the text `+0x10D0` is 0¹. Its creation record is the
+block followed, from `+0x10`, by the `0x28` bytes at the block's `+0x10D0`². With a window up
+at `+0x1048` it asks `0x002BFB40` for a new line and answers 0 when that does; otherwise it sets the cell `+0x4E9` and
+bit `0x1` of `+0x4EA`, runs `0x00246AC0` on the waiting line `+0x4D8`, clears `+0x10D0` and answers 1³. With no window it takes the slot of the byte `+0x10C8`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BF52B`-`0x002BF534` |
+| ² | `0x002BF53B`-`0x002BF568` |
+| ³ | `0x002BF56D`-`0x002BF5B5` |
+
+</details>
+
+A slot `0x00273A20` finds busy is closed with `0x00245020` and the answer is 0¹. Otherwise
+`0x00245000(slot, 0x500, 0x002BF690, record)` builds the window, kept at `+0x1048`; the byte `+0x10C8` steps to the other
+slot, `+0x10D0` is cleared, `0x00246AC0` runs on the window and the answer is 1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BF5C1`-`0x002BF5F6` |
+| ² | `0x002BF5FA`-`0x002BF65D` |
+
+</details>
+
+The window `0x002BF690` answers messages 1, 2, 12 and 15 itself and hands the others to `0x005C5230`¹. Message 15 does nothing. Its construct message sets the layouts `0x002735E0(1)` and then
+`0x002735E0(0)` with `0x00247570`, runs `0x002BEFB0(window, 7)` between them, gives a creation record whose `+0x2C` is 0 the
+word `+0x10` of the window's second node, builds the first line with `0x002BFB40` and ends with `0x00247930(window, 0x50)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BF6A5`-`0x002BF6D5` |
+| ² | `0x002BF7D1`-`0x002BF8A0` |
+
+</details>
+
+The construct message also clears bit `0x80` of the window's `+0x40` on entry and again at its end¹. The tick moves the window with `0x002468A0(window, x +0x98, y, 1, 0x96)`. It does not move it while
+`0x02092730` is 2 or `0x16`, or while bit `0x1` of the window's `+0x80` is set².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BF7D8`, `0x002BF8A0` |
+| ² | `0x002BF753`-`0x002BF7BA` |
+
+</details>
+
+`0x002BFB40(window, record)` answers 0 while both a waiting and an active line exist¹, and closes
+a busy slot with `0x00245020`, answering 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BFB58`-`0x002BFB85` |
+| ² | `0x002BFBB8`-`0x002BFBCC` |
+
+</details>
+
+It measures the text¹ with the scale float `+0x28` of the window's second node and fills the record:
+`+0x20` the scale, `+0x24` and `+0x26` the node's words `+0x0C` and `+0x0E` plus the block's words `+0x10FC` and
+`+0x10FE`, which it then clears, `+0x28` the width and `+0x2A` the height²; a second measure is
+added to `+0x28`³. It builds the line with `0x00245000(slot, 0x100, 0x002BF8C0, record)`, keeps it
+at `+0x4D8`, attaches it with `0x00244960(window, line)` and answers 1⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0029CD90` |
+| ² | `0x002BFBFC`-`0x002BFC83` |
+| ³ | `0x002BFCA8`-`0x002BFCB7` |
+| ⁴ | `0x002BFCB2`-`0x002BFCF4` |
+
+</details>
+
 A line whose text is
 wider than its box scrolls: after a hold of 60 frames it moves left by one each frame and wraps, the text drawn
 twice, the second copy one text width plus the width of the gap text `0x00916C28` after the first¹.
@@ -946,6 +1616,22 @@ procedure. `0x002BE290` then closes the window at `+0x570` once its `+0x280` has
 
 </details>
 
+`0x002C0F30(host, slot)` builds the `0x2B8`-byte window with the procedure `0x002C0870` through `0x00245000`, its creation
+record holding the dword `+0x578` and bit `0x4` of `+0x57E`, runs `0x00246AC0` on it and keeps it at `+0x570`¹. With bit `0x2` of `+0x57E` set it sets bit `0x20` of the window's word `+0x280` and copies
+the dword `+0x580` to the window's `+0x298` and the word `+0x57C` to its `+0x294`². It ends by
+clearing bits `0x1` and `0x2` of `+0x57E`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C0F49`-`0x002C0F9E` |
+| ² | `0x002C0F97`-`0x002C0FD0` |
+| ³ | `0x002C0FD7`-`0x002C0FDC` |
+
+</details>
+
 While `0x002BFD20` lays the target window out, `0x002C0760` hides six of its child widgets
 and seven of its parts and sets its height from part 5, and `0x002C03A0` hides the child of part 12.
 
@@ -959,6 +1645,67 @@ The window shows its key `+0x288`: a unit handle, or a party member type when `+
 | ¹ | `0x002BFF3D`-`0x002BFF8F` |
 | ² | `0x002C0AD4`-`0x002C0B12` |
 | ³ | `0x00392A00`, `0x002C08DA`-`0x002C0967` |
+
+</details>
+
+The window handles messages 1, 2, 3, 6 and 15 and passes every other one to `0x005C5230`¹.
+Message 15 sets bit `0x1` of the word `+0x280`². Message 1 sets bit `0x2` of `+0x280` when the qword
+`+0x10` of the message is not 0 and clears it otherwise, keeps the dword `+0x08` as the key `+0x288`, and lays itself
+out with `0x002BEFB0(window, 0x16)`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C0889`-`0x002C08AF` |
+| ² | `0x002C08B9` |
+| ³ | `0x002C09F3`-`0x002C0A2E` |
+
+</details>
+
+Its y `+0x9A` becomes word `+0x06` of its record `+0x58` plus a rise: the value `0x01E0CE94` when `0x004051D0` answers 1
+with a 0 in its output, and 0 otherwise¹. It then takes the layout `0x00916C58`²,
+calls `0x00247930(window, 0xAA)` and `0x002BFD20(window, 1)`³. With bit `0x2` clear,
+`0x00296280(key)` at 0 and `0x00273A00(key)` at 0, it calls `0x00296360(window + 0xC0, key)`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C0A46`-`0x002C0A71` |
+| ² | `0x00247570` |
+| ³ | `0x002C0A63`-`0x002C0A95` |
+| ⁴ | `0x002C0A9A`-`0x002C0ACF` |
+
+</details>
+
+The scratch layout is a `0xC0`-byte widget made with `0x00244F50(0xC0, 0x005C5230, 0)`, laid out with
+`0x002BEFB0(widget, 0)` and released with `0x00245020`. The box is the qword at its `+0x98`, less the window's x `+0x98`
+and y `+0x9A` as read before the rise is added¹. Message 3 draws it with
+the four colours `0x002DD7E0(0x4C)` to `0x002DD7E0(0x4F)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C0A33`-`0x002C0A3F`, `0x002C0AD4`-`0x002C0B12` |
+| ² | `0x002C090C`-`0x002C095B` |
+
+</details>
+
+Message 2, each frame, calls `0x002BFD20(window, 0)` and works the same rise out. When the window's y differs from the
+record's y plus the rise, and bit `0x1` of `+0x80` and bit `0x200` of `+0x40` are both clear, it moves there with
+`0x002468A0(window, x, y, 1, 0x96)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C0971`-`0x002C09E9` |
 
 </details>
 
@@ -1005,6 +1752,20 @@ The party list `0x0029BE50` (`0xB68` bytes, at `[0x0209BE80] + 0x10F78`) draws o
 | MP | `0x0029A8E0` | `+0x2C` |
 | MP bars | `0x0029A930` | `+0x38` over `+0x87` bars; the first `+0x86` bars pulse, with sound `0x48` or `0x49` when that count changes |
 
+`0x00297E10(slot, HP, other)` answers 0 without touching the gauge when HP equals the slot's `+0xE0` and the other value
+equals its `+0xE8`¹. Otherwise it takes the gauge node, qword `+0x30` of the slot's `+0x60`,
+calls `0x0029F4B0(node, the larger of the two)` and `0x00225580(node, HP)`, and answers 1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00297E18`-`0x00297E29` |
+| ² | `0x00297E31`-`0x00297E5D` |
+
+</details>
+
 The battle menu highlights the acting member's slot¹ and clears it². `0x00296AF0` goes to the
 clear itself for a member not in the party list³, and writes nothing when bit `0x8` of `+0xB4A`
 is set and the member's row position equals `+0x15A`⁴; otherwise it stores the member's index
@@ -1032,12 +1793,24 @@ The menu finds members through the party status records at `0x0035BB20(i)`, `0x0
 - `0x00272EE0(handle)` returns the record's type `+0x60`, or 6 when no record of the first four has the handle.
 - `0x00273460()` returns the handle of the first record with flag bit `0x4`, and `0x002734B0()` that record.
 - `0x00273800(handle)` returns 1 when the member's record has flag bit `0x8` clear, that is, when it is in range.
+- `0x0035BB20(i)` answers 0 for an index at or above the signed member count word `0x022C8064`, and `0x022C8080 + i x 0xC0`
+  otherwise¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0035BB20`-`0x0035BB41` |
+
+</details>
 
 ### The boss gauge
 
 The boss gauge `0x00405310` (manager `0x00406A60`, `0x02B62D88`) draws up to two bars from the table at `0x02EC1380`, which
 `0x0031B690` fills every frame with HP and MP. Only `0x00328FF0` registers a unit there, always as entry 0¹, with the class from the spawn row ([Battle unit construction](../Characters-And-Objects/battle-unit-construction.md)).
-The style is one bar for class 1 or 2 and style 2 for class 3².
+The style is one bar for class 1 or 2 and style 2 for class 3². `0x00405100` answers `0xFF` when `0x0031B690`
+answers 0, and style 1 when it answers anything but 1.
 
 <details>
 <summary>Where in the code</summary>
@@ -1046,6 +1819,17 @@ The style is one bar for class 1 or 2 and style 2 for class 3².
 |---|---|
 | ¹ | `0x0023AA04` |
 | ² | `0x00405100` |
+
+</details>
+
+With an answer of 1 it reads the class of entry 0: 1 or 2 gives style 0, 3 gives style 2 and any other class `0xFF`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00405104`-`0x00405142` |
 
 </details>
 
@@ -1058,16 +1842,28 @@ Each bar is a child `0x004061F0` of the gauge's window `[0x02B62D88] + 0xC0`, at
 - `0x00405770(gauge, style)` sets both bars up for a style from the pairs at `0x00D12190`: style 0 uses layout child 0
   and hides bar 1, styles 1 and 2 use children 2 and 3, style 3 children 1 and 2. It reads each value with
   `0x00404F50` (1000 when missing), sets the maximum¹ and redraws.
+  - A child number of -1 in the pair leaves the bar without a child: its `+0xD0` is 0 and bit `0x10` of its `+0x130`
+    is cleared². With a child³ the bit is set, bit `0x1` of the child's `+0x08` is
+    cleared and its words `+0x4A` and `+0x48` go to the bar's `+0x16E` and `+0x170`⁴.
+  - The style goes to the bar's byte `+0x134` and, at the end, to the gauge's byte `+0xC0`⁵.
+  - With a child the value goes to `+0x174` and `+0xE4`, and `+0x118` is zeroed⁶. The redraw
+    depends on the bar's mode `+0xC0`: `0x00407450` for 0, `0x00407720` for 1, and for 3 `0x00225580(child, v)`, v being the
+    value less the maximum `+0xE0` when it is above it⁷. Without a child neither step runs
+   ⁸.
 - `0x00404F50(i, style, cells)` returns entry `i` of the value table `[0x02B62D88] + 0xE8` (count `+0xE3`, 0x18 bytes
   each). For style 2 it cuts entry 0 into 50 cells: `cells = current x 51 / max`, 51 counted as 50. Bar 0 then
   gets the part inside the current cell, bar 1 the cell count as a width `cells x 6 - 2` of 298.
+  - For every other style it stores 0 at `cells` when that is not 0, and answers 0 with no manager or for an index at
+    or above the count⁹. For style 2 it answers 0 with no manager, no entry or no
+    table¹⁰. The division is done in floats, `(int)(current / max * 51.0)`, with a maximum of 0
+    or less taken as 1 and a negative result as 0¹¹.
 - `0x004060B0(bar, open, b)` does nothing while the bar's `+0x130` bit `0x1` is set. Otherwise it shows the bar
- ². With `open` it sets that bit, starts the 25-frame count `+0x17A`, keeps `b` at `+0x13A` and zeroes the
+ ¹². With `open` it sets that bit, starts the 25-frame count `+0x17A`, keeps `b` at `+0x13A` and zeroes the
   50 cells `+0x13C`; a segmented bar (`+0x130` bit `0x100`) also plans a ramp of 50 cells over 25 frames. Without
   `open` it marks all 50 cells lit (9).
 - `0x004058E0(bar, start)` runs the opening or closing each frame: the value widget grows by the square of the eased
-  step³, or a segmented bar widens cell by cell⁴. When a closing run ends the bar is
-  released⁵.
+  step¹³, or a segmented bar widens cell by cell¹⁴. When a closing run ends the bar is
+  released¹⁵.
 - `0x004068B0(bar, value)` takes a new value, ends a running ramp at it and sets the flash timer `+0x178`:
   - with `+0x130` bit `0x40` the timer is 40 when `+0x136` is 0, else 8 with cell `+0x137` of `+0x13C` set to 10;
   - with bit `0x80` it is 1 when `+0x136` is 0, else 8 with the cell before `+0x137` set to 1; bit `0x20` is set in
@@ -1076,9 +1872,17 @@ Each bar is a child `0x004061F0` of the gauge's window `[0x02B62D88] + 0xC0`, at
     40 divided by its size, at least 1).
 - `0x00406770(bar, on)` re-reads the value when shown, and `0x00406DD0(gauge, on)` records the state in `+0xC8` bit `0x20`
   and passes it to every shown bar (`+0x130` bit `0x10`).
-- `0x00405C20` draws a bar: the number⁶ and, for a segmented bar, up to 49 cell frames in batches of 16
- ⁷. A lit cell's state counts 1 to 8 while the first sprite fades out, then 9 to 17 while
-  the second fades in, wrapping to 9⁸.
+  - `0x00406770` does nothing for a bar of 0. With `on` not 0 and the opening count `+0x17A` running it calls
+    `0x004058E0(bar, 1)`¹⁶. With `on` at 0 it goes straight to the last step below¹⁷.
+  - With `on` not 0 and the count at 0 it zeroes the flash timer `+0x178`, ends a ramp (`+0x118` not 0: `+0x114` takes
+    it, `+0x124` takes `+0x120` plus `+0x11C`, `+0x128` becomes 1.0), clears bits `0xE0` of `+0x130`, and passes the
+    value from `0x00404F50`, 0 when missing, to `+0x174` and `0x00408140`¹⁸.
+  - For style 2 with `+0x136` equal to 1 it then sets each of the 50 cells `+0x13C` to 9 below the cell count `+0x137`
+    and to 0 from it on¹⁹. In every case bit `0x20` of the bar's `+0xD8` is set to the low bit
+    of `on`²⁰.
+- `0x00405C20` draws a bar: the number²¹ and, for a segmented bar, up to 49 cell frames in batches of 16
+ ²². A lit cell's state counts 1 to 8 while the first sprite fades out, then 9 to 17 while
+  the second fades in, wrapping to 9²³.
 
 <details>
 <summary>Where in the code</summary>
@@ -1086,13 +1890,28 @@ Each bar is a child `0x004061F0` of the gauge's window `[0x02B62D88] + 0xC0`, at
 | | Code |
 |---|---|
 | ¹ | `0x004073B0` |
-| ² | `0x00246AD0` |
-| ³ | `0x00248F40` |
-| ⁴ | `0x004076B0` |
-| ⁵ | `0x00245020` |
-| ⁶ | `0x0029E840` |
-| ⁷ | `0x002D9DB0`, `0x002DAC70` |
-| ⁸ | `0x002D8D10` |
+| ² | `0x004057B0`-`0x004057D8` |
+| ³ | `0x00394690` |
+| ⁴ | `0x004057BA`-`0x0040580F` |
+| ⁵ | `0x004057DF`, `0x004058BB` |
+| ⁶ | `0x00405820`-`0x00405859` |
+| ⁷ | `0x0040585F`-`0x00405894` |
+| ⁸ | `0x004057E6`-`0x004057E9` |
+| ⁹ | `0x00404F58`-`0x00404F7B`, `0x004050AF` |
+| ¹⁰ | `0x00404F91`-`0x00404FB8` |
+| ¹¹ | `0x00404FBE`-`0x00404FFC` |
+| ¹² | `0x00246AD0` |
+| ¹³ | `0x00248F40` |
+| ¹⁴ | `0x004076B0` |
+| ¹⁵ | `0x00245020` |
+| ¹⁶ | `0x00406790`-`0x0040679F` |
+| ¹⁷ | `0x0040678A` |
+| ¹⁸ | `0x004067A9`-`0x00406831` |
+| ¹⁹ | `0x00406836`-`0x0040687D` |
+| ²⁰ | `0x00406889`-`0x00406896` |
+| ²¹ | `0x0029E840` |
+| ²² | `0x002D9DB0`, `0x002DAC70` |
+| ²³ | `0x002D8D10` |
 
 </details>
 
@@ -1140,6 +1959,17 @@ The verbs reach the gauge through one-jump stubs:
 | HUD show (`0x0035D1B0`) | `0x004052D0` | reopens it (`0x00246AD0`) when bit `0x4` is set |
 | pause mask `0x0215F1B3` | `0x00404D70`, `0x00404DC0` | sets or clears `+0xC8` bit `0x80` ([Script gauges](script-gauges.md)) |
 
+`0x00405270` and `0x00405150` do nothing while `0x02B62D88` is 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00405277`, `0x0040515B` |
+
+</details>
+
 ### Overhead HP gauges
 
 `0x002C7660` gives each unit a gauge kind, 0 for a party member, 1 or 2 for other units, and `0x002C8310` draws it when
@@ -1152,6 +1982,20 @@ the unit's byte `+0x17` bit `0x2` and the HUD's bit are set. The step is `min(HP
 |---|---|
 | ¹ | `0x002C8398`-`0x002C83A1` |
 | ² | `0x002C5F90` |
+
+</details>
+
+`0x002C5F90(kind, step)` takes `t = (step + 1) / 26.0` and, for each of four channels, `min + (int)((max - min) * t)`.
+The four minima are consecutive dwords, at `0x01E0CEF8` for kind 0, `0x01E0CED8` for kind 1 and `0x01E0CF18` for kind 2, and
+the four maxima follow them at `+0x10`. The answer packs the channels with the first in the low byte and the fourth in
+the high byte; any kind other than 0, 1 and 2, a negative one too, answers 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C5F90`-`0x002C6170`, `0x002C5FA6` |
 
 </details>
 
@@ -1234,8 +2078,85 @@ The label widths come from a pre-pass, `0x00273E30`, which scene and action code
 |---|---|---|---|
 | `+0x00` | `u16` | id | action id (class `0x14`) |
 | `+0x02` | `u16` | cost | MP, Mist charges or item count |
-| `+0x04` | `u16` | flags | bit `0x1` greyed, mask `0x3C0` the targets the action needs |
-| `+0x06` | `u8` | reason | `0x002FFCF0` code from `0x00317BC0` |
+| `+0x04` | `u16` | flags | bit `0x1` greyed, bit `0x20` the `0x9B` row, mask `0x3C0` the targets; other bits below |
+| `+0x06` | `u8` | reason | the reason `0x00317BC0` gives, or `0x2B` from the `0x0032A230` test |
+
+The action arm answers -1 when `0x00322C50(0x15, kind, 0)` refuses the block's kind `+0x14`¹ and,
+with a member, zeroes the block's `+0x4C`². An action of kind 9 is listed only in a kind 2
+list, and with a member only when its id is one of the two the table `0x01EED160` gives for the unit's type, stats byte
+`+0x04` from `0x1B` to `0x27`: 13 six-byte entries, type `0x1B` with `0xB6` and `0xB7` up to type `0x27` with `0xCE`
+and `0xCF`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031ED58`-`0x0031ED7A` |
+| ² | `0x0031ED87`, `0x0031EDD5` |
+| ³ | `0x0031EDEF`-`0x0031EE47`, `0x0031EF0D`-`0x0031EF46` |
+
+</details>
+
+With a member, `0x00317BC0(id, unit, reason)` drops the row on 0 and, on 1 or 2, sets flags bit `0x1` and the reason
+byte `+0x06`; ids `0x9B` and `0x113` skip that check¹. The rest comes from the action's dword
+`+0x0C`²:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031EFAF`-`0x0031EFF0` |
+| ² | `0x0031EFF4`-`0x0031F0AF` |
+
+</details>
+
+- bits `0x60` set flags bit `0x10`;
+- bit `0x20000000`: flags bit `0x8` when `0x002F9820(unit)` is not 0 and bit `0x2` otherwise; the cost `+0x02` is
+  `0x002F95D0(unit, id)`; the block's `+0x4C` is 1, 4 or 2 for an answer of 0, 1 or 2 from `0x002FA140(unit, id)` and 0
+  for any other;
+- bit `0x80000000`: flags bit `0x4`, `+0x4C` = 3, and the cost is `0x00309EC0(0x003093B0(action), 0)`;
+- bit `0x10`: flags bit `0x400`;
+- bit `0x10000000` while `0x003135C0` answers 0: flags bit `0x800`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031F157`-`0x0031F173` |
+
+</details>
+
+Every row gets all of `0x3C0`¹ and then loses bits by the same dword. For a party-side unit:
+bit `0x4` clears `0x140` and, with bit `0x10000000`, `0x200` as well; bit `0x8` clears `0x80`; bits `0x3` clear `0x40`². For a unit with stats byte `+0x05` at 1: bits `0x7` clear `0x80` and bit `0x8` clears `0x140`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031F0B9`-`0x0031F0BE` |
+| ² | `0x0031F0DC`-`0x0031F120` |
+| ³ | `0x0031F125`-`0x0031F152` |
+
+</details>
+
+Last, for a party-side unit, `0x0032A230(block +0x04, stats byte +0x04, out)` gives a record with up to seven action
+words from `+0x02`, ended by `0xFFFF`, and a mask at `+0x10`. A 0 answer, or an id that is not among the words whose
+mask bit is clear, greys the row: flags bit `0x1` with reason `0x2B`¹. A record pointer of 0
+leaves the row as it is².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031F18D`-`0x0031F1FF` |
+| ² | `0x0031F1B6`-`0x0031F1BE` |
+
+</details>
 
 ### The list widget's page tasks
 
@@ -1331,6 +2252,50 @@ The manager is the `0xF0`-byte widget kept at `0x02B62D88` with procedure `0x004
 | `+0xE4` | `u8[4]` | pad0E4 | read and written by no function; nothing fixes its width |
 | `+0xE8` | `void*` | valueTable | the boss value table, `0x18` bytes an entry ({..., value `+0x08`, maximum `+0x0C`, ...}), whose address `0x0031B690` stores here through its argument (`0x0031B6B5`, `0x0031B72D`); `0x00404F50` returns its entries (`0x00404F81`, `0x00404FAE`), the tick tests each value against its maximum (`0x00406BE1`), bossgaugeclose (`0x00404E76`) and `0x00407D10` (`0x00407D7D`) read it; 0 at construction (`0x00406C94`) |
 
+`0x00393590(size)` allocates `size` bytes with `0x0036A100` between `0x0036C1D0(3, 0x12)` and `0x0036C140()` and returns the
+block¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00393596`-`0x003935B4` |
+
+</details>
+
+The procedure `0x00406A60` handles messages 1, 2, 4 and 18 and passes every other one to `0x005C5230`¹. After the fields above, message 1 sets the manager's rectangle, dword `+0x98` to 0 and the
+words `+0x9C` and `+0x9E` from `0x01E0C1D8` and `0x01E0C1DC`, and attaches the manager to the widget kept at `0x0208EA28`
+with `0x00244960`². The picture list is read through `0x0020E600` of the layout record's dword
+`+0x28` as `0x0C`-byte entries, the type at `+0x00` and the picture's id at `+0x08`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00406A7B`-`0x00406A9C` |
+| ² | `0x00406D75`-`0x00406D9F` |
+| ³ | `0x00406CC9`-`0x00406CD8`, `0x00406D17`-`0x00406D36` |
+
+</details>
+
+Message 2 builds the window with `0x00244F50(0xD8, 0x00405310, record)`. The record points to the manager, the layout
+record `0x0051EDC0(3)` and the style, and carries the bit `0x10` value¹.
+It builds no window while `0x02B62D88` is 0². Message 18 does nothing when the picture array
+`+0xD8` is 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00406B5A`-`0x00406B9D`, `0x00406C1D`-`0x00406C36` |
+| ² | `0x00406B96`-`0x00406BA2` |
+| ³ | `0x00406AA6` |
+
+</details>
+
 </details>
 
 ## State
@@ -1382,6 +2347,21 @@ and class 0.
 
 </details>
 
+`0x0031B690(out)` first stores 0 at `out`¹. A unit `0x00236820` cannot find, or one with no stats `+0x698`,
+sets its entry's class to 0². The answer is the index of the last entry it filled
+plus 1, or 0, and only an answer other than 0 stores the table's address at `out`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031B6B5` |
+| ² | `0x0031B6C0`-`0x0031B6DF`, `0x0031B714` |
+| ³ | `0x0031B6E4`, `0x0031B722`-`0x0031B735` |
+
+</details>
+
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
 | `0x02EC1388` | `i32` | 0 (zero-filled tail of `.data`) | entry 0's HP; the reset's 8-byte store also zeroes max HP `0x02EC138C` | `0x003221B0` (`0x003221E0`); `0x0031B690` (`0x0031B6E7`) on its first pass, past the class test | `0x004061F0` (`0x00406479`, `0x004064A9`) through the entry address `0x00404F50` returns |
@@ -1412,7 +2392,7 @@ and class 0.
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 24 calls with 7 other topics</summary>
+<summary>Show the 27 calls with 10 other topics</summary>
 
 **Items, equipment, shops and licenses** (explained on [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md), [stats](../Damage-And-Battle-Formulas/stats.md), [bazaar](../Items-Equipment-Shops-And-Licenses/bazaar.md), [item and ability ids](../Engine-Core/item-and-ability-ids.md), [party data](../Party/party-data.md), [party table](../Party/party-table.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [quickening and esper list](../Battle-Actions/quickening-and-esper-list.md), [command availability](../Battle-Actions/command-availability.md))
 
@@ -1458,5 +2438,29 @@ Each row is a function this page names (left) and the functions from this topic 
 |---|---|---|
 | [`0x002342F0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) | is called by | [`0x00266D10`](../Engine-Core/frame-update-order.md) (on frame update order) |
 | [`0x0024A680`](../Game-Files-And-Data-Tables/handbook-files.md) (on handbook files) | is called by | [`0x003C63A0`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack) |
+
+**Combat** (explained on [battle units](../Characters-And-Objects/battle-units.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00263E30`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor work: get battle unit raw (on character se tables chse) | is called by | [`0x003206E0`](../Characters-And-Objects/battle-units.md) (on battle units) |
+
+**Steam and achievements** (explained on [gil](../Rewards-EXP-Gil-And-Loot/gil.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00309EC0`](map-screens.md) (on map screens) | is called by | [`0x00315E90`](../Steam-And-Achievements/achievements.md) (on achievements) |
+
+**Story, events and hunts** (explained on [identifier spaces](../Engine-Core/identifier-spaces.md))
+
+Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00254560`](widgets.md) (on widgets) | calls | [`0x0032A8A0`](../World-Areas-And-Travel/zone-asset-list.md) Persistent flag: query primary or authored threshold gate (on zone asset list) |
 
 </details>

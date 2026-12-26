@@ -67,7 +67,17 @@ layer reads as "measured and defaulted inline".
 
 Element access follows from this. `0x006045B0` returns the pointer at `+0x08` of a `PArray`; `0x0063B9B0` returns the
 address of `+0x08` itself for a `PSharray` holding one element, null for no element, and the stored pointer
-otherwise.
+otherwise. `0x0063B9B0(member, object)` first finds the array inside the object: the object's address plus the member
+record's dword `+0x48` less the dword `+0xF4` of the record's owner at `+0x18`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0063B9B0`-`0x0063B9C0` |
+
+</details>
 
 ### The ownership bit
 
@@ -89,7 +99,18 @@ Class destructors free
 their array members the same way, owned storage only: `0x005AA160` two arrays at `+0x00` and
 `+0x10`, `0x005AA2F0` three at `+0x100`, `+0x110` and `+0x120` of a `0x138`-byte record. Arrays of those
 records are made with `new[]`: `0x005C9CF0` replaces one with a new array of `n` records (constructor
-`0x005A9690`), and `0x005AA280` destroys one, calling `0x005AA2F0` on each record.
+`0x005A9690`), and `0x005AA280` destroys one, calling `0x005AA2F0` on each record. `0x005A9690` stores 0 in the count and the
+pointer of the three arrays at `+0x100`, `+0x110` and `+0x120`, -1 in the dword `+0x130` and 0 in the byte `+0x00`,
+and returns the record¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005A9690`-`0x005A96C5` |
+
+</details>
 
 The set-external operation is the one that sets the bit. `0x0062A870` and `0x0060F400` refuse a count with
 bit `0x80000000` already set (5), free owned old storage, store the new pointer and write `count | 0x80000000`.
@@ -227,10 +248,53 @@ The 50 distinct `+0x28` slot bodies hold the per-type code: 46 jump to a separat
 One body can serve several element types; `0x0060C3F0` is the resize of all 14 `PArray` vtables whose
 element is a pointer, and `0x006C7A40` that of the 6 pointer `PSharray` vtables.
 
+`0x006C7A40(array, count)` does nothing when the count equals the dword `+0x00`¹. The old elements are the
+pointer `+0x08` for an old count above 1, the inline slot `+0x08` itself for 1 and null for 0².
+`0x006C7450`, given the array, the new count, the old elements and the smaller of the two counts, answers the new
+elements; a null answer for a count that is not 0 returns `0xD`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006C7A67` |
+| ² | `0x006C7A6F`-`0x006C7A82` |
+| ³ | `0x006C7A86`-`0x006C7AA5` |
+
+</details>
+
+The old block goes to `0x00584730` when it is not the new one, not the inline slot, not null and the array owns it, bit
+`0x80000000` of `+0x00` being clear¹. The new pointer is stored unless it is the inline slot,
+the count is stored, and the answer is 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006C7AA7`-`0x006C7AC4` |
+| ² | `0x006C7AC9`-`0x006C7AD3` |
+
+</details>
+
 `m_els` and `m_u` are registered as `PClassDataMemberArrayDynamic<T>` records, which carry more
 hooks: `+0x60` reads the count (`0x005C4CC0`, in both registrations above), `+0x68` returns the
 element pointer for a `PSharray` (`0x00671250`; 0 in the `PArray` record) and `+0x70` sets external
 storage (`0x00673130` for `PArray<unsigned int,4>`, `0x0060F2D0` for `PSharray<PUInt32>`).
+
+`0x0060F2D0(array, storage, count)` takes the element class object from slot `+0x08` of what `0x00630180` returns. When
+the storage is the array's own inline slot `+0x08`, the count is 1 and that object is not null it calls
+`0x00639850(object, slot, 1)`; otherwise it calls `0x006C7D00(array, storage, count)`. It answers 0 either way¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0060F2F1`-`0x0060F332` |
+
+</details>
 
 ### Resizing
 
@@ -251,7 +315,7 @@ the new storage¹ instead of copying, returns `0xD` when the allocation fails²,
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | When the new count equals the whole count word it returns 0 at once. An array with bit `0x80000000` set never matches, so resizing it always makes an owned copy. | `0x005C8C15`-`0x005C8C17` |
-| 2 | It allocates the new count of elements through `0x0017D260` with the element type's alignment and copies the first `min(old, new)` elements; for element types with a default the helper fills the rest (for `PShadowSplit`, `0x006C2320` sets two fields to 10.0). `0x005C8BF0` asks for `count * 4` bytes with alignment 4 and copies with `0x005A5B40`. | `0x005C8C23`-`0x005C8C2C`<br>`0x005C8C47` |
+| 2 | It allocates the new count of elements through `0x0017D260` with the element type's alignment and copies the first `min(old, new)` elements; for element types with a default the helper fills the rest (for `PShadowSplit`, `0x006C2320` sets two fields to 10.0). `0x005C8BF0` asks for `count * 4` bytes with alignment 4 and copies with `0x005A5B40`.<br>• For each of the count's `0xE8`-byte elements `0x006C2320` stores 10.0 at `+0xC8` and `+0xD0` and 0 at `+0xC0`, `+0xC4`, `+0xCC`, `+0xD4`, `+0xD8`, `+0xDC` and `+0xE0`. | `0x005C8C23`-`0x005C8C2C`<br>`0x005C8C47`<br>`0x006C234C`-`0x006C2364` |
 | 3 | A failed allocation for a non-zero count returns `0xD` with the array unchanged. A new count of 0 allocates nothing and goes on to step 4 with a null pointer, so the array ends empty with its owned storage freed. | `0x005C8C8D`-`0x005C8C96`<br>`0x005C8C21` |
 | 4 | It frees the old storage when owned, through an element destructor for types that own memory (`0x005B7E10` frees the string of each `PAnimationChannelTarget`), and stores the pointer and the new count with bit `0x80000000` clear, then returns 0. Old storage equal to the new block, or null, is never freed. | `0x005C8C4C`-`0x005C8C6E`<br>`0x005C8C70`<br>`0x005C8C53`, `0x005C8C63` |
 
@@ -283,6 +347,21 @@ allocates the new block (alignment 8) and copies the kept elements, and a failed
 | | Code |
 |---|---|
 | ¹ | `0x0060CC60` |
+
+</details>
+
+The resize `0x006726A0` of the index block's buffer records (`0x48` bytes each) keeps none. For the count it has
+already, bit `0x80000000` included, it returns 0 at once. Otherwise `0x0066F680` builds new records, in the inline slot
+for one and in a block for more, with `+0x00` to `+0x23` zero and `0x00D68DE0` at `+0x28`; the other bytes stay as they
+were¹. It frees an old block it owns, and answers `0xD` when the allocation fails².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0066F6D9`-`0x0066F6EB` |
+| ² | `0x006726E2`-`0x0067272F` |
 
 </details>
 
@@ -366,6 +445,18 @@ The members below are the ones the code of this page's classes uses or the refle
 | `+0x00` | `u8[192]` | bytes00 | `+0x0` to `+0xBF`; no registered member covers it (`0x006C0E00` registers the `0xE8`-byte class at `0x006C0E50`) |
 | `+0xCC` | `u8[4]` | bytesCC | the four bytes after m_farPlane (`+0xC8`): the placement constructor `0x006C0A80` writes 10.0 to m_farPlane and 0 here with one qword store (`0x006C0A87`); no registered member covers it (`0x006C0E00` registers the `0xE8`-byte class at `0x006C0E50`) |
 | `+0xE4` | `u8[4]` | bytesE4 | the bytes after the dword the placement constructor `0x006C0A80` clears at `+0xE0` (`0x006C0AAB`) up to the end of the `0xE8`-byte class; no registered member covers it (`0x006C0E00` registers the `0xE8`-byte class at `0x006C0E50`) |
+
+The placement constructor `0x006C0A80` skips a null record and answers 1 either way. Its stores are the qword 0 at
+`+0xC0`, 10.0 with a zero high dword at `+0xC8` and at `+0xD0`, the qword 0 at `+0xD8` and the dword 0 at `+0xE0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006C0A80`-`0x006C0AB1` |
+
+</details>
 
 ### Array and string headers
 
@@ -461,7 +552,7 @@ PClassDataMemberArrayDynamic&lt;T&gt;, beyond the PClassDataMemberArray fields:
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 4 calls with 1 other topic</summary>
+<summary>Show the 5 calls with 2 other topics</summary>
 
 **Game files and data tables** (explained on [file path resolution](../Game-Files-And-Data-Tables/file-path-resolution.md))
 
@@ -470,5 +561,13 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x001C26B0`](phyre-asset-files.md) (on phyre asset files) | is called by | [`0x00597970`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x00597A70`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x0059ED70`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x0059EE10`](phyre-arrays.md) |
+
+**Graphics** (explained on [phyre input semantics](../Controls-And-Input/phyre-input-semantics.md))
+
+Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00639850`](phyre-arrays.md) | calls | [`0x00639A60`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics) |
 
 </details>

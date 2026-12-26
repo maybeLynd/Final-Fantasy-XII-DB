@@ -48,11 +48,10 @@ The shader creators fetch the render context themselves with `0x005FD050`¹. The
 | `0x00621F80` | three group counts | `Dispatch` (`+0x148`) |
 | `0x00621FA0` | argument buffer | `DispatchIndirect` (`+0x150`) |
 
-The draws return 1, or 0 when the primitive type has no topology; the two dispatches return 0.
-`0x00622350` and `0x00622450` test their counts before the type, so a count of 0 returns 1 for any type¹.
-The mesh-segment draw `0x005FDEA0` shows the choice between them: one branch dispatches one group per
-64 elements, rounded up; the others draw non-indexed without an index block and indexed with one. The render-thread executor `0x0060A410` and `0x00670790`, `0x00670810` and `0x0079B850`
-also call them.
+The draws return 1, or 0 when the primitive type has no topology; the two dispatches return 0. `0x00622350` and
+`0x00622450` test their counts before the type, so a count of 0 returns 1 for any type¹. The mesh-segment draws `0x005FDEA0` (opcode `0x01`) and `0x005FE010` (opcode `0x02`) show the
+choice between them, below. The render-thread executor `0x0060A410` and `0x00670790`, `0x00670810` and `0x0079B850` also call
+them.
 
 <details>
 <summary>Where in the code</summary>
@@ -60,6 +59,44 @@ also call them.
 | | Code |
 |---|---|
 | ¹ | `0x00622368`, `0x0062246B`-`0x00622472` |
+
+</details>
+
+Both take the address of a render block's payload (block `+0x08`) and first set the pass through `0x00608DD0`. Without a
+dynamic object (block `+0x10`):
+
+- `0x005FDEA0` dispatches one group per 64 elements, rounded up, when the variant entry has a pointer at `+0x18`, even
+  with an index block¹. Otherwise it draws with `0x006224E0` when block `+0x68` names an index
+  block and with `0x00622350` when it is null².
+- `0x005FE010` draws instanced, with `0x006226D0` or `0x00622450` by the same index-block test and the instance count at
+  block `+0x78`; it has no dispatch branch³.
+- The primitive type is the segment's `+0x18`, the element count block `+0x74` and the index buffer block `+0x72`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005FDF98`-`0x005FDFC2` |
+| ² | `0x005FDFC4`-`0x005FDFE1` |
+| ³ | `0x005FE106`-`0x005FE137` |
+
+</details>
+
+With a dynamic object the draw is that object's own method: slot `+0x18` for `0x005FDEA0`¹, slot `+0x20` for
+`0x005FE010` with the instance count². It gets a pair on the stack, the count from `0x00670E00` with bit
+`0x80000000` set and block `+0x18` as the pointer. When the method leaves a non-null pointer and a count with that bit
+clear, the caller destroys each `0x88`-byte record³ and frees the memory⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005FDF42` |
+| ² | `0x005FE0BC` |
+| ³ | `0x00662EA0` |
+| ⁴ | `0x00584730`; `0x005FDF46`-`0x005FDF88`, `0x005FE0C0`-`0x005FE0FE` |
 
 </details>
 
@@ -255,6 +292,21 @@ holding the variant and that buffer.
 
 </details>
 
+`0x0060EFE0(array, data, count)` answers 5 and stores nothing for a count that already has bit `0x80000000`¹. Otherwise an old data pointer `+0x08` that differs from `data`, in an array whose count has
+that bit clear, goes to `0x005F03A0(old, count)`². It then stores `data` at `+0x08` and the count
+with the bit set at `+0x00`, and answers 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0060EFF8`-`0x0060EFFD` |
+| ² | `0x0060F012`-`0x0060F02C` |
+| ³ | `0x0060F031`-`0x0060F040` |
+
+</details>
+
 `0x0060DEA0(material, effectVariant, parameterBuffer)` stores
 `m_effectVariant` (`+0x00`) and `m_parameterBuffer` (`+0x08`). The map-art function `0x001EE1D0`, which
 gives a model instance materials of its own, calls it after copying each parameter's value into the
@@ -276,10 +328,24 @@ default usage and bind flag 4 (constant buffer), passes the name `PShaderProgram
 
 ### Bind caches
 
-`0x006238E0` updates three caches of bound pointers in its object, 8, 128 and 16 slots wide (at
-`+0x490`, `+0x000` and `+0x408`), each followed by the function that binds them. `0x0062C9A0`, `0x0062CA70` and
-`0x0062CB40` update one cache each: they skip the leading and trailing entries that already match, copy the changed
-run and call the bind function for that run only, so an unchanged binding costs no Direct3D call.
+`0x006238E0` updates three caches of bound pointers in its object, 8, 128 and 16 slots wide (at `+0x490`, `+0x000` and
+`+0x408`), each followed by the function that binds them. `0x0062C9A0`, `0x0062CA70` and `0x0062CB40` update one cache each:
+they skip the leading and trailing entries that already match, copy the one run from the first to the last entry that
+differs, equal entries between them included, and call the bind function for it, so an unchanged binding costs no
+Direct3D call.
+
+The order is constant buffers, views, samplers. Each pending array has a lowest and a highest changed slot
+(`+0x9A8`/`+0x9AC`, `+0x8D8`/`+0x8DC`, `+0x960`/`+0x964`); the update runs over that span only when the highest is at
+least the lowest, and then sets the pair to 8/0, 128/0 or 16/0, which marks it empty¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006238FE`-`0x006239A1` |
+
+</details>
 
 `0x0062C9A0(bound constant buffers, context, first pending entry, first slot, count)` is the constant-buffer one,
 called from `0x00623920`. It copies the changed run from the pending array into the bound one with `memcpy`¹. It then calls the function stored `0x40` past the bound array (the cache's `+0x4D0`) with the context,
@@ -414,6 +480,20 @@ function `0x00186610` jumps to `0x0062EBC0` on the queue, and then advances the 
 
 </details>
 
+`0x0062EB20(set)` calls `0x001EDF00` twice, on a stack object with the text `EASTL set` and on the allocator at the set's
+`+0x30` with the first call's answer¹. It leaves the head `+0x08` and `+0x10` pointing at the
+head, and `+0x18`, the byte `+0x20` and the count `+0x28` at 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0062EB2D`-`0x0062EB5D` |
+| ² | `0x0062EB62`-`0x0062EB7A` |
+
+</details>
+
 `0x005A08E0` allocates the queue's `0xE0` bytes¹, builds them with `0x0062EA20` and stores their address
 in `0x01F7F5B8`². A teardown calls `0x0062EAF0` on it, frees it and zeroes
 the pointer³. `0x00674610` and `0x00186610` load the pointer with no null test⁴; while it is 0 the set address is below `0x10000` and the first read of it faults⁵.
@@ -456,6 +536,18 @@ points `+0x10` and the head at the head, zeroes `+0x18`, the byte `+0x20` and th
 |---|---|
 | ¹ | `0x0062EBFE`-`0x0062EC30` |
 | ² | `0x0062EC45`-`0x0062EC59` |
+
+</details>
+
+`0x00220390(set, node)` returns at once for a null node. For each node it calls itself on the node's `+0x00`, reads the
+node's `+0x08`, frees the `0x28` bytes through slot `+0x18` of the allocator at `+0x30` and goes on with the node read¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00220393`-`0x002203D9` |
 
 </details>
 
@@ -671,9 +763,53 @@ four parameter blocks at `+0x38`–`+0x50`:
 |---|---|---|
 | 1 | With no current pass it takes the new one whole. With the same shader pass it marks only the parameter blocks that differ, bits `0x1`, `0x2`, `0x4` and `0x8` for blocks 0–3; with another shader pass all four. |   |
 | 2 | `0x0060B860` unbinds the old pass's marked blocks through `0x00627160`, which hands each stage's resource records for that block to `0x006272C0` to clear their pending slots. |   |
-| 3 | When the shader pass changes it also clears the old one and binds the new one: `0x00629AA0` creates the four stage programs' Direct3D shaders as needed and sets each through a one-entry cache; `0x00629C70` builds the shader pass's state at `+0x30` and applies it with `0x0061D260`. | `0x00627140`<br>`0x01F2DE98`, `0x01F2DEA8`, `0x01F2DEB8`, `0x01F2DEC8`<br>`0x0061DE20` |
+| 3 | When the shader pass changes it also clears the old one and binds the new one: `0x00629AA0` creates the four stage programs' Direct3D shaders as needed and sets each through a one-entry cache; `0x00629C70` builds the shader pass's state at `+0x30` and applies it with `0x0061D260`.<br>• `0x00627140` stores 0 in five qwords of its second argument, `+0x28`, `+0x30`, `+0x38`, `+0x40` and `+0x48`, and answers 0. | `0x00627140`<br>`0x01F2DE98`, `0x01F2DEA8`, `0x01F2DEB8`, `0x01F2DEC8`<br>`0x0061DE20`<br>`0x00627140`-`0x00627156` |
 | 4 | `0x0060EC80` binds the marked blocks of the new pass: `0x00629970` writes the value parameters and `0x00629CD0` the resource parameters, stage by stage; block 3 also runs `0x00629CB0`, which calls `0x00629E50` when a vertex shader is bound. | `0x00628B40`<br>`0x0062A0A0` |
 | 5 | `0x00623180` applies the shaders, and the pass becomes current. |   |
+
+`0x00629E50(vertex program, renderer, pass record)` binds the vertex inputs. The layout is the program's `+0x88`;
+without one it clears the vertex buffers and the layout¹. Otherwise it takes each input from
+the variant entry at pass record `+0x28` (count `+0x20`, `u16` offsets `+0x28`) as a capture in the block at `+0x50`:
+data block, stream and buffer index².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0062A008`-`0x0062A066` |
+| ² | `0x00629EAB`-`0x00629EEA` |
+
+</details>
+
+Each input gives a buffer, null for an index past the block's buffers, a stride, the data block's first dword, and an
+offset, the stream's first dword plus the block's `+0x70`¹. `IASetVertexBuffers` (`+0x90`)
+binds them from slot 0, a second call clears the slots of the last draw that are left over, and the layout is set when
+it changed². The arrays on the stack hold 32 inputs, and nothing limits the count to that.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00629EEE`-`0x00629F65` |
+| ² | `0x00629FA7`-`0x0062A066` |
+
+</details>
+
+When a data block's `+0x74` bit `0x1` is clear, it returns 0 before it binds anything¹; without the pass record's block or variant entry it returns 1 and leaves the old inputs in place². `0x00629CB0` ignores both answers and returns 0³, so the draw goes on with the
+inputs of the draw before.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00629EDA`-`0x00629EE1`, `0x0062A004` |
+| ² | `0x00629E99`-`0x00629EA5` |
+| ³ | `0x00629CC2` |
+
+</details>
 
 `0x00629C70(shader pass, holder)` gives `0x0061DE20` the state at `+0x30` and the mask −1¹. It
 returns the non-zero result of `0x0061DE20`, or else the result of `0x0061D260`².
@@ -779,6 +915,34 @@ the arrays: `VSSetShaderResources`, `VSSetSamplers` and `VSSetConstantBuffers` t
 `0x00616F0C`, `0x00616F18` and `0x00616EA8` (context slots `0xC8`, `0xD0`, `0x38`), and the `PS` ones
 through `0x00616EB0`, `0x00616EC0` and `0x00616ED0` (`0x40`, `0x50`, `0x80`).
 
+In the cache the views setter is at `+0x400` over a `0x400`-byte array at `+0x00`, the samplers setter at `+0x488`
+over `0x80` bytes at `+0x408`, and the constant-buffer setter at `+0x4D0`¹. The eight qwords
+`+0x490` to `+0x4C8` and the `0x400` bytes at `+0x4D8` are zeroed, the qword `+0x8D8` is `0x80`, the `0x80` bytes at
+`+0x8E0` are zeroed, the qword `+0x960` is `0x10`, the eight qwords `+0x968` to `+0x9A0` are zeroed and the qword
+`+0x9A8` is 8².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006155C2`-`0x006155F9` |
+| ² | `0x00615600`-`0x006156B5` |
+
+</details>
+
+It then fills the sixteen qwords at `+0x8E0` with the qword `+0x1840` of the object `0x005FD050` returns, lowering the
+dword `+0x960` to the least index written, 0, and raising the dword `+0x964` to the greatest, 15¹. It returns the cache.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006156C0`-`0x006156FE` |
+
+</details>
+
 The other four caches are built the same way: geometry by `0x00163050` (`0x00616F24`, `0x00616E0C`, `0x00616EE8`;
 slots `0xF8`, `0x100`, `0xB0`), compute by `0x00162FF0` (`0x00616E78`, `0x00616E90`, `0x00616E9C`; `0x218`, `0x230`,
 `0x238`), hull by `0x00163080` (`0x00616E18`, `0x00616E30`, `0x00616E3C`; `0x1D8`, `0x1E8`, `0x1F0`) and domain by
@@ -832,10 +996,25 @@ they differ, stores the new view² and calls the setter with slot 1³.
 | `0x47` | a sampler state's object at `+0x20` | samplers |
 | `0x48`, `0x4B` | structured-buffer view (`0x00623F50`) or vertex-block view (`0x00624690`) | views |
 | `0x49`, `0x4C` | structured-buffer or vertex-block UAV (`0x00624180`, `0x00624730`); `0x4C` also an indirect-arguments buffer's `+0x18`, marking it for copy | the shader's UAVs at `+0x30` |
-| `0x4A` | constant buffer: `0x006239C0` uploads it, `0x00623EB0` gives it; slots above 7 are logged | constant buffers |
+| `0x4A` | constant buffer: `0x006239C0` uploads it, `0x00623EB0` gives it; slots 0-7 are stored, −1 is skipped, any other is logged | constant buffers |
 | `0x4D`, `0x4E` | 2D texture UAV (`0x006241D0`) or `0x00624220` | the shader's UAVs at `+0x30` |
 | `0x4F`, `0xDE`–`0xE1` | vertex data block view (`0x00624690`) | views |
 | `0x50`, `0xE2` | index data block view (`0x006246E0`) | views |
+
+`0x00624690(block, i)` and `0x00624730(block, i)` answer 0 when `i` is at or above the count (the low 31 bits of `+0x20`)
+or when bit `0x1` of the byte `+0x74` is clear¹. Otherwise the record is
+`0x48 * i` bytes into the array at `+0x28`, which is the pointer stored there for a count above 1 and the field itself
+for a count of 1. The first answers the record's qword `+0x08`, the second its qword `+0x10`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0062469A`-`0x006246A2`, `0x0062473A`-`0x00624742` |
+| ² | `0x006246B0`-`0x006246CE`, `0x00624750`-`0x0062476E` |
+
+</details>
 
 A texture without a view logs `Texture2D (%p) missing Shader Resource View%s` (or the `Texture3D`
 and `Cubemap` forms) once per kind (bytes
@@ -973,6 +1152,22 @@ sets the compute UAVs from `+0x30` (8 slots, 1 below level 11.0) and clears `0x0
 
 </details>
 
+`0x0061E6B0(cache, context)` treats the cache as 128 qword slots followed by a function pointer at `+0x400`. It finds
+the first and the last slot that are not null¹; with no such slot it does nothing. Otherwise it
+sets the slots of that span to 0 through `0x00861EC0`² and calls the function with the context, the first
+slot's index, the span's slot count and the address of the first slot³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0061E6CA`-`0x0061E715` |
+| ² | `0x0061E729` |
+| ³ | `0x0061E72E`-`0x0061E741` |
+
+</details>
+
 The pixel path calls `0x0061E340(context, views, count, initial counts)` with the shader's `+0x30`, 8 (0 below level
 `0xB000`) and the eight −1 initial counts at `0x00D55120`¹. It caps the count at 8². For each of the 8 slots from the start slot `+0x6D0` it takes the view at that slot's own index in
 the array, or null at or past the count³.
@@ -1023,7 +1218,7 @@ context `+0x7D8`, using the default sampler at `+0x1820` when no sampler is give
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | `0x00629580` copies the context's pending state block (`+0x9C0`, `0x190` bytes) into that object's pass state, turning depth on with `ALWAYS`. |   |
+| 1 | `0x00629580` copies the context's pending state block (`+0x9C0`, `0x190` bytes) into that object's pass state, turning depth on with `ALWAYS`. It first runs `0x0062BA30` on the pass state at the object's `+0x58`. After the copy it sets bit `0x4` of the state's first dword, stores 1 at the state's `+0x2C` and 8 at its `+0x34`, and ends in a jump to `0x0061DE20(state, -1)`. | `0x0062958A`-`0x00629594`<br>`0x00629600`-`0x0062961B` |
 | 2 | It maps the object's vertex buffer (`0x00626010`, `WRITE_DISCARD`) and writes six `0x30`-byte vertices: positions as two triangles with `0x0061C690` (0–1 mapped to −1–1), white colours, and with `0x0061C740` the texture coordinates, V flipped for a render-target texture. |   |
 | 3 | It unmaps the buffer and draws six vertices as a triangle list. | `0x006227D0` |
 

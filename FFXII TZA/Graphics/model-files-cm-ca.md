@@ -40,11 +40,11 @@ record's name `+0x3C` and `+0xC2` = 1². That routine:
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | finds the `@FTR` entry by tag and the name it is given, sizes the skeleton and builds it in a new [skeleton entry](skeleton-entries-and-bones.md) at root `+0xD98` (`0x0046E4D0` → `0x00372820`); | `0x00409660`<br>`0x003712E0` |
-| 2 | makes a render model instance in the table at root `+0xDA0` with `0x004780C0`, which calls `0x00504F00`, and keeps the row's index in the record's word `+0x90`; |   |
+| 2 | makes a render model instance in the table at root `+0xDA0` with `0x004780C0`, which calls `0x00504F00`, and keeps the row's index in the record's word `+0x90 + 2 * variant`, the variant being its fourth argument; | `0x0041F6AC` |
 | 3 | when the model's bank entry has an effect ticket, makes the record's effect context from it (`0x003B3550`, kept at record `+0x288` and row `+0x240`). |   |
 
 `0x00420480` then points record `+0x400` at the `@FCP` payload¹ and stores the `@FOR` scale
-at record `+0x26C`².
+at record `+0x26C`². `0x0041FCF0` stores both as well³.
 
 <details>
 <summary>Where in the code</summary>
@@ -53,6 +53,121 @@ at record `+0x26C`².
 |---|---|
 | ¹ | `0x004205E6` |
 | ² | `0x0042061B` |
+| ³ | `0x0041FE1A`, `0x0042001F` |
+
+</details>
+
+`0x0041F340(record, bank, name, variant, a5, a6)` builds the skeleton only while record `+0x18` is -1. It finds the
+`@FTR` entry with `0x00409660`, or, when that gives none, takes the bank entry `0x00409FA0` names for the tag and the name
+and its `0x00409F50` entry; a bank index of `0xFFFF` skips the build¹. The block it allocates
+holds `count * 0x108 + 0x3A0` bytes for the `0x00409240` count (8 more for an odd count), the section 8 size from
+`0x003E6D10` as `(size + 15) & ~15` and the `0x003712E0` skeleton size.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041F396`-`0x0041F3EA` |
+
+</details>
+
+Record `+0x480` keeps the aligned section size plus the skeleton size and `+0x484` that plus `0x3A0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041F410`-`0x0041F488` |
+
+</details>
+
+When the `@FCP` payload's byte `+1` is non-zero the per-node size becomes `2 * size`, `+0x488` keeps `+0x480` plus one
+per-node size, `+0x48C` that plus `0x3A0`, and bit `0x10000` of `+0x284` is set¹.
+`0x003AB8B0(total, 1)` gives the block, whose handle goes to `+0x2FC`; the block is zero-filled and `0x003AB910` gets the
+signed byte `+0xC1`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041F49E`-`0x0041F4C7` |
+| ² | `0x0041F4DB`-`0x0041F527` |
+
+</details>
+
+The record keeps the dword `+0x04` of the skeleton entry `0x0046E4D0` places at `+0x18`, and the entry's `+0xA8` takes
+the record index¹; an answer of -1 from `0x0046E4D0` leaves a null entry, which that read does
+not test. `0x00372350(entry, record index)` and `0x00373100(entry, 1)` follow².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041F595`-`0x0041F5A0` |
+| ² | `0x0041F60F`, `0x0041F61C` |
+
+</details>
+
+The row from `0x004780C0` is made whenever record `+0x18` is not -1, also on a later call that skips the build. Its word
+`+0xB6` takes `0x00421CD0(record)` and bit `0x1` of its `+0x08` is set¹. The effect context is
+made only while record `+0x288` is -1 and the row's word `+0x228` is not `0xFFFF`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041F6B8`-`0x0041F6C1` |
+| ² | `0x0041F6C8`-`0x0041F70A` |
+
+</details>
+
+Before the bind `0x0041FCF0(record)` sets the eight words `+0x90` to `+0x9E` to `0xFFFF`, the word `+0x41A` to `0x10`
+and the words `+0x5E` and `+0x454` to 0. It clears bits `0x18` of byte `+0xC0`, bits `0x0C` of byte `+0x4B7` and bits
+`0x4001` of `+0x304`, and makes `+0x284` its old value without bits `0x401` and with bits `0x20100004`¹. Word `+0x408` is `0x00409FA0(bank, 0x50524640, record + 0x3C)`, tag `@FRP`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041FD0C`-`0x0041FD93` |
+| ² | `0x0041FDB2` |
+
+</details>
+
+When that is not `0xFFFF` and the container has an `@FCP` entry, record `+0x400` is the address of the entry's
+`+0x30`, formed in 32 bits, for a count `+0x0C` above 0 and 0 otherwise; with either missing `+0x400` is left as it
+was¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041FDDB`-`0x0041FE1A` |
+
+</details>
+
+Word `+0x2F8` takes `+0x408`. When that is not `0xFFFF`, word `+0x2FA` takes `0x00409930(container, 0x434D4640, 0)`, tag
+`@FMC`, and an answer of `0xFFFF` makes `+0x2F8` `0xFFFF` and `+0x2FA` 0¹. The `@FLD` offset
+goes to `+0x2C0`, or 0 without one². After the bind word `+0x64` takes word `+0x90`, `+0x26C`
+takes `0x00504740` of the record's instance³, `0x003E6710(record, 1)` runs, bit `0x4000000` of
+`+0x284` is set and bit `0x8000000` cleared, and `0x003E4240(record, 0)` runs⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041FE57`-`0x0041FE97` |
+| ² | `0x0041FF45`-`0x0041FF75` |
+| ³ | `0x00420002`-`0x0042001F` |
+| ⁴ | `0x0042002A`-`0x00420048` |
 
 </details>
 
@@ -257,6 +372,21 @@ it with index 1, and `0x00320DC8` with an index from the table at `0x01EED288`.
 
 </details>
 
+An index above `0x21` returns -2 with nothing stored¹; every other call returns 0. After the
+getter a second step runs for an index of `0x1B` or below whose byte in the table at `0x0032061C` is 0, which is indices
+0 to 5, 7 to `0x0B`, `0x19` and `0x1B`: the stored value becomes `[0x01DFE0BC] * value`², with
+`[0x01DFE0BC]` 1.0 in the image.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003204F8`, `0x003205CF` |
+| ² | `0x00320592`-`0x003205B9` |
+
+</details>
+
 Town selections are made in code. Where `0x00377C20` is non-zero, `0x002E2E9D`-`0x002E2EA7` read `0x01002D4F` and
 `0x01002E50`; elsewhere `0x002E2EAE`-`0x002E2EB8` read `0x01002143` and `0x01002244`. `0x002E9681`-`0x002E968D` makes
 the same choice between `0x01002D4F` and `0x01002143`. The town pair's default is −1.0, and all 1,066 models
@@ -286,6 +416,37 @@ models.
 | | Code |
 |---|---|
 | ¹ | `0x003E5B43` |
+
+</details>
+
+`0x003E5B30(record, n, out)` takes the point index n. For n other than `0x0B` the table is the `@FCP` payload
+`[record + 0x400]` plus its word `+0x0C`, the address formed in 32 bits¹: entry `n * 16` gives
+`out` the dword `+0x04`, the floats `+0x08` and `+0x0C` and 1.0, and the answer is the entry's word `+0x00`². A null payload or a zero word `+0x0C` gives `out` = (0, 0, 0, 1.0) and the answer -1³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E5C26`-`0x003E5C28` |
+| ² | `0x003E5C0E`-`0x003E5C56` |
+| ³ | `0x003E5C65`-`0x003E5C74` |
+
+</details>
+
+For n = `0x0B` it takes the entry `0x00422D50(record)` gives when that entry's byte `+0x328` is non-zero, then p =
+`[0x0041C970(entry, byte) + 0x70]`. The low two bits of `[p + 4]` choose the place: for 0 the answer is the word
+`p + 0x60` and `out` gets the dwords `p + 0x64` to `p + 0x6C`, for 1 the word `p + 0x90` and the dwords `p + 0x94` to
+`p + 0x9C`, each with 1.0 last¹. Any other case falls to `0x003E6DA0(record)`: non-null gives
+`out` its dwords `+0x4C`, `+0x50` and `+0x54`, null gives zeros, both with 1.0 last and the answer 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E5B4D`-`0x003E5BAF` |
+| ² | `0x003E5BBE`-`0x003E5BFC` |
 
 </details>
 
@@ -654,14 +815,16 @@ not name is given by its offsets, as hex bytes.
  ⁶, and it is copied to `+0x48`⁷. The `@FEF` section is `0x004096C0` of the same
   entry when its first word equals word `+0x228`, else of the entry `0x00409F50` gives for `+0x228`
  ⁸, with the offset `+0x238`⁹.
+  - For a non-null `@FEF` section it also calls `0x0016D6A0([entry + 0x44], section + 0x30)`, the empty routine
+   ¹⁰.
 - `0x00504F00` walks the `@FOR` records for the requested key: a match is stored at `+0xB8`; otherwise
   the first record's key, or 0. The option number is kept at `+0xB9` when it is below `@FOR +0x33`,
   else 0. `+0xB3` gets the LOD distance count plus one, and the row's flags `|= 3`.
 - The `@FOR` entry is the low 32 bits of the container pointer `+0x1F8` plus the offset `+0x208`, summed in 32
-  bits, and absent for an offset of -1¹⁰. A key of `0xFF` counts as no match, and a first
-  record's key of `0xFF` gives 0¹¹.
-- A negative option number also gives 0¹², and without a `@FOR` entry `+0xB3` is 1 and `+0xB9` 0
- ¹³.
+  bits, and absent for an offset of -1¹¹. A key of `0xFF` counts as no match, and a first
+  record's key of `0xFF` gives 0¹².
+- A negative option number also gives 0¹³, and without a `@FOR` entry `+0xB3` is 1 and `+0xB9` 0
+ ¹⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -677,10 +840,11 @@ not name is given by its offsets, as hex bytes.
 | ⁷ | `0x005049C9` |
 | ⁸ | `0x00504981`, `0x00504991` |
 | ⁹ | `0x005049A7` |
-| ¹⁰ | `0x00505036`-`0x00505063` |
-| ¹¹ | `0x005050A2`-`0x005050C8` |
-| ¹² | `0x005050EA` |
-| ¹³ | `0x005050D6`, `0x0050510F`-`0x00505127` |
+| ¹⁰ | `0x005049AE`-`0x005049BD` |
+| ¹¹ | `0x00505036`-`0x00505063` |
+| ¹² | `0x005050A2`-`0x005050C8` |
+| ¹³ | `0x005050EA` |
+| ¹⁴ | `0x005050D6`, `0x0050510F`-`0x00505127` |
 
 </details>
 
@@ -701,31 +865,33 @@ not name is given by its offsets, as hex bytes.
   1's offset is not tested for 0, so an absent section 1 reads the table at payload `+0x14C`. The section address
   is formed in 32 bits (`0x003E5AE1 add eax, r8d`, then `movsxd`), so it is right only for a payload address below
   `0x80000000`.
+- `0x003E56A0(record)` answers 0 for a null `[record + 0x400]` and otherwise the payload address plus the payload's word
+  `+0x02`, formed the same way in 32 bits⁹.
 - `0x0041E5B0(record, state, event)` scans the six-byte event map, stopping at a byte whose low seven
   bits are `0x7F`, and returns the index of the byte whose low seven bits equal the event, or −1.
   Bytes with the high bit set match only when state is 0, and are tried first.
 - A record without `@FCP` returns −1 at once (`0x003E55F0` gives 0, `0x0041E5CF`). The event compared is
-  `event & 0xFFF`⁹, so only an event whose low 12 bits are below `0x7F` can match.
+  `event & 0xFFF`¹⁰, so only an event whose low 12 bits are below `0x7F` can match.
 - `0x004292B0` plays a motion id of `0x1000` or more through it when the record has its own motion
   entries (`+0x2F8` set): the index picks `@FMC` entry `[+0x2FA] + index` of the model's own
   container, keeping the id's top four bits. An id with no match plays nothing and returns −1.
 - Its arguments are `(record, source, direct)`: the id is word `+0x3B4` of `source`, the record itself
   from `0x0042AC65` and `[arg + 8]` from `0x0042E215`. "Set" means word `+0x2F8` is not `0xFFFF`
- ¹⁰. An id of `0x104A` is first rewritten to `0x103D` in `source`¹¹,
-  and the state is the signed low two bits of `source` byte `+0x40B`¹².
+ ¹¹. An id of `0x104A` is first rewritten to `0x103D` in `source`¹²,
+  and the state is the signed low two bits of `source` byte `+0x40B`¹³.
 - A match calls `0x00423B10(record, data, (id & 0xF000) | ([+0x2FA] + index))`, with the data
   `0x004096F0` gives for the entry of word `+0x2F8` in the root's descriptor `+0xD90`
- ¹³, and returns its result.
-- No match runs `0x00422C20(record)`¹⁴:
-  - each presentation entry `+0xC4` and `+0xC8` that is not -1¹⁵ is released¹⁶ and set to -1¹⁷, and for `+0xC4` word `+0xCC` to `0xFFFF`¹⁸;
+ ¹⁴, and returns its result.
+- No match runs `0x00422C20(record)`¹⁵:
+  - each presentation entry `+0xC4` and `+0xC8` that is not -1¹⁶ is released¹⁷ and set to -1¹⁸, and for `+0xC4` word `+0xCC` to `0xFFFF`¹⁹;
   - it then clears `+0x68`, `+0xD8`, `+0xE0`, `+0xF0`, `+0xF8` and `+0x23C` and bit `0x40` of byte `+0xC0`, and stores
-    `0x0020E620(0)` at `+0x69C`¹⁹;
+    `0x0020E620(0)` at `+0x69C`²⁰;
   - when the skeleton entry `+0x18` is not -1 and `0x002ED570` answers non-zero for it, with the qword `+0xD98` of the
     answer of `0x0020E600(+0x10)` as first argument, it clears bit `0x8` of that entry's first dword
-   ²⁰.
-- Without own entries, or for an id below `0x1000`, a `direct` of 0 returns −1²¹; otherwise
+   ²¹.
+- Without own entries, or for an id below `0x1000`, a `direct` of 0 returns −1²²; otherwise
   it calls `0x00423B10(record, address, id)` with the address `0x0020E600` decodes from `source` `+0x390`
-  and returns its result²².
+  and returns its result²³.
 
 <details>
 <summary>Where in the code</summary>
@@ -740,20 +906,21 @@ not name is given by its offsets, as hex bytes.
 | ⁶ | `0x002EDC71` |
 | ⁷ | `0x0020E600`, `0x002EDC21`-`0x002EDC2C` |
 | ⁸ | `0x002EDC3C` |
-| ⁹ | `0x0041E5D4` |
-| ¹⁰ | `0x004292C4` |
-| ¹¹ | `0x004292F7`-`0x004292FC` |
-| ¹² | `0x00429315`-`0x0042931B` |
-| ¹³ | `0x0042933A`-`0x0042936E` |
-| ¹⁴ | `0x00429378` |
-| ¹⁵ | `0x00422C3D`, `0x00422C6B` |
-| ¹⁶ | `0x00422C50`, `0x00422C7E` |
-| ¹⁷ | `0x00422C55`, `0x00422C83` |
-| ¹⁸ | `0x00422C5B` |
-| ¹⁹ | `0x00422C8D`-`0x00422CCF` |
-| ²⁰ | `0x00422CCC`-`0x00422CFA` |
-| ²¹ | `0x00429398` |
-| ²² | `0x004293B5` |
+| ⁹ | `0x003E56A0`-`0x003E56B7` |
+| ¹⁰ | `0x0041E5D4` |
+| ¹¹ | `0x004292C4` |
+| ¹² | `0x004292F7`-`0x004292FC` |
+| ¹³ | `0x00429315`-`0x0042931B` |
+| ¹⁴ | `0x0042933A`-`0x0042936E` |
+| ¹⁵ | `0x00429378` |
+| ¹⁶ | `0x00422C3D`, `0x00422C6B` |
+| ¹⁷ | `0x00422C50`, `0x00422C7E` |
+| ¹⁸ | `0x00422C55`, `0x00422C83` |
+| ¹⁹ | `0x00422C5B` |
+| ²⁰ | `0x00422C8D`-`0x00422CCF` |
+| ²¹ | `0x00422CCC`-`0x00422CFA` |
+| ²² | `0x00429398` |
+| ²³ | `0x004293B5` |
 
 </details>
 
@@ -762,18 +929,36 @@ not name is given by its offsets, as hex bytes.
   calls `0x0051D220` on it. The first call ever builds a 64 × 64 8-bit texture and a 256-colour
   palette from the image embedded at `0x01F2B340`¹; every call clears the
   copy's byte `+0x06` and `0x02CA8428`.
+- `0x00184140(pixels, w, h, allocW, allocH)` takes `0x188` zeroed bytes from `0x0085E730(0x188, 0, -1)` and runs
+  `0x006160B0` on them². Unless all four sizes are `0x780`, `0x438`, `0x780` and `0x438`, an
+  alloc size one above its image size is lowered to it³. After
+  `0x0060DD70(obj, allocW, allocH, 0x02CF72C0, 0)` it clears bit `0x2` of `+0x18` and runs `0x00610990`
+ ⁴.
+- Equal sizes end in `0x0061FDA0(obj, pixels, 1, 1, 0)`⁵. Unequal sizes set bit `0x200` of
+  `+0x18`, map the texture with `0x0017EBD0`, zero the mapped bytes, copy the rows with
+  `0x00679570(ptr, pitch, pixels, w, h)` and commit with `0x0062C360`. On its answer 0 the ring index
+  `[0x01F7F5A0] % count`, the count `+0x30` taken as 1 when 0, goes to `+0x0C` and 0 to byte `+0x08`
+ ⁶. The object is returned.
 - The section 8 draw stage `0x00425DC0` runs `0x0051D1D0` first: it zeroes the 16 KiB of emulated VU
   memory at `0x02064E30`, calls `0x00258EE0(3)`, and binds the embedded texture and palette to GS
-  addresses `0x2A00` and `0x2E00`².
-- The image's three statics: `0x02CA842C` is 1 once it is made, which `0x0051D220` tests³ and
-  sets⁴; `0x02CA8430` keeps the 64 × 64 texture's handle from `0x00184140`⁵ and
-  `0x02CA8438` the palette's from `0x001837A0` with 256 entries⁶. `0x0051D1D0` binds the two
- ⁷.
+  addresses `0x2A00` and `0x2E00`⁷.
+- The image's three statics: `0x02CA842C` is 1 once it is made, which `0x0051D220` tests⁸ and
+  sets⁹; `0x02CA8430` keeps the 64 × 64 texture's handle from `0x00184140`¹⁰ and
+  `0x02CA8438` the palette's from `0x001837A0` with 256 entries¹¹. `0x0051D1D0` binds the two
+ ¹².
 - Authored command `0x1F` reaches `0x003E6710(record, on)`: on runs `0x0051DB60` on the copy, which sets
   its word `+0x06` to 1 and resets each entry (`+0x14` = 1.0, `+0x00` and `+0x10` cleared, `+0x1C4`
   = 1, `0x100` bytes at `+0xA0` zeroed); off runs `0x00519720`.
 - `0x0051D2F0(copy, value)` keeps the low two bits of `value` in byte `+0x07` and masks the byte's
   other bits with `value >> 2`; `0x00421280` passes 4 or 6.
+- `0x00519720(copy)` stores 0 in the copy's byte `+0x06` and nothing else. `0x00421280(record, on)` sets bit `0x1` of the
+  instance's `+0x08` when `on` is non-zero and `+0x284` has both bits `0xC0`, and clears it otherwise
+ ¹³.
+  - It passes 4 to `0x0051C380` for each of the four handles at `+0x438` that is not `0xFFFF` and to `0x0051D2F0` for the
+    `0x003E6D40` copy when `on` is non-zero and `+0x284` has bit `0x20`, else 6¹⁴.
+- For a non-zero `+0x114` it passes 4 to `0x003B6900` when `on` is non-zero, bits `0x18` of byte `+0xC0` are clear, the
+  instance's bit `0x1` is set and `+0x284` has bit `0x1000`, else 6¹⁵. For a non-zero `+0x118`
+  it passes 1 to `0x003AFD00` under the same terms with bits `0x18` equal to `0x08`, else 0¹⁶.
 
 <details>
 <summary>Where in the code</summary>
@@ -781,12 +966,21 @@ not name is given by its offsets, as hex bytes.
 | | Code |
 |---|---|
 | ¹ | `0x00184140`, `0x001837A0` |
-| ² | `0x002D7E00` |
-| ³ | `0x0051D226` |
-| ⁴ | `0x0051D27A` |
-| ⁵ | `0x0051D295` |
-| ⁶ | `0x0051D2B9` |
-| ⁷ | `0x0051D1F2`, `0x0051D206` |
+| ² | `0x00184180`-`0x001841A9` |
+| ³ | `0x001841B1`-`0x001841F9` |
+| ⁴ | `0x001841FF`-`0x00184226` |
+| ⁵ | `0x0018422B`-`0x00184249` |
+| ⁶ | `0x00184253`-`0x00184330` |
+| ⁷ | `0x002D7E00` |
+| ⁸ | `0x0051D226` |
+| ⁹ | `0x0051D27A` |
+| ¹⁰ | `0x0051D295` |
+| ¹¹ | `0x0051D2B9` |
+| ¹² | `0x0051D1F2`, `0x0051D206` |
+| ¹³ | `0x00421294`-`0x004212BA` |
+| ¹⁴ | `0x00421336`-`0x004213CF` |
+| ¹⁵ | `0x004212BE`-`0x004212F1` |
+| ¹⁶ | `0x004212F6`-`0x0042132C` |
 
 </details>
 
@@ -895,6 +1089,34 @@ whose only reference is that read² and which lies in zero-filled `.data`.
 
 </details>
 
+`0x0051D310(copy)` does nothing while the copy's byte `+0x06` is 0 or bit `0x1` is set in the byte `+0x07` or in
+`0x02CA8428`¹. Its block is the copy plus its word `+0x02`, the address formed in 32 bits². With the record index `+0x08` at -1, or a record whose `+0x284` is 0, it passes a null record
+and the id `0xFFFF` to `0x004220F0`; otherwise the record and `0x00421D70(record, [block + 0x0C])`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0051D337`-`0x0051D34D` |
+| ² | `0x0051D32E`-`0x0051D335` |
+| ³ | `0x0051D390`-`0x0051D424` |
+
+</details>
+
+The block's dword `+0x00` becomes `min(count + 1, 0x10)`, also stored at `0x022D8FB0`, when `+0x1C4` is non-zero or
+`0x001EDDA0()` answers non-zero¹, and `+0x1C4` is then made 1 when it was 0 and 0 otherwise².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0051D429`-`0x0051D455` |
+| ² | `0x0051D457`-`0x0051D473` |
+
+</details>
+
 ### @FTR
 
 `0x003712E0` sizes the skeleton as `(count × 0x149 + [+0x38]) × 2` rounded up to 16 bytes, plus the
@@ -992,7 +1214,16 @@ VRAM bytes `+0x00` of the selected textures are summed before upload⁴.
 Uploaded model textures are tracked in a cache of 256 entries of `0x30` bytes at `[0x02CA8450]`,
 which the root-bank builder `0x0041E3A0` allocates through `0x005211F0` (every entry's index and key set
 to `0xFFFF`) and forgets through `0x00521300`. The live count is `0x02CA8458` and the next search start
-`0x02CA845C`.
+`0x02CA845C`. `0x00521300` zeroes the qwords `0x02CA8450` and `0x02CA8458`, which covers `0x02CA845C`, and frees nothing¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00521300`-`0x00521310` |
+
+</details>
 
 - `0x005210F0(key)` returns the entry already holding the key and adds a reference (`+0x24`), or takes
   the next free entry from the search start, clears its word `+0x24` through `0x00540FC0` and then
@@ -1002,16 +1233,24 @@ to `0xFFFF`) and forgets through `0x00521300`. The live count is `0x02CA8458` an
 - `0x00504520(instance, slot, texture)` binds an `@FTE` texture to the instance's slot word
   `+0x100 + 2 × slot`: it releases the old entry, takes one for the texture's key (`+0x1C`), and
   copies the texture's size and register words with the base-2 logarithms of width and height.
+  A `0x005210F0` answer of `0xFFFF` is kept in the slot word and ends the call with nothing bound¹.
+  - The entry's `+0x10`, `+0x08` and `+0x18` take the texture's `+0x18`, `+0x00` and `+0x14`; its words `+0x26`,
+    `+0x28` and `+0x2A` take the texture's words `+0x0A`, `+0x0C` and `+0x0E`, and its words `+0x1E`, `+0x20` and
+    `+0x22` the words `+0x04`, `+0x06` and `+0x08`.
+  - Word `+0x1C` and dword `+0x14` are zeroed, and the bytes `+0x2E` and `+0x2F` take the bit length of the width word
+    `+0x04` and the height word `+0x06` less 1².
 - `0x00504800(instance, slot)` returns the slot's width and height as one dword once the entry is
   marked uploaded (bit `0x1` of `+0x1C`), else 0. `0x00521320` clears that mark and the dword `+0x14`
- ¹ in all 256 entries.
+ ³ in all 256 entries.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00521344` |
+| ¹ | `0x00504561` |
+| ² | `0x0050456F`-`0x005045F9` |
+| ³ | `0x00521344` |
 
 </details>
 
@@ -1190,6 +1429,22 @@ moving time. `0x003CD6C0(handle)` returns the record; `0x003CD7C0` and `0x003CD7
 `0x003CD590` detaches its operations and clears its count; `0x003CD5D0` unregisters it; `0x003CD650(handle)`
 removes one operation from its record.
 
+`0x003CD5D0(handle)` takes the `0x40`-byte record at `[0x02B47790] + 0x40 * (handle & 0xFF)` and answers 0 when the
+record's dword `+0x04` is not the handle. It lowers the byte `0x02B47770` by 1, zeroes `+0x04` and zeroes the dword
+`+0x30` of every operation on the chain from `+0x28`, linked by `+0x38`¹. It then unlinks the
+record: its `+0x20` goes to the `+0x20` of the record at `+0x18`, or to `0x02B47778` when `+0x18` is null, and its
+`+0x18` goes to the `+0x18` of the record at `+0x20`, or to `0x02B47780` when `+0x20` is null. It answers 1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003CD5D0`-`0x003CD60A` |
+| ² | `0x003CD60C`-`0x003CD649` |
+
+</details>
+
 Both walks skip a record whose `+0x38` is 0 while `0x00181DD0()` is non-zero¹; a record with `+0x38` non-zero runs either way, still only with bit `0x80` of `+0x01`². `0x003CCC20` stores `0x00181DD0()` in `+0x38` each time it adds an operation³.
 
 <details>
@@ -1229,7 +1484,7 @@ Both walks skip a record whose `+0x38` is 0 while `0x00181DD0()` is non-zero¹; 
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 35 calls with 12 other topics</summary>
+<summary>Show the 37 calls with 13 other topics</summary>
 
 **Enemy AI and gambits** (explained on [spawn record fields](../Enemy-Spawning/spawn-record-fields.md), [glossary](../Engine-Core/glossary.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md))
 
@@ -1245,7 +1500,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x003204E0`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships) | is called by | [`0x00320D70`](../Battle-Actions/action-range.md) Battle action: get authored range band component (on action range) |
+| [`0x003204E0`](model-files-cm-ca.md) | is called by | [`0x00320D70`](../Battle-Actions/action-range.md) Battle action: get authored range band component (on action range) |
 | [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x002FFA60`](../Battle-Actions/target-selection.md) Battle action: is target eligible for current action (on target selection)<br>[`0x002FFCF0`](../Engine-Core/force-fight-mode.md) Battle action: check action availability reason (on force fight mode)<br>[`0x002FFF50`](../Battle-Actions/area-of-effect.md) Battle target: compute eligibility block mask (on area of effect)<br>[`0x00305110`](../Battle-Actions/action-phases.md) (on action phases)<br>[`0x00305230`](../Battle-Actions/action-phases.md) (on action phases)<br>[`0x00305430`](../Battle-Actions/action-phases.md) (on action phases)<br>[`0x00307300`](../Battle-Actions/area-of-effect.md) Battle: process action target (on area of effect)<br>[`0x0030C010`](../Battle-Actions/combos.md) (on combos)<br>[`0x0030D160`](../Battle-Actions/area-of-effect.md) Battle: build action target set (on area of effect)<br>[`0x0030D600`](../Battle-Actions/quickenings-and-summons.md) (on quickenings and summons)<br>[`0x0030DA30`](../Movement-And-Pathfinding/heading-speed-to-position-delta.md) (on heading speed to position delta)<br>[`0x0030F760`](../Engine-Core/identifier-spaces.md) Battle unit: commit action (on identifier spaces) |
 | [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is also called by | [`0x00311B20`](../Menus-And-HUD/battle-menu.md) Battle unit: issue command by focus handles with optional party fanout (on battle menu)<br>[`0x00311CF0`](../Scripts-And-Script-Commands/battle-verbs.md) Battle unit: issue command (on battle verbs)<br>[`0x00312FA0`](../Scripts-And-Script-Commands/battle-verbs.md) Battle unit: try commit engage auto attack (on battle verbs)<br>[`0x00313CD0`](../Battle-Actions/action-commit.md) Battle unit: process pending action selection queue (on action commit)<br>[`0x00313DB0`](../Battle-Actions/action-phases.md) (on action phases) |
 
@@ -1263,7 +1518,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
 
 **Input gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
 
@@ -1287,7 +1542,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle unit: process defeat rewards and loot (on strong and weak mode) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) |
 
 **Status effects and KO** (explained on [force fight mode](../Engine-Core/force-fight-mode.md), [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md), [frame update order](../Engine-Core/frame-update-order.md))
 
@@ -1295,7 +1550,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x0030E360`](../Engine-Core/identifier-spaces.md) Battle stats: change status and process side effects (on identifier spaces)<br>[`0x0030F690`](../Damage-And-Battle-Formulas/augments.md) Battle stats: remove statuses from mask and recompute (on augments)<br>[`0x00310DB0`](../Battle-Actions/action-results.md) Battle unit: run periodic combat maintenance (on action results) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x0030E360`](../Status-Effects-And-KO/status-changes.md) Battle stats: change status and process side effects (on status changes)<br>[`0x0030F690`](../Damage-And-Battle-Formulas/augments.md) Battle stats: remove statuses from mask and recompute (on augments)<br>[`0x00310DB0`](../Battle-Actions/action-results.md) Battle unit: run periodic combat maintenance (on action results) |
 
 **World, areas and travel** (explained on [party control modes](../Engine-Core/party-control-modes.md), [force fight mode](../Engine-Core/force-fight-mode.md))
 
@@ -1305,6 +1560,15 @@ Each row is a function this page names (left), whether it calls the functions on
 |---|---|---|
 | [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | calls | [`0x003148F0`](../World-Areas-And-Travel/treasure-chests.md) World transition: get active or pending field id (on treasure chests) |
 | [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x002342F0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
+
+**Platform** (explained on [gi render commands](gi-render-commands.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x0060DD70`](../Game-Files-And-Data-Tables/cl2-menu-colour-tables.md) (on cl2 menu colour tables) | is called by | [`0x00625830`](gi-render-commands.md) (on gi render commands) |
+| [`0x00610990`](model-files-cm-ca.md) | is called by | [`0x00625830`](gi-render-commands.md) (on gi render commands) |
 
 </details>
 

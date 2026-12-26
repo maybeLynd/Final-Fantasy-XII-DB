@@ -38,6 +38,20 @@ oscillator record. `0x003DFFE0`:
 
 ### The two phases
 
+`0x0040ACF0` returns at once when the record's byte `+0x05` is set and the object its `+0x0C` leads to is null¹. It then loads the same values as `0x0040D890`: `+0x10` into `0x022D9390`,
+`q = [0x01EF93FC] / +0x10` into `0x022D9198`, `q + [0x01EF93F4]` into `0x022D9394`, and the dword `+0x1C` as a qword into
+`0x022D8FB0` and `0x022D9350`, with `0x0036DDA0` when the lane is 0 and `0x0036DD90` when it is negative².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0040ACFE`-`0x0040AD22` |
+| ² | `0x0040AD28`-`0x0040ADAE` |
+
+</details>
+
 Each frame `0x0040ACF0` advances two phase and speed pairs, adding `speed × [0x01DFE0BC]` and wrapping at
 2π. On each wrap it draws a new speed and amplitude: a base plus a random amount up to a range¹. For the global pair `+0x24 = [0x02CA4398] + 0x003D8E50([0x02CA439C])` and
 `+0x28 = [0x02CA4380] + 0x003D8E50([0x02CA4384])`; for the per-record pair, with `r` the preset row at `+0x2C`,
@@ -50,6 +64,21 @@ Each frame `0x0040ACF0` advances two phase and speed pairs, adding `speed × [0x
 |---|---|
 | ¹ | `0x003D8E50` |
 | ² | `0x0040ACF0` |
+
+</details>
+
+The per-record pair is stepped first¹ and the global pair second². A
+wrap sets bit `0x2` of `+0x3F` for the per-record pair and bit `0x1` for the global pair; the new speed and amplitude
+are drawn whenever that bit is set, and the draw clears it³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0040ADB3`-`0x0040AE49` |
+| ² | `0x0040AE4E`-`0x0040AEBC` |
+| ³ | `0x0040ADE6`-`0x0040AE00`, `0x0040AE73`-`0x0040AE8A` |
 
 </details>
 
@@ -99,13 +128,41 @@ byte `+0x02` is 0:
 - the three simulation stages `0x0040FF30`, `0x00413C80` and `0x00411650` run when the rig byte `+0x63` is
   0; the single stage `0x00413340` replaces them when the record's byte `+0x07` is set and `0x02B59D68`
   is 0;
+  - Before the test of `+0x02` every entry has the high nibble of `+0x29` cleared and bit `0x10` of it set from bit
+    `0x1` of `+0x2A`¹.
+  - With `0x001EDE70()` answering 0, or with `0x001EDCD0([0x02EBB750] + 0x3C)` answering 0 while bit `0x10` of the record's
+    `+0x3F` is set, the stages run as stated above and nothing else does².
+  - Otherwise a mode is taken: 0 for the single stage, 2 for the three stages, 1 when neither runs
+   ³. For a mode other than 1 it stores `[0x01FD4A90]` at `0x02CA43C0` and calls
+    `0x00415EE0(&block, entry, 1)` before the stages⁴.
+  - After the stages, with `0x001EDCD0` not 0 and a mode other than 1, it calls `0x00416AD0(entry, &block)`
+   ⁵; with `0x001EDCD0` 0 and a mode other than 1 it calls
+    `0x00416FB0(entry, &block)` and, after the weight step, `0x00415EE0(&block, entry, 0)`⁶.
 - with the entry's `+0x29` low nibble set, the weight `+0x20` passes through `0x0046FAE0` (mode from the
   rig nibble: 0 → 0, 1 → 2, 2 → 1); a weight between 0 and 1 applies through `0x0040B780`, a weight of
-  1 or more through `0x0040DBB0`;
+  1 or more through `0x0040DBB0`; a rig nibble other than 0, 1 or 2 skips `0x0046FAE0`⁷, and a
+  weight of 0 or below applies nothing⁸;
 - with the low nibble clear, `+0x2A` bit `0x1` alone applies through `0x0040DBB0`.
 
-The apply works on the linked bones' pose matrices: `0x0040DBB0` loads bone `+0x80` into the VU0
-register bank¹ and computes the sway from it.
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0040AF00`-`0x0040AF10` |
+| ² | `0x0040AF1D`-`0x0040AF24`, `0x0040AFE3`-`0x0040AFE7`, `0x0040B06F`-`0x0040B0AC` |
+| ³ | `0x0040AF2A`-`0x0040AF45` |
+| ⁴ | `0x0040AF60`-`0x0040AF81`, `0x0040AFED`-`0x0040B00E` |
+| ⁵ | `0x0040AF95`-`0x0040AF9D`, `0x0040AFD1`-`0x0040AFD9` |
+| ⁶ | `0x0040B05A`-`0x0040B067`, `0x0040B10F`-`0x0040B11F` |
+| ⁷ | `0x0040B0C9`-`0x0040B0CC` |
+| ⁸ | `0x0040B0E3`-`0x0040B0E7` |
+
+</details>
+
+The apply works on the linked bones' pose matrices: `0x0040DBB0` loads bone `+0x80` into the VU0 register bank¹ and computes the sway from it. It writes the result back to bone `+0x80` and a second matrix to the
+bone's skinning slot, the address in `+0x284`². The weighted apply
+`0x0040B780` writes the same two places.
 
 <details>
 <summary>Where in the code</summary>
@@ -113,6 +170,7 @@ register bank¹ and computes the sway from it.
 | | Code |
 |---|---|
 | ¹ | `0x0040DC93` |
+| ² | `0x0040E728`-`0x0040E752`, `0x0040EC53`-`0x0040ECB3` |
 
 </details>
 
@@ -180,7 +238,14 @@ the record's byte `+0x1A` for the entry to be switched at all.
 - `0x0040B5D0(record, mask)`, when the mask differs from `+0x1A`, disables in each group the first
   member that met the old mask and marks its bones as `0x0040ED90` does with 1; it then sets each
   member's enable byte `+0x02` to whether it meets the new mask, unmarks the bones of the enabled
-  ones (`0x0040ED90` with 0) and stores the mask at `+0x1A`. The rig set-up calls it¹.
+  ones (`0x0040ED90` with 0) and stores the mask at `+0x1A`.
+  - The rig set-up calls it¹. `0x0040B5D0` answers 0 when the mask equals `+0x1A`
+    and 1 after a change².
+- `0x003E18D0(rig, mask)` does nothing when the record from the rig's first dword is null. It passes 4 whenever
+  `0x02B59D64` is not 0³. Otherwise a mask other than 4 is passed as given, and a mask of 4
+  becomes 2 when the record's `+0x1A` is already 4 and the record's own `+0x1A` when it is not, which changes nothing
+ ⁴.
+  - When `0x0040B5D0` answers 1, `0x003E18D0` stores `0x1E` in the rig's word `+0x60`⁵.
 - `0x003E0B50(rig, 0, index)` switches the group at entry `index` off: for each member whose bit `0x1` of
   `+0x2A` is set, it clears that bit, sets the low nibble of `+0x29` to 1 and calls
   `0x0040ED90(record, entry, 1)`; `0x003E0F00` switches on the same way, setting the bit, the nibble to 2
@@ -196,6 +261,10 @@ the record's byte `+0x1A` for the entry to be switched at all.
 | | Code |
 |---|---|
 | ¹ | `0x003E09B0`, `0x003E18D0`, `0x003E3D70` |
+| ² | `0x0040B5E8`, `0x0040B765` |
+| ³ | `0x003E18EB`-`0x003E1919` |
+| ⁴ | `0x003E18F4`-`0x003E1917` |
+| ⁵ | `0x003E192F`-`0x003E1938` |
 
 </details>
 
@@ -265,6 +334,18 @@ elements take `1 + (mean - 1) × 0.3` of their `+0x0C`; it gives `z` to controll
 
 </details>
 
+`0x005175B0` stores the float at the controller's `+0xA0` and `0x004717D0` at the controller's `+0x04`; each is that one
+store¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005175B0`, `0x004717D0` |
+
+</details>
+
 `0x0042C8F0` takes the three products from the record's parent when the record has one and byte `+5` of the block the
 rig's first handle names¹ is set, and otherwise from the record, each times the record's `+0x170`,
 `+0x174` or `+0x178` when it has a parent and its byte `+0x3C` is `0x77`².
@@ -280,8 +361,17 @@ rig's first handle names¹ is set, and otherwise from the record, each times the
 </details>
 
 At start-up `0x003E0720` calls `0x00512EF0` and `0x0040DB70`, which clears `0x02CA4390` and sets the global direction
-through `0x0040B430`. `0x00415A80(record, delta)` adds a delta to every encoded pointer of the record,
-for the rig's rebase `0x003E1C50`.
+through `0x0040B430`, a direction of (1.0, 0, 0)¹. `0x00415A80(record, delta)` adds a delta to
+every encoded pointer of the record, for the rig's rebase `0x003E1C50`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0040DB74`-`0x0040DB97` |
+
+</details>
 
 ### Directed sway from an authored command
 
@@ -325,7 +415,8 @@ the rig's oscillator record and calls `0x0040ABF0(record, preset, direction, bon
 `0x00520510` returns 0 for a record that is not a root and 1 after the walk¹.
 `0x00520E90` finds the model through `0x002ED570` with the record's id `+0x18`, and skips a record whose id is
 −1 or whose model, rig `+0x94` or oscillator record is null². It passes the
-direction as `x, y, z` and 1.0³.
+direction as `x, y, z` and 1.0³. The model list it searches is the qword `+0xD98` of the object
+that the record's dword `+0x10` resolves to⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -335,6 +426,19 @@ direction as `x, y, z` and 1.0³.
 | ¹ | `0x00520521`, `0x00520599` |
 | ² | `0x00520EAC`-`0x00520F6A` |
 | ³ | `0x00520F23`-`0x00520F55` |
+| ⁴ | `0x00520EBA`-`0x00520ED0` |
+
+</details>
+
+The direction is the walk context's floats `+0x08`, `+0x0C` and `+0x10`; the preset is its word `+0x16`, the bone its
+word `+0x14` and the flag its word `+0x18`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00520F97`-`0x00520FC9` |
 
 </details>
 
@@ -596,6 +700,7 @@ Command `0x1E` has no such cases: every byte `+2` goes through the filter³.
 The model draw `0x0053AB50` calls `0x00477750` and `0x00477B10` with the record's sequencer. For each active
 slot whose two texture slots (the first two bytes of the event's choice table) are loaded¹, `0x00477750` counts 128, and `0x00477B10` copies a rectangle of the first texture,
 at the position listed for the slot's value, onto the second texture's fixed rectangle.
+`0x005047C0(instance, n)` looks the word at instance `+0x100 + 2 * n` up through `0x005212E0`.
 
 <details>
 <summary>Where in the code</summary>
@@ -603,6 +708,18 @@ at the position listed for the slot's value, onto the second texture's fixed rec
 | | Code |
 |---|---|
 | ¹ | `0x005047C0` |
+
+</details>
+
+It answers 0 when no record comes back or the record's byte `+0x1C` has bit `0x1` clear, and otherwise the record's
+dword `+0x14 >> 8`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005047C4`-`0x005047EA` |
 
 </details>
 
@@ -870,7 +987,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x001EDE70`](../Menus-And-HUD/map-screens.md) (on map screens) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x001EDE70`](../Menus-And-HUD/map-screens.md) (on map screens) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
 
 **Party** (explained on [player movement](../Movement-And-Pathfinding/player-movement.md))
 

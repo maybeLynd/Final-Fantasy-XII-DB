@@ -315,6 +315,19 @@ into its packet behind it.
 
 </details>
 
+Before the packet `0x005556A0` makes the widget's colour at the draw record's `+0x94`: the bytes `+0x90` to `+0x92` each
+become `byte * [+0x5A] >> 7` and the alpha `+0x93` becomes `byte * [+0x58] >> 7`, with the signed words `+0x5A` and
+`+0x58`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005556C4`-`0x0055572F` |
+
+</details>
+
 The packet is a VIF chunk in the GS command buffer: an UNPACK header for the block (`0x00271100`, `0x6C008000`: V4-32,
 two 16-byte quads per vertex, the count in the bits from `0x10000` up), the block of `vtxCount`, the matrix and the
 vertices, then FLUSHE, FLUSHA, MSCAL `0x2E95` and FLUSHE¹.
@@ -363,6 +376,24 @@ and `t x height`. It draws one four-vertex primitive per slot:
 
 </details>
 
+For each slot it resets the batcher¹, sets `0x00181910(0x3001)`, `0x001816B0(0x44)`, `0x00181870(4)` and
+`0x00181890(1, 1, 0, 0, 0, 0)`, and binds the slot's image with its width and height², or no texture with
+`0x00181930(0, 0, 0, 0)` when the slot or its image is null³. The colour factors are the slot's
+signed words `+0x18` to `+0x1E`⁴. `0x00181330` closes the primitive⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00181560` |
+| ² | `0x001819A0` |
+| ³ | `0x0055583A`-`0x005558B5` |
+| ⁴ | `0x005558F0`-`0x0055593C` |
+| ⁵ | `0x005559A4` |
+
+</details>
+
 ### Drawing the strip mesh (sub-mesh 1)
 
 The World Map's child widget `0x005528C0`, created by `0x00552250`, calls `0x00562F40`¹, which
@@ -377,6 +408,39 @@ extent to `0x02CA8F80` to `0x02CA8F8C`, then calls `0x00555D10` for each slot².
 |---|---|
 | ¹ | `0x005536B7` |
 | ² | `0x0055567A` |
+
+</details>
+
+`0x00555400(image, sub, a, b, c, d, scale, record)` first makes the colour as the tile draw does¹
+and resets the batcher². With an image it binds it with `0x001819A0` and calls
+`0x00181890(1, 2, 0, width, 0, height)`, and puts the image's qword `+0x30` into the packet as register 6 and
+`((height << 20 | width) << 14) | 0xA` as register 8³; with a null image it calls
+`0x00181930(0, 0, 0)` and `0x00181890(1, 1, 0, 0, 0, 0)`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0055542E`-`0x00555481` |
+| ² | `0x00181560` |
+| ³ | `0x005554B8`-`0x0055554A` |
+| ⁴ | `0x00555550`-`0x00555573` |
+
+</details>
+
+It then writes register `0x14` with the value `0x60`, reserves `0x60` bytes of the packet for
+`0x00555F80(block, a, b, c, d, scale)`, and closes the packet with the same four words as the tile draw: FLUSHE, FLUSHA,
+MSCAL `0x2E95`, FLUSHE¹. The slots are the `+0x14` records of `0x20` bytes from the sub-mesh's
+`+0x10` offset, each passed as `0x00555D10(sub, slot, record, image)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0055557C`-`0x00555628` |
+| ² | `0x00555640`-`0x00555684` |
 
 </details>
 
@@ -477,6 +541,22 @@ its draw priority to `0x72`³.
 | ¹ | `0x0055A82C`-`0x0055A884` |
 | ² | `0x00247570` |
 | ³ | `0x0055A97E`-`0x0055A9DE` |
+
+</details>
+
+`0x0055A8A0` answers 0 for the three messages it handles. Message `0x12` empties the owner's slot `+0xD8 + 8 * mode`¹. Message 4 draws only in mode 1: it takes the sub-mesh `0x00274780([+0xC8], 1)` answers, calls
+`0x00555A10`, stores `0x80000000` at `+0x90` of its record `+0x38`, and calls
+`0x00555400(0, sub, 0, 0, 0, 0, 1.2, record)`, the scale read from `0x008FCC90`². Every other
+message goes on to `0x005C5230` by a jump³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0055A8E1`-`0x0055A8F9` |
+| ² | `0x0055A90B`-`0x0055A967` |
+| ³ | `0x0055A8CA`-`0x0055A8DC` |
 
 </details>
 

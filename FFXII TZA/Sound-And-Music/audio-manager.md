@@ -46,6 +46,25 @@ line, then sets `+0x30` to -1 and zeroes `+0x38` and `+0x3C` with one 8-byte sto
 
 </details>
 
+After the base each builder stores its class vtable and builds the pool at `+0x20` with its count:
+`MusicAudioController` `0x00907970`¹, `SebAudioController` `0x00907DE0`², `ShoutAudioController`
+`0x00907FF0`³ and `StreamAudioController` `0x00908200`⁴. The block controller's builder also
+builds and creates a lock record at `+0xB8`⁵, as the six-digit one's
+does (below); the music, battle-voice and line builders do not.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00217FEC` |
+| ² | `0x0021AA11` |
+| ³ | `0x0021BDCC` |
+| ⁴ | `0x0021CC2C` |
+| ⁵ | `0x005CC8A0`, `0x005CD0A0`, `0x0021AA2A`-`0x0021AA3D` |
+
+</details>
+
 ### Controllers and the live list
 
 Every controller starts from the base `0x00212710`, which installs the `AudioController` vtable `0x00906CD0` and an empty
@@ -94,6 +113,22 @@ list at `+0x08`. `0x00217F10` copies one, appending its list through `0x00217B10
 list to another through `0x002181A0`. The class builders are `0x002226A0` (music, family 1), `0x002235F0` (block, 2),
 `0x00222CB0` (six-digit, 4), `0x00225160` (spoken line, 6) and `0x00224BF0` (battle voice, 8). The block bank's destructor
 `0x00223730` frees its slot map at `+0x58` through `0x002236B0`.
+
+After `0x00221780` the six-digit builder stores the vtable `0x00907B48`, -1 in the qword `+0x38`, 0 in the qwords `+0x50`
+and `+0x60` and 2 in the dword `+0x58`¹. The battle-voice builder stores `0x00907F90`, -1 in the
+qwords `+0x38` and `+0x40` and 0 in `+0x48` and `+0x50`, the two language copies². The
+spoken-line builder stores `0x009081A0`, -1 in the qword `+0x38` and 0 in the qword `+0x40`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00222CC3`-`0x00222CE2` |
+| ² | `0x00224C03`-`0x00224C22` |
+| ³ | `0x00225173`-`0x00225188` |
+
+</details>
 
 ### The object manager
 
@@ -182,8 +217,48 @@ is the game's handle on one driver `Sound`, kept in the bank's sound list:
 | 3 | `0x00222050` sweeps the bank's list and the pending list at `0x01FD4140`; `0x00222280` returns each sound in state 0 or 2 to the pool. | `0x00221210` |
 | 4 | `0x00222080` and `0x002225B0` stop every sound of a bank, over 0.1 s or `frames / 60` s, and park them on the pending list until they finish; `0x00222410` stops only the sounds with one id over 0.1 s. |   |
 
+All three stop a sound with the driver call `0x007A84A0(sound + 0x08, seconds, -1)`¹, the seconds being 0.1² or, in `0x002225B0`, `(float)frames / 60.0`³.
+`0x00222410` picks its sounds by `0x00225690`, the id `+0x24`⁴, and leaves them in the bank's list.
+`0x00222080` and `0x002225B0` take each pending node, `0x18` bytes, from the pending list's allocator `0x01FD4150` and
+append it at the list's tail `0x01FD4148`⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002220CF`, `0x002225FF`, `0x0022245B` |
+| ² | `0x008C5F6C` |
+| ³ | `0x002225E1`-`0x002225E8` |
+| ⁴ | `0x00222447`-`0x0022244E` |
+| ⁵ | `0x002220D4`-`0x00222110` |
+
+</details>
+
+Afterwards they free every node of the bank's own list through the allocator at bank `+0x18` and leave that list empty¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00222129`-`0x0022215B`, `0x00222659`-`0x0022268B` |
+
+</details>
+
 `0x002256B0` resets a sound object to slot -1, volume `0x7F`, pan `0x40` and state 2. `0x002255B0` and `0x00225CC0` store a
-bank object's two data pointers and a memory reader's data and size.
+bank object's two data pointers and a memory reader's data and size. The reset's first store is one qword of -1 at
+`+0x14`, which covers the slot and the handle `+0x18`; it also sets the id `+0x24` to -1, the dword `+0x28` to 0 and
+the state `+0x10` to 2¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002256B0`-`0x002256D4` |
+
+</details>
 
 ### Bank methods
 
@@ -222,6 +297,36 @@ language copies, at `+0x50` (language 0) and `+0x48`, and `0x00224C40` loads the
 | | Code |
 |---|---|
 | ¹ | `0x002256E0` |
+
+</details>
+
+`0x00224DC0(bank, a, b, data, size, language, load index)` stores the load index at `+0x28`, a at `+0x3C` and b at
+`+0x40`, and sets the state `+0x30` to 2¹. It takes a buffer of the size from `0x00221770` and
+copies the data into it²; for language 0 the buffer goes to `+0x50` and the size to `+0x5C`, otherwise to
+`+0x48` and `+0x58`³. It ends in a jump to `0x00212A70` with the load index⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00224DDE`-`0x00224DE8` |
+| ² | `0x00861EBA` |
+| ³ | `0x00224DEF`-`0x00224E16` |
+| ⁴ | `0x00224E1B`-`0x00224E2D` |
+
+</details>
+
+`0x00225C40(reader, name)` allocates `0x50` bytes with `0x00584740`, builds them with `0x00597A20` and keeps the object at
+reader `+0x210`, 0 when the allocation fails; it then stores 2 in the object's byte `+0x38` with no test for 0, and
+copies the name, its terminator included, to reader `+0x10`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00225C72`-`0x00225CAD` |
 
 </details>
 
@@ -264,6 +369,23 @@ when no bank answered, over every block bank (`0x0021B0D0`, slot 2 of both contr
 |---|---|
 | ¹ | `0x00210CD0`, `0x00210E10` |
 | ² | `0x00223300` |
+
+</details>
+
+`0x00210E10(manager, flag, handle, v, frames, volume)` masks the volume with `0x7F` and, when the flag is 0, sets bit
+`0x80000000` of v¹. With frames not 0 it asks the block controller `+0x08` through
+`0x0021B870(handle, v, frames, volume)` and, on an answer of 0, the six-digit one `+0x10` through `0x0021A2C0`. With
+frames 0 it asks `0x0021B790(handle, v, volume)` and then `0x0021A1E0` the same way². `0x002112C0`
+masks its volume argument with `0x7F` and jumps to `0x0021D920` on the line controller, manager `+0x18`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00210E35`-`0x00210E43` |
+| ² | `0x00210E46`-`0x00210E93` |
+| ³ | `0x002112C0`-`0x002112C8` |
 
 </details>
 
@@ -318,7 +440,7 @@ The `AudioFileLoadManager` object, `0x158` bytes at `0x01FD36A8`, reads bank fil
 |---|---|---|
 | 1 | `0x00211840` builds it with 1,024 request records of `0x128` bytes, and `0x00212130` starts the thread named `AudioFileLoadManager`. | `0x002116B0` |
 | 2 | `0x002120E0` takes a free record and `0x002121C0` queues it, or runs it at once. |   |
-| 3 | The thread `0x00212600` takes the request at the tail of the queue, the one queued last, or sleeps 1 ms when there is no request. |   |
+| 3 | The thread `0x00212600` takes the request at the tail of the queue, the one queued first: `0x002121C0` links each new request in front of the first. It sleeps 1 ms when there is no request. | `0x00212207`-`0x0021223A` |
 | 4 | `0x00212050` runs it: kind 1 reads the whole file named at `+0x20` into a new buffer, then the record's callback runs and the record goes back to the free set. | `0x00212260` |
 | 5 | A bank's callback `0x00222200` calls bank slot 8 when the bank is still loading (`+0x30` = 1). Otherwise it cancels the bank's other queued requests and releases the bank. | `0x00212300` |
 
@@ -343,6 +465,67 @@ then `0x00212130(obj)`. It returns the object⁵.
 
 </details>
 
+`0x00212130` calls `0x002218D0` on the list at `+0x58` and creates the two lock records (`0x005CD0A0` on `+0x30` and
+`+0x130`). It fills a thread description on the stack through `0x005CC8C0` with the entry `0x002125F0`, a jump to
+`0x00212600`: `0x10000` at `+0x08`, the object at `+0x10`, 0 at `+0x18` and the name text `0x00906C88` at `+0x20`. It sets
+the object's byte `+0x28`, starts the thread record `+0x08` with `0x005CD1E0` and sets the byte `+0x20`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0021213D`-`0x002121AA` |
+
+</details>
+
+`0x00212050(manager, record)` calls `0x0017D940(0)` before the read and `0x0017D960(0)` after it¹.
+The kind is the record's dword `+0x00`; the callback is the qword `+0x08`, called with the qword `+0x10` and the
+record when it is not null². The record goes back through `0x002124C0` on the set at manager
+`+0x70`, between `0x005CD4F0` and `0x005CD820` on the lock `+0x130`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00212071`, `0x00212088` |
+| ² | `0x0021208D`-`0x0021209D` |
+| ³ | `0x0021209F`-`0x002120C4` |
+
+</details>
+
+`0x00212260` opens the file with `0x00597970(local, name, 1)`. The length is `[local + 0x1C] - [local + 0x18]`; with
+`+0x1C` at -1, or a length of 0 or below, nothing is read¹. Otherwise it takes `length + 1`
+bytes from `0x00221770`, reads the length into them with `0x0059F4A0`, puts a 0 byte after them and stores the buffer
+through the pointer at record `+0x120`². It ends with `0x0059BD40` and `0x00598100` on the local³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00212289`-`0x0021229E` |
+| ² | `0x002122A0`-`0x002122C9` |
+| ³ | `0x002122CC`-`0x002122DC` |
+
+</details>
+
+In the callback `0x00222200(bank, record)` the manager given to `0x00212300` is the one `0x002125E0` returns, the qword at
+`0x01FD36A8`, and the release is bank slot 2¹. The instruction after the release stores the dword
+0 to address 0². The loading path leaves through a jump to slot 8 and does not reach that store³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00222235`-`0x0022224E` |
+| ² | `0x00222251` |
+| ³ | `0x00222267`-`0x00222277` |
+
+</details>
+
 ### Pausing by kind
 
 `0x002DF370(mask, on, force)` keeps the paused kinds at `0x0215EFD8` and passes a change to `0x00210FF0`
@@ -357,7 +540,8 @@ then `0x00212130(obj)`. It returns the object⁵.
 
 Slot 0 of the other classes, `0x00222550`, runs slot 9 on each sound, `0x00222340`: pause¹ or resume with a
 0.1 s fade². The music bank's slot 0, `0x00222C00`, does the same with 0.1 s both ways. The block bank's
-slot 9, `0x00223F40`, never pauses slots 2 and `0x59` of block 0. `0x00229AB0(on)` pauses or resumes all six bits.
+slot 9, `0x00223F40`, never pauses slots 2 and `0x59` of block 0. `0x00229AB0(on)` pauses or resumes all six bits: it
+jumps to `0x002DF370(0x3F, 1, 1)` for a pause and `0x002DF370(0x3F, 0, 0)` for a resume³.
 
 <details>
 <summary>Where in the code</summary>
@@ -366,6 +550,7 @@ slot 9, `0x00223F40`, never pauses slots 2 and `0x59` of block 0. `0x00229AB0(on
 |---|---|
 | ¹ | `0x007A8590` |
 | ² | `0x007A7A20` |
+| ³ | `0x00229AB0`-`0x00229ACB` |
 
 </details>
 
@@ -494,3 +679,20 @@ No other instruction reaches these two. The list's address is taken by `0x001601
 - [Sound engine](sound-engine.md) - the driver behind the bank and sound objects.
 - [Music](music.md) - the music bank's version and resume table.
 - [Voices](voices.md) - the spoken-line streams.
+
+### Calls to and from other topics
+
+The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
+
+<details>
+<summary>Show the 1 call with 1 other topic</summary>
+
+**Application** (explained on [game application](../Engine-Core/game-application.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00584740`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation) | is called by | [`0x001A98B0`](../World-Areas-And-Travel/map-art.md) (on map art) |
+
+</details>

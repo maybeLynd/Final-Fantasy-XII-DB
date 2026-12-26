@@ -1049,7 +1049,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00225580`](saving-and-loading-screen.md) | is called by | [`0x00222740`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x00222F20`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x00223190`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00223DA0`](saving-and-loading-screen.md)<br>[`0x00224570`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00224C40`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00224E40`](saving-and-loading-screen.md)<br>[`0x00224F10`](saving-and-loading-screen.md)<br>[`0x002251B0`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x002252C0`](saving-and-loading-screen.md) |
+| [`0x00225580`](saving-and-loading-screen.md) | is called by | [`0x00222740`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x00222F20`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x00223190`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00223DA0`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x00224570`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00224C40`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00224E40`](saving-and-loading-screen.md)<br>[`0x00224F10`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x002251B0`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x002252C0`](saving-and-loading-screen.md) |
 | [`0x0024A1A0`](../Menus-And-HUD/message-windows.md) (on message windows) | calls | [`0x002DEE80`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x002DF0F0`](../Sound-And-Music/sound-effects.md) (on sound effects) |
 | [`0x00581350`](saving-and-loading-screen.md) | calls | [`0x0024A1A0`](../Menus-And-HUD/message-windows.md) (on message windows) |
 
@@ -1059,7 +1059,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002465F0`](../Menus-And-HUD/widgets.md) (on widgets) | calls | [`0x001EDDA0`](../Graphics/effect-lifecycle.md) (on effect lifecycle) |
+| [`0x002465F0`](../Menus-And-HUD/widgets.md) (on widgets) | calls | [`0x001EDDA0`](../Graphics/effect-element-runtime.md) (on effect element runtime) |
 | [`0x00254A10`](../Menus-And-HUD/text-string-tables.md) (on text string tables) | calls | [`0x00229E40`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences) |
 | [`0x0057F7D0`](saving-and-loading-screen.md) | calls | [`0x001EDEC0`](saving-and-loading-screen.md) |
 | [`0x0057FE80`](saving-and-loading-screen.md) | calls | [`0x001EDEC0`](saving-and-loading-screen.md) |
@@ -1072,7 +1072,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0031C5D0`](../Engine-Core/item-and-ability-ids.md) (on item and ability ids) | calls | [`0x00309EC0`](../Enemy-AI-And-Gambits/gambit-conditions.md) (on gambit conditions)<br>[`0x0030AE30`](../Engine-Core/item-and-ability-ids.md) (on item and ability ids)<br>[`0x0030B0E0`](../Battle-Actions/command-availability.md) (on command availability)<br>[`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) |
+| [`0x0031C5D0`](../Engine-Core/item-and-ability-ids.md) (on item and ability ids) | calls | [`0x00309EC0`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x0030AE30`](../Engine-Core/item-and-ability-ids.md) (on item and ability ids)<br>[`0x0030B0E0`](../Battle-Actions/command-availability.md) (on command availability)<br>[`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) |
 | [`0x0035D330`](../Story-Events-And-Hunts/shared-zone-script-actors.md) (on shared zone script actors) | calls | [`0x0031C5D0`](../Engine-Core/item-and-ability-ids.md) (on item and ability ids) |
 
 **Controls and input** (explained on [frame update order](../Engine-Core/frame-update-order.md))
@@ -1098,7 +1098,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x0029F480`](saving-and-loading-screen.md) | is called by | [`0x0029A930`](../Menus-And-HUD/party-list.md) (on party list) |
 | [`0x002B58B0`](../Game-Files-And-Data-Tables/battle-text-tables.md) (on battle text tables) | is called by | [`0x00506700`](../Menus-And-HUD/battle-numbers.md) (on battle numbers) |
 | [`0x002D46F0`](saving-and-loading-screen.md) | is called by | [`0x00579420`](../Menus-And-HUD/status-and-equip-screen.md) (on status and equip screen) |
-| [`0x002DC290`](saving-and-loading-screen.md) | calls | [`0x003A1DB0`](../PhyreEngine/the-frame.md) Render command: submit current buffer and swap (on the frame) |
+| [`0x002DC290`](saving-and-loading-screen.md) | calls | [`0x003A1DB0`](../Graphics/authored-presentation-commands.md) Render command: submit current buffer and swap (on authored presentation commands) |
 | [`0x002DC290`](saving-and-loading-screen.md) | is called by | [`0x00392CE0`](../Graphics/sprite-batcher.md) (on sprite batcher) |
 | [`0x002DD7E0`](saving-and-loading-screen.md) | is called by | [`0x00245170`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x002455A0`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x0029A930`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x002B8EE0`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x002BCB00`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x002D0650`](../Graphics/sprite-batcher.md) (on sprite batcher)<br>[`0x003FB3E0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003FBA80`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests)<br>[`0x004048E0`](../Game-Files-And-Data-Tables/menu-map-files.md) (on menu map files)<br>[`0x00506700`](../Menus-And-HUD/battle-numbers.md) (on battle numbers) |
 | [`0x0035D330`](../Story-Events-And-Hunts/shared-zone-script-actors.md) (on shared zone script actors) | is called by | [`0x003BBD00`](../Random-Numbers/which-roll-uses-which-generator.md) (on which roll uses which generator)<br>[`0x00506700`](../Menus-And-HUD/battle-numbers.md) (on battle numbers) |

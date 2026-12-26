@@ -22,18 +22,19 @@ frame.
 ### Walking the stream
 
 `0x0041DA90(entry, stream)` runs the commands of the stream's current block. The block is at
-`[stream + 0x368] + [entry + 0x90]`; its byte `+2 & 0x3F` is the command count and the commands start
-at `+4`. Each command begins with a word whose bits `0x7F` are the id and the bits under mask `0xFF80` the command's
-length in bytes, which is how the walk steps to the next¹. Nothing runs unless bit `0x100000` of
-the stream's `+0x0C` is set. With bit `0x10` of `+0x0C` also set, a command whose pair-table flag is set is
-skipped².
+`[stream + 0x368] + [entry + 0x90]`; its byte `+2 & 0x3F` is the command count and the commands start at `+4`.
+
+Each command begins with a word whose bits `0x7F` are the id and whose upper nine bits, `word >> 7`, are the command's
+length in bytes, which is how the walk steps to the next, also past a command it does not run¹.
+Nothing runs unless bit `0x100000` of the stream's `+0x0C` is set. With bit `0x10` of `+0x0C` also set, a command
+whose pair-table flag is set is skipped².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0041DB6A` |
+| ¹ | `0x0041DB6A`-`0x0041DB74` |
 | ² | `0x0041DB37` |
 
 </details>
@@ -100,12 +101,16 @@ bank B (`0x00426A12` to `0x00426B84`). The actor side's `0x002EA320` and `0x002E
   - subtype 12 fills a `0x40`-byte block with `0x0041F2F0(record, 0x10, block)`, the record being
     `[stream + 0x2E0]`; when bit `0x2` of the block's byte `+0x3C` is set it calls
     `0x00423F20(record, signed word +0xCC)` and sets bit `0x1` of the record's word `+0x5E`⁷;
+  - `0x00423F20(record, value)` returns at once when the record's `+0xC4` is −1 or
+    `0x0051B9E0([0x0020E600([record + 0x10]) + 0xDA8], +0xC4)` answers null. Otherwise it keeps the word `+0xCC`, stores
+    the value there, sets bit `0x1000` of the entry's `+0x2C8`, calls `0x0041CEC0(entry)`, clears the bit and puts the
+    word back⁸;
   - the handler ends by setting bit `0x10` of the stream's `+0x2C8`.
 - Id 5, `0x00417C60`, calls bank-A slot 5 with the actor, then bank-B slot 5 with the render record,
   then sets bit `0x20` of `+0x2C8`. Bank-A slot 5 is the empty `0x0016D6A0`, so the command is the
   character sound.
-  - Both calls pass the command in `rdx`, each is skipped while its slot is empty⁸, and
-    the render record is `[stream + 0x2E0]`⁹.
+  - Both calls pass the command in `rdx`, each is skipped while its slot is empty⁹, and
+    the render record is `[stream + 0x2E0]`¹⁰.
 - Id 6, `0x00417CC0`, calls bank-A slot 6 with the actor and sets bit `0x40` of `+0x2C8`.
   - Slot `0x0C` is not in the pair table; `0x0041DA90` calls it with the actor and `stream + 0x31C` when the motion
     reaches the time at `+0x34C` (not −1), and also for an entry with `+0x96` bit `0x4` whose word `+0x04` is 2.
@@ -125,8 +130,9 @@ bank B (`0x00426A12` to `0x00426B84`). The actor side's `0x002EA320` and `0x002E
 | ⁵ | `0x00417C00`, `0x00417BBE` |
 | ⁶ | `0x00417B27`-`0x00417B80` |
 | ⁷ | `0x00417B88`-`0x00417BB7` |
-| ⁸ | `0x00417C77`, `0x00417C8F` |
-| ⁹ | `0x00417C94` |
+| ⁸ | `0x00423F2A`-`0x00423FA0` |
+| ⁹ | `0x00417C77`, `0x00417C8F` |
+| ¹⁰ | `0x00417C94` |
 
 </details>
 
@@ -144,6 +150,18 @@ speed `+0x20` = the stream's `+0x340`.
 | `0x0A` | `0x00418600` | copies bytes `+2` to `+5` to the stream's `+0x2DC`–`+0x2DF` and starts the entry |
 | `0x2C` | `0x00417DE0` | arms a blend chosen by the previous motion, unless bit `0x20000` or `0x4000` of `+0x0C` is set. Word `+2` of `0xFFFF` matches any motion (rank 1); otherwise it must equal `+0x326 & 0xFFF`, and the byte list at `+8` (count byte `+7`, two bytes an item) must hold `0xFF` (rank 2) or the stream's byte `+0x329` (rank 3). A rank not below the stream's `+0x32A` wins and is stored there; byte `+4` sets the step as in `0x08` (`1 / byte`), byte `+5` bit `0x80` goes to bit `0x1` of `+0x2E8`, the rest of byte `+5` to `+0x358` and byte `+6` to `+0x35A` |
 
+In `0x00417810` the previous motion `+0x326` takes the new `+0x324` instead when the old `+0x324` was `0xFFFF`¹, and a word `+2` of 0 gives the end and loop frames `0xFFFF`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00417851`-`0x00417863` |
+| ² | `0x0041789D`-`0x004178A4` |
+
+</details>
+
 ### The keyed records and the motion clock
 
 Besides the current block, an entry walks the keyed sub-records of its motion's command block
@@ -152,16 +170,75 @@ frame)` runs every sub-record whose key is at most `frame`, clearing the stream'
 each. With a frame of −1 it runs all remaining sub-records but only their commands `0x04`, `0x11`,
 `0x15` and `0x1F` (mask `0x80220010`).
 
+`0x0041E000` runs a command only while the stream's `+0x0C` has bit `0x100000`¹, and with bit `0x10` set it
+skips a command whose flag byte in the command table is set². A sub-record's word `+2` holds
+its command count in the low 6 bits³; each command is stepped over by its own first word `>> 7`⁴. After a sub-record the cursor `+0x8C` grows by `word +2 >> 6`, and the walk goes on while the
+cursor less the track start `+0x84` is below the word `+4` it reads through the track pointer⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041E0A3` |
+| ² | `0x0041E0AD`-`0x0041E0D3` |
+| ³ | `0x0041E146`-`0x0041E150` |
+| ⁴ | `0x0041E134`-`0x0041E143` |
+| ⁵ | `0x0041E15D`-`0x0041E187` |
+
+</details>
+
 Past the end of the track it rewinds the cursor to `+0x88`
 and sets `+0x96` bit `0x80`, after which it does nothing. When a `0x08` or `0x2C` ran, it clears bit `0x20000`
 of the stream's `+0x0C`.
 
 After the block, an entry in state 2 with `+0x96` bit `0x4` clear gets `0x0041E1D0` when it had ended
-before the block and `0x0041E000` with −1 when the block ended it; `0x0041E1D0` runs only the commands
+before the block and `0x0041E000` with −1 when the block ended it; `0x0041E1D0` runs at most the commands
 `0x06`, `0x11`, `0x15` and `0x1F` (mask `0x80220040`). `0x0041DA90` then calls `0x0041E000` with the
 entry's frame `+0x0C`. The entry's word `+0x0A`
 then picks the clock: 0 runs `0x00418750`, 1 runs the channel reader `0x00418880` of
 [model effects and motion commands](model-effects-and-motion-commands.md).
+
+`0x0041DA90(entry, stream)` does nothing for an entry whose byte `+0x95` is 0, and it skips the current block when the
+entry's `+0x90` is −1¹. A clock word `+0x0A` other than 0 or 1 runs neither clock².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041DADC` |
+| ² | `0x0041DBD7`-`0x0041DBE2` |
+
+</details>
+
+`0x0041E1D0(stream, entry)` walks from the cursor to the track length with no key test: it does not clear the stream's
+`+0x32A`, does not rewind and does not set `+0x96` bit `0x80`. It takes the sub-record at the cursor once¹
+and never moves to the next: each time through it runs that sub-record's commands and moves the cursor `+0x8C` on by
+that sub-record's `word +2 >> 6`, until the cursor less the track start reaches the track's length². A command the two gates of `0x0041E000` hold back is stepped over³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041E1FF` |
+| ² | `0x0041E240`-`0x0041E307` |
+| ³ | `0x0041E2C6` |
+
+</details>
+
+A command outside the mask, or with an id above `0x1F`, is not¹: the command count
+runs out on the same command, so no command after it in the sub-record runs.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041E293`, `0x0041E298`, `0x0041E2D1` |
+
+</details>
 
 `0x00418750` advances a playing entry (bit `0x2` of `+0x08`, state 1) unless bit `0x40000` of the stream's
 `+0x0C` is set: the frame `+0x0C` and the time `+0x10` (capped at 2,592,000) grow by the speed
@@ -170,10 +247,50 @@ then picks the clock: 0 runs `0x00418750`, 1 runs the channel reader `0x00418880
 ever, and sets state 2 at 0. Otherwise the frame stays at the end minus `[0x01DFE0BC]` and the
 entry ends (state 2), unless the stream's `+0x2E8` bit `0x1` and the entry's `+0x96` bit `0x10` are both set.
 
+`0x0041DA90` passes `0x00418750` the stream and the entry twice¹. On the loop path the count
+`+0x5E` becomes `count - 1` unless it is −1; at 0 the entry goes to state 2 and the count back to −1². A loop that goes on clears `+0x96` bit `0x40`³. An entry that ends while the
+stream's `+0x2E8` bit `0x1` is clear also has its `+0x96` bit `0x10` cleared⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041DBF4`-`0x0041DBFD` |
+| ² | `0x0041883B`-`0x00418863` |
+| ³ | `0x00418869` |
+| ⁴ | `0x00418816`-`0x00418829` |
+
+</details>
+
 When a timed entry passes the time at `+0x34C`, or an ended entry with `+0x96` bit `0x4` finishes, the walker sets
-state 2, flushes the keyed records (`0x0041E000` with −1), sets bit `0x1000` of `+0x2C8` and runs `0x0041C6C0`: for motion
-number `0x2008`, while bit `0x200000` of `+0x0C` is clear, it calls bank-A slot 4 (`[0x02CA4430]`) with the actor
-`+0x2C0` and an argument block whose byte `+2` is 2, then sets bit `0x200000`.
+state 2, flushes the keyed records (`0x0041E000` with −1), runs `0x0041C6C0` and then sets bit `0x1000` of `+0x2C8`¹. For motion number `0x2008`, while bit `0x200000` of `+0x0C` is clear,
+`0x0041C6C0` calls bank-A slot 4 (`[0x02CA4430]`) with the actor `+0x2C0` and an argument block whose byte `+2` is 2, then
+sets bit `0x200000`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041DC34`-`0x0041DC60`, `0x0041DCBC`-`0x0041DCDF` |
+
+</details>
+
+Each of the three ends switches the entry off: after the end call (`0x0041E1D0`, or `0x0041E000` with −1), after the
+timed end and after the end of an ended entry with `+0x96` bit `0x4`, the byte `+0x95` is set to 0 and the walker
+returns, unless the entry's first dword is −1¹. After the clock an entry whose
+byte `+0x95` is 0 goes no further².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041DBBD`, `0x0041DCA7`, `0x0041DD26` |
+| ² | `0x0041DC02`-`0x0041DC09` |
+
+</details>
 
 ### The registered handlers
 
@@ -224,8 +341,8 @@ calls `fn` on each child, descends into that child's children `+8` and moves on 
 ### The shadow command, 0x34
 
 `0x00520800` with byte `+2 = 0xFF` switches both shadow pools: byte `+3` non-zero calls `0x003AFD30(1)` and
-`0x003B6930(4)`, zero calls `0x003AFD30(0)` and `0x003B6930(6)`. Any other byte `+2` acts on the record's
-second-pool entry (`+0x118`, through `0x003AFC10`), one arm per bit:
+`0x003B6930(4)`, zero calls `0x003AFD30(0)` and `0x003B6930(6)`; `0x003AFD30(v)` only stores `v` in the dword `0x02B3F554`. Any
+other byte `+2` acts on the record's second-pool entry (`+0x118`, through `0x003AFC10`), one arm per bit:
 
 | Byte `+2` | Effect, value = float `+4`, frames = byte `+3` |
 |---|---|
@@ -275,6 +392,36 @@ float `+4` in `xmm2` with a tail jump. A setter:
 | 1 | finds the slot `[0x02B40528] + (handle & 0xFF) x 0xE0` and returns without writing when its `+0x10` is not the handle; |   |
 | 2 | with 0 steps, stores the value and clears the counter, which cancels a running ramp; |   |
 | 3 | otherwise stores the count and the step `(target - current) x (1 / steps)`, computing the reciprocal first. | `0x003B69E8`, `0x003B69EC` |
+
+`0x0041D560(entry, stream)` reads the blend step at the stream's `+0x354`. A step of 0 clears the entry's `+0x96` bit
+`0x10`, bits `0x1000800` of the stream's `+0x0C` and the entry's qword `+0x98`, and gives n = 0¹. Any other step gives `n = max((int)(1.0 / step), 1)`, sets `+0x96` bit `0x10`, stores the
+step at the entry's `+0x98` and `+0x9C` and calls `0x003B5D40([stream + 0x35C], n)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041D58C`-`0x0041D5A1` |
+| ² | `0x0041D5AA`-`0x0041D5E7` |
+
+</details>
+
+Then, when the stream's `+0x338` is not -1, it takes the object `0x002ED570([stream + 0x330], [stream + 0x338])` and,
+when that is not null, the object c that `0x0020E600` gives for its dword `+0x94`. While c's byte `+0x5F` has bit `0x1`
+clear, c's `+0x58` becomes `1.0 / max(n, 8)`, the low nibble of c's byte `+0x5E` becomes the low nibble of the
+stream's byte `+0x358` and the high nibble that of byte `+0x35A`¹. Bit `0x1` of c's `+0x5F` is
+cleared either way².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041D639`-`0x0041D697` |
+| ² | `0x0041D6A5` |
+
+</details>
 
 A fifth channel, counter `+0x43`, value `+0x98`, step `+0x9C`, is set by `0x003B5D40(handle, n)` (from
 `0x0041D560`), which returns without writing when the slot's `+0x10` is not the handle¹. It copies
@@ -401,6 +548,77 @@ returns 0 instead:
 
 </details>
 
+`0x003B6BF0(id)` answers 0 for an id of -1, for a null record `[0x022C6F28] + id * 0x740` and for a record whose `+0x284`
+is 0; otherwise it ends in a jump to `0x003E6F70`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B6BF0`-`0x003B6C16` |
+
+</details>
+
+With `s` the shadow record and `f` the slot's fade `+0x14`, out `+0x14` is `w4 + (int)((w6 - w4) * f)`, `w4` and `w6`
+being the words `+4` and `+6` of `s`, and out `+0x6C` is the dword of that index in the table `0x00D11580`¹. Out `+0x10` is `2 * (b1 + (int)((w2 - b1) * f))`, with `b1` the byte `+1` and `w2` the word
+`+2`². Out `+0x30` is `s[+0x08]`. Out `+0x20` is `f * s[+0x3C] + s[+0x38]`, and that
+`/ (out[+0x14] - 1)` when out `+0x14` is above 1³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B639A`-`0x003B63D1` |
+| ² | `0x003B63D4`-`0x003B63F1` |
+| ³ | `0x003B63F4`-`0x003B641D` |
+
+</details>
+
+With bit `0x40` of the slot's `+0x40` set, out `+0x54` is element `+0x34` of the matrix of the bone of `+0x3C`, out
+`+0x40` is `s[+0x10] + s[+0x14]` and out `+0x44` is 0. With it clear, out `+0x54` is what `0x00264670([record + 0x108])`
+answers and out `+0x40` and `+0x44` are `s[+0x10]` and `s[+0x14]`¹. Out `+0x48` is `s[+0x34]`,
+out `+0x4C` is `s[+0x30]`, and out `+0x60`, `+0x64` and `+0x68` are the slot's `+0x20`, `+0x24` and `+0x28`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B645F`-`0x003B64B1` |
+| ² | `0x003B64B4`-`0x003B64CF` |
+
+</details>
+
+The anchor position, out `+0x50` and `+0x58`, is elements `+0x30` and `+0x38` of the matrix of the bone of `+0x3C`
+when `+0x38` names that bone, else of the bone of `+0x3E`¹. While the cross-fade runs and
+`+0x3A` differs from `+0x38`, it is `w * A + (1 - w) * B`, with A the matrix of the bone `+0x38` names, B the other
+and w the builder's weight, or 1 with bit `0x20` of `+0x40`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B6669`-`0x003B66B1` |
+| ² | `0x003B65F1`-`0x003B6662` |
+
+</details>
+
+The offset (x, y) is then turned by the facing. With `i = (int)(32768 * [record + 0x124] / 6.2832) & 0x7FFF`, `a` the
+float at index `i` of the table `0x01F004E0`, `b` the one at index `(i + 0x2000) & 0x7FFF` and `x2 = x + [slot + 0x18]`,
+out `+0x50` gains `x2 * b + y * a` and out `+0x58` gains `y * b - x2 * a`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B6746`-`0x003B67D4` |
+
+</details>
+
 While counter `+0x43` is non-zero it blends
 each channel value with the blend set by a weight from `0x0046FAE0`. Then:
 
@@ -423,6 +641,34 @@ each channel value with the blend set by a weight from `0x0046FAE0`. Then:
 </details>
 
 The values used are saved at `+0xC0` to `+0xD4` for the next cross-fade.
+
+`0x003B62D0` runs from the per-frame shadow pass `0x003B6020`. That pass first copies the `0x1A0`-byte block at
+`0x02AEA0D0`, with the 64 bytes of `0x02AEDDB0` at its `+0xD0`, to the write pointer of the draw list picked by the dword
+`0x02EBEFF0` (entries of `0x18` bytes from `0x02EBEFC0`), advances that pointer by `0x1A0` and runs `0x003A1DB0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B6032`-`0x003B617C` |
+
+</details>
+
+It then walks the 160 slots of `0xE0` bytes from `[0x02B40528]`. A slot with bit `0x1` of its byte `+0x40` set, and with
+bit `0x2` clear in both its byte `+0x41` and the dword `0x02B40524`, has the record, one copy of the `0xA0`-byte
+template `0x02AEA030` made before the walk, filled by `0x003B62D0(the slot's dword +0x10, record)`; when that answers
+non-zero the record is copied to the list `0x003A1DB0` returned, its pointer is advanced by `0xA0` and `0x003A1DB0` runs
+again¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B6181`-`0x003B62AA` |
+
+</details>
 
 ## Layouts
 
@@ -602,7 +848,7 @@ among them while the game runs. `0x09`'s `finish_flag` is the word the playback 
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 4 calls with 2 other topics</summary>
+<summary>Show the 6 calls with 3 other topics</summary>
 
 **Scripts and script commands**
 
@@ -610,7 +856,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x0050D8F0`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) |
+| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md) (on resource arena and relocation) | is called by | [`0x0050D8F0`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) |
 
 **World, areas and travel** (explained on [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md), [frame update order](../Engine-Core/frame-update-order.md), [item and ability ids](../Engine-Core/item-and-ability-ids.md))
 
@@ -618,6 +864,14 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00267930`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation)<br>[`0x003319D0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x003EA820`](../Game-Files-And-Data-Tables/ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
+| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md) (on resource arena and relocation) | is called by | [`0x00267930`](../World-Areas-And-Travel/weather.md) (on weather)<br>[`0x003319D0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x003EA820`](../Game-Files-And-Data-Tables/ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
+
+**Menus and HUD** (explained on [npc names](../Characters-And-Objects/npc-names.md), [text drawing](../Menus-And-HUD/text-drawing.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x003A1DB0`](authored-presentation-commands.md) Render command: submit current buffer and swap | is called by | [`0x002AC5F0`](../Menus-And-HUD/text-codes.md) (on text codes)<br>[`0x002AF960`](../Menus-And-HUD/text-drawing.md) (on text drawing) |
 
 </details>

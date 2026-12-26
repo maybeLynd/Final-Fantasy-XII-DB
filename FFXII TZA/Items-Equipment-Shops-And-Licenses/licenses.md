@@ -220,6 +220,35 @@ answers 0), unless unit flag bit `0x2` is set².
 
 </details>
 
+### LP with the licenses counted in
+
+`0x003237C0(record)` answers a member's unspent LP, dword `+0x190`, plus what the owned squares cost. It adds the cost
+byte `+0x04` of every owned node, over all the nodes the table counts and not only those on the member's boards¹. A null record gives 0², and without the table at `[0x02EBF038]` the
+answer is the unspent LP alone.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003237F0`-`0x0032386D` |
+| ² | `0x003237C9`-`0x003237CE` |
+
+</details>
+
+The owned bits fill the 46 bytes `+0x194` to `+0x1C1`, room for 368 nodes. The walk has no limit of its own there, so
+a table count above 368 would read the level byte `+0x1C2` as owned bits¹. [Joining
+members](../Party/party-members.md) are the one use.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003237F5`, `0x00323811` |
+
+</details>
+
 ### Why a square is refused
 
 `0x00323D10` returns a reason, 0 when the square may be taken¹. It tests in this order:
@@ -238,11 +267,26 @@ answers 0), unless unit flag bit `0x2` is set².
 | 1 | No record: 6. | `0x00323D2C`-`0x00323D43` |
 | 2 | The node number is not below the table's count: 7. | `0x00323D44`-`0x00323D6A` |
 | 3 | The member already owns it: 1. | `0x00323D6B`-`0x00323DAB` |
-| 4 | Otherwise the node's byte `+0x06` picks one rule:<br>• 0: a category 30 square (byte `+0x05`) gives 8 while presence bit `0xC01F` is not set; any other square passes;<br>• 1: 3 when any of party rows 0-6 that has been active owns it, else it passes;<br>• 2: 4 when the member owns three of nodes 0-17, else it passes;<br>• 3: 3 when an active party row owns it, as rule 1; otherwise it passes only for a node *n* of 18-30 whose presence bit `0xC000 + n` is set, and any other gives 5;<br>• 4 or more: 2 when LP is charged and the cost is above the LP, else 9. | `0x00323DF0`<br>`0x00323E88`-`0x00323EA3`<br>`0x00324280`<br>`0x00323E78`-`0x00323E86`<br>`0x00323E61`-`0x00323E76`<br>`0x00323E2C`-`0x00323E5F`<br>`0x00323E0B`-`0x00323E25` |
+| 4 | Otherwise the node's byte `+0x06` picks one rule:<br>• 0: a category 30 square (byte `+0x05`) gives 8 while presence bit `0xC01F` is not set; any other square passes;<br>• 1: 3 when any of party rows 0-6 that has been active owns it, else it passes;<br>• 2: 4 when the member owns three of nodes 0-17, else it passes;<br>• 3: 3 when any of party rows 0-6 that has been active owns it, as rule 1; otherwise it passes only for a node *n* of 18-30 whose presence bit `0xC000 + n` is set, and any other gives 5;<br>• 4 or more: 2 when LP is charged and the cost is above the LP, else 9. | `0x00323DF0`<br>`0x00323E88`-`0x00323EA3`<br>`0x00324280`<br>`0x00323E78`-`0x00323E86`<br>`0x00323E61`-`0x00323E76`<br>`0x00323E2C`-`0x00323E5F`<br>`0x00323E0B`-`0x00323E25` |
 
 The presence bits are the class `0xC` bits of the inventory, read through `0x0030B0E0`. On the shipped nodes, byte
 `+0x06` is 2 on nodes 0-17, the Quickenings, 3 on nodes 18-30, the Espers, and 0 elsewhere; node 360, Second
 Board, is the one category 30 node.
+
+"Has been active" is bit `0x8` of the record's flags at `+0x00`¹. Activation sets it together with the
+active bit `0x10`², and leaving the party clears only `0x10`³. A member who has
+left the party still counts in rules 1 and 3.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003242BB` |
+| ² | `0x0031705E`, `0x0031707A` |
+| ³ | `0x003235A3` |
+
+</details>
 
 The script verb `fsmenu_getlicensestatus` (`0x7034`, `0x00511310`) asks for reason 1 only. It pops a node and
 then a member and returns `0x00282E80(member, node)`, which is 1 when `0x00323600(member, node)` gives
@@ -386,7 +430,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00313F60`](equipping-an-item.md) (on equipping an item) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x00313F60`](equipping-an-item.md) (on equipping an item) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
 
 **Movement and pathfinding** (explained on [game over](../World-Areas-And-Travel/game-over.md), [party slots](../Party/party-slots.md), [movement bodies and separation](../Movement-And-Pathfinding/movement-bodies-and-separation.md), [navigation mesh and pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md))
 

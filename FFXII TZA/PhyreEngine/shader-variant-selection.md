@@ -85,6 +85,19 @@ without linking, and otherwise links the switch at the head and returns 0.
 | 4 | The key length is how far the cursor moved, in words. |   |
 | 5 | It binary-searches the effect's table at `+0x60` (16-byte entries `{u32 count, words}`; one word is stored inline, more through a pointer), ordering first by word count and then word by word, and returns the matching index or −1. The bounds start at 0 and the variant count less 1, the probe is `mid = (lo + hi) >> 1`, and they move by `lo = max(mid, lo + 1)` and `hi = min(mid, hi - 1)`, not past `mid`, until `lo > hi`. | `0x00606AFF`-`0x00606BA4` |
 
+   Each entry's count has bit `0x80000000` masked off before the compare¹, and the counts and
+   the words compare unsigned².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00606B24`-`0x00606B27` |
+| ² | `0x00606B2B`-`0x00606B30`, `0x00606B6D`-`0x00606B72` |
+
+</details>
+
 `0x0060B980` turns a non-negative index into a 64-byte entry (`0x0060BDFA`: `index << 6` plus the table at
 `+0x10` of the entry it selected at `0x0060BD84`–`0x0060BDBF`). On −1 the entry stays null and the draw work under
 `0x0060BE13` is skipped; no variant is compiled on demand.
@@ -195,6 +208,18 @@ appends nothing for 0 and otherwise builds `-D<name>=<value>` from `"-D"`², the
 
 </details>
 
+`0x0067AEA0(text, value)` formats the value with `%u` into a `0x32`-byte stack buffer through `0x0019C5D0` and appends
+that buffer with `0x0067AF00(text, buffer)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067AEB8`-`0x0067AED9` |
+
+</details>
+
 The base's output list ends up one entry long. When its count is not 1 the base allocates a new one-entry array,
 freeing the old one unless bit `0x80000000` of the count is set¹. It copies the string into
 a new buffer and stores it as the entry, freeing the entry's previous string unless bit `0x1` of that pointer is
@@ -273,6 +298,18 @@ both pools.
 | | Code |
 |---|---|
 | ¹ | `0x006B8F70` |
+
+</details>
+
+`0x006B8DB0(out, name)` stores the answer of `0x006B89C0(name)` through `out` in either case and returns 0 when it is not
+null, `0x13` when it is¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006B8DB9`-`0x006B8DD1` |
 
 </details>
 
@@ -474,11 +511,13 @@ replacement keeps:
   `$Globals` match in every program that holds them; the other 28 have index `0xFFFFFFFF` and no `$Globals`.
 - The offset, size and name of each `$Globals` variable the pass writes. `0x00628B40` copies each 16-byte value record
   (`+0x00` u16 offset in the block, `+0x04` offset in the buffer, `+0x08` size, `+0x0C` type) into the program's copy
-  at `[program+0x10]` when the buffer offset is below `m_constantBufferSize`⁴.
+  at `[program+0x10]` when the buffer offset is below `m_constantBufferSize`⁴. Only the start is tested: a
+  size that runs past the buffer is copied in full.
 - The value types the copy takes. Type `0x31` is copied as `size >> 6` 4 × 4 matrices transposed, `0x30` as
-  `size / 48` 4 × 3 matrices transposed, both stopping at a matrix whose first word is `0xFFFFFFFF`, and any other type
-  byte for byte⁵. In all 307 codes each record starts at a
-  variable, fits it and carries its name, and every variable the code marks used is written.
+  `size / 48` 4 × 3 matrices transposed, both stopping before a matrix whose first word is `0xFFFFFFFF`, which leaves
+  the rest of that variable as it was, and any other type byte for byte⁵.
+- In all 307 codes each record starts at a variable, fits it and carries its name, and every variable the code marks
+  used is written.
 - Each resource at the slot its record names. `0x0062A0A0` binds the parameter of each resource record at slot `+0x04`
   (−1 skips it) by its parameter type. Every texture, sampler and constant-buffer binding of the 295 codes that have
   them has a record at its bind point.

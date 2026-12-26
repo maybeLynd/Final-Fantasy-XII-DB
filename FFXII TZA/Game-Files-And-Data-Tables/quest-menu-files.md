@@ -334,6 +334,53 @@ of the four bytes and the owner at `+0x08`, and return 1²; `0x0037F3B0` sets by
 
 </details>
 
+The procedure `0x0037F4D0` handles messages 1, 16 and 18 and passes every other one to `0x005C5230`¹. Message 1 publishes the widget, zeroes the `0x500` bytes from `+0xF0`, clears bits `0x39F` of
+`+0xE0`, stores -1 over `+0xE6` to `+0xE9` and 0 at `+0xE5`, `+0xEE` and `+0xEF`, and zeroes the four pointers `+0xC0`
+to `+0xD8`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037F4E9`-`0x0037F501` |
+| ² | `0x0037F614`-`0x0037F66C` |
+
+</details>
+
+A non-null creation record gives bits `0x2`, `0x4`, `0x8` and `0x10` from its bytes 0 to 3 and the owner `+0xC0` from
+its `+0x08`; with a null one the four bits stay clear and the owner stays 0¹. It clears bits
+`0x60`, calls `0x00473B50` and `0x00473B60`², and after the requests
+`0x00246AD0([0x0208EA28], widget)` and `0x00247870(widget, 0)`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037F673`-`0x0037F6CB` |
+| ² | `0x0037F6D9`, `0x0037F6EF` |
+| ³ | `0x0037F787`-`0x0037F79B` |
+
+</details>
+
+Message 16 runs `0x0037F1F0` first. The first time, bit `0x20` clear, it sets the bit and `+0xE5` to 1 and then either
+queues the `menuquest.nfs` request, when bit `0x2` is set, or calls `0x0037F340`¹. After that, at
+`+0xE5` = 3 a non-zero answer of `0x0037F860` sends the owner `{0x10, 9}` and releases the widget with `0x00245020`; at
+any other stage it runs `0x0037FFD0` while `+0xEF` is not 0². Message 18 runs `0x0037FA00` unless
+`+0xE5` is 3 and zeroes `0x02AED490`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037F52A`-`0x0037F57E` |
+| ² | `0x0037F583`-`0x0037F5EA` |
+| ³ | `0x0037F50B`-`0x0037F51E` |
+
+</details>
+
 `0x0037F1F0(widget)` is the completion of a listed file:
 
 - While `+0xE5` is 0 it sends `{0x10, 1, 0}` to the owner `+0xC0`, when the owner and its handler are set, and
@@ -469,6 +516,50 @@ state byte (1 loaded, 2 loading, 3 dropped on arrival) and the buffer at `+0x10`
 
 </details>
 
+`0x0037E350` is the procedure of the widget that opens the data for one quest. Message 1 zeroes its `+0xC4` to `+0xD3`,
+sets bit `0x200` of `+0xCC`, zeroes the dword `0x02AED498`, keeps the quest id of the message at `+0xC0` and opens the
+data with `0x0037F440(0, 0, 0, 0)`¹. Message 16 with the value 9 closes the widget through
+`0x00244F00`, and with a value other than 2, 8 and 9 does nothing; any message other than 1 and 16 goes to `0x005C5230`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037E4A4`-`0x0037E4DC` |
+| ² | `0x0037E35D`-`0x0037E3A0` |
+
+</details>
+
+Message 16 with the value 8 sets the busy bit and looks the id up with `0x0037EDB0`. For an id no record holds it takes
+the id of the file's first record, bits `0x3FF00` of the dword `+0x10` of `menuquest.dat`, and index 0, or stores -1
+at `+0xC4` and stops when the file pointer is null; it then calls `0x0037FD50(index, widget)`¹.
+The value 2 stores the id at `+0xC4`, sets bit `0x100` of `+0xCC` only when `0x0037EC70` answers non-zero with a type of
+0, clears the busy bit, calls `0x0037E4F0(widget)` and `0x00285EE0` on `+0xC4`, and sets `0x02AED498` to 1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037E3B2`-`0x0037E411` |
+| ² | `0x0037E423`-`0x0037E48F` |
+
+</details>
+
+`0x003F4B40` does nothing without the quest result window `[0x02B5F200]`. It calls `0x0037E4F0(0)` while the window's byte
+`+0xC0` is 0; then, when the grant list `[0x02B5F1F8]` exists, it zeroes `+0x120` of the list's child `+0x110` and
+`+0xE8` of its child `+0x118`, closes the list through `0x00244F00`, and ends in a jump to `0x00244F00` for the window¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003F4B44`-`0x003F4BAE` |
+
+</details>
+
 ### Hunt rows
 
 `0x0037EAA0(row, group)` counts, in record order, the quests of the group that are cleared¹ or
@@ -525,11 +616,16 @@ either answer². It then:
 - shows the name, and the petitioner line drawn with the `menuquest.nfs` sheet¹;
 - for group 1, treats the hunt as done when its current progress part² is at least the
   `.lst` threshold; for other groups, when the quest is cleared;
+  the group test is the record's byte `+0x0F` against 1, the threshold its byte `+0x0E` and the cleared test
+  `0x0046B1A0` of its word `+0x08`³;
 - picks picture sheet `2 x (picture / 24)`, plus 1 when done, and cell `picture % 24`; a sheet number of
   6 or more becomes sheet 0.
-- names the chosen sheet `q_img_c%03d` with its `+0x40` when that is not 0³, and sets the
-  number `row + 1` on `nodes[1]`⁴;
-- sets bit `0x1` of `nodes[4]` while the quest is cleared⁵, and of `nodes[5]`, on list 1
+- names the chosen sheet `q_img_c%03d` with its `+0x40` when that is not 0⁴, and sets the
+  number `row + 1` on `nodes[1]`⁵;
+- stores the chosen sheet at `+0x18` of `nodes[0]` and the cell in its word `+0x0A`⁶;
+  `nodes[2]` gets the name at `+0x18` and `0x0020E620(0)` at `+0x20`, and `nodes[3]` the petitioner line at `+0x18` and
+  `0x0020E620` of the `0x0037EB70` sheet at `+0x20`⁷;
+- sets bit `0x1` of `nodes[4]` while the quest is cleared⁸, and of `nodes[5]`, on list 1
   only, while the hunt is not fully read (`0x00576D20(6, position)`, `0x00577DC4`-`0x00577DFA`).
 
 <details>
@@ -539,9 +635,12 @@ either answer². It then:
 |---|---|
 | ¹ | `0x00577D7F`-`0x00577D95` |
 | ² | `0x0037EE10` |
-| ³ | `0x0017D2E0`, `0x00577D17` |
-| ⁴ | `0x00393160`, `0x00577D4F` |
-| ⁵ | `0x00577D9D`-`0x00577DBB` |
+| ³ | `0x00577C98`-`0x00577CC3` |
+| ⁴ | `0x0017D2E0`, `0x00577D17` |
+| ⁵ | `0x00393160`, `0x00577D4F` |
+| ⁶ | `0x00577D03`, `0x00577D40` |
+| ⁷ | `0x00577D54`-`0x00577D95` |
+| ⁸ | `0x00577D9D`-`0x00577DBB` |
 
 </details>
 
@@ -767,6 +866,9 @@ reads it.
 
 </details>
 
+Quests 4, 8 and 10 have two steps but only one label pair, in all nine languages. For step 1 the function reads the
+two zero words after the pair, so both labels point at the entry itself, bytes `01 01 00`.
+
 ### Address width
 
 The chunk address is formed with a 32-bit addition¹, the rebased
@@ -824,7 +926,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002465F0`](../Menus-And-HUD/widgets.md) (on widgets) | calls | [`0x001EDDA0`](../Graphics/effect-lifecycle.md) (on effect lifecycle) |
+| [`0x002465F0`](../Menus-And-HUD/widgets.md) (on widgets) | calls | [`0x001EDDA0`](../Graphics/effect-element-runtime.md) (on effect element runtime) |
 
 **Saving, loading and settings** (explained on [mrp menu resource packages](mrp-menu-resource-packages.md))
 
@@ -842,6 +944,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002D3900`](../Menus-And-HUD/status-and-equip-screen.md) (on status and equip screen) | calls | [`0x001E0A10`](../Menus-And-HUD/status-and-equip-screen.md) (on status and equip screen)<br>[`0x001E0E30`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x002D3900`](../Menus-And-HUD/shop-screens.md) (on shop screens) | calls | [`0x001E0A10`](../Menus-And-HUD/status-and-equip-screen.md) (on status and equip screen)<br>[`0x001E0E30`](../Controls-And-Input/controls.md) (on controls) |
 
 </details>

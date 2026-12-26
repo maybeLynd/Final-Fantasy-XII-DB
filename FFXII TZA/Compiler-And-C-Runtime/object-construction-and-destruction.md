@@ -172,7 +172,8 @@ itself².
 In some records a count of 0 or 1 keeps the element inline in the pointer field: `0x00627750` and the
 accessor `0x00623F50` use the field itself as the element when `count & 0x7FFFFFFF` is below 2, and
 dereference it otherwise. A tagged-pointer variant marks borrowed storage with bit `0x1` of the pointer
-instead¹.
+instead¹. `0x005A17A0` takes the record as its second argument: it frees the pointer at `+0x08` with
+`0x00584730` when the pointer is not null and its `0x1` is clear, and answers 1².
 
 <details>
 <summary>Where in the code</summary>
@@ -180,6 +181,7 @@ instead¹.
 | | Code |
 |---|---|
 | ¹ | `0x005A17A0` |
+| ² | `0x005A17AD`-`0x005A17C4` |
 
 </details>
 
@@ -270,6 +272,40 @@ Two examples: `0x001AF000` inserts `n` copies into a vector of `0x40`-byte eleme
 the larger of twice the old count (1 when empty) and the new count, and `0x001BA990` erases a range of
 `0x2A8`-byte `ChrModel` elements, destroying each through slot 0 of its vtable.
 
+`0x001FFF00(vector, position, value)` inserts one 16-byte element. With room left (`+0x08` not equal to `+0x10`) it
+builds a new last element from the old last one¹, moves the elements from the position up by one², assigns the value at the position³ and adds `0x10` to the end `+0x08`. A value that lies
+inside the moved range, at or after the position and before the end, is read from `0x10` further on⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001FE6B0` |
+| ² | `0x001FE150` |
+| ³ | `0x001FEC30` |
+| ⁴ | `0x001FFF27`-`0x001FFF79` |
+
+</details>
+
+With no room it asks for `2 * count` elements, or 1 for an empty vector, from the allocator object at `+0x18` through
+its slot `+0x10`¹. It copies the elements before the position², builds the value
+after them³, copies the rest⁴, runs `0x002001F0` on every old element, frees the old storage
+through the allocator's slot `+0x18` when it is not null, and stores the new start, end and capacity end⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001FFF7E`-`0x001FFFB1` |
+| ² | `0x001C3590` |
+| ³ | `0x001FE6B0` |
+| ⁴ | `0x001C3590` |
+| ⁵ | `0x001FFFB4`-`0x00200078` |
+
+</details>
+
 Five of them are destructors of one class template that pairs these containers with a lock:
 `0x00199A80`, `0x0019C870`, `0x0019DAD0`, `0x001B3AF0` and `0x001E74F0`. Each destroys the PhyreEngine lock
 record at `+0x90` (`0x28` bytes; see [runtime services](runtime-services.md)) through `0x005CD6D0`,
@@ -333,7 +369,7 @@ PInputSource vtable, `0x20` bytes per class from `0x01CD6260`; the u64 at `-0x08
 | Fact | Value |
 |---|---|
 | deleting destructors | 1,937 functions, each counted once with its chained exception-table entries: each tests bit `0x1` of the incoming flag, in `edx` or in a register `edx` was copied to, with `test` followed by `je` or `jne`, and on the bit-set side calls `0x00809950`, `0x00210EB0`, `0x00584730`, `0x007AD450`, `0x0085E710` or `0x0016D6A0` with the object, or the object moved by a constant offset, in `rcx`; sizes 43 to 317 bytes |
-| one-bit form | 331, which do not test bit `0x4`: 330 call `0x00809950`, and `0x00158DA0` calls `0x00210EB0`, which jumps on to `free` |
+| one-bit form | 331, which do not test bit `0x4`: 330 call `0x00809950`, and `0x00158DA0` calls `0x00210EB0`, which jumps on to `free`; before that test `0x00158DA0` stores its vtable `0x01CC6B60` again and calls `DeleteCriticalSection` (import slot `0x008C20D0`) on the object's `+0x08` (`0x00158DAA`-`0x00158DBE`), and it answers the object (`0x00158DD1`) |
 | two-bit form | 1,606, which test bit `0x4` after bit `0x1`: bit-clear side `0x00584730` (1,494), `0x007AD450` (93) and `0x0085E710` (19); bit-set side `0x0016D6A0` in all 1,606 |
 | `PInputSource` family | 26 vtables at `0x01CD6268`–`0x01CD6588`; sizes `0x28` (20), `0x40` (4), `0x38` (2) |
 

@@ -376,8 +376,8 @@ of the list `0x02EC3D60` with timeline code 0² and then timeline code 1 with th
 </details>
 
 The fall also starts an effect. On action timeline events 2 and 6, a unit with KO, Stone or X-Zone starts battle
-effect `0x78` on itself and keeps its handle in `+0x74`, unless it is an enemy whose class row byte
-`+0x18 & 0x0E` is 4¹. Event 9 sets bit `0x80000`, the drop of a hovering body².
+effect `0x78` on itself and keeps its handle in `+0x74`, unless it is an enemy whose class row byte `+0x18 & 0x0E` is
+4¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -385,7 +385,21 @@ effect `0x78` on itself and keeps its handle in `+0x74`, unless it is an enemy w
 | | Code |
 |---|---|
 | ¹ | `0x003255DB`-`0x00325649` |
-| ² | `0x003256FB` |
+
+</details>
+
+The exception skips the effect, not the circle mark: `0x0033CB10` runs for that enemy too¹.
+While `0x00313F60` answers non-zero, a unit with a stats record gets neither². Event 9 sets bit
+`0x80000`, the drop of a hovering body³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00325628`, `0x00325651` |
+| ² | `0x003255F8`-`0x003255FF` |
+| ³ | `0x003256FB` |
 
 </details>
 
@@ -501,6 +515,21 @@ then sets bit `0x100000`¹.
 | | Code |
 |---|---|
 | ¹ | `0x003057E5`-`0x00305896` |
+
+</details>
+
+A unit with no stats record also takes the drop¹. The new height is the actor's `0x002638F0`
+answer less the `+0x19C` held before this frame's 0.02 is added, held at 0 or above, and goes to
+`0x00269E20(actor, height)`². At 0 it calls `0x002EB4A0` on the actor before the bit is set³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003057E0`-`0x003057E3` |
+| ² | `0x0030583D`-`0x00305873` |
+| ³ | `0x0030587E`-`0x00305896` |
 
 </details>
 

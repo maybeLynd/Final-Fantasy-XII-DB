@@ -283,6 +283,20 @@ jump table at `0x0032E2D0`, where states 3 and 4 share one entry and states 5 an
 | 5 | delivered | not chunked: delivery callback and release. Chunked (`+0x22` = 1): with a stored part result 2 at `+0x23` the part callback is asked again at once (`0x0032E1C0`, `0x0032E24D`); otherwise remaining `+0x34` −= the part; when something is left (above 0, `0x0032E1F4`), the offset `+0x2C` and destination `+0x38` advance by the part and the part callback decides; when nothing is left, delivery callback, `+0x23` = 0 and release. A `+0x22` other than 0 or 1 ends the pass (`0x0032E1BA`) |
 | 6 | failed | not chunked: failure callback and release. Chunked: failure callback, `+0x23` = 0 and release (`0x0032E1D3`-`0x0032E1E3`); the stored-2 test of state 5 comes first, but a failed slot always carries 0 at `+0x23`, which every requeue (`0x0032E23C`) and every fill (`0x0032E969`) clears |
 
+A delivered request need not have read every byte it asked for. The read status is the count the stream returned¹, and state 3 looks only at its sign², so a short read counts as
+delivered. In a chunked request the counts move on by the size of the part, not by the bytes that arrived³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001A0D85`-`0x001A0D87` |
+| ² | `0x0032E1A1`-`0x0032E1A8` |
+| ³ | `0x0032E1ED`-`0x0032E204` |
+
+</details>
+
 In a chunked request a part-callback result of 1 sizes the next part as `min(+0x30, +0x34)`, zeroes
 `+0x00` and `+0x23`, truncates the offset to `0x800` again and requeues it in state 1¹;
 any other result is stored at `+0x23` and ends the pass. A stored 2 makes the next pass ask again without
@@ -452,6 +466,9 @@ The BGM stream reader (`0x0032E780`'s two sites) never files in story play. Only
 
 Armed, it would file kind `0x24` parts, which every table leaves at −1, and hand the unwritten buffer to the sound
 library¹, whose `0x0021D770` refuses a byte count of 0 or less².
+`0x0021D770` also answers 0 for a null handle address or a null fourth argument³. Past the tests
+it stores the play handle `0x00212950()` gives at the handle address⁴ and calls
+`0x002129F0(&count, 6)`.
 
 <details>
 <summary>Where in the code</summary>
@@ -460,6 +477,20 @@ library¹, whose `0x0021D770` refuses a byte count of 0 or less².
 |---|---|
 | ¹ | `0x002DF660` |
 | ² | `0x0021D7AD`-`0x0021D7AF` |
+| ³ | `0x0021D792`-`0x0021D79E` |
+| ⁴ | `0x0021D7B6`-`0x0021D7C0` |
+
+</details>
+
+With a count above 0 and a non-null answer from the object's vtable slot `+0x30` it hands the stream to `0x002251B0`;
+otherwise it calls `0x00212A70` on what `0x002129F0` answered. It answers that count¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0021D7C2`-`0x0021D821` |
 
 </details>
 
@@ -734,6 +765,62 @@ counter `0x022CA5E0` and the BGM stream reader at `0x02B5E0E0`.
 | `0x02ADD878` | `void*` | 0 (zero-filled tail of `.data`) | the qword after `0x02ADD870`, cleared before the records | `0x00379D60`, 0 (`0x00379D7D`) | no instruction names it |
 | `0x02ADD880` | `void*` | 0 (zero-filled tail of `.data`) | record 0's address, `0x02ADD170` | `0x00379D60` (`0x00379E01`) | no instruction names it |
 | `0x02ADD888` | `void*` | 0 (zero-filled tail of `.data`) | set to 0 | `0x00379D60`, 0 (`0x00379E0D`) | no instruction names it |
+
+`0x00324510` acts on the state dword `0x022C27A0`. State 1 sets both callbacks to `0x003244F0`, clears the index, the dword
+`0x022C2678` and the pending count `0x022C27A8`, writes the word `0x12D` at the start of `[0x022C27B0]`, puts the cursor at
+`+0x4BC`, sets state 2 and goes straight on to the filing¹. State 2 walks the index up to
+`0x12D` while fewer than 10 requests are pending².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00324587`-`0x003245CF` |
+| ² | `0x003245F6`-`0x003245F9`, `0x00324670`-`0x0032467A` |
+
+</details>
+
+An entry of the table at `0x022C27B8` whose size dword is above 0 gets the cursor's offset in the buffer at word slot
+`index * 4 + 4`, is filed as kind `0x1A` with `0x0032E620` and keeps the id it answers at entry `+0x04`¹; the pending count is raised by one, the entry's low 32 address bits are kept at `0x022C2680`,
+and the cursor moves by `(size + 3) & ~3`². Once no request is pending it stores
+the buffer address at `0x02EBF178` and sets state 3³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00324602`-`0x00324643` |
+| ² | `0x00324631`, `0x00324646`-`0x00324669` |
+| ³ | `0x0032468F`-`0x003246A1` |
+
+</details>
+
+State 3 does nothing while the dword `0x022C27A4` is 0; otherwise it frees `[0x022C27B0]` with `0x003697F0` and zeroes
+`0x022C27B0`, the qword at `0x022C27A0` and `0x02EBF178`¹. Any other state does nothing².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032452F`-`0x00324558` |
+| ² | `0x00324526`-`0x00324529` |
+
+</details>
+
+`0x003244F0(entry)` takes the entry address from its 32-bit argument, sign-extended, stores -1 at `+0x04` and 0 at
+`+0x00`, and lowers `0x022C27A8` by one¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003244F0`-`0x00324500` |
+
+</details>
 
 </details>
 

@@ -331,7 +331,7 @@ mover is `0x0055AA00`, on `+0x563`.
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 4 | Yes reaches `0x0055D978`. It records the node taken in bank 8, then obtains it with `0x003235C0(row, node, 1)`, which calls `0x00323910` and charges the LP. This is the only call of `0x003235C0`. | `0x0055DA6E` |
+| 4 | Yes reaches `0x0055D978`. It records the node taken in bank 8, then obtains it with `0x003235C0(row, node, 1)`, which calls `0x00323910` and charges the LP. This is the only call of `0x003235C0`.<br>• Before that call, a square of rule 2, a Quickening, also goes into bank 8 at the member's next Quickening place and sets flag `0x4A`; one of rule 3, an Esper, sets flag `0x49`.<br>• The handler does not test the setter's answer. After a refusal the bank 8 record stays, and stage 1 starts with its countdown of 16 as after a purchase. | `0x0055DA09`<br>`0x0055DA6E`<br>`0x0055DA3D`<br>`0x0055DA15`-`0x0055DA54`<br>`0x0055DA73`<br>`0x0055DAC0`-`0x0055DAC9` |
 | 5 | `0x0055F3E0` then runs the purchase stages on `+0x55E`: it pans to the square, lights it, runs the sweep, waits for the transitions, and shows the notices. | `0x0055F641`<br>`0x0055DD70` |
 
 | Notice (`listhelp_license.bin`) | When |
@@ -397,10 +397,19 @@ Obtaining the Second Board ends with the chooser opening for the member's second
   names for types 2 and 3.
 - `0x005599D0` is the callback of the four detail panes at view `+0x140`: `0x00559860` installs it⁹ for each
   of the four slots¹⁰ as a `0x208`-byte task¹¹ through `0x00244F50`, and passes no menu id.
+- `0x005595E0` is the grid view's "Toggle Board" legend, scene 19 of the button legends ([small bin
+  tables](../Game-Files-And-Data-Tables/small-bin-tables.md)).
+  - On message 1 it takes list record 6 of the layout at `[0x0209AC30] + 0x58`¹², reads scene 19 into a local
+    with `0x0029DA70(local, 0x13)`, and builds the label in the `0x80`-byte buffer `0x02CA95F0` with `0x002B4090` from the
+    text `0x467C`¹³ and the local's qwords `+0x08` and `+0x10`.
+  - The first node gets the buffer at `+0x18`, `0x0020E620(0)` at `+0x20` and bit `0x1` of its dword `+0x08`. The
+    record's words `+0x04` to `+0x0A` go to the rectangle `+0x98` to `+0x9E`, the creation qword to `+0xC0`, and the
+    procedure calls `0x00247930(self, 0x5F)` and `0x00247730(self, 1)`. Message `0x12` answers 0; any other message goes
+    to `0x005C5230`¹⁴.
 - The Licenses command id `0x4B5` of `menu_command.bin` is an immediate at eight sites in `.text`. The chooser
-  window¹² and the board screen¹³ pass it to `0x00280CA0`, which looks the id up in the entry
+  window¹⁵ and the board screen¹⁶ pass it to `0x00280CA0`, which looks the id up in the entry
   list of `[0x0209AC30] + 0xD8`; the member-pick widget passes it to the return to the Party Menu, `0x002814E0`
- ¹⁴; the others are `0x00281BE5`, `0x0028237F`, `0x002C1236`, `0x002C1278` and `0x002D739D`.
+ ¹⁷; the others are `0x00281BE5`, `0x0028237F`, `0x002C1236`, `0x002C1278` and `0x002D739D`.
 - Each detail pane's row callback `0x00559910`
   (`0x00559ABF`, kept at the list's `+0x120`) fills row `n` from the pane's `0x20`-byte rows at `+0xE8`:
   - the text element (`[[pane + 0x10] + 8]`) gets the row's string `+0x00`, the colour `0x0020E620(0)` at `+0x20` and,
@@ -409,8 +418,8 @@ Obtaining the Second Board ends with the chooser opening for the member's second
     and its byte `+0x0A` is not `0xFF`, with that byte as the cell `+0x0A` and `+0x39` from the picture's palette
     table (`[+0x20] + 8 x cell + 7`).
 - `0x0055AE00` and `0x0055B840` step to another member that has a board (`0x0027EDA0` or `0x0027F430` with the test
-  `0x005617E0`), play sound `0x51` and rebuild the view¹⁵; `0x00557A40` and `0x00557A90` do the same in the chooser
- ¹⁶.
+  `0x005617E0`), play sound `0x51` and rebuild the view¹⁸; `0x00557A40` and `0x00557A90` do the same in the chooser
+ ¹⁹.
 
 <details>
 <summary>Where in the code</summary>
@@ -428,11 +437,14 @@ Obtaining the Second Board ends with the chooser opening for the member's second
 | ⁹ | `0x005598A8` |
 | ¹⁰ | `0x005598E4` |
 | ¹¹ | `0x005598B9` |
-| ¹² | `0x00558FF0` |
-| ¹³ | `0x00561446` |
-| ¹⁴ | `0x005609AC` |
-| ¹⁵ | `0x0055DBD0` |
-| ¹⁶ | `0x00558760` |
+| ¹² | `0x002432B0` |
+| ¹³ | `0x002F9860` |
+| ¹⁴ | `0x005595FE`-`0x00559722` |
+| ¹⁵ | `0x00558FF0` |
+| ¹⁶ | `0x00561446` |
+| ¹⁷ | `0x005609AC` |
+| ¹⁸ | `0x0055DBD0` |
+| ¹⁹ | `0x00558760` |
 
 </details>
 
@@ -836,9 +848,9 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00202C70`](license-board-screen.md) | is called by | [`0x003F1E90`](hud.md) (on hud) |
+| [`0x00202C70`](../Graphics/skeleton-entries-and-bones.md) (on skeleton entries and bones) | is called by | [`0x003F1E90`](hud.md) (on hud) |
 | [`0x002B58B0`](../Game-Files-And-Data-Tables/battle-text-tables.md) (on battle text tables) | is called by | [`0x0023A570`](../Characters-And-Objects/battle-unit-construction.md) Battle unit: apply unit definition (on battle unit construction) |
-| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00330310`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin primary payload load (on ebp script container)<br>[`0x003306E0`](../EBP-Script-Files/atel-debug-companions.md) (on atel debug companions) |
+| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md) (on resource arena and relocation) | is called by | [`0x00330310`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin primary payload load (on ebp script container)<br>[`0x003306E0`](../EBP-Script-Files/atel-debug-companions.md) (on atel debug companions) |
 
 **Engine core** (explained on [game application](../Engine-Core/game-application.md), [frame update order](../Engine-Core/frame-update-order.md), [global state accessors](../Engine-Core/global-state-accessors.md))
 
@@ -848,7 +860,7 @@ Each row is a function this page names (left), whether it calls the functions on
 |---|---|---|
 | [`0x0022A4B0`](../Game-Files-And-Data-Tables/tim2-images.md) (on tim2 images) | is called by | [`0x0017D4C0`](../Engine-Core/startup-constants.md) (on startup constants) |
 | [`0x00244DD0`](hud.md) (on hud) | calls | [`0x00229DF0`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x00229E70`](../Engine-Core/global-state-accessors.md) (on global state accessors)<br>[`0x00229EA0`](../Graphics/effect-drawing.md) (on effect drawing) |
-| [`0x002465F0`](widgets.md) (on widgets) | calls | [`0x001EDDA0`](../Graphics/effect-lifecycle.md) (on effect lifecycle) |
+| [`0x002465F0`](widgets.md) (on widgets) | calls | [`0x001EDDA0`](../Graphics/effect-element-runtime.md) (on effect element runtime) |
 
 **Movement and pathfinding** (explained on [mpk map pack](../World-Areas-And-Travel/mpk-map-pack.md), [bestiary](../Enemy-Spawning/bestiary.md))
 
@@ -856,7 +868,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00202C70`](license-board-screen.md) | is called by | [`0x00230790`](../Movement-And-Pathfinding/collision-mesh-movement.md) (on collision mesh movement)<br>[`0x00338490`](../Party/party-leader.md) Party follow: solve formation (on party leader) |
+| [`0x00202C70`](../Graphics/skeleton-entries-and-bones.md) (on skeleton entries and bones) | is called by | [`0x00230790`](../Movement-And-Pathfinding/collision-mesh-movement.md) (on collision mesh movement)<br>[`0x00338490`](../Party/party-leader.md) Party follow: solve formation (on party leader) |
 
 **Saving, loading and settings** (explained on [mrp menu resource packages](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md))
 
@@ -872,6 +884,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00267930`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation)<br>[`0x003319D0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x003EA820`](../Game-Files-And-Data-Tables/ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
+| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md) (on resource arena and relocation) | is called by | [`0x00267930`](../World-Areas-And-Travel/weather.md) (on weather)<br>[`0x003319D0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x003EA820`](../Game-Files-And-Data-Tables/ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
 
 </details>

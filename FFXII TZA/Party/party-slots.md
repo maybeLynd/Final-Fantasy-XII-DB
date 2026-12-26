@@ -111,7 +111,7 @@ joins or leaves ([Party members](party-members.md)).
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | A selector is seated and its record activated with `0x00316DF0`, when `0x00322C50(2, selector)` accepts it as a row of the party definitions and it is at most `0x27`; otherwise the seat is left as it was. | `0x00329D53`-`0x00329D9E`<br>`0x00329D53`-`0x00329D8B` |
-| 2 | An empty byte empties the seat, deactivating the record that was there with `0x00323540`. A seat whose selector is above `0x27` holds no record and is left as it was. | `0x00329D0D`-`0x00329D51`<br>`0x00329D2C`-`0x00329D32` |
+| 2 | An empty byte empties the seat after `0x00323540` for the record that was there, which deactivates only a main character. A seat whose selector is above `0x27` holds no record and is left as it was. | `0x00329D0D`-`0x00329D51`<br>`0x00329D2C`-`0x00329D32` |
 | 3 | The first byte becomes the leader selector `+0x5AA4`, and `0x00326500` asks for the default controlled member. | `0x00329DBB`-`0x00329DC8` |
 | 4 | Maps 1-4 become copies of map 0. | `0x00329DE3`-`0x00329E27` |
 

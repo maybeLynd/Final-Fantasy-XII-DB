@@ -18,16 +18,17 @@ and 256 KiB of scratch each.
 `0x006AA280` returns the engine's one `PThreadPool`, kept in `0x02E4E600` once chosen:
 
 - with a worker count¹ below 2, the `PThreadPoolImmediate` static `0x02E5C938`
-  (`0x006CE5B0`, vtable `0x00D8A730`, exit destructor `0x008B70D0`);
+  (`0x006CE5B0`, vtable `0x00D8A730`, exit destructor `0x008B70D0`); `0x008B70D0` stores the vtable `0x00D8A730` at `0x02E5C938`
+  again and ends in a jump to the base destructor `0x006AA200` with that object²;
 - otherwise the `PThreadPoolWorkStealing` static `0x02E4E610`, built on first use by
   `0x006BA880(pool, workers, capacity)` with `0x01F2EB30` and `0x01F2EB3C`, and destroyed by `0x008B41F0` through
   `0x006BA940` only when the run-time `exit` runs the teardowns; the normal quit ends in `ExitProcess(0)` before that.
-- `0x006CE5B0` returns the pool held in `0x02E5C930` when that is set², else builds the static once under
-  the guard `0x02E5C968` with `0x006AA180(pool, 0, 0)`, so its worker count and capacity are 0³, writes
-  the vtable⁴, stores the static in `0x02E5C930`⁵ and returns it.
-- `0x006BA940` writes the vtable `0x00D81200`, runs the stop `0x006BAED0`⁶, destroys the two
-  semaphore record pairs with the `ret 0` stub `0x0016D6A0` as each record's destructor⁷ and
-  tail-jumps to the base destructor `0x006AA200`⁸, which writes `0x00D7C860` and calls `0x006AA600`.
+- `0x006CE5B0` returns the pool held in `0x02E5C930` when that is set³, else builds the static once under
+  the guard `0x02E5C968` with `0x006AA180(pool, 0, 0)`, so its worker count and capacity are 0⁴, writes
+  the vtable⁵, stores the static in `0x02E5C930`⁶ and returns it.
+- `0x006BA940` writes the vtable `0x00D81200`, runs the stop `0x006BAED0`⁷, destroys the two
+  semaphore record pairs with the `ret 0` stub `0x0016D6A0` as each record's destructor⁸ and
+  tail-jumps to the base destructor `0x006AA200`⁹, which writes `0x00D7C860` and calls `0x006AA600`.
 
 <details>
 <summary>Where in the code</summary>
@@ -35,13 +36,14 @@ and 256 KiB of scratch each.
 | | Code |
 |---|---|
 | ¹ | `0x01F2EB30` |
-| ² | `0x006CE5C9` |
-| ³ | `0x006CE614` |
-| ⁴ | `0x006CE620` |
-| ⁵ | `0x006CE640` |
-| ⁶ | `0x006BA95C` |
-| ⁷ | `0x006BA976`, `0x006BA990` |
-| ⁸ | `0x006BA99E` |
+| ² | `0x008B70D0`-`0x008B70E5` |
+| ³ | `0x006CE5C9` |
+| ⁴ | `0x006CE614` |
+| ⁵ | `0x006CE620` |
+| ⁶ | `0x006CE640` |
+| ⁷ | `0x006BA95C` |
+| ⁸ | `0x006BA976`, `0x006BA990` |
+| ⁹ | `0x006BA99E` |
 
 </details>
 
@@ -95,7 +97,7 @@ passes it to `0x006BA940`. `0x02E5C930` is named only by `0x006CE5B0`⁴, whose 
 | 1 | It allocates the worker array, `0x38` bytes per worker behind a count, each entry constructed by `0x006AA1B0`, which zeroes the pool pointer, scratch pointer, thread record, started byte, index word and stop byte. A worker count of 0 skips the array. | `0x006AA3F9` |
 | 2 | `0x006AA1B0` zeroes the thread record's three quadwords through `0x005CC900`. Its 32-bit store at `+0x30` also zeroes the worker-count word `+0x32`, and it returns the entry. | `0x006AA1CF`<br>`0x006AA1E0` |
 | 3 | It allocates job list A (`+0x28`, capacity × 8 bytes, zeroed) and one scratch block of `scratchSize` × workers aligned to `0x80` (`+0x18`), and stores `scratchSize` at `+0x20`. A capacity of 0 skips list A and a `scratchSize` of 0 skips the scratch block; the store at `+0x20` is made either way. | `0x006AA46B`<br>`0x006AA4A4`<br>`0x006AA4C0` |
-| 4 | For each worker it fills the entry (pool, its slice of the scratch block, index, worker count) and creates a thread named `PhyreEngineWorkerThread%d`, with `stackSize` bytes of stack, below-normal priority (mode 2) and entry `0x006AA390`, which jumps to slot 0 of the pool with the entry. | `0x005CD1E0` |
+| 4 | For each worker it fills the entry (pool, its slice of the scratch block, index, worker count) and creates a thread named `PhyreEngineWorkerThread%d`, with `stackSize` bytes of stack, below-normal priority (mode 2) and entry `0x006AA390`, which jumps to slot 0 of the pool with the entry.<br>• The thread parameters, set up by `0x005CC8C0` with the entry, take `stackSize` at `+0x08`, the worker entry at `+0x10`, the mode 2 at `+0x18`, the name at `+0x20` and 1 at `+0x28`.<br>• The name is formatted by `0x0019C5D0` into `0x20` bytes taken from the stack for each worker, and the thread record `0x005CD1E0` fills is the entry's `+0x10`. | `0x005CD1E0`<br>`0x006AA50B`-`0x006AA552`<br>`0x006AA528`-`0x006AA545`<br>`0x006AA5A4`-`0x006AA5AD` |
 | 5 | Worker `i` gets the slice `scratch + i * scratchSize`, its index in the word `+0x30` and the worker count's low 16 bits in `+0x32`. Its started byte is set to 1 right after the create call, before the result is tested. | `0x006AA4F6`, `0x006AA5BF`<br>`0x006AA4FB`, `0x006AA505`<br>`0x006AA5B2`, `0x006AA5B8` |
 
 Allocation failures return `0xD`¹; a failed thread start returns its error and leaves the later
@@ -249,12 +251,26 @@ odd. A job is an object whose `+0x10` receives the generation it was added in.
 |---|---|---|
 | 1 | Adding first calls `0x006BB0A0(pool, generation − 2)`, so a list is reused only after the batch that last used it has finished, then appends the job and counts it at `+0x88`. | `0x006BB000`, `0x006BAAD0` |
 | 2 | Kicking does nothing with no pending jobs. Otherwise it records the generation (`+0x7C`) and job count (`+0x8C`), clears the waited byte of parity *b*, advances the generation, splits the list evenly between the workers, worker *i* getting entries `n·i/w` to `n·(i+1)/w` as a cursor and end in range array *b*, and releases start semaphore *b* once per worker. | `0x006BADF0` |
-| 3 | The kick zeroes the pending count `+0x88` as it advances the generation. Each end is `list + (n * (i + 1) / w) * 8`, with a 32-bit product and quotient; each cursor is the previous worker's end, the first one the list itself. The release is one `ReleaseSemaphore` call with a count of `w`. | `0x006BAE51`, `0x006BAE55`<br>`0x006BAE89`, `0x006BAE8D`<br>`0x006BAE77`<br>`0x006BAEB1`, `0x005CD661` |
+| 3 | The kick zeroes the pending count `+0x88` as it advances the generation. Each end is `list + (n * (i + 1) / w) * 8`, with a 32-bit product and quotient; each cursor is the previous worker's end, the first one the list itself. The release is one `ReleaseSemaphore` call with a count of `w`.<br>• A range record is `0x18` bytes with the cursor at `+0x08` and the end at `+0x10`; the array is the pointer `+0x98 + 8 * b`, the waited byte `+0x90 + b` and the semaphore `+0x38 + 0x10 * b`.<br>• The list is `+0x80` for an odd generation and `+0x28` for an even one, tested before the generation is advanced. | `0x006BAE51`, `0x006BAE55`<br>`0x006BAE89`, `0x006BAE8D`<br>`0x006BAE77`<br>`0x006BAEB1`, `0x005CD661`<br>`0x006BAE77`, `0x006BAE95`<br>`0x006BAE28`, `0x006BAE5C`, `0x006BAE9F`-`0x006BAEB1`<br>`0x006BAE31`-`0x006BAE51` |
 | 4 | Waiting kicks first when the job's generation is still the current one, then calls `0x006BB0A0`. | `0x006BB070` |
 
 `0x006BB0A0(pool, generation)` acts only when the generation is less than three behind the current one
 and its parity's waited byte is clear: it waits on done semaphore *b* once per worker and sets the
 byte.
+
+`0x005CD650(semaphore, count, previous)` calls `ReleaseSemaphore` with the handle its first argument points at; on
+success it stores the previous count through a non-null third argument and returns 0¹. On
+failure it calls `GetLastError`, `FormatMessageA` and, when that gives a text, `LocalFree`, and returns 9².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005CD656`-`0x005CD676` |
+| ² | `0x005CD67E`-`0x005CD6BE` |
+
+</details>
 
 ### The worker loop
 

@@ -44,6 +44,19 @@ The code tests are looser than the names: UNPACK is any code with bits `0x20` an
 `0xFF`, the interrupt forms, decode as UNPACK too), DIRECT is `code - 0x50 < 2` and MSCAL
 `code - 0x14 < 2`, so MSCNT (`0x17`) takes the four-byte default.
 
+The MSCAL call has four arguments: the callback, the context, the requested address and the address found¹. `0x0022C970` returns the byte position it reached. The loop tests the position against the byte
+count only between commands, so the answer is above the count when the last command's data runs past it².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022CADF`, `0x0022CB0E`-`0x0022CB1E` |
+| ² | `0x0022CB55`-`0x0022CB58`, `0x0022CB78` |
+
+</details>
+
 `0x0022C8D0` is the double-buffer step the console does on MSCAL: it copies TOPS into TOP
 `0x02064E1C`, then sets TOPS to BASE and clears status bit `0x40` if that bit was set, or to
 BASE + OFFSET and sets the bit otherwise. `0x0022C930` zeroes only the installed count¹; `0x001DB550` calls it
@@ -148,6 +161,23 @@ argument). Three routes build the packets that carry them:
   call builder` with a distinct zero-initialised object at `0x02ADEF40` to `0x02AED330` (76 distinct
   builders; `0x004E3110` is called twice); each hub reaches its last builder by a tail jump
   (`0x0037E0E3` to `0x004A8860`, `0x0037E33F` to `0x004C3610`). A builder fills its packet with immediate stores.
+  - `0x004E3110` stores `0x20` and `0x40` in the dwords `+0x10` and `+0x14`, the float bits of the integer `0x20` at
+    `+0x18`, 1 at `+0x1C`, the floats 60.0, 2.0, 5.0 and 0.5 at `+0x20` to `+0x2C` and the qword `0x8000` at `+0x40`
+    and 0 at `+0x48` under the `DIRECT` of 1¹.
+  - `0x0047BAF0` stores 2048.0, 2048.0, 300.0 and 250.0 at `+0x30` to `+0x3C`. Its four corner cells from `+0x44` are
+    (-32768.0, `0x4B7FFF28`, 1.0), (32768.0, `0x4B7FFF28`, 1.0) with 65536.0 after it, (32768.0, `0x4B7FFF28`, 1.0)
+    with 65536.0 after it and (-32768.0, `0x4B7FFF28`, 1.0)².
+  - `0x0047BAF0` also stores 1.0 at `+0x88`, 0.875 at `+0x8C`, 1.0 at `+0x9C`, 1 at `+0xA0` and `0x80` in the eight
+    dwords `+0xB0` to `+0xCC`³; the other dwords from `+0x40` to `+0xAC` get 0
+   ⁴.
+  - `0x004B0B70` stores `0x8000` at `+0x3C`, `0x80` in the four dwords `+0x40` to `+0x4C`, 1791.5 and 1823.75 at `+0x50`
+    and `+0x54`, 0.005 at `+0x5C`, 4090.0 at `+0xA0` and `+0xA4`, `0x4B7FFF28` at `+0xA8` and 0.98 at `+0xAC`
+   ⁵.
+  - `0x004B0B70`'s float bits from `+0xB0` are `0x3F7FFEA0`, `0xBA16A705`, `0x3AFB1684`, 0, 0, `0xBF75341C`,
+    `0xBE931F2F`, 0, `0xBB03125D`, `0xBE931F1F`, `0x3F7533FD`, 0, `0x337FFFFF` and `0xB7800001`, then `0x44028109` and
+    1.0 at `+0xE8` and `+0xEC`⁶.
+  - `0x004B0B70`'s closing tag words are `0x8000`, `0x302E4000` and the qword `0x412` at `+0x120` to `+0x128`
+   ⁷.
 - **Template contents.** The decoded command streams are in
   [ps2-vif1-vu1-emulation-templates.tsv](ps2-vif1-vu1-emulation-templates.tsv) and the GIF tags
   they carry in [ps2-vif1-vu1-emulation-gif-tags.tsv](ps2-vif1-vu1-emulation-gif-tags.tsv).
@@ -156,10 +186,29 @@ argument). Three routes build the packets that carry them:
   the record's handle at `+4`: the low 32 bits of the record's address minus `[0x01F83530]` (`0x0020E620`,
   `0x00863226`-`0x0086322B`; [global state accessors](global-state-accessors.md)).
 
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004E3133`-`0x004E3195` |
+| ² | `0x0047BB44`-`0x0047BBBD` |
+| ³ | `0x0047BBD2`-`0x0047BC49` |
+| ⁴ | `0x0047BB59`-`0x0047BBFC` |
+| ⁵ | `0x004B0BAC`-`0x004B0BF0` |
+| ⁶ | `0x004B0BFA`-`0x004B0C76` |
+| ⁷ | `0x004B0CC3`-`0x004B0CD7` |
+
+</details>
+
   29 of them call it first; the other 8 clear the object with `memset` (thunk `0x00861EC0`) before it. The templates
   install 35 programs.
 - **Plain headers.** `0x008631D0(object, count)` stamps the plain kind `0x10` header: the count as a word at `+0`, the
   kind at `+3` and 0 at `+4`¹.
+  - `0x004DA3C0`, the builder of `0x02AE9290` (`startup/31`), is one: it clears `0x70` bytes, calls `0x008631D0(object, 6)`,
+    writes the command words its templates row decodes, and stores `0x16` in the dwords `+0x10` and `+0x14`, the
+    floats -11.0, 1.0, -11.0 and 1.0 at `+0x20` to `+0x2C`, the float bits `0x3D3A29C7` at `+0x38` and `+0x3C`, the
+    qword `0x8000` at `+0x50` and the qword `0x13000000` at `+0x60`².
 - **Per-draw registrars.** `0x003A34D0` (45 sites) and `0x003A33B0` (22) append a `0x28`-byte record
   to the sorted draw list `[0x02F8F2F8]` (count `0x02F8F2C6`) and hold the command for a later
   submit; `0x003A35E0` (27) and `0x003A2F70` (10) submit it at once through `0x0020E630(node, 2)`. All
@@ -167,19 +216,19 @@ argument). Three routes build the packets that carry them:
   templates.
 - **Registrar arguments.** Each registrar takes a 16-byte node from `0x0020E680` and hands `0x001DB840`
   the two VIF words, the program and a payload. `0x003A33B0` and `0x003A2F70` hand on a second payload;
-  `0x003A34D0` and `0x003A35E0` give it 0². `0x003A35E0` and `0x003A2F70` pass
-  flag and context 0³.
+  `0x003A34D0` and `0x003A35E0` give it 0³. `0x003A35E0` and `0x003A2F70` pass
+  flag and context 0⁴.
 - **Sorted registrars' blend.** `0x003A34D0` and `0x003A33B0` pass flag 1 and, as the context, the blend
-  word `0x01EFAC20[0x02AEE900]`⁴, which the replay
+  word `0x01EFAC20[0x02AEE900]`⁵, which the replay
   stores as `ALPHA_1`.
 - **Sorted records.** `0x003A34D0` and `0x003A33B0` write `+0x00` = 0, `+0x08` = the first argument's low
   24 bits with `0x02AEE910 << 4` ORed into its top byte, `+0x0C` = 8, `+0x10` = 0 and `+0x20` =
   (`0x02AEF41C` × 2 | b) × 2, b being 1 when `0x0024E460()` returns non-zero or `0x02AEF418` is non-zero
- ⁵, and `+0x18` = the node once `0x001DB840` returns⁶.
-- **Record count.** The count `0x02F8F2C6` is raised with no bound check⁷.
+ ⁶, and `+0x18` = the node once `0x001DB840` returns⁷.
+- **Record count.** The count `0x02F8F2C6` is raised with no bound check⁸.
 - **Effect elements.** `0x001DB7E0` (callers `0x00540DB0`, `0x00540C70`, the finalisers every effect
   element type reaches) constructs the same command with no packets and stores it at its
-  argument's `+8`⁸, or stores 0 there when the allocation returns 0⁹; it
+  argument's `+8`⁹, or stores 0 there when the allocation returns 0¹⁰; it
   does not run the command. The element appends its own packet, which carries its own MPG.
 
 <details>
@@ -188,14 +237,15 @@ argument). Three routes build the packets that carry them:
 | | Code |
 |---|---|
 | ¹ | `0x008631D0`-`0x008631D7` |
-| ² | `0x003A35A0`, `0x003A362E` |
-| ³ | `0x003A2FA9`, `0x003A3619` |
-| ⁴ | `0x003A3460`, `0x003A3470`, `0x003A3583`, `0x003A3593` |
-| ⁵ | `0x003A33FE`-`0x003A343E` |
-| ⁶ | `0x003A34B3`, `0x003A35CB` |
-| ⁷ | `0x003A33F6`, `0x003A3515` |
-| ⁸ | `0x001DB818` |
-| ⁹ | `0x001DB827` |
+| ² | `0x004DA3C6`-`0x004DA453` |
+| ³ | `0x003A35A0`, `0x003A362E` |
+| ⁴ | `0x003A2FA9`, `0x003A3619` |
+| ⁵ | `0x003A3460`, `0x003A3470`, `0x003A3583`, `0x003A3593` |
+| ⁶ | `0x003A33FE`-`0x003A343E` |
+| ⁷ | `0x003A34B3`, `0x003A35CB` |
+| ⁸ | `0x003A33F6`, `0x003A3515` |
+| ⁹ | `0x001DB818` |
+| ¹⁰ | `0x001DB827` |
 
 </details>
 
@@ -483,6 +533,22 @@ and these stores go through a null pointer⁴.
 
 </details>
 
+The chunk list is paged. The page number is `[+0x1C] / [+0x18]`, the count over the page size; a page of 64 or more
+makes it store through address 0¹. A page whose pointer at
+`+0x20 + page × 8` is still null gets a block of page size times 16 bytes from `0x001A1470`².
+The pointer and length pair goes to the entry `[+0x1C] % [+0x18]` names, and the count rises by 1³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001DB8F6`-`0x001DB901`, `0x001DB977`-`0x001DB982` |
+| ² | `0x001DB90C`-`0x001DB928` |
+| ³ | `0x001DB93C`-`0x001DB961`, `0x001DB9BD`-`0x001DB9E2` |
+
+</details>
+
 It is: `0x001DB840` ends by calling `0x001FB840(node)`, which tail-jumps the command's vtable slot 0,
 `0x001DB550`. That runs the packet list at emit time: it zeroes the two output counts, stores the
 flag `0x02EC3ECC == 0` at `+0x639`, resets the installed count, and calls `0x0022C940` once per chunk
@@ -753,6 +819,78 @@ Among the state `0x0020ED30` selects, `0x0020FF10` decodes the GS TEST register 
 AFAIL bits `0x1000` and `0x2000`, DATE bit `0x4000`, DATM bit `0x8000`, ZTE bit `0x10000`, ZTST bits `0x20000` and `0x40000`, into `0x01FD3668` to
 `0x01FD3684`. It hands the device (its vtable `+0x88`) the alpha test with AREF / 255 and the method
 `0x0020F2A0(ATST)`, which maps 1 to 7 onto 7, 4, 6, 3, 2, 1, 5 and anything else onto 0.
+
+`0x0020ED30` does nothing when the device `0x01FC35F8` is null or `0x01FC3603` is 0¹. While the byte
+`0x01F8357C` is 0 it calls the device's slot `+0x138` with 0 and its slot `+0x40` with zeroed arguments but for the byte
+`0x80`, then `0x0020FF10`, and clears `0x01FC3603`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0020ED3A`-`0x0020ED51` |
+| ² | `0x0020F1D3`-`0x0020F236` |
+
+</details>
+
+Otherwise it takes TEX0 for the context and looks its texture up with `0x0020F250`. The table row is the low 14 bits of
+TEX0, with `0xE00` read as `0xDFF` while the byte `0x01FD3610` is not 0¹. With no texture found,
+the low 14 bits at `0xE00` or below and the primitive dword `0x01F83564` not 0, it sets one float `f` of each pending
+vertex, `0x30` bytes apart from `0x01FC3644`, to `f * k`, `k` being the float `0x3F924925`². The
+vertex count for that is 1 more than the word the primitive names in the table at `0x01FCB610`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0020EDA0`-`0x0020EDF3` |
+| ² | `0x0020EDF6`-`0x0020F053` |
+| ³ | `0x0020ED8E`-`0x0020ED9E` |
+
+</details>
+
+It then calls `0x0018AA30` with CLAMP for the context, then `0x0018AA10([0x01F7E340], n, v, 0)` for a sampler; `n == 1` when
+no texture was found and `v` is the dword `0x0018AA30` wrote¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0020F055`-`0x0020F0AA` |
+
+</details>
+
+`0x01FC3607` becomes 1 when the low 14 bits of TEX0 are 0¹. The device's slot `+0x40` gets the
+table row's first qword, the sampler, the texture, the dword `+0x08` of the row that bits `0x7FFE000000000` of TEX0
+name, that same flag, a flag for bits `0x3F00000` of TEX0 equal to `0x100000`, the byte `0x01E027B8` and the two records
+`0x0018AA30` filled².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0020F0CE`-`0x0020F107` |
+| ² | `0x0020F0BA`-`0x0020F13C` |
+
+</details>
+
+Slot `+0x138` then gets 1 when `0x01FC3600` is not 0 and the low 14 bits are `0xE00` or below, and 0 otherwise; slot
+`+0x48` gets bits `0x1800000000` and bit `0x400000000` of TEX0 as two numbers¹. It ends with
+`0x0020FF10` and clears `0x01FC3603`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0020F13F`-`0x0020F1BB` |
+| ² | `0x0020F1BF`-`0x0020F1C4` |
+
+</details>
 
 `0x0020EB60` looks TEX0_1 or TEX0_2 (by the CTXT bit `0x01FC3601`) up in the 16-byte texture table `0x01F83580` by `(TEX0 >>
 37) & 0x3FFF` when TME is set and the format field is at least `0x300000`, copying the entry to `0x01FD3688`¹; with TME set and a lower format it zeroes the first eight bytes of `0x01FD3688` instead², and

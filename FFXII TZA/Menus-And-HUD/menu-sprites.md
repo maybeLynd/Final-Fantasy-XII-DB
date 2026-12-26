@@ -488,6 +488,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00203170`](../Graphics/legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) | is called by | [`0x00356160`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) |
+| [`0x00203170`](../Graphics/legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) | is called by | [`0x00356160`](../Graphics/legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) |
 
 </details>

@@ -108,6 +108,21 @@ so a heavy body is barely moved by a light one.
 or below would go unchanged. The shipped weights are 60 for the main characters and guests, 500 for the
 Chocobo and 3,000 for the Espers, so an Esper moves by 60 / 3,060 of an overlap with a character, about 2 %.
 
+The body `0x00317400(unit)` sets is always that of A, the unit `0x0031B770(0x003137E0())` returns: `0x0026DAC0` gets A's
+`+0x10`¹. The row read is A's own, except when the argument is A; then it is the
+row of B, the unit `0x0031B770(0x003137F0())` returns². With A or B null nothing is set³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031740D`-`0x0031741A`, `0x00317463` |
+| ² | `0x0031741D`-`0x00317444` |
+| ³ | `0x0031742D`-`0x00317435` |
+
+</details>
+
 ### The Quickening slots
 
 The three bytes `+0x04`-`+0x06` are read as one list. `0x0030A310(row, k)` returns byte `+0x04` + *k* for *k*
@@ -171,6 +186,8 @@ The Esper rows hold their two attacks first, the action rows `0xB6`-`0xCF`, then
   selector in seat *seat* of slot map 4; the chocobo handlers `0x00304060` and `0x00304140` hand the value to
   `0x0025A160`, the field camera type ([Field camera](../Graphics/field-camera.md)). The Chocobo's row
   holds 14.
+  - `0x0031B8E0` answers -1 when `0x00322C50(2, row, 0)` refuses the row, when the table `0x02EBF130` or its data is null,
+    or when the row address (a 32-bit sum, `0x0031B930`) is 0³.
 
 <details>
 <summary>Where in the code</summary>
@@ -179,6 +196,7 @@ The Esper rows hold their two attacks first, the action rows `0xB6`-`0xCF`, then
 |---|---|
 | ¹ | `0x003174D9`-`0x0031750D` |
 | ² | `0x00305BFB`-`0x00305C58` |
+| ³ | `0x0031B8E6`-`0x0031B911`, `0x0031B932`-`0x0031B93E` |
 
 </details>
 
@@ -244,7 +262,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) | calls | [`0x001EDE70`](../Menus-And-HUD/map-screens.md) (on map screens) |
+| [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) | calls | [`0x001EDE70`](../Menus-And-HUD/map-screens.md) (on map screens) |
 
 **Controls and input** (explained on [force fight mode](../Engine-Core/force-fight-mode.md), [on screen keyboard](../Controls-And-Input/on-screen-keyboard.md), [menu lists](../Menus-And-HUD/menu-lists.md), [frame update order](../Engine-Core/frame-update-order.md))
 
@@ -252,8 +270,8 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) | calls | [`0x0017DE10`](../Controls-And-Input/escape.md) (on escape)<br>[`0x001E0D80`](../Controls-And-Input/on-screen-keyboard.md) (on on screen keyboard)<br>[`0x001E0F20`](../Menus-And-HUD/menu-lists.md) (on menu lists)<br>[`0x00250130`](../World-Areas-And-Travel/game-over.md) (on game over)<br>[`0x002501A0`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x00250200`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x00862CF0`](../Controls-And-Input/controllers.md) (on controllers) |
-| [`0x00320040`](../Characters-And-Objects/party-member-status-record.md) (on party member status record) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) | calls | [`0x0017DE10`](../Controls-And-Input/escape.md) (on escape)<br>[`0x001E0D80`](../Controls-And-Input/on-screen-keyboard.md) (on on screen keyboard)<br>[`0x001E0F20`](../Menus-And-HUD/menu-lists.md) (on menu lists)<br>[`0x00250130`](../World-Areas-And-Travel/game-over.md) (on game over)<br>[`0x002501A0`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x00250200`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x00862CF0`](../Controls-And-Input/controllers.md) (on controllers) |
+| [`0x00320040`](../Characters-And-Objects/party-member-status-record.md) (on party member status record) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
 
 **Story, events and hunts** (explained on [identifier spaces](../Engine-Core/identifier-spaces.md))
 
@@ -261,7 +279,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) | calls | [`0x0032A8A0`](../World-Areas-And-Travel/zone-asset-list.md) Persistent flag: query primary or authored threshold gate (on zone asset list) |
+| [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) | calls | [`0x0032A8A0`](../World-Areas-And-Travel/zone-asset-list.md) Persistent flag: query primary or authored threshold gate (on zone asset list) |
 | [`0x00254560`](../Menus-And-HUD/widgets.md) (on widgets) | calls | [`0x0032A8A0`](../World-Areas-And-Travel/zone-asset-list.md) Persistent flag: query primary or authored threshold gate (on zone asset list) |
 
 </details>

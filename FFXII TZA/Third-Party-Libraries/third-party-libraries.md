@@ -115,11 +115,10 @@ the result is not 0⁴, refilling the input and output counts from what is left.
 
 </details>
 
-Afterwards `0x0080C5C0` sets `*sourceLength -= left + availIn`¹, stores the output total
-in `*destLength` for a real destination² and ends the stream with `0x0080DF00`³. It
-returns 0 for result 1, -3 for result 2, -3 for result -5 when `left + availOut != 0` (`0x0080C6D0`-`0x0080C6ED`;
-`left` becomes 1 for the stack buffer once output was produced, `0x0080C6B5`-`0x0080C6C3`), and the result itself
-otherwise⁴.
+Afterwards `0x0080C5C0` sets `*sourceLength -= left + availIn`¹, stores the output total in
+`*destLength` for a real destination² and ends the stream with `0x0080DF00`³. It returns 0 for
+result 1, -3 for result 2, -3 for result -5 when `left + availOut != 0` (`0x0080C6D0`-`0x0080C6ED`; `left` becomes 1 for
+the stack buffer once output was produced, `0x0080C6B5`-`0x0080C6C3`), and the result itself otherwise⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -130,6 +129,127 @@ otherwise⁴.
 | ² | `0x0080C6B0` |
 | ³ | `0x0080C6CB` |
 | ⁴ | `0x0080C6EF` |
+
+</details>
+
+`0x0080E040(stream, version, size)` is a jump to `0x0080DF50(stream, 15, version, size)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080E040`-`0x0080E04B` |
+
+</details>
+
+`0x0080C750` is zlib's `inflate(stream, flush)`. It returns -2 for a stream that fails the state check `0x0080E1C0`, for a
+null output pointer `+0x10`, and for a null input pointer `+0x00` with an input count `+0x08` other than 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080C76A`-`0x0080C78B`, `0x0080DE67` |
+
+</details>
+
+The body is one loop over the state's mode dword `+0x08` (the state is the stream's `+0x28`). It copies the stream's
+input pointer `+0x00`, input count `+0x08`, output pointer `+0x10` and output count `+0x18`, and the state's bit
+buffer `+0x48` and bit count `+0x4C`, into registers. It turns mode `0x3F3F` into `0x3F40` and jumps through the
+31-entry table at `0x0080DE78` on mode - `0x3F34`; a mode outside `0x3F34` to `0x3F52` returns -2¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080C7A8`-`0x0080C82B`, `0x0080DE5D` |
+
+</details>
+
+The modes follow zlib 1.2.11's order:
+
+- the header, `0x3F34`, which takes the gzip magic `0x8B1F` when bit value `0x2` of the wrap dword `+0x10` is set
+ ¹;
+- the gzip header fields, `0x3F35` to `0x3F3C`, and the dictionary, `0x3F3D` and `0x3F3E`;
+- the block type, `0x3F3F` and `0x3F40`;
+- stored blocks, `0x3F41` to `0x3F43`;
+- the dynamic tables, `0x3F44` to `0x3F46`;
+- the length and distance codes, `0x3F47` to `0x3F4D`;
+- the check and length trailers, `0x3F4E` and `0x3F4F`;
+- done (`0x3F50`), bad data (`0x3F51`) and out of memory (`0x3F52`).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080C867`-`0x0080C86C` |
+
+</details>
+
+Its callees are:
+
+- `0x0080E5F0` (CRC-32) and `0x0080E300`, the two running checks, the first when the state's dword `+0x18` is not 0;
+- `0x0080E940`, which builds a code table, called with bit sizes 7, 9 and 6¹;
+- `0x0080C720` for the fixed tables, and `0x0080EDE0`, the fast decode loop;
+- `0x0080E200`, which copies output into the window, and `memcpy`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080D283`, `0x0080D585`, `0x0080D5EE` |
+
+</details>
+
+Each data error stores a message pointer in the stream's `+0x20` and sets mode `0x3F51`.
+
+The ending¹ writes the four stream fields and the bit buffer and count back. It calls `0x0080E200` with the
+bytes produced when the state has a window size `+0x34`. It also calls it when output was produced and the mode is
+below `0x3F51`, unless the mode is `0x3F4E` or more and the flush is 4. A failure there sets mode `0x3F52` and returns
+-4².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080DD23` |
+| ² | `0x0080DD42`-`0x0080DD94` |
+
+</details>
+
+It adds the bytes consumed to the stream's `+0x0C`, and the bytes produced to its `+0x1C` and to the state's `+0x24`.
+With bit value `0x4` of the wrap dword and some output, it runs the check over the new output and keeps it in the
+state's `+0x20` and the stream's `+0x4C`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080DD99`-`0x0080DDE9` |
+
+</details>
+
+The stream's `+0x48` is the bit count plus:
+
+- 64 when the state's `+0x0C` is not 0;
+- 128 in mode `0x3F3F`;
+- 256 in modes `0x3F47` and `0x3F42`.
+
+A call that consumed and produced nothing, or one with flush 4, returns -5 in place of 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080DDEC`-`0x0080DE55` |
 
 </details>
 
@@ -150,6 +270,18 @@ whole source is handed over and 0 before⁵. It stores the output total in `*des
 | ⁶ | `0x0087B005` |
 | ⁷ | `0x0087B008` |
 | ⁸ | `0x0087B00D` |
+
+</details>
+
+`0x0087C9F0` forwards to `0x0087C760(stream, level, 8, 15, 8, 0, version, size)`: method 8, window bits 15, memory level 8
+and strategy 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0087C9F4`-`0x0087CA18` |
 
 </details>
 
@@ -253,6 +385,20 @@ state bytes at `+0x70`, the target stream buffer and the character:
 
 </details>
 
+For the character -1 the overflow slot `0x002016F0` does not call the filter: it jumps to its own vtable slot `+0x68`¹. With a null target buffer at `+0x68` it returns -1²; otherwise it
+jumps to `0x002165B0(this + 0x70, buffer, character)`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002016F3`-`0x002016FB` |
+| ² | `0x002016FF`-`0x00201714` |
+| ³ | `0x00201708`-`0x0020170C` |
+
+</details>
+
 The writer's `Indenter` filter is `0x002164D0(state, buffer, character)`. When the state byte is set and the
 character is not a newline it first writes a tab to the stream buffer (`0x002164DF`-`0x002164F7`, `sputc` through
 `0x008C2660`). It then sets the state byte to 1 for a newline and 0 for any other character¹
@@ -352,10 +498,42 @@ atlas or any ImGui function are `0x00169620` and the exit stubs.
 
 </details>
 
+The layout above is the I/O block at the context's `+0x08`. `0x00797360(x, y)`, the callback at its `+0xC0`, takes the
+window handle from the block's `+0xC8` (the context's `+0xD0`) and does nothing when it is 0¹.
+Otherwise it asks `ImmGetContext`² for the window's input context and, when there is one, calls
+`ImmSetCompositionWindow`³ with a form of style `0x20` and the point (x, y)⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00797379`-`0x0079738E` |
+| ² | `0x00861E90` |
+| ³ | `0x00861E96` |
+| ⁴ | `0x00797390`-`0x007973B2` |
+
+</details>
+
+The exit stub `0x008B7B30` frees the buffer whose pointer is at `0x02EA54C0`, when it is not null, through the free
+function at the block's `+0xB8` (the context's `+0xC0`)¹. `0x008B7D40` first passes the atlas
+`0x02EA54F0` to `0x00795FC0`, then frees the pointers at `0x02EA5548` and `0x02EA5530` the same way².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008B7B3D`-`0x008B7B50` |
+| ² | `0x008B7D4D`-`0x008B7D87` |
+
+</details>
+
 A second ImGui object is built the same way. The initialiser `0x00169450` (slot `0x008C48C0`) constructs a
 `PImGuiDynamicMesh` at `0x02EA5850` (`0x00662A50`, vtable `0x01CB3950`), and `0x001694E0` (slot `0x008C48D0`) builds
 a `PDynamicMeshInstance` at `0x02EA5838` that holds its address¹. The exit stubs `0x008B7B60` and
-`0x008B7B80` release them, and nothing else refers to either.
+`0x008B7B80` release them, and nothing else refers to either. `0x008B7B80` is a jump to `0x005DD660` with the address
+`0x02EA5838`².
 
 <details>
 <summary>Where in the code</summary>
@@ -363,6 +541,7 @@ a `PDynamicMeshInstance` at `0x02EA5838` that holds its address¹. The exit stub
 | | Code |
 |---|---|
 | ¹ | `0x005DBF60` |
+| ² | `0x008B7B80`-`0x008B7B87` |
 
 </details>
 

@@ -208,9 +208,11 @@ so for its first instance¹:
   view; a later instance with the same index is appended to both³. Its destructor `0x001E1C90`
   (from `0x001E1D90`) unregisters it from `0x01F82D60`⁴, frees its five vectors (`+0x18`, `+0x38`,
   `+0x58`, `+0x78`, `+0x98`) and ends with `0x00212C80`.
+  - `0x001E1D90` then frees the 0x268 bytes with `0x00809950` when bit `0x1` of its second argument is set
+   ⁵.
 - Each `MapRenderObject` starts its vectors `+0x18`, `+0x58`, `+0x78` and `+0x98` with one entry, the instance and 0,
-  1 and 0⁵; `+0x38` starts empty. `0x001E1670` also sets bit `0x2` of the instance's own dword
-  `+0x58` when its mesh's count `+0x70`, masked with `0x7FFFFFFF`, is non-zero⁶.
+  1 and 0⁶; `+0x38` starts empty. `0x001E1670` also sets bit `0x2` of the instance's own dword
+  `+0x58` when its mesh's count `+0x70`, masked with `0x7FFFFFFF`, is non-zero⁷.
 
 <details>
 <summary>Where in the code</summary>
@@ -221,8 +223,9 @@ so for its first instance¹:
 | ² | `0x001E1670` |
 | ³ | `0x001A7850` |
 | ⁴ | `0x001F8B30` |
-| ⁵ | `0x001E17EE`-`0x001E18C0` |
-| ⁶ | `0x001E18C5`-`0x001E18D1` |
+| ⁵ | `0x001E1DA4`-`0x001E1DB1` |
+| ⁶ | `0x001E17EE`-`0x001E18C0` |
+| ⁷ | `0x001E18C5`-`0x001E18D1` |
 
 </details>
 
@@ -294,6 +297,20 @@ paired through the `phyremaps.txt` table's values instead.
 | ¹ | `0x001A9940` |
 | ² | `0x001A76D0` |
 | ³ | `0x001A2F70` |
+
+</details>
+
+`0x001A76D0(context, name)` passes the name to `0x0019CA80` with the object from `0x0019CE20`. When the name's second byte
+is a full stop the lookup starts at that byte, one past the start¹. A lookup that answers 0
+ends the function; otherwise it ends in a jump to `0x001A7630(context, found)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001A76F2`-`0x001A7701` |
+| ² | `0x001A7713`-`0x001A772D` |
 
 </details>
 
@@ -471,6 +488,8 @@ runs `0x001A4DB0(context, id, …)`. For an id with no entry yet, `0x001A4DB0` a
   call's flag is set.
 
 An id that already has an entry returns at once, with no texture built and no record appended¹.
+`0x00536060(texture)` answers 0 when the texture's word `+0x0E` is 0; otherwise the texture's address plus its word
+`+0x0C` plus its dword `+0x08`².
 
 <details>
 <summary>Where in the code</summary>
@@ -478,6 +497,7 @@ An id that already has an entry returns at once, with no texture built and no re
 | | Code |
 |---|---|
 | ¹ | `0x001A4E17` |
+| ² | `0x00536060`-`0x0053607A` |
 
 </details>
 
@@ -568,7 +588,9 @@ recorded palette from its PS2 data through
 </details>
 
 `0x004680D0` releases the PS2 side and calls `0x00180280`, whose `0x001A5980` frees
-both textures of every entry¹ and empties the map and the vector.
+both textures of every entry¹ and empties the map and the vector. Before that call `0x004680D0` walks the
+table `[0x02CA6010]` of 0x40-byte entries counted by `0x02CA6020`: for each entry whose dword `+0x04` is 0 it calls
+`0x003CD5D0` with the dword `+0x14`, and again with the dword `+0x30` when the byte `+0x10` is 4². It then stores 0 as the count and calls `0x003EC8A0` on `0x02CA6010`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -576,6 +598,8 @@ both textures of every entry¹ and empties the map and the vector.
 | | Code |
 |---|---|
 | ¹ | `0x00183720` |
+| ² | `0x004680D8`-`0x00468123` |
+| ³ | `0x0046812F`-`0x00468140` |
 
 </details>
 
@@ -772,6 +796,34 @@ when the slot array `+0x88` is absent, `i` is outside 0 to count - 1 or instance
 `0x001E25F0` ANDs their outcodes, so a box counts as out of view only when all eight corners lie beyond
 the same plane.
 
+`0x001E4B80(bounds, M)` reads the bounds' origin `(x, y, z)` at `+0x00`-`+0x08` and its sizes `(sx, sy, sz)` at
+`+0x18`-`+0x20`. With `r0` to `r3` the four rows of `M`, the corners are `O = x*r0 + y*r1 + z*r2 + r3` plus any of
+`sx*r0`, `sy*r1` and `sz*r2`, each a four-float `(x, y, z, w)`¹. It answers 1, in view, when
+`0x001E25F0` gives 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001E4B90`-`0x001E4EDA` |
+| ² | `0x001E4F15`-`0x001E4F2E` |
+
+</details>
+
+For a corner the outcode has `0x01` for `x > w`, `0x02` for `y > w`, `0x04` for `z > w`, `0x08` for `x < -w`, `0x10`
+for `y < -w` and `0x20` for `z < -w`. `0x001E25F0` takes eight corner pointers and answers the AND of the eight codes,
+non-zero when the box is out of view¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001E2610`-`0x001E2AA4` |
+
+</details>
+
 The probe binding¹ and `0x001E2AF0` take an instance's world box from `0x006045E0`, which
 hands the bounds' origin, extents and matrix (identity without one) to `0x005FD810`; that transforms
 the eight corners and returns their minimum and maximum.
@@ -843,6 +895,9 @@ PS2 state:
   draw map `+0x4E8` under its key from `+0x4C8`¹⁵. An object whose `+0xB8` is set and whose
   `+0xBC` is 0 is also appended to the list `+0x90`¹⁶, which `0x00180A30` draws through
   `0x001A8F80` while `+0x2E5` is set.
+  - `0x00180650(queued, key, object, flag)` first stores `flag` in the object's byte `+0xC0`¹⁷. With `queued`
+    not 0 it stores the object in the draw map¹⁸; with 0 it calls the object's vtable slot `+0x08` with a
+    second argument of 0¹⁹. The list test follows on both paths²⁰.
 
 <details>
 <summary>Where in the code</summary>
@@ -865,6 +920,10 @@ PS2 state:
 | ¹⁴ | `0x002F5225` |
 | ¹⁵ | `0x001A94C0` |
 | ¹⁶ | `0x001A4FE0` |
+| ¹⁷ | `0x0018065A` |
+| ¹⁸ | `0x001A94C0` |
+| ¹⁹ | `0x00180666`-`0x00180686` |
+| ²⁰ | `0x00180689`-`0x001806AC` |
 
 </details>
 
@@ -969,6 +1028,20 @@ as the palette and the index⁵.
 
 </details>
 
+`0x001A2EE0(map, &id)` walks the tree whose root is at `+0x18` by the key dword at node `+0x20` and answers the address
+of the node's `+0x28`¹. For an id with no node it inserts one through `0x001A37C0`
+with 16 zero bytes as the pair and answers that node's `+0x28`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001A2EE4`-`0x001A2F21`, `0x001A2F67` |
+| ² | `0x001A2F23`-`0x001A2F67` |
+
+</details>
+
 On every material of a ready object `0x001E59B0` writes 1 to `EnableIndexedTex`, binds `PalletTexture` and `IndexTexture`¹, and, when the material has `PalletTexSamplerState`, writes a sampler preset from
 `[0x01F7E340]`². The preset follows the instance's `m_specialTextureWrapType` (`+0x7C`) when
 it is below 4, else the object's `+0xD0`: 1 gives preset 0, 2 gives 2, 3 gives 3, any other value 1.
@@ -1028,9 +1101,9 @@ without a bound³.
 | 3 | `0x001BD7E0` runs `0x001F8860` on every character render object of `[0x01F81248]`, which writes 0 to each part record's cube-map enable and unbinds its four cube-map samplers; | `0x001BDAB0` |
 | 4 | `+0x80` is cleared and the asset list is released through a render command; `+0x78` is then set to 0; | `0x00185A90`, `0x001A97D0`<br>`0x001A93D1`-`0x001A93F6` |
 | 5 | the texture-animation sets are dropped and `+0x140` cleared; | `0x001A96B0` |
-| 6 | `0x001A5890` destroys both objects of every slot, frees the slot array, sets the model count back to -1 and empties the texture table `+0x448`, so the next load waits for the next map's count; |   |
-| 7 | the probe manager drops its probes: each probe is freed through a render command (`0x001AD490`, which empties its variants with `0x001ABD40`), and its vectors, `+0x130` and `+0x250` are reset; | `0x001ABE30` |
-| 8 | `0x001BF230` drops the procedural context's pending reads, and the list `+0x90` and every sway entry are emptied: `+0x98` is set to `+0x90`, and each node of the sway map `+0x490` is freed and its header reset. | `0x001A943F`<br>`0x001A9446`-`0x001A9498` |
+| 6 | `0x001A5890` destroys both objects of every slot, frees the slot array, sets the model count back to -1 and empties the texture table `+0x448`, so the next load waits for the next map's count;<br>• The slots are walked only when the array `+0x88` is set: each of the two objects of a slot that is not null is destroyed through its vtable slot `+0x00` with the argument 1, and the array is freed with `0x00210EB0` and `+0x88` set to 0. The 32 bytes from `+0x41B` are set to 0, and the table is emptied by `0x001A4920(table, root)` and reset to an empty tree. | `0x001A589A`-`0x001A5911`<br>`0x001A592F`-`0x001A5944`<br>`0x001A594B`-`0x001A5974` |
+| 7 | the probe manager drops its probes: each probe is freed through a render command (`0x001AD490`, which empties its variants with `0x001ABD40`), and its vectors, `+0x130` and `+0x250` are reset. `0x001AD490` returns at once for a null probe; otherwise it runs `0x001ABD40`, then `0x001AAE70` on the probe, and frees its `0x48` bytes with `0x00809950`; | `0x001ABE30`<br>`0x001AD490`-`0x001AD4BC` |
+| 8 | `0x001BF230` drops the procedural context's pending reads, and the list `+0x90` and every sway entry are emptied: `+0x98` is set to `+0x90`, and each node of the sway map `+0x490` is freed and its header reset.<br>• `0x001BF230` stores 0 at the context's `+0x10` and walks the tree at `+0x20` from the node at `+0x30` to the end node `+0x28` (next node from `0x0016D6D0`). For each node whose `+0x40` is set it frees the block at that request's `+0x100` with `0x00210EB0` when set, and the request's `0x118` bytes with `0x00809950`. It then empties the tree through `0x001BF190` and resets it. | `0x001A943F`<br>`0x001A9446`-`0x001A9498`<br>`0x001BF23F`-`0x001BF295`<br>`0x001BF29C`-`0x001BF2CE` |
 
 ### The option files
 

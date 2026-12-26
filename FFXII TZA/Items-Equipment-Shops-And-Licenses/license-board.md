@@ -220,6 +220,21 @@ the node records' own name words.
 | on no board | 4-17, all named Quickening |
 | on some boards | the other 287 nodes: 106 on one board, 35 on two, 29 on three, 57 on four, 23 on five, 10 on six, 7 on seven, 6 on eight, 1 on nine, 9 on ten, 4 on eleven |
 
+### A square on both boards
+
+A member's two boards share one set of owned nodes, so a node bought on one board is owned at its place on the other
+too, and the squares next to it there open. White Mage and Monk show it. On Monk, Swiftness (node 237, row 16, column
+20) touches only Ultima (node 29) and a second Swiftness (node 238, row 17, column 20), and node 238 touches only that
+first one. On White Mage node 237 stands at row 9, column 7, below Mystic Armor 10. Bought there for 50 LP, it opens
+node 238 on Monk for 80 LP without Ultima. The way to it over Mystic Armor 1 to 10 costs 395 LP.
+
+The name does not decide this, the node number does: node 236 is a Swiftness too, and does not open node 238. The
+three grant different augments, 96, 95 and 94.
+
+The limit of three Quickenings is shared as well. On Shikari, Ninja Swords 1 (node 50), 2 (51) and 3 (336) and Yagyu
+Darkblade & Mesa (52) each touch one square only, Quickenings 0, 1, 2 and 3. No other board has these four, so a
+member can have at most three of them.
+
 [`license-board-squares.tsv`](license-board-squares.tsv) lists all 1,626 filled squares of the twelve boards, one
 line each: the board, its file and job, the row and column (0-23, row first, as the grid is stored from `+8`), the
 node number, and the node's name and LP cost from the node record (`+0x00` name word, `+0x04` LP;

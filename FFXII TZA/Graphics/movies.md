@@ -35,6 +35,23 @@ The members below are the ones the code of this page's classes uses or the refle
 |---|---|---|---|
 | `+0x04` | `u8[4]` | pad04 | the four bytes between the material count at `+0x00` (returned by the script accessor getMaterialCount, `0x005C4CC0`) and the material pointer at `+0x08` of the PSharray header; no registered member covers it (`0x00662280` registers the `0x10`-byte class at `0x006622D0`) |
 
+`0x00662280(descriptor)` registers the class with `0x00632D80(descriptor, 0x006373D0(), name, 0x10, 8, 0x006372A0(), 0)`, the
+name being the string at `0x00D65870`¹. It then stores the vtable `0x00D65B40`, sets bit `0x2` of
+the descriptor's dword `+0xFC`² and runs `0x0063DC80(descriptor, 0x02D392D0)`,
+`0x0063DF90(descriptor, 0x02D392E0)` and `0x0063DFA0(descriptor, 0x02D392F0)`³. It returns the
+descriptor.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0066229B`-`0x006622D0` |
+| ² | `0x006622D6`-`0x006622E0` |
+| ³ | `0x006622E7`-`0x0066230F` |
+
+</details>
+
 ### Movie files and the player
 
 The structures below are the ones the mechanisms above use.
@@ -241,6 +258,24 @@ sets state 0 and resets⁶, and so does a path with no backslash⁷.
 
 </details>
 
+Before the start `0x0067A350(playback, _, n)` zeroes the dwords `+0x258` and `+0x25C` and the word `+0x2E8`, stores n,
+or `0x5A` when n is 0, in `+0x2EC` and that plus 2 in `+0x2F0`¹, creates the event at `+0x4F8`
+with `0x005CD0E0(event, 1)` and sets the byte `+0x500`². The thread description from `0x005CC8C0`
+names the entry `0x00679ED0`, the playback as its argument and the name at `0x00D6CDF0`³; the
+thread object is the playback's `+0x1F8`, and the byte `+0x210` is set after the start⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067A35A`-`0x0067A396` |
+| ² | `0x0067A39C`-`0x0067A3AF` |
+| ³ | `0x0067A3A8`-`0x0067A3E4` |
+| ⁴ | `0x0067A3EE`-`0x0067A401` |
+
+</details>
+
 The null-entry reset is an inline copy of `0x001B7690`¹: besides the id, position,
 duration and state it clears `+0x09`, tears the playback down (`0x0067A9B0` on `+0x678`) and calls
 `0x0017D960(1)`, `0x002E1CA0(1, 0x15)` and `0x00229AE0(1)`, as `0x001B7690` itself does².
@@ -288,6 +323,20 @@ with the material set at its `+0x20`, and stores 16/9 (1.7777778) at `+0x668`.
 
 </details>
 
+`0x001B80C0(set, index, material)` returns 3 for an index not below the count, the dword `+0x00` without bit
+`0x80000000`¹. Otherwise it stores the pointer in the array at `[+0x08]` for a count above 1,
+or in the inline slot `+0x08` for a count of 1, and returns 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001B80C0`-`0x001B80CF` |
+| ² | `0x001B80D0`-`0x001B80F7` |
+
+</details>
+
 `0x001B72B0(player, cluster)` gives the cluster one `PMesh`¹ of one segment (`0x0C0`
 bytes, `0x001B7210`) unless it already has exactly one, sets the segment's `+0x18` to 2, and fills
 two vertex streams of three entries:
@@ -310,6 +359,34 @@ The one triangle covers the clip-space square with texture coordinates 0 to 1 ac
 movie fills whatever target it is drawn into. Before each write it waits, 1 ms at a time
 (`Sleep`), while the buffer it is about to fill is still in use. It then builds the
 `PMeshInstance` on the mesh with `0x001B6CE0`.
+
+`0x001B7210(segments, n)` builds n segments in place and does nothing for n = 0: each gets `+0x00` = 0, `+0x04` = -1,
+`+0x08` = 0, `+0x10` = 0, `+0x18` = 6, `+0x1C` to `+0x27` = -1, `+0x28` = 0, `+0x30` = 0, `+0x38` = 0 and `0x00662A80`
+on its `+0x40`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001B7240`-`0x001B7281` |
+
+</details>
+
+`0x001B6CE0(instance, mesh)` stores the mesh at `+0x00`, the address of the mesh's `+0x60` at `+0x20`, 4 at `+0x5C` and
+-1 at `+0x7C` and `+0xC0`¹. It zeroes the rest of `+0x08` to `+0x5B`, `+0x74` to `+0x7B`,
+`+0x80` to `+0x8B`, `+0x90` to `+0x9B`, the dwords `+0xA0` and `+0xB0` and the qwords `+0xA8` and `+0xB8`, with the
+dwords `+0x14` and `+0x4C` skipped, runs `0x0060DF70(instance)`² and returns the instance.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001B6CF6`-`0x001B6D6E` |
+| ² | `0x001B6D7B` |
+
+</details>
 
 ### The update
 
@@ -353,19 +430,94 @@ In states 3 and 4, an update in which `0x0067A410` returns 0 sends the player to
 
 </details>
 
+`0x0067A440(playback)` reads the playback state `+0x268`: at 1 it calls `0x005CD500` on the event at `+0x4D0`¹, at 2 it calls `0x005CD5E0` on the same event², and at any other value it
+calls nothing. It always answers 1.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067A444`-`0x0067A456` |
+| ² | `0x0067A462`-`0x0067A474` |
+
+</details>
+
+`0x0067A410(playback)` answers 1 while the playback's byte `+0x2E8` is set¹ and otherwise whether
+`0x006CC580` on the queue at `+0xA8` answers non-zero². `0x0067A990(playback, volume)` passes the
+volume and 0.0 to slot `+0x18` of the object at playback `+0x490`³ and answers 1 when that
+call's result is not negative⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067A414`-`0x0067A41B` |
+| ² | `0x0067A41D`-`0x0067A42B` |
+| ³ | `0x0067A994`-`0x0067A9A1` |
+| ⁴ | `0x0067A9A4`-`0x0067A9A6` |
+
+</details>
+
 ### Fetching a frame
 
 The player's constructor `0x001B6D90` builds the playback object at `+0x678` with `0x006791B0`, which
 sets up its three queues (`+0x000`, `+0xA8`, `+0x150`) and three locks and zeroes its counters and
 flags, among them the state `+0x268` and the audio flag `+0x538`.
 
+Before the playback object `0x001B6D90` stores the id `+0x00` = -1, the state `+0x04` = 0, the bytes `+0x08` and `+0x09`
+= 0, the volume `+0x0C` = 1.0 with `+0x10` = 0, the position and duration = 0, `+0x28` = 1.0, the byte `+0x2C` = 0 and
+the byte `+0x2D` = 1¹. It runs `0x00633040` on `+0x30`, `0x00615CD0` on the sampler at `+0xD8` and
+`0x006160B0` on the three textures at `+0x108`, `+0x290` and `+0x418`, and zeroes `+0xD0` and `+0x100`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001B6DAB`-`0x001B6DD1` |
+| ² | `0x001B6DD7`-`0x001B6E31` |
+
+</details>
+
+The camera at `+0x5A0` gets `0x00184E60` on its `+0x08`, the vtable `0x008C5D68`, `+0xC8` = 1.0, `+0xD0` = 0.785398¹ and `+0xD4` = 1.0, then `0x00189C20`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x3F490FDB` |
+| ² | `0x001B6E37`-`0x001B6E72` |
+
+</details>
+
+In `0x006791B0` the three locks are `0x005CC900` objects at `+0x1F8`, `+0x218` and `+0x238`, each followed by a zeroed
+byte (`+0x210`, `+0x230`, `+0x250`; `0x006791EB`-`0x0067921D`). The reader is built at `+0x290`, the voice wrapper at
+`+0x488` by `0x00679130`¹, and two `0x00874D60` locks at `+0x4F8` and `+0x508` with the bytes `+0x500` and
+`+0x510` zeroed². The zeroed fields are the byte `+0x534`, the dwords `+0x538`, `+0x268`,
+`+0x25C`, `+0x258`, `+0x264` and `+0x260` and the qwords `+0x478`, `+0x480`, `+0x4E8` and `+0x288`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00679238` |
+| ² | `0x0067923E`-`0x0067925D` |
+| ³ | `0x00679264`-`0x006792A6` |
+
+</details>
+
 - Each queue is a `CDataFrameQueue` built by `0x006CC350`: its vtable, two locks¹, two 0x20-byte frame
-  lists and `0x00584730` as its free function. `0x006CC960` builds the `VbfMkvReader`².
+  lists and `0x00584730` as its free function. `0x006CC960` builds the `VbfMkvReader`²: it stores the reader's
+  vtable `0x00D89B00` at `+0x00` and 0 at `+0x10`³.
 - `0x006CC730(queue, keep)` lets go of the frame a queue holds: with `keep` it pushes the frame onto the list at `+0x60`
   (or `+0x80` when `+0xA0` is 0), otherwise it frees it through `+0x58`; then it closes both lock handles
- ³.
+ ⁴.
 - `0x0067A970(playback, pause)` resets the playback's run event `+0x4D0` to pause it and sets it to run again
- ⁴; `0x001B82A0` runs it with 0⁵ and `0x001B82F0` with 1⁶.
+ ⁵; `0x001B82A0` runs it with 0⁶ and `0x001B82F0` with 1⁷.
 
 <details>
 <summary>Where in the code</summary>
@@ -374,10 +526,11 @@ flags, among them the state `+0x268` and the audio flag `+0x538`.
 |---|---|
 | ¹ | `0x00874D60` |
 | ² | `0x0067922B` |
-| ³ | `0x005CD700` |
-| ⁴ | `0x005CD500`, `0x005CD5E0` |
-| ⁵ | `0x001B82D2` |
-| ⁶ | `0x001B8341`, `0x001B835C` |
+| ³ | `0x006CC960`-`0x006CC96F` |
+| ⁴ | `0x005CD700` |
+| ⁵ | `0x005CD500`, `0x005CD5E0` |
+| ⁶ | `0x001B82D2` |
+| ⁷ | `0x001B8341`, `0x001B835C` |
 
 </details>
 
@@ -405,6 +558,21 @@ the player's three plane textures `+0x108`, `+0x290` and `+0x418`:
 `0x01F7F5A0` modulo the ring size, waits 1 ms at a time while that record's in-use count `+0x38` is
 above 0, hands the data to `0x0062CC10`, which queues the upload, and stores the record index at
 `+0x0C`.
+
+`0x0062CC10(texture, data, index)` takes the `0x58`-byte ring record of that index (the ring count `+0x30`, the array
+`[+0x38]` for a count above 1 and the inline record `+0x38` for a count of 1), stores the data at record `+0x28`, the
+texture at `+0x48` and the index at `+0x50`¹, and ends in a jump to
+`0x0062EB90([0x01F7F5B8], record + 0x40, [0x01F7F590])`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0062CC10`-`0x0062CC62` |
+| ² | `0x0062CC66`-`0x0062CC74` |
+
+</details>
 
 ### Stopping
 
@@ -459,6 +627,18 @@ so the setting changes nothing on screen.
 
 </details>
 
+`0x0037B390` stores 1 in `0x02ADD931`, 4 in `0x02ADD932` and 0 in `0x02ADD930`, runs `0x0037B3D0`, and then stores 0 in
+`0x02ADD931` and 3 in `0x02ADD933`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037B394`-`0x0037B3B5` |
+
+</details>
+
 ### The time read-outs
 
 - `0x00184810` returns, in state 3 only, `+0x18 x 29.97 x 0.001` truncated; otherwise -1.
@@ -498,7 +678,7 @@ so the setting changes nothing on screen.
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 1 call with 1 other topic</summary>
+<summary>Show the 2 calls with 2 other topics</summary>
 
 **Movement and pathfinding** (explained on [time stop and freeze](../Engine-Core/time-stop-and-freeze.md))
 
@@ -507,5 +687,13 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x002E1CD0`](../Controls-And-Input/action-availability.md) (on action availability) | is called by | [`0x0026C3E0`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) |
+
+**Application** (explained on [game application](../Engine-Core/game-application.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00633040`](movies.md) | is called by | [`0x001A98B0`](../World-Areas-And-Travel/map-art.md) (on map art) |
 
 </details>

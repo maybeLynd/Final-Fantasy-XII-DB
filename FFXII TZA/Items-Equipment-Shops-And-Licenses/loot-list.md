@@ -113,6 +113,9 @@ The five Tufts (Peach, Green, Orange, Brown and White, `0x2104`-`0x2108`) have n
 
 `used_in` lists the bazaar goods that need the loot sold before they are offered ([`bazaar.tsv`](bazaar.tsv), `unlocked_by_selling`), with the good's id and the count to sell.
 
+All of them read the same tally of the loot, and buying one sets it to 0
+([Bazaar](bazaar.md#loot-shared-by-several-goods)).
+
 ## Columns
 
 | Column | Meaning |
@@ -150,7 +153,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x0023A570`](../Characters-And-Objects/battle-unit-construction.md) Battle unit: apply unit definition (on battle unit construction) | calls | [`0x00236A60`](../Characters-And-Objects/battle-unit-construction.md) Battle unit: reset state for reuse (on battle unit construction)<br>[`0x00322050`](../Characters-And-Objects/battle-unit-construction.md) (on battle unit construction) |
 | [`0x0023A570`](../Characters-And-Objects/battle-unit-construction.md) Battle unit: apply unit definition (on battle unit construction) | is called by | [`0x00300E40`](equipping-an-item.md) Battle unit: teardown and despawn (on equipping an item)<br>[`0x003266C0`](../Party/party-slots.md) Battle group: refresh four actor definitions (on party slots) |
 | [`0x00300E40`](equipping-an-item.md) Battle unit: teardown and despawn (on equipping an item) | calls | [`0x0023A570`](../Characters-And-Objects/battle-unit-construction.md) Battle unit: apply unit definition (on battle unit construction)<br>[`0x0025AB30`](../Characters-And-Objects/actor-model-rebuild.md) (on actor model rebuild)<br>[`0x002697E0`](../Graphics/effect-file-loading.md) (on effect file loading)<br>[`0x00300FC0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x00322050`](../Characters-And-Objects/battle-unit-construction.md) (on battle unit construction) |
-| [`0x00300E40`](equipping-an-item.md) Battle unit: teardown and despawn (on equipping an item) | is called by | [`0x00233EA0`](../Characters-And-Objects/battle-units.md) (on battle units)<br>[`0x00233F70`](../Enemy-Spawning/enemy-respawning.md) Battle unit: update lifecycle and combat frame (on enemy respawning)<br>[`0x002348E0`](../Enemy-AI-And-Gambits/enmity.md) (on enmity)<br>[`0x003266C0`](../Party/party-slots.md) Battle group: refresh four actor definitions (on party slots) |
+| [`0x00300E40`](equipping-an-item.md) Battle unit: teardown and despawn (on equipping an item) | is called by | [`0x00233EA0`](../World-Areas-And-Travel/game-over.md) (on game over)<br>[`0x00233F70`](../Enemy-Spawning/enemy-respawning.md) Battle unit: update lifecycle and combat frame (on enemy respawning)<br>[`0x002348E0`](../Enemy-AI-And-Gambits/enmity.md) (on enmity)<br>[`0x003266C0`](../Party/party-slots.md) Battle group: refresh four actor definitions (on party slots) |
 | [`0x003266C0`](../Party/party-slots.md) Battle group: refresh four actor definitions (on party slots) | calls | [`0x0023A570`](../Characters-And-Objects/battle-unit-construction.md) Battle unit: apply unit definition (on battle unit construction)<br>[`0x00263E30`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor work: get battle unit raw (on character se tables chse)<br>[`0x00300E40`](equipping-an-item.md) Battle unit: teardown and despawn (on equipping an item) |
 | [`0x003266C0`](../Party/party-slots.md) Battle group: refresh four actor definitions (on party slots) | is called by | [`0x00233CF0`](../Engine-Core/party-control-modes.md) (on party control modes) |
 | [`0x00510160`](item-list.md) (on item list) | calls | [`0x00237650`](../Characters-And-Objects/actor-model-rebuild.md) Actor work: has applied unit definition (on actor model rebuild) |

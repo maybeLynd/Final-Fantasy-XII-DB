@@ -34,6 +34,33 @@ The object holds two texture registries, 64 vertex batches at `+0x2328` (`0x58` 
 `+0x3930` a block of drawing state that mirrors the GS registers. The UI layout values bound from
 `UISize.json` also live in this object, from `+0x3B00` ([screen layouts](../Menus-And-HUD/screen-layouts.md)).
 
+`0x001ADD30` builds the other members too¹: an empty vector at `+0x00`; five empty trees, at
+`+0x20`, `+0x2200`, `+0x2278`, `+0x22B8` and `+0x22F0`; `0x00633040` on `+0x60`; an empty string at `+0x2118`, whose
+first two pointers are the shared empty buffer `0x02EBA2E0` and whose third is `0x02EBA2E1`;
+`0x001ADBA0(+0x2140, 0x100, 0)`; and `0x001FB360` on `+0x2238`. It zeroes `+0x58`, `+0x2108`, `+0x2110`, `+0x2138`,
+`+0x22B0` and the 20 bytes from `+0x3AE8`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001ADD4B`-`0x001ADFF6` |
+
+</details>
+
+The batches come from `0x00808FE4(+0x2328, 0x58, 64, 0x001AE010, 0x001AE450)`¹. It answers the object².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001ADFAC`-`0x001ADFCD` |
+| ² | `0x001ADFFC` |
+
+</details>
+
 Each batch is built by `0x001AE010`: it clears the vector at `+0x38` and reserves 1,024 entries of
 `0x30` bytes in it¹.
 
@@ -59,6 +86,9 @@ There are two registries, both keyed by a name hash:
 - Indexed pictures from TIM2 files are registered by name in the tree at `+0x2208`, each with a table of
   palettes ([TIM2 images](../Game-Files-And-Data-Tables/tim2-images.md)). `0x001B11D0` returns a
   registered picture's texture; `0x001FB720(table, index, half)` finds the palette with key `half + index × 2`.
+  - `0x001B11D0` takes the hash `0x001B1440` gives for its arguments as the key, answers 0 when the tree has no entry with
+    that key, and otherwise jumps to `0x006B5C60` with the entry's value `+0x28`, so the texture is what that call
+    answers³.
 
 <details>
 <summary>Where in the code</summary>
@@ -67,12 +97,24 @@ There are two registries, both keyed by a name hash:
 |---|---|
 | ¹ | `0x0019CE20`, `0x0019CA80` |
 | ² | `0x02CBB900` |
+| ³ | `0x001B11D9`-`0x001B122C` |
 
 </details>
 
 - A third tree at `+0x2278` maps names to strings. `0x001B1240(batcher, n)` looks up `shape<n>` and
   returns the string at the entry's `+0x40`, or null; `0x001814F0(n)` wraps it for `0x002A3600`, which
-  copies the string into the buffer that `0x0209C518 + 0x20 × i` points to.
+  copies the string into the buffer that `0x0209C518 + 0x20 × i` points to. `0x002A3600(i, n)` copies up to and with the
+  string's closing 0 byte, and does nothing when that buffer pointer is null or `0x001814F0(n)` answers null
+ ¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002A3619`-`0x002A363F` |
+
+</details>
 
 ### Batches
 
@@ -567,3 +609,20 @@ Register mirror (`+0x3930`):
 - [Widgets](../Menus-And-HUD/widgets.md): the widgets the emitters draw.
 - [TIM2 images](../Game-Files-And-Data-Tables/tim2-images.md): the indexed pictures and palettes.
 - [Phyre frame](../PhyreEngine/the-frame.md): the pass that runs the menu draw.
+
+### Calls to and from other topics
+
+The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
+
+<details>
+<summary>Show the 1 call with 1 other topic</summary>
+
+**Application** (explained on [game application](../Engine-Core/game-application.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00633040`](movies.md) (on movies) | is called by | [`0x001A98B0`](../World-Areas-And-Travel/map-art.md) (on map art) |
+
+</details>

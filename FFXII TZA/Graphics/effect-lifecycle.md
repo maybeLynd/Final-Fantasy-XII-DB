@@ -80,9 +80,9 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x001EDDA0`](effect-lifecycle.md) | is called by | [`0x003B99D0`](effect-anchors-and-targets.md) (on effect anchors and targets) |
+| [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) | is called by | [`0x003B99D0`](effect-anchors-and-targets.md) (on effect anchors and targets) |
 | [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x00360B50`](../Sound-And-Music/music.md) (on music)<br>[`0x00360DD0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003636A0`](../Sound-And-Music/map-sounds.md) (on map sounds) |
-| [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x002DF060`](effect-file-loading.md) (on effect file loading)<br>[`0x002DF0F0`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x002DF370`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x00360D70`](../Sound-And-Music/music-table.md) (on music table)<br>[`0x00362850`](../Sound-And-Music/spatial-sound.md) (on spatial sound)<br>[`0x003633B0`](effect-file-loading.md) (on effect file loading)<br>[`0x003636A0`](../Sound-And-Music/map-sounds.md) (on map sounds)<br>[`0x00363750`](../Sound-And-Music/map-sounds.md) (on map sounds)<br>[`0x00363E40`](../Sound-And-Music/map-sounds.md) (on map sounds) |
+| [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x002DF060`](effect-file-loading.md) (on effect file loading)<br>[`0x002DF0F0`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x002DF370`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00360D70`](../Sound-And-Music/music-table.md) (on music table)<br>[`0x00362850`](../Sound-And-Music/spatial-sound.md) (on spatial sound)<br>[`0x003633B0`](effect-file-loading.md) (on effect file loading)<br>[`0x003636A0`](../Sound-And-Music/map-sounds.md) (on map sounds)<br>[`0x00363750`](../Sound-And-Music/map-sounds.md) (on map sounds)<br>[`0x00363E40`](../Sound-And-Music/map-sounds.md) (on map sounds) |
 
 **Battle actions** (explained on [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md))
 
@@ -98,11 +98,11 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x001EDDA0`](effect-lifecycle.md) | is called by | [`0x00265860`](effect-lifecycle.md)<br>[`0x00265880`](../Scripts-And-Script-Commands/native-commands.md) (on native commands) |
-| [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x001EDDA0`](effect-lifecycle.md) |
+| [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) | is called by | [`0x00265860`](effect-lifecycle.md)<br>[`0x00265880`](../Scripts-And-Script-Commands/native-commands.md) (on native commands) |
+| [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) |
 | [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x00229EE0`](effect-lifecycle.md) |
 | [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x00229EE0`](effect-lifecycle.md)<br>[`0x00229EF0`](effect-file-loading.md) (on effect file loading) |
-| [`0x003A8AE0`](effect-lifecycle.md) | calls | [`0x001EDDA0`](effect-lifecycle.md) |
+| [`0x003A8AE0`](effect-lifecycle.md) | calls | [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) |
 
 **Controls and input** (explained on [vibration](../Controls-And-Input/vibration.md))
 
@@ -118,8 +118,8 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x001EDDA0`](effect-lifecycle.md) | is called by | [`0x0025DF00`](../Characters-And-Objects/field-runtime.md) World actor: update runtime and script execution state (on field runtime) |
-| [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x00263560`](../Scripts-And-Script-Commands/world-lock.md) (on world lock)<br>[`0x0026A1D0`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata)<br>[`0x00379070`](../World-Areas-And-Travel/doors-gates-and-map-changes.md) (on doors gates and map changes)<br>[`0x003791C0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003792D0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003DAA20`](../Engine-Core/frame-update-order.md) (on frame update order) |
+| [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) | is called by | [`0x0025DF00`](../Characters-And-Objects/field-runtime.md) World actor: update runtime and script execution state (on field runtime) |
+| [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x0026A1D0`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata)<br>[`0x00379070`](../World-Areas-And-Travel/doors-gates-and-map-changes.md) (on doors gates and map changes)<br>[`0x003791C0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003792D0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003DAA20`](../Engine-Core/frame-update-order.md) (on frame update order) |
 | [`0x003A7360`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024C870`](effect-element-runtime.md) (on effect element runtime) |
 
 **Party** (explained on [player movement](../Movement-And-Pathfinding/player-movement.md), [actor managers](../Characters-And-Objects/actor-managers.md))
@@ -154,7 +154,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x001EDDA0`](effect-lifecycle.md) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
+| [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
 | [`0x003A7050`](effect-lifecycle.md) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
 | [`0x003A7300`](effect-lifecycle.md) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
 | [`0x003A74F0`](effect-lifecycle.md) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |

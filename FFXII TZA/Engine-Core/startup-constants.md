@@ -159,7 +159,7 @@ gate does not return 1; when `0x02092748` is 0 or the gate returns 1 it keeps th
 
 Every path then passes `mode` (1 on the clearing paths and at boot) to `0x00798E90` and, with a render manager
 (`0x00189120()` non-null), tail-jumps to `0x005FEA50([manager + 8], 0x0017ECB0, mode)`¹; without one
-it returns.
+it returns. `0x00798E90(mode)` stores the mode, held between 1 and 3, in the dword `0x01F3DA18`².
 
 <details>
 <summary>Where in the code</summary>
@@ -167,6 +167,7 @@ it returns.
 | | Code |
 |---|---|
 | ¹ | `0x001849BD`-`0x001849D0` |
+| ² | `0x00798E90`-`0x00798EA4` |
 
 </details>
 
@@ -451,6 +452,17 @@ when their pointer is null:
 | `0x003CBFF0(0x02096ED0)` | (call at `0x002591F2`) clears `+0xC0` of the camera `0x02096ED0` and runs `0x003CBBE0` on it |
 | `0x0025A600(0.1, 1000.0)` | stores the two floats `0x02098DE0` / `0x02098DE4` |
 
+`0x003AC870` stores 1.0 in `0x02B3F51C` and 0 in the byte `0x02B3F503`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003AC870`-`0x003AC880` |
+
+</details>
+
 After the last call it stores three words directly: `0x022D92E0` = `0x01EF93E8` = `0x458DC800` (4537.0)
 and `0x022D9138` = 1¹. They are the presentation generator's last
 sample, its state and its enable word ([Random number generators](../Random-Numbers/random-number-generators.md)).
@@ -476,6 +488,62 @@ with a 28-node list, and eight pairs of 0 and `0x100`.
 Among its own stores the reset zeroes the byte `0x02099DA2` (`0x00267166`, `sil` cleared at `0x00266D3E`). No other
 RIP-relative, image-base-relative or address-forming reference names it, and the bytes beside it, `0x02099DA1` and
 `0x02099DA3`, are read and written one byte at a time.
+
+Its other stores, apart from the calls: 0 in the bytes `0x02099DE0`, `0x02099DA4`, `0x02099DA5`, `0x0209A2AA`, `0x02099DA7`,
+`0x0209A2A9`, `0x02099DA6` and `0x02099DA0`, the dwords `0x0209A2AC` and `0x02099ABC` and the qwords `0x02099DD0` and `0x02099DD8`;
+(0, 0, 0, 1.0) in `0x02099DC0`; 0 in the sixteen qwords from `0x0209A210`; and 1 in the bytes `0x02099DE1` and `0x02099DE2`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00266D24`-`0x00266E61`, `0x0026713B` |
+
+</details>
+
+Each of the five `0x288`-byte manager slots from `0x02098E10` is cleared with `memset` and given its number at `+0x28`¹. Then the bytes `0x02099DE3` and `0x02099DE4` are zeroed, each followed by `0x00263560`. The byte
+`0x02099DE6` is read, `0x02099DE5` zeroed and `0x02099DE7` set to `0xFF` before a third `0x00263560`. When the byte read was
+not 0 it calls `0x00226BE0(4, 0, 0, 0, -1, 0)` and `0x00226280`, and otherwise `0x00225CD0(5, -1)`, `0x00225CD0(4, -1)` and
+`0x00225CD0(7, -1)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00266EF0`-`0x00266F37` |
+| ² | `0x00266F39`-`0x00266FAE` |
+
+</details>
+
+The same is then done in reverse: `0x02099DE5` is read, `0x02099DE6` zeroed and `0x02099DE7` set to `0xFF` before a fourth
+`0x00263560`, with `0x00226BE0(5, 0, 0, 0, -1, 0)` and `0x00226280` for a byte that was not 0 and the same three `0x00225CD0`
+calls otherwise¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00266FB3`-`0x0026700F` |
+
+</details>
+
+After that it stores 1 in the byte `0x0209A2A8`, recomputes `0x02099DA1`, `0x02099DB4` and `0x02099DB8` from the five slots,
+and sets the block from `0x0209A2B0`: the float 1.0e10 at `0x0209A2B0`, -1 in the dwords `0x0209A2B4` and `0x0209A2B8`, 2 in
+`0x0209A2BC`, 0 in `0x0209A2C0`, and the bytes 0, 1, 1, 1 at `0x0209A2C4`¹. Near its end it clears
+the two `0x200`-byte banks `0x02099DF0` and `0x02099FF0`, and it ends in a jump to `0x003EC620`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00267014`-`0x0026710C` |
+| ² | `0x00267164`-`0x002671AC` |
+
+</details>
 
 The reset also zeroes the sixteen map-exit group owners at `0x0209A210`, the slots of `setmapjumpgroup`, with the
 cleared `rsi`¹.
@@ -532,6 +600,18 @@ the target as the value and sets the expired byte³.
 The accessors, each taking the slot index: `0x003EBBB0(slot, start, target)` and `0x003EBC50(slot, value, target)`
 load a slot, `0x003EBD00` starts it (or marks it expired when start and target already agree), `0x003EBB90` clears its
 running byte, `0x003EBA90` returns its value and `0x003EBB70` its expired byte.
+
+`0x0036F4D0` calls, in order, `0x0036D280`, `0x00465F60(0x100)`, `0x003A1D50`, `0x00467BB0`, `0x0026E1D0`, `0x00382910`, `0x003ECF70`,
+`0x00475310` and `0x003ED820`, and ends in a jump to `0x00467AD0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036F4D4`-`0x0036F50A` |
+
+</details>
 
 `0x0036F4D0` runs `0x00382910`, which clears the first word of 8 records at `0x02AED700` (stride `0xE0`), sets the
 four-float vectors `0x02AEDF70` and `0x02AEDF80` to (0, 0, 0, 1.0) and the words `0x02AEDF90`, `0x02AEDF98` and `0x02AEDF9C` to

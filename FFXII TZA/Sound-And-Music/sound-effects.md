@@ -31,7 +31,38 @@ The play calls sit in `0x002DEE80`-`0x002DF530` and reach the audio manager thro
 | `0x002DF120` | handle, position | moves a playing placed sound, except while `0x003603C0` answers non-zero |
 | `0x002DF1E0` | bank id, frames, volume | sets the volume of every sound of that six-digit bank, at once or over frames |
 
+`0x002DF220` and `0x002DEF40` pass the id with bit `0x80000000` cleared; `0x002DF220` always passes family 0, and `0x002DEF40`
+family 0 for an id with the bit and 1 without¹. `0x002DEE80` answers 0 for
+handle 0 without asking². For id -1, `0x002DF0F0` calls `0x001DBE90(0, 0, -1)`; otherwise
+`0x001DBE90(family, handle, id)` with the bit cleared and family 1 for an id of 0 or more³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002DF25D`-`0x002DF266`, `0x002DEF77`-`0x002DEF83` |
+| ² | `0x002DEE80`-`0x002DEE88` |
+| ³ | `0x002DF0F2`-`0x002DF114` |
+
+</details>
+
+`0x002DF1E0` changes the volume at once, `0x001DBF00(1, 0, bank, volume)`, for frames of 0 or less, and otherwise calls
+`0x001DBFA0(1, 0, bank, frames, volume)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002DF1E4`-`0x002DF20C` |
+
+</details>
+
 Volume is masked to 0-127 and pan to a byte before the controller¹.
+`0x001DBDB0(family, id, pan, volume)` fetches the manager² and calls
+`0x00210C00(manager, family, id, pan, volume)`³. Family 0 goes to the block controller at manager
+`+0x08` and any other to the six-digit controller at `+0x10`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -39,6 +70,9 @@ Volume is masked to 0-127 and pan to a byte before the controller¹.
 | | Code |
 |---|---|
 | ¹ | `0x00210C03`-`0x00210C0C` |
+| ² | `0x00210B30` |
+| ³ | `0x001DBDCE`-`0x001DBDE2` |
+| ⁴ | `0x00210C10`-`0x00210C23` |
 
 </details>
 
@@ -103,10 +137,36 @@ and null, and `0x00223EB0` passes 1 and its own fourth argument, with pan 0 and 
 |---|---|
 | `0x08` | not started while slot 7 of the same bank plays, unless this is slot 7 (`0x00224657`-`0x0022467E`); of the 4,404 slot entries of the 248 shipped block files only `se000`'s slot 7 has the bit, which that exception covers, so no shipped slot byte brings the wait into play ([`sound-block-index-files.tsv`](sound-block-index-files.tsv)) |
 | `0x20` | before starting, the playing six-digit sounds whose own slot flags have bit `0x40` are checked, and, only when no six-digit bank reports one, the playing block sounds whose entry byte `+9` has bit `0x40` (`0x002239A7`), the copy `0x00224570` stored when the sound started (`0x00224766`-`0x0022477C`) (`0x00210710`, `0x0021072E`-`0x00210741`; [Audio manager](audio-manager.md)): one with the same id fades to the new volume over 4.8 s and the new sound is not started; any other fades out over 4.8 s (`0x0022468A`-`0x002246A4`, `0x00210710`, `0x002238F0`) |
-| `0x80` | a voice already playing this slot is reused (`0x002246E3`-`0x00224756`): it is resumed with `0x007A7A20(sound, 0.0, -1)` when `0x007A7010` answers 3 (`0x002246ED`-`0x00224702`), slot, id and handle are stored again (`0x0022470C`-`0x00224722`), and the new pan and volume are set only when the sixth argument is 0 (`0x00224727`-`0x00224751`) |
+| `0x80` | a voice already playing this slot is reused when the driver's block of the voice (`0x007A6DB0`) has a byte `+0x110` that is not 0 (`0x002246CB`-`0x00224756`): it is resumed with `0x007A7A20(sound, 0.0, -1)` when `0x007A7010` answers 3 (`0x002246ED`-`0x00224702`), slot, id and handle are stored again (`0x0022470C`-`0x00224722`), and the new pan and volume are set only when the sixth argument is 0 (`0x00224727`-`0x00224751`) |
 
 A six-digit bank's start `0x00223190` reads one flag byte for the whole bank, `+0x44`, and a bank with bit `0x20` starts its
 voice with a 4.8 s fade in.
+
+The voice comes from `0x00221E00(bank, slot, 1)`. When `0x00225680` answers 1 for it, the start reads the driver's block
+for it with `0x007A6DB0`; the voice is reused only with that block's byte `+0x110` not 0 and flag bit `0x80`, and
+otherwise a new voice is taken with `0x00221D60(bank)`. Any other answer of `0x00225680` starts the voice `0x00221E00` gave¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002246AA`-`0x00224766` |
+
+</details>
+
+`0x002238F0(bank, id, volume)` walks the bank's voices. For each one that `0x00225680` accepts and whose slot's byte
+`+0x09` has bit `0x40`, a voice with the same id gets `0x002257E0(voice, volume, 0x120)` and the answer becomes 1; any
+other is stopped with `0x007A84A0(voice +0x08, 4.8, -1)`¹. It answers 0 when no voice had the id.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00223940`-`0x002239DB` |
+
+</details>
 
 ### Volume
 
@@ -114,7 +174,8 @@ voice with a 4.8 s fade in.
 `volume / 127` over `frames / 60` seconds to the driver's `Sound::SetVolume`².
 A volume below 0 becomes 0³ and one of 127 or more becomes 127⁴. The result is kept in the
 voice at `+0x1C`⁵, and the post goes through `0x007A81F0` with the driver sound at voice `+8` and -1 as
-its last argument⁶.
+its last argument⁶. `0x007A81F0(handle, volume, seconds, v)` answers `0x82000000` for a handle
+of 0.
 
 <details>
 <summary>Where in the code</summary>
@@ -127,6 +188,18 @@ its last argument⁶.
 | ⁴ | `0x0022580A` |
 | ⁵ | `0x00225811` |
 | ⁶ | `0x0022580D`, `0x00225827` |
+
+</details>
+
+For a handle of type 2, 8 or 9 it posts command `0x0E` with the handle, the two floats and `v`; for type 7, command
+`0x0D` of the other queue with the handle and the two floats; for any other type it answers -1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A8213`-`0x007A82D5` |
 
 </details>
 
@@ -241,9 +314,50 @@ A curve outside 0-5 gives 0: the test at `0x007A9E5A` is unsigned. The ramp sett
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | 75 pass curve 0: every method of the driver's `Sound` in `0x007BE0B0`-`0x007BEF30`, among them volume, pan, pitch and stop, and the category volume ramps. So every volume, pan, pitch and stop ramp on a voice or a category is linear. | `0x007BEBF2`<br>`0x007AA4F0`-`0x007AA570` |
+| 1 | 75 pass curve 0: every method of the driver's `Sound` in `0x007BE0B0`-`0x007BEF30`, among them volume, pan, pitch and stop, and the category volume ramps. So every volume, pan, pitch and stop ramp on a voice or a category is linear, but for the one the resume `0x007BE0B0` starts, below. | `0x007BEBF2`<br>`0x007AA4F0`-`0x007AA570` |
 | 2 | The music player reads its curve from its own data, such as byte `+1` of a record or byte `+0xC` of a player's parameter block. | `0x007C3960`, `0x007C5127`, `0x007CBCEF`<br>`0x007E7F3D` |
 | 3 | The driver's `Filter` effect picks curves 4 and 5 for its own parameter ramps. | `0x007D1840`, `0x007D1A10` |
+
+`0x007BE0B0(sound, seconds, curve)` acts only while the sound's pause count `+0x50` is 1, and lowers the count, not
+below 0, in every case¹. It stores the `curv` element `curve` as the curve pointer
+of the ramp `+0x108`, null for an index below 0 or past the count², and starts that
+ramp to 1.0 over the seconds with curve 0; the sound's volume reads that pointer in place of the curve number. The
+ramp `+0x3C8` it starts from its present value to 0 over a duration equal to that value³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007BE0D6`, `0x007BE325`-`0x007BE32F` |
+| ² | `0x007ADC40`, `0x007BE114`-`0x007BE159` |
+| ³ | `0x007BE167`-`0x007BE22B` |
+
+</details>
+
+When the value of `+0x3C8` is then 0 or less, it runs `0x007E7340` on each object that `0x007B5070` finds for the `+0x4C`
+handles from `+0x400` and stores 0 in `+0x58`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007BE276`-`0x007BE322` |
+
+</details>
+
+`0x007CA560(ramp, target, duration, curve, keep)` starts from the ramp's present value, or from its old target when the
+byte `keep` is not 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007CA56A`-`0x007CA5CD` |
+
+</details>
 
 ### Rate-limited ramps
 
@@ -286,7 +400,7 @@ limit on, and every constructor turns it off (`+0x24` = 0):
 With the flag clear, slots 10 and 11 set `+0x24` to 0¹, and `0x007BDDA0` does for an
 entry whose byte `+1` is not 1². The header's entries are `0x20` bytes from header word `+0x4C`, at most
 two, counted by header byte `+0x4E`³. `0x007BFFA0`, which copies a sound into its replacement⁴,
-copies `+0x24`-`+0x2F` of eleven of its ramps⁵.
+copies `+0x08`-`+0x2F` of eleven of its ramps, bar the three bytes `+0x21`⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -297,7 +411,63 @@ copies `+0x24`-`+0x2F` of eleven of its ramps⁵.
 | ² | `0x007BDEC1` |
 | ³ | `0x007CFF40` |
 | ⁴ | `0x007B4C65` |
-| ⁵ | `0x007BFFA0`-`0x007C04E1` |
+| ⁵ | `0x007BFFCA`-`0x007C04EF` |
+
+</details>
+
+The eleven are the ramps at `+0x88`, `+0xC8`, `+0x108`, `+0x148`, `+0x188`, `+0x1B8`, `+0x1E8`, `+0x218`, `+0x248`,
+`+0x278` and `+0x2A8`; the first four also get their curve pointer `+0x38`. `0x007BFFA0(new, old)` copies as well the
+dwords `+0x50`, `+0x54`, `+0x58`, `+0x64`, `+0x68`, `+0x500`, `+0x514` and `+0x518` and the byte `+0x3F8`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007BFFA0`-`0x007C04FE` |
+
+</details>
+
+It then looks at byte `+0x19` of the new sound's header. With bit `0x2` or `0x8` the ramp `+0x88` is reset to target
+1.0 with everything else 0; with bit `0x1` or `0x8` the ramps `+0x1B8`, `+0x1E8` and `+0x218` are reset, the middle
+one to target 1.0 and the other two to 0¹. It answers 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007C0504`-`0x007C05A4` |
+
+</details>
+
+`0x007BDDA0(sound, block)` copies the block's qwords `+0x00`, `+0x08`, `+0x18`, `+0x20` and `+0x28` to the sound's
+`+0x18`, `+0x20`, `+0x30`, `+0x38` and `+0x40` and its dword `+0x30` to `+0x48`, calls `0x007D0890` on the sound's bank
+and stores state 1¹. With no header at `+0x30` it does nothing more. A header below version
+`0x0C` counts as having no entries². Beside the rates, each entry's ramp gets start, target,
+elapsed, duration and curve 0 and is not active³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007BDDB5`-`0x007BDE05` |
+| ² | `0x007BDE45`-`0x007BDE57` |
+| ³ | `0x007BDEC5`-`0x007BDED3` |
+
+</details>
+
+For a header of version 2 or more it also copies up to four signed bytes from header `+0x30` to the sound's `+0x80`
+and as many floats from header `+0x34` to the sound's `+0x70`, the count being the header's signed byte `+0x44`; an
+older header copies nothing¹. It answers 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007BDEFD`-`0x007BDF64` |
 
 </details>
 
@@ -365,6 +535,22 @@ and `+0x80`⁷. A sound's four curved ramps from `+0x88`⁸ start with one.
 | ⁶ | `0x007F3DF2` |
 | ⁷ | `0x007EF946` |
 | ⁸ | `0x01CB5A20`, `0x007BC903` |
+
+</details>
+
+`0x007B8D40` builds the external source voice: the vtables `0x01CB5238`, `0x01CB5248` and `0x01CB5288` at `+0x00`, `+0x08` and
+`+0x10`, two critical sections at `+0x18` and `+0x40`, -1 at `+0x484`, and each of its two ramps with target 1.0 and
+every other field 0¹. `0x007EF910` builds the source object over `0x007F7360`: the vtable
+`0x01CB98A8`, `0x007A5F10` on the member `+0x38`, -1 at `+0xC8`, 1.0 at `+0x40`, `+0x78` and `+0xF8`, and its two ramps
+the same way².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B8D46`-`0x007B8E36` |
+| ² | `0x007EF91D`-`0x007EFA13` |
 
 </details>
 

@@ -265,7 +265,18 @@ carries a list, one entry long.
 
 `seteventtimestop(v)` (`0x0398`, `0x0034DC30`) raises stop request 11
 through `0x002273B0` or releases it through `0x002260C0` when held ([time stop and
-freeze](../Engine-Core/time-stop-and-freeze.md)).
+freeze](../Engine-Core/time-stop-and-freeze.md)). The raise is `0x00226BE0(11, 0, 0, 0, -1, -1)`¹; the release tests bit `0x800` of the dword `0x01FD46D4` and ends in a jump to
+`0x00225CD0(11, -1)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002273B4`-`0x002273CF` |
+| ² | `0x002260C0`-`0x002260D2` |
+
+</details>
 
 ## Layouts
 
@@ -342,8 +353,8 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00263230`](world-lock.md) | is called by | [`0x003DBDC0`](script-requests.md) Actor resource: start entry script execution (on script requests) |
 | [`0x00263480`](world-lock.md) | calls | [`0x003589B0`](../Graphics/effect-anchors-and-targets.md) Actor handle: encode registry entry (on effect anchors and targets) |
 | [`0x00263480`](world-lock.md) | is called by | [`0x002628B0`](event-scenes.md) (on event scenes)<br>[`0x00263050`](world-lock.md)<br>[`0x00268D10`](script-requests.md) (on script requests) |
-| [`0x00263560`](world-lock.md) | calls | [`0x00238B40`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x00312130`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) |
-| [`0x00263560`](world-lock.md) | is called by | [`0x002628B0`](event-scenes.md) (on event scenes)<br>[`0x0037B4D0`](../Characters-And-Objects/actor-record-fields.md) (on actor record fields) |
+| [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) | calls | [`0x00238B40`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x00312130`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) |
+| [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) | is called by | [`0x002628B0`](event-scenes.md) (on event scenes)<br>[`0x0037B4D0`](../Characters-And-Objects/actor-record-fields.md) (on actor record fields) |
 | [`0x0026D6F0`](world-lock.md) Movement: set requested speed | calls | [`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
 | [`0x0026D6F0`](world-lock.md) Movement: set requested speed | is called by | [`0x00263230`](world-lock.md)<br>[`0x0026C5D0`](../Controls-And-Input/action-availability.md) (on action availability)<br>[`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) |
 | [`0x002E1CD0`](../Controls-And-Input/action-availability.md) (on action availability) | is called by | [`0x0025C830`](../Menus-And-HUD/text-npc-names.md) (on text npc names)<br>[`0x00263050`](world-lock.md)<br>[`0x00263660`](../Characters-And-Objects/actor-managers.md) (on actor managers)<br>[`0x00268D10`](script-requests.md) (on script requests)<br>[`0x0026C5D0`](../Controls-And-Input/action-availability.md) (on action availability) |
@@ -359,7 +370,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x002ED040`](world-lock.md) | is called by | [`0x00263050`](world-lock.md)<br>[`0x00263230`](world-lock.md) |
 | [`0x003589B0`](../Graphics/effect-anchors-and-targets.md) Actor handle: encode registry entry (on effect anchors and targets) | is called by | [`0x00234480`](../Characters-And-Objects/battle-unit-fields.md) Battle unit: allocate slot and bind actor (on battle unit fields)<br>[`0x0025C230`](script-requests.md) (on script requests)<br>[`0x0025C830`](../Menus-And-HUD/text-npc-names.md) (on text npc names)<br>[`0x00268650`](script-requests.md) (on script requests)<br>[`0x00268D10`](script-requests.md) (on script requests)<br>[`0x0037B4D0`](../Characters-And-Objects/actor-record-fields.md) (on actor record fields)<br>[`0x003B6F80`](party-during-scenes.md) (on party during scenes) |
 | [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x0025B600`](script-requests.md) (on script requests)<br>[`0x0025D9E0`](../Story-Events-And-Hunts/opening-setup-scripts.md) Actor manager: run field runtime pass (on opening setup scripts)<br>[`0x00263050`](world-lock.md)<br>[`0x00263230`](world-lock.md)<br>[`0x00263AC0`](../Characters-And-Objects/battle-units.md) (on battle units)<br>[`0x00264010`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x00264050`](party-during-scenes.md) (on party during scenes)<br>[`0x0026C5D0`](../Controls-And-Input/action-availability.md) (on action availability)<br>[`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse)<br>[`0x0026DFB0`](script-requests.md) (on script requests) |
-| [`0x0035AE10`](party-during-scenes.md) (on party during scenes) | calls | [`0x00233F50`](../Characters-And-Objects/actor-model-rebuild.md) (on actor model rebuild) |
+| [`0x0035AE10`](party-during-scenes.md) (on party during scenes) | calls | [`0x00233F50`](party-during-scenes.md) (on party during scenes) |
 | [`0x0035AE10`](party-during-scenes.md) (on party during scenes) | is called by | [`0x00263230`](world-lock.md)<br>[`0x0026C5D0`](../Controls-And-Input/action-availability.md) (on action availability) |
 | [`0x00377700`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata) | is called by | [`0x00263230`](world-lock.md)<br>[`0x00268D10`](script-requests.md) (on script requests)<br>[`0x0026C5D0`](../Controls-And-Input/action-availability.md) (on action availability) |
 
@@ -388,7 +399,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00263560`](world-lock.md) | is called by | [`0x0022B8C0`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x0022BC20`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake) |
+| [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) | is called by | [`0x0022B8C0`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x0022BC20`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake) |
 
 **Gameplay** (explained on [bestiary](../Enemy-Spawning/bestiary.md))
 
@@ -421,11 +432,11 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00226BE0`](world-lock.md) | is called by | [`0x0026A1D0`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata) |
 | [`0x00263050`](world-lock.md) | calls | [`0x002EAAA0`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering)<br>[`0x002EBE50`](party-during-scenes.md) (on party during scenes) |
 | [`0x00263230`](world-lock.md) | calls | [`0x0026D6F0`](world-lock.md) Movement: set requested speed<br>[`0x002EAB80`](world-lock.md)<br>[`0x002EBE50`](party-during-scenes.md) (on party during scenes)<br>[`0x002EBFA0`](world-lock.md)<br>[`0x002EC2C0`](world-lock.md)<br>[`0x002EC380`](world-lock.md) |
-| [`0x00263480`](world-lock.md) | calls | [`0x00263560`](world-lock.md) |
-| [`0x00263560`](world-lock.md) | calls | [`0x0026D6F0`](world-lock.md) Movement: set requested speed |
-| [`0x00263560`](world-lock.md) | is called by | [`0x0026A1D0`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata)<br>[`0x0026A290`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) |
+| [`0x00263480`](world-lock.md) | calls | [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) |
+| [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) | calls | [`0x0026D6F0`](world-lock.md) Movement: set requested speed |
+| [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) | is called by | [`0x0026A1D0`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata)<br>[`0x0026A290`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) |
 | [`0x0026D6F0`](world-lock.md) Movement: set requested speed | calls | [`0x002E9BB0`](../Movement-And-Pathfinding/heading-speed-to-position-delta.md) (on heading speed to position delta)<br>[`0x002EC5B0`](../Movement-And-Pathfinding/player-movement.md) (on player movement) |
-| [`0x0026D6F0`](world-lock.md) Movement: set requested speed | is called by | [`0x0025DF00`](../Characters-And-Objects/field-runtime.md) World actor: update runtime and script execution state (on field runtime)<br>[`0x00263560`](world-lock.md)<br>[`0x00265FF0`](../Characters-And-Objects/actor-record-fields.md) (on actor record fields)<br>[`0x0026A330`](../Movement-And-Pathfinding/heading-speed-to-position-delta.md) (on heading speed to position delta)<br>[`0x0026C3E0`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x0026D6A0`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering)<br>[`0x0026D6D0`](party-during-scenes.md) (on party during scenes) |
+| [`0x0026D6F0`](world-lock.md) Movement: set requested speed | is called by | [`0x0025DF00`](../Characters-And-Objects/field-runtime.md) World actor: update runtime and script execution state (on field runtime)<br>[`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x00265FF0`](../Characters-And-Objects/actor-record-fields.md) (on actor record fields)<br>[`0x0026A330`](../Movement-And-Pathfinding/heading-speed-to-position-delta.md) (on heading speed to position delta)<br>[`0x0026C3E0`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x0026D6A0`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering)<br>[`0x0026D6D0`](party-during-scenes.md) (on party during scenes) |
 | [`0x002E1CD0`](../Controls-And-Input/action-availability.md) (on action availability) | is called by | [`0x0026C3E0`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) |
 | [`0x002E7600`](world-lock.md) | is called by | [`0x002690D0`](world-lock.md) |
 | [`0x002E8EE0`](world-lock.md) | is called by | [`0x0026C120`](party-during-scenes.md) (on party during scenes)<br>[`0x002E28E0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x002E3110`](../Characters-And-Objects/actor-model-rebuild.md) (on actor model rebuild)<br>[`0x002E64E0`](world-lock.md)<br>[`0x002EAAA0`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering)<br>[`0x002EBE50`](party-during-scenes.md) (on party during scenes) |
@@ -462,7 +473,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x003589B0`](../Graphics/effect-anchors-and-targets.md) Actor handle: encode registry entry (on effect anchors and targets) | is called by | [`0x003A4290`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003A56F0`](../Graphics/effect-element-runtime.md) (on effect element runtime)<br>[`0x00465120`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x00465690`](../Graphics/lens-flares.md) (on lens flares)<br>[`0x00506700`](../Menus-And-HUD/battle-numbers.md) (on battle numbers) |
-| [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x003A4290`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003A56F0`](../Graphics/effect-element-runtime.md) (on effect element runtime)<br>[`0x003F1A60`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x00426090`](../Graphics/character-render-records.md) Render system: update character records (on character render records)<br>[`0x004264A0`](../Graphics/character-render-records.md) Character render system: update lod and render state (on character render records)<br>[`0x004640A0`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x004643D0`](party-during-scenes.md) (on party during scenes)<br>[`0x00464650`](party-during-scenes.md) (on party during scenes)<br>[`0x00464BD0`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x00465120`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x00465690`](../Graphics/lens-flares.md) (on lens flares)<br>[`0x0046CC70`](../Sound-And-Music/animation-sounds.md) (on animation sounds) |
+| [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x003A4290`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003A56F0`](../Graphics/effect-element-runtime.md) (on effect element runtime)<br>[`0x003F1A60`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x00426090`](../Graphics/character-render-records.md) Render system: update character records (on character render records)<br>[`0x004264A0`](../Graphics/legacy-ps2-gs-layer.md) Character render system: update lod and render state (on legacy ps2 gs layer)<br>[`0x004640A0`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x004643D0`](party-during-scenes.md) (on party during scenes)<br>[`0x00464650`](party-during-scenes.md) (on party during scenes)<br>[`0x00464BD0`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x00465120`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x00465690`](../Graphics/lens-flares.md) (on lens flares)<br>[`0x0046CC70`](../Sound-And-Music/animation-sounds.md) (on animation sounds) |
 
 **Saving, loading and settings** (explained on [script name bindings](script-name-bindings.md))
 

@@ -512,7 +512,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x003326C0`](character-effects.md) | is called by | [`0x00332C40`](../Sound-And-Music/spatial-sound.md) (on spatial sound) |
+| [`0x003326C0`](character-render-records.md) (on character render records) | is called by | [`0x00332C40`](../Sound-And-Music/spatial-sound.md) (on spatial sound) |
 | [`0x003B3E40`](character-effects.md) | calls | [`0x002DF0F0`](../Sound-And-Music/sound-effects.md) (on sound effects) |
 | [`0x003B3E40`](character-effects.md) | is called by | [`0x003B3D20`](effect-drawing.md) (on effect drawing) |
 | [`0x003B3EA0`](character-effects.md) | calls | [`0x002DF170`](../Sound-And-Music/sound-effects.md) (on sound effects) |
@@ -535,9 +535,9 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x001EDDA0`](effect-lifecycle.md) (on effect lifecycle) |
+| [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) |
 | [`0x00259180`](../Engine-Core/startup-constants.md) (on startup constants) | is called by | [`0x0022A0B0`](../Saving-Loading-And-Settings/languages.md) (on languages) |
-| [`0x003B8670`](effect-file-loading.md) (on effect file loading) | calls | [`0x001EDDA0`](effect-lifecycle.md) (on effect lifecycle) |
+| [`0x003B8670`](effect-file-loading.md) (on effect file loading) | calls | [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) |
 
 **Gameplay** (explained on [frame update order](../Engine-Core/frame-update-order.md))
 
@@ -556,7 +556,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00304440`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships) | calls | [`0x00311E20`](../Engine-Core/party-control-modes.md) (on party control modes) |
-| [`0x003B8670`](effect-file-loading.md) (on effect file loading) | calls | [`0x0024B6F0`](effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024C870`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024F9B0`](effect-file-loading.md) (on effect file loading)<br>[`0x00265200`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x0026AF80`](effect-file-loading.md) (on effect file loading)<br>[`0x0026B5A0`](effect-file-loading.md) (on effect file loading) |
+| [`0x003B8670`](effect-file-loading.md) (on effect file loading) | calls | [`0x0024B6F0`](effect-file-loading.md) (on effect file loading)<br>[`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024C870`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024F9B0`](effect-file-loading.md) (on effect file loading)<br>[`0x00265200`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x0026AF80`](effect-file-loading.md) (on effect file loading)<br>[`0x0026B5A0`](effect-file-loading.md) (on effect file loading) |
 
 **Party** (explained on [party control modes](../Engine-Core/party-control-modes.md), [debug menu](../Engine-Core/debug-menu.md))
 
@@ -586,7 +586,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00409CA0`](character-effects.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x003B37E0`](character-effects.md)<br>[`0x00409730`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0051FCF0`](skeleton-entries-and-bones.md) (on skeleton entries and bones)<br>[`0x0051FE30`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
 | [`0x00409D60`](character-effects.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x003B37E0`](character-effects.md)<br>[`0x00409730`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0051FCF0`](skeleton-entries-and-bones.md) (on skeleton entries and bones)<br>[`0x0051FE30`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
 | [`0x00409FE0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) | calls | [`0x001D6EC0`](effect-file-list.md) (on effect file list)<br>[`0x002DF960`](../Game-Files-And-Data-Tables/file-size-tables-fst.md) (on file size tables fst)<br>[`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409710`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00409A30`](animation-playback.md) (on animation playback)<br>[`0x00409A60`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0051FBB0`](character-render-records.md) (on character render records)<br>[`0x0051FE30`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
-| [`0x0041F340`](animation-playback.md) (on animation playback) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409660`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca)<br>[`0x00409FA0`](animation-playback.md) (on animation playback) |
+| [`0x0041F340`](model-files-cm-ca.md) (on model files cm ca) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409660`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca)<br>[`0x00409FA0`](model-files-cm-ca.md) (on model files cm ca) |
 
 **Scripts and script commands** (explained on [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md), [force fight mode](../Engine-Core/force-fight-mode.md))
 
@@ -605,7 +605,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x0024ED80`](effect-drawing.md) (on effect drawing) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x0024EE60`](character-effects.md) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
+| [`0x0024EE60`](effect-file-loading.md) (on effect file loading) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
 | [`0x00303F00`](character-effects.md) | is called by | [`0x003CAB00`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships) |
 | [`0x003A74F0`](effect-lifecycle.md) (on effect lifecycle) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
 

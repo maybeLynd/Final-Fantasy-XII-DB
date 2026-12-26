@@ -36,7 +36,8 @@ The factory `0x007B2F70` builds one object per sound played. It reads the sound 
 
 The names are the classes' run-time type names. When the bank is a streaming bank not yet loaded, the factory builds a
 `VariationSound` instead¹: the bank's readiness answer, `0x007E4300` for a streaming bank, is false, and
-`0x007E56E0` builds it. It keeps only the requested sound number and never selects².
+`0x007E56E0` builds it. It keeps only the requested sound number and never selects². `0x007E56E0` runs `0x007BC8D0`, writes the classes `0x01CB8940`, `0x01CB8AA8` and `0x01CB8AB8` at
+`+0x00`, `+0x08` and `+0x10` and -1 at the dword `+0x538`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -45,6 +46,19 @@ The names are the classes' run-time type names. When the bank is a streaming ban
 |---|---|
 | ¹ | `0x007B2FF2` |
 | ² | `0x007E57D0`, `0x007E57C0` |
+| ³ | `0x007E56E9`-`0x007E5714` |
+
+</details>
+
+`0x007E57D0(sound, block)` runs `0x007BDDA0` with its own arguments and then stores the block's dword `+0x34`, the id, at
+`+0x538`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E57E0`-`0x007E57ED` |
 
 </details>
 
@@ -82,6 +96,38 @@ arguments and returns that slot's result⁴.
 
 </details>
 
+The factory takes the memory for the object, the id, two handles by address and three more values. It finds the bank
+with `0x007B2470` from the second handle and builds the argument block for slot 40: the two handles at `+0x00` and
+`+0x08`, the class `0x01CB43E0` at `+0x10`, the sound record at `+0x18`, and the three values at `+0x20`, `+0x28` and
+`+0x30`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B2F97`-`0x007B2FEE` |
+
+</details>
+
+The bank's slot 3 is the readiness answer¹. For a bank that is not ready the id goes to the block's dword
+`+0x34` as it came and the bank stays at `+0x38`². For a ready bank the factory takes a reader
+from the bank's slot 5 and `0x007CFB30`, reads a record with `0x007CFB00(reader, out, index)`, and counts the records by
+the word `+0x04` of the reader's header³. It ends the reader with `0x007CF580` before it runs
+slot 40⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B2FF2` |
+| ² | `0x007B3145`, `0x007B2FEE` |
+| ³ | `0x007B2FFD`-`0x007B30BA` |
+| ⁴ | `0x007B312F`-`0x007B313E` |
+
+</details>
+
 ### The records
 
 A sound record lists its candidates as 16-byte entries¹; entry word `+4` names a sequence record in the
@@ -108,6 +154,19 @@ pick or cursor at `+1`, the cycle interval in milliseconds at `+0x10`/`+0x14`, t
 the allow-repeat bit `0x20` of `+0x19`. The select writes `+1` into the loaded bank data, so every object made from one
 record shares it.
 
+`0x007CFAC0(record holder, out, i)` answers the pair {`0x01CB6E40`, address}, the address of entry i being `16 * i` past
+the start of the entries: the record plus its word `+0x02` up to version 5 and the record plus its word `+0x1A` from
+version 6¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007CFAC0`-`0x007CFAF0` |
+
+</details>
+
 ### Sets
 
 Random, ordered and cycling sounds walk the candidates in sets: from a candidate, the following ones with the same
@@ -121,6 +180,49 @@ group byte join it, and only the first one's weight counts. A plain or switched 
 | Order | every set of non-zero weight plays; the weight-0 sets take turns, one per play, through the cursor `+1`, which wraps (`0x007E5BC7`-`0x007E5BD2`) |
 | Cycle | as Random, but a set whose group still sounds is also replaced (`0x007E5E80`); while fewer than `+0x18` groups sound it picks again every `rand() % (max - min + 1) + min` milliseconds (`0x007E65B0`, `0x007E6620`) |
 | Switch | every candidate whose `low <= v < high` plays, with `v` a named value: `default`, `distance`, or a lookup by name (`0x007BD9D0`) |
+
+`0x007E65B0(sound, block)` draws `rand() % (max - min + 1) + min` from the dwords `+0x10` and `+0x14` of the block's
+record, stores `0.001 * value` in seconds at the sound's `+0x538` and ends in a jump to `0x007BDDA0` with its own
+arguments¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E65C4`-`0x007E6614` |
+
+</details>
+
+`0x007BD9D0` reads the value's name only when the sound's slot 38 (`+0x130`) answers false, the record's version is
+`0xA` or more and its class byte `+0x04` is 5¹. The name block is at the record plus its word
+`+0x02` plus `(byte +0x23 + 0x10) & 0xF0`; the name is at the block's `+0x10` while its first byte is 0 and at the
+block plus its word `+0x02` otherwise².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007BD9E9`-`0x007BDA0A` |
+| ² | `0x007BDA0C`-`0x007BDA33` |
+
+</details>
+
+With no name, or the eight bytes of `default` and its end¹, the value is the float `+0x514`; for
+`distance`² it is `+0x508`; any other name goes to `0x007B0E90(out, name)`, whose value is used when it
+answers 0 or more and 0.0 when it does not³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x01CB39B8` |
+| ² | `0x00D4ACF0` |
+| ³ | `0x007BDA3B`-`0x007BDABC` |
+
+</details>
 
 ### The random source
 
@@ -188,6 +290,19 @@ kind's constructor writes after it runs `0x007BC8D0`: `RandomSound` `0x007E50A0`
 
 </details>
 
+Each constructor writes two more class pointers, at `+0x08` and `+0x10`: `0x01CB8910` and `0x01CB8920` for `RandomSound`,
+`0x01CB8C40` and `0x01CB8C50` for `OrderSound`, `0x01CB8DD8` and `0x01CB8DE8` for `CycleSound`, which also zeroes its dword
+`+0x538`, and `0x01CB8F70` and `0x01CB8F80` for `SwitchSound`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E50B8`-`0x007E50CA`, `0x007E5828`-`0x007E583A`, `0x007E5CE5`-`0x007E5D04`, `0x007E6718`-`0x007E672A` |
+
+</details>
+
 `0x007E5DA0`, from the cycling rule, walks the sound's sequences by group¹. A sound keeps its sequences'
 handles at `+0x400`, their count at `+0x4C`. `0x007E6960` builds a `Sequence` and `0x007E71F0` binds it to its record,
 printing "seq data invalid!" without one.
@@ -218,6 +333,75 @@ When its delay has run out, the sequence starts its track¹:
 | 2 | It hands the track the sequence's values; a `SoundTrack` also passes its child sound a ramp and the switch value. | `0x007E8B30`, `0x007E8B20`, `0x007E8AA0`, `0x007E8AB0`, `0x007E8AF0`<br>`0x007E9F40`, `0x007E9EF0` |
 | 3 | It applies the sequence's zero-one curves of type 3 to the track (its slot 3), then runs `0x007E8960` on it. |   |
 
+What a sequence does is written in a small program, at the record plus its `u16 +0x06` in version 3 and up¹. `0x007E6DD0` steps through it. Byte `+0x01` of an instruction is its header size, `+0x02` its code and
+`+0x03` the size of its data:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007CF740` |
+
+</details>
+
+| Code | Does |
+|---|---|
+| 1 | ends the program (`0x007E6EAF`); a track that plays goes on |
+| 2 | asks for the start of the track whose index is the `u32` at `+0x04` (`0x007E6F0A`) |
+| 3 | waits the milliseconds of the `u32` at `+0x04` (`0x007E6F38`), counted down with the sequence's pitch factors `+0x40` and `+0x44` |
+| 4 | drops a start still pending and stops the track (`0x007E6F41`-`0x007E6F77`) |
+| 5 | waits a random time between two values, `+0x08` and `+0x04` (`0x007E6F8E`-`0x007E6FA2`) |
+| 6 | starts a loop from this instruction, repeated a random number of times between the `u16` at `+0x06` and the one at `+0x04`, without end when both are 0 (`0x007E6FCF`-`0x007E7058`) |
+| 7 | goes back to the loop's start (`0x007E705D`-`0x007E7088`) |
+
+Of the 9,836 sequences in the `.win.sab` banks, 9,824 are a start and an end. The other 12 start the track, wait and
+stop it, all in six-digit banks:
+
+| Bank | Wait in ms |
+|---|---:|
+| `se606055` | 17,077 |
+| `se606058` | 15,996 |
+| `se606062` | 10,090 |
+| `se606081` | 8,670 |
+| `se606093` | 9,499 |
+| `se606104` | 38,733 |
+| `se606123` | 19,117 |
+| `se606196` | 33,863 |
+| `se606201` | 5,977 |
+| `se606216` | 10,128 |
+| `se606217` | 15,370 |
+| `se606375` | 42,965 |
+
+The five takers store a value and set a changed mark: `0x007E8B30` the float `+0x30` and the byte `+0x1ED`, `0x007E8B20`
+the float `+0x68` and `+0x1EE`, `0x007E8AF0` three floats `+0xA0`, `+0xA4` and `+0xA8` and `+0x1EF`, `0x007E8AA0` the byte
+`+0x1AC` and `+0x1F1`, `0x007E8AB0` the float `+0x1A8` and `+0x1F2`, each answering 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E8B30`-`0x007E8B37`, `0x007E8B20`-`0x007E8B27`, `0x007E8AF0`-`0x007E8B0A`, `0x007E8AA0`-`0x007E8AA8`, `0x007E8AB0`-`0x007E8ABA` |
+
+</details>
+
+`0x007E8960` runs only in state 1 of `+0x1E8` and answers -1 otherwise¹. It sets state 2, calls
+`0x007E7E00` with a local float as its third argument, hands the answer of `0x007E87E0` to the track's slot 5, that of
+`0x007E8740` to slot 6 and the five floats of `0x007E8410` to slot 7, and ends in a jump to slot 13 with the local float². The constructors `0x007E9240` and `0x007E99E0` run the base `0x007E7A90`, write the classes
+`0x01CB90C8` and `0x01CB91E8` and zero the qword `+0x3C8`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E8966`-`0x007E8972` |
+| ² | `0x007E8985`-`0x007E8A30` |
+| ³ | `0x007E9249`-`0x007E925B`, `0x007E99E9`-`0x007E99FB` |
+
+</details>
+
 A sequence's state `+0x9C`¹ is 2 while it plays, 3 while it stops, 4 once it has ended and 5 while paused:
 `0x007E7340` resumes it, `0x007E74A0` stops it and `0x007E7500` pauses it, each passing the change to its track², whose own state `+0x1E8` ends at 5. `0x007E72E0` marks a stop request unless the sequence has
 ended.
@@ -229,6 +413,34 @@ ended.
 |---|---|
 | ¹ | `0x007E71E0` |
 | ² | `0x007E8A40`, `0x007E8B40`, `0x007E8B90` |
+
+</details>
+
+`0x007E7300` also stores the offset at `+0xAC` and the delay at `+0xC0` and sets the byte `+0xA9` to 1¹. `0x007E7340` and `0x007E7500` store the state 2 or 5 first, then find the track from the handle
+at `+0x18` with `0x007B58C0`; with no track they answer -1 and the new state stays², and otherwise they return the answer of `0x007E8A40` or `0x007E8B90`³.
+`0x007E72E0` sets the byte `+0x99` to 1 unless the state is 4, and answers 0⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E730D`-`0x007E7329` |
+| ² | `0x007E7344`-`0x007E7366`, `0x007E7504`-`0x007E7526` |
+| ³ | `0x007E7371`, `0x007E7531` |
+| ⁴ | `0x007E72E0`-`0x007E72F2` |
+
+</details>
+
+On the track, `0x007E8A40` changes the state `+0x1E8` from 3 to 2 and `0x007E8B90` from 2 to 3; each then jumps to the
+track's slot 16 (`+0x80`) or slot 15 (`+0x78`) whatever the state was¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E8A40`-`0x007E8A56`, `0x007E8B90`-`0x007E8BA6` |
 
 </details>
 
@@ -246,10 +458,106 @@ own update:
 | four bus bytes `+0x80` | `0x007BF9B0` | `0x007E7380` (`+0x6C`) |
 | four send ramps | `0x007BFA60` | `0x007E73A0` (`+0x70`) |
 
+`0x007E73D0` also sets the changed mark, the byte `+0xA5`¹. On the track side, `0x007E8A60(track, i, bus)`
+stores the byte at `+0x1B4 + i` and sets the byte `+0x1F5`; `0x007E8A80` stores a float at `+0x1B8 + 4 * i` and sets
+`+0x1F4`; both answer -1 for an index of 4 or more². `0x007E8AD0` stores a float at `+0x1B0` and
+sets `+0x1F3`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E73D7` |
+| ² | `0x007E8A60`-`0x007E8A9E` |
+| ³ | `0x007E8AD0`-`0x007E8ADA` |
+
+</details>
+
+On the sound, `0x007BE370(sound, i, bus)` stores the bus byte at `+0x80 + i`, 0.0 at `+0x70 + 4 * i` and the word
+`0x101` at `+0x60`; `0x007BE390` stores a float at `+0x70 + 4 * i` and 1 in the byte `+0x60`; `0x007BE500` stores a float
+at `+0x6C` and 1 in the byte `+0x5F`. Each answers 0, and the index is not tested¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007BE370`-`0x007BE38B`, `0x007BE390`-`0x007BE39F`, `0x007BE500`-`0x007BE50B` |
+
+</details>
+
 The track side takes them through `0x007E8A60`, `0x007E8A80` and `0x007E8AD0`. `0x007BE370`, `0x007BE390` and `0x007BE500` set a
 sound's send bus and level and its main send level, and `0x007BE4D0` clears `+0x180` and ramps a value from a macro.
 `0x007E71C0` gives a sequence's sound (its handle at `+0x10`) and `0x007E73E0` stores a sequence's `+0x68`.
 `0x007BD5E0` gives a sound's id, its bank's number over its sound number, once the bank is ready.
+
+### A track's command list
+
+`0x007E7E00(track, seconds, out)` steps the track's command list and returns 0. It runs only in state 2 with no stop
+asked (`+0x1E8`, `+0x1EC`; `0x007E7E08`-`0x007E7E22`). It takes `seconds * [+0x68]`, the pitch base, off the wait `+0x2C`
+and does nothing more while the wait is above 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E7E28`-`0x007E7E5A` |
+
+</details>
+
+Otherwise it sets `*out` to 0 when `out` is not null and walks the commands at
+`[+0x20] + word [[+0x20] + 2] + [+0x28]`, adding each command's `byte +1 + byte +3` to the offset `+0x28` and going on
+while the command allows it¹. With `a` the command's float `+0x04`, `n`
+its dword `+0x08`, `b` its float `+0x08` and `c` its byte `+0x0C`, its byte `+0x02` chooses:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E7E94`-`0x007E7ECD`, `0x007E836E`-`0x007E837E` |
+
+</details>
+
+| Number | What it does |
+|---|---|
+| 0, and any number above `0x11` | nothing |
+| 1 | ends the walk and marks the stop, `+0x1EC` = 1 (`0x007E7ED7`-`0x007E7EDA`) |
+| 2 | waits: `+0x2C += m * 0.001` with `m` the command's dword `+0x04`, going on only while `+0x2C` is 0 or less (`0x007E7EE9`-`0x007E7F06`) |
+| 3, 4, 5, 6 | moves the volume ramp `+0x38`, the pitch ramp `+0x70`, `+0xB8` or `+0xE8` to `a` over `n * 0.001` seconds with the curve `c`, or curve 0 when the command's byte `+0x00` is 0, starting from the ramp's old target (`0x007CA560` with 1, `0x007E7F13`-`0x007E8078`) |
+| `0xF`, `0x10` | the same on `+0x148` and `+0x178`, always with the curve `c` (`0x007E8081`-`0x007E80DE`) |
+| 7, 8, 9, `0xA` | the value `b + (rand() % 1000) * 0.001 * (a - b)` into the offset `+0x1CC`, `+0x1D4`, `+0x1DC` or `+0x1E4`, `c` into the mode byte 4 bytes below it and 1 into the changed byte `+0x1ED`, `+0x1EE`, `+0x1EF` or `+0x1F0` (`rand` through `0x008C3098`, `0x007E80E7`-`0x007E825B`) |
+| `0xB`, `0xC`, `0xD`, `0xE` | sets the LFO at `+0x1F8`, `+0x268`, `+0x2D8` or `+0x348` at once: `c` into its wave byte `+0x68`, `a` into its period ramp `+0x38` and `b` into its depth ramp `+0x08`, each over 0 seconds with curve 0 (`0x007E826B`-`0x007E8349`) |
+| `0x11` | starts a curve: `+0x3B8` is the command and `+0x3C0` is 0, then `0x007E9030(track, 0.0)` (`0x007E8354`-`0x007E8369`) |
+
+With `out` given, command 4 then adds the pitch ramp's value¹ to `*out` once for each millisecond the wait
+has gone past 0, `min(n, int(-1000.0 * [+0x2C]))` steps, moving the ramp's elapsed time `+0x80` on by 0.001 each step
+up to its duration `+0x84`, its active byte `+0x90` 0 once it gets there². After the walk
+`*out` becomes `*out * 0.001 - value * [+0x2C]`, the last part only while the wait is below 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A9E00` |
+| ² | `0x007E7F7E`-`0x007E8000` |
+| ³ | `0x007E83AB`-`0x007E83DA` |
+
+</details>
+
+The start `0x007E8960` moves the track from state 1 to 2 and passes `out`; the update `0x007E8BB0` passes null¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E8966`-`0x007E898F`, `0x007E8BBC`-`0x007E8BC5` |
+
+</details>
 
 ### A track's update
 

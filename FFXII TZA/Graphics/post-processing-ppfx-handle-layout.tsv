@@ -185,41 +185,41 @@ this_offset	base	kind	count	name	site
 0x1A9B4	r14	inline 0x60	1	tech_DepthOfField_CompositeScatteredLevels_BlurEclipse	0x0072B730
 0x1A9B8	r14	inline 0x60	1	tech_DepthOfField_CompositeScatteredLevels_BlurRad	0x0072B747
 0x1A9BC	r14	inline 0x60	1	tech_DepthOfField_CompositeScatteredLevels_BlurRadEclipse	0x0072B75E
-0x1AA24	rsi	inline 0x60	1	(built string)	0x0072BFA7
-0x1AA38	rsi	inline 0x60	1	(built string)	0x0072BBCA
-0x1AA4C	rsi	inline 0x60	1	(built string)	0x0072C02F
-0x1AA60	rsi	inline 0x60	1	(built string)	0x0072BC0E
-0x1AA74	rsi	inline 0x60	1	(built string)	0x0072C073
-0x1AA88	rsi	inline 0x60	1	(built string)	0x0072BC99
-0x1AA9C	rsi	inline 0x60	1	(built string)	0x0072C0FE
-0x1AAB0	rsi	inline 0x60	1	(built string)	0x0072BC52
-0x1AAC4	rsi	inline 0x60	1	(built string)	0x0072C0B7
-0x1AAD8	rsi	inline 0x60	1	(built string)	0x0072BCDD
-0x1AAEC	rsi	inline 0x60	1	(built string)	0x0072C145
-0x1AB00	rsi	inline 0x60	1	(built string)	0x0072BD24
-0x1AB14	rsi	inline 0x60	1	(built string)	0x0072C18C
-0x1AB28	rsi	inline 0x60	1	(built string)	0x0072BDB2
-0x1AB3C	rsi	inline 0x60	1	(built string)	0x0072C21A
-0x1AB50	rsi	inline 0x60	1	(built string)	0x0072BD6B
-0x1AB64	rsi	inline 0x60	1	(built string)	0x0072C1D3
-0x1AB78	rsi	inline 0x60	1	(built string)	0x0072BDF9
-0x1AB8C	rsi	inline 0x60	1	(built string)	0x0072C261
-0x1ABA0	rsi	inline 0x60	1	(built string)	0x0072BE3D
-0x1ABB4	rsi	inline 0x60	1	(built string)	0x0072C2A5
-0x1ABC8	rsi	inline 0x60	1	(built string)	0x0072BEC5
-0x1ABDC	rsi	inline 0x60	1	(built string)	0x0072C32D
-0x1ABF0	rsi	inline 0x60	1	(built string)	0x0072BE81
-0x1AC04	rsi	inline 0x60	1	(built string)	0x0072C2E9
-0x1AC18	rsi	inline 0x60	1	(built string)	0x0072BF09
-0x1AC2C	rsi	inline 0x60	1	(built string)	0x0072C371
-0x1AC40	rsi	inline 0x60	1	(built string)	0x0072C3C9
-0x1AC54	rsi	inline 0x60	1	(built string)	0x0072C4D9
-0x1AC68	rsi	inline 0x60	1	(built string)	0x0072C451
-0x1AC7C	rsi	inline 0x60	1	(built string)	0x0072C561
-0x1AC90	rsi	inline 0x60	1	(built string)	0x0072C40D
-0x1ACA4	rsi	inline 0x60	1	(built string)	0x0072C51D
-0x1ACB8	rsi	inline 0x60	1	(built string)	0x0072C495
-0x1ACCC	rsi	inline 0x60	1	(built string)	0x0072C5A5
+0x1AA24 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072BFA7
+0x1AA38 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072BBCA
+0x1AA4C + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C02F
+0x1AA60 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072BC0E
+0x1AA74 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C073
+0x1AA88 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072BC99
+0x1AA9C + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C0FE
+0x1AAB0 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072BC52
+0x1AAC4 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C0B7
+0x1AAD8 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072BCDD
+0x1AAEC + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C145
+0x1AB00 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072BD24
+0x1AB14 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C18C
+0x1AB28 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072BDB2
+0x1AB3C + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C21A
+0x1AB50 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072BD6B
+0x1AB64 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C1D3
+0x1AB78 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072BDF9
+0x1AB8C + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C261
+0x1ABA0 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072BE3D
+0x1ABB4 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C2A5
+0x1ABC8 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072BEC5
+0x1ABDC + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C32D
+0x1ABF0 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072BE81
+0x1AC04 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C2E9
+0x1AC18 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072BF09
+0x1AC2C + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C371
+0x1AC40 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C3C9
+0x1AC54 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C4D9
+0x1AC68 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C451
+0x1AC7C + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C561
+0x1AC90 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C40D
+0x1ACA4 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C51D
+0x1ACB8 + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C495
+0x1ACCC + 4*i (i 0-4)	rsi	inline 0x60	1	(built string)	0x0072C5A5
 0x1ACE0	r14	inline 0x60	1	tech_GradientMaskT1_S4	0x0072C7B6
 0x1ACE4	r14	inline 0x60	1	tech_DilateScatteredColorT1_S37	0x0072B775
 0x1ACE8	r14	inline 0x60	1	tech_DepthEncode_RVALUE	0x0072C7FF

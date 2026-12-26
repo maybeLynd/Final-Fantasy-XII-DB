@@ -299,7 +299,16 @@ thread data and private read-write memory to those.
 `0x00863430` creates the thread of a `crossThreadImpl` object: `CreateThread` with the start
 `0x00863500` (suspended unless its fourth argument is 1), `SetThreadPriority(handle, (0x20 - p) / 2)`,
 and the same naming exception under a `__try` whose filter is the constant 1. `0x00863500` calls
-the object's slot 1 and passes its result to `ExitThread`.
+the object's slot 1 and passes its result to `ExitThread`. Between the two it stores 1 in the object's byte `+0x14`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00863511` |
+
+</details>
 
 `0x00863430` returns at once when the handle at object `+0x08` is non-null and the byte at `+0x14` is 0¹. Otherwise it clears `+0x14`² and calls
 `CreateThread(NULL, stackSize, 0x00863500, object, flags, object + 0x10)`, with the stack size from its second
@@ -421,6 +430,10 @@ The PhyreEngine layer builds its lock from a Win32 event and two counters, in a 
 - `0x005CD0A0` creates the event once: `0x005CD0E0` calls `CreateEventA` with auto-reset and an initial
   state of not signalled, stores the handle at `+0x08` and sets the byte at `+0x10`; the byte at
   `+0x00` is set when the handle is valid. `0x005CD6D0` closes the handle and clears both bytes.
+  - `0x005CD0E0(out, flags)` asks for a manual-reset event when `flags & 0x1` is 0 and for a signalled one when
+    `flags & 0x2` is not 0¹. It answers 0 with the handle stored. With no handle it calls
+    `GetLastError`, formats the text with `FormatMessageA`, frees it with `LocalFree` and answers 9
+   ².
 - `0x005CD4F0` locks through `0x005CD450`: it counts itself at `+0x18` as a waiter, swaps the state at
   `+0x20` from 0 to 1, and waits on the event (`WaitForSingleObject`, no time-out) while the swap
   fails. It then adds 1 to `+0x24`. 61 sites take it.
@@ -430,10 +443,23 @@ The PhyreEngine layer builds its lock from a Win32 event and two counters, in a 
   is 0.
 - `0x005CD820` releases the plain lock: it subtracts 1 from `+0x24`, swaps the state from 1 to 0, and
   signals the event through `0x005CD570` (`SetEvent`) when the waiter count is above 0.
+  `0x005CD570` answers 0, or 9 when `SetEvent` fails, after the same `GetLastError`, `FormatMessageA` and `LocalFree`
+  steps³.
 - `0x005CD7D0` releases the re-entrant lock. Only when the state equals the caller's thread id does it
   subtract 1 from `+0x24`, and only when that reaches 0 does it swap the state from the thread id
   to 0. It signals the event through `0x005CD570` whenever the waiter count is above 0. It has 20 call
   and jump sites; `0x0017F760` tail-jumps to it for `0x01F7F510`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005CD0E6`-`0x005CD0FD` |
+| ² | `0x005CD10B`-`0x005CD14B` |
+| ³ | `0x005CD57D`-`0x005CD5CE` |
+
+</details>
 
 A wait that returns `WAIT_ABANDONED` (`0x80`) formats the error with `FormatMessageA`, frees the
 text and leaves the lock untaken.
@@ -580,8 +606,13 @@ into the executable:
     destructor on it³;
   - the constructor stores the version GUID pointer `0x01CC7308`, and the string lookup `0x0019A510`
     passes the object to `GetHInstanceAt`⁴;
+  - the destructor deletes the critical section at `+0x28`, frees a non-null pointer `+0x50` through `0x00861F26` and
+    zeroes `+0x50`, `+0x58` and `+0x5C`⁵;
 - 7 call-free SSE routines: `0x00809D20`, `0x00809D70`, `0x00809D80`, `0x0080A000`, `0x0080A720`, `0x0080AFE0`, and
-  `0x008098C0`, which jumps to `0x00809D70` or `0x00809D20` by a CPU-level global;
+  `0x008098C0`, which jumps to `0x00809D70` or `0x00809D20` by a CPU-level global.
+  - `0x00809D20` works on the four floats x of its argument: `r = ((abs(x) + 8388608.0) - 8388608.0)` with the sign of
+    x, then `r - 1.0` where `r > x`; an x with `abs(x) > 8388608.0` is kept as it is⁶. The
+    constants are `0x03005000`⁷, `0x03005010` (8388608.0) and `0x03005020` (1.0);
 - 30 start-up, security-check and exception-support routines, among them `atexit` `0x00808B90`,
   `_alloca_probe` `0x00808F10`, the `/GS` handler checks `0x00808BA8`, `0x00808BC8` and `0x00808F64`,
   `__scrt_fastfail` `0x0080996C`, `capture_current_context` `0x008097D8` and `_Init_thread_abort`
@@ -590,6 +621,8 @@ into the executable:
   start-up lock `0x02EAED00`), `__scrt_uninitialize_crt` `0x00808B14` (calls `0x0061ECF0` twice),
   `__scrt_get_show_window_mode` `0x00809AB4` (`GetStartupInfoW`, 10 when no show mode is given) and
   `__scrt_is_managed_app` `0x00809AF0` (tests the CLR directory in the image's own PE header).
+  - `0x00808AF0` clears the lock, with an exchange, only when `0x00809960` answers non-zero and its byte argument is 0
+   ⁸.
 
 <details>
 <summary>Where in the code</summary>
@@ -600,6 +633,10 @@ into the executable:
 | ² | `0x0016A2AC`-`0x0016A2B7` |
 | ³ | `0x008B908F` |
 | ⁴ | `0x0019A528`, `0x0019A576` |
+| ⁵ | `0x0080C4F1`-`0x0080C512` |
+| ⁶ | `0x00809D23`-`0x00809D61` |
+| ⁷ | `0x80000000` |
+| ⁸ | `0x00808AF8`-`0x00808B07` |
 
 </details>
 
@@ -725,6 +762,20 @@ and `0x00368F70`) takes the new thread's id from its object's `+0x10`, finds or 
 |---|---|
 | ¹ | `0x008637BA` |
 | ² | `0x008637D6` |
+
+</details>
+
+`0x008B9110` starts at the root `0x02EB37D0` and does nothing when it is null. For each node it calls
+`0x001AF310(0x02EB37B8, node's +0x00)`, takes the next node from `+0x08`, frees the name at `+0x28` through slot `+0x18`
+of the allocator at `+0x40` when `[+0x38] - [+0x28]` is above 1 and `+0x28` is not null, and frees the `0x48`-byte
+node through slot `+0x18` of the allocator `0x02EB37E8`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008B9124`-`0x008B918B` |
 
 </details>
 

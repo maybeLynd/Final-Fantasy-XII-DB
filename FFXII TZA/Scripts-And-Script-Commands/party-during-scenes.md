@@ -289,6 +289,17 @@ or a null snapshot record¹¹.
 
 </details>
 
+`0x0026B720` jumps to `0x002E5FD0` for a class-3 actor and returns for any other¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026B720`-`0x0026B72E` |
+
+</details>
+
 `0x002E4A40(actor)`, the render scale, acts only while `0x00377DB0()` is non-zero and the actor's presentation record
 (`+0xC0`) is non-null with a first dword other than -1¹. The scale is 1.0 on all three axes² when bit `0x20` of the presentation record's byte `+0x151` is set; otherwise it is the floats `+0x50`,
 `+0x54` and `+0x58` of the presentation record's `+0x138` record (`0x00265970` returns that record plus `0x30`), read
@@ -470,6 +481,17 @@ them and on success the verb returns 1 and cancels the member's battle action¹.
 | | Code |
 |---|---|
 | ¹ | `0x0035AE10` |
+
+</details>
+
+`0x0035AE10(actor, flag)` calls `0x00233F50(actor, flag)` and ends in a jump to `0x002ED020(actor)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0035AE19`-`0x0035AE26` |
 
 </details>
 
@@ -789,7 +811,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x002E8FD0`](party-during-scenes.md) Actor: refresh presentation visibility | is called by | [`0x00265B60`](../Characters-And-Objects/actor-record.md) (on actor record)<br>[`0x002E35B0`](../Menus-And-HUD/clan-primer.md) (on clan primer) |
 | [`0x003B6F30`](party-during-scenes.md) | calls | [`0x003B6D60`](party-during-scenes.md) |
 | [`0x00263750`](../Graphics/model-asset-list.md) (on model asset list) | is called by | [`0x003266C0`](../Party/party-slots.md) Battle group: refresh four actor definitions (on party slots)<br>[`0x0035A8D0`](verb-table.md) (on verb table) |
-| [`0x00263940`](party-during-scenes.md) | is called by | [`0x00271380`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002718E0`](party-during-scenes.md) |
+| [`0x00263940`](party-during-scenes.md) | is called by | [`0x00271380`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002718E0`](../Engine-Core/subsystem-update-flags.md) (on subsystem update flags) |
 | [`0x00263A30`](party-during-scenes.md) | calls | [`0x00358940`](party-during-scenes.md) Actor manager: get record by ordinal |
 | [`0x00263BE0`](../Battle-Actions/target-selection.md) (on target selection) | is called by | [`0x0035A7A0`](party-during-scenes.md)<br>[`0x0035A990`](party-during-scenes.md)<br>[`0x0046BAC0`](../Battle-Actions/target-selection.md) (on target selection) |
 | [`0x00263CC0`](party-during-scenes.md) | is called by | [`0x00236300`](../Movement-And-Pathfinding/heading-speed-to-position-delta.md) Battle unit: snapshot world actor runtime state (on heading speed to position delta)<br>[`0x003B73B0`](party-during-scenes.md)<br>[`0x003B7440`](party-during-scenes.md)<br>[`0x003B7510`](party-during-scenes.md) |
@@ -843,7 +865,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x0025B600`](script-requests.md) (on script requests)<br>[`0x0025D9E0`](../Story-Events-And-Hunts/opening-setup-scripts.md) Actor manager: run field runtime pass (on opening setup scripts)<br>[`0x00263050`](world-lock.md) (on world lock)<br>[`0x00263230`](world-lock.md) (on world lock)<br>[`0x00263AC0`](../Characters-And-Objects/battle-units.md) (on battle units)<br>[`0x00264010`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x00264050`](party-during-scenes.md)<br>[`0x0026C5D0`](../Controls-And-Input/action-availability.md) (on action availability)<br>[`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse)<br>[`0x0026DFB0`](script-requests.md) (on script requests) |
 | [`0x00359B80`](party-during-scenes.md) | is called by | [`0x00265A20`](../Engine-Core/frame-update-order.md) Actor system: bind battle units for eligible records (on frame update order)<br>[`0x003B73B0`](party-during-scenes.md)<br>[`0x003B7440`](party-during-scenes.md)<br>[`0x003B7510`](party-during-scenes.md) |
 | [`0x0035AA50`](party-during-scenes.md) | calls | [`0x00263FF0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x00358940`](party-during-scenes.md) Actor manager: get record by ordinal |
-| [`0x0035AE10`](party-during-scenes.md) | calls | [`0x00233F50`](../Characters-And-Objects/actor-model-rebuild.md) (on actor model rebuild) |
+| [`0x0035AE10`](party-during-scenes.md) | calls | [`0x00233F50`](party-during-scenes.md) |
 | [`0x0035AE10`](party-during-scenes.md) | is called by | [`0x00263230`](world-lock.md) (on world lock)<br>[`0x0026C5D0`](../Controls-And-Input/action-availability.md) (on action availability) |
 | [`0x00377C20`](party-during-scenes.md) | is called by | [`0x0025C830`](../Menus-And-HUD/text-npc-names.md) (on text npc names)<br>[`0x003266C0`](../Party/party-slots.md) Battle group: refresh four actor definitions (on party slots) |
 | [`0x003B6D60`](party-during-scenes.md) | calls | [`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
@@ -911,7 +933,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00265020`](party-during-scenes.md) Actor: get world position | is called by | [`0x00384F40`](../Battle-Actions/action-results.md) (on action results) |
+| [`0x00265020`](party-during-scenes.md) Actor: get world position | is called by | [`0x00384F40`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula) |
 | [`0x00377C20`](party-during-scenes.md) | is called by | [`0x00300530`](../Characters-And-Objects/battle-unit-fields.md) Battle stats: modify hp and process lethal state (on battle unit fields) |
 
 **Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md))
@@ -947,7 +969,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | [`0x00358940`](party-during-scenes.md) Actor manager: get record by ordinal | is called by | [`0x00226BE0`](world-lock.md) (on world lock) |
 | [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x00226BE0`](world-lock.md) (on world lock) |
 | [`0x00359B80`](party-during-scenes.md) | is called by | [`0x00226BE0`](world-lock.md) (on world lock) |
-| [`0x00377C20`](party-during-scenes.md) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x00377C20`](party-during-scenes.md) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
 | [`0x0053DD10`](event-scenes.md) Input device: query availability state always1 (on event scenes) | is called by | [`0x002E09A0`](../Menus-And-HUD/menus.md) (on menus)<br>[`0x0035FCA0`](../Controls-And-Input/vibration.md) (on vibration)<br>[`0x0035FDD0`](../Controls-And-Input/controls.md) (on controls)<br>[`0x0046DD50`](../Game-Files-And-Data-Tables/file-size-tables-fst.md) (on file size tables fst) |
 
 **Input gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
@@ -981,11 +1003,11 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00263F40`](party-during-scenes.md) | is called by | [`0x00300310`](../Enemy-Spawning/spawn-record-fields.md) Battle unit: publish locomotion position (on spawn record fields)<br>[`0x003003F0`](../Enemy-Spawning/spawn-record-fields.md) Battle unit: publish locomotion position and facing (on spawn record fields)<br>[`0x00310920`](../Party/party-slots.md) (on party slots)<br>[`0x00311F70`](../Enemy-Spawning/spawn-record-fields.md) (on spawn record fields)<br>[`0x0033FFC0`](party-during-scenes.md)<br>[`0x00345430`](verb-table.md) (on verb table)<br>[`0x00349680`](party-during-scenes.md)<br>[`0x0037D000`](../Party/party-slots.md) (on party slots)<br>[`0x003B7B00`](party-during-scenes.md)<br>[`0x003B7D80`](party-during-scenes.md)<br>[`0x003B7F40`](party-during-scenes.md)<br>[`0x00505240`](party-during-scenes.md) |
 | [`0x002644C0`](party-during-scenes.md) | is called by | [`0x003B7F40`](party-during-scenes.md) |
 | [`0x00264670`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x003B7F40`](party-during-scenes.md) |
-| [`0x00265020`](party-during-scenes.md) Actor: get world position | is called by | [`0x0024B6F0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x002E45E0`](../Movement-And-Pathfinding/facing-and-steering.md) Movement: update steering toward target (on facing and steering)<br>[`0x002EBFA0`](world-lock.md) (on world lock)<br>[`0x002EC2C0`](world-lock.md) (on world lock)<br>[`0x00300310`](../Enemy-Spawning/spawn-record-fields.md) Battle unit: publish locomotion position (on spawn record fields)<br>[`0x00310920`](../Party/party-slots.md) (on party slots)<br>[`0x00311E20`](../Engine-Core/party-control-modes.md) (on party control modes)<br>[`0x00311F70`](../Enemy-Spawning/spawn-record-fields.md) (on spawn record fields)<br>[`0x00326BB0`](../Party/party-data.md) (on party data)<br>[`0x00336710`](../Movement-And-Pathfinding/battle-locomotion.md) Battle locomotion: build solver context (on battle locomotion)<br>[`0x00337C10`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00337D90`](../Random-Numbers/which-roll-uses-which-generator.md) (on which roll uses which generator) |
+| [`0x00265020`](party-during-scenes.md) Actor: get world position | is called by | [`0x0024B6F0`](../Graphics/effect-file-loading.md) (on effect file loading)<br>[`0x002E45E0`](../Movement-And-Pathfinding/facing-and-steering.md) Movement: update steering toward target (on facing and steering)<br>[`0x002EBFA0`](world-lock.md) (on world lock)<br>[`0x002EC2C0`](world-lock.md) (on world lock)<br>[`0x00300310`](../Enemy-Spawning/spawn-record-fields.md) Battle unit: publish locomotion position (on spawn record fields)<br>[`0x00310920`](../Party/party-slots.md) (on party slots)<br>[`0x00311E20`](../Engine-Core/party-control-modes.md) (on party control modes)<br>[`0x00311F70`](../Enemy-Spawning/spawn-record-fields.md) (on spawn record fields)<br>[`0x00326BB0`](../Party/party-data.md) (on party data)<br>[`0x00336710`](../Movement-And-Pathfinding/battle-locomotion.md) Battle locomotion: build solver context (on battle locomotion)<br>[`0x00337C10`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00337D90`](../Random-Numbers/which-roll-uses-which-generator.md) (on which roll uses which generator) |
 | [`0x00265020`](party-during-scenes.md) Actor: get world position | is also called by | [`0x0033CA00`](../Status-Effects-And-KO/ko-and-game-over.md) (on ko and game over)<br>[`0x003B7E20`](party-during-scenes.md)<br>[`0x003B7F40`](party-during-scenes.md)<br>[`0x00505240`](party-during-scenes.md) |
 | [`0x00265090`](../Movement-And-Pathfinding/battle-locomotion.md) Actor runtime: get class3 float pair (on battle locomotion) | is called by | [`0x002FB340`](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md) (on navigation mesh and pathfinding)<br>[`0x002FB500`](party-during-scenes.md)<br>[`0x00309B10`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0030A130`](../Battle-Actions/action-range.md) Battle unit: get navigation clearance radius (on action range)<br>[`0x00312730`](../EBP-Script-Files/ebp-position-entries.md) Battle locomotion: decode order goal (on ebp position entries)<br>[`0x00334790`](../Battle-Actions/target-selection.md) (on target selection)<br>[`0x00334A70`](../Battle-Actions/target-selection.md) (on target selection)<br>[`0x00336210`](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md) (on navigation mesh and pathfinding)<br>[`0x00336710`](../Movement-And-Pathfinding/battle-locomotion.md) Battle locomotion: build solver context (on battle locomotion)<br>[`0x00336E40`](../Status-Effects-And-KO/ko-and-game-over.md) (on ko and game over)<br>[`0x00337700`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) (on loot pickups)<br>[`0x003377C0`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) (on loot pickups) |
 | [`0x00265090`](../Movement-And-Pathfinding/battle-locomotion.md) Actor runtime: get class3 float pair (on battle locomotion) | is also called by | [`0x00338490`](../Party/party-leader.md) Party follow: solve formation (on party leader)<br>[`0x00339A60`](../Party/party-leader.md) (on party leader)<br>[`0x00339BF0`](../Engine-Core/force-fight-mode.md) Battle locomotion: compute step distance (on force fight mode)<br>[`0x0033A720`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033D660`](../Movement-And-Pathfinding/battle-locomotion.md) Battle locomotion: check actor pair clearance (on battle locomotion)<br>[`0x00392170`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning)<br>[`0x00392740`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x00505240`](party-during-scenes.md) |
-| [`0x00265200`](party-during-scenes.md) | is called by | [`0x0024B6F0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x002E5750`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering)<br>[`0x002EBE50`](party-during-scenes.md)<br>[`0x002FB500`](party-during-scenes.md)<br>[`0x00326BB0`](../Party/party-data.md) (on party data)<br>[`0x003343D0`](../Random-Numbers/which-roll-uses-which-generator.md) Battle locomotion: try start randomized avoidance maneuver (on which roll uses which generator)<br>[`0x00336E40`](../Status-Effects-And-KO/ko-and-game-over.md) (on ko and game over)<br>[`0x00338490`](../Party/party-leader.md) Party follow: solve formation (on party leader)<br>[`0x0033CA00`](../Status-Effects-And-KO/ko-and-game-over.md) (on ko and game over) |
+| [`0x00265200`](party-during-scenes.md) | is called by | [`0x0024B6F0`](../Graphics/effect-file-loading.md) (on effect file loading)<br>[`0x002E5750`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering)<br>[`0x002EBE50`](party-during-scenes.md)<br>[`0x002FB500`](party-during-scenes.md)<br>[`0x00326BB0`](../Party/party-data.md) (on party data)<br>[`0x003343D0`](../Random-Numbers/which-roll-uses-which-generator.md) Battle locomotion: try start randomized avoidance maneuver (on which roll uses which generator)<br>[`0x00336E40`](../Status-Effects-And-KO/ko-and-game-over.md) (on ko and game over)<br>[`0x00338490`](../Party/party-leader.md) Party follow: solve formation (on party leader)<br>[`0x0033CA00`](../Status-Effects-And-KO/ko-and-game-over.md) (on ko and game over) |
 | [`0x00265240`](party-during-scenes.md) | is called by | [`0x00505240`](party-during-scenes.md) |
 | [`0x002681E0`](party-during-scenes.md) | is called by | [`0x0025DF00`](../Characters-And-Objects/field-runtime.md) World actor: update runtime and script execution state (on field runtime)<br>[`0x0026A7F0`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships) |
 | [`0x002693D0`](party-during-scenes.md) | calls | [`0x0026AE90`](party-during-scenes.md) Movement: set steering mode<br>[`0x0026C120`](party-during-scenes.md)<br>[`0x002E4A40`](party-during-scenes.md)<br>[`0x002E6300`](party-during-scenes.md)<br>[`0x002EBE50`](party-during-scenes.md) |
@@ -1041,7 +1063,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x003B8030`](party-during-scenes.md) | calls | [`0x0026B620`](party-during-scenes.md) |
 | [`0x003B8140`](party-during-scenes.md) | calls | [`0x003B7D80`](party-during-scenes.md)<br>[`0x00505240`](party-during-scenes.md) |
 | [`0x003B8170`](party-during-scenes.md) | calls | [`0x003B7D80`](party-during-scenes.md)<br>[`0x00505240`](party-during-scenes.md) |
-| [`0x003CC130`](party-during-scenes.md) | is called by | [`0x00505240`](party-during-scenes.md) |
+| [`0x003CC130`](../Graphics/scripted-camera.md) (on scripted camera) | is called by | [`0x00505240`](party-during-scenes.md) |
 | [`0x003CC2F0`](party-during-scenes.md) | is called by | [`0x00505240`](party-during-scenes.md) |
 | [`0x00505240`](party-during-scenes.md) | calls | [`0x00263940`](party-during-scenes.md)<br>[`0x00265240`](party-during-scenes.md)<br>[`0x0026B0C0`](party-during-scenes.md)<br>[`0x0026B720`](party-during-scenes.md) |
 | [`0x00505240`](party-during-scenes.md) | is called by | [`0x003B8140`](party-during-scenes.md)<br>[`0x003B8170`](party-during-scenes.md) |
@@ -1067,11 +1089,11 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x003587C0`](script-requests.md) (on script requests) | is called by | [`0x00256F60`](../Engine-Core/frame-update-order.md) (on frame update order) |
 | [`0x00358940`](party-during-scenes.md) Actor manager: get record by ordinal | is called by | [`0x003A4290`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003A56F0`](../Graphics/effect-element-runtime.md) (on effect element runtime)<br>[`0x00465120`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x00465690`](../Graphics/lens-flares.md) (on lens flares) |
 | [`0x003589B0`](../Graphics/effect-anchors-and-targets.md) Actor handle: encode registry entry (on effect anchors and targets) | is called by | [`0x003A4290`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003A56F0`](../Graphics/effect-element-runtime.md) (on effect element runtime)<br>[`0x00465120`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x00465690`](../Graphics/lens-flares.md) (on lens flares)<br>[`0x00506700`](../Menus-And-HUD/battle-numbers.md) (on battle numbers) |
-| [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x003A4290`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003A56F0`](../Graphics/effect-element-runtime.md) (on effect element runtime)<br>[`0x003F1A60`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x00426090`](../Graphics/character-render-records.md) Render system: update character records (on character render records)<br>[`0x004264A0`](../Graphics/character-render-records.md) Character render system: update lod and render state (on character render records)<br>[`0x004640A0`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x004643D0`](party-during-scenes.md)<br>[`0x00464650`](party-during-scenes.md)<br>[`0x00464BD0`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x00465120`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x00465690`](../Graphics/lens-flares.md) (on lens flares)<br>[`0x0046CC70`](../Sound-And-Music/animation-sounds.md) (on animation sounds) |
+| [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x003A4290`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003A56F0`](../Graphics/effect-element-runtime.md) (on effect element runtime)<br>[`0x003F1A60`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x00426090`](../Graphics/character-render-records.md) Render system: update character records (on character render records)<br>[`0x004264A0`](../Graphics/legacy-ps2-gs-layer.md) Character render system: update lod and render state (on legacy ps2 gs layer)<br>[`0x004640A0`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x004643D0`](party-during-scenes.md)<br>[`0x00464650`](party-during-scenes.md)<br>[`0x00464BD0`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x00465120`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x00465690`](../Graphics/lens-flares.md) (on lens flares)<br>[`0x0046CC70`](../Sound-And-Music/animation-sounds.md) (on animation sounds) |
 | [`0x00377C20`](party-during-scenes.md) | is called by | [`0x00307E70`](../Party/party-slots.md) Party combat: update stance state (on party slots)<br>[`0x003125E0`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: compute presentation suppression mask (on ko and game over)<br>[`0x00313B30`](../Party/party-slots.md) Battle unit: broadcast party combat target relation (on party slots)<br>[`0x003714A0`](../Graphics/add-motion-tables.md) Add motion: apply bone pose (on add motion tables) |
 | [`0x003B70B0`](party-during-scenes.md) | calls | [`0x002E8FD0`](party-during-scenes.md) Actor: refresh presentation visibility |
 | [`0x003B7770`](party-during-scenes.md) | calls | [`0x002E8FD0`](party-during-scenes.md) Actor: refresh presentation visibility |
-| [`0x003CC130`](party-during-scenes.md) | is called by | [`0x00256960`](../Graphics/scripted-camera.md) (on scripted camera)<br>[`0x0032B1C0`](../Graphics/field-camera.md) (on field camera)<br>[`0x0032BEB0`](../Graphics/field-camera.md) (on field camera)<br>[`0x0032CA70`](../Graphics/field-camera.md) (on field camera) |
+| [`0x003CC130`](../Graphics/scripted-camera.md) (on scripted camera) | is called by | [`0x00256960`](../Graphics/scripted-camera.md) (on scripted camera)<br>[`0x0032B1C0`](../Graphics/field-camera.md) (on field camera)<br>[`0x0032BEB0`](../Graphics/field-camera.md) (on field camera)<br>[`0x0032CA70`](../Graphics/field-camera.md) (on field camera) |
 | [`0x003CC480`](party-during-scenes.md) | is called by | [`0x00256960`](../Graphics/scripted-camera.md) (on scripted camera)<br>[`0x00256CA0`](../Graphics/scripted-camera.md) (on scripted camera)<br>[`0x0032CA70`](../Graphics/field-camera.md) (on field camera) |
 | [`0x0053DD10`](event-scenes.md) Input device: query availability state always1 (on event scenes) | is called by | [`0x004355D0`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x00462540`](../Graphics/script-screen-effects.md) (on script screen effects) |
 
@@ -1081,9 +1103,9 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00265020`](party-during-scenes.md) Actor: get world position | is called by | [`0x002FB150`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) Loot: find overlapping pickup index (on loot pickups)<br>[`0x00312280`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle unit: process defeat rewards and loot (on strong and weak mode) |
+| [`0x00265020`](party-during-scenes.md) Actor: get world position | is called by | [`0x002FB150`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) Loot: find overlapping pickup index (on loot pickups)<br>[`0x00312280`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) |
 | [`0x00265090`](../Movement-And-Pathfinding/battle-locomotion.md) Actor runtime: get class3 float pair (on battle locomotion) | is called by | [`0x002FB150`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) Loot: find overlapping pickup index (on loot pickups) |
-| [`0x00377C20`](party-during-scenes.md) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle unit: process defeat rewards and loot (on strong and weak mode) |
+| [`0x00377C20`](party-during-scenes.md) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) |
 
 **Enemy spawning** (explained on [enemy spawning](../Enemy-Spawning/enemy-spawning.md), [frame update order](../Engine-Core/frame-update-order.md))
 
@@ -1100,7 +1122,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00377C20`](party-during-scenes.md) | is called by | [`0x0030E360`](../Engine-Core/identifier-spaces.md) Battle stats: change status and process side effects (on identifier spaces)<br>[`0x0030F690`](../Damage-And-Battle-Formulas/augments.md) Battle stats: remove statuses from mask and recompute (on augments)<br>[`0x00310DB0`](../Battle-Actions/action-results.md) Battle unit: run periodic combat maintenance (on action results) |
+| [`0x00377C20`](party-during-scenes.md) | is called by | [`0x0030E360`](../Status-Effects-And-KO/status-changes.md) Battle stats: change status and process side effects (on status changes)<br>[`0x0030F690`](../Damage-And-Battle-Formulas/augments.md) Battle stats: remove statuses from mask and recompute (on augments)<br>[`0x00310DB0`](../Battle-Actions/action-results.md) Battle unit: run periodic combat maintenance (on action results) |
 
 **Menus and HUD** (explained on [battle units](../Characters-And-Objects/battle-units.md), [party list](../Menus-And-HUD/party-list.md), [map screens](../Menus-And-HUD/map-screens.md))
 
@@ -1108,8 +1130,8 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00265020`](party-during-scenes.md) Actor: get world position | is called by | [`0x003C5130`](../Characters-And-Objects/battle-units.md) (on battle units) |
-| [`0x00265200`](party-during-scenes.md) | is called by | [`0x003C5130`](../Characters-And-Objects/battle-units.md) (on battle units) |
+| [`0x00265020`](party-during-scenes.md) Actor: get world position | is called by | [`0x003C5130`](../Menus-And-HUD/map-screens.md) (on map screens) |
+| [`0x00265200`](party-during-scenes.md) | is called by | [`0x003C5130`](../Menus-And-HUD/map-screens.md) (on map screens) |
 | [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x00299BD0`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x002C7660`](../Menus-And-HUD/battle-menu.md) (on battle menu) |
 | [`0x0053DD10`](event-scenes.md) Input device: query availability state always1 (on event scenes) | is called by | [`0x003C80C0`](../Menus-And-HUD/map-screens.md) (on map screens) |
 

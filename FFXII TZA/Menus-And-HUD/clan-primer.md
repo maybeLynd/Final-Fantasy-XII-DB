@@ -90,6 +90,37 @@ pane². Each page's title is `0x002F9860([0x00D236A0 + 6 x kind])`.
 
 </details>
 
+`0x0056F2A0(pane, kind)` keeps the kind in the pane's byte `+0xC8`¹. Kinds 0 to 5 go to `0x00577880(kind)`;
+kinds 6 and 7 call `0x005776D0`, and kind 7 also `0x005704E0(0xC8)`². A kind
+of 8 or more calls neither and takes title row 0³. The title goes to `0x00574A00(title, 0)` as a
+jump⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0056F2B1` |
+| ² | `0x0056F2BD`-`0x0056F2DF`, `0x0056F34D`-`0x0056F351` |
+| ³ | `0x0056F315`-`0x0056F319` |
+| ⁴ | `0x0056F32F`-`0x0056F348` |
+
+</details>
+
+For kind 5, while bit `0x8` of `+0xCC` is clear, it asks for the picture with
+`0x002493D0(0x00249580(pane), 7, 0xD0, 2, "handbook2_c", 2)`, keeps the answer at `+0xF8` and calls `0x00249410`¹. For every other kind with that bit set it releases a non-null `+0xF8` with
+`0x0024A680(picture, 1)`, zeroes it and clears the bit².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0056F35C`-`0x0056F3AA` |
+| ² | `0x0056F2E4`-`0x0056F30A` |
+
+</details>
+
 ### Pages
 
 The mid pane installs the page for the kind¹:
@@ -321,6 +352,104 @@ The hunt host `[0x02CA9748]`¹ shows two lists, open and cleared:
 | ¹ | `0x00577C30` |
 | ² | `0x002468A0` |
 | ³ | `0x00577C30`, `0x00D23888` |
+
+</details>
+
+The host's procedure `0x00579AF0` handles messages 1, 2, `0x10` and `0x12` and passes every other one to `0x005C5230`¹. Message 1 keeps the host at `0x02CA9748` and, for a non-null host, sets its dword `+0x98` to 0,
+its width `+0x9C` to the word `0x01E0C1D8` and its height `+0x9E` to the word `0x01E0C1DC`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00579AFD`-`0x00579B2C` |
+| ² | `0x00579E48`-`0x00579E6D` |
+
+</details>
+
+It copies the host's record: the list byte `+0x08` to `+0xC0`, the owner `+0x10` to `+0xC8`, the dwords `+0x00` and
+`+0x04` to `+0x130` and `+0x134`, the byte `+0x09` into bits `0x7F800` of `+0x138` and the bytes `+0x0A` to `+0x0D` to
+`+0x13C` to `+0x13F`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00579E74`-`0x00579F04` |
+
+</details>
+
+The flags `+0xD0` start as `0x10` when the record's first dword is not -1 and as 0 otherwise, and the countdown word
+`+0xC2` and the pane `+0x118` as 0¹. It then calls `0x0037F440(1, 1, 1, 1)`, requests the seven
+pictures of the table `0x00D237E0` into `+0xD8` with `0x00393460` and the one entry of the table `0x00D237D8` into `+0x110`
+with `0x003933F0`, both for the owner `0x00249580(host)`, calls `0x00249410` on that owner, and opens the host under the
+root at `0x0208EA28`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00579E87`-`0x00579F18` |
+| ² | `0x00579F1E`-`0x00579F8A` |
+
+</details>
+
+Message 2 counts the word `+0xC2` down while it is not 0 and calls `0x002CC9C0(0xC8)` when it reaches 0¹. Message `0x10` goes by its value: 0 sets bit `0x1` of `+0xD0` and goes on when bit `0x2` is
+set; 8 sets bit `0x2`, calls `0x003800A0(1)` and, for list 1, `0x0037FE40(1, host)` and stops there; 8 for the other list
+and 2 go on when bit `0x1` is set; 9 closes the host with `0x00244F00`². Any other value does
+nothing³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00579E0A`-`0x00579E30` |
+| ² | `0x00579BFC`-`0x00579C82` |
+| ³ | `0x00579C15` |
+
+</details>
+
+Going on sets bit `0x4`. With bit `0x10` it calls `0x00578920` with the kept place,
+`0x00577F00(list, +0xD8, [+0x110], 1)`, `0x005780D0(byte +0x13E)` and `0x00579130`; then, when the pane exists, `0x002D47C0`
+on its `+0xC8` with the byte `+0x13F` and a row that is the byte `+0x13E` for list 1 and
+`0x00579FA0(list, 0, 0) - [+0x13E] - 1` for the other list; and last `0x003678F0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00579C88`-`0x00579D90` |
+
+</details>
+
+Without bit `0x10` it calls `0x00579130` when the pane `+0x118` is still null, opens the pane under the host with
+`0x00246AD0` and calls `0x00577F00(list, +0xD8, [+0x110], 0)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00579DA2`-`0x00579DF8` |
+
+</details>
+
+Message `0x12` stops a running countdown with `0x002CC9C0(0xC8)`, releases the pictures with `0x00393900(+0xD8, 7)` and
+`0x003938B0(+0x110, 1)` and, with bit `0x8` of `+0xD0` set, calls `0x00285EE0(host + 0x130)` and then either stores
+`0x00579AE0` in the host's `+0x08`, for a list byte other than 1, or sends `0x00247510(owner, 0xE, 0x12)` to a non-null
+owner. It ends with `0x0029DF20`, `0x00247510(owner, 0x12, 0xF)` for a non-null owner, and 0 in `0x02CA9748`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00579B31`-`0x00579BE8` |
 
 </details>
 

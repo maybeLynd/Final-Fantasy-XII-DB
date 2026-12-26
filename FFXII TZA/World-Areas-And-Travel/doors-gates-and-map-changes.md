@@ -253,6 +253,23 @@ is negative. `0x00379270(g)` calls `0x0026E130(g + 0x20)` or `0x0026E150(0x20, 0
 
 </details>
 
+The four writers are reached from these natives only, each by tail jumps: `0x0026E150` from 3 sites, `0x0026E130` from 3,
+`0x0026E850` from 16 and `0x0026E880` from 16, all in `0x003791DB`-`0x00379607`. No other instruction refers to them and no
+data cell holds their addresses outside the exception tables.
+
+The stock zone scripts use the mj verbs mostly in three patterns:
+
+- the `__MJ_CTRL` exit handlers of 428 scripts run `setmapidmj(regI0, 1, 1)` for `regI0` from 1 to 15 (1,497 steps) or
+  from 1 to 14 (750 steps), opening kind 1 on those mj groups before the jump;
+- `Map_Trial_Common_Process.init` of 102 trial-map scripts runs `setmapidmj(regI0, kind, 0)` for groups 1 to 15 with
+  kinds 0, 7, 1, 2, 3 and 9 (612 steps), closing them all;
+- the `Map_Director.init` of 11 scripts (`dst_a07`, `dst_b02`, `dst_c02`, `mnt_b01`, `mnt_b02`, `nac_a01`, `ozm_c01`,
+  `rbn_a03`, `rbn_a19`, `wdl_a06`, `ztc_c03`) closes kinds 0 and 7 of its groups under a condition (40 steps over 20
+  groups, six of them in `rbn_a03`), the form that keeps the walking party off an exit's polygons.
+
+The resets are fewer: `resetmapidmj` in 16 steps and `resetmapidmj_10b` in 88, 48 of them in `rbn_a03`'s
+`Map_Director.map_mj_on`.
+
 Verbs `0x104` to `0x106` (`setmapambient`, `setmapambient_105`, `resetmapambient`; handlers
 `0x00346380`, `0x00346880`, `0x00346D20`) sit between these ids but write the four floats at `0x0209A390`
 through `0x00379080`; they change lighting, not the map, and are outside this page.
@@ -509,6 +526,20 @@ untouched: hiding a gate model and opening its floor group are two separate writ
 
 </details>
 
+`0x0026E1D0` is the reset of this state. It stores 0.1 at `0x0209A6EC`, 1000.0 at `0x0209A6F0` and -100.0 at `0x0209A6F4`;
+zeroes `0x0209A670`, `0x0209A668` and the qword at `0x0209A700`; stores 1 at `0x0209A6FC` and 0 at `0x0209A708`; writes (1.0,
+1.0, 1.0, 1.0) to the four colours at `0x0209A380`, `0x0209A390`, `0x0209A3A0` and `0x0209A3B0`; and ends in a jump to
+`0x0026E640`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026E1D0`-`0x0026E24D` |
+
+</details>
+
 Four consumers read the hidden set:
 
 - the draw-list build `0x002F5550`¹ tests a model's 64-bit group mask at `+0x20`
@@ -628,10 +659,40 @@ set, and `0x00378120` calls `0x0026E760`² with the new map data:
 | 1 | `0x0026E640` zeroes `0x0209A6C0`, `0x0209A6C8`, `0x0209A690` to `0x0209A6B8` and the rest of the model block, and sets the 32 shorts at `0x0209A71C` to 0xFFFF. |   |
 | 2 | `0x0026E960(map)` binds the map:<br>• it stores the map in `0x0209A670` before it tests it; a null map goes straight to the tail jump to `0x003ED870(map)`;<br>• it stores -100.0 at `0x0209A6F4` and 1 at `0x0209A6FC` and at `0x0209A708`;<br>• each part descriptor `map + 0x40` and `map + 0xA8` whose first qword is non-zero is stored in `0x0209A678` or `0x0209A680`; from the first it copies `[[part] + 0x30]` into `0x0209A690` and `[[part] + 0x38]` into `0x0209A6A8`;<br>• it zeroes all 80 masks, calling `0x003278D0` after each one; the value words keep what they held;<br>• it stores `0x003ED0B0()` in `0x0209A2D0`, calls `0x003ED020(i, 0x0209A2F0 + 0x30 × i, 0x0209A300 + 0x30 × i)` for i = 0 to 2, then `0x003ECFD0(0x0209A370)`, `0x003ED140()` and `0x003B6BA0()`, and ends with the tail jump to `0x003ED870(map)`. | `0x0026E966`<br>`0x0026EAB1`<br>`0x0026E999`-`0x0026E9B0`<br>`0x0026E9CE`, `0x0026E9F1`<br>`0x0026E9D8`-`0x0026E9EA`<br>`0x0026EA13`-`0x0026EA55`<br>`0x0026EA57`-`0x0026EA9A` |
 
+Before those two steps `0x0026E760` releases the bound map with `0x003EC860(0x0209A670, 0x0026EDB0)` and calls `0x003ECF70`¹. The map it binds is a new `0x240`-byte object from `0x003EC8D0(6, 0x240)`, built by
+`0x002F6AB0(object, n, 1)` with n the answer of `0x003EC9A0` for the map data²; step 1 is the call
+at `0x0026E785` and step 2 the call at `0x0026E7B9`. It ends in a jump to `0x00322220`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026E76D`-`0x0026E780` |
+| ² | `0x0026E78A`-`0x0026E7B1` |
+| ³ | `0x0026E7C8` |
+
+</details>
+
 `0x0209A3E0` and `0x0209A3E4` are referenced by the four writers, by `0x0026E960` and by the twelve readers
 named on this page and by nothing else (38 and 23 references). `0x0209A6C0` and `0x0209A6C8` are referenced
 only by `0x00379010`, `0x0026E640`, `0x0026E5D0` and `0x0026E5F0`. No save-image copy exists among those
 references: the table and the masks are state of the loaded map only.
+
+This chain is the only way to the clear. `0x0026E960` has one caller, `0x0026E760`¹; `0x0026E760` has one,
+`0x00378120`²; `0x00378120` has one, `0x003775D0`³; and `0x003775D0` is called only at `0x00378F39`. No
+instruction takes the address of any of the four and no data cell holds one outside the exception tables.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026E7B9` |
+| ² | `0x00378193` |
+| ³ | `0x003776DD` |
+
+</details>
 
 ## Layouts
 

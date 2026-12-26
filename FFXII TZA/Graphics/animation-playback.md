@@ -79,10 +79,20 @@ the `@FMC` section (`0x434D4640`, else `@FRP` `0x50524640`) by name into `+0x320
 payload offsets into `+0x378` and `+0x37C` (−1 without one), runs `0x0041CA70` and refreshes the
 skeleton entry (`0x0046E420` of `+0x330`, `+0x338`).
 
-`0x0041CA70(entry)` turns offsets into pointers. Unless `+0x0C` bit `0x20` is set or the index `+0x318` is −1
-it resolves the stream `+0x368` (`0x004090D0` of the `+0x320` section with `+0x31A` and `+0x31C & 0xFFF`)
-and the motion file's data start `+0x370` (`0x004096C0` with offset 0); either way it then points `+0x18`
-at track state `+0x20` (`0x0041CAE8`, where both skips land).
+`0x0041CA70(entry)` turns offsets into pointers. Unless `+0x0C` bit `0x20` is set or the index `+0x318` is −1 it
+resolves the stream `+0x368` (`0x004090D0` of the `+0x320` section with `+0x31A` and `+0x31C & 0xFFF`) and the motion
+file's data start `+0x370` (`0x004096C0` with offset 0); a skip leaves both as they were. Either way it then points
+`+0x18` at the track state whose number is the signed dword `+0x20`, entry `+0x30` plus `0xA0` times the number, with
+no range test¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041CAE8`-`0x0041CAFD` |
+
+</details>
 
 For each of the `+0x28` track states whose word `+0x0A` is 1 and motion index `+0x50` is not −1 it then resolves
 `+0x70` (the record at `+0x54` in the section the first index `+0x50` names in the bank `+0x48`, `0x00408F80` with
@@ -148,9 +158,10 @@ into `+0x58`⁴.
 
 </details>
 
-It lists the skeleton's bones in the scratch list (`0x00370BB0`, see
-[the motion bone list](skeleton-entries-and-bones.md#the-motion-bone-list)), resolves the pair¹, resolves the row block (`0x003AB7F0` of entry `+0x2B0` plus `+0x2B8`) and zeroes the
-row count `+0x2BC`².
+It lists the skeleton's bones in the scratch list (`0x00370BB0`, see [the motion bone
+list](skeleton-entries-and-bones.md#the-motion-bone-list)), resolves the pair¹, resolves the row block
+(`0x003AB7F0` of entry `+0x2B0` plus `+0x2B8`) and zeroes the row count `+0x2BC`². With a first
+motion index of −1 all of this and the walk below are left out, the old rows stay, and only `0x0041C260` still runs³.
 
 <details>
 <summary>Where in the code</summary>
@@ -159,6 +170,7 @@ row count `+0x2BC`².
 |---|---|
 | ¹ | `0x0041B4E0` |
 | ² | `0x0041C03B`-`0x0041C06A` |
+| ³ | `0x0041BFCE`-`0x0041BFD2`, `0x0041C1CD`-`0x0041C1D9` |
 
 </details>
 
@@ -180,12 +192,14 @@ It then walks the `@FMN` records from the start `0x00409190` gives, each record'
   returns −1 when no listed bone matches and when the skeleton's `@FTR` entry `+0xA0` decodes to null
  ⁴. The unlink joins the bone's neighbours and moves the list head on when the bone was
   first⁵.
-- With a layer other than −1 the bone's byte `+0x283` must equal it⁶.
+- With a layer other than −1 the bone's signed byte `+0x283` must equal it⁶. The bone is
+  already off the list by then, so a mismatch is not retried: the record gets no row and no later record of this bind
+  can claim that bone⁷.
 - Bit `0x2` of the bone's byte `+0x28B` becomes the inverse of (its own bit `0x1` xor bit `0x2` of byte `+0x28A`),
-  and its bit `0x1` becomes bit `0x2` of `+0x28A`⁷.
+  and its bit `0x1` becomes bit `0x2` of `+0x28A`⁸.
 - `0x0041B550(row, @FMN section, record, bone, @FMW data, the bind's last argument)` fills row number `+0x2BC` of the
   block with the record's channels (on [model effects](model-effects-and-motion-commands.md#reading-the-channels)),
-  and the count goes up⁸.
+  and the count goes up⁹.
 
 <details>
 <summary>Where in the code</summary>
@@ -198,8 +212,9 @@ It then walks the `@FMN` records from the start `0x00409190` gives, each record'
 | ⁴ | `0x0037354F`-`0x003735D1` |
 | ⁵ | `0x003735E9`-`0x00373638` |
 | ⁶ | `0x0041C0B9`-`0x0041C0D2` |
-| ⁷ | `0x0041C0E2`-`0x0041C11C` |
-| ⁸ | `0x0041C126`-`0x0041C155` |
+| ⁷ | `0x0041C15C` |
+| ⁸ | `0x0041C0E2`-`0x0041C11C` |
+| ⁹ | `0x0041C126`-`0x0041C155` |
 
 </details>
 
@@ -213,6 +228,20 @@ duration¹, and `0x0041C260` keeps the current rotations for a blend when
 | | Code |
 |---|---|
 | ¹ | `0x0041C1AA`-`0x0041C1C8` |
+
+</details>
+
+When bit `0x400` of the dword its third argument points at is set, `0x0041C260` clears that bit and keeps nothing¹. Otherwise it walks the entry's `+0x2BC` rows of `0x108` bytes that start at the address
+`0x003AB7F0` gives for `+0x2B0`, plus `0x100` plus the dword `+0x2B8`; the first word of a row is the index of the node,
+in the node array given as the fourth argument².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041C27E`-`0x0041C28B` |
+| ² | `0x0041C29A`-`0x0041C374` |
 
 </details>
 
@@ -275,6 +304,20 @@ bytes, then the u16 slots (`+0x8A` of them list the pool-built nodes). `0x003712
 
 </details>
 
+At the same point it sets bits `0x20` and `0x200` of the entry's `+0x00`¹, and its last store clears bit
+`0x1000` there². A kind other than 0 and 2 runs neither loop³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003729E0` |
+| ² | `0x00372F45` |
+| ³ | `0x003729EC`-`0x003729F7` |
+
+</details>
+
 For a kind-2 skeleton it first writes the identity into node 0's `+0x80`¹ and clears the
 skeleton's byte `+0xA7`². For each node³:
 
@@ -296,17 +339,18 @@ skeleton's byte `+0xA7`². For each node³:
 - For that node `0x00409300` then reads, with record bit `0x200000`, the pool translation (mask `0x3800000`) and
   rotation (mask `0x1C000000`) into `+0xF0` and `+0xC0`, else writes the identity over `+0xC0`-`+0xFF`
  ¹; `0x004094D0` puts the pool matrix into `+0x150` (sixteen pool dwords with record bit `0x200000`,
-  else the identity `0x01F204E0` through `0x0046D110`).
+  else the identity `0x01F204E0` through `0x0046D110`). Both calls are made after the node is linked
+ ².
 - Any other node gets the short init: identity at `+0x1F0` and `+0x230`, `+0x280` 0, `+0x278` the
-  encoded null, `+0x27C`, `+0x270`, `+0x274`, `+0x272` and `+0x276` −1².
+  encoded null, `+0x27C`, `+0x270`, `+0x274`, `+0x272` and `+0x276` −1³.
 - Both then store the node's own encoded address at `+0x284`, set bit `0x4` of `+0x280`, write the
   index at `+0x27E` and the parent from record bits `0xFFF000` (`0xFFF` → −1) at `+0x270`
- ³. With a parent, the node becomes its first child `+0x274` when that is −1,
-  else it is inserted after the first child in the sibling chain `+0x272`⁴;
-  without one it joins node 0's chain⁵.
+ ⁴. With a parent, the node becomes its first child `+0x274` when that is −1,
+  else it is inserted after the first child in the sibling chain `+0x272`⁵;
+  without one it joins node 0's chain⁶.
 - A node with flag bit `0x100` then copies `+0xF0` to `+0x1B0` and `+0x130`, gets 1.0 at `+0x100`-`+0x10C`,
   `+0x140`-`+0x14C`, `+0x19C`, `+0x1AC`, `+0x1CC` and `+0x1D0`-`+0x1DC`, and is listed in the next
-  u16 slot⁶; any other node gets none of that.
+  u16 slot⁷; any other node gets none of that.
 
 <details>
 <summary>Where in the code</summary>
@@ -314,11 +358,12 @@ skeleton's byte `+0xA7`². For each node³:
 | | Code |
 |---|---|
 | ¹ | `0x00409428` |
-| ² | `0x00372AAA`-`0x00372AED` |
-| ³ | `0x00372AFB`-`0x00372B34` |
-| ⁴ | `0x00372B5C`-`0x00372B99` |
-| ⁵ | `0x00372B45`-`0x00372B53` |
-| ⁶ | `0x00372BA1`-`0x00372C97` |
+| ² | `0x00372BA1`-`0x00372BCB` |
+| ³ | `0x00372AAA`-`0x00372AED` |
+| ⁴ | `0x00372AFB`-`0x00372B34` |
+| ⁵ | `0x00372B5C`-`0x00372B99` |
+| ⁶ | `0x00372B45`-`0x00372B53` |
+| ⁷ | `0x00372BA1`-`0x00372C97` |
 
 </details>
 
@@ -326,7 +371,7 @@ For a kind-0 skeleton (`0x4C`-byte records from `+0x30`, `0x00372CE4`-`0x00372E7
 `0x00373DC0`¹, bit `0x4` of `+0x280`, its index at `+0x27E` and its parent from the record's
 word `+0x20`², the same chaining (`0x00372D50`-`0x00372D90`; node 0's chain at
 `0x00372D37`-`0x00372D46`), `0x00409300`, the translation copy and the 1.0 stores; it writes neither
-`+0x284` nor `+0x150`, and sets the listed count `+0x8A` to 0³.
+`+0x284` nor `+0x150`, and sets the listed count `+0x8A` to 0 when the entry's `+0xA0` decodes to a non-null address³.
 
 <details>
 <summary>Where in the code</summary>
@@ -335,7 +380,18 @@ word `+0x20`², the same chaining (`0x00372D50`-`0x00372D90`; node 0's chain at
 |---|---|
 | ¹ | `0x00372CEB` |
 | ² | `0x00372D22` |
-| ³ | `0x00372EC4` |
+| ³ | `0x00372EB4`-`0x00372EC4` |
+
+</details>
+
+Before the parent is read, each kind-0 record's name is zero-filled from its end to `0x20` bytes, in the record itself¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00372CF0`-`0x00372D0E` |
 
 </details>
 
@@ -565,6 +621,24 @@ the sign-extended word `+0x270` of the entry's own bone record i³.
 
 </details>
 
+Here i counts the entries of the output arrays, while the composer fills them in the order of the listed bones. The
+pointer and the scale of entry i are those of the i-th listed bone, but the mapping list, the inverse matrix `+0x150`
+and the parent word are those of bone record i¹. An entry with a null pointer
+leaves its row as it was².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00370728`-`0x0037074D`, `0x003707FE` |
+| ² | `0x003706E4`-`0x003706E7` |
+
+</details>
+
+This array `+0x6C0` is what the model draw takes; it is separate from the skinning slots that `+0x284` names ([the
+bone palette](character-render-object.md)).
+
 `0x00373860(entry, out pointers, out scales)` does nothing when the entry's word `+0xA8` is `0xFFFF` or
 its render record's `+0x284` is 0¹; otherwise it first applies the add-motion
 tracks², then for each listed bone³:
@@ -584,11 +658,11 @@ tracks², then for each listed bone³:
   byte `+0xA7` has 1 in its low nibble, else `+0x40`¹;
 - takes its source matrix: the parent's `+0x80` (`+0x270`), else the `+0x276` bone's `+0x80` in the
   parent skeleton that entry `+0x0C` names, else node 0's `+0x1F0`²;
-- with `+0x280` bit `0x10` set takes the second-set path (the `+0x96` bit `0x20` set): `+0x1A0`
-  as a matrix³ times `+0xC0`, the translation `+0xF0` plus `+0x1C0`⁴, the scale `+0x100` times `+0x1E0`
- ⁵, then the source⁶, `+0x230`⁷, the
-  row scales (row i times `s[i]`, `s = +0x100 × +0x1E0` with `s[3] = +0x10C`; `0x00202FE0`,
-  `0x00373AE4`-`0x00373B39`) and `+0x150`⁸;
+- with `+0x280` bit `0x10` set takes the second-set path (the `+0x96` bit `0x20` set, `0x003739EA`-`0x00373B51`): `+0x1A0`
+  as a matrix³ times `+0xC0`, its last row replaced by `+0xF0` plus `+0x1C0` with 1.0 as the fourth value
+ ⁴, then the source⁵ and `+0x230`⁶;
+- the second-set path scales the rows of a copy, row i times `s[i]` with `s = +0x100 × +0x1E0`⁷ and
+  `s[3] = +0x10C`⁸, and multiplies it by `+0x150`;
 - with that bit clear, takes `0x00372610(source, +0xC0, +0x230, +0x100, +0x150)`
   ([the tie](skeleton-entries-and-bones.md#tying-bones-to-another-skeleton));
 - copies `0x02AD9E40`, the product before `+0x150`, into `+0x80`, and `0x02AD9E80`, the product with
@@ -606,14 +680,25 @@ tracks², then for each listed bone³:
 | ¹ | `0x0037397B`-`0x00373998` |
 | ² | `0x0037399E`-`0x003739DD` |
 | ³ | `0x00477130` |
-| ⁴ | `0x00202B10` |
-| ⁵ | `0x00202D80` |
-| ⁶ | `0x00373AC7` |
-| ⁷ | `0x00373ADF` |
-| ⁸ | `0x003739EA`-`0x00373B51` |
+| ⁴ | `0x00202B10`, `0x00373A58` |
+| ⁵ | `0x00373AC7` |
+| ⁶ | `0x00373ADF` |
+| ⁷ | `0x00202D80` |
+| ⁸ | `0x00202FE0`, `0x00373AE4`-`0x00373B39` |
 | ⁹ | `0x00373B8A`-`0x00373BB8` |
 | ¹⁰ | `0x00373BBD` |
 | ¹¹ | `0x00373BC6`-`0x00373C4F` |
+
+</details>
+
+In these products `0x00202D70(out, x, y)` stores, row by row, y times x: row 0 of `y` meets the columns of `x` first¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0021715F`-`0x0021720C` |
 
 </details>
 
@@ -861,7 +946,7 @@ states `+0x30`-`+0x2AF`, `+0x370`-`+0x387` or the rows below marked as not touch
 | `+0x030` | `track state × 4` | the track states, `0xA0` bytes each |
 | `+0x2B0` | `u64` | arena handle of the channel-row block (request `+0x28`) |
 | `+0x2B8` | `u32` | offset of the rows in that block (request `+0x30`) |
-| `+0x2BC` | `u16` | row count, rebuilt by every bind |
+| `+0x2BC` | `u16` | row count, rebuilt by every bind whose first motion index is not −1 |
 | `+0x2BE` | `u16` | request `+0x34` |
 | `+0x2C0` | `void*` | the actor the bank-A invokers pass (`0x0041CEC0`) |
 | `+0x2C8` | `u64` | flags the commands and walker set (bits `0x10`, `0x20`, `0x40`, `0x1000`), eight bytes: every write is a qword read-modify-write (`0x00417BCF`-`0x00417BDB` `bts rax, 4`; `0x0041DC54`-`0x0041DC60` `bts rax, 0xc`), the bit-`0x1000` tests read the low dword (`0x0041C522` `mov eax, dword [rdi+0x2c8]`), and the constructor zeroes all eight bytes with `+0x2CC` (`0x0041CC0D`) |
@@ -913,7 +998,7 @@ Set up by `0x0041CD30` and the bind `0x0041BEE0`; the reset values are `0x0041CF
 | `+0x08` | `u16` | flags: bit `0x2` playing (the sampler's test), `0x6` at bind |
 | `+0x0A` | `u16` | 1 when `+0x54` / `+0x58` are offsets to resolve (`0x0041CA70`), 0 otherwise |
 | `+0x0C` | `f32` | the frame |
-| `+0x10` | `u32` | zeroed |
+| `+0x10` | `f32` | the time played: grows with the frame by `+0x20` divided by `+0x1A`, capped at 2,592,000 (`0x0041878D`-`0x004187AE`, `0x004191FD`-`0x0041921E`); 0 at reset |
 | `+0x14` | `u16` | zeroed |
 | `+0x16` | `u16` | the motion's duration in frames |
 | `+0x18` | `u16` | the frame a state goes to past the end: 0 with `+0x96` bit `0x40` (loop), else the duration (hold) (`0x0041C193`-`0x0041C1A3`, `0x00419263`); 0 at reset |
@@ -953,7 +1038,7 @@ Built by `0x0041B550`; the slot fields are on [model effects](model-effects-and-
 | `+0x000` | `slot × 9` | nine `0x1C`-byte channel slots: `+0x00` `i16` the value `0x0041B650` is given, `+0x04` frame (`0xFFFF` for a single key or no data), `+0x06` next frame, `+0x08` previous value, `+0x0C` next value, `+0x10` frame cursor, `+0x16` value cursor |
 | `+0x0FC` | `u32` | the record's offset from the `@FMN` section (`0x0041B582`-`0x0041B594`) |
 | `+0x100` | `u16` | bone index (`0x0041B585`) |
-| `+0x102` | `u16` | single-key mask: bit `0x80 << k` for channel `k`, set when `0x0041B650` returns 1 for it; 0 before the channels are read (`0x0041B5A3`, `0x0041B5F3`-`0x0041B5FA`) |
+| `+0x102` | `u16` | the channels with more than one value: bit `0x80 << k` for channel `k`, set when `0x0041B650` returns 1, the answer of its value step; `0x0041BDC0` restarts only these; 0 before the channels are read (`0x0041B5A3`, `0x0041B5F3`-`0x0041B5FA`) |
 | `+0x104` | `u8[4]` | not touched by the routines on this page |
 
 ### A skeleton node (0x290 bytes)
@@ -1046,7 +1131,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0041C410`](animation-playback.md) | calls | [`0x00229EA0`](effect-drawing.md) (on effect drawing) |
+| [`0x0041C410`](presentation-entries.md) (on presentation entries) | calls | [`0x00229EA0`](effect-drawing.md) (on effect drawing) |
 
 **Gameplay** (explained on [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md))
 
@@ -1084,7 +1169,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x003712E0`](animation-playback.md) | calls | [`0x00409660`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |
 | [`0x003714A0`](add-motion-tables.md) Add motion: apply bone pose (on add motion tables) | calls | [`0x004780B0`](animation-playback.md) |
 | [`0x00372820`](animation-playback.md) | calls | [`0x004096C0`](animation-playback.md)<br>[`0x00409A30`](animation-playback.md)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |
-| [`0x003AB7F0`](presentation-entries.md) (on presentation entries) | is called by | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409600`](animation-playback.md) Resource entry: get resolved base pointer<br>[`0x00409780`](../Game-Files-And-Data-Tables/resource-sections.md) Resource entry: find section index and offset (on resource sections)<br>[`0x00409A60`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00409FE0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0040A210`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x0051FBB0`](character-render-records.md) (on character render records)<br>[`0x0051FCF0`](skeleton-entries-and-bones.md) (on skeleton entries and bones)<br>[`0x0051FE30`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0051FF30`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections) |
+| [`0x003AB7F0`](animation-playback.md) | is called by | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409600`](animation-playback.md) Resource entry: get resolved base pointer<br>[`0x00409780`](../Game-Files-And-Data-Tables/resource-sections.md) Resource entry: find section index and offset (on resource sections)<br>[`0x00409A60`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00409FE0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0040A210`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x0051FBB0`](character-render-records.md) (on character render records)<br>[`0x0051FCF0`](skeleton-entries-and-bones.md) (on skeleton entries and bones)<br>[`0x0051FE30`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0051FF30`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections) |
 | [`0x00408F80`](animation-playback.md) | calls | [`0x004090D0`](animation-playback.md) |
 | [`0x004090D0`](animation-playback.md) | is called by | [`0x00408F80`](animation-playback.md) |
 | [`0x00409210`](animation-playback.md) | is called by | [`0x00409780`](../Game-Files-And-Data-Tables/resource-sections.md) Resource entry: find section index and offset (on resource sections) |
@@ -1097,8 +1182,8 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x0041CA70`](animation-playback.md) | calls | [`0x00408F80`](animation-playback.md)<br>[`0x004090D0`](animation-playback.md)<br>[`0x004096C0`](animation-playback.md)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |
 | [`0x0041CF00`](animation-playback.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
 | [`0x0041D220`](animation-playback.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409210`](animation-playback.md)<br>[`0x00409660`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x00409A30`](animation-playback.md)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |
-| [`0x0041F340`](animation-playback.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409660`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca)<br>[`0x00409FA0`](animation-playback.md) |
-| [`0x0041FCF0`](character-render-records.md) (on character render records) | calls | [`0x004096C0`](animation-playback.md)<br>[`0x00409930`](model-effects-and-motion-commands.md) (on model effects and motion commands)<br>[`0x00409960`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00409A30`](animation-playback.md)<br>[`0x00409C00`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca)<br>[`0x00409FA0`](animation-playback.md) |
+| [`0x0041F340`](model-files-cm-ca.md) (on model files cm ca) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409660`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca)<br>[`0x00409FA0`](model-files-cm-ca.md) (on model files cm ca) |
+| [`0x0041FCF0`](model-files-cm-ca.md) (on model files cm ca) | calls | [`0x004096C0`](animation-playback.md)<br>[`0x00409930`](model-effects-and-motion-commands.md) (on model effects and motion commands)<br>[`0x00409960`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00409A30`](animation-playback.md)<br>[`0x00409C00`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca)<br>[`0x00409FA0`](model-files-cm-ca.md) (on model files cm ca) |
 | [`0x004211B0`](animation-playback.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
 | [`0x004215A0`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
 | [`0x004219C0`](animation-playback.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |

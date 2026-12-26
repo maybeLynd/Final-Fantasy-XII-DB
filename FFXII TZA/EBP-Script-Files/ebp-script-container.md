@@ -236,6 +236,34 @@ Kind 37's table is the `in` tree's (`0x01ECBCF0`; the `ch` tree's `0x01EA4D00` f
 `in\event\nal_a\nal_a0100\nal_a0100.vpcjp` where kind 8 names the `.vpc`. The four companion buffers are allocated once,
 for all five managers, by `0x0032F430`.
 
+`0x0032F430` first clears every manager's cells, one per manager in each array: the qwords from `0x022C6C00`, `0x022C6C28`,
+`0x022C6C50`, `0x022C6C78`, `0x022C6CA0`, `0x022C6CC8`, `0x022C6CF0`, `0x022C6D58`, `0x022C6D80`, `0x022C6DA8`, `0x022C6DD0`,
+`0x022C6DF8`, `0x022C6E20` and `0x022C6E48`, and the bytes from `0x022C6D18` and `0x022C6D20`; the id cells from `0x022C6D28` and
+`0x022C6D40` take -1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032F450`-`0x0032F4EA` |
+
+</details>
+
+`0x0032F430` then pushes arena 5 (`0x0036C1D0(5, 5)`, `0x0032F517`) and, for each manager, allocates `0x022C6E98` and
+`0x022C6E70` (`0x88` bytes) and `0x022C6EC0` and `0x022C6EE8` (`0x208` bytes) with `0x0036A190`, tags them through `0x0036C660`
+with the source name `atelload.c` and the tags `0xBAB`, `0xBAE`, `0xBB4` and `0xBB7`, and zeroes the first byte of
+each¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032F520`-`0x0032F5FC` |
+
+</details>
+
 ### Reading it whole
 
 `0x00330310(manager, id, kind, index)`:
@@ -300,6 +328,22 @@ buffer and walks it at once instead of reading the file.
 |---|---|---|---|---|---|
 | `0x022C6D3C` | `i32` | 0 (zero-filled tail of `.data`) | the byte size of the preloaded script `0xD4` at `0x022C6F10` | `0x0032F430`, 0 (`0x0032F611`) and then the size `0x0032E400` returned when it is above 0 (`0x0032F65B`) | `0x00330310`, for a request of `0xD4` while `0x022C6F10` is set: as the read size (`0x00330347`) and as the `memcpy` length into the new buffer (`0x003303FD`, sign-extended) |
 
+The preload is made only for a size above 0¹. Its buffer is tagged twice through `0x0036C660`,
+with `atelload.c` and tag `0xBC9` and then with the name `PREFIX` and the size, and the read is followed by
+`0x0032E520(0)`². Either way `0x0032F430` ends with `0x0036C140()`, `0x003EA6B0()` and a 0 in the byte
+`0x022C6D1D`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032F623`-`0x0032F625` |
+| ² | `0x0032F627`-`0x0032F68D` |
+| ³ | `0x0032F692`-`0x0032F6A6` |
+
+</details>
+
 ### The directory walk
 
 `0x003304A0` (570 bytes) recovers the file base with `and rdi, 0xFFFFFFF0`¹ and the
@@ -321,6 +365,8 @@ fourteen slots, slot 12 being tested twice.
 The order is 0, 2, 3, 6, then 9, 8, 11, 10, 12, 16, 17, 4, 19, and last 14, which is skipped for
 manager 0¹. The first four calls are bracketed by the text-layer calls `0x0017FB70` and
 `0x0017FBE0`. The walk reads nothing else: not the magic, not the reserved words and not the padding.
+`0x0017FB70(n)` is a jump to `0x001B6430` with the object `0x001B5FB0()` answers and `n`²; `0x0017FBE0`
+is a jump to `0x001B5330` with that object³.
 
 <details>
 <summary>Where in the code</summary>
@@ -328,6 +374,8 @@ manager 0¹. The first four calls are bracketed by the text-layer calls `0x0017F
 | | Code |
 |---|---|
 | ¹ | `0x0033066B` |
+| ² | `0x0017FB78`-`0x0017FB87` |
+| ³ | `0x0017FBE4`-`0x0017FBF0` |
 
 </details>
 

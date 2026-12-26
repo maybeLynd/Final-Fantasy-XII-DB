@@ -11,9 +11,9 @@ field	zone_script	own_pack	block_pack	visible	collision	navigation	triggers	ligh
 9	-	ous0101.mpk	ous0100.mpk	ous0101.mpk: 2138 instances	ous0101.mpk: 135824 bytes	ous0101.mpk: 1984 bytes	-	-	-	-
 10	-	ous0101.mpk	ous0100.mpk	ous0101.mpk: 2138 instances	ous0101.mpk: 135824 bytes	ous0101.mpk: 1984 bytes	-	-	-	-
 11	-	ous0101.mpk	ous0100.mpk	ous0101.mpk: 2138 instances	ous0101.mpk: 135824 bytes	ous0101.mpk: 1984 bytes	-	-	-	-
-12	ttl_a01.ebp	tst0108.mpk	tst0100.mpk	tst0108.mpk: 1 instance	tst0108.mpk: 32 bytes	tst0108.mpk: 1984 bytes	-	-	-	-
-13	ttl_b01.ebp	tst0108.mpk	tst0100.mpk	tst0108.mpk: 1 instance	tst0108.mpk: 32 bytes	tst0108.mpk: 1984 bytes	-	-	-	-
-14	ttl_c01.ebp	tst0108.mpk	tst0100.mpk	tst0108.mpk: 1 instance	tst0108.mpk: 32 bytes	tst0108.mpk: 1984 bytes	-	-	-	-
+12	ttl_a01.ebp	tst0108.mpk	tst0100.mpk	tst0108.mpk: 1 instance	-	tst0108.mpk: 1984 bytes	-	-	-	-
+13	ttl_b01.ebp	tst0108.mpk	tst0100.mpk	tst0108.mpk: 1 instance	-	tst0108.mpk: 1984 bytes	-	-	-	-
+14	ttl_c01.ebp	tst0108.mpk	tst0100.mpk	tst0108.mpk: 1 instance	-	tst0108.mpk: 1984 bytes	-	-	-	-
 15	-	ous0101.mpk	ous0100.mpk	ous0101.mpk: 2138 instances	ous0101.mpk: 135824 bytes	ous0101.mpk: 1984 bytes	-	-	-	-
 16	-	-	tst0100.mpk	-	-	-	-	-	-	-
 17	-	-	tst0100.mpk	-	-	-	-	-	-	-

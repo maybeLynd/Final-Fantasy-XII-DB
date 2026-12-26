@@ -133,6 +133,20 @@ string `position` of the menu's text object (`0x001EAD40`, then its byte `+0xE8`
 
 </details>
 
+`0x001EAD40(slot, text)` copies the text with `0x001C26B0`. A non-null text whose copy is null answers `0xD` and leaves
+the slot¹. Otherwise it releases the slot's old string through `0x00584730`, unless that is null
+or has bit `0x1` set, stores the copy and answers 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EAD60`-`0x001EAD6A` |
+| ² | `0x001EAD7D`-`0x001EAD9A` |
+
+</details>
+
 | Page | Row ids |
 |---|---|
 | 0 | 2, 18, 20, 19, 21, 22, 23, 4, 5, 51, 198, 202, 203, 204, 12, 13, 9, 10, 183, 188, 293, 294 |
@@ -191,6 +205,34 @@ length `0x001A9E50` receives is cut to what remains of the path².
 
 </details>
 
+`0x001A9E50(src, out, pos, count)` lowers the count to the source's length less pos when that is smaller¹, zeroes the three pointers of `out`, copies the allocator with
+`0x001EDF00(out + 0x18, src + 0x18)` and builds the text with `0x001A4BF0(out, begin + pos, begin + pos + count)`². It returns `out`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001A9E72`-`0x001A9E7F` |
+| ² | `0x001A9E7C`-`0x001A9EAE` |
+
+</details>
+
+`0x001A4BF0(string, first, last)` takes n = last - first + 1 as a 32-bit number. For n of 1 or less the begin and end
+are the shared byte `0x02EBA2E0` and the capacity end `0x02EBA2E1`¹; otherwise the allocator's slot
+`+0x10` gives n bytes, which become the begin and the end, with the capacity end n bytes past them². It copies the range, sets the end to begin + last - first and stores a 0 byte there³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001A4C3A`-`0x001A4C4F` |
+| ² | `0x001A4C19`-`0x001A4C34` |
+| ³ | `0x001A4C53`-`0x001A4C82` |
+
+</details>
+
 The setter first clears both classification bytes¹ and marks the slot². It
 compares the new name with the slot's (length, then `memcmp` at `0x0020ACCB`) and stops when they are equal, so a
 repeated name leaves both bytes at 0. A new name is copied into the slot³, and a `sum_`
@@ -221,6 +263,22 @@ full), sets the counter `0x01F832C4` to 0 and adds 1 to the slot's count at `0x0
 | ¹ | `0x001A5760`, `0x0020AF56` |
 | ² | `0x0020AF5B` |
 | ³ | `0x0020AF88`-`0x0020AFB4` |
+
+</details>
+
+`0x001A4250(vector, position, &value)` inserts one dword. A full vector takes room for twice its count, or for 1 when it
+is empty, from the allocator's slot `+0x10`¹, copies the part before the position, stores the
+value, copies the rest, frees the old block through slot `+0x18` and stores the new begin, end and capacity end². A vector with room moves the dwords from the position up by one, stores the value and adds 4
+to the end; a value that lies inside the moved part is read from its new place³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001A42B4`-`0x001A42F5` |
+| ² | `0x001A42F8`-`0x001A437E` |
+| ³ | `0x001A426C`-`0x001A42A6` |
 
 </details>
 
@@ -399,7 +457,9 @@ instead³.
 </details>
 
 `0x001C0480` copies, with `0x001BE660`, the string that `+0x80` of the first entry of the `+0x18` list of the
-object's `+0x10` points to, with that pointer's bit `0x1` cleared¹.
+object's `+0x10` points to, with that pointer's bit `0x1` cleared¹. While the object's byte
+`+9` is 0 or its `+0x10` is null `0x001C0480` answers an empty string instead: the three pointers zeroed, the allocator
+copied with `0x001EDF00` and `0x001A4BF0(out, 0x01CEB638, 0x01CEB638)`². It returns `out` both ways.
 
 <details>
 <summary>Where in the code</summary>
@@ -407,6 +467,7 @@ object's `+0x10` points to, with that pointer's bit `0x1` cleared¹.
 | | Code |
 |---|---|
 | ¹ | `0x001C04B7`, `0x001E3E90` |
+| ² | `0x001C049B`-`0x001C051D` |
 
 </details>
 
@@ -478,6 +539,16 @@ kept at `0x01F7F5F0`), `0x001DDAB0`², `0x001C2F40`³, the game-setting object p
 Rows 205 to 207 (Music, Voice, Sound Effect) set the music, voice and sound-effect category
 volume to 1.0 or 0 through `0x001DBB00`, and row 217 steps the 3D sound behind ratio with the
 getter `0x002DEBA0` and the setter `0x002DF2A0` ([audio manager](../Sound-And-Music/audio-manager.md)).
+`0x001DBB00(category, on)` ends in a jump to `0x002112D0(0x00210B30(), on != 0, category)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001DBB0A`-`0x001DBB29` |
+
+</details>
 
 Most stepped fields are in the render settings block ([graphics settings](graphics-settings.md)); the gil row is
 `0x003058B0`, which hands 99,999,999 to the ordinary setter `0x00254EE0`
@@ -561,6 +632,34 @@ Message 1 takes the row kind `+0xC0` from the message's `+0x08`, reads its value
 
 </details>
 
+Message 1 first lays the row out with `0x002432B0(row + 0x50, [[0x0209AC30] + 0x60], 0xF, row)` and copies the answer's
+words `+4`, `+6`, `+8` and `+0xA` to the row's `+0x98` to `+0x9E`¹. After the value it stores
+the dword at `0x00914900 + kind * 0x24` in `+0xC8`, zeroes the `0x100`-byte text at `+0xD0`, and gives the first node of
+`+0x60` that dword at `+0x1C` and the value at `+0x18`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0023B466`-`0x0023B4AF` |
+| ² | `0x0023B4CA`-`0x0023B50E` |
+
+</details>
+
+Message 4 stores the value in the first node's `+0x18`, runs `0x0023B530(kind, value, text)` and gives the second node
+the text at `+0x18`, `0x0020E620(0)` at `+0x20` and `0x002DD7E0(n)` at `+0x24`, n being 2 while `+0x1D0` is set and 0
+otherwise¹. Every other message does nothing, and every message answers 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0023B3F6`-`0x0023B456` |
+
+</details>
+
 `0x0017DB90(kind, value, dir)` maps a row kind to a console id and dispatches it as
 `0x001CD040(0x001D50D0(), dir != 0, id)`¹, then calls the empty stub `0x0016D6A0`² and,
 for every kind but 6, returns the row's new value from `0x0017E070(kind)`, a read of `[0x01F82D20] + offset` for
@@ -615,6 +714,21 @@ While `0x001D50D0()` returns 0 no kind dispatches or steps⁵, and the value com
 | ³ | `0x0017DC46`-`0x0017DC64` |
 | ⁴ | `0x0017DD45` |
 | ⁵ | `0x0017DBB9` |
+
+</details>
+
+`0x001DC940(display, up)` steps one of two counters with wrap. While the dword `+0x08` of `[0x01F82D20]` is 0 it steps
+`+0x38` through n values, n being the count `+0x20`, plus 1 when the `0x1C`-byte entry of that number in the list
+`[+0x40]` has both its first dwords above 0¹. Otherwise it steps `+0x24` through the `+0x20`
+values². A non-zero `up` adds 1 and wraps to 0; zero takes 1 off and wraps to the last value.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001DC94D`-`0x001DC98E` |
+| ² | `0x001DC98F`-`0x001DC9B3` |
 
 </details>
 
@@ -759,6 +873,17 @@ the fixed count `+0x4610` and the mode `+0x0C` to 0¹, leaves the overlay byte `
 
 </details>
 
+`0x001EAA90` stores the two sizes at the object's `+0x120` and `+0x124` and sets the byte `+0xE9`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EAA90`-`0x001EAA9D` |
+
+</details>
+
 `0x001C2980(display, line, kind)` queues a line. Both kinds map the position as x × `+0x4664` - 1.65 and
 y × `+0x4668` - 2.0, written back in place: kind 0 through `0x001C2D10(display, &x, &y)`, which changes nothing when
 either pointer is 0¹, kind 1 inline², testing only the y pointer;
@@ -784,6 +909,18 @@ both hand the text to the object³ and mark it visible⁴:
 - kind 1, from `0x00181E70`: taken only while `+0x463C` is set, appended to the vector at `+0x4618`
   (count `+0x4638`). The vector grows through `0x001C2D50` and `0x001C2790`, which copy records with
   `0x001C1B00`, `0x001C1C80`, `0x001C2230`, `0x001C1E70` and `0x0067ACF0`.
+
+Of the two calls `0x001EADB0` receives the text and `0x001EAD20(object, x, y)` the mapped position: it stores the floats
+at the object's `+0xF0` and `+0xF4` and sets the byte `+0xE9`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EAD20`-`0x001EAD30`; `0x001C2B0B`-`0x001C2B11`, `0x001C2CB5`-`0x001C2CC5` |
+
+</details>
 
 `0x00181F20(pos, text)` and `0x00181E70(pos, text)` build the line on their stack: a text object made by `0x001E9F40`,
 x and y from `pos` `+0x00` / `+0x04`, and `text` copied byte by byte up to and including its terminator into the
@@ -841,6 +978,20 @@ with count 0 and array pointer 0¹.
 
 </details>
 
+For the array, `0x001C1E70(dst, src)` copies `+0x00` to `+0x27`, duplicates the string `+0x38` with `0x001C26B0`, its
+pointer read with bit `0x1` cleared¹, runs `0x0067ACF0(dst + 0x40, src + 0x40)` and copies
+`+0x58` to `+0xEA`, `+0xEC` to `+0x10F` and `+0x110` to `+0x127`². It returns `dst`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001C1EBA`-`0x001C1ECD` |
+| ² | `0x001C1EDE`-`0x001C1FFD` |
+
+</details>
+
 `0x001C22A0` builds the same array itself¹. It releases the destination's old array and
 its strings through `0x00584730`, keeping a string that is 0 or has bit `0x1` set, unless the old pointer is the
 new one, the old pointer is null or the old count word has bit `0x80000000` set². It then
@@ -855,6 +1006,33 @@ the source's count. In both copies the count word never has bit `0x80000000` set
 | ¹ | `0x001C2317`, `0x001C232D` |
 | ² | `0x001C2342`-`0x001C2383` |
 | ³ | `0x001C2388`, `0x001C238C` |
+
+</details>
+
+`0x001C22A0` also copies `+0x00` to `+0x27`¹. Unless source and destination are the same slot it
+duplicates the string `+0x38` into a block from `0x0017D260(length + 1, 2)`, releases the old string through `0x00584730`
+and stores the new one; a null source string stores 0, and a failed allocation leaves the old string².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001C22CC`-`0x001C22EE` |
+| ² | `0x001C2390`-`0x001C23FB` |
+
+</details>
+
+`0x001C22A0` then runs `0x0067ADD0(dst + 0x40, src + 0x40)` and copies `+0x58` to `+0xE3`, the bytes `+0xE8` to `+0xEA`,
+`+0xEC` to `+0x10B` and `+0x110` to `+0x127`¹; `+0xE4` to `+0xE7` and `+0x10C` to `+0x10F` are
+not copied. It returns the destination.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001C23FE`-`0x001C263C` |
 
 </details>
 
@@ -1047,6 +1225,8 @@ and continues by the mode `+0xBC`:
   [scripted camera](../Graphics/scripted-camera.md));
 - `0x00185C30` stores the fov at the camera's `+0xD0`, the scale at `+0xD4` and the aspect at `+0xC8`,
   attaches the controller¹ and hands it `a`, `b` and `c` through its slot `+0x50`.
+  After each of the three stores it calls the camera's slot `+0x08`², and it ends
+  in a jump to `0x0018A120(camera + 8)`³. It ignores its first argument.
 
 <details>
 <summary>Where in the code</summary>
@@ -1054,6 +1234,8 @@ and continues by the mode `+0xBC`:
 | | Code |
 |---|---|
 | ¹ | `0x00184AF0` |
+| ² | `0x00185C53`, `0x00185C6A`, `0x00185C7B` |
+| ³ | `0x00185CAC`-`0x00185CBF` |
 
 </details>
 

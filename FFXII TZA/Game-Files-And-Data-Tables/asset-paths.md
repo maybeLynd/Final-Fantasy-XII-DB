@@ -30,8 +30,9 @@ The columns come from the executable's path arrays, the US size table and the ar
    installs.
 2. **The entries.** An array is a run of 8-byte pointers to NUL-terminated paths, or 0; id *n* is entry *n*. Six
    kinds (3, 17, 18, 29, 36 and 40) point at runtime slots near `0x0215F000` instead of an array and have no entries.
-3. **Where an array ends.** The arrays sit back to back in `.rdata`, so each one ends where the next array that any
-   language installs begins, and every language's array of a kind has the length of the shortest of them.
+3. **Where an array ends.** The arrays sit back to back in the initialized part of `.data`, so each one ends where the
+   next array that any language installs begins, and every language's array of a kind has the length of the shortest
+   of them.
    - Two arrays would otherwise run on: the IT kind 1 array `0x01E889F0` into the twelve language names at
      `0x01E88B00`, and the UK kind 9 array `0x01E80FF0` into an array no arm installs ("The other languages' arrays"
      below).
@@ -344,6 +345,6 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x00378540`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata) |
 | [`0x002DF880`](asset-paths.md) | is called by | [`0x00377DC0`](../Graphics/effect-files-efx-efb.md) (on effect files efx efb) |
 | [`0x002DF980`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x00379A10`](../World-Areas-And-Travel/zone-asset-list.md) (on zone asset list) |
-| [`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x00268750`](ps2data-bin-families.md) Map ref: begin load resources (on ps2data bin families)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x003EA820`](ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
+| [`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x00268750`](../World-Areas-And-Travel/weather.md) Map ref: begin load resources (on weather)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x003EA820`](ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
 
 </details>

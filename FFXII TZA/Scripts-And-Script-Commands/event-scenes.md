@@ -487,6 +487,73 @@ when the mask equals both words `0x02F97368` and `0x02F9736A`, moves it to state
 
 </details>
 
+The event-skip task itself is `0x00228130`, kept at `+0xC8` of the menu state block `[0x0209AC30]`. It handles messages 1,
+2, 4 and 18 and hands any other to `0x005C5230`; message 4 answers 0 and does nothing¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00228139`-`0x00228163` |
+
+</details>
+
+On message 1 it calls `0x003601B0(3)` and `0x00365980()`, sets its `+0xCC` to 0, points its `+0xC0` at the block's
+`+0x3F8`, and sets bit `0x1000` and clears bit `0x2000` of that record's dword `+0x08`¹. It
+then keeps the answer of `0x00246780()` at its `+0xD0`, calls `0x00247780(0)` and `0x00247930(task, 1)`, and puts the task
+under `[0x0208EA38]` with `0x00247980([0x0208EA38], task, 0)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00228268`-`0x002282A3` |
+| ² | `0x002282AA`-`0x002282D6` |
+
+</details>
+
+Message 2 releases the task¹ and sets `+0xCC` to 0, only when `+0xCC` is 2, `0x00251D50()` answers non-zero
+and the block's `+0xD0` is empty².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00245020` |
+| ² | `0x0022821F`-`0x00228258` |
+
+</details>
+
+Message 18 calls `0x00247780` with the task's `+0xD0`, then `0x00251E80`, `0x00229510`, `0x00365980` and `0x003601C0(3)`, writes
+the saved frame counter `0x01FD46F4` back to `0x0208F570` and calls `0x002CCBC0(2, 0x1000)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00228168`-`0x002281A2` |
+
+</details>
+
+With bit `0x2000` of the record's dword `+0x08` set it calls `0x00360880()` and clears that bit; otherwise, with bit
+`0x100` set, it clears that bit and calls `0x003603E0()`¹. It then clears bit `0x20` of its
+`+0x40` and the block's `+0xC8`, calls `0x00244630` with bit `0x4000` of the record's dword as its argument (0 or 1),
+and stores 3 in the block's byte `+0xDED`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002281A7`-`0x002281D9` |
+| ² | `0x002281DE`-`0x00228210` |
+
+</details>
+
 ## Layouts
 
 <details>
@@ -652,7 +719,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00267330`](event-scenes.md) | is called by | [`0x003A1070`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x003A1180`](../Engine-Core/identifier-spaces.md) (on identifier spaces) |
 | [`0x0034DB30`](event-scenes.md) | calls | [`0x003608D0`](event-scenes.md) |
 | [`0x003601B0`](event-scenes.md) | is called by | [`0x003614E0`](../Engine-Core/frame-update-order.md) (on frame update order) |
-| [`0x003601C0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump) | is called by | [`0x00361460`](../Sound-And-Music/music.md) (on music) |
+| [`0x003601C0`](event-scenes.md) | is called by | [`0x00361460`](../Sound-And-Music/music.md) (on music) |
 | [`0x003603C0`](event-scenes.md) | is called by | [`0x002DEF40`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x002DEFA0`](../Sound-And-Music/spatial-sound.md) (on spatial sound)<br>[`0x002DF010`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x002DF120`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x002DF220`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x002DF2C0`](../Sound-And-Music/spatial-sound.md) (on spatial sound)<br>[`0x002DF560`](../Sound-And-Music/spatial-sound.md) (on spatial sound) |
 | [`0x00360710`](event-scenes.md) | calls | [`0x002DEDD0`](../Sound-And-Music/music.md) (on music) |
 | [`0x003608D0`](event-scenes.md) | calls | [`0x002DE350`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x002DEE30`](../Sound-And-Music/music.md) (on music) |
@@ -727,10 +794,10 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00267330`](event-scenes.md) | is called by | [`0x00358CB0`](../Movement-And-Pathfinding/player-movement.md) (on player movement)<br>[`0x00359150`](../Graphics/effect-anchors-and-targets.md) Party focus: try get current actor world position (on effect anchors and targets) |
+| [`0x00267330`](event-scenes.md) | is called by | [`0x00358CB0`](../Movement-And-Pathfinding/player-movement.md) (on player movement)<br>[`0x00359150`](../Menus-And-HUD/map-screens.md) Party focus: try get current actor world position (on map screens) |
 | [`0x0026CE60`](../Characters-And-Objects/actor-managers.md) Actor system: initialize manager runtime (on actor managers) | calls | [`0x00358BB0`](../Engine-Core/frame-update-order.md) (on frame update order) |
 | [`0x003601B0`](event-scenes.md) | is called by | [`0x0034CDF0`](party-verbs.md) (on party verbs)<br>[`0x0034D4E0`](party-verbs.md) (on party verbs)<br>[`0x00350160`](party-verbs.md) (on party verbs)<br>[`0x00350CD0`](../Party/party-members.md) (on party members)<br>[`0x00352AF0`](../Story-Events-And-Hunts/mt-bur-omisace-scripts.md) (on mt bur omisace scripts) |
-| [`0x003601C0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump) | is called by | [`0x0034CDF0`](party-verbs.md) (on party verbs) |
+| [`0x003601C0`](event-scenes.md) | is called by | [`0x0034CDF0`](party-verbs.md) (on party verbs) |
 
 **Platform** (explained on [game application](../Engine-Core/game-application.md))
 
@@ -738,7 +805,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00792350`](../PhyreEngine/phyre-application.md) (on phyre application) | calls | [`0x005CD0A0`](../Compiler-And-C-Runtime/runtime-services.md) (on runtime services) |
+| [`0x00792350`](../PhyreEngine/phyre-application.md) (on phyre application) | calls | [`0x005CD0A0`](../PhyreEngine/phyre-application.md) (on phyre application) |
 
 **Steam and achievements** (explained on [achievements](../Steam-And-Achievements/achievements.md), [steam integration](../Steam-And-Achievements/steam-integration.md))
 
@@ -757,7 +824,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0024EE60`](../Graphics/character-effects.md) (on character effects) | is called by | [`0x003AFFB0`](../Graphics/effects-on-actors-and-scripts.md) (on effects on actors and scripts)<br>[`0x003B02A0`](../Graphics/effects-on-actors-and-scripts.md) (on effects on actors and scripts)<br>[`0x003B0980`](../Graphics/effects-on-actors-and-scripts.md) (on effects on actors and scripts)<br>[`0x003B2BC0`](../Graphics/menu-effects.md) (on menu effects)<br>[`0x003B2D80`](../Menus-And-HUD/license-board-screen.md) (on license board screen)<br>[`0x003B3300`](../Graphics/character-effects.md) (on character effects) |
+| [`0x0024EE60`](../Graphics/effect-file-loading.md) (on effect file loading) | is called by | [`0x003AFFB0`](../Graphics/effects-on-actors-and-scripts.md) (on effects on actors and scripts)<br>[`0x003B02A0`](../Graphics/effects-on-actors-and-scripts.md) (on effects on actors and scripts)<br>[`0x003B0980`](../Graphics/effects-on-actors-and-scripts.md) (on effects on actors and scripts)<br>[`0x003B2BC0`](../Graphics/menu-effects.md) (on menu effects)<br>[`0x003B2D80`](../Menus-And-HUD/license-board-screen.md) (on license board screen)<br>[`0x003B3300`](../Graphics/character-effects.md) (on character effects) |
 | [`0x00263C30`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x00256F60`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x003A4290`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003A56F0`](../Graphics/effect-element-runtime.md) (on effect element runtime)<br>[`0x00465120`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x00465690`](../Graphics/lens-flares.md) (on lens flares) |
 | [`0x00267310`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x003DD4C0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
 | [`0x002DF980`](event-scenes.md) | is called by | [`0x001BB2B0`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests) |
@@ -799,8 +866,8 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0024EE60`](../Graphics/character-effects.md) (on character effects) | is called by | [`0x0024B9B0`](../Graphics/effect-element-runtime.md) (on effect element runtime) |
-| [`0x0026CE60`](../Characters-And-Objects/actor-managers.md) Actor system: initialize manager runtime (on actor managers) | calls | [`0x00253A30`](../Controls-And-Input/escape.md) (on escape) |
+| [`0x0024EE60`](../Graphics/effect-file-loading.md) (on effect file loading) | is called by | [`0x0024B9B0`](../Graphics/effect-element-runtime.md) (on effect element runtime) |
+| [`0x0026CE60`](../Characters-And-Objects/actor-managers.md) Actor system: initialize manager runtime (on actor managers) | calls | [`0x00253A30`](../Menus-And-HUD/map-screens.md) (on map screens) |
 | [`0x002E1C20`](event-scenes.md) | is called by | [`0x00276650`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x00279E20`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x0035CF10`](../Controls-And-Input/action-availability.md) (on action availability)<br>[`0x0035D6B0`](../Menus-And-HUD/menu-screens.md) (on menu screens) |
 | [`0x002F1A30`](event-scenes.md) | is called by | [`0x003EF2E0`](../Menus-And-HUD/widgets.md) (on widgets) |
 | [`0x0053DD10`](event-scenes.md) Input device: query availability state always1 | is called by | [`0x003C80C0`](../Menus-And-HUD/map-screens.md) (on map screens) |

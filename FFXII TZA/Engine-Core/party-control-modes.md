@@ -206,7 +206,8 @@ The handlers:
 - `0x00304400`: `+0x5AE0` bit `0x1` cleared, `0x022C1F48 &= 0xF9`, `0x022C1F40` = 0, the rider detached
  ¹⁸.
 - `0x00304140`: `0x0025A160` of the rider's selector entry; when bit `0x2` is already clear, the dismount
-  `0x00304680` and `0x0035C770(0)`.
+  `0x00304680` and `0x0035C770(0)`. `0x0035C770(a)` calls `0x002547D0(a)` and, for an a of 0 only, ends by a jump to
+  `0x00254E70`¹⁹.
 
 <details>
 <summary>Where in the code</summary>
@@ -231,6 +232,7 @@ The handlers:
 | ¹⁶ | `0x00304398` |
 | ¹⁷ | `0x00303F4D`-`0x00303F61` |
 | ¹⁸ | `0x002E6B10` |
+| ¹⁹ | `0x0035C776`-`0x0035C786` |
 
 </details>
 

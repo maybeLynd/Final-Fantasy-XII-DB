@@ -136,6 +136,19 @@ slot 5  +0x28  get a pointer from the script  # 0x00584C50
 slot 6  +0x30  push a pointer, nil when null  # 0x00584C70, 0x005A5980
 ```
 
+`0x00584C50(self, L, out)` calls the pointer accessor `0x00599B70(L)` and stores the answer through `out`¹. `0x00584D30(self, L, value)` jumps to `0x00684080(L, value, 0x02CAA0A0)`, the descriptor `0x02CAA0A0`
+being the third argument².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00584C56`-`0x00584C61` |
+| ² | `0x00584D30`-`0x00584D40` |
+
+</details>
+
 An abstract class's slot 3 is `0x0063F850`, which only logs that the operation is not supported. The
 push adapters are one-line tail calls into `0x00682D20` through the jump thunk `0x00684080` (or
 `0x00684090`) with the class's descriptor; a class pushed as a base adds the base's offset first
@@ -223,6 +236,33 @@ pops it (`0x00811130` with -2) and writes `{0, value}`; `0x00681130` does the sa
 
 </details>
 
+`0x00811640(L, index, ok)` finds the value in line: a positive index counts from the frame base and gives the nil value
+`0x01CCB510` past the top, a negative one down to `0xFFF0B9D8` counts from the top, `0xFFF0B9D8` itself is the registry,
+and anything below it is an upvalue of the running C function, the nil value when the function is a light C function
+or has fewer upvalues¹. A value whose tag is not 3 is converted through `0x00823220`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00811650`-`0x008116BA` |
+| ² | `0x008116C1`-`0x008116CC` |
+
+</details>
+
+When the conversion fails it answers 0.0 and writes 0 through `ok` when `ok` is not null; otherwise it writes 1
+through a non-null `ok` and answers the value's float¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008116D9`-`0x008116F8` |
+
+</details>
+
 ### Arrays and copies
 
 `0x00683FF0` pushes an array as a new table¹, storing element *i* at key *i* with the element
@@ -282,29 +322,32 @@ its `lua_type`⁵ through the nine-entry table at `0x00682CF4`:
 </details>
 
 - nil, booleans, light userdata and numbers are pushed with `0x00810620`, `0x00810450`, `0x008105A0` and `0x00810640`;
+  the boolean is read with `0x008113D0`, the light userdata with `0x00811950` and the number with
+  `0x00811640(from, index, 0)`¹;
 - a string is read with `0x00811530`, pushed with `0x00810660`, and then one value is popped from the source state
- ¹;
+ ²;
 - tables, functions and threads push nothing and log
-  `"Unsupported type being copied between script contexts: '%s'"` with the type name²;
-- userdata is tested as `"Vector"`³, then `"Matrix"`⁴, then `"PhyreObject"` inline, and
-  re-pushed by `0x00684450`, `0x00684130` or `0x00682D20`⁵;
+  `"Unsupported type being copied between script contexts: '%s'"` with the type name³;
+- userdata is tested as `"Vector"`⁴, then `"Matrix"`⁵, then `"PhyreObject"` inline, and
+  re-pushed by `0x00684450`, `0x00684130` or `0x00682D20`⁶;
 - a userdata that is not one of the three pushes nothing and logs
-  `"Unsupported user data being copied between script contexts"`⁶;
-- an index past the top, whose type is -1⁷, is skipped with nothing logged⁸.
+  `"Unsupported user data being copied between script contexts"`⁷;
+- an index past the top, whose type is -1⁸, is skipped with nothing logged⁹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00682BAD` |
-| ² | `0x00811A70`, `0x00682BD8` |
-| ³ | `0x00682A10` |
-| ⁴ | `0x006828F0` |
-| ⁵ | `0x00682C88` |
-| ⁶ | `0x00682C9B` |
-| ⁷ | `0x00811A0B` |
-| ⁸ | `0x00682B3D` |
+| ¹ | `0x00682B5F`-`0x00682B8B`, `0x00682CA2`-`0x00682CB2` |
+| ² | `0x00682BAD` |
+| ³ | `0x00811A70`, `0x00682BD8` |
+| ⁴ | `0x00682A10` |
+| ⁵ | `0x006828F0` |
+| ⁶ | `0x00682C88` |
+| ⁷ | `0x00682C9B` |
+| ⁸ | `0x00811A0B` |
+| ⁹ | `0x00682B3D` |
 
 </details>
 
@@ -387,6 +430,20 @@ member function `0x00685980` at `+0x08`, and its address in record `+0x28`⁵.
 
 </details>
 
+`0x00685980(record, out)` calls the function at the record's `+0x18` itself when the state dword `+0x20` is 0 or 1 and
+sets the state to 3¹. Otherwise it calls `0x005CCB80(1)` until the state reads 3². It then copies the record's qwords `+0x00` and `+0x08` to `out` and returns `out`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0068598A`-`0x0068599B` |
+| ² | `0x006859A2`-`0x006859C0` |
+| ³ | `0x006859C2`-`0x006859D4` |
+
+</details>
+
 All of these write the engine's reflection tables through `0x00632960`, `0x00632A10` and `0x00632FB0`;
 no registrar calls the Lua interpreter. `0x00685AC0` then appends four library openers, `math` `0x00819410`, `bit32`
 `0x00818A40`, `string` `0x00817550` and `coroutine` `0x00815500`, with their names to the list at `0x02E41578` through
@@ -425,10 +482,16 @@ function or table where a script can reach it:
   pushed as a Lua function. No data word holds its address.
 - Its callers are `luaL_setfuncs`², the base library's `pairs` and `ipairs`³, `coroutine.wrap`⁴, `string.gmatch`⁵ and the `io` library's line iterator
  ⁶.
-- The package library calls it for its searchers table⁷, in its opener⁸ and in its
-  C-library loader, which pushes a function found with `GetProcAddress`⁹.
+- `luaL_setfuncs(L, list, nup)` first calls `0x00812890` with 502.0 and checks the stack for `nup + 0x14` slots with
+  `0x0080F420`, raising "stack overflow (%s)" with "too many upvalues" through `0x00812960` when there is no room
+ ⁷.
+  - For each entry it pushes the `nup` upvalues again with `0x00810730(L, -nup)`, makes the closure and stores it at
+    index `-(nup + 2)` under the name⁸. It ends in a jump to `0x00811130(L, -(nup + 1))`, which
+    drops the upvalues⁹.
+- The package library calls it for its searchers table¹⁰, in its opener¹¹ and in its
+  C-library loader, which pushes a function found with `GetProcAddress`¹².
 - The only global written from outside is `phyre_pscript`, a light userdata naming the running
-  `PScript`, set by `lua_setglobal`¹⁰ in the executor `0x00684F60`.
+  `PScript`, set by `lua_setglobal`¹³ in the executor `0x00684F60`.
 - `lua_settable` is used only on tables the array pushers have just created, and `lua_setmetatable`
   only on userdata just pushed.
 
@@ -443,10 +506,13 @@ function or table where a script can reach it:
 | ⁴ | `0x008151A4` |
 | ⁵ | `0x00815F8B` |
 | ⁶ | `0x00825FB4` |
-| ⁷ | `0x008288D9` |
-| ⁸ | `0x00828D6E` |
-| ⁹ | `0x00828C4C` |
-| ¹⁰ | `0x00810ED0` |
+| ⁷ | `0x008135B9`-`0x008135EF` |
+| ⁸ | `0x00813612`-`0x00813648` |
+| ⁹ | `0x00813666`-`0x00813675` |
+| ¹⁰ | `0x008288D9` |
+| ¹¹ | `0x00828D6E` |
+| ¹² | `0x00828C4C` |
+| ¹³ | `0x00810ED0` |
 
 </details>
 
@@ -519,6 +585,34 @@ The members below are the ones the code of this page's classes uses or the refle
 | `+0x99` | `u8[7]` | bytes99 | the bytes between the byte at `+0x98` and the handle at `+0xA0` of the handle wrapper at `+0x98`: the scheduler's slot 3 `0x00685DB0` passes `+0x98` to `0x005CD6D0` (`0x00685E82`-`0x00685E8C`), which clears the byte (`0x005CD6DE`) and closes the handle with CloseHandle (`0x005CD6E1`-`0x005CD6E5`); no registered member covers it (`0x00681350` registers the `0x2F8`-byte class at `0x006813A0`) |
 | `+0xA8` | `u8[1]` | byteA8 | the flag of the handle wrapper at `+0x98`: `0x005CD6D0` clears it after closing the handle (`0x005CD6EB`), reached from the scheduler's slot 3 `0x00685DB0` (`0x00685E8C`); no registered member covers it (`0x00681350` registers the `0x2F8`-byte class at `0x006813A0`) |
 | `+0xA9` | `u8[591]` | tailA9 | the rest of the scheduler up to its `0x2F8`-byte end: slot 3 `0x00685DB0` moves `+0xE0` past each entry whose dword `+0x08` is 0 or behind the dword `0x02E41060` as a wrapping 32-bit serial (the difference is negative, `0x00685EBE`-`0x00685EC1`), and repeats after Sleep(1) while a pass moved it and `+0xD8` and `+0xE0` still differ, so it can go on with the two different (`0x00685EA0`-`0x00685EE7`), then clears `+0xD8`, `+0xE0`, `+0xC0`, `+0xC8` and the dword at `+0xD0` (`0x00685EE9`-`0x00685EF9`); no registered member covers it (`0x00681350` registers the `0x2F8`-byte class at `0x006813A0`) |
+
+Before it closes the handle, slot 3 `0x00685DB0` empties two chains. Every record of the chain at `+0x40`, and then of
+the chain at `+0x30`, is unlinked, gets -1 in its dword `+0x20` and goes to `0x00680200(scheduler + 0x08, record)`¹. `0x006803D0(scheduler + 0x08)` follows².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00685DD2`-`0x00685E1B`, `0x00685E30`-`0x00685E77` |
+| ² | `0x00685E79`-`0x00685E7D` |
+
+</details>
+
+After the clears of `+0xC0` to `+0xE0` it releases two arrays. A count dword `+0x60` that is not 0 has its pointer
+`+0x68` passed to `0x00584730` when the pointer is not null and bit `0x80000000` of the count is clear, and both are
+zeroed¹. The count `+0x48` and the pointer `+0x50` go the same way through
+`0x00682D90(pointer, count)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00685EFC`-`0x00685F23` |
+| ² | `0x00685F26`-`0x00685F4E` |
+
+</details>
 
 ### Binding records
 

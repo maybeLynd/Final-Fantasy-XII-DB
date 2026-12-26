@@ -56,6 +56,21 @@ of the records at `[0x02EBF190] + 8`, or 0 when there is no such unit¹.
 
 </details>
 
+For any other unit `0x00305E70` walks the battle units `0x00321170(i)`, i from 0 below `0x00236850()`, and takes the first
+with the unit's own team byte `+0x54` and bit `0x8000` in its dword `+0x00`. The `+0x24` value is that unit's id
+`+0x08`, or 0 when no unit fits¹. When the unit found is the unit itself and its id differs
+from its `+0x24`, it copies its `+0x754` to `+0x750` first².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00305E9C`-`0x00305F02` |
+| ² | `0x00305EE9`-`0x00305EFC` |
+
+</details>
+
 A summoned Esper at 0 HP or below (a signed 32-bit test, `0x00310E5B`-`0x00310E5F`), or whose summoner is gone or
 down, is dismissed with `0x003138D0(0)` and nothing else runs¹. Then four gates skip to the tail, below²: the actor
 manager is not ready³, the battle or unit eligibility mask is set
@@ -101,11 +116,24 @@ Otherwise it builds a result with `0x00385DF0` and applies it with `0x003112F0(r
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | While the unit has Stop, every other status is skipped. | `0x00386CDE`-`0x00386CE5`, `0x00386E97`-`0x00386E9E` |
-| 2 | **The beat.** `+0x13C[s]` loses 10. While it stays above 0 nothing else happens; at 0 the beat fires and reloads to row `+0x09` × 30 × frame base. | `0x00386CEB`-`0x00386CF5`, `0x00386E74`-`0x00386E84` |
-| 3 | **The duration**, only for a status held in the timed word `+0x64` and not in `+0x3C`, whose row has a duration. `+0xBC[s]` loses 10; at 0 or below the status goes into the result's remove mask. | `0x00386E88`-`0x00386F55` |
+| 2 | **The beat.** `+0x13C[s]` loses 10. While it stays above 0 nothing else happens; at 0 or below the beat fires and reloads to row `+0x09` × 30 × frame base. The beat is read from the stats record and stored to the result's word `+0xDC[s]`. | `0x00386CEB`-`0x00386CF5`, `0x00386E74`-`0x00386E84`<br>`0x00386E84` |
+| 3 | **The duration**, only for a status held in the timed word `+0x64` and not in `+0x3C`, whose row has a duration. `+0xBC[s]` loses 10; at 0 or below the status goes into the result's remove mask.<br>• The count is read from the stats record and the lowered value stored to the result's `+0x5C[s]`.<br>• A row whose duration byte `+0x08` is `0xFF` loses nothing and adds no remove bit. | `0x00386E88`-`0x00386F55`<br>`0x00386EE4`-`0x00386EEC`<br>`0x00386EE0`-`0x00386EE7`, `0x00386F4F`-`0x00386F55` |
 
 The duration and beat are set when the status lands ([Gaining and losing statuses](status-changes.md)); their
 shipped values are on [Statuses](statuses.md). A status held in `+0x3C`, from gear, never runs out.
+
+Stop, too, is tested on what the unit had when the step began¹: in the
+step that ends Stop the other statuses still stand still. The timers of Paling, Magick Shield and White Wind have no
+such test and run on during Stop (`0x00385570`, [Battle buffs](battle-buffs.md)).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00386CD0`-`0x00386CE5`, `0x00386E91`-`0x00386E9E` |
+
+</details>
 
 ### What fires on the beat
 
@@ -125,6 +153,62 @@ so a Poison beat can finish a unit.
 | | Code |
 |---|---|
 | ¹ | `0x00386EF5`-`0x00386F0F` |
+
+</details>
+
+The test reads the count the unit had when the step began, not the one the step has just written¹. So the beat that brings the count from 1 to 0 does nothing yet; the next step,
+which finds 0 stored, asks for Stone or sets HP to 0 without waiting for another beat.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00386E3E`-`0x00386E43`, `0x00386EE4` |
+
+</details>
+
+The result bits behind the table:
+
+- Poison sets `+0x2C` bits `0x100` and `0x40`, subtracts the loss from `+0x24`, or 1 when the sixteenth is 0 or below,
+  and sets `+0x140` bit `0x4000`¹;
+- Sap sets `+0x2C` bit `0x100` and subtracts 1 from `+0x24`²;
+- Regen sets `+0x2C` bits `0x100` and `0x400` and adds its amount to `+0x24`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00386D9B`-`0x00386E2F` |
+| ² | `0x00386D89`-`0x00386D96` |
+| ³ | `0x00386D20`-`0x00386D3D` |
+
+</details>
+
+The Petrify and Doom step stores the lowered count to the result's `+0x5C[s]`, and the quarter beat is
+`0x003876D0(s) / 4`, taken when that stored count is 1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00386E3E`-`0x00386E6F` |
+
+</details>
+
+The two endings run in the duration step, so only for Petrify or Doom held in the timed word `+0x64` and not in
+`+0x3C`, when the count is 0 or below¹. Petrify sets bit `0x2` of the result's `+0x54`; Doom
+sets `+0x2C` bits `0x100` and `0x8` and stores 0 in `+0x24`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00386E88`-`0x00386EF3` |
+| ² | `0x00386EF5`-`0x00386F0F` |
 
 </details>
 
@@ -332,6 +416,20 @@ the clear ([Damage formula](../Damage-And-Battle-Formulas/damage-formula.md)); `
 
 </details>
 
+`0x0033CB10(unit)` sets bit `0x1` of `+0x1C` in the unit's record, chosen as above: the party record for a stats record
+whose byte `+5` is 0, otherwise the record of its battle unit's `+0xEA9`. The battle unit `0x0031B860` finds is kept in
+`0x02EBF188`¹. With no battle unit it does nothing².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0033CB3A` |
+| ² | `0x0033CB14`-`0x0033CB60` |
+
+</details>
+
 `BattleRuntimeUnitRecord` (`0x40` bytes, offsets from the start of the record):
 
 | Offset | Type | Name | Meaning |
@@ -346,8 +444,24 @@ the clear ([Damage formula](../Damage-And-Battle-Formulas/damage-formula.md)); `
 | `+0x14` | `u16` | healSteps | the out-of-combat healing counter (`0x003869A2`, `0x003869E0`, `0x00386A27`, `0x00386A2C`) |
 | `+0x16` | `u8[2]` | pad16 | written only by the clear `0x00386C62`; read by no instruction; nothing fixes its width |
 | `+0x18` | `f32` | walkLeft | the walk distance left after the last MP step: `0x002F9400` compares the new distance with it (`0x002F9474`) and stores what is left (`0x002F95A6`) (MP gain and cost) |
-| `+0x1C` | `u32` | circle | bit `0x1`: the unit joins the circling formation once KO'd, set by `0x0033CB10` (`0x0033CB60`) when action-timeline event 2 or 6 reaches a KO'd unit (`0x00325651`); bit `0x2`: it has reached its place (`0x0033DA73`); both read by the mode-2 movement `0x0033D890` (`0x0033D953`, `0x0033DA77`) (Battle locomotion) |
+| `+0x1C` | `u32` | circle | bit `0x1`: the unit joins the circling formation once KO'd, set by `0x0033CB10` (`0x0033CB60`) when action-timeline event 2 or 6 reaches a unit with KO, Stone or X-Zone while `0x00313F60` answers 0 (`0x003255E7`-`0x00325651`); bit `0x2`: it has reached its place (`0x0033DA73`); both read by the mode-2 movement `0x0033D890` (`0x0033D953`, `0x0033DA77`) (Battle locomotion) |
 | `+0x20` | `u8[32]` | pad20 | read and written by no function; nothing fixes its width |
+
+`0x002FA290(_, unit, arg)` answers 0 for a null unit or a null `arg`¹, when the unit has no
+record (party record absent and `0x0031B860` null, `0x002FA2AB`-`0x002FA2E4`) and when `0x00320A30(arg)` answers null². The bit index is byte `+0xEA9` of what `0x0031B860` gives for that answer, or the answer's byte
+`+4` when `0x0031B860` gives null³. It stores both `0x0031B860` results at `0x02EBF188`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002FA299`-`0x002FA2A5` |
+| ² | `0x002FA30D`-`0x002FA31D` |
+| ³ | `0x002FA31F`-`0x002FA34E` |
+| ⁴ | `0x002FA2E4`, `0x002FA334` |
+
+</details>
 
 </details>
 

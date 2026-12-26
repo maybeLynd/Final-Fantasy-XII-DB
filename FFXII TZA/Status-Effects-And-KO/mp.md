@@ -285,6 +285,7 @@ byte or without a stats record `+0x698`, and for one whose stats record has a bi
 </details>
 
 `0x00310DB0` writes the point with flags `0x90`, so the gain is neither shown nor reported¹.
+It makes that call on every step, also with an amount of 0².
 
 <details>
 <summary>Where in the code</summary>
@@ -292,6 +293,21 @@ byte or without a stats record `+0x698`, and for one whose stats record has a bi
 | | Code |
 |---|---|
 | ¹ | `0x003110C8`-`0x003110D7` |
+| ² | `0x003110C3`-`0x003110D7` |
+
+</details>
+
+The MP writer `0x00300CE0` makes its own tests, and a unit they refuse gets nothing¹. The
+distance for the point is already spent by then, and `0x00310DB0` does not give it back when the writer refuses the
+point or MP is full².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00300D46`-`0x00300D63` |
+| ² | `0x002F958B`-`0x002F95AE`, `0x003110DC` |
 
 </details>
 
@@ -440,7 +456,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00313F60`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x00253C70`](../Controls-And-Input/controls.md) (on controls) |
+| [`0x00313F60`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
 
 **Enemy spawning** (explained on [enemy spawning](../Enemy-Spawning/enemy-spawning.md), [frame update order](../Engine-Core/frame-update-order.md))
 

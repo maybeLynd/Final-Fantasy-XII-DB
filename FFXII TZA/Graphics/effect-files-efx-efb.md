@@ -123,6 +123,21 @@ The `0xB00` kinds, each built by the record store as `alloc(size)`, then `ctor`,
 | `0x58` | `0x20` | `0x00504170` | `0x00504230` |
 | `0x59` | `0x30` | `0x005042C0` | `0x00504350` |
 
+`0x00500B70(node, data)` stores two answers of `0x0020E620(0)` at `+0x00` and `+0x04`, 0 at `+0x08`, the data's first word
+at `+0x0C` and its bytes `+0x02` and `+0x03` at `+0x0E` and `+0x0F`¹. It clears bit `0x1` of
+the byte `+0xA3`, stores 0 in the qwords `+0xB0` and `+0xC0`, the byte `+0xA2`, the `0x80` bytes from `+0x148` and the
+qword `+0x10`, and ends in a jump to `0x00500AA0(node)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00500B80`-`0x00500BB1` |
+| ² | `0x00500BB6`-`0x00500BEA` |
+
+</details>
+
 The kind-`0x54` mesh record's layout is on [effect element types](effect-element-types.md). The
 case-by-case load and destroy arms are in [`effect-element-runtime-switch-family-record-store-5x.tsv`](effect-element-runtime-switch-family-record-store-5x.tsv).
 
@@ -285,6 +300,26 @@ An event's `start` and `end` are frames (`+8`, `+0x0C`), and `bytes` is its whol
 Subtype 2 is a command list for `0x003B8670`: `+0x10` is the command count, and each command at `+0x14` is 16 bytes,
 `u8` number, a byte the code does not read, `u16` frame and 12 bytes of `operands`.
 
+`0x003B8670(event, key, last frame, time)` answers 1 at once for a count of 0¹. It walks the
+commands in order and stops, answering 1, at the first whose frame is above the whole time², or
+at the end of the list³. When the whole time is not 0 it passes over a command whose frame is
+at or below the third argument, the frame the list was last run at⁴. A number of 0 or above
+`0x80` is passed over too⁵. An arm that has to wait ends the walk with an answer of 0⁶.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B8692`-`0x003B86B8` |
+| ² | `0x003B875D`-`0x003B8763` |
+| ³ | `0x003B88F8`-`0x003B890B` |
+| ⁴ | `0x003B8769`-`0x003B8771` |
+| ⁵ | `0x003B8777`-`0x003B877F` |
+| ⁶ | `0x003B97EA` |
+
+</details>
+
 #### Commands
 
 `effect-program-opcodes.tsv` gives each number's handler, the operands its code reads (also through a function it
@@ -297,6 +332,93 @@ Sounds come two ways. Command `0x1F` picks a bank slot, operand `+4`, or operand
 `0x003A6E60(2)` returns 1. It finds the kind-`0x59` record of that slot through `0x003AA280` and loads its `sabf` data
 through `0x002DF660`. All 292 slots are in their own stream. Commands `0x05` and `0x27` play a sound by id through
 `0x003B99D0`, and operand `+8` chooses the position it plays from.
+
+The handler has arms for 13 more numbers, through the index bytes `0x003B994C` and the offsets `0x003B9854`¹. Numbers `0x04`, `0x17` and `0x40` to `0x7F` share the arm that does nothing². Six
+arms work on a loaded effect file kept in a slot of the current instance `[0x02F97348]`, the dword `+0x110 + 4 x`
+operand `+4`; the five that read the slot do nothing when it is empty:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B8787`-`0x003B879B` |
+| ² | `0x003B88F4` |
+
+</details>
+
+- `0x0E`¹ stores `0x002FCBF0(operand +8)` in the slot.
+- `0x0F`² waits, answering 0, until `0x002FCA00(slot)` is 2.
+- `0x10`³ waits the same way, then plays the slot with `0x002FCCC0`: on the instance's owner dword `+8` and
+  its targets `+0x10`, or on `0x02096A20` and the list `0x02096A24` when bit `0x200` of word `+0x378` is set, with the
+  instance's count byte `+0x372` in both cases⁴.
+- `0x11`⁵ waits until `0x002FCA00(slot)` is 3, then calls `0x002FD0C0(slot, operand +8)`.
+- `0x12`⁶ waits until `0x002FCA00(slot)` is 0 or 5.
+- `0x13`⁷ releases the slot with `0x002FC340` and stores 0 in it.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B8B55` |
+| ² | `0x003B8B7D` |
+| ³ | `0x003B8BF1` |
+| ⁴ | `0x003B8C18`-`0x003B8C63` |
+| ⁵ | `0x003B8C77` |
+| ⁶ | `0x003B8CC6` |
+| ⁷ | `0x003B8BB3` |
+
+</details>
+
+`0x14`¹ takes one off the instance's word `+0x3AA` per run and goes on to the next command. When the word
+is 0 it first loads it with `((word +0x378 >> 4) & 0xF) * [0x01DFE0B4]`, the word `0x01DFE0B4` taken as 1 when
+`0x001EDDA0()` is non-zero. If the word is still 0 it sets the instance's byte `+0x370` to 5, adds 2.0 to the current
+track's time `+0x0C` and answers 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B8D04` |
+| ² | `0x003B8D0B`-`0x003B8D7B`, `0x003B97C3`-`0x003B97EA` |
+
+</details>
+
+Four arms use the owner's record, `0x003326C0` of the low word of `0x003A3FD0(-1)`, and do nothing when either lookup
+fails:
+
+- `0x15`¹, with operand `+4` at 0, waits until `0x004231E0(record)` is non-zero.
+- `0x16`², with operand `+4` at 0, waits the same way and then calls `0x00424040(record)` unless
+  `0x00423190(record)` is non-zero.
+- `0x20`³ calls `0x0046CC20(record, operand +4)`.
+- `0x28`⁴ calls `0x003B3C00(dword +0x288 of the record, operand +4)` unless that dword is -1.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B8D80` |
+| ² | `0x003B8DCB` |
+| ³ | `0x003B9172` |
+| ⁴ | `0x003B936B` |
+
+</details>
+
+`0x2E`¹ clears bit `0x2` of the instance's word `+0x36A`, and `0x30`² sets bit `0x4` of that
+word and calls `0x003BA150` with the float operand `+4`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B9516` |
+| ² | `0x003B952E` |
+
+</details>
 
 #### Expressions
 
@@ -330,8 +452,9 @@ them by definition type or emitter. A field with two forms was reached by more t
 that type's methods, and the reader table has each site.
 
 A field the load function reaches only under a condition is read only when the record's own bytes meet it. Type 2's
-colour at `+0x190` needs byte `+0x4E` to be 1¹. One record is long enough to hold that colour and has
-another byte there, so its four fields are left out.
+colour at `+0x190` needs byte `+0x4E` to be 1¹. Before it, `0x00538AB0(record, base)` runs `0x00500470`, then
+`0x0042FCF0` on `+0x80`, `0x00430AF0` on `+0xD0` and `+0x110` and `0x004304F0` on `+0x150` and `+0x170`, each with `base`². The dwords `+0x188` and `+0x18C` take `0x0020E620` of the answers of
+`0x003AA280(0, 0x50, byte +0x184)` and `0x003AA280(0, 0x51, byte +0x185)`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -339,6 +462,20 @@ another byte there, so its four fields are left out.
 | | Code |
 |---|---|
 | ¹ | `0x00538B48` |
+| ² | `0x00538ABF`-`0x00538B05` |
+| ³ | `0x00538B0A`-`0x00538B4C` |
+
+</details>
+
+It answers the address `record + 0x1D0`¹. One record is long enough to hold that colour and has
+another byte there, so its four fields are left out.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00538B62` |
 
 </details>
 
@@ -635,10 +772,15 @@ page, and what the records do is on [effect element runtime](effect-element-runt
   and has arms for types that no shipped stream carries.
 - `0x101` and `0x102`: make a fixed instance current (`0x0024ED80`: `[0x02096B98]` for `0x101`, `[0x02096C70]` for `0x102`),
   clear `0x02096BA4` or `0x02096B40` respectively² and go to `0x003EE3B0` or
-  `0x003EE260`. For a `0xB00` chunk these write the key word 1 or 2 (`0x101` also adds 1 to the slot
+  `0x003EE260`.
+  - For a `0xB00` chunk these write the key word 1 or 2 (`0x101` also adds 1 to the slot
   byte) and call the second record store `0x003AA470`³.
-- `0x103`: clears both `0x02096B40` and `0x02096BA4`⁴; only type `0x4000` is passed on, its body
-  at `+8` going to `0x0016D680`⁵.
+  - Both read the chunk type from the word `+0x02` and take the body at `+0x08`. For type `0x540` they copy the body's
+    first dword, replace its low word with 1 or 2 and pass the copy to `0x003A9E00`⁴.
+  - `0x003EE3B0` passes the body of a type `0x2000` chunk to `0x0016D680`, and `0x003EE260` that of a type `0x3000` chunk
+   ⁵. Every other type does nothing.
+- `0x103`: clears both `0x02096B40` and `0x02096BA4`⁶; only type `0x4000` is passed on, its body
+  at `+8` going to `0x0016D680`⁷.
 - Any other flag: the chunk is dropped.
 
 <details>
@@ -649,8 +791,10 @@ page, and what the records do is on [effect element runtime](effect-element-runt
 | ¹ | `0x003EDA78`-`0x003EDAAD` |
 | ² | `0x003EE378`, `0x003EE350` |
 | ³ | `0x003EE3E1`-`0x003EE3EF`, `0x003EE291`-`0x003EE29C` |
-| ⁴ | `0x003EE313`, `0x003EE319` |
-| ⁵ | `0x003EE324`-`0x003EE338` |
+| ⁴ | `0x003EE3F9`-`0x003EE40E`, `0x003EE2A6`-`0x003EE2BB` |
+| ⁵ | `0x003EE3CC`-`0x003EE3D7`, `0x003EE27C`-`0x003EE287` |
+| ⁶ | `0x003EE313`, `0x003EE319` |
+| ⁷ | `0x003EE324`-`0x003EE338` |
 
 </details>
 
@@ -690,6 +834,9 @@ slots), each zeroed; `0x003A76F0` empties the `0x600` table `[0x02EBEFA8]` (256 
 
 The `0x600` arm resets the 29 slots at `+0x2C` only for a new record¹; an existing
 record keeps its slots, where the run-path handler `0x003A79C0` resets them every time.
+`0x00333BB0` also stores 0 in the bytes `+0x00` to `+0x09`, the qwords `+0x18` and `+0x20` and the dword `+0x28`, clears
+bits `0x3` of the byte `+0x16` and stores 1 in the byte `+0x15`²; each of the 29 slots from
+`+0x2C` takes the answer of `0x0020E620(0)`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -697,6 +844,8 @@ record keeps its slots, where the run-path handler `0x003A79C0` resets them ever
 | | Code |
 |---|---|
 | ¹ | `0x00333BB0` |
+| ² | `0x00333BC0`-`0x00333BD9` |
+| ³ | `0x00333BE0`-`0x00333BF1` |
 
 </details>
 
@@ -1001,7 +1150,10 @@ and stores 0 in `0x02F8F220`².
 
 `0x0026FAD0(channel, slot, …)` does nothing until a bank is loaded, or when an instance for the
 channel already exists (`0x0024F680`, which compares only the channel word `+0x04` of the kind-2 instances, not the
-manager word `+0x06`). Otherwise, with arena 8 selected (`0x0026FB22`, popped at `0x0026FB4B`), it walks the rows with
+manager word `+0x06`; it answers 0 for a null key and for a channel with no instance, otherwise the first instance of
+`0x020910F0[key byte +0x00]`, walked through `+0x348`, whose word `+0x04` equals the key's, `0x0024F683`-`0x0024F6B4`).
+
+Otherwise, with arena 8 selected (`0x0026FB22`, popped at `0x0026FB4B`), it walks the rows with
 `0x0026F470(rows [0x02F8F228], count [0x02F8F23A], type 2, channel, slot, manager)`¹.
 
 <details>
@@ -1037,6 +1189,35 @@ whose `u16 +0x04` equals the id, and it clears bits `0x4` and `0x8` of the chann
 | | Code |
 |---|---|
 | ¹ | `0x02F8F238` |
+
+</details>
+
+`0x0024DB80(request)` returns at once for a null request¹. For each matching instance it joins the
+neighbours through `+0x348` and `+0x350`, the list head `0x020910F0[kind]` taking the next when there is no previous². It then stores the instance at `0x02F97348` and the addresses of its `+0x120`, `+0x130` and
+`+0x1B8` at `0x02EBEF98`, `0x02EBEFB0` and `0x02EBEF88`, with `0x003A81E0`, `0x003A72E0` and `0x003A8D70` called after each of the
+three³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024DB83` |
+| ² | `0x0024DBE5`-`0x0024DC12` |
+| ³ | `0x0024DC19`-`0x0024DC54` |
+
+</details>
+
+A pointer at the instance's `+0x380` that is not null is kept in the table `0x02091950` at the index in the word
+`0x0209216A`, which then becomes `index + 1`; with the word at `0x100` or above the pointer goes to `0x00182CA0`¹. The instance is freed with `0x003697F0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024DC59`-`0x0024DC84` |
+| ² | `0x0024DC8B`-`0x0024DC8E` |
 
 </details>
 
@@ -1300,6 +1481,19 @@ outlives the block it reads from.
 | | Code |
 |---|---|
 | ¹ | `0x003783E0`-`0x003783FF` |
+
+</details>
+
+`0x0026F420` first calls `0x0024C460(2)`¹ and then clears bit `0x8` of the 64 channel bytes from
+`0x02F8F23C` with the mask `0xF7`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026F424`-`0x0026F429` |
+| ² | `0x0026F42E`-`0x0026F466` |
 
 </details>
 

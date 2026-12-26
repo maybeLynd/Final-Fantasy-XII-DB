@@ -59,7 +59,7 @@ by the byte `0x02CACCA0`, it:
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | allocates a `0xE0`-byte object into `0x01F7F5B8` and creates the synchronisation object at `0x02D3E880`; `0x00210EC0` allocates, and a null result is stored without running the constructor `0x0062EA20`. The stub `0x005C5230` is called between the two, and its 0 lets the set-up go on; | `0x0062EA20`<br>`0x00677450`<br>`0x005A0901`<br>`0x005A090E`<br>`0x005A0920` |
+| 1 | allocates a `0xE0`-byte object into `0x01F7F5B8` and creates the synchronisation object at `0x02D3E880`; `0x00210EC0` allocates, and a null result is stored without running the constructor `0x0062EA20`. The stub `0x005C5230` is called between the two, and its 0 lets the set-up go on.<br>• `0x00677450` answers `0x16` and makes no call when the byte at `0x02D3E880` is already set; otherwise it ends in a jump to `0x005CD0A0(0x02D3E880)`, whose answer is its own; | `0x0062EA20`<br>`0x00677450`<br>`0x005A0901`<br>`0x005A090E`<br>`0x005A0920`<br>`0x00677450`-`0x00677466` |
 | 2 | registers the core reflected types: a run of calls, ten of whose results go to the name intern `0x006388C0`; |   |
 | 3 | walks the list from `0x02CACC90`, calling each module's init with the module object; a non-zero result is returned at once, so the modules after it never start; |   |
 | 4 | registers more core types, calibrates the timers and stores the start time in `0x02CB60E8`; a non-zero result from `0x00686C40` or `0x005CC980` is returned at once, and the start time is the clock `0x005CC930`'s reading; | `0x00686C40`<br>`0x005CC980`<br>`0x005A0A54`, `0x005A0A61`<br>`0x005A0A63`, `0x005A0A68` |
@@ -446,6 +446,48 @@ class's loaded list, is `0x006C4CD0`, which jumps to `0x006C68B0`. That function
 |---|---|---|---|---|---|
 | `0x02E5ACF0` | `u8` | 0 | set to 1 each time `0x006C68B0` runs | `0x006C68B0` (`0x006C68BE`) | no reader: no RIP-relative, image-base-relative or disp32 reference outside the store names it |
 
+The initialiser `0x001678D0` runs the registrar `0x006C4EC0` on the descriptor `0x02E5AE00`, clears bit `0x2` of its flags
+`0x02E5AEFC`, stores the vtable `0x00D85518` and files the exit handler `0x008B6B00` through `0x00808B90`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001678D4`-`0x00167900` |
+
+</details>
+
+Besides the bounds and the qword store of 1000.0 at `+0x34`, the constructor `0x006C5180` sets the dword `+0x20` to 0
+and then 1, clears the dword `+0x28`, and stores 1.0 at `+0x30`, the pointers `0x01F323A8` at `+0x40` and `0x01F323F0` at
+`+0x48`, 0 in the dword `+0x50` and the qword `+0x58`, and 1 in the byte `+0x60`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006C51AF`-`0x006C51EF` |
+
+</details>
+
+`0x006C68B0(list)` takes n from the dword `0x01F2EEA0`, which is 1 in the file, and sets the byte `0x02E5ACF0`. With n at 1
+or 0 it answers 0¹. Otherwise a null buffer `+0x68` answers 7². For each
+of the `+0x70` objects, the first at `+0x58` and each next one the dword at `[list + 0x50] + 0x38` bytes on, it calls
+`0x006C7D00(object + 0x20, buffer, n)`, zeroes n dwords at the buffer and moves the buffer on past them; then it answers
+0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006C68B8`-`0x006C68D7` |
+| ² | `0x006C68DD`-`0x006C68E6` |
+| ³ | `0x006C68F1`-`0x006C6962` |
+
+</details>
+
 ### The default class layout interface
 
 `0x01F2E0D0` is the one shared `Phyre::PClassLayoutInterface` (vtable `0x00D26BE0`, RTTI
@@ -477,6 +519,22 @@ pointer with it⁶.
 | ⁴ | `0x005A3E6A`, `0x005D18DA`, `0x006CEE6A`, `0x006D9E4A` |
 | ⁵ | `0x005FD3AD` |
 | ⁶ | `0x00639D30`, `0x00639D35` |
+
+</details>
+
+All four `PDeleteChildrenVisitor` users build the visitor on the stack, the vtable `0x00D2D310` and the interface
+`0x006372B0()` answers, call slot `+0x78` of their first argument with (first argument, second argument, visitor) and
+answer 1¹. `0x005D18C0` then also frees the array
+`+0x18` of its second argument through `0x005F03A0`, with the count `+0x10`, when bit `0x80000000` of that count is
+clear, and zeroes both².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005A3E6A`-`0x005A3E92`, `0x006CEE6A`-`0x006CEE92`, `0x006D9E4A`-`0x006D9E72` |
+| ² | `0x005D1902`-`0x005D1923` |
 
 </details>
 
@@ -576,6 +634,22 @@ nothing.
 (`0x005F07A0`-`0x005F07B1`, compared unsigned) and files each record under its number. The `PRendering` shutdown
 `0x00610630` clears both and empties `0x02CB6780`.
 
+`0x00610630` runs, in order, `0x006803D0` and `0x00680210` on the pool `0x005FCFB0()` answers, `0x005FDDF0`, `0x005FDD40`,
+`0x005FE200`, and `0x005CD6D0` on the lock `0x005FCF20()` answers¹. It then zeroes the count
+`0x02CB635C`, runs `0x0063DE00(0x02CB6780, 0, 0)`, clears the byte `0x02CB6358`, runs `0x0062D740` and answers 0². `0x0063DE00(array, a, b)` only stores `a` in the dword `+0xE0` and `b` in the dword `+0xE4` of
+the array, here `0x02CB6860` and `0x02CB6864`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00610634`-`0x00610665` |
+| ² | `0x0061066D`-`0x00610691` |
+| ³ | `0x0063DE00`-`0x0063DE06` |
+
+</details>
+
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
 | `0x02CB635C` | `u32` | 0 (zero-filled tail of `.data`) | the number of records on the render-pass list | `0x005FD560` (`0x005FD5BE`); `0x00610630` (`0x0061066D`, 0) | `0x005F0720` (`0x005F0734`, `0x005F078F`, `0x005F07A5`, `0x005F07F4`) |
@@ -597,6 +671,37 @@ The `PRendering` init calls `0x005FD2A0(0x40)`¹ after `0x0062D0D0`.
 It points an array at the 23
 parameter records of `0x18` bytes at `0x02CB7DA0` that `0x00162B30` builds, names them from the table `0x00D3EB30`, measures one block of them with `0x005FD700`, and allocates that many blocks and
 that many constant-buffer objects.
+
+`0x005FD700(kind, records, count, out, extra)` fills a local array through `0x00607990(array, records, count, extra)` and
+then `0x00609BF0(array, kind)`; a non-zero answer of either is returned¹. Otherwise each of the
+count records of `0x18` bytes takes its word `+0x10` from word `+0` of its 12-byte entry in the array, and its word
+`+0x12` becomes `(old & 0xE000) | w`, w being the entry's word `+2`². A record past the array's
+count gets a null entry pointer, with no test before the read³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005FD72C`-`0x005FD766` |
+| ² | `0x005FD790`-`0x005FD7BE` |
+| ³ | `0x005FD790`-`0x005FD7A1` |
+
+</details>
+
+The dword after the array's pointer goes to `out`, also for a count of 0, and the answer is 0¹.
+On every path the array's buffer is freed through `0x00584730` when bit `0x80000000` of its count is clear and the
+pointer is not null².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005FD7CC`-`0x005FD7D3` |
+| ² | `0x005FD7D5`-`0x005FD7EA` |
+
+</details>
 
 The 23 names, in order: `EyeDirWS`, `EyePosWS`, `Proj`, `View`, `ViewInv`, `ViewInvTranspose`, `ViewProj`, `NearFarPlane`, `NearTimesFarPlane`, `FarMinusNearPlane`, `FarMinusNearInv`, `AspectRatio`, `ViewportWidthHeight`, `ViewportWidthHeightInv`, `ScreenWidthHeight`, `ScreenWidthHeightInv`, `GlobalAmbientColor`, `Time`, `DitherNoiseTexture`, `LowResDepthTexture`, `RWDeferredLightBuffer`, `RWCapturedTriangleBuffer`, `SceneWideParameterConstantBuffer`.
 
@@ -694,7 +799,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00584740`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation) | is called by | [`0x002125A0`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x00225C40`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x006794D0`](../Sound-And-Music/sound-engine.md) (on sound engine) |
+| [`0x00584740`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation) | is called by | [`0x002125A0`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x00225C40`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x006794D0`](../Sound-And-Music/sound-engine.md) (on sound engine) |
 | [`0x005CC930`](phyre-modules.md) | is called by | [`0x00223190`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00224570`](../Sound-And-Music/audio-manager.md) (on audio manager) |
 
 **Engine core** (explained on [game application](../Engine-Core/game-application.md))

@@ -1924,7 +1924,8 @@ unlinks the free list's first puppet record and pushes it on the bound list at `
 It stores the manager in the puppet record's byte `+0x41`, 1 in its byte `+0x40` and the entry at `+0x18`, adds one to
 the entry's reference count `+0x1C` and clears its pending-release bit (`+0x18` bit `0x4`)¹.
 The puppet record's dword `+0x10` takes `0x002ED4E0(entry dword +0x10, x, y)`, called while `0x01F7F508` holds the entry's
-id `+0x14`².
+id `+0x14`². `0x002ED4E0` passes its first argument zero-extended to `0x0042FB80`, leaves the other
+arguments as they came, and returns the 16-bit answer sign-extended³.
 
 <details>
 <summary>Where in the code</summary>
@@ -1933,6 +1934,7 @@ id `+0x14`².
 |---|---|
 | ¹ | `0x003EB2B4`-`0x003EB2D7` |
 | ² | `0x003EB2DB`-`0x003EB2EF` |
+| ³ | `0x002ED4E4`-`0x002ED4EB` |
 
 </details>
 

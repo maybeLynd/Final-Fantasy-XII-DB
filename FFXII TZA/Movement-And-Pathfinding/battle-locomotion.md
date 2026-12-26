@@ -590,6 +590,24 @@ normalises it, leaving zero for a vector within `1e-6` of zero, and `0x00202FE0`
 
 </details>
 
+Each takes `(dest, source, angle)`, copies the `0x40` bytes, takes `c = cosf(angle)` and `s = sinf(angle)` and jumps
+to the turn¹. The turn rewrites each of the four rows `(x, y, z, w)`, leaving `w`:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00202F37`-`0x00202F5F` |
+
+</details>
+
+```python
+about y   0x00217880   x' = x*c + z*s    z' = z*c - x*s
+about x   0x00217790   y' = y*c - z*s    z' = y*s + z*c
+about z   0x00217970   x' = x*c - y*s    y' = x*s + y*c
+```
+
 `0x00468700(v)` is the pitch of a vector: 0 when 0.01 is above its y and that y is above -0.01¹.
 Otherwise it makes two copies of `v` with x and z exchanged, `(z, y, x, 1.0)` and `(z, 0, x, 1.0)`, passes each to
 `0x00469320(copy)`, takes `c = 0x00202D20(first, second)`, the sum of the three float products, and answers `0x0046F460(c)`,
@@ -632,6 +650,28 @@ When those two differ by more than
 direction: unless a live memory already lies 130 degrees or more from byte `+0x2C`, the first free
 memory takes `+0x2C` with a life of 5 solves. A move more than 30 degrees from `+0x2E` shifts it
 into `+0x2D` and stores the new bearing.
+
+The headings are bytes of 256 steps a turn: a byte `b` reads as `b * pi / 128`, less `2 * pi` when that is above pi¹, and a bearing `a` is stored as `trunc(a * 128 / pi)` plus 256 when negative and capped at 256
+(`0x0033BA2F`-`0x0033BA4F`, the cap at `0x0033BA4C`). Each memory is a direction byte with a life: `+0x2F` with `+0x31`, and
+`+0x30` with `+0x32`². The move is taken from the point (`+0x24`, 0, `+0x28`) to the context's
+position, whose x and z then replace it³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0033B7C6`-`0x0033B7E4` |
+| ² | `0x0033B8C6`-`0x0033B9AF` |
+| ³ | `0x0033B755`-`0x0033B7C3` |
+
+</details>
+
+```python
+reversing = |wrap(+0x2D - +0x2E)| > pi/2  and  |wrap(+0x2E - bearing)| > pi/2
+blocked = some live memory k with |wrap(memory k - +0x2C)| >= 2.26892805      (130 degrees)
+turned = |wrap(+0x2E - bearing)| > pi/6
+```
 
 ### The flier's pitch and the look-ahead point
 
@@ -744,6 +784,25 @@ is the terrain height plus the step scale for a flier, else the unit's own.
 
 </details>
 
+`0x00469410(A, B, w, P)` asks whether `P` lies near the segment from `A` to `B`. The parameter along the segment is
+taken over all three axes, the distance over x and z only¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00469410`-`0x0046953C` |
+
+</details>
+
+```python
+r = w + P[+0x10]
+t = ((A - P) . (A - B)) / |A - B|^2              x, y and z
+Q = A when t < 0,  B when t > 1.0,  else A + t * (B - A)
+answer 1 when (Q.x - P.x)^2 + (Q.z - P.z)^2 < r^2, else 0
+```
+
 ### The definition modes and the circling formation
 
 `0x0033A240(block)`, run from the per-unit frame `0x00233F70`¹ and from `0x00308610`, gives an
@@ -774,7 +833,7 @@ record's byte `+0x05` is 0, and otherwise `0x0208DE80` indexed by the byte `+0xE
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | a circling unit runs `0x00337C10` while `0x022C7D04` bit `0x1` is clear: the first in a frame when a mode-5 enemy exists, every one when none does (the bit is set only once it is found, `0x00337CB4`, `0x00337D6D`). `0x00337C10` counts the KO'd mode-2 enemies into `0x022C7CEB`, finds an enemy of mode 5 (the last one in the unit table) and advances the shared angle `0x022C7CE0` by `0x02EC0F84`, wrapped by `0x0033CB70`; | `0x00337CBA`-`0x00337CD6` |
-| 2 | `0x00337C10` also samples the centre `0x022C7CF0` from that enemy's position: on a call with the counter `0x022C7D00` at 0, which starts counting when the enemy moves (speed `+0x158` non-zero); then, from the tenth call on, on every call until a call finds it stopped and resets the counter; it sets `0x022C7D04` bit `0x1`; |   |
+| 2 | `0x00337C10` also samples the centre `0x022C7CF0` from that enemy's position and sets `0x022C7D04` bit `0x1`. With the enemy moving all the time it samples on its first call and again from the eleventh call on:<br>• counter `0x022C7D00` at 0: it samples, and the counter becomes 1 when the enemy moves (speed `+0x158` not 0.0);<br>• counter below 10, signed, and not 0: it adds 1 and does not sample;<br>• counter 10 or above: it samples, and the counter becomes 0 when the enemy stands still; | `0x00337CCF`-`0x00337D6D` |
 | 3 | each circling unit takes the next place `0x022C7CE9`: its goal `+0x20` is 1.0 from the centre at the angle `0x022C7CE0 + place * 2pi / count` (0 apart with fewer than two), its y replaced by the context's step scale `+0xC0` plus 3.2, and the block's step scale `+0x108` becomes 1.5; |   |
 | 4 | within 0.1 of the goal the slot record's `+0x1C` bit `0x2` is set; until then the speed is `3.0 / (30 * [0x01DFE0B8])`, after it the distance capped at `7.0 / (30 * [0x01DFE0B8])`; |   |
 | 5 | the desired heading and pitch aim at the goal and the limited heading faces the centre. | `0x004687F0`, `0x00468700` |
@@ -2158,6 +2217,19 @@ when that is 0 or below; a counter of 0 or below takes the centre¹.
 | | Code |
 |---|---|
 | ¹ | `0x00337E4D`-`0x00337EAC` |
+
+</details>
+
+The mode-2 sampler `0x00337C10` uses the same counter byte with its own rules. A value of `0xFF` left here becomes 0 on
+its next call, which does not sample¹. A value of 15 left here makes that call sample².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00337D65`-`0x00337D67` |
+| ² | `0x00337D21`-`0x00337D45` |
 
 </details>
 

@@ -103,7 +103,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00263C20`](glossary.md) Actor runtime: get class nibble | is called by | [`0x0030AB40`](../Battle-Actions/action-range.md) Battle target: classify relationship class (on action range) |
-| [`0x00301AD0`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Ai order: evaluate target selector (on enemy order sets) | calls | [`0x003093D0`](../Battle-Actions/action-list.md) Battle action: get subtype3 field22 or ffff (on action list)<br>[`0x0030AB40`](../Battle-Actions/action-range.md) Battle target: classify relationship class (on action range)<br>[`0x0030B9B0`](../Enemy-AI-And-Gambits/enemy-order-sets.md) (on enemy order sets)<br>[`0x0031C500`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Battle action: compute active target status intersection (on enemy order sets) |
+| [`0x00301AD0`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Ai order: evaluate target selector (on enemy order sets) | calls | [`0x003093D0`](../Menus-And-HUD/battle-menu.md) Battle action: get subtype3 field22 or ffff (on battle menu)<br>[`0x0030AB40`](../Battle-Actions/action-range.md) Battle target: classify relationship class (on action range)<br>[`0x0030B9B0`](../Enemy-AI-And-Gambits/enemy-order-sets.md) (on enemy order sets)<br>[`0x0031C500`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Battle action: compute active target status intersection (on enemy order sets) |
 
 **Gameplay** (explained on [item and ability ids](item-and-ability-ids.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md), [enemy order sets](../Enemy-AI-And-Gambits/enemy-order-sets.md), [identifier spaces](identifier-spaces.md))
 
@@ -111,7 +111,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00301AD0`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Ai order: evaluate target selector (on enemy order sets) | calls | [`0x00309EC0`](../Enemy-AI-And-Gambits/gambit-conditions.md) (on gambit conditions)<br>[`0x00316CF0`](../Enemy-AI-And-Gambits/gambits.md) Battle target buffer: reset preserving flag0 (on gambits)<br>[`0x0031EA90`](../Menus-And-HUD/status-and-equip-screen.md) Battle definition: get runtime category by selector (on status and equip screen)<br>[`0x00321320`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Battle unit: get primary formula resource byte26 (on enemy order sets)<br>[`0x00322C50`](item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) |
+| [`0x00301AD0`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Ai order: evaluate target selector (on enemy order sets) | calls | [`0x00309EC0`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x00316CF0`](../Enemy-AI-And-Gambits/gambits.md) Battle target buffer: reset preserving flag0 (on gambits)<br>[`0x0031EA90`](../Menus-And-HUD/status-and-equip-screen.md) Battle definition: get runtime category by selector (on status and equip screen)<br>[`0x00321320`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Battle unit: get primary formula resource byte26 (on enemy order sets)<br>[`0x00322C50`](item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) |
 
 **Movement and pathfinding** (explained on [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md), [bestiary](../Enemy-Spawning/bestiary.md))
 
@@ -143,7 +143,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00263C20`](glossary.md) Actor runtime: get class nibble | is called by | [`0x002734F0`](glossary.md)<br>[`0x0027D330`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x002BF0E0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002C7660`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x00322A80`](../Battle-Actions/target-selection.md) (on target selection)<br>[`0x003C5130`](../Characters-And-Objects/battle-units.md) (on battle units)<br>[`0x003C8B70`](../Menus-And-HUD/menus.md) (on menus) |
+| [`0x00263C20`](glossary.md) Actor runtime: get class nibble | is called by | [`0x002734F0`](glossary.md)<br>[`0x0027D330`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x002BF0E0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002C7660`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x00322A80`](../Battle-Actions/target-selection.md) (on target selection)<br>[`0x003C5130`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x003C8B70`](../Menus-And-HUD/menus.md) (on menus) |
 
 **World, areas and travel** (explained on [enemy spawning](../Enemy-Spawning/enemy-spawning.md), [force fight mode](force-fight-mode.md))
 

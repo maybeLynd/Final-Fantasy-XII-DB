@@ -36,7 +36,7 @@ has 98 call sites in 66 functions; the float thunk 9 call sites in one function.
 | HP and MP growth bonus on a level-up | `0x002F9A60`, `0x002F9B20` | `0x002F9AD3`, `0x002F9B8C` |
 | trap arming, the walk `0x003EC630` tail-jumps to (`0x003EC679`; [traps](../World-Areas-And-Travel/traps.md)): each of the first `min(count, 32)` records of the bound trap table (`0x002641B0`, `0x002FA765`; `0x002FA788`-`0x002FA797`) is armed and its marker placed (`0x002FA841`) when `draw % 100 <` record byte `+5`, unless its story flag `0x0032AA60(record byte +4)` is set (a flag id `0xFF` skips the test, `0x002FA7EC`) | `0x002FA740` | `0x002FA7FC` |
 | treasure chest presence ([reward verbs](../Scripts-And-Script-Commands/reward-verbs.md)): no chest when the opened flag `0x0032AA60(record byte +9)` is 1; otherwise a chest when `draw % 100 <` record byte `+10`, both outcomes recorded through `0x002FB430` (`0x002FAF27`, `0x002FAF3F`) | `0x002FAED0` | `0x002FAEF2` |
-| chest contents: gil or item (`draw % 100 >= row byte +11` is item), which of two items (`draw % 100 < 50`, or `< 95` with bit `0x2` of the augment layer bytes `+0x6B` or `+0x7B`, augment 25 (Treasure Hunter)), and the gil amount `draw % n + 1` when row byte `+8` has bit `0x40` | `0x002FAFD0` | `0x002FB01D`, `0x002FB082`, `0x002FB0AD` |
+| chest contents: gil or item (`draw % 100 >= row byte +11` is item), which of two items (`draw % 100 < 50`, or `< 95` with bit `0x2` of the augment layer bytes `+0x6B` or `+0x7B`, augment 25 (Treasure Hunter)), and the gil amount `draw % n + 1` when row byte `+8` has bit `0x40` and the gil word `n` is not 0. The item draw is made before the leader's augment is tested and even for an empty item word | `0x002FAFD0` | `0x002FB01D`, `0x002FB082`, `0x002FB0AD` |
 | trap trigger near a unit ([traps](../World-Areas-And-Travel/traps.md)): `draw % 100 < 75` picks word `+6` else `+8` of the trap record | `0x002F8060` | `0x002F8218` |
 | script verb `rand` (`0x28`): the raw draw | `0x00355140` | `0x00355149` |
 | script verb `rand_29` (`0x29`, one argument `n`): `(draw × n) >> 32` | `0x00354BF0` | `0x00354C08` |
@@ -134,6 +134,18 @@ draws twice with amplitude 0.3), effect parameters and the script-side effect ve
 |---|---|
 | ¹ | `0x003014C0`, `0x00301830`, `0x003087E0`, `0x00308EC0` |
 | ² | `0x002F8A14`, `0x002F8B43` |
+
+</details>
+
+- A trap or a chest whose flag test passes makes its draw even with a chance of 0 or 100. The all-zero record of 246
+  trap tables therefore uses one draw each time the walk runs while its flag 0 is clear¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002FA7FC` |
 
 </details>
 

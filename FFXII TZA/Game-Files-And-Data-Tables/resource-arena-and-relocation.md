@@ -49,6 +49,64 @@ the arena's bit in the enabled mask `0x022D89B8` and writes the heap's first fre
 
 </details>
 
+`0x00369D30` returns at once for an arena number above 14¹. While no arena is enabled (mask `0x022D89B8` = 0)
+it first resets the shared state: the current arena `0x022D89BC` = this arena, `0x022D8E28` = 0, the qwords `0x022D89C8` and
+`0x022D89C0` = 0, the fifteen bytes at `0x022D89A8` = 0 to 14, the category `0x022D8E18` = `0xFF`, the tag `0x022D8E1C` = 0
+and the qwords `0x022D8E20` and `0x022D8E10` = 0². It then sets the arena's bit in the mask³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00369D47` |
+| ² | `0x00369D73`-`0x00369DC5` |
+| ³ | `0x00369DCC`-`0x00369DE7` |
+
+</details>
+
+The name header is the buffer's first `0x40` bytes, zeroed and then given the text `TKMALLOC EXECSPACE=%02d/` with the
+arena number through `0x0017D2E0`¹. With a slot count the slot table is at `h` (record `+0x30`,
+and the free head `+0x40`), its end `+0x38` = `h + 16 * slots`, and the heap starts at `(end + 0x3F) & ~0x3F`; without
+one the three are 0 and the heap starts at `h`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00369E2A`-`0x00369E6B` |
+| ² | `0x00369EA8`-`0x00369ED4` |
+
+</details>
+
+The slots form one chain: slot i has the next index i + 1 in its word `+0`, the last slot `0xFFFF`, and the previous
+index i - 1 in its word `+2`, the first slot `0xFFFF`¹. The map and the bitmap are zeroed².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00369EE5`-`0x00369F33` |
+| ² | `0x00369F37`-`0x00369F5B` |
+
+</details>
+
+The heap size `+0x5C` is `(buffer + size - heapStart) & ~0x3F`, and the heap middle `+0x18` is `heapStart + size / 2`¹. The free-list cells `+0x90` and `+0x98` take the heap start, the tree root `+0x50` and the
+dword `+0x64` take 0, the byte `+0x02` takes 1 and the byte `+0x62` 0. It ends with
+`0x0036A490(arena, heapStart, heapSize - 0x40, 0)`, the header of the one free block².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00369F5D`-`0x00369FA7` |
+| ² | `0x00369FC7`-`0x00369FD4` |
+
+</details>
+
 Boot¹ and four later calls build these:
 
 <details>
@@ -233,6 +291,71 @@ returns the payload. `0x0036A100(size)` allocates bottom-up in the current arena
 
 </details>
 
+A negative size counts as 0¹. `0x0036BC60` sets the record's byte `+0x02` to 1 before any test². With no block given a disabled arena returns null³; a given block skips that test
+and the walk and gives its own tag `+0x16`⁴. Every call past the arena test raises the serial
+`+0x60` by one before it returns, and a walk that finds no block returns null⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036BC89`-`0x0036BC8D` |
+| ² | `0x0036BCC5` |
+| ³ | `0x0036BCD2`-`0x0036BCE8` |
+| ⁴ | `0x0036BCCC`, `0x0036BD57` |
+| ⁵ | `0x0036BD63`-`0x0036BD66`, `0x0036BFC5` |
+
+</details>
+
+From the bottom the allocation's header is the block's own and the leftover block starts `0x40` bytes and the aligned
+size after it; from the top the leftover block keeps the block's header and the allocation's header is at
+`block + blockSize - alignedSize`¹. A free-list end `+0x90` or `+0x98` that names the block
+takes the leftover block, or with none the block's next or previous free block².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036BDB2`-`0x0036BDD6` |
+| ² | `0x0036BDE2`-`0x0036BE27` |
+
+</details>
+
+After `0x0036C900(record, block)` and `0x0036C9D0(block, 1)` both headers are written by `0x0036A490` with the serial, the
+leftover block with the rest less `0x40` as its size¹. The leftover block has bit `0x1` of
+`+0x14` cleared and goes to `0x0036B5F0(record, leftover)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036BE2E`-`0x0036BE79` |
+| ² | `0x0036BE96`-`0x0036BEAA` |
+
+</details>
+
+On the address chain the first new block goes after the old previous block¹ or, without one, before the
+old next block²; with neither, the two free-list ends are zeroed³. The leftover block then joins the free chain after the old previous
+free block⁴ or before the old next one⁵ and passes through `0x0036B210(record, leftover)`⁶. Last the aligned size is added to the tag's total and the payload returned⁷.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036B7F0` |
+| ² | `0x0036B8B0` |
+| ³ | `0x0036BEB9`-`0x0036BEE4`, `0x0036BF01`-`0x0036BF4C`, `0x0036BF7B`-`0x0036BFA6` |
+| ⁴ | `0x0036B670` |
+| ⁵ | `0x0036B730` |
+| ⁶ | `0x0036BF1C`-`0x0036BF74` |
+| ⁷ | `0x0036BFAD`-`0x0036BFC9` |
+
+</details>
+
 On success `0x0036A100` stamps the header: the category byte `0x022D8E18` at `+0x02`¹, the encoding
 of a null pointer (`0x0020E620(0)`) at the dword `+0x30`² and 0 in the guard word `+0x3E`³. It returns the payload, or null when `0x0036BFE0` also fails⁴.
 
@@ -245,6 +368,21 @@ of a null pointer (`0x0020E620(0)`) at the dword `+0x30`² and 0 in the guard wo
 | ² | `0x0036A167` |
 | ³ | `0x0036A16D` |
 | ⁴ | `0x0036A154` |
+
+</details>
+
+`0x0036A1A0(size, a)` calls `0x0036BC60([0x022D89BC], size, 0, 1)`¹ and, on null,
+`0x0036BFE0([0x022D89BC], size, 0, 1, 0, a)`². On success it stamps the header as `0x0036A100` does:
+the category byte `0x022D8E18` at `+0x02`, `0x0020E620(0)` at `+0x30` and 0 at the word `+0x3E`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036A1B8`-`0x0036A1C9` |
+| ² | `0x0036A1D8`-`0x0036A1F0` |
+| ³ | `0x0036A1FD`-`0x0036A214` |
 
 </details>
 
@@ -291,12 +429,115 @@ freed¹.
 
 </details>
 
+The dump call is `0x0036A570(arena, 0xB, -1)`¹. The two refused frees
+format `%p might be MHANDLE from %p` and `TkFreeMain:Allready Free:%p from %p`². A null payload returns at once³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00369A61`-`0x00369A6F`, `0x00369A9F`-`0x00369AAD` |
+| ² | `0x00369898`-`0x003698AA`, `0x00369AC4`-`0x00369AD6` |
+| ³ | `0x00369860` |
+
+</details>
+
+A free takes the record of the header's arena byte `+0x03`, null for 15 or more¹, sets the
+record's byte `+0x02` to 1, clears the header's bit `0x1` of `+0x14`, stores `0xFF` in the category `+0x02` and, after
+the two totals, zeroes the bytes `+0x34` and `+0x17` and the words `+0x1E` and `+0x3E`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00369AE0`-`0x00369AFE` |
+| ² | `0x00369B01`-`0x00369B4F` |
+
+</details>
+
+It then puts the block on the free chain. A free block at the link `+0x0C` takes it through `0x0036B670(that, block)`;
+else a free block at the link `+0x10` through `0x0036B730(that, block)`¹. Else it asks
+`0x0036AE00(record, block)` and `0x0036ACE0(record, block)` for a free neighbour: below the heap middle `+0x18` `0x0036AE00`
+first and `0x0036ACE0` only when that finds nothing, otherwise `0x0036ACE0` first and `0x0036AE00` only when that answer is
+already the block's link `+0x08`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00369B49`-`0x00369B89` |
+| ² | `0x00369B8B`-`0x00369BEC` |
+
+</details>
+
+An `0x0036AE00` answer that is not already the block's link `+0x04` is used with `0x0036B670`, and an `0x0036ACE0` answer
+that is not already its link `+0x08` with `0x0036B730`¹. Every freed block then goes through
+`0x0036B210(record, block)` and `0x0036B5F0(record, answer)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00369BAF`-`0x00369C02` |
+| ² | `0x00369C07`-`0x00369C18` |
+
+</details>
+
 `0x0036A570(arena, flags, category)` walks an enabled arena and prints nothing. Per flag bit it follows
 the blocks from the heap start `+0x10` (bit `0x1`, building a state label from each header's flags and
 copying the name of a block of `category`, or of any block for a negative one), the free list from
 `+0x90` (bit `0x2`), the used and free slot chains from `+0x48` and `+0x40` (bits `0x8` and `0x10`) and, for bit `0x20`,
 the tree from `+0x50` through `0x0036A850`, which recurses on each node's `+0x24` link and follows
 `+0x28`. The labels stay in a local buffer that no output call receives.
+
+The label of a used block (bit `0x1` of `+0x14`) is `M2` when bit `0x1` of `+0x15` is set and `M ` when it is clear,
+followed by `/L` without bit `0x2`, `/U` with bit `0x2` alone and `/l` with bits `0x2` and `0x4`; a free block is
+`FREE`. Bit `0x8` of `+0x15` adds `/I`, its absence `/C`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036A610`-`0x0036A6BE` |
+
+</details>
+
+The name is copied only from a block whose word `+0x1E` or byte `+0x34` is non-zero: a used block of the category, or
+any used block for a negative category, and a free block only for a negative category¹. Eight
+bytes are copied and the zero bytes at the end of the first seven become spaces².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036A6C8`-`0x0036A6EB` |
+| ² | `0x0036A6ED`-`0x0036A720` |
+
+</details>
+
+The block walk ends at a block whose link `+0x08` decodes to itself or whose link `+0x10` is null¹; the free walk ends the same way on `+0x08`². The used-slot walk ends
+at a slot whose next index is its own or `0xFFFF` or whose header is null³, the free-slot walk
+on the first two of these⁴. Flag bit `0x4` is not tested. An enabled arena number above 14
+reads the heap start at address `0x10`⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036A722`-`0x0036A73D` |
+| ² | `0x0036A770`-`0x0036A78B` |
+| ³ | `0x0036A7B0`-`0x0036A7D8` |
+| ⁴ | `0x0036A7F0`-`0x0036A811` |
+| ⁵ | `0x0036A5C5`-`0x0036A5C7` |
+
+</details>
 
 `0x00369760(arena)` returns 1 for a disabled arena, for an arena number above 14¹ or one whose
 `+0x10`, `+0x90` and `+0x98` are equal; otherwise it runs the walk with all flags (`0x3F`) and category −1,
@@ -429,72 +670,119 @@ hang off `+0x48`.
   `0x4` is left as it is.
 - `0x0036B130(handle)` returns `[slot + 8] + 0x40` with no check word test, so a stale handle resolves
   to whatever the slot holds now. `0x003AB7F0` wraps it and returns 0 when the low 32 bits of the
-  result are `0x40` or less.
-- `0x003AB7F0(h)` returns 0 for 0⁹ and a value without tag bits unchanged¹⁰; only a
-  tagged value goes to `0x0036B130`, which receives its low 32 bits¹¹.
+  result are `0x40` or less. `0x0036B130` answers 0 for a handle that is 0, has neither tag bit or is below `0x100000`,
+  and for a slot of 0 once the tag bits are cleared⁹.
+- `0x003AB7F0(h)` returns 0 for 0¹⁰ and a value without tag bits unchanged¹¹; only a
+  tagged value goes to `0x0036B130`, which receives its low 32 bits¹².
 - `0x0036A0B0(handle)` checks only `(handle & 3) != 0 && handle >= 0x100000` (unsigned; `0x0036A0BA`-`0x0036A0C5`),
   takes
   the header `[(handle & ~3) + 8]`, sets the block's `+0x15` bit `0x4` when it is clear, zeroing `+0x3E`, and returns the payload `+0x40`, or 0; `0x0036D200(handle)` clears that bit and
   `+0x3E` again. The sound-bank loaders `0x002E60F0`, `0x0036E9F0`, `0x0036EAB0`, `0x0036ED50` and `0x003A1650` use the
   first, `0x002E60F0` and `0x003A0EA0` the second.
+- `0x0036E9F0(id)` and `0x0036EAB0(id)` take the record `id & 0xF` of `0x18` bytes in `0x022D9AB0`, or in `0x022D9AE0` when
+  `id & 0xF0` is not 0¹³. `0x0036E9F0` fixes the handle at record `+0x10` and calls
+  `0x002DF450(n, word +0x14, file, 0x0036C100(file), 0)`, a jump to `0x001DC130`; n is the signed byte `+1`, with 2 added
+  when byte `+2` is non-zero¹⁴. The answer goes to record `+0x08`.
+- An answer of 0 frees the handle with `0x00369800`, zeroes `+0x10` and sets byte `+0` to 3; any other answer sets byte
+  `+0` to 3 only when record `+0x04` is non-zero¹⁵. `0x0036EAB0` is the same with the handle at
+  `+0x0C`, 1 as the last argument and the answer at `+0x04`, and sets byte `+0` to 3 on success only when `+0x08` is
+  non-zero¹⁶. An id of -1 gives a null record.
 - `0x00369800(handle)` frees the slot (`0x0036A9C0`: unlinks it, takes the block out of the tree, zeroes
-  the slot) and then the block¹².
+  the slot) and then the block¹⁷.
 - `0x00369800` does nothing for a handle whose low 32 bits are 0, carry no tag bits or are below `0x100000`
- ¹³. The slot is the low 32 bits with the tag bits cleared¹⁴.
+ ¹⁸. The slot is the low 32 bits with the tag bits cleared¹⁹.
   It reads the header pointer `+0x08` before freeing the slot and, when it is non-null, tail-jumps to
-  `0x00369860(header + 0x40, 0)`¹⁵.
-- `0x0036A9C0(slot)` does nothing for a null slot or one whose in-use byte `+0x05` is 0¹⁶. It takes the record of the slot's arena byte `+0x04`, null for 15 or more
- ¹⁷; nothing tests that null, and the unlink's first access to the record faults on it
+  `0x00369860(header + 0x40, 0)`²⁰.
+- `0x0036A9C0(slot)` does nothing for a null slot or one whose in-use byte `+0x05` is 0²¹. It takes the record of the slot's arena byte `+0x04`, null for 15 or more
+ ²²; nothing tests that null, and the unlink's first access to the record faults on it
   (`0x0036AA1C`, `0x0036AA32` or `0x0036AA3E`).
 - `0x0036A9C0` then unlinks the slot from the used chain (indices `+0x00` next and `+0x02`
   previous, `0xFFFF` at a chain end; head `+0x48`) and pushes it at the head of the free chain `+0x40`
- ¹⁸.
+ ²³.
 - When the slot's header is non-null, `0x0036A9C0` clears its `+0x15` bit `0x4` and zeroes `+0x3E`. When bit
   `0x2` is set it takes the block out of the tree (`0x0036C790(record, header, 0x1087)`), clears bit `0x2` and
-  zeroes `+0x3E` again¹⁹. Last it zeroes the slot's `+0x05`, `+0x06` and `+0x08`
- ²⁰.
+  zeroes `+0x3E` again²⁴. Last it zeroes the slot's `+0x05`, `+0x06` and `+0x08`
+ ²⁵.
 - `0x0036B160(size)` allocates a block with a handle in the current arena: bottom-up (`0x0036BC60`, then
-  `0x0036BFE0`), then `0x0036C4B0(arena, payload)`, which puts the block in the movable tree²¹,
-  sets `+0x15` bit `0x2` and clears bit `0x4`, and takes a free slot²².
-- `0x0036B160` reads the current arena `0x022D89BC` once and passes it to all three²³; it
-  calls `0x0036C4B0` even when both allocations failed. It returns 0 when `0x0036C4B0` returns 0²⁴.
-- Otherwise `0x0036B160` acquires the handle²⁵ and stamps the header: the category byte `0x022D8E18`
-  at `+0x02`, the encoding of a null pointer at the dword `+0x30` and 0 at `+0x3E`²⁶.
-  It then releases the handle²⁷ and returns it²⁸.
-- `0x0036C4B0` returns 0 at once for a null payload²⁹. It uses the record of `arena`, null for an
-  arena number above 14³⁰, and asks `0x0036AF20` for a slot of the arena named by the
-  header's byte `+0x03`³¹.
+  `0x0036BFE0`), then `0x0036C4B0(arena, payload)`, which puts the block in the movable tree²⁶,
+  sets `+0x15` bit `0x2` and clears bit `0x4`, and takes a free slot²⁷.
+- `0x0036B160` reads the current arena `0x022D89BC` once and passes it to all three²⁸; it
+  calls `0x0036C4B0` even when both allocations failed. It returns 0 when `0x0036C4B0` returns 0²⁹.
+- Otherwise `0x0036B160` acquires the handle³⁰ and stamps the header: the category byte `0x022D8E18`
+  at `+0x02`, the encoding of a null pointer at the dword `+0x30` and 0 at `+0x3E`³¹.
+  It then releases the handle³² and returns it³³.
+- `0x0036C4B0` returns 0 at once for a null payload³⁴. It uses the record of `arena`, null for an
+  arena number above 14³⁵, and asks `0x0036AF20` for a slot of the arena named by the
+  header's byte `+0x03`³⁶.
 - When no slot is free, `0x0036C4B0` takes the block out of the tree again, frees it and returns 0; a slot
   value without tag bits or below `0x100000` makes it write to address 8, a deliberate crash; otherwise
   the slot's `+0x08` gets the header and the handle is returned.
-- In that last case the slot is the handle's low 32 bits with the tag bits cleared³²,
-  and `0x0036C4B0` zeroes `+0x3E` on every path that reaches `0x0036AF20`³³.
+- In that last case the slot is the handle's low 32 bits with the tag bits cleared³⁷,
+  and `0x0036C4B0` zeroes `+0x3E` on every path that reaches `0x0036AF20`³⁸.
+- `0x0036AF20(arena, header)` first decodes the header's `+0x20`: a slot found there whose byte `+0x05` is set is
+  answered again, as `slot | 3`³⁹. Otherwise it takes the head of the free list `+0x40`; with no
+  free slot it reports the text at `0x00D10F00` (`MallocHandleAllocationError`) through `0x0017D2E0` and answers 0
+ ⁴⁰.
+- The next free slot, by the taken slot's word `+0`, becomes the free head. The taken slot goes to the head of the
+  list `+0x48`: its word `+0` is the old head's index, or `0xFFFF`, the old head's word `+2` is its index, and its own
+  word `+2` is `0xFFFF`⁴¹.
+  - Its byte `+4` takes the header's byte `+0x03`, its `+8` the header, its word `+6` the header's word `+0x1C` and
+    its byte `+5` 1; the header's `+0x20` takes the encoded slot and its word `+0x3E` 0⁴².
 - `0x0036A240(slot, header)` binds a slot to a header: the slot's `+0x08` and check word `+0x06` (from the
   header's `+0x1C`), and the header's encoded slot `+0x20`; it also zeroes the header's `+0x3E`. A null
-  slot or a null header makes it return with nothing written³⁴.
+  slot or a null header makes it return with nothing written⁴³.
 - `0x0036C6C0(handle, name, tag)` labels a handle's block as `0x0036C660` labels a payload's, once the
   handle is tagged and at least `0x100000` and its header carries the magic and is allocated.
-- `0x0036C6C0` tests the handle's low 32 bits³⁵, takes the slot as those bits with the
-  tag bits cleared, and writes nothing when the slot's header pointer `+0x08` is null³⁶.
-  It returns the handle on every path³⁷.
+- `0x0036C6C0` tests the handle's low 32 bits⁴⁴, takes the slot as those bits with the
+  tag bits cleared, and writes nothing when the slot's header pointer `+0x08` is null⁴⁵.
+  It returns the handle on every path⁴⁶.
 - `0x0036CAD0(payload, size)` resizes a block through `0x0036D050`: a size of 0 frees it, a null payload allocates in the
-  current arena `0x022D89BC`³⁸, and any other goes to `0x0036CB00` in the arena named by the header's byte
-  `+0x03`³⁹.
+  current arena `0x022D89BC`⁴⁷, and any other goes to `0x0036CB00` in the arena named by the header's byte
+  `+0x03`⁴⁸.
 - In `0x0036D050` a size of 0 frees a non-null payload with `0x00369860(payload, 0)` and returns 0
- ⁴⁰. A null payload goes straight to the pressure path `0x0036BFE0`⁴¹,
+ ⁴⁹. A null payload goes straight to the pressure path `0x0036BFE0`⁵⁰,
   so the pressure callback, when one is set, and a compaction run before its first try.
 - Otherwise `0x0036D050` rounds the size up to a multiple of 64, `r = (s + 63 + (s + 63 < 0 ? 63 : 0)) & ~63`
   (`cdq`, `and edi, 0xffffffc0`, `0x0036D09E`-`0x0036D0CF`), takes the record of the header's byte
   `+0x03`, null for 15 or more, and subtracts the old size from the group total of `+0x17` when that group
-  is non-zero⁴². It then calls `0x0036CB00(record, header, payload, rounded size)`
- ⁴³.
+  is non-zero⁵¹. It then calls `0x0036CB00(record, header, payload, rounded size)`
+ ⁵².
 - With `h` = payload - `0x40`: record = `0x022D7FD0 + 0xA8 × h[+0x03]` when `h[+0x03] < 15`
- ⁴⁴, and `[0x022D8E10 + 4 × h[+0x17]] -= h[+0x18]` when `h[+0x17] != 0`
- ⁴⁵.
+ ⁵³, and `[0x022D8E10 + 4 × h[+0x17]] -= h[+0x18]` when `h[+0x17] != 0`
+ ⁵⁴.
 - When `0x0036CB00` returns a block, `0x0036D050` adds the size change to the `u32` at record
   `+0x68 + 4 ×` the old header's byte `+0x16`, and adds the new block's `+0x18` to the group total of its
-  `+0x17` when that group is non-zero⁴⁶. It returns that block, or null with the old
+  `+0x17` when that group is non-zero⁵⁵. It returns that block, or null with the old
   size already subtracted.
+- `0x0036CB00(record, header, payload, size, fromTop, caller)` first tests the header: a word `+0x00` that is not
+  `0xFF12`, or a non-zero word `+0x3E`, stores the header's arena byte in `0x022D89BC`, runs `0x0036A570(arena, 0xB, -1)`
+  and calls `exit(1)`⁵⁶.
+  - A block whose `+0x14` lacks bit `0x1` gets the line `ReallocIlligalAddress(free block):%p from %p` with the
+    payload and the caller, and answers 0⁵⁷. A size equal to `+0x18` answers the payload
+    unchanged⁵⁸.
+- A smaller size shrinks in place: `0x0036C380(record, header, next, size)` when the next block on the address chain is
+  free, else `0x0036C290(record, header, size)`⁵⁹. A larger size that fits in the block and a free
+  next block together also goes to `0x0036C380`⁶⁰. Both answer the payload.
+- When the size is above that sum by `0x40` or less, the block takes the whole next block with its header: `+0x3E` =
+  0, `+0x18` = the size asked for, `0x0036C900(record, next)`, `0x0036C9D0(next, 1)`, and a free-list head `+0x90` that
+  named the next block takes that block's next free block⁶¹.
+  - The tail test compares `+0x98` with the resized header, not with the next block, before storing the previous free
+    block⁶².
+- Else a free previous block (link `+0x0C`) is tried. One at least `0x40` bytes larger than the growth is cut down by
+  the growth, and `0x0036A240(slot, old header)` runs with the slot decoded from the old header's `+0x20`
+ ⁶³.
+  - The header moves down by the growth, is rewritten by `0x0036A490` with the record's byte `+0x01` and the serial
+    after `0x0036C9D0(old header, 1)`, linked after the previous block⁶⁴ and given the old header's bytes
+    `+0x02`, `+0x03`, `+0x14` to `+0x17`, word `+0x1E`, dword `+0x30` and name, with `+0x3E` = 0; `0x004746F0` moves the
+    payload and the serial `+0x60` goes to `+0x60 + 1`⁶⁵.
+- A free previous block at least as large as the growth, but without those `0x40` bytes, is taken whole:
+  `0x0036A240(slot, old header)`, `0x0036C900(record, old header)`, `0x0036C9D0(previous, 0)`, the same fields copied into
+  the previous block's header, its `+0x18` = the size asked for, `+0x3E` = 0, and the payload moved
+ ⁶⁶. Each of the two answers the moved payload.
+- Otherwise it allocates with `0x0036BC60(arena, size, 0, fromTop)`, the arena being the old header's byte `+0x03`, and
+  answers 0 when that fails⁶⁷. On success it calls `0x0036A240(slot, old header)` the same way,
+  copies the same fields and the payload of the old size into the new block, sets its `+0x3E` to 0, and frees a
+  non-null old payload with `0x00369860(payload, 0)`⁶⁸. It answers the new payload.
 
 <details>
 <summary>Where in the code</summary>
@@ -509,44 +797,66 @@ hang off `+0x48`.
 | ⁶ | `0x003AB957` |
 | ⁷ | `0x0036D1AA`-`0x0036D1D9` |
 | ⁸ | `0x0036D1DE`-`0x0036D1E2` |
-| ⁹ | `0x003AB7FA` |
-| ¹⁰ | `0x003AB846` |
-| ¹¹ | `0x003AB82A`-`0x003AB838` |
-| ¹² | `0x00369860` |
-| ¹³ | `0x00369804`-`0x00369813` |
-| ¹⁴ | `0x00369815`-`0x0036981A` |
-| ¹⁵ | `0x00369824`-`0x00369846` |
-| ¹⁶ | `0x0036A9C3`, `0x0036A9D5` |
-| ¹⁷ | `0x0036A9EB`-`0x0036AA03` |
-| ¹⁸ | `0x0036AA06`-`0x0036AA77` |
-| ¹⁹ | `0x0036AA7B`-`0x0036AAA4` |
-| ²⁰ | `0x0036AAAD`-`0x0036AAB5` |
-| ²¹ | `0x0036B410` |
-| ²² | `0x0036AF20` |
-| ²³ | `0x0036B16F`-`0x0036B1AE` |
-| ²⁴ | `0x0036B1B7` |
-| ²⁵ | `0x0036A000` |
-| ²⁶ | `0x0036B1C0`-`0x0036B1D9` |
-| ²⁷ | `0x0036D170` |
-| ²⁸ | `0x0036B1DD`-`0x0036B1E2` |
-| ²⁹ | `0x0036C4BC` |
-| ³⁰ | `0x0036C4D3`-`0x0036C4EE` |
-| ³¹ | `0x0036C50D`, `0x0036C51C` |
-| ³² | `0x0036C56A`-`0x0036C572` |
-| ³³ | `0x0036C515`, `0x0036C521`, `0x0036C578`, `0x0036C587` |
-| ³⁴ | `0x0036A243`, `0x0036A258` |
-| ³⁵ | `0x0036C6CF`-`0x0036C6DF` |
-| ³⁶ | `0x0036C6F2`-`0x0036C6F9` |
-| ³⁷ | `0x0036C735` |
-| ³⁸ | `0x0036BFE0` |
-| ³⁹ | `0x0036D0C6` |
-| ⁴⁰ | `0x0036D05A`-`0x0036D06E` |
-| ⁴¹ | `0x0036D075`-`0x0036D08F` |
-| ⁴² | `0x0036D09E`-`0x0036D0FE` |
-| ⁴³ | `0x0036D117` |
-| ⁴⁴ | `0x0036D0C6`-`0x0036D0E8` |
-| ⁴⁵ | `0x0036D0EC`-`0x0036D0FE` |
-| ⁴⁶ | `0x0036D124`-`0x0036D138` |
+| ⁹ | `0x0036B130`-`0x0036B14B`, `0x0036B156` |
+| ¹⁰ | `0x003AB7FA` |
+| ¹¹ | `0x003AB846` |
+| ¹² | `0x003AB82A`-`0x003AB838` |
+| ¹³ | `0x0036EA0F`-`0x0036EA32` |
+| ¹⁴ | `0x0036EA36`-`0x0036EA6F` |
+| ¹⁵ | `0x0036EA74`-`0x0036EA96` |
+| ¹⁶ | `0x0036EAF6`-`0x0036EB56` |
+| ¹⁷ | `0x00369860` |
+| ¹⁸ | `0x00369804`-`0x00369813` |
+| ¹⁹ | `0x00369815`-`0x0036981A` |
+| ²⁰ | `0x00369824`-`0x00369846` |
+| ²¹ | `0x0036A9C3`, `0x0036A9D5` |
+| ²² | `0x0036A9EB`-`0x0036AA03` |
+| ²³ | `0x0036AA06`-`0x0036AA77` |
+| ²⁴ | `0x0036AA7B`-`0x0036AAA4` |
+| ²⁵ | `0x0036AAAD`-`0x0036AAB5` |
+| ²⁶ | `0x0036B410` |
+| ²⁷ | `0x0036AF20` |
+| ²⁸ | `0x0036B16F`-`0x0036B1AE` |
+| ²⁹ | `0x0036B1B7` |
+| ³⁰ | `0x0036A000` |
+| ³¹ | `0x0036B1C0`-`0x0036B1D9` |
+| ³² | `0x0036D170` |
+| ³³ | `0x0036B1DD`-`0x0036B1E2` |
+| ³⁴ | `0x0036C4BC` |
+| ³⁵ | `0x0036C4D3`-`0x0036C4EE` |
+| ³⁶ | `0x0036C50D`, `0x0036C51C` |
+| ³⁷ | `0x0036C56A`-`0x0036C572` |
+| ³⁸ | `0x0036C515`, `0x0036C521`, `0x0036C578`, `0x0036C587` |
+| ³⁹ | `0x0036AF60`-`0x0036AF8B` |
+| ⁴⁰ | `0x0036AF9F`-`0x0036B030` |
+| ⁴¹ | `0x0036AFA8`-`0x0036AFF8` |
+| ⁴² | `0x0036AFEA`-`0x0036B014` |
+| ⁴³ | `0x0036A243`, `0x0036A258` |
+| ⁴⁴ | `0x0036C6CF`-`0x0036C6DF` |
+| ⁴⁵ | `0x0036C6F2`-`0x0036C6F9` |
+| ⁴⁶ | `0x0036C735` |
+| ⁴⁷ | `0x0036BFE0` |
+| ⁴⁸ | `0x0036D0C6` |
+| ⁴⁹ | `0x0036D05A`-`0x0036D06E` |
+| ⁵⁰ | `0x0036D075`-`0x0036D08F` |
+| ⁵¹ | `0x0036D09E`-`0x0036D0FE` |
+| ⁵² | `0x0036D117` |
+| ⁵³ | `0x0036D0C6`-`0x0036D0E8` |
+| ⁵⁴ | `0x0036D0EC`-`0x0036D0FE` |
+| ⁵⁵ | `0x0036D124`-`0x0036D138` |
+| ⁵⁶ | `0x0036CB4E`-`0x0036CB99` |
+| ⁵⁷ | `0x0036CBA0`-`0x0036CBB9` |
+| ⁵⁸ | `0x0036CBBE`-`0x0036CBC6` |
+| ⁵⁹ | `0x0036CBE1`-`0x0036CC11` |
+| ⁶⁰ | `0x0036CC2A`-`0x0036CC47` |
+| ⁶¹ | `0x0036CC54`-`0x0036CCA9` |
+| ⁶² | `0x0036CCB0`-`0x0036CCB9` |
+| ⁶³ | `0x0036CD40`-`0x0036CD7D` |
+| ⁶⁴ | `0x0036B7F0` |
+| ⁶⁵ | `0x0036CD82`-`0x0036CE47` |
+| ⁶⁶ | `0x0036CE4C`-`0x0036CEF5` |
+| ⁶⁷ | `0x0036CEFF`-`0x0036CF17` |
+| ⁶⁸ | `0x0036CF1D`-`0x0036D013` |
 
 </details>
 
@@ -693,7 +1003,17 @@ is the exact pass's moves plus 1 per moving adjacent call³. A disabled arena re
 `0x0036BFE0(arena, size)` is the pressure path: it calls the arena's callback at record `+0xA0` when one
 is set, compacts once, and retries the allocation, until the allocation succeeds or nothing moved and
 the callback returned 0. A disabled arena spins forever. `0x00369CF0` reads and `0x003697C0` clears the
-moved latch.
+moved latch. `0x003697C0(arena)` does nothing for an arena whose bit in the enabled mask `0x022D89B8` is clear¹; an enabled arena number above 14 stores the 0 at address `0x62`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003697C0`-`0x003697C9` |
+| ² | `0x003697CB`-`0x003697EB` |
+
+</details>
 
 `0x0036BFE0` uses `arena` only for that enabled test¹. Each round it reads the current arena
 `0x022D89BC` again and takes the callback, the compaction and the retry from it². Its four callers, `0x0036A100`, `0x0036A1A0`, `0x0036B160` and `0x0036D050`³, pass `0x022D89BC` as `arena`, read at `0x0036A12E`, `0x0036A1D8`, `0x0036B16F` and, for
@@ -908,18 +1228,21 @@ and adds it:
 - `0x003AA3D0` follows the record chain from `[[0x02EBEF70]]` (the context's `+0x18` record store) through
   each record's encoded `+0x00` and writes nothing itself. It forwards the delta to the element handlers:
   `0x00501420` for a record whose byte `+0x0E` is `0x52` and `0x00503F10` for `0x56`¹.
+  - `0x00501420(record, delta)` adds the sign-extended delta to the record's qword `+0xB0` when that is non-null
+   ². `0x00503F10(record, delta)` decodes the record's dword `+0x10` with `0x0020E600` and, when
+    the address is non-null, stores the encoding of the address with the delta added there³.
 - `0x003A9BA0` visits the qwords at offsets 8 to `0x17F8` of the table `[[0x02EBEF78]]` (the context's `+0x850`
   definitions; slot 0 is skipped). For each non-null one it calls `0x005004C0(entry + delta, delta)` and then
-  adds the delta to the stored pointer².
+  adds the delta to the stored pointer⁴.
 - `0x003A9860` does the same over offsets 8 to `0x9F8` of `[[0x02EBEF90]]` (the context's `+0x848` emitter
-  records), calling `0x00442460(entry + delta, delta)`³.
+  records), calling `0x00442460(entry + delta, delta)`⁵.
 - `0x0024D940(instance, newBase)` runs one walk, `0x003A8FF0(d)` with `d = (int32)newBase - (int32)instance[+0x390]`
   (the 32-bit difference of the low halves of the new base and `+0x390`, `sub ecx, dword ptr [rbx + 0x390]`,
-  `0x0024D950`-`0x0024D952`), then stores the full new base, `instance[+0x390] = newBase`⁴.
+  `0x0024D950`-`0x0024D952`), then stores the full new base, `instance[+0x390] = newBase`⁶.
 - `0x003A8FF0` adds it at list records `+0x100`, `+0x108`, `+0x18` and `+0x20`: it follows the list whose
   head is the qword at `[0x02EBEF88] + 8` through each record's `+0x08`, adding at `+0x100` and `+0x108`.
 - In each of those records `0x003A8FF0` also follows the list from `+0x118` through `+0x30`, adding at
-  `+0x18` and `+0x20`⁵.
+  `+0x18` and `+0x20`⁷.
 
 <details>
 <summary>Where in the code</summary>
@@ -927,10 +1250,12 @@ and adds it:
 | | Code |
 |---|---|
 | ¹ | `0x003AA3DA`-`0x003AA41F` |
-| ² | `0x003A9BAA`-`0x003A9BF7` |
-| ³ | `0x003A986A`-`0x003A98B7` |
-| ⁴ | `0x0024D95D` |
-| ⁵ | `0x003A8FF0`-`0x003A9061` |
+| ² | `0x00501420`-`0x00501432` |
+| ³ | `0x00503F20`-`0x00503F3E` |
+| ⁴ | `0x003A9BAA`-`0x003A9BF7` |
+| ⁵ | `0x003A986A`-`0x003A98B7` |
+| ⁶ | `0x0024D95D` |
+| ⁷ | `0x003A8FF0`-`0x003A9061` |
 
 </details>
 
@@ -986,7 +1311,7 @@ Block header (payload `+0x40`):
 | `+0x24` | `...` | encoded tree link | one of the three encoded tree links |
 | `+0x28` | `...` | encoded tree link | one of the three encoded tree links |
 | `+0x2C` | `...` | encoded tree link | one of the three encoded tree links |
-| `+0x30` | `...` | encoded link | `0x0020E620`(0), the encoding of a null pointer, written by `0x0036A490` (`0x0036A54D`), `0x0036A100` (`0x0036A167`), `0x0036A190` (`0x0036A20E`), `0x0036B160` (`0x0036B1D6`) and the free `0x00369860` (`0x00369B4C`); the mover `0x0036A2A0` saves and restores it (`0x0036A302`, `0x0036A3FC`), as the resize `0x0036CB00` does (`0x0036CD07`, `0x0036CF64`; `0x0036CDEA`, `0x0036CEB3`, `0x0036CFC4`), and the split `0x0036B980` copies the block's dword into each piece (`0x0036BB5B`-`0x0036BB5E`) and, after `0x0036A490`, gives the piece the block's value again (`0x0036BACA`, `0x0036BBC4`-`0x0036BBD9`). No other arena instruction writes it. Apart from those copies only the walk `0x0036A570` reads it, and it decodes the value and drops it (`0x0036A6C0`-`0x0036A6C3`) |
+| `+0x30` | `...` | encoded link | `0x0020E620`(0), the encoding of a null pointer, written by `0x0036A490` (`0x0036A54D`), `0x0036A100` (`0x0036A167`), `0x0036A1A0` (`0x0036A20E`), `0x0036B160` (`0x0036B1D6`) and the free `0x00369860` (`0x00369B4C`); the mover `0x0036A2A0` saves and restores it (`0x0036A302`, `0x0036A3FC`), as the resize `0x0036CB00` does (`0x0036CD07`, `0x0036CF64`; `0x0036CDEA`, `0x0036CEB3`, `0x0036CFC4`), and the split `0x0036B980` copies the block's dword into each piece (`0x0036BB5B`-`0x0036BB5E`) and, after `0x0036A490`, gives the piece the block's value again (`0x0036BACA`, `0x0036BBC4`-`0x0036BBD9`). No other arena instruction writes it. Apart from those copies only the walk `0x0036A570` reads it, and it decodes the value and drops it (`0x0036A6C0`-`0x0036A6C3`) |
 | `+0x34` | `char[8]` | label |  |
 | `+0x3E` | `u16` | guardWord | must be 0 on free |
 | `+0x40` | `...` | payload |  |
@@ -1094,6 +1419,23 @@ group)` and `0x0036C620(payload, group)` move the size from the old group to the
 | `0x022D8E30` | `u32` | 0 (zero-filled tail of `.data`) | bytes in group 8; one 8-byte store also zeroes group 9 (`0x022D8E34`) | `0x0036D260` (`0x0036D262`); the group updates above | the group updates above (each adds to or subtracts from the word it reads) |
 | `0x022D8E38` | `u32` | 0 (zero-filled tail of `.data`) | bytes in group 10; one 8-byte store also zeroes group 11 (`0x022D8E3C`) | `0x0036D260` (`0x0036D269`); the group updates above | the group updates above |
 | `0x022D8E40` | `u32` | 0 (zero-filled tail of `.data`) | bytes in group 12 | `0x0036D260` (`0x0036D270`); the group updates above | the group updates above |
+
+`0x0036C5D0(handle, group)` does nothing for a handle that is 0, has neither tag bit, is below `0x100000` or whose slot
+holds a null header¹; `0x0036C620(payload, group)` takes the header at payload - `0x40` and does
+nothing for a null payload². The totals move only when the group changes³, by the header's dword `+0x18`. Both store the group byte and zero the
+header's word `+0x3E` every time⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036C5D3`-`0x0036C5F7` |
+| ² | `0x0036C620`-`0x0036C62C` |
+| ³ | `0x0036C5FD`-`0x0036C600`, `0x0036C633`-`0x0036C635` |
+| ⁴ | `0x0036C616`-`0x0036C61A`, `0x0036C64F`-`0x0036C653` |
+
+</details>
 
 </details>
 

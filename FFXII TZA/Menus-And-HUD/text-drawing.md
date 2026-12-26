@@ -195,6 +195,35 @@ Slots 4, 5 and 6 refuse a layer index of 10 or more¹.
 
 </details>
 
+`Final`'s slot 6, `0x00213B40(instance, i, v)`, refuses the same index¹ and first projects the vertex's `x`
+and `y` (`+0x0C`, `+0x10`) through slot 3's matrix at `+0x11C`, its z terms 0: `w = x m128 + y m138 + m158`,
+`x' = (x m11C + y m12C + m14C) / w` and `y' = (x m120 + y m130 + m150) / w`². It stores
+`(x' - 2048) * 2 / W` and `(y' - 2048) * -2 / H` back into `+0x0C` and `+0x10`, W x H as above³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00213B58` |
+| ² | `0x00213B61`-`0x00213C3E` |
+| ³ | `0x00213C1B`-`0x00213C8A` |
+
+</details>
+
+It then copies the vertex into entry `[+0xD0 + 4 i]` of the layer's array `[+0x58 + 8 i]` while that count is below
+`[+0xA8 + 4 i]`, its `+0x00` and `+0x04` at `+0x20` and `+0x24` and its `+0x0C`-`+0x28` at `+0x00`-`+0x1C`, and moves
+the count on whether or not it stored the vertex¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00213C8F`-`0x00213CF5` |
+
+</details>
+
 ### Layers and the shared draw body
 
 Each Special instance holds ten layers; a layer's texture is one font's atlas and its vertices are that font's glyphs.
@@ -449,8 +478,12 @@ Menu code measures a string without drawing it:
   the alternate font record when that font is 7 and `0x00254A10` answers 0, and measures it with `0x002B3120`.
 - `0x002B3120(context, &w, &h)` lays a copy of the context out with `0x002B24B0` and the terminator `0x009166EC`, and gives 0
   for both when the context has no text².
-- `0x0029CD00(text, font, scale, &w, &h)` and `0x0029CD90(text, font, scale, n, &w, &h)` scale the result by `scale` when it
-  is above 0; `0x0029CD90` first adds `n` for every character³.
+- `0x0029CD00(text, font, scale, &w, &h)` and `0x0029CD90(text, font, scale, n, &w, &h)` scale their result by `scale`
+  when it is above 0.
+  - The two results of `0x002B3050` are signed 16-bit values; with a scale above 0 each is converted to float,
+    multiplied and cut toward zero, `w = (int)(w16 * scale)`³, and with a scale of 0 or less
+    they are stored sign-extended and unscaled⁴; `0x0029CD90` first adds `n` for every character
+   ⁵.
 - `0x002B3E30(line)`, called from the line layout `0x002AF340`, closes a measured line: it adds the line's height to the
   total, keeps the widest line, and resets the line's values.
 - `0x002B3E90(context, text)` measures `text` with `0x002AF340` under the terminator `0x00916544` and moves the context's
@@ -463,7 +496,9 @@ Menu code measures a string without drawing it:
 |---|---|
 | ¹ | `0x002AC1E0` |
 | ² | `0x002B313F` |
-| ³ | `0x002B4540` |
+| ³ | `0x0029CD36`-`0x0029CD60` |
+| ⁴ | `0x0029CD6D`-`0x0029CD7E` |
+| ⁵ | `0x002B4540` |
 
 </details>
 
@@ -690,7 +725,7 @@ entries.
 | Object | Where | Holds |
 |---|---|---|
 | font display | `[0x01F811F8]`, 0x2380 bytes (`0x001B5F6D`) | the current font `+0x00`, the 64 batches `+0x30`, the matrix `+0xE30`, 28 palette entries `+0xF68`, the target ladder `+0x13C0`, the 64 border objects `+0x1500`, the reset object `+0x2300`, the two line records `+0x2320`, the path byte `+0x2378` |
-| the display's `+0x28` | `0x0017F940()`, through `0x001B5FA0` and `0x005C52D0` | read by the text interpreter and drawers `0x002AC2F0`, `0x002AC5F0`, `0x002AE610`, `0x002AF340`, `0x002B0280` and `0x002B2150` |
+| the display's `+0x28` | `0x0017F940()`, through `0x001B5FA0` and `0x005C52D0`; set by `0x0017FAE0` (`0x00848C20`) | the previous glyph, for kerning; read by the text interpreter and drawers `0x002AC2F0`, `0x002AC5F0`, `0x002AE610`, `0x002AF340`, `0x002B0280` and `0x002B2150` |
 | text painter | `0x0209D490`, 0x1108 bytes, published in `[0x0209CC40]` by `0x002B3550` | the terminator `+0x10C8`, tab stop `+0x10E0`, columns `+0x10EC`, line state `+0x10FC`, justification `+0x1104` ([Text codes](text-codes.md)) |
 | text context | the interpreter's argument (`0x002AC5F0`) | size, spacing, colour and pager state |
 

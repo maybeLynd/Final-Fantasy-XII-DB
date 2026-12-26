@@ -169,7 +169,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00309EC0`](../Enemy-AI-And-Gambits/gambit-conditions.md) (on gambit conditions) | is called by | [`0x00315E90`](../Steam-And-Achievements/achievements.md) (on achievements) |
+| [`0x00309EC0`](../Menus-And-HUD/map-screens.md) (on map screens) | is called by | [`0x00315E90`](../Steam-And-Achievements/achievements.md) (on achievements) |
 
 **Graphics** (explained on [battle units](../Characters-And-Objects/battle-units.md))
 

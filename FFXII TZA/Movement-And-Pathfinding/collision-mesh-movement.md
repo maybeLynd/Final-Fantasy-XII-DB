@@ -38,6 +38,18 @@ else 0) at `0x02EC1378`. The fields the code on this page reads:
 `CollisionPolygon`: `0` `f32[3]` normal, `C` `u32` attribute word, `10` `i16[3]` vertices, `16`
 `i16[3]` the neighbour across each edge, `1C` `u32` flags (bit `0x400` ends contacts past the third edge).
 
+Neighbour links have a direction. Of the 1,892,501 in the shipped maps, 33 in five packs have no link back over the
+same edge: 14 between floor polygons (type 0), 15 of type 1 and 4 of type 2. The code follows each link by itself¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022FB10` |
+
+</details>
+
 A cell's list in bank `k` is the ids from `index[k (n + 1) + cell]` up to `index[k (n + 1) + cell +
 1]`. The cell of a point is the staggered-grid lookup `0x00233050` ([geometry
 primitives](geometry-primitives.md)). `0x0022F830(query)` runs the query's callback once per bank whose
@@ -677,6 +689,18 @@ direction. The offset is mapped through `+0x10` as a direction and its length re
 
 </details>
 
+- `0x0022F050` does not test the sum it divides by¹. For a polygon without area seen from above
+  and a point on its line, the weights are not numbers.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022F1FE`-`0x0022F210` |
+
+</details>
+
 ## Layouts
 
 <details>
@@ -766,7 +790,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00202C70`](../Menus-And-HUD/license-board-screen.md) (on license board screen) | is called by | [`0x00362850`](../Sound-And-Music/spatial-sound.md) (on spatial sound) |
+| [`0x00202C70`](../Graphics/skeleton-entries-and-bones.md) (on skeleton entries and bones) | is called by | [`0x00362850`](../Sound-And-Music/spatial-sound.md) (on spatial sound) |
 
 **Gameplay** (explained on [battle locomotion](battle-locomotion.md))
 
@@ -782,7 +806,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00203170`](../Graphics/legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) | is called by | [`0x00356160`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) |
+| [`0x00203170`](../Graphics/legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) | is called by | [`0x00356160`](../Graphics/legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) |
 
 **Menus and HUD** (explained on [text drawing](../Menus-And-HUD/text-drawing.md), [menu lists](../Menus-And-HUD/menu-lists.md), [ui typed lists](../Game-Files-And-Data-Tables/ui-typed-lists.md), [hud](../Menus-And-HUD/hud.md), [map screens](../Menus-And-HUD/map-screens.md))
 
@@ -790,7 +814,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00202C70`](../Menus-And-HUD/license-board-screen.md) (on license board screen) | is called by | [`0x002AF960`](../Menus-And-HUD/text-drawing.md) (on text drawing)<br>[`0x002D2600`](../Menus-And-HUD/menu-lists.md) (on menu lists)<br>[`0x002D28E0`](../Menus-And-HUD/text-drawing.md) (on text drawing)<br>[`0x003F26F0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F2A70`](../Menus-And-HUD/hud.md) (on hud) |
+| [`0x00202C70`](../Graphics/skeleton-entries-and-bones.md) (on skeleton entries and bones) | is called by | [`0x002AF960`](../Menus-And-HUD/text-drawing.md) (on text drawing)<br>[`0x002D2600`](../Menus-And-HUD/menu-lists.md) (on menu lists)<br>[`0x002D28E0`](../Menus-And-HUD/text-drawing.md) (on text drawing)<br>[`0x003F26F0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F2A70`](../Menus-And-HUD/hud.md) (on hud) |
 | [`0x00203170`](../Graphics/legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) | is called by | [`0x00247AE0`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x002D2600`](../Menus-And-HUD/menu-lists.md) (on menu lists)<br>[`0x002D28E0`](../Menus-And-HUD/text-drawing.md) (on text drawing)<br>[`0x00368010`](../Menus-And-HUD/menu-lists.md) (on menu lists)<br>[`0x003C5500`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x003F26F0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F2A70`](../Menus-And-HUD/hud.md) (on hud) |
 
 </details>

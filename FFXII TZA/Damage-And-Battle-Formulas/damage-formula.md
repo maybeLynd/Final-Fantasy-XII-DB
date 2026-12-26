@@ -2,7 +2,7 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| Damage formula: how an attack or a magick is resolved, from the hit, evade, block and parry rolls to the final number | system | Damage and battle formulas | Damage and formulas | The resolver every action, status tick and effect goes through: the scratch values it resets, the context of merged statuses and effects the slots read, the first list that rolls hit, knockback, combo, evade, block and parry when the action executes, and the committed list that builds attack, defence and scale, applies statuses, augments, criticals and elements, and finishes the HP number, with the order a weapon attack and a magick run their slots in. | 0x00385F60, 0x00385680, 0x003847C0, 0x003849B0, 0x003848E0, 0x003896B0, 0x0038B950, 0x0038B010, 0x0038D280, 0x0038F890 |
+| Damage formula: how an attack or a magick is resolved, from the hit, evade, block and parry rolls to the final number | system | Damage and battle formulas | Damage and formulas | The resolver every action, status tick and effect goes through: the scratch values it resets, the context of merged statuses and effects the slots read, the first list that rolls hit, knockback, combo, evade, block and parry when the action executes, and the committed list that builds attack, defence and scale, applies statuses, augments, criticals and elements, and finishes the HP number, with the order a weapon attack and a magick run their slots in. | 0x00385F60, 0x00385680, 0x003847C0, 0x003849B0, 0x003848E0, 0x003896B0, 0x0038B950, 0x0038B010, 0x0038D280, 0x0038F890, 0x00384E50, 0x00385E50, 0x00389040, 0x0038E870, 0x0038E8B0, 0x0038E8F0, 0x0038E920, 0x0038F970, 0x00390190 |
 
 ## What the player sees
 
@@ -54,6 +54,54 @@ is replaced by the record's word `+0x10`². Then:
 | 9 | It calls each slot of the recipe's committed list, stopping when `0x02AEDFB8` is 1, and then `0x00390F20(source, target, &context)`. | `0x00386350`-`0x003863E6`<br>`0x003863F8` |
 | 10 | It clears bit `0x1` of the memo record's `+0x12` and turns the scratch block into the result (below). | `0x00386402` |
 
+The resolver answers 0 when it ends, and also at each early end: a missing source or target record, an action without
+flag bit `0x800` under the caller's bit `0x20`, which it then clears¹, and the enemy-table target of step
+3². In step 5 an action id of `0x21F` or more answers -3 after the kind is set to
+0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00386082` |
+| ² | `0x00386085`, `0x003860AB`, `0x00386853` |
+| ³ | `0x00386123`-`0x00386133` |
+
+</details>
+
+In step 6 a recipe of `0x6D` or more answers -1, from the action row or from the weapon row¹. For recipe 0 a main-hand id `+0x50` that is not below `0x1000` plus the weapon table's count,
+or a weapon row whose byte `+0x19` is 0, answers -2². The
+three negative answers leave the result unfilled.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00386182`-`0x00386185`, `0x0038620D`-`0x00386212` |
+| ² | `0x003861A7`-`0x003861B4`, `0x003861FD`-`0x00386207`, `0x00386242` |
+
+</details>
+
+A result kind other than 0 or 9 after step 5, and a stop dword `0x02AEDFB8` that is not 0 after step 7, skip steps 8 and
+9 and `0x00390F20` and go straight to step 10¹. Step 8 is also skipped
+without a source record or a memo record². A stop inside the list still runs `0x00390F20`³. The resolver keeps each unit it looks up through `0x0031B860` in the qword `0x02EBF188`: the
+user's, for the memo record⁴, and the target's, for each bit test of step 8⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0038611B`-`0x0038611D`, `0x003862AE`-`0x003862B0` |
+| ² | `0x003862B6`-`0x003862C2` |
+| ³ | `0x003863DE`-`0x003863F8` |
+| ⁴ | `0x00385FC0` |
+| ⁵ | `0x003862DD`, `0x00386321` |
+
+</details>
+
 ### The scratch block
 
 The slots pass their numbers to the resolver through one static block of `0xA8` bytes at `0x02AEDFB8`, laid out
@@ -88,6 +136,50 @@ After the slots, the resolver fills the result record from the block (`0x0038640
 | 4 | Each change is the gain minus the loss: target HP into `+0x24`, user HP into `+0x20`, target MP into `+0x2A` and user MP into `+0x28` (16 bits), Mist charges into `+0x1D` (8 bits). | `0x00386635`-`0x00386664` |
 | 5 | A set-outright word that is not -1 replaces its change and sets its bit of `+0x2C`: target HP bit `0x8`, user HP bit `0x2`, target MP bit `0x10`, user MP bit `0x4`. | `0x00386669`-`0x003866BE` |
 | 6 | `0x02AEDFBC` gives result kind 6 and `0x02AEDFC0` kind 10; the stat, level, steal and poach words are copied. | `0x003866C1`-`0x003866D7`<br>`0x0038679F`-`0x00386819` |
+
+A set-outright word also clears one presence bit of `+0x2C`: target HP clears `0x40`, user HP `0x20`, target MP
+`0x1000` and user MP `0x800`¹. With `0x02AEDFBC` and `0x02AEDFC0` both set
+the kind is 10, the later store².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00386677`, `0x0038668B`, `0x003866A2`, `0x003866BA` |
+| ² | `0x003866CA`, `0x003866D7` |
+
+</details>
+
+Result kind 10 then clears bit `0x1` of result `+0x18`, and kind 6 clears bits `0x1`, `0x4` and `0x8`¹. Next the resolver takes each set bit i of the result's dword `+0x54` and reads row i of the
+table `[0x02EBF118]`. When at least one such row has bit `0x2000` in its word `+0x06` and no such row lacks it, it sets
+bit `0x40000` of `+0x2C`². With a null table a set bit reads the word at address 6³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003866DB`-`0x003866EB` |
+| ² | `0x003866EF`-`0x00386784` |
+| ³ | `0x0038675A`-`0x0038675D` |
+
+</details>
+
+A `+0x2C` with bit `0x80` and without bit `0x200` gains bit `0x20000`¹. After the copies and
+the knockback value, a result whose byte `+0` lacks bit `0x20` goes to `0x00385B10(target, result)`². Last the resolver clears bit `0x20` of `+0`, clears bits `0xF0` of `+0x140` and stores 1 in
+the byte `+0x1C`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0038678B`-`0x0038679C` |
+| ² | `0x00386836`-`0x00386841` |
+| ³ | `0x00386846`-`0x00386855` |
+
+</details>
 
 ### The memo record
 
@@ -205,6 +297,109 @@ otherwise `0x002EDBD0(id)` for the character record that id names².
 
 </details>
 
+`0x00384E50` answers 0 for a null target, a target without a battle unit, a unit whose actor `+0x10` is null, or no
+block¹. Both lookups of the unit through `0x0031B860` also store it in the qword `0x02EBF188`². Otherwise the first integer picks bits `0x1` and `0x2`:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00384E59`-`0x00384EAA` |
+| ² | `0x00384E6B`, `0x00384E8B` |
+
+</details>
+
+- at 0 or 3, bit `0x1` when the target's word `+0x50` is not `0x1000` and bit `0x2` when its word `+0x52` is not
+ ¹;
+- at 2, both bits;
+- at 4, both bits when neither word is `0x1000`, bit `0x1` alone when only `+0x52` is, and none when `+0x50` is
+ ²;
+- at any other value, neither.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00384EF5`-`0x00384F07` |
+| ² | `0x00384EDE`-`0x00384EF1` |
+
+</details>
+
+A non-zero second integer adds bit `0x4`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00384F0A`-`0x00384F1B` |
+
+</details>
+
+`0x00385680(action, source, target, result)` answers 0 at once for a null source or target¹.
+After the reset and the context it stores kind 9 in the result's byte `+4`². A target whose byte `+5` is 1
+and whose statuses have a bit of `0x80000003` gets kind 6 instead, and the call answers 0 with no slot run³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003856AB`-`0x003856B7` |
+| ² | `0x0038588A` |
+| ³ | `0x0038588F`-`0x003858A7` |
+
+</details>
+
+The recipe is the action row's byte `+0x08`¹. For 0 it is the byte `+0x19` of the source's main-hand
+weapon row; an id out of range or a byte of 0 there answers -2². A recipe of `0x6D` or more
+answers -1³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00385859` |
+| ² | `0x00385906`-`0x0038598E` |
+| ³ | `0x003858F3`, `0x00385980`-`0x00385986` |
+
+</details>
+
+Before the list it calls `0x00390AB0(source, target, &context, recipe)` and skips the list when that leaves the stop
+dword `0x02AEDFB8` set¹. After the list, bit `0x4` of result `+0x18` takes bit `0x1` of the dword
+`0x02AEDFC4`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00385998`-`0x003859B2` |
+| ² | `0x00385A1C`-`0x00385A2D` |
+
+</details>
+
+Without a memo record it answers 0 there¹. With one, it sets the target's bit, its unit's byte `+0xEA9`
+or, without a unit, its byte `+4`, in the record's dword `+4` when the dword `0x02AEDFBC` is set and in its dword `+8`
+when `0x02AEDFC0` is set², each lookup again kept at `[0x02EBF188]`³. It
+copies bits `0x2`, `0x4` and `0x8` of result `+0x18` into the record's byte `+0x12`⁴ and
+answers 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00385A31` |
+| ² | `0x00385A3A`-`0x00385AC0` |
+| ³ | `0x00385A5D`, `0x00385AA0` |
+| ⁴ | `0x00385AC3`-`0x00385AF2` |
+
+</details>
+
 A magick recipe such as 7 has only slot 2¹: an action with flag bit `0x20000` can be blocked by a
 shield, against the target's magick evade `+0x34` plus the Shield Block augments 88-90².
 
@@ -291,6 +486,39 @@ non-zero band then always takes the hit.
 
 </details>
 
+### Before the first list
+
+`0x00385680` calls `0x00390AB0(source, target, &context, recipe)` before the list¹. It decides whether the
+action lands at all; each refusal sets the stop dword `0x02AEDFB8`, so no slot runs:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003859A7` |
+
+</details>
+
+| Step | What happens | Where in the code |
+|---|---|---|
+| 1 | Unless the recipe is 1, 2, 3, 6, 34, 36 or 54, a target with KO, Stone or X-Zone (context `+8` bits `0x80000003`) stops the list. | `0x00390AC8`-`0x00390AE7`, `0x00390B10` |
+| 2 | A party-side Esper target (type `0x1B`-`0x27`) at 0 HP also sets the failed dword `0x02AEDFBC`. | `0x00390AE9`-`0x00390B10` |
+| 3 | When the class row `+0xE68` of the target has byte `+0x12` bit `0x80` and the source's does not, the action needs a mark: with row flag `0x4000000` bit `0x4` of the source's main-hand weapon row byte `+0x07`, otherwise bit `0x10` of the row's word `+0x36`. Without it, or with a main-hand id out of range, the result fails and the list stops. | `0x02AEDFBC`<br>`0x00390B2A`-`0x00390D6D`, `0x00390EF6` |
+| 4 | A target with Reflect (status 23) bounces an action with row flag `0x10000` when the result's byte `+0` lacks bit `0x2`, the source lacks augment 31 in both augment sets (`+0x6B`, `+0x7B` bit `0x80`) and the target has a battle unit and neither KO nor Stone. The result kind becomes 8 and result `+0x10` takes `0x00384F40(source, target, &context)`. | `0x00390D79`-`0x00390E46` |
+| 5 | Otherwise a target with augment 55, Physical-Immunity (`+0x6E` or `+0x7E` bit `0x80`), voids an action with row flag `0x4000`, and one with augment 56, Magick-Immunity (`+0x6F` or `+0x7F` bit `0x1`), an action with flag `0x2000`: result kind 7. | `0x00390E4B`-`0x00390EF6` |
+
+Each unit `0x00390AB0` looks up through `0x0031B860` is kept in the qword `0x02EBF188`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00390B3C`, `0x00390B6E`, `0x00390BC1`, `0x00390BF1`, `0x00390E18` |
+
+</details>
+
 ### The knockback value
 
 When the committed resolve ends with result `+0x18` bit `0x8` set, the resolver stores
@@ -335,6 +563,18 @@ and 3 a shield block (above). The constants are 100.0³, 0.5⁴, 0.6⁵ and 1.5�
 
 </details>
 
+A target without a battle unit gets 2.0 as it stands: the return at `0x00385F45` comes before the outcome and HP-loss
+factors¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00385E79` |
+
+</details>
+
 ### The committed list: the number
 
 A weapon recipe's committed list is `28 or 29, prep, 96 97 98 99, 125, 165 171 176 182`, and the magick
@@ -355,6 +595,65 @@ recipe 7's is `62 92 93 94 95 113 170 175 182`:
 | `170`, `171` | `0x0038F970`, `0x0038F9D0` | the status chance: the action's `+0x14`, or the weapon's `+0x1F` |
 | `175`, `176` | `0x0038FB80`, `0x0038FBC0` | roll it; a miss stops the list |
 | `182` | `0x0038FCD0` | add the action's or weapon's statuses |
+
+Slot 25¹ loads four values at once: the hit chance `0x02AEDFE0` from the action row's byte `+0x12`², and the three bands `0x02AEDFF0`, `0x02AEDFF4` and `0x02AEDFEC` from the target's bytes `+0x33`,
+`+0x32` and `+0x31`³. The action row is row `0x02AEDFD4` of the table `[0x02EBF138]`, as in slot
+170⁴, which stores the row's byte `+0x14` in `0x02AEDFE8`⁵. With a null table, or a
+null row base from `0x0020E600`⁶, both read through address 0⁷.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00389040` |
+| ² | `0x00389089`-`0x0038908D` |
+| ³ | `0x00389093`-`0x003890AB` |
+| ⁴ | `0x0038F970` |
+| ⁵ | `0x0038F9B0`-`0x0038F9B4` |
+| ⁶ | `0x00389060`, `0x0038F98B` |
+| ⁷ | `0x00389087`, `0x0038F9BF` |
+
+</details>
+
+Slots 136 to 139¹ each store a cut copy of one target byte,
+`trunc(byte * factor)`:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0038E870`, `0x0038E8B0`, `0x0038E8F0`, `0x0038E920` |
+
+</details>
+
+| Slot | Byte | Stat ([stats](stats.md)) | Factor | Stored in |
+|---:|---|---|---:|---|
+| 136 | `+0x2A` | Strength | 0.7 | `0x02AEE034` |
+| 137 | `+0x2B` | Magick Power | 0.7 | `0x02AEE038` |
+| 138 | `+0x2F` | Defense | 0.9 | `0x02AEE03C` |
+| 139 | `+0x30` | Magick Resist | 0.9 | `0x02AEE040` |
+
+A byte of 0 sets the failed dword `0x02AEDFBC` to 1 and stores nothing else (`0x0038E874`-`0x0038E882`, and the same in the
+other three).
+
+Slot 191¹ returns at once when the status dword `+8` of its third argument holds KO or X-Zone (the bits
+`0x80000001`), or Stone (`0x2`) while the action id is not `0x59`². With augment 15 (Medicine
+Reverse, bit `0x80` of the byte `+0x1B`) it calls slots 24, 37 and 46 through the slot table, returning after any that
+leaves the stop dword set, and ends in a jump to slot 181³; without it, it calls slot 180⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00390190` |
+| ² | `0x0039019F`-`0x003901BC` |
+| ³ | `0x003901BE`-`0x0039021C` |
+| ⁴ | `0x00390223` |
+
+</details>
 
 ### Multipliers from statuses
 
@@ -378,6 +677,46 @@ The two status slots multiply the scale `0x02AEE054`¹:
 | target Protect | ×0.75 | - |
 | target Shell | - | ×0.75 |
 | source or target Stone or Petrify | × (its `+0xC4` - 1) / 10 | - |
+
+Slot 96 applies its factors in this order: source Stone or Petrify, source Berserk, source Bravery, target Sleep,
+target Protect, target Stone or Petrify¹. In the Stone and Petrify factor a `+0xC4` of 0 or
+less counts as 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0038B96B`-`0x0038BA3C` |
+| ² | `0x0038B976`-`0x0038B97E`, `0x0038BA1F`-`0x0038BA27` |
+
+</details>
+
+Last, for a target with Oil (status bit `0x800`, `0x0038BA44`), it multiplies the scale by 3.0 (`scale * 3.0`) when the
+weapon row's element byte `+0x1E` has bit `0x1`, fire¹. The row is the main-hand weapon's,
+source word `+0x50`. When that row's byte `+0x11` is `0x17` to `0x1A` it is the row of the word `+0x52` instead², as for the [element](elements.md).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0038BBC8`-`0x0038BBE6` |
+| ² | `0x0038BADC`-`0x0038BB77` |
+
+</details>
+
+No row is read, and the factor is not applied, when the main-hand id is not below `0x1000` plus the table's count¹, or when the `+0x52` id is `0x1000` or not below that bound².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0038BA72` |
+| ² | `0x0038BB46`, `0x0038BB4F` |
+
+</details>
 
 ### Augment multipliers
 
@@ -502,7 +841,7 @@ The two words of the block that no slot writes:
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 15 calls with 6 other topics</summary>
+<summary>Show the 16 calls with 7 other topics</summary>
 
 **Sound and music** (explained on [frame update order](../Engine-Core/frame-update-order.md))
 
@@ -510,7 +849,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00202C70`](../Menus-And-HUD/license-board-screen.md) (on license board screen) | is called by | [`0x00362850`](../Sound-And-Music/spatial-sound.md) (on spatial sound) |
+| [`0x00202C70`](../Graphics/skeleton-entries-and-bones.md) (on skeleton entries and bones) | is called by | [`0x00362850`](../Sound-And-Music/spatial-sound.md) (on spatial sound) |
 
 **Engine core** (explained on [startup constants](../Engine-Core/startup-constants.md), [screen mode and aspect](../Graphics/screen-mode-and-aspect.md))
 
@@ -526,7 +865,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0031B860`](../Battle-Actions/battle-log.md) Battle stats: find owning battle unit (on battle log) | is called by | [`0x0031A410`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot by stats index (on equipment)<br>[`0x0031A510`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot by mapped id (on equipment)<br>[`0x0031A630`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot direct (on equipment)<br>[`0x00323910`](../Items-Equipment-Shops-And-Licenses/buying-a-license.md) Battle stats: set license node state and apply side effects (on buying a license) |
+| [`0x0031B860`](damage-formula.md) Battle stats: find owning battle unit | is called by | [`0x0031A410`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot by stats index (on equipment)<br>[`0x0031A510`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot by mapped id (on equipment)<br>[`0x0031A630`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot direct (on equipment)<br>[`0x00323910`](../Items-Equipment-Shops-And-Licenses/buying-a-license.md) Battle stats: set license node state and apply side effects (on buying a license) |
 
 **Party** (explained on [movement bodies and separation](../Movement-And-Pathfinding/movement-bodies-and-separation.md))
 
@@ -542,7 +881,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0031B860`](../Battle-Actions/battle-log.md) Battle stats: find owning battle unit (on battle log) | is called by | [`0x002F8BB0`](../Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md) Reward: compute experience for recipient (on stat growth per level)<br>[`0x0030C650`](../Menus-And-HUD/hud.md) Battle stats: advance level to target and recompute growth (on hud) |
+| [`0x0031B860`](damage-formula.md) Battle stats: find owning battle unit | is called by | [`0x002F8BB0`](../Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md) Reward: compute experience for recipient (on stat growth per level)<br>[`0x0030C650`](../Menus-And-HUD/hud.md) Battle stats: advance level to target and recompute growth (on hud) |
 
 **Menus and HUD** (explained on [text drawing](../Menus-And-HUD/text-drawing.md), [menu lists](../Menus-And-HUD/menu-lists.md), [ui typed lists](../Game-Files-And-Data-Tables/ui-typed-lists.md), [hud](../Menus-And-HUD/hud.md))
 
@@ -550,7 +889,15 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00202C70`](../Menus-And-HUD/license-board-screen.md) (on license board screen) | is called by | [`0x002AF960`](../Menus-And-HUD/text-drawing.md) (on text drawing)<br>[`0x002D2600`](../Menus-And-HUD/menu-lists.md) (on menu lists)<br>[`0x002D28E0`](../Menus-And-HUD/text-drawing.md) (on text drawing)<br>[`0x003F26F0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F2A70`](../Menus-And-HUD/hud.md) (on hud) |
+| [`0x00202C70`](../Graphics/skeleton-entries-and-bones.md) (on skeleton entries and bones) | is called by | [`0x002AF960`](../Menus-And-HUD/text-drawing.md) (on text drawing)<br>[`0x002D2600`](../Menus-And-HUD/menu-lists.md) (on menu lists)<br>[`0x002D28E0`](../Menus-And-HUD/text-drawing.md) (on text drawing)<br>[`0x003F26F0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F2A70`](../Menus-And-HUD/hud.md) (on hud) |
+
+**World, areas and travel** (explained on [frame update order](../Engine-Core/frame-update-order.md))
+
+Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00384F40`](damage-formula.md) | calls | [`0x00313F60`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) |
 
 </details>
 

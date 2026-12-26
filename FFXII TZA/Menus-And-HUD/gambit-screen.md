@@ -293,6 +293,31 @@ eight bytes a page from `+0x300`, from the run state of `0x0056A3D0` and the tab
 
 </details>
 
+Each page has an eight-byte record from `+0x300`: the colour word `+0`, the entry count `+2` that `0x0031EB20` answers,
+the state word `+4`, the byte `+6` = `0xFF` and the page number `+7`. The condition builder starts a record at colour
+0 and state 0, the action builder at colour `0x88` and state 1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0056B1B0`-`0x0056B1F9`, `0x0056AF40`-`0x0056AF8C` |
+
+</details>
+
+Each builder first sets the row bytes `+0x599` and `+0x59A` to -1 and `+0x595` to 0, takes the page count `+0x596`
+from `0x00327BD0` or `0x00327BB0`, and stores what `0x00327BC0` or `0x00327BA0` answers in `+0x597`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0056B15D`-`0x0056B180`, `0x0056AED3`-`0x0056AEF6` |
+
+</details>
+
 The rows use painters at `+0x120`: `0x0056BBD0` for a condition (the name, in colour 2 when its state byte is not 0)
 and `0x0056A780` for an action, which adds the icon frame and, when its byte `+0x11` is set, the number `+0x0C` with text
 `0x465F`¹; the frame is hidden for an empty entry, id `0x96`, or state `0x0F`.

@@ -31,29 +31,36 @@ children; `0x0046E6F0` rebuilds it after every acquire¹, release and attach.
   parent index whose entry is gone (`+0x08` and the word `+0x14` set to −1). It then appends, pass
   after pass, every entry with a skeleton (`+0xA0`) that has no parent or whose parent is already listed
  ¹, marking it with bit `0x2`.
+  - `0x00537260` loads the array's stride dword `+0x20` as the third argument and jumps to `0x0051EF90`
+   ².
 - `0x0046E4D0(bank, …)` acquires an entry: it takes a slot with `0x0051FBB0` and returns -1 when that refuses
- ². Otherwise it clears the entry³, builds it with `0x00372820` from its other
-  seven arguments, stores the index at `+0x04`, rebuilds the list⁴ and returns the index
- ⁵.
-- `0x0046E2B0(bank, index)` releases an entry: it clears it⁶, frees its slot⁷
+ ³. Otherwise it clears the entry⁴, builds it with `0x00372820` from its other
+  seven arguments, stores the index at `+0x04`, rebuilds the list⁵ and returns the index
+ ⁶.
+- `0x0046E2B0(bank, index)` releases an entry: it clears it⁷, frees its slot⁸
   and rebuilds the list. The record teardown `0x0041E860` calls it for the record's `+0x18`.
+- The clear `0x003721E0` stores 0 at `+0x00`, `+0x88`, `+0x90`, `+0x98` and the byte `+0xA6`, and -1 at `+0x04`,
+  `+0x08`, `+0x10` and the words `+0x14` and `+0x16`. It stores the answer of `0x0020E620(0)`, the encoded null, at
+  `+0x0C`, `+0x18`, `+0x80`, `+0x84` and `+0xA0`, and ends in a jump to `0x0046D110` with the matrix `+0x40`, which
+  copies the identity at `0x01F204E0` to it through `0x00202C70`⁹.
 - `0x0046E590(bank, child, parent, slot)` attaches one skeleton to another through `0x00370180`, which
   stores the parent's index in the child's `+0x08` and, for slot −1, the child's index in the
   parent's `+0x10` (otherwise the slot in the child's word `+0x14`); it then sets `+0x0C` and
   rebuilds the list. Its caller is `0x004218A0`.
 - `0x004218A0(parent, name, child)` ties nothing when either record has no skeleton entry (`+0x18` -1 or
-  `0x002ED570` null; `0x004218CC`-`0x00421940`). It sets the child's word `+0x2F2` to 0⁸; a null name,
-  which `0x004215A0` passes for slot `0x7FFF`⁹, sets the child's `+0x284` bit `0x4000000` and `+0x2F2`
-  to 1 and ties at bone −1, the whole skeleton¹⁰.
+  `0x002ED570` null; `0x004218CC`-`0x00421940`). It sets the child's word `+0x2F2` to 0¹⁰; a null name,
+  which `0x004215A0` passes for slot `0x7FFF`¹¹, sets the child's `+0x284` bit `0x4000000` and `+0x2F2`
+  to 1 and ties at bone −1, the whole skeleton¹².
 - Any other name takes the bone `0x00372760(parent entry, name)` gives, and a result of −1 ties nothing
- ¹¹. `0x004218A0` then calls `0x0046E590` with the bank of the parent's root, the child
+ ¹³. `0x004218A0` then calls `0x0046E590` with the bank of the parent's root, the child
   entry's `+0x04`, the parent entry's `+0x04` and the bone, and, when the child's `+0x284` bit `0x4000000` is
-  set, `0x003E5D30(child)`, which puts fade channels 0, 1 and 4 back to 1.0¹².
+  set, `0x003E5D30(child)`, which puts fade channels 0, 1 and 4 back to 1.0¹⁴.
 - `0x0046E420(bank, index)` refreshes an entry after its resources change: it re-runs `0x003713C0` on
   the entry and its parent, re-encodes `+0x0C`, and re-runs it on the entry at `+0x10` before
-  re-linking that entry's bones¹³. Its callers are `0x003E6F90`, `0x0041D220`, `0x0041D820` and `0x004242B0`.
-- `0x0046E3E0`, the refresh after the bank's storage moves, re-encodes every `+0x0C`¹⁴ and
-  re-links every `+0x10`¹⁵. `0x00372F60(entry, other)` points each listed bone of the entry
+  re-linking that entry's bones¹⁵. Its callers are `0x003E6F90`, `0x0041D220`, `0x0041D820` and `0x004242B0`.
+- `0x0046E3E0`, the refresh after the bank's storage moves, re-encodes every `+0x0C`¹⁶ and
+  re-links every `+0x10`¹⁷. Before both it runs `0x0046E8C0`, a jump to `0x003713C0`, on every entry through
+  `0x0051FF30`¹⁸. `0x00372F60(entry, other)` points each listed bone of the entry
   that names a bone of the other at that bone (`+0x278`, `+0x27C`).
 - `0x0046E8B0(bank, index)` returns the entry, or null for −1.
 
@@ -63,20 +70,23 @@ children; `0x0046E6F0` rebuilds it after every acquire¹, release and attach.
 | | Code |
 |---|---|
 | ¹ | `0x00537260` |
-| ² | `0x0046E4F0`-`0x0046E4FE` |
-| ³ | `0x003721E0` |
-| ⁴ | `0x0046E6F0` |
-| ⁵ | `0x0046E50A`-`0x0046E56C` |
-| ⁶ | `0x003721E0` |
-| ⁷ | `0x0051FCF0` |
-| ⁸ | `0x00421942` |
-| ⁹ | `0x0042183D` |
-| ¹⁰ | `0x0042194E`-`0x00421964` |
-| ¹¹ | `0x00421966`-`0x00421979` |
-| ¹² | `0x0042197B`-`0x0042199D` |
-| ¹³ | `0x00372F60` |
-| ¹⁴ | `0x0046E910` |
-| ¹⁵ | `0x0046E8D0` |
+| ² | `0x00537260`-`0x00537264` |
+| ³ | `0x0046E4F0`-`0x0046E4FE` |
+| ⁴ | `0x003721E0` |
+| ⁵ | `0x0046E6F0` |
+| ⁶ | `0x0046E50A`-`0x0046E56C` |
+| ⁷ | `0x003721E0` |
+| ⁸ | `0x0051FCF0` |
+| ⁹ | `0x003721EF`-`0x00372271` |
+| ¹⁰ | `0x00421942` |
+| ¹¹ | `0x0042183D` |
+| ¹² | `0x0042194E`-`0x00421964` |
+| ¹³ | `0x00421966`-`0x00421979` |
+| ¹⁴ | `0x0042197B`-`0x0042199D` |
+| ¹⁵ | `0x00372F60` |
+| ¹⁶ | `0x0046E910` |
+| ¹⁷ | `0x0046E8D0` |
+| ¹⁸ | `0x0046E3E6`-`0x0046E3F0` |
 
 </details>
 
@@ -108,6 +118,10 @@ built from pool values (node flag bit `0x100`), then the extra slots.
 | ² | `0x00409250` |
 
 </details>
+
+- One writer of `+0x230` is the lip controller 9: `0x005186A0` copies its three rows `+0x50` to `+0x7F` to `+0x230`,
+  `+0x240` and `+0x250` of the bones named by its `+0x80` and `+0x84`, each passed over when it is `0xFFFF`. The
+  fourth row stays ([Character rig and look](character-rig-and-look.md)).
 
 ### Bone points
 
@@ -158,6 +172,19 @@ for mode 1 and half of it for mode 2. The length is a value of the bone's `@FTR`
 
 </details>
 
+`0x0046D0D0(out, matrix, point)` copies the first `0x30` bytes of the matrix, its first three rows, to `out` and ends in
+a jump to `0x00202B70` with `out + 0x30` as the destination and the matrix and point unchanged, so the moved point is
+the fourth row¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046D0D0`-`0x0046D0ED` |
+
+</details>
+
 `0x003E5B30(record, n, offset)` supplies the ids `0x300` to `0x3FF`, `n` being the id minus `0x300`. It
 returns a bone index and writes an offset `(x, y, z, 1)`:
 
@@ -187,7 +214,8 @@ Two callers take a record's centre point:
   skeleton it writes the identity².
 - `0x004221F0(record)` makes the same choice with `+0x3A` alone and returns the matrix; `0x0042E7F0`
   stores it at `+0xF0` of the record's draw object, with the record at `+0xF8` and its index at
-  `+0xE0`.
+  `+0xE0`. The draw object is the one `0x003E55B0` gives, and nothing is stored when that is null
+ ³. The address of the record's `+0x180` goes to its `+0xE8`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -196,6 +224,8 @@ Two callers take a record's centre point:
 |---|---|
 | ¹ | `0x003710E0` |
 | ² | `0x0046D110` |
+| ³ | `0x0042E7FD`-`0x0042E808` |
+| ⁴ | `0x0042E81B`-`0x0042E822` |
 
 </details>
 
@@ -273,10 +303,11 @@ cleared; the child's `+0x08` and `+0x14` become −1, its first bone's `+0x1F0` 
 listed bone clears bit `0x2` of `+0x280`, takes its parent link back from the node (mask `0xFFF000`, with
 `0xFFF` meaning no parent) and sets `+0x276` to −1.
 
-`0x00372610(a, b, c, scale, d)`, called by the final-pose composer `0x00373860`, multiplies `a`, `b` and
-`c` into `0x02AD9E40`¹, `[0x02AD9E40] = (a × b) × c`², scales the four rows
-of a copy of that matrix by the four floats of `scale`, row i × `scale[i]`³,
-and multiplies the result by `d` into `0x02AD9E80`, `[0x02AD9E80] = t × d` with t that scaled copy⁴.
+`0x00372610(a, b, c, scale, d)`, called by the final-pose composer `0x00373860`, multiplies `a`, `b` and `c` into
+`0x02AD9E40`¹, `[0x02AD9E40] = c × (b × a)` in stored rows², scales the four rows of
+a copy of that matrix by the four floats of `scale`, row i × `scale[i]`³, and
+multiplies the result by `d` into `0x02AD9E80`, `[0x02AD9E80] = d × t` with t that scaled copy⁴; `0x02AD9E40`
+itself stays unscaled.
 
 <details>
 <summary>Where in the code</summary>
@@ -313,7 +344,7 @@ The access tables beside this page list every instruction found touching each st
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 74 calls with 11 other topics</summary>
+<summary>Show the 80 calls with 13 other topics</summary>
 
 **Sound and music** (explained on [animation sounds](../Sound-And-Music/animation-sounds.md), [effect anchors and targets](effect-anchors-and-targets.md))
 
@@ -370,8 +401,8 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x004221F0`](skeleton-entries-and-bones.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index |
 | [`0x00422A30`](skeleton-entries-and-bones.md) Character render record: maintain presentation resource references | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |
 | [`0x004242B0`](animation-playback.md) Character render record: update skeleton final pose (on animation playback) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index |
-| [`0x00424550`](skeleton-entries-and-bones.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index<br>[`0x00409090`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings)<br>[`0x00409FA0`](animation-playback.md) (on animation playback) |
-| [`0x00424D80`](character-render-records.md) (on character render records) | calls | [`0x00409090`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings)<br>[`0x00409210`](animation-playback.md) (on animation playback)<br>[`0x00409FA0`](animation-playback.md) (on animation playback)<br>[`0x00409FD0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
+| [`0x00424550`](skeleton-entries-and-bones.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index<br>[`0x00409090`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings)<br>[`0x00409FA0`](model-files-cm-ca.md) (on model files cm ca) |
+| [`0x00424D80`](character-render-records.md) (on character render records) | calls | [`0x00409090`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings)<br>[`0x00409210`](animation-playback.md) (on animation playback)<br>[`0x00409FA0`](model-files-cm-ca.md) (on model files cm ca)<br>[`0x00409FD0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
 | [`0x0046E2B0`](skeleton-entries-and-bones.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index<br>[`0x0051FCF0`](skeleton-entries-and-bones.md) |
 | [`0x0046E370`](skeleton-entries-and-bones.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index |
 | [`0x0046E3E0`](skeleton-entries-and-bones.md) | calls | [`0x0051FF30`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections) |
@@ -386,5 +417,21 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x0046E950`](skeleton-entries-and-bones.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index |
 | [`0x0051FBB0`](character-render-records.md) (on character render records) | is called by | [`0x00409FE0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
 | [`0x0051FCF0`](skeleton-entries-and-bones.md) | is called by | [`0x00409CA0`](character-effects.md) (on character effects)<br>[`0x00409D60`](character-effects.md) (on character effects) |
+
+**Characters and objects** (explained on [hud](../Menus-And-HUD/hud.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00202C70`](skeleton-entries-and-bones.md) | is called by | [`0x003F1E90`](../Menus-And-HUD/hud.md) (on hud) |
+
+**Menus and HUD** (explained on [text drawing](../Menus-And-HUD/text-drawing.md), [menu lists](../Menus-And-HUD/menu-lists.md), [ui typed lists](../Game-Files-And-Data-Tables/ui-typed-lists.md), [hud](../Menus-And-HUD/hud.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00202C70`](skeleton-entries-and-bones.md) | is called by | [`0x002AF960`](../Menus-And-HUD/text-drawing.md) (on text drawing)<br>[`0x002D2600`](../Menus-And-HUD/menu-lists.md) (on menu lists)<br>[`0x002D28E0`](../Menus-And-HUD/text-drawing.md) (on text drawing)<br>[`0x003F26F0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F2A70`](../Menus-And-HUD/hud.md) (on hud) |
 
 </details>

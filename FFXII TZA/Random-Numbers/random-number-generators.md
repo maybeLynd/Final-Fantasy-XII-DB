@@ -56,6 +56,8 @@ y ^= (y & 0xFFFFDF8C) << 15;      // the standard (y << 15) & 0xEFC60000
 return y ^ (y >> 18);             // 0x00863BF0; 0x00863C80 then multiplies by 1 / 4294967295.0 (double) and rounds to float
 ```
 
+The float is in [0, 1] with 1.0 included: the 129 largest draws, `0xFFFFFF7F` and up, round to 1.0.
+
 The seed `0x00866D60(seed)` is the textbook initialisation: `state[0] = seed`,
 `state[i] = 0x6C078965 * (state[i-1] ^ (state[i-1] >> 30)) + i` for `i` = 1..623, and the index is
 set to 624 so that the first draw refills¹. The refill `0x00866B90` is the standard twist
@@ -102,8 +104,7 @@ t = _time64(NULL);                                        # IAT 0x008C3060, call
 seed = (((lo32(t) + 0x2B5A5) * 0x21 + hi32(t)) & 0x7FFFFFFF) + 0x258 * frameCounter;  # 0x005843A5-0x005843B2, btr bit 0x80000000 at 0x005843BE; 0x005843B4, 0x005843C2; all 32-bit, wrapping
 ```
 
-`frameCounter` is `0x01FD4A80`, which the application frame dispatcher `0x0022A580` increments once
-per frame¹; nothing else writes it. `hi32(t)` is 0 before the year 2038.
+`frameCounter` is `0x01FD4A80`, which the application frame dispatcher `0x0022A580` increments once per frame¹; nothing else writes it. `hi32(t)` is 0 until `t` passes 32 bits, on 7 February 2106.
 
 <details>
 <summary>Where in the code</summary>
@@ -129,6 +130,9 @@ b = a     * 0x41C64E6D + 0x3039;
 state = b     * 0x41C64E6D + 0x3039;                      # one store, after all three steps
 draw = ((a >> 16 & 0x7FF) << 10 ^ (b >> 16 & 0x3FF)) << 10 ^ (state >> 16 & 0x3FF);  # 0x00328370
 ```
+
+Only the low 27 bits of the state reach a draw, so two seeds that agree in them give the same draws, and the sequence
+repeats after 2^27 draws (134,217,728).
 
 `0x00328370` is the out-of-line draw; it has 23 call sites in 15 functions. Seven more functions
 carry the same three steps inline, reading and writing `0x022C256C` directly, so the multiplier
@@ -214,6 +218,35 @@ inline and the refill call before each draw¹. The state `0x01F7F600` has no oth
 | | Code |
 |---|---|
 | ¹ | `0x0019483B`-`0x001948C9` |
+
+</details>
+
+The fold reads both values as bytes in memory order, `t0` to `t7` for the time and `c0` to `c3` for the clock, and
+runs each through the base-257 polynomial in 32-bit arithmetic¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018D685`-`0x0018D720` |
+
+</details>
+
+```python
+h1 = t0*257^7 + t1*257^6 + ... + t6*257 + t7    (257^7 = 0x23150701 ... 257^4 = 0x04060401)
+h2 = c0*257^3 + c1*257^2 + c2*257 + c3
+seed = (n + h1) ^ h2                               n = [0x01F7FFD0], then [0x01F7FFD0] = n + 1
+```
+
+The counter starts at 0 and this is its only caller, so the noise seed is `h1 ^ h2`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018D70C`-`0x0018D72C` |
 
 </details>
 

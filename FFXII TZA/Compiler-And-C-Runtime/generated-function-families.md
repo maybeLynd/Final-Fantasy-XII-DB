@@ -111,6 +111,23 @@ adapter gives every class the same `(descriptor, value, T **out)` call. The shar
 
 </details>
 
+`0x00683B10(state)` takes `0x006828F0(state, -1)` for the top value, pops one value with `0x00811130(state, -2)` and returns
+that answer, or the address `0x02E41590` when the answer is null¹. `0x00811130(state, index)` with
+a negative index adds `(index + 1) * 16` to the stack top at the state's `+0x10`². With an
+index of 0 or above the new top is `[[state + 0x20]] + (index + 1) * 16`; while the top is below it, each slot gets
+the dword 0 at its `+0x08` and the top moves up 16 bytes, and the top is then set to the new value³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00683B1A`-`0x00683B44` |
+| ² | `0x00811169`-`0x00811173` |
+| ³ | `0x0081113B`-`0x00811164` |
+
+</details>
+
 `0x005BEC00(L)` works on the value at the top of the stack. When `0x00682980` finds an object record it pops
 the value¹. For a non-null object `+0x08` it returns `object - 8` when the record's
 class `+0x00` is null or reaches the descriptor `0x02CAF0E0` through the `+0x78` links². A class off that chain raises this error with the two class names `+0x30`³:
@@ -245,6 +262,18 @@ middleware or compiler code and the boundary of that code is stated.
 | `NativeLeaf.TwoFloatStore` | [5](generated-function-families-nativeleaf-twofloatstore.tsv) | `0x00180870` | Stores `xmm1` and `xmm2` into two adjacent float fields of `this`. |
 | `NativeLeaf.VectCountFloatOrConst` | [4](generated-function-families-nativeleaf-vectcountfloatorconst.tsv) | `0x001C0820` | Divides the span `[+0x60] - [+0x58]` by 40 (the high half of a multiply by `0x6666666666666667`, then `sar 4`); a count of 0 returns 1.0 (`0x01CEBBA8`), any other count 0.0 when `[+0x10]` is 0, else the float at `[[+0x18]+0x24]` (`+0x28`, `+0x2C` and `+0x30` in the other three members). |
 
+The example bodies: `0x00189C10` stores the dword 0 at `+0xDD0` of its argument, `0x00193930` stores the byte 1 at
+`+0x4A1`, and `0x001B0FA0` returns `argument + 0x3AA8`. `0x001E4AE0(arg)` returns `([[[arg + 0x18]] + 0x5C] >> 4) & 1`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001E4AE0`-`0x001E4AED` |
+
+</details>
+
 ### Forwarders that set an argument and jump
 
 | Family | Members | Example | Body |
@@ -271,6 +300,17 @@ middleware or compiler code and the boundary of that code is stated.
 | `NativeAdapter.VtableInstallTail` | [400](generated-function-families-nativeadapter-vtableinstalltail.tsv) | `0x00212C50` | `lea rax, [vtable]; mov [rcx], rax; jmp target`: installs a vtable, then tail-calls. |
 | `NativeAdapter.ZeroFirstArgTailCall` | [16](generated-function-families-nativeadapter-zerofirstargtailcall.tsv) | `0x002A2BF0` | `xor ecx, ecx; jmp target`. |
 | `NativeAdapter.ZeroSecondArgTailCall` | [4](generated-function-families-nativeadapter-zerosecondargtailcall.tsv) | `0x002DF610` | `mov r8d, edx; xor edx, edx; jmp target`: shifts the second argument to the third and passes 0 as the second. |
+
+The example body `0x00210B60` loads the qword `+0x08` of its argument and ends in `0x0021B430` with it¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00210B60`-`0x00210B64` |
+
+</details>
 
 ### Adapters that call one function and pass its result on
 
@@ -306,6 +346,35 @@ middleware or compiler code and the boundary of that code is stated.
 | `NativeAdapter.StackConstOneCall` | [5](generated-function-families-nativeadapter-stackconstonecall.tsv) | `0x00272F60` | Stores a constant (0 or 1) as the fifth argument and calls one function. |
 | `NativeAdapter.TwoSubobjectInvokeTailCall` | [6](generated-function-families-nativeadapter-twosubobjectinvoketailcall.tsv) | `0x00219470` | Calls one function on two member sub-objects of `this`, then `jmp` to another on `this`. |
 
+The example bodies: `0x0017F720(value)` ends in `0x001863E0(0x00189120(), value != 0)`¹, and
+`0x0017F190(arg)` in `0x001EBAE0(0x001EBA40(), arg)` with no null test². In `0x00340230` the member
+call is `0x004736E0`: the body is `0x0026B4E0(this, 0x004736E0(0x00263F10(rdx)))`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0017F726`-`0x0017F73B` |
+| ² | `0x0017F199`-`0x0017F1A9` |
+| ³ | `0x0034023C`-`0x00340253` |
+
+</details>
+
+`0x0050C450(definition, delta)` calls `0x00500470(definition, delta)`, then `0x00430AF0(definition + 0x80, delta)`,
+`0x00430AF0(definition + 0xC0, delta)` and `0x004304F0(definition + 0x100, delta)`, and returns `definition + 0x130`¹. `0x001F17B0(object, value)` calls `0x00212CC0(object)`, stores the value as a dword at `+0x18`
+and the table address `0x00902FF0` in the first qword, and returns the object².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0050C45F`-`0x0050C493` |
+| ² | `0x001F17BF`-`0x001F17D6` |
+
+</details>
+
 ### Guarded and conditional adapters
 
 | Family | Members | Example | Body |
@@ -339,6 +408,33 @@ middleware or compiler code and the boundary of that code is stated.
 | `NativeLeaf.NullableGlobalClearCall` | [5](generated-function-families-nativeleaf-nullableglobalclearcall.tsv) | `0x00366A00` | When a pointer global is non-null, calls a function on it and then zeroes the global. |
 | `NativeLeaf.StaticHandleReplaceWithPreRelease` | [12](generated-function-families-nativeleaf-statichandlereplacewithprerelease.tsv) | `0x00238390` | Frees the handle in a global through `0x003844F0` when it is non-null, then stores the sign-extended argument there. |
 
+The example bodies: `0x0017F040(id)` calls the getter `0x001BC000` and, when it answers other than null, calls it again
+and ends in `0x001BC010(result, id)`¹. `0x0017F5B0(byte)` calls `0x001AD440` and, when it answers
+other than null, ends in `0x001AD670(0x001AD440(), byte)`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0017F048`-`0x0017F061` |
+| ² | `0x0017F5B9`-`0x0017F5D3` |
+
+</details>
+
+`0x006108C0(object)` acts for a kind byte `+0x08` of 0, 1 or 2, and only when the owner at the object's first qword is
+not null and the owner's qword `+0x20` is the object. It clears `0x100` of the owner's dword `+0x18`, zeroes the
+owner's `+0x20` and zeroes the object's first qword¹. Any other kind does nothing.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006108C0`-`0x00610984` |
+
+</details>
+
 ### Adapters over an argument record
 
 | Family | Members | Example | Body |
@@ -350,6 +446,19 @@ middleware or compiler code and the boundary of that code is stated.
 | `NativeAdapter.SharedNormalizeTailCallOne` | [6](generated-function-families-nativeadapter-sharednormalizetailcallone.tsv) | `0x0034B450` | Calls `0x0026A1A0(rdx, 1)`, restores the four arguments and jumps to a function. |
 | `NativeAdapter.SharedNormalizeTailCallZero` | [6](generated-function-families-nativeadapter-sharednormalizetailcallzero.tsv) | `0x00341390` | Calls `0x0026A1A0(rdx, 0)`, restores the four arguments and jumps to a function. |
 | `NativeAdapter.TwoSharedComposeTailCall` | [6](generated-function-families-nativeadapter-twosharedcomposetailcall.tsv) | `0x00340DC0` | Calls `0x002640C0`, reads an integer with `0x00267E10(r9)`, then jumps to a function with both. |
+
+`0x0026A1A0(actor, value)` acts only when `[actor + 0x03] & 0xE0` is `0x60`. It then stores
+`(old & 0x7F) | (value != 0) << 7` in the byte `+0x62` of the object at the qword `+0xF0` of the actor's `+0xB8`¹. `0x00340DC0` takes `0x002640C0()` first and ends in `0x003E9550(that answer, 0x00267E10(r9))`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026A1A0`-`0x0026A1C9` |
+| ² | `0x00340DCD`-`0x00340DEC` |
+
+</details>
 
 ### Out-record initialisers
 
@@ -381,6 +490,17 @@ middleware or compiler code and the boundary of that code is stated.
 | `Runtime.Singleton.LazyAllocatorInitializer` | [13](generated-function-families-runtime-singleton-lazyallocatorinitializer.tsv) | `0x0019CDE0` | When a pointer global is null, allocates a fixed size with `0x00210EC0`, constructs the object in it, and stores the pointer. |
 | `Runtime.Singleton.StaticObjectFixupRegisterRelease` | [19](generated-function-families-runtime-singleton-staticobjectfixup.tsv) | `0x008AF570` | Installs a vtable in a static; when a link static does not point at itself, calls slot `0x48` of the object in another static; calls `0x006B6700` on a member static; frees a buffer with `0x00584730` when bit `0x1` of a flag byte is set. |
 
+The example body `0x0018D0E0` stores the table address `0x008C6C80` in the first qword of its argument and returns¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018D0E0`-`0x0018D0E7` |
+
+</details>
+
 ### Owned buffers and allocator releases
 
 | Family | Members | Example | Body |
@@ -390,6 +510,18 @@ middleware or compiler code and the boundary of that code is stated.
 | `Runtime.Container.OwnedBufferTeardownResetReturnTrue` | [13](generated-function-families-runtime-container-ownedbufferteardownresetreturntrue.tsv) | `0x005C31D0` | On `rdx`: when bit `0x80000000` is clear calls a teardown with the pointer and the count; zeroes both; returns 1. |
 | `Runtime.Container.SpanCheckMemberVcall` | [6](generated-function-families-runtime-container-spancheckmembervcall.tsv) | `0x001AAD20` | When the span `[this] .. [this+0x10]` holds more than one byte and begins non-null, calls slot 3 of the object at `this+0x18`. |
 | `Runtime.Memory.IndirectAllocatorRelease` | [22](generated-function-families-runtime-memory-indirectallocatorrelease.tsv) | `0x00185070` | When `[this]` is non-null, returns the span `[this] .. [this+0x10]` (masked to the element alignment) through slot 3 of the allocator object at `this+0x18`. |
+
+The example body `0x001AAD20(object)` releases when `[+0x10] - [+0x00]` is above 1, a signed compare, and `+0x00` is not
+null: the method at `+0x18` of the object at `+0x18` gets the start `+0x00` and the size as a dword¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001AAD2D`-`0x001AAD50` |
+
+</details>
 
 ### Virtual and indirect dispatch
 
@@ -402,6 +534,19 @@ middleware or compiler code and the boundary of that code is stated.
 | `NativeDispatch.NullableVirtualTailCall` | [11](generated-function-families-nativedispatch-nullablevirtualtailcall.tsv) | `0x0017F0C0` | Returns when `rcx` is null; otherwise `jmp [[rcx]+slot]`. |
 | `NativeDispatch.VirtualTailCall` | [14](generated-function-families-nativedispatch-virtualtailcall.tsv) | `0x00616E24` | `mov rax, [rcx]; jmp [rax+slot]`. Same instruction form as the fixed-slot adapters; held as a pointer in a vtable or a pointer table. |
 | `Runtime.VirtualDispatch.FixedSlotAdapter` | [20](generated-function-families-runtime-virtualdispatch-fixedslotadapter.tsv) | `0x00616E0C` | `mov rax, [rcx]; jmp [rax+slot]`. Same form as the virtual tail calls; its address is taken only by an installer's `lea`, and it is never called directly or held as a pointer in the image. |
+
+The example bodies: the handler of `0x004174F0` is the qword `0x02CA4498`; a null handler returns at once¹. `0x0017F0C0(object)` returns for a null object and otherwise jumps to the method at `+0x88` of
+the object's table².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004174F0`-`0x00417509` |
+| ² | `0x0017F0C0`-`0x0017F0C8` |
+
+</details>
 
 ### Loops, walks, lookups and table reads
 
@@ -422,6 +567,40 @@ middleware or compiler code and the boundary of that code is stated.
 | `Runtime.Registry.StringLookup` | [10](generated-function-families-runtime-registry-stringlookup.tsv) | `0x006C04C0` | Walks a global chain (next at `+0x10`) comparing each node's name at `+8` with the argument; returns the node or 0. |
 | `Runtime.SerialRangeInvokeLoop` | [7](generated-function-families-runtime-serialrangeinvokeloop.tsv) | `0x0030DCB0` | For every id of one class, `0x1000 * class + i` below the class count, calls `0x003008A0(id, 0x63, 0, 1, 0)`. |
 
+The example bodies: `0x0035EE50(channel, k)` answers 0 for a channel of 2 or above, a signed compare¹.
+Otherwise the record is `0x022CAE90 + 0x294 * channel`, the slot is `([record + 0x01] + k) & 0xF`, and the answer is the
+word at `record + 0x24 * slot + 0x4A`². `0x005C5250(a, name)` answers 0 for a null name before
+the walk³; the chain starts at the qword `0x02CAFCD8` and the compare is byte by byte up to the
+terminating 0⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0035EE53` |
+| ² | `0x0035EE5B`-`0x0035EE9D` |
+| ³ | `0x005C5253`-`0x005C525A` |
+| ⁴ | `0x005C525B`-`0x005C5291` |
+
+</details>
+
+`0x001A4B50(owner, node)` returns for a null node. For each node it first walks the node's first qword, then keeps the
+qword `+0x08` as the next node. The node's own span is released only when `[node + 0x30] - [node + 0x20]` is above 1,
+a signed compare, and `+0x20` is not null: the method at `+0x18` of the object at `node + 0x38` gets the span's start
+and its size as a dword¹. The node is then released through the method at `+0x18` of the object
+at `owner + 0x30` with the size `0x40`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001A4B8F`-`0x001A4BB3` |
+| ² | `0x001A4BB7`-`0x001A4BC8` |
+
+</details>
+
 ### Large bodies
 
 | Family | Members | Example | Body |
@@ -431,6 +610,22 @@ middleware or compiler code and the boundary of that code is stated.
 | `NativeLeaf.FloatBankGlobalPublish` | [4](generated-function-families-nativeleaf-floatbankglobalpublish.tsv) | `0x004630D0` | Copies the vector at `this+0x60` into a bank of float globals (adding each lane to a base), stores `this` in a global, then continues through `0x0039AF70`, `0x00398F90` and others. |
 | `NativeLeaf.LargeFloatGlobalPublish` | [4](generated-function-families-nativeleaf-largefloatglobalpublish.tsv) | `0x00452020` | Under a stack cookie: copies a record with `0x00430B90` into `this+0x110`, publishes it to a bank of float globals, then runs a long sequence of fixed calls. |
 | `NativeLeaf.SlideTableRecordCopyInvoke` | [10](generated-function-families-nativeleaf-slidetablerecordcopyinvoke.tsv) | `0x002EFE70` | Two word globals select two 16-byte slots of a global record array; copies a 16-byte record and an 8-byte tail between them, advances the counters, and calls the function in `rcx`. |
+
+The example body `0x00429A50` does nothing for an id of -1¹, and the record's word `+0x08` of -1 also ends
+it². Both calls are `0x0042EF90(word, 0x0042DCA0, block)`, the block being 16 bytes on the stack whose qword
+`+0x08` is the argument; the call for the second record's word `+0x08` and the call for its word `+0x0A` are each
+skipped for -1³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00429A71` |
+| ² | `0x00429AB0` |
+| ³ | `0x00429AE1`-`0x00429B12` |
+
+</details>
 
 ### Reflection descriptor adapters
 
@@ -464,7 +659,7 @@ middleware or compiler code and the boundary of that code is stated.
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 3 calls with 1 other topic</summary>
+<summary>Show the 5 calls with 3 other topics</summary>
 
 **Platform** (explained on [game application](../Engine-Core/game-application.md), [graphics adapters and vendor libraries](../Steam-And-Achievements/graphics-adapters-and-vendor-libraries.md))
 
@@ -472,6 +667,22 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0079F150`](../PhyreEngine/phyre-application.md) (on phyre application) | calls | [`0x005CC930`](../PhyreEngine/phyre-modules.md) (on phyre modules)<br>[`0x005CD0A0`](runtime-services.md) (on runtime services)<br>[`0x006253D0`](../PhyreEngine/phyre-application.md) (on phyre application) |
+| [`0x0079F150`](../PhyreEngine/phyre-application.md) (on phyre application) | calls | [`0x005CC930`](../PhyreEngine/phyre-modules.md) (on phyre modules)<br>[`0x005CD0A0`](../PhyreEngine/phyre-application.md) (on phyre application)<br>[`0x006253D0`](../PhyreEngine/phyre-application.md) (on phyre application) |
+
+**Combat** (explained on [battle units](../Characters-And-Objects/battle-units.md))
+
+Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x004736E0`](generated-function-families.md) | calls | [`0x003206E0`](../Characters-And-Objects/battle-units.md) (on battle units) |
+
+**Developer** (explained on [json configs](../Game-Files-And-Data-Tables/json-configs.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x001EBA40`](../Engine-Core/frame-update-order.md) (on frame update order) | is called by | [`0x001C6320`](../Game-Files-And-Data-Tables/json-configs.md) (on json configs) |
 
 </details>

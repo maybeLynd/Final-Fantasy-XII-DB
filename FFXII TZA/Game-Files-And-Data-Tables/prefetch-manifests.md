@@ -488,6 +488,18 @@ list record `0x0019EB60` returns at `+0x00`¹ and writes
 
 </details>
 
+Before that it sets up the context: 0 at `+0x00`, `+0x10` and `+0x18`, 0 in the word `+0x08`, 1 in the byte `+0x0A`,
+an empty "EASTL map" at `+0x20` and another at `+0x78`, an empty "EASTL vector" at `+0x58` and 0 in the dword `+0xB0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001BE76C`-`0x001BE844` |
+
+</details>
+
 `0x001BB2B0` takes a character's name from its PS2 model path: `0x002E98F0` turns the model id into a kind
 and index (`0x002ED6F0`, adding `0x33` to the index for kind 1), `0x002DF980` returns that path, and the
 text after `PS2Data\obj_finish\in\`, less its last three characters (`.cm`), with `\` turned into
@@ -524,6 +536,52 @@ which files the same two lists for that name⁴.
 | ² | `0x001BB8C9`-`0x001BB8E2` |
 | ³ | `0x001BB09F`-`0x001BB10E` |
 | ⁴ | `0x001BB9C6`, `0x001BBAF1` |
+
+</details>
+
+`0x001BB2B0(manager, id, out)` answers 2 at once when `out` is null, and otherwise first stores 0 through it¹. It looks the id up in the map at `+0xB0`. A model already there gives its record through
+`out`, has the record's dword `+0x48` raised by one and answers 0, with no list filed².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001BB2F9`-`0x001BB309` |
+| ² | `0x001BB30C`-`0x001BB36F` |
+
+</details>
+
+Otherwise the name is built and looked up with `0x001C00B0` in a second map, at `+0x1C0`, that is keyed by name. A name
+already there gives its record through `out`, sets the record's `+0x48` to 1 and files the record under the id with
+`0x001A2E50`¹. It then looks S up in a third map, at `+0x1F8`, and files a record found there
+under -2 - id². The record's `+0x2A0` gets the kind in its high dword and the index in its low
+dword, and the answer is 3³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001BB54C`-`0x001BB5CC` |
+| ² | `0x001BB68D`-`0x001BB701` |
+| ³ | `0x001BB704`-`0x001BB71D` |
+
+</details>
+
+A new name takes a record from the pool at `+0xE8` with `0x001BA860`. The record gets the kind and index at `+0x2A0`, 0
+at `+0x08` and 1 at `+0x48`, is filed under the id, and gets the name copied to `+0x58` before the `chr` list is filed¹. The shadow record comes from the same pool and gets its list at `+0x08` and 1 at `+0x48`². The answer is 1, for a negative id too³. For a name that does not
+start with `h`, S is copied from it before `\` is turned into `/`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001BB727`-`0x001BB7E1` |
+| ² | `0x001BB89B`-`0x001BB8C2` |
+| ³ | `0x001BB7E8`, `0x001BB8E5` |
+| ⁴ | `0x001BB42B`-`0x001BB45E`, `0x001BB464`-`0x001BB47E` |
 
 </details>
 
@@ -584,35 +642,40 @@ test too², so the 192 list records bound the lists held at once.
 - When the entry is the list's last (`u16 +0` equals the count less one), `0x0019E740` queues a job
   `{0x0019EE50, list}` on the second `AsyncJobManager` (`0x01F81100`, through `0x00199F10` and `0x0019A000`). An entry
   whose list record `+0x110` is null queues nothing².
+  - `0x00199F10(manager)` takes the lock at `+0x68`, takes a free job record from the pool at `+0x90` with `0x001BA860`,
+    releases the lock and returns the record³. `0x0019A000(manager, job)` queues nothing for a
+    job whose first qword is 0⁴.
+  - Under the lock at `+0x28` it takes an `0x18`-byte node from the allocator at `+0x60`, keeps the job at the node's
+    `+0x10` and links the node in front of the list anchor at `[+0x50]`⁵.
 - `0x0019EE50` runs `0x0063DA50` and then `0x0063B010` on each entry's loaded cluster and sets the list's
   done byte `+0x128`. `0x00796350` runs the same two passes over an array of clusters.
 - `0x0063DA50` walks the cluster chain (`+0x98`), skipping a cluster whose `+0x80` bit `0x1` is set,
   hands every `PAssetReferenceImport` object (descriptor `0x02D3E780`) to `0x00677CE0`, and sets that bit.
   `0x0063B010` runs `0x0063B040` on each cluster of the chain until one returns non-zero.
 - In a cluster, `0x0063DA50` takes each node of the list at `+0x38` whose type `+0x50` is `0x02D3E780` or reaches it
-  through the types' `+0x78` links and whose count `+0x74` is above 0³.
+  through the types' `+0x78` links and whose count `+0x74` is above 0⁶.
   It visits that many objects from `+0x60`, `[type + 0x38]` bytes apart, skipping each slot that is the next entry
-  of the node's `+0x10` chain⁴.
-- It passes object + `[type + 0xF8]` to `0x00677CE0`⁵. It sets the bit on a cluster with no
-  import too⁶, and returns 0, at once for a null chain⁷.
-- `0x00677CE0` looks the import's name up among the registered assets⁸. A miss logs
-  `Failed to find asset %s of type %s, using fallback` and takes the type's fallback⁹; a
+  of the node's `+0x10` chain⁷.
+- It passes object + `[type + 0xF8]` to `0x00677CE0`⁸. It sets the bit on a cluster with no
+  import too⁹, and returns 0, at once for a null chain¹⁰.
+- `0x00677CE0` looks the import's name up among the registered assets¹¹. A miss logs
+  `Failed to find asset %s of type %s, using fallback` and takes the type's fallback¹²; a
   hit of another type logs `Found asset %s of wrong type, wanted %s, got %s`. Every pointer chained to
   the import is then set to the asset.
-- An import whose chain `+0x10` is null returns 0 with no lookup¹⁰. The name is `+0x08` with bit `0x1`
+- An import whose chain `+0x10` is null returns 0 with no lookup¹³. The name is `+0x08` with bit `0x1`
   cleared and the wanted type is `+0x00`; a hit counts as the wanted type when its type `+0x40` is that type or
-  reaches it through `+0x78`¹¹, and a hit of another type still gives its asset `+0x38`. Both
+  reaches it through `+0x78`¹⁴, and a hit of another type still gives its asset `+0x38`. Both
   messages go to `0x005CDAA0` with level 2.
-- The value stored is the asset or fallback less the wanted type's i32 `+0xF4`¹². Each
-  pointer's old value names the next one¹³; `+0x10` is then zeroed¹⁴ and it
+- The value stored is the asset or fallback less the wanted type's i32 `+0xF4`¹⁵. Each
+  pointer's old value names the next one¹⁶; `+0x10` is then zeroed¹⁷ and it
   returns 0.
 - A token whose file does not open leaves its entry's cluster null: `0x0019CB20` returns 0 when `0x00637C50`
-  fails¹⁵, the kind 1 request stores that 0 and still sets the done byte
- ¹⁶, and both passes of `0x0019EE50` return at once for a null cluster¹⁷, so the list is still marked done. An import elsewhere that names an asset of that file takes
+  fails¹⁸, the kind 1 request stores that 0 and still sets the done byte
+ ¹⁹, and both passes of `0x0019EE50` return at once for a null cluster²⁰, so the list is still marked done. An import elsewhere that names an asset of that file takes
   the type's fallback as above.
 - A list file that does not open leaves the list record's text null: the kind 4 request stores 0 when the
-  open fails¹⁸, and the parser then empties the list's entries and sets its done byte
- ¹⁹, so the list completes with no entries.
+  open fails²¹, and the parser then empties the list's entries and sets its done byte
+ ²², so the list completes with no entries.
 
 <details>
 <summary>Where in the code</summary>
@@ -621,23 +684,26 @@ test too², so the 192 list records bound the lists held at once.
 |---|---|
 | ¹ | `0x001A0C50` |
 | ² | `0x0019E750` |
-| ³ | `0x0063DAB6`-`0x0063DADD`, `0x0063DB82`-`0x0063DBA4` |
-| ⁴ | `0x0063DB15`-`0x0063DB29`, `0x0063DB4B`-`0x0063DB59` |
-| ⁵ | `0x0063DB30`-`0x0063DB36` |
-| ⁶ | `0x0063DBEB` |
-| ⁷ | `0x0063DA5C`, `0x0063DC26` |
-| ⁸ | `0x00676BD0` |
-| ⁹ | `0x0063BC00` |
-| ¹⁰ | `0x00677CF4` |
-| ¹¹ | `0x00677D50`-`0x00677D6C` |
-| ¹² | `0x00677D9E`-`0x00677DB2` |
-| ¹³ | `0x00677DC0`-`0x00677DCC` |
-| ¹⁴ | `0x00677DCE` |
-| ¹⁵ | `0x0019CC20`-`0x0019CC36` |
-| ¹⁶ | `0x001A0822`-`0x001A083D` |
-| ¹⁷ | `0x0063DA5C`, `0x0063B019` |
-| ¹⁸ | `0x001A0FB4`-`0x001A0FC4` |
-| ¹⁹ | `0x0019E7EC`, `0x0019EA03`-`0x0019EA11` |
+| ³ | `0x00199F27`-`0x00199F51` |
+| ⁴ | `0x0019A024` |
+| ⁵ | `0x0019A03C`-`0x0019A06F` |
+| ⁶ | `0x0063DAB6`-`0x0063DADD`, `0x0063DB82`-`0x0063DBA4` |
+| ⁷ | `0x0063DB15`-`0x0063DB29`, `0x0063DB4B`-`0x0063DB59` |
+| ⁸ | `0x0063DB30`-`0x0063DB36` |
+| ⁹ | `0x0063DBEB` |
+| ¹⁰ | `0x0063DA5C`, `0x0063DC26` |
+| ¹¹ | `0x00676BD0` |
+| ¹² | `0x0063BC00` |
+| ¹³ | `0x00677CF4` |
+| ¹⁴ | `0x00677D50`-`0x00677D6C` |
+| ¹⁵ | `0x00677D9E`-`0x00677DB2` |
+| ¹⁶ | `0x00677DC0`-`0x00677DCC` |
+| ¹⁷ | `0x00677DCE` |
+| ¹⁸ | `0x0019CC20`-`0x0019CC36` |
+| ¹⁹ | `0x001A0822`-`0x001A083D` |
+| ²⁰ | `0x0063DA5C`, `0x0063B019` |
+| ²¹ | `0x001A0FB4`-`0x001A0FC4` |
+| ²² | `0x0019E7EC`, `0x0019EA03`-`0x0019EA11` |
 
 </details>
 
@@ -676,11 +742,38 @@ line with no character before its LF, as the length less one is compared unsigne
 
 </details>
 
+After `0x001B1750`, `0x001B1630` creates the batcher's texture `+0x100` with `0x0063A990(batcher + 0x60, 1, 0x02CBB900, 0)`
+and `0x0060DD70(texture, 8, 8, 0x02CF7480, 0)`, clears bit `0x2` of the texture's `+0x18` and calls `0x00610990`¹. `0x0017EBD0` fills a local record whose `+0x08` is the pixel address and `+0x10` the row size,
+and `memset` puts `0xFF` in eight rows².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001B1664`-`0x001B16AF` |
+| ² | `0x001B16BF`-`0x001B16E4` |
+
+</details>
+
+With `n` the low 31 bits of the texture's `+0x30`, or 1 when those are 0, it then calls
+`0x0062C360(texture, [0x01F7F5A0] % n, record)` and, when that answers 0, stores `[0x01F7F5A0] % n` at the texture's `+0x0C`
+and 0 in its byte `+0x08`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001B16E9`-`0x001B171B` |
+
+</details>
+
 The request `0x001B1800` files takes the vector's string `i` as its argument¹ and has no
 done byte². The string becomes the request's path as the format of `0x001A1E40`³, so a `%`
-in a name is read as a conversion.
-`0x001B1C10` registers each loaded texture under the hash of its lower-cased path in the batcher's tree
-`+0x28`.
+in a name is read as a conversion. `0x001A1E40(buffer, format, ...)` calls `__stdio_common_vsprintf_s` with the options
+`0x0016D670` returns, the buffer and a size of `0x100` bytes, and answers -1 for a negative result⁴. `0x001B1C10` registers each loaded texture under the hash of its lower-cased path in the
+batcher's tree `+0x28`.
 
 <details>
 <summary>Where in the code</summary>
@@ -690,6 +783,7 @@ in a name is read as a conversion.
 | ¹ | `0x001B1881`-`0x001B188B` |
 | ² | `0x001B18A9` |
 | ³ | `0x001B18B7` |
+| ⁴ | `0x001A1E61`-`0x001A1E8E` |
 
 </details>
 
@@ -799,14 +893,14 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x001819A0`](prefetch-manifests.md) | is called by | [`0x002A0440`](../Engine-Core/ps2-cpu-emulation.md) (on ps2 cpu emulation) |
 | [`0x0024A5A0`](binmenu-images.md) (on binmenu images) | is called by | [`0x00279E20`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x00280DE0`](../Menus-And-HUD/opening-the-main-menu.md) (on opening the main menu)<br>[`0x002814E0`](../Menus-And-HUD/status-and-equip-screen.md) (on status and equip screen)<br>[`0x00281AE0`](binmenu-images.md) (on binmenu images)<br>[`0x00291010`](prefetch-manifests.md)<br>[`0x002911D0`](prefetch-manifests.md)<br>[`0x002915C0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002917E0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002D70F0`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x003C9E50`](binmenu-images.md) (on binmenu images)<br>[`0x003EE420`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x00558FB0`](../Menus-And-HUD/license-board-screen.md) (on license board screen) |
 | [`0x0024A5A0`](binmenu-images.md) (on binmenu images) | is also called by | [`0x00560910`](battle-text-tables.md) (on battle text tables)<br>[`0x00562F90`](world-map-mesh-mg.md) (on world map mesh mg)<br>[`0x00563110`](world-map-mesh-mg.md) (on world map mesh mg) |
-| [`0x002713B0`](prefetch-manifests.md) | is called by | [`0x002911D0`](prefetch-manifests.md) |
+| [`0x002713B0`](../Menus-And-HUD/hud.md) (on hud) | is called by | [`0x002911D0`](prefetch-manifests.md) |
 | [`0x00291010`](prefetch-manifests.md) | calls | [`0x003F6FD0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F7380`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F73D0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F73F0`](../Menus-And-HUD/hud.md) (on hud) |
 | [`0x00291010`](prefetch-manifests.md) | is called by | [`0x00290300`](../Menus-And-HUD/hud.md) (on hud) |
 | [`0x002911D0`](prefetch-manifests.md) | calls | [`0x003F34D0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F3510`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F3580`](prefetch-manifests.md) |
 | [`0x002911D0`](prefetch-manifests.md) | is called by | [`0x0028EA20`](prefetch-manifests.md) |
 | [`0x0030BEF0`](prefetch-manifests.md) | is called by | [`0x003F77F0`](prefetch-manifests.md) |
 | [`0x003F3660`](prefetch-manifests.md) | is called by | [`0x003F3510`](../Menus-And-HUD/hud.md) (on hud) |
-| [`0x003F77F0`](prefetch-manifests.md) | calls | [`0x002732E0`](prefetch-manifests.md) |
+| [`0x003F77F0`](prefetch-manifests.md) | calls | [`0x002732E0`](../Menus-And-HUD/battle-menu.md) (on battle menu) |
 | [`0x003F77F0`](prefetch-manifests.md) | is called by | [`0x003F6BB0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F7CC0`](prefetch-manifests.md) |
 | [`0x005621A0`](../Menus-And-HUD/map-screens.md) (on map screens) | is called by | [`0x005512B0`](prefetch-manifests.md) |
 | [`0x00562A30`](../Menus-And-HUD/map-screens.md) (on map screens) | is called by | [`0x005551F0`](../Menus-And-HUD/map-screens.md) (on map screens) |

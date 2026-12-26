@@ -194,7 +194,8 @@ to the cap with a bare store, downward only, without this function or the KO seq
 ### The HP floor
 
 The floor is the battle unit's `+0x48`. The unit installer zeroes it on every apply¹. The
-script command `btlAtelSetHpLowLimit` sets it: `0x005105E0` pops one number, truncating a float², and `0x00239820` stores it³.
+script command `btlAtelSetHpLowLimit` sets it: `0x005105E0` pops one number, truncating a float², and `0x00239820` stores it³. `0x00239820` writes nothing when `0x0031B760` answers no unit for its
+first argument⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -204,6 +205,7 @@ script command `btlAtelSetHpLowLimit` sets it: `0x005105E0` pops one number, tru
 | ¹ | `0x0023ABDB` |
 | ² | `0x00267E10` |
 | ³ | `0x00239832` |
+| ⁴ | `0x00239828`-`0x00239830` |
 
 </details>
 
@@ -252,7 +254,8 @@ With a target unit, two publishers run before the store¹:
 </details>
 
 Then it reads the event variant: bit `0x100` of the source unit's target-buffer entry for this target
-(`0x00316D70` over source `+0x778`, entry dword at `+0x788`), or 0 without both units¹.
+(`0x00316D70` over source `+0x778`, entry dword at `+0x788`), or 0 without both units¹. The search key is the target unit's `+0x10`, the entries are 16 bytes apart, and an answer of
+-1 from `0x00316D70` leaves the variant 0².
 
 <details>
 <summary>Where in the code</summary>
@@ -260,6 +263,7 @@ Then it reads the event variant: bit `0x100` of the source unit's target-buffer 
 | | Code |
 |---|---|
 | ¹ | `0x003006F6`-`0x0030072C` |
+| ² | `0x00300700`-`0x0030071A` |
 
 </details>
 
@@ -301,12 +305,12 @@ A delta of 0 or less that leaves HP at or below the floor runs, in order:
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | the "... has fallen." message: `0x00469BB0(source, target)` posts battle message `0x10` through `0x0046AB10` when `0x002F8E90(target) & 7` is non-zero, unless flag bit `0x2`; | `0x0030079C`-`0x003007A8`, `0x00469BDC`-`0x00469BF2` |
+| 1 | the "... has fallen." message: `0x00469BB0(source, target)` posts battle message `0x10` through `0x0046AB10` when `0x002F8E90(target) & 7` is non-zero, unless flag bit `0x2`;<br>• The test is inside `0x00469BB0`, through `0x002FA390(target)`, which answers 1 when `0x002F8E90` has any of its low three bits set.<br>• The message carries a zeroed `0x30`-byte block whose second qword is the target. | `0x0030079C`-`0x003007A8`, `0x00469BDC`-`0x00469BF2`<br>`0x002FA394`-`0x002FA3A0`<br>`0x00469BB6`-`0x00469BD7` |
 | 2 | KO is set: `0x0030E360(target, source, status 0, -1, -1, flags, mode 3)`; | `0x003007AD`-`0x003007CF` |
 | 3 | with a target unit and a source, the killer: target unit `+0x30` = source unit `+0x08`; | `0x003007DD`-`0x003007E5` |
 | 4 | for a unit built from the enemy table (byte `+0x05` of the stats record at unit `+0x698` is 1), the spawn record's death count `+0x08` (`u16`) goes up by one and `+0x0C` takes the time in seconds, `0x0032A150() / (int)([0x01DFE0B8] × 30.0)` as an unsigned divide, with the frame base `0x01DFE0B8` 1 as shipped (`0x00300805`-`0x00300829`, [Action phases](../Battle-Actions/action-phases.md)); |   |
 | 5 | `0x00306F00(targetUnit)` records the death in the group ledger and ends the function when it completes the group ([Boss fights](../Battle-Actions/boss-fights.md); `0x0030082F`-`0x00300836`); |   |
-| 6 | otherwise, unless flag bit `0x4`, the KO event: `0x200E` with flag bit `0x100`, else `0x2007` or `0x2008` by the variant bit, carrying the source unit's `+0x08`. | `0x00300838`-`0x00300887` |
+| 6 | otherwise, unless flag bit `0x4`, the KO event: `0x200E` with flag bit `0x100`, else `0x2007` with the variant bit set and `0x2008` with it clear, carrying the source unit's `+0x08`, or 0 without a source unit. | `0x00300854`-`0x00300859`<br>`0x00300838`-`0x00300887` |
 
 A target that survives gets event `0x2005` plus the variant bit, unless flag bit `0x4` or `0x40`¹. Steps 3 to 6 need a target unit; a record without one is only KO'd².
 
