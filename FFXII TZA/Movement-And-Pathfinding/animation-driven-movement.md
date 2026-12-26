@@ -745,7 +745,7 @@ streams and each container's own `@FRM` table:
 
 ### Every table, profile and command
 
-`Database/Tools/catalogues/animation_movement_profiles.py` reads the 3,164 `.ca` containers and writes three tables:
+Three tables cover the 3,164 `.ca` containers:
 
 - [`animation-movement-containers.tsv`](animation-movement-containers.tsv): one row per container, with its shape
   and every table word.

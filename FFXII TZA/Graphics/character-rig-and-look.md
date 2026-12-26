@@ -1461,8 +1461,8 @@ Render-record fields:
 
 ### What each model file holds
 
-`Database/Tools/catalogues/rig_controllers.py` reads `@FCP` section 2 of the 1,066 `.cm` models. The slots are offsets
-from the section until `0x003E1C50` binds them, and a controller's inner table offset is from the controller.
+The tables cover `@FCP` section 2 of the 1,066 `.cm` models. The slots are offsets from the section until `0x003E1C50`
+binds them, and a controller's inner table offset is from the controller.
 
 | Slot | Table, count | Entry bytes | Bones | Read at |
 |---|---|---|---|---|

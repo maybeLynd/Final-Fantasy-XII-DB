@@ -205,8 +205,6 @@ more than once is written once in the record tables, and `slots` joins each occu
 - `n1168_e1.ca` is the only container with two `@FMN` of one name: both `idle0`, slots 80 and 88. The name search
   gives slot 89 for both, a section with no channels, so the channel data at slot 97 is not what that search finds.
 
-The tables are written by `Database/Tools/catalogues/motion_entries.py`.
-
 ### Script motions and their models
 
 A container row names the script that loads a package, which does not say who plays it.
@@ -395,8 +393,6 @@ Its columns are `path`, `package_slot` (`-` for an action container), `fmn_slot`
 `name_search_fmw`, `name_search_fmw_channels`, `tracks`, `keyed_channels`, `keyed_over_fmw`, `constant_channels`,
 `cue_sites`, `use_status`, `models`, `candidates`, `skeletons`, `bone_check`, `exact_fit`, `same_bones`, `evidence`
 and `reason`.
-
-`Database/Tools/catalogues/motion_playback_models.py` writes the table.
 
 </details>
 
@@ -832,8 +828,6 @@ The code holds the conditions only. Nothing in the exe says why a branch exists.
 `0x001EDBB0` at `0x002F2CBA` ([element types](effect-element-types.md), [element runtime](effect-element-runtime.md)).
 `0x001EDCD0` decides the branch at `0x0040AF5A`. `0x001EC760` also tests cut-scene names, for the number of passes a frame
 runs, and has no rows here ([frame update order](../Engine-Core/frame-update-order.md)).
-
-`Database/Tools/catalogues/playback_exceptions.py` writes these tables.
 
 At frame 0 `0x00418880` writes, for each row with a bone, the first value of each of the nine
 channels the record's mask names and that has data (`0x0041A7F0`, then `0x00418650`, `0x00418700` or

@@ -475,8 +475,7 @@ Measured over the 1,066 `.cm` models in the archive; the model block is the `@FC
 | pool | 16 entries; the image 64 × 64 with a 256-entry palette |
 
 [`bone-trail-descriptors.tsv`](bone-trail-descriptors.tsv) lists all 238 descriptors, and
-[`bone-trail-commands.tsv`](bone-trail-commands.tsv) all 10,617 authored commands `0x11`, one row each. Both are
-produced by `Database/Tools/catalogues/bone_trails.py`.
+[`bone-trail-commands.tsv`](bone-trail-commands.tsv) all 10,617 authored commands `0x11`, one row each.
 
 A descriptor's image reference is byte `+0`. When it is not 0, the draw reads an image header at section
 `+0x10` + count × `0x50`, right after the descriptors, with the pixel and palette offsets of words `+2` and `+4` and

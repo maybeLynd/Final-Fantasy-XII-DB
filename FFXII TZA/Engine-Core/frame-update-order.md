@@ -354,8 +354,6 @@ returns 1 otherwise.
 
 </details>
 
-`Database/Tools/catalogues/pass_count_branches.py` writes the table.
-
 Before the pad, once per `0x01E02824` with `0x00264610(0)` non-null, the flag is cleared and the deferred
 `0x0026B730(0x01E02808 & 0xFFFF)` runs unless `0x01E02808` is -1¹. Each pass of the loop then:
 

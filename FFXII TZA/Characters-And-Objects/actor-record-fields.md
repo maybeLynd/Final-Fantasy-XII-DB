@@ -77,7 +77,7 @@ Each table has one row per access site:
 | Column | Meaning |
 |---|---|
 | `function` | the function containing the instruction |
-| `name` | the name the scan carried for the function, `FUN_` when the scan carried no name |
+| `name` | the function's name, `FUN_` when it has none |
 | `site` | the instruction's address |
 | `disp` | the offset reached, relative to the record, to the context or, in the element table, to the element |
 | `kind` | `r` read, `w` write, `rw` read-modify-write, `addr` the address is formed and passed on |

@@ -400,7 +400,7 @@ against the [story progress](../Story-Events-And-Hunts/story-progress.md) word.
 | `angles_bits`, `angles_degrees` | records | the three rotation floats, as stored and in decimal |
 | `second_triple_bits` | records | the floats at `+0x10`, which the parser copies and the pose code does not read |
 
-`Database/Tools/catalogues/pose_records.py` writes these tables. Every `.adm` ends exactly at its last record.
+Every `.adm` ends exactly at its last record.
 
 ## Modding notes
 

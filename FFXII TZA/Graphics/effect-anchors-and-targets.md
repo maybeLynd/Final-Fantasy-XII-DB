@@ -111,7 +111,7 @@ the byte map's entry for `case` (325 rows, tables `0x00277854`, `0x0028144C` and
 | Column | Holds |
 |---|---|
 | `dispatcher` | the start address of the function holding the switch |
-| `disp_name` | that function's name in the disassembly's function list; `FUN_` and the address when it carries no name |
+| `disp_name` | that function's name; `FUN_` and the address when it has none |
 | `selector` | the operand the switch reads its case from; a `byte ptr` with a displacement above `0x100000` is a byte map at image base plus that displacement; on the 7 rows of table `0x00282574` the case is `dword ptr [rcx + 0xc0]` minus 1 (`0x00281ED7`-`0x00281EE7`) |
 | `arm` | the address the case jumps to |
 | `handler` | the function the arm calls or jumps to first, a function start in the function list (165 rows); `-` on the other 285: 276 arms make no direct call or jump in their first 11 instructions, 7 jump only within the dispatcher, and 2 (`0x002F6CFE`, `0x00280FD4`) reach a function only after a conditional branch |

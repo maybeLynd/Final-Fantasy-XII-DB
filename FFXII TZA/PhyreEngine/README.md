@@ -38,6 +38,8 @@ How the engine draws a frame: its device, shaders, meshes, post effects, text an
 | [Phyre frame](the-frame.md) | Explanation | From the frame tick to the drawn picture. |
 | [Phyre mesh-instance draws](phyre-mesh-instance-draws.md) | Explanation | The segment loop, bone palette and per-draw parameter blocks. |
 | [Shader variant selection](shader-variant-selection.md) | Explanation | How a draw picks its shader variant. |
+| [Character shader](character-shader.md) | Explanation | How a character's skin, cloth and metal get their colour. |
+| [Map shader](map-shader.md) | Explanation | How the ground, walls and water of a map get their colour. |
 | [Phyre bitmap-font text](phyre-bitmap-font-text.md) | Explanation | How a bitmap-font string is laid out, built into quads and drawn. |
 | [Phyre D3D11 device and resources](phyre-d3d11-device-and-resources.md) | Explanation | Direct3D 11 device and swap-chain creation, formats, textures and buffers. |
 | [Phyre D3D11 draws, state and buffers](phyre-d3d11-draws-and-state.md) | Explanation | Draw and dispatch calls and the state translation tables. |

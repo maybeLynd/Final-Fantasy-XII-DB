@@ -97,8 +97,52 @@ sign-extending load. `0x00265830`, for example, reads `byte [rcx+0x3]` and answe
 `0x60`, when it answers the float `[[[rcx+0xB8]+0xF0]+0x24]`; `0x002671C0` reads `qword [0x02098E20]`, `byte [0x02098E21]`
 and `byte [0x02099DA1]`, the test [frame update order](frame-update-order.md) states.
 
+### Other function bodies
+
+[`other-function-bodies.tsv`](other-function-bodies.tsv) says in one line what each of 1,208 more functions of the
+game's own code does, with its entry address (`function`) and its length in bytes (`size`). They are the helpers of
+the menus, the battle units, the render records and the effects, handlers of script calls, containers, and the small
+functions that run once at start-up.
+
+The words the rows share:
+
+| Words | Meaning |
+|---|---|
+| render record | the 0x740-byte record of a model on the map, found by its number from `[0x022C6F28]`; it is in use when its state flags `+0x284` are not 0 |
+| actor's render record | the record whose number is the first word of the data at the actor's `+0xC0`; the function leaves an actor without a model as it is |
+| battle part, battle unit | the part `0x00263E30` gives for an actor, and the unit at its `+0x698` |
+| drawing step | one entry in the list of steps the renderer runs in order for a frame |
+| map, vector, list, pool | containers in memory: a tree sorted by key, an array that grows, a double list, and a set of records that are taken and given back |
+| packet of fixed values | constants an effect's drawing program reads |
+| message handler | the function a menu widget calls with the number of an event; 1 is the set-up |
+
 ## Related
 
 - [Game application](game-application.md): the singletons the application sets up at boot.
 - [Jump thunks](jump-thunks.md): the other one-instruction function family.
 - [Debug logging](debug-logging.md): the options word accessor and the log sink.
+
+### Calls to and from other topics
+
+The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
+
+<details>
+<summary>Show the 2 calls with 2 other topics</summary>
+
+**Combat** (explained on [battle units](../Characters-And-Objects/battle-units.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00263E30`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor work: get battle unit raw (on character se tables chse) | is called by | [`0x003206E0`](../Characters-And-Objects/battle-units.md) (on battle units) |
+
+**Status effects and KO** (explained on [status timers](../Status-Effects-And-KO/status-timers.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00263E30`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor work: get battle unit raw (on character se tables chse) | is called by | [`0x00386860`](../Status-Effects-And-KO/statuses.md) Battle formula: build runtime counter periodic hp credit (on statuses) |
+
+</details>

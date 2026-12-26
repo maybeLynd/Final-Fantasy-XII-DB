@@ -1,0 +1,621 @@
+function	computes	formula
+0x00121240	CRI HCA decoder: channel mix	output channel o += input channel c * (gain * level[c][o]) for every sample of the fade part; levels of 2^-24 or less are left out
+0x001223D0	CRI HCA decoder: spectrum of one block	for each of up to 128 places: a code of the place's resolution (0 to 15) read from the bit stream, for resolutions below 8 a value from a table, else (code / 2) with the lowest bit as the sign; value * the place's scale; the rest is 0
+0x001234A0	intensity stereo of the coded music	for each joint band: share r = 0x01CBA690[level byte]; left = x * r, right = x * (2 - r)
+0x001243D0	windowed overlap-add of 128 samples	t = the transform of 0x00125710, w = the 128 weights at 0x01CBA8D0, p = the 128 kept values: for i = 0 to 63, out[i] = w[i] * t[64 + i] + p[i] and out[64 + i] = w[64 + i] * t[127 - i] - p[64 + i]; then p[i] = w[127 - i] * t[63 - i] and p[64 + i] = w[63 - i] * t[i]
+0x00125420	CRI HCA decoder: inverse transform, butterfly part	seven rounds on 128 values, block length doubling from 2: low = a * c - b * s, mirrored high = a * s + b * c, with the cosine and sine tables of the round
+0x00170370	libvpx: decode of one macroblock row	prediction and residue per block, edge lines kept for the next row
+0x00175EF0	libvpx `vp8_decode_frame`	frame head: sizes in 14 bits, scales in 2; step sizes, probabilities and motion data
+0x001775E0	libvpx VP8 smoothing after decoding	strength = 0.00006 q^3 - 0.0067 q^2 + 0.306 q + 0.0065, rounded; below 1 a plain copy, else the across-and-down filter for each 16-line row, half strength for blocks marked as unchanged
+0x0017C2F0	libvpx `vp8_multiframe_quality_enhance`	a still block is mixed with the last shown frame by the step-size gain and its difference; other blocks are copied
+0x00185100	product of two placement matrices	rows 0 to 2 = child row * parent 3x3; row 3 = child place * parent 3x3 + parent place; the last column is set to 0, 0, 0, 1
+0x001854C0	placement matrix times full matrix	rows 0 to 2 = the first three words of the row * the full matrix; row 3 = place * matrix + the matrix's row 3
+0x001871B0	inverse of a placement matrix	3x3 part = cross products of its rows / determinant; place = -(place * that inverse)
+0x00188E60	rotation about an axis	with c = cos, s = sin and axis (x, y, z): row 0 = (x^2 k + c, xy k + z s, xz k - y s), row 1 = (xy k - z s, y^2 k + c, yz k + x s), row 2 = (xz k + y s, yz k - x s, z^2 k + c), k = 1 - c
+0x0018D3F0	look distance and height of a camera record from its zoom value z	with record kind 1 and z above 0: height = base * (1 + 0.33 * hold(4 - z, -2, 3) + 0.7 * hold(2.9 - z, 0, 2.7) + 0.15 * hold(z - 4.4, 0, 4) - 0.2 * hold(z - 6, 0, 3)), base = the settings object's `+0x11C`. While a change runs, both values move by (new - old) / (10 * frame value - counter). Kind 2 takes its own number, any other kind the settings' `+0x114`, with height `+0x118`
+0x001ABF50	weights of the nearest cubemaps	d = distance in x and z; a cubemap with radius r (`+0x2C`): w = 1 - min(d, r) / r, all divided by their sum S when S > 1; one with radius 0: v = `+0x30` / d (1 at d = 0), w = v / sum of v * (1 - min(S, 1)); sorted by 0x001AA3D0 and the first four are used
+0x001C6320	light settings from a configuration file	colour = c / 255 * strength; cone limit = cos(degrees / 180 * pi)
+0x001D5970	rectangles of the vertical bars	width = 0.5 * (2 - 2 * p0); the vertices are reset to (0, 0, 0, 1) before the places are set
+0x001D82D0	scale four corners about the picture's middle	m = (x + w / 2, y + h / 2) - half the picture (512 x 448, or 1920 x 1080) + 2048; p = m + (p - m) * scale
+0x001D8790	turn four corners about the picture's middle	m as in 0x001D82D0; dx, dy = p - m; x = m.x + dx cos - dy sin, y = m.y + dy cos + dx sin
+0x001E25F0	are eight clip-space points all outside one side of the view	for each point six flags x < -w, y < -w, z < -w, x > w, y > w, z > w; the answer is the flags that all eight share
+0x001E4B80	is a box in view	corner P = origin * M + translation, sides = size x, y, z times the rows of M; the eight sums go to 0x001E25F0; in view when no flag is shared
+0x001EB4B0	camera placement from eye, target and up	d = unit(target - eye); row 0 = unit(d x unit(up)); row 1 = unit(row 0 x d); row 2 = -d; row 3 = eye
+0x001F9B20	the six-way ambient light of a model	six directions, negated, and six colours are copied to the shader; colour * (0x01F82EF8, 0x01F82EFC, 0x01F82F00), and the base colour * 0x01F82ED8 + 0x01F82EE8 per channel; a direction with y > 0 whose sideways length is below tan([0x01DFE198] degrees) * y also takes [0x01DFE19C]
+0x001FBBF0	point times matrix into the current vertex	(x, y, z, w) * M, M from the present matrix stack
+0x00213B40	text corner: place to clip space	p = (x, y, 0, 1) * M at `+0x11C`, divided by w; x = (px - 2048) * 2 / width, y = -(py - 2048) * 2 / height, width and height 512 x 448 or 1920 x 1080
+0x00216720	inverse of a 4x4 matrix	cofactors / determinant, all 16; determinant 0 gives a zero matrix
+0x00217790	turn a matrix about x, after it	columns y, z of each row: y' = y c - z s, z' = y s + z c
+0x00217880	turn a matrix about y, after it	columns x, z of each row: x' = x c + z s, z' = z c - x s
+0x0022D0D0	first side of an upright box that a movement from A to B crosses	for each of the sides x high, z high, x low, z low that B lies outside of by at least the margin: t = -((A - corner) . n) / ((B - A) . n) * L, L = the length of the way; taken when 0.0001 < t < the best t. Result point A + (B - A) / L * t, answer the number of the side or -1
+0x0022E6D0	distance along a ray to a plane	-((p - q) . n) / (d . n) * length(d)
+0x0022EAC0	nearest edge of a collision triangle	an edge e from corner a is crossed when (e x (p - a)) . n < 0; none: 1; else t = unit(e) . (p - a), away = (p - a) - e * clamp(t / length(e), 0, 1), and the answer is the direction n + the neighbour's n, made as long as away
+0x0022F050	corner weights of a point in a triangle, seen from above	with the three corners minus the point and y = 0, each weight is the length of the cross product of two of them, divided by the sum of the three
+0x00244A20	widget opening and closing by progress p (0 to 1)	slide: place += (1 - p) * way. Grow: size * p, kept centred by adding (size - size * p) / 2 to the place, across, down, both, or down only with the top fixed. x and y scale by one of p, 2 - p, sin(pi p) + p, or 0.95 + 0.05 p. Turn: + 2 pi (1 - p) * turns. Colour strength * p
+0x00270720	quaternion to rotation matrix	with q = (x, y, z, w): row 0 = (1 - 2(y^2 + z^2), 2(xy - wz), 2(wy + xz)), row 1 = (2(wz + xy), 1 - 2(x^2 + z^2), 2(zy - wx)), row 2 = (2(xz - wy), 2(wx + zy), 1 - 2(x^2 + y^2))
+0x00270CF0	blend of two quaternions	c = a . b, b negated when c < 0; angle = acos(c); out = (sin((1 - t) angle) * a + sin(t * angle) * b) / sin(angle); t = 0 gives a and t of 1 or more gives b; with a zero sine, or c above 1, nothing is written
+0x00275570	points of a smooth curve through control points	cubic B-spline with t = step / [0x0209A76C]: weights t^3 / 6, (1 + 3(t + t^2 - t^3)) / 6, (3 t^3 - 6 t^2 + 4) / 6 and (1 + 3(t^2 - t) - t^3) / 6 for the point after the next, the next, the present and the previous one; the origin at `+0x400` is added and the ends are set to the end points
+0x00275CA0	control points of that curve	each point minus the origin; the two points before the first are 2 * first - second and 2 * first - third, and the two after the last are built the same way from the other end
+0x0028BB50	rings of the screen marker, one step	a value moves on by (1 - value) / (4 * [0x01DFE0B8]); the turn is atan2 of the two offsets
+0x002B69B0	map place to screen place	screen = half the size - (half the size - centre) * 100 / zoom * scale / 100, rounded at the last digit from 5 up
+0x002F0280	drawing program: sprites along a curve of samples	place = p0 h0 + p1 h1 + m0 h2 + m1 h3 with the cubic weights of t, then the screen matrix; the colour moves by its step per sprite
+0x00314F50	push two bodies apart	overlap depth D from 0x003DA5A0 along the unit sideways direction u; the share s comes from 0x00314E10; body 1 moves by -u * abs(D) * s and body 2 by u * abs(D) * (1 - s); both also keep the square of the other move at `+0xE8`; bodies whose heights do not overlap are left alone
+0x0032D000	camera ease between two views	f = (cos(pi * count / (15 * [0x01DFE0B4]) + pi) + 1) / 2; heading, tilt, distance and focus = from + (to - from) * f, the heading by the short way round
+0x0032D620	camera turn speed from the stick	s = 1 / (30 * [0x01DFE0B4]) / (128 - dead zone); v = (2 * the last v - 0.8 * (deflection - dead zone) * s) / 3; with the stick inside the zone a second input u from 0x001E0D30 of size 7 or more gives v = (2 * the last v + 0.4 * 2 pi * u * s) / 3 * 0.2 * the setting of 0x0017E430; without either, v is multiplied by [0x022C3180] down to 0.00001 when 0x0017E260 or a flag 0x40300000 of `+0xC0` allows it, else it is 0 at once
+0x0032D820	keep the camera from passing its target heading	step = 0.4 * 2 pi / (30 * [0x01DFE0B4]) * (speed - dead zone) / (128 - dead zone); the answer is the speed with the sign of the short way from the present heading to `+0x36C`
+0x0032DC00	start a camera turn to a heading	d = the angle by the short way; the turn flag is set when d > 0.07853982; speed = (128 - z) * (d / 6, or d when argument 3 is not 0) / (0.4 * 2 pi / (30 * [0x01DFE0B4])) + z, z = dead zone `+0xF4`
+0x0033B6F0	notice when a walker turns back and forth	movement direction d = atan2 of the step since the last call; stored directions are bytes, 128 = pi. A change of more than pi / 2 against the stored directions starts a 5-step count, unless it lies within 2.268928 (130 degrees) of the one already counted; a new direction is stored when it differs by more than pi / 6 (30 degrees)
+0x0033E310	double the points of a closed ring of floats	out[2i] = a[i], out[2i + 1] = (a[i] + a[i + 1]) / 2, with the point after the last being the first; done for each component
+0x0033E5E0	double the points of an open line of floats	out[2i] = a[i], out[2i + 1] = (a[i] + a[i + 1]) / 2, and the last output point is the last input point
+0x0033E990	double the points of a closed ring of signed bytes	as 0x0033E310, each mean cut to a whole number
+0x0033ECE0	double the points of an open line of bytes	as 0x0033E5E0, each mean cut to a whole number
+0x0035F760	dead zone of a pad stick	when (x - 128)^2 + (y - 128)^2 <= zone^2, an axis between 128 - zone and 128 + zone becomes 128
+0x003714A0	look direction to joint angles	yaw = atan2(x, z); pitch = atan2(-y, sqrt(x^2 + z^2)); degrees = angle / pi * 180; share = (angle - low) / (high - low); joint = (degrees + offset) / 180 * pi
+0x0037D1F0	one step of a camera shake	eight phases: p += (rate + random * spread) * [0x01DFE0BC]; each output = sin(p) * (size + random * spread); outputs 0 to 2 move the eye, 3 to 5 move the target and have 0 to 2 added, 6 and 7 are the two last channels; answer 2 when the time passes the row's `+0x28`
+0x00380260	rotation matrix to quaternion	trace t >= 0: w = sqrt(t + 1) / 2, the rest by differences / (4 w); else by the largest diagonal value i: sqrt(m_ii - m_jj - m_kk + 1) / 2 and sums / (2 * that root)
+0x00380410	mix of two quaternions along the arc	d = a . b, b negated when d < 0; angle o = acos(d); a * sin((1 - t) o) / sin o + b * sin(t o) / sin o; when abs(d) is above 1 or sin o is 0 nothing is written
+0x00380650	quaternion to rotation matrix	s = 2 / (x^2 + y^2 + z^2 + w^2), 0 for a zero quaternion; diagonal 1 - s (y^2 + z^2) and so on, others s (xy - zw), s (xy + zw)
+0x003810B0	push a point out of or into a unit solid	the point is taken into the shape's space; ball: p * (length - 1) / length beyond 1; upright cylinder: y beyond 1 or -1 and the sideways part beyond 1 in the same way; box: the part of each axis beyond 0.999; the excess is taken back through the shape's matrix
+0x00381450	first hit of a segment on the unit cube	for each of the six faces (point and normal at 0x00D11200): t from 0x0046BFA0, kept when -0.001 < t < the best so far and the hit lies within 1.001 of the face's centre in all three axes
+0x00381630	hit of a segment on the unit upright cylinder	from above y = 1 or below y = -1 the cap is tested first: x^2 + z^2 < 1; for the side, h = nearest distance of the flattened line to the axis, and the hit is at t = (t of h - sin(acos(h))) / flat length, kept when y is within -1 to 1
+0x00391D90	which walkers stand in the way of a straight movement	way from A to B with length L and unit (ux, uz), own radius r. Only walkers from the grid cells the box of the way touches. A walker at P with radius R is in the way when along = (P - A) . u lies between 0 and L and across, (Px - Ax) uz - (Pz - Az) ux, between -(R + r) and R + r; or when the distance from P to B is below R + r; or by the box test 0x00468F90
+0x00394B70	add packed places to corner offsets	x += u16 * 0.0625 * 0.001953125 - 3.5 and y += the next u16 * 0.0625 * 0.001953125 - 3.5625, the point chosen by a list of u16 numbers
+0x00394DA0	matrix times a direction	out = v.x * row 0 + v.y * row 1 + v.z * row 2, all four columns
+0x00394E50	effect normals: rim strength	n' = n * the view turn at 0x022D91B0; stored (x', y', abs(z'), (1 - abs(z'))^p), p at least 1
+0x00395780	effect normals: mirror picture places with an eye direction d	n' as 0x00394E50; r = 2 (d . n') n' - d; m = abs(r + (0, 0, 1)); stored (0.5 + 0.5 rx / m, 1 - (0.5 + 0.5 ry / m), 0.5 + 0.5 (rz + 1) / m)
+0x00395CF0	the same along the other axis	m = abs(r + (0, 1, 0)); stored (0.5 + 0.5 rx / m, 0.5 + 0.5 rz / m, 0.5 + 0.5 (ry + 1) / m)
+0x003962F0	effect normals: stretched by a number k of 0 or more	stored (-k x', k y', 0, w')
+0x00396560	effect normals: mirror picture places without an eye direction	as 0x00395780 with r = n'
+0x00396A30	the same along the other axis	as 0x00395CF0 with r = n'
+0x003970F0	scale the columns of a matrix	M = M * diagonal(x, y, z, w): each row times (x, y, z, w)
+0x00397B50	product of two matrices without moving the place	result rows 0 to 2 = rows 0 to 2 of the second, turned by the first; row 3 is the second's own
+0x00398030	the same, written back into the second matrix	as 0x00397B50
+0x00398730	rotation matrix from three angles, about z, then y, then x	sine and cosine from the 32,768-step table 0x01F004E0; first row (cz cy, sz cx + cz sy sx, sz sx - cz sy cx)
+0x00398A90	rotation matrix from three angles, about z, then x, then y	first row (cz cy + sz sx sy, sz cx, sz sx cy - cz sy)
+0x00398DD0	rotation matrix from three angles, about x, then y, then z	first row (cy cz, cy sz, -sy)
+0x00399110	matrix times a list of places	out = x * row 0 + y * row 1 + z * row 2 + row 3, with the matrix in 0x022D91B0 to 0x022D91EC
+0x003992B0	point to the PS2 screen numbers	p * M (0x022D91B0), divided by w; x and y times 16 cut to whole numbers, z cut to a whole number; held from 0 up to the fixed limits and packed as 16-bit values
+0x0039A770	many points to the screen	p * M, (x, y, z) / w, with 1 / w stored in a second list
+0x0039A9B0	screen depth of one point	(p * M).z / w as a whole number, held in 0 to 0xFFFFFF
+0x0039AFA0	load an effect-to-screen matrix	M = given matrix * the camera projection 0x02AEE5A0, the dword 0x02AEE7F0 added to the z of its last row; result in 0x022D91B0
+0x0039B630	quadratic B-spline of three points	weights (1 - t)^2 / 2, (1 - t) t + 1/2 and t^2 / 2
+0x003AC920	prepared values of a light	1 / range^2; for a cone also 1 / (`+0x40` - `+0x44`); for a line light with a and b from the origin: a . a, a . b and 1 / length(b - a)^2
+0x003ACC10	lights that reach a model	each light passes a target test (all, one, all but one, by group) and gives a colour from 0x003ACAA0, times [0x02B3F51C] when that is on; during a change of light set of share s it is own * s, or own * (1 - s) + the kept sum * s; the main light is the one with the highest order byte, and among equals the brightest
+0x003ADC40	colour of a line light at a point	t = ((a . a - a . b) - a . p + b . p) / length(b - a)^2, held to 0 to 1; q = a + (b - a) t; fall = 1 - length(p - q)^2 / range^2, none at 0 or below; colour * fall; brightness = 0.299 r + 0.587 g + 0.114 b; with the boost on, all times [0x02B3F518]
+0x003AEF90	add the motion of running pushes	move: key * scale * size * [0x01DFE0BC] * direction; the two turns: key * scale, held to what is left of the whole turn, times the sign, and added to the amount done
+0x003AF460	one frame of the light fades	for each of the five lights and each running counter: counter - 1, value += its step
+0x003B4310	weight of a fade curve and the choice of the strongest fade	straight curve: a + (b - a) t between keys; smooth curve: quadratic B-spline ((1 - t)^2, 2 (1 - t) t, t^2) over the midpoints of the keys; times the row's `+0x10`, held to `+0x2C` and 1; the fade with the lowest colour brightness * weight wins, a row with byte `+0x01` over 0x7F counting half and using 1 - (1 - w) / 2
+0x003BB220	check sum of a block	CRC-32 with the reflected polynomial 0xEDB88320, start 0xFFFFFFFF, inverted at the end
+0x003C29A0	place of a walker's arrow on the mini map	walker place through the map matrix to 28.4 fixed point, rounded to whole pixels, minus half the picture size; turn = pi / 2 - facing, brought into -pi to pi
+0x003C6420	squares of the map background	the picture is cut in squares of 1024 units, corners 16 apart in screen units; a square is drawn when its number lies inside the map's size and its explored test (0x00255150, 0x003C4810) passes; colour byte = byte * solid >> 7
+0x003C72F0	trail of marks on the map	the last places of a ring list, newest first, each through the map matrix and divided by w; four corners at half the picture's width and height; colour drops by 1 / 16 for each mark
+0x003D83A0	push and turn that wind sources give at a place	for each source: wave a and b from its two phases (sine, slope, step or full, then as it is, (w + 1) / 2 or (w - 1) / 2); fall f = 1 - min(distance, reach) * rate, or its sine forms sin(1.57 f) and 1 - sin(1.57 - 1.57 f), or 1 when byte `+0xA1` of its data is 0x40 or more; push += move * a * fall * weight, turn axis += axis * a * fall * weight (times the length of the last step / 10 when bit 0x80 of the byte `+0x3C` of the source is set), turn += angle * b * fall * weight; the sum times [0x02B4D7B8]
+0x003D9C40	shares of the length of a seven-point camera way	the six pieces' lengths in the ground plane, sqrt(dx^2 + dz^2), each divided by their sum; the running sums at the marked points become the phase limits `+0x1D0`, `+0x1D4`, `+0x1D8`
+0x003E4240	how solid a model is drawn, all fades together	six pairs of words from `+0x4C0`, step 8: v = value + (value2 * value4 >> 12); the six v are multiplied, each time >> 12 (0x1000 = 1); with a parent also times the parent's `+0x4B4` >> 12; stored at `+0x4B4`
+0x003E43D0	ease of the light point of a model	during a change: p += (kept - p) * f(count / (8 * [0x01DFE0B4])), f = 0x0046FAA0; the kept colour point moves by sqrt(0.12) of the distance in each call
+0x003E48E0	one fade of a model, or several together	fade n = value + (value2 * value4 >> 12); 11 = the product of fades 0 to 4, 13 = of 1, 2, 3 and 5, 14 = of 0 to 5, each product >> 12
+0x003E51F0	four fades as shares	fades 6 to 9 of 0x003E48E0, each * 0.00024414063 (1 / 4096)
+0x003E6340	step of a move that turns the model	unit(goal - present place) and its length, and the turn that is left (0x00424370); for move 10 with byte `+0x2AF` = 3 a turn of 0 or more has 2 pi taken off
+0x003EEBD0	four fades of a widget	step = 1 / (9600 * [0x01DFE0B4] / 1000), added or taken off by each fade's flag and held to 0 to 1
+0x003F0610	corner places of a chain or target mark	corners = centre + size * (cos, sin) of its turn, from the matrices 0x02AEDDB0 and 0x02B5F1D0, all divided by the depth w; then put back through the inverse of 0x02AEDDB0 and through 0x02AEDE70; the offsets are divided by the screen size
+0x003F1E90	movement of a chain count on screen	appear: s += max((1 - s) / (6 * [0x01DFE0BC]), 0.002 * [0x01DFE0BC]), size = that sum, solid = 255 s and 100 s; leave: s -= max((1 - s) / (5 * [0x01DFE0B8]), 0.002 * [0x01DFE0BC]) and solid -= 25.4 * [0x01DFE0BC]; the place closes in by (goal - place) / (12 * [0x01DFE0BC])
+0x003F3260	flight of a target line's mark	along the line p = a + (b - a) s; size = own size * (4 s up to s = 0.5, 4 (1 - s) after); two marks, turned by max(0.7854 - 3.927 * k, 0) and that + pi / 2, k = 0x003F35C0
+0x003F5CB0	movement of a target line	the shown part grows by 0.1 * [0x01DFE0BC] a step, starting slowly: the step rises by 1 / 16 of that each call; the glow rises by (0.8 - g) / (32 * [0x01DFE0B8]); leaving, `+0x828` and then `+0x83C` fall by 0.2 * [0x01DFE0BC], while the glow still rises by 0.02 * [0x01DFE0BC]
+0x003F9390	marks along a curve	marks every `step` of length, at the curve's place for (s - start) / length of the piece; solid = min(1, sin((6 - d) / 6 * pi / 2)) for a distance d up to 6, else 1; turn = (count mod 160) * 360 / 160 degrees
+0x003FB3E0	target ring and its pointer	glow = 128 + 22 sin(pi * frame / 30) + 11; opacity by 7-bit products; size from 0.5 to 1 by the opening value; the pointer turns by pi * frame / 200; place half way between target and camera direction
+0x003FBE90	four tumbling pieces with random turns	each: three random whole degrees, turned about x, y and z; start place = centre + (0, 0, 0.5) * turn; a second set of three gives its own turn
+0x0040B780	link chain, weighted form	the turn of 0x0040DBB0, then a blend of the turned and the animated matrix by the weight p3 (0x00380410)
+0x0040DBB0	link chain that aims bones at their next node	d = next place - own place; L = length of d held to the link's two limits; axis n = unit(A x d), cos = A . unit(d), sin = sqrt(abs(1 - cos^2)); the three rows of the bone's matrix turn by that angle about n, and row 0 is scaled by L / rest length
+0x0040F390	first state of the hair and cloth chains	places = the bone's own places; each wave amplitude and speed = base + a random part; velocities 0
+0x0040FF30	wind and waves of the hair and cloth chains	f = [0x02CA438C] * phase + own phase; wind = u * (A * sin f + B) + w * 0.2 * B * sin 2f, with sin f replaced by its sign for kind 2; root wave offset += dir * amplitude * cos(phase); velocity y -= g * scale; place += follow * delayed root move; velocity += share * wind
+0x00411650	chain nodes against spheres, cylinders and planes	sphere: d = place - centre, hit when d . d < r^2; cylinder: d loses (d . axis) * axis first; plane: depth = (point - place) . n, hit when above 0; the place moves out by the depth along n; velocity = tangent part * friction + n * abs(v . n) * bounce (only when v . n is below 0) + n * max(surface move . n, 0) * bounce
+0x00413340	hanging parts are moved along when a model is placed anew	speeds and old places cleared; each part's place += its bone's present place - the stored anchor
+0x00413C80	springs, drag and step of the chain nodes	e = rest * scale - L along n = d / L; b.place -= n * e * k1; f = (1 - k1) * k2 * e with e held to -0.8 and 0.8; a.v += n * f * w1; b.v -= n * f * w2; a node with a contact loses v += (v - (v . n) n) * mu; then v = v * drag, length of v held to the limit, place += v * share per axis
+0x00416BE0	average of two states of hanging parts	every value = 0.5 a + 0.5 b
+0x00418880	channel reader of a motion command: mix of two keys	value = a * w + b * (1 - w) for the turn, move and scale words of each bone
+0x0041E960	fog colour of a model that is faded into a colour	density d = the distance fog, held to between the scene's value and 255; share k = (d - scene) / (255 - scene); out density = max(d * (1 - f), 2 (1 - k) * own density * f + scene * (1 - f)); colour = (1 - k) * scene colour * (1 - f) + 255 * own colour * f, held to 0 to 255
+0x0042E850	hide or thin a model near the camera	d = distance to the followed model or to the camera; hidden past `+0x48824` + `+0x4881C` by its test; solid = sin((far + band - d) / band * pi / 2) inside the band; also hidden when the camera stands inside its radius + 0.15 and its height range
+0x00432030	mix of two normal lists	n = normalise(a * t + b * (1 - t))
+0x00433830	mix of two colour lists	each byte = a * t + b * (1 - t) + 0.5, cut
+0x00441F10	add one wind or attractor to a particle	place, speed and axes are added, the shares at `+0xF4` and `+0xE0` to `+0xE8` multiplied, `+0xF8` and `+0xFC` added, each group by its own flag of byte `+0x2C5`
+0x004428F0	effect element, one frame: place, scale and matrix	place = channel `+0x80` at the element's time, plus the drift when definition byte `+0x49` has bit 0x8; scale = channel `+0xC0`, times the instance scale with bit 0x4; matrix from the place by the mode byte `+0x48`, then the scale before or after, times the owner's matrix; two colours = channels `+0x100` and `+0x140` plus the element's colour
+0x00442F30	normals of a grid of points	for each point: a = next point - point, b = point - the point one row further; normal = cross(a, b) / length; the last point of a row takes the direction of its neighbour carried on, the last row repeats the row before it
+0x00446050	square of picture dots with a colour ramp between its corners	colour = corner + row * step; each channel is cut to a byte; the step is the corners' difference / number of rows
+0x0044A620	wave grid of an effect	x = i * width / n - width / 2 and z alike; height = A sin(x kx + px) + B sin(z kz + pz), or A sin(k r + p) with r = sqrt(x^2 + z^2) or r = abs(x) + abs(z); colours interpolate along the grid
+0x0044D840	effect element, one frame, without the time curve	the place, scale, matrix and two colours of 0x004428F0
+0x0044F4C0	effect element, one frame, one colour	the place, scale and matrix of 0x004428F0; colour = channel `+0x100` plus the element's colour, passed through the fog and light step 0x00398F90
+0x00450CE0	effect element, one frame, one colour	as 0x0044F4C0
+0x00452020	effect element, one frame, one colour	as 0x0044F4C0 with the place in channel `+0xC0`, the scale in `+0x100` and the colour in `+0x80`
+0x00452C70	effect element, one frame, one colour	as 0x00452020
+0x00453810	effect element, one frame, one colour	as 0x0044F4C0
+0x00454480	effect element, one frame, one colour	as 0x0044F4C0
+0x00457980	effect element, one frame, one colour and a curve value	as 0x0044F4C0 with channels `+0xD0`, `+0x110`, `+0x150` and the curve `+0x190`
+0x0045AA50	effect element, one frame, one colour and a curve value	as 0x00457980 with the curve at `+0x1A0`
+0x0045B640	effect element, one frame, one colour and a curve value	as 0x00457980
+0x0045F600	do the ellipsoids of two characters touch	each character's box sides + 0.1 give the half-axes; centre = (box middle - bone place * scale) / scale, turned, plus the place. 0x0046F4B0 gives each surface's distance toward the other centre; they touch when the sum of the two is not below the distance of the centres
+0x00468580	radius of a turned ellipse toward a point	(u, v) = the way to the point turned by the ellipse's angle and divided by its half-axes a and b, made unit length; radius sqrt((a u)^2 + (b v)^2); a point at the centre gives a
+0x00468A70	does a circle touch a sector	centres nearer than the sum of the radii, and: the sector is a full circle, or the angle from its first side to the centre lies inside its width, or the circle touches one of its two sides (0x00469410)
+0x004690B0	does a circle touch a rectangle, seen from above	true inside the rectangle widened by r on one axis or the other, else when a corner lies nearer than r
+0x004691A0	nearest point of a line piece	t = (P - A) . (B - A) / (B - A)^2, held in 0 to 1; A + (B - A) t
+0x00469410	does a circle touch a line piece	the nearest point as 0x004691A0 (t above 1: no), its distance in the ground plane squared below (r + margin)^2
+0x0046BFA0	distance along a ray to a plane	-((p - q) . n) / (d . n) * length(d), as 0x0022E6D0
+0x0046D730	rotation matrix to quaternion	as 0x00380260, then made unit length
+0x0046D950	rotation about an axis from the angle table	the matrix of 0x00188E60 turned over (row 0 = (x^2 k + c, xy k - z s, xz k + y s)), with sin and cos from the 32,768 words at 0x01F004E0
+0x0046F460	arc cosine by table	the value is held to -1 to 1; [0x00D12590 + 4 * int((x + 1) / 2 * 16383)]
+0x0046F4B0	point on the surface of a tilted ellipsoid	d = unit(target - centre); q = unit(size * (d in the shape's axes)) * radii; out = centre + d * length(q) * scale
+0x0046FAA0	ease curve by table	[0x01F20C80 + 4 * int((n - 1) t)], n = [0x01F2053C], held to the ends; 0x0046FBB0 is the same with the wave at 0x01F20AA0 and n = [0x01F20538]
+0x0046FAE0	ease curve by kind and power	table 0x01F20E60, row (kind * 3 + power) of 0x1E0 bytes, entry int((n - 1) t), n = [0x01F20A98]
+0x00470B70	flash of a status mark on a model	w moves by 0.33 * [0x01DFE0BC] to 1 or 0; colour = (0.9, -0.2, -0.2) * 0.4 w at rest and (0.9, -0.2, -0.2) * (0.6 * 0x01F21F40[step] + 0.4 w) in the beat, with the model's own brightness 1 - 0x01F22030[step]
+0x00470EB0	slow pulse of a status mark on a model	phase += 0.03333 * [0x01DFE0BC], w moves by 0.1 * [0x01DFE0BC]; c = the wave 0x0046FBB0 of the phase; k = (c / 2 + 1 / 2) w; first light 2 k, second light -3.5 k; own brightness 1 - (0.15 c + 0.85) w
+0x004713A0	small shake of a model	fall: a -= 0.375 * [0x01DFE0BC], offset = a * direction; the shake then plays the pairs at 0x01F221C0 and 0x01F222B0; the offset is turned by the model's heading h: x = u cos h - v sin h, z = v cos h + u sin h
+0x00471E40	turn chosen bones of a character by a stored matrix	for each entry: bone matrix = the entry's three stored rows * the bone's turn, its last row set to (0, 0, 0, 1)
+0x00472CD0	turn three chosen bones by stored matrices	turn rows = stored rows * the whole bone matrix; the place row stays
+0x004742A0	walk direction from the stick	speed = `+0x98` / (3.6 * 30 * [0x01DFE0B8]) * tilt; direction = stick x * camera right - stick y * camera ahead, flat and of length 1; the camera axes are kept until the stick turns by more than 0.3927; the heading follows by at most 0.25 a step
+0x004753B0	next edge step of a triangle for the software clip	t = (edge - y0) / (y1 - y0), or the same in x; each of place, colour and texture = a + (b - a) t; the colour is raised by 100 before and lowered by 0.01 after
+0x004758E0	drawing program: turned sprites	corner = centre + turn * (offset +- half size) * size; the texture box shrinks toward its middle; alpha is scaled by the sprite's share
+0x00476F40	mix of two quaternions along the arc	as 0x00380410 with sine and cosine from the table 0x01F004E0; when the angle's sine is 0 the first one is copied
+0x00477130	quaternion to rotation matrix	as 0x00380650
+0x00478280	flat picture with a screen-space size	corners = middle +- turned half sizes, scaled by 1 / depth; the picture is dropped where a corner leaves the drawing range
+0x00479650	four-cornered picture turned step by step on the screen	corner = origin + turn * (step * size); each step turns the way by a fixed sine and cosine; colours change by a fixed step
+0x0047A9C0	picture laid over the screen, cut at its edges	corner = middle + (cosine, sine) turn of the half sizes; picture place = (x - 1792) / 512, (y - 1824) / 448 of the area; edges cut by 0x004753B0
+0x0047BFB0	sine of two angles	s = x - 0.16666657 x^3 + 0.0083330255 x^5 - 0.00019807414 x^7 + 0.000002601887 x^9 after bringing the angle into range
+0x0047C360	burst of square particles in a ring	angle = (random - share) * 2 pi + start; radius = (least + (random - 1) * spread) * scale + base + sine * wave; place by a 4x4 matrix; four turned corners, each divided by w
+0x0047E4F0	drawing program: sparks as line segments	place = start + direction * t + pull * t^2 for the two ends of a segment; the direction is a random unit vector times low + (high - low) * r; the colour is held to 0 and 255
+0x004804A0	burst of line particles	way = unit vector of random parts; speed = least + (random - 1) * spread; place = way * speed * t + pull * t^2; the line's second point uses an earlier t; its width lies across the line on the screen
+0x00482860	round field of particles that move with the time	ring place = unit vector * random radius; angle speed = size / distance * 0.00001; height by a random share; picture by 0x004825F0; four corners through the 4x4 matrix
+0x00485790	round field of line particles	as 0x00482860 for the way of each point; two times give the two ends of the line; width across it on the screen
+0x00487F90	sine of two angles	the series of 0x0047BFB0; the shift of the angle is taken from a caller's word
+0x00488340	particles set along a chain of points	the part whose lengths hold the way is found; place = start + (end - start) * (way / length); own angle by 0x00487F90; four corners through two 4x4 matrices
+0x0048AF70	burst of square particles from a point	way = unit vector of random parts * spread; place = way * (start + speed * t) + pull * t^2; four turned corners divided by w
+0x0048D4B0	drawing program: sparks as textured quads	place = start + velocity * t + pull * (t * scale)^2, start and velocity along a random unit vector; four corners = place +- the turned half size; a quad with a corner outside the screen box is left out
+0x0048F8C0	field of particles held to a turned frame	ring place with angle speed size / distance * 0.00001; its frame turned by three random angles; four corners through the 4x4 matrix
+0x004930A0	round field of line particles in a tilted frame	as 0x00485790; the frame is turned by three random angles (random - 1) * 2 pi before the points are placed
+0x004958A0	burst of line particles held to a border distance	as 0x004804A0; the point is drawn back to the way * (border / its length) when it goes past; pull * t^2 is added
+0x00497AC0	strip of pictures through a 4x4 matrix	place = x * row0 + y * row1 + z * row2 + row3, divided by w; colour = colour * lamp colour, held to 0 to 255; strips cut at the depth border
+0x00499A20	textured triangles, one matrix	place as 0x00497AC0; picture place divided by w; colour = colour * factor, held to 0 to 255; a triangle is left out by the sign of its turning way
+0x0049B9E0	small shapes thrown out from a point	place = way * (speed * t + pull * t^2) + base; the shape's three axes from two normal products of the way; colour * 1/255 factors, held to 0 to 255
+0x0049D540	textured triangles with two pictures, one matrix	as 0x00499A20 with a second picture place, divided by w too
+0x004A0090	textured triangles with a second set of points	as 0x00499A20; the second picture place is the first + an offset, divided by w; two colour sets, held to 0 to 255
+0x004A1E30	triangle strips with two layers whose strength follows the facing	strength = f, f^2, 1 - f or (1 - f)^2 chosen by the kind, for each layer; colour * layer colour * strength, held to 0 to 255
+0x004A33B0	triangle strips with one layer whose strength follows the facing	as 0x004A1E30 with one layer
+0x004A4410	triangle strips with a mirror picture	picture place = 0.5 + 0.5 * normal.xy / its length; a second place = screen place / 512 + the normal's shift; strengths as 0x004A1E30
+0x004A6C20	triangle strips mixed between two shapes	place = first + difference * share, the same for the normal and picture place; mirror places = 0.5 + 0.5 * n / its length; screen place / 512
+0x004A8B00	textured triangles mixed between two shapes	corner = first + difference * share, then the 4x4 matrix, divided by w; colour * factor, held to 0 to 255
+0x004AAFC0	textured triangles mixed between two shapes	as 0x004A8B00 with the turning test of 0x00499A20
+0x004B0230	strip that takes its picture from the screen	picture place = screen place / 512 + offset, divided by w; colour * factor
+0x004B1190	drawing program: jagged bolts as line and strip	frame = unit cross products of the axis and an up vector; random points across it; between them p = p0 (1 - t)^2 + 2 p1 t (1 - t) + p2 t^2; then the screen matrix, as a line and as a textured strip
+0x004B9EA0	grass or hair like quads on a surface	way = unit vector of random parts * size + base; three axes from two normal products; corner = base + axis1 * a * x + axis2 * b * y; colour held to 0 to 255
+0x004BC320	crossed quads on a surface	as 0x004B9EA0 with a random size per quad and one to three quads for each point
+0x004BF500	burst of point pictures	place = (way * speed + start) * t, way = unit vector of random parts; strength falls with (t - end) / end or by a second share; screen size / 512
+0x004C0EA0	drawing program: lens flare parts	angle held to -pi and pi; corner = (cos and sin turn of the corner) / a + centre x, and * a + centre y with a = sqrt(ratio * 0.75); a ghost lies at centre - 2 * share * axis
+0x004C2160	field of small model pieces that move with the time	angle speed = size / distance * 0.00001; two matrices turned by three random angles (random - 1.5) * 2 pi are multiplied; four corners a piece
+0x004C37C0	round field of flat quads	place = unit vector * random radius turned by angle speed size / distance * 0.00001; the strength from two shares
+0x004C4D20	burst of flat quads	way on the ground = unit (x, z) * size; second unit vector * speed gives the place; corners through the 4x4 matrix, divided by w
+0x004C5DF0	burst of flat quads with one speed	as 0x004C4D20 with the way * one size
+0x004C6DE0	burst of flat quads held to a border distance	place = way * (speed * t) + second way + pull * t^2; drawn back to border / length when it goes past
+0x004C8320	drawing program: flying pieces	matrix products of the piece, the light and the view; normal = unit(e1 x e2); a triangle turned away by its winding is left out; the highlight is max(n . l, 0)^8
+0x004CF490	row of quads joined along a path	half size = size / 2; place through the 4x4 matrix, divided by w; the side across the path from its two ends on the screen; left out by the drawing range
+0x004D0FA0	band along a cubic path	the path's direction = unit vector; width across it on the screen, from the mean of the two neighbour ways; three colour rows * 1/128
+0x004D7BF0	strip of a wave surface with fog-like strength	distance on the ground = sqrt(x^2 + z^2); strength = (distance - near) * factor, held to its range; place through the 4x4 matrix, divided by w
+0x004DA8A0	flat marks laid between two screen corners	place = first + share * (second - first); the size turned by cosine and sine; the depth word is held between two limits
+0x004DB350	strip between two edges with a strength by the distance	strength = ((length - near) * factor) * k + base for each edge; both edges through the 4x4 matrix, divided by w
+0x004DCC00	points of a cubic strip	t = (0.98 * w / z - start) / length; point = the cubic's four rows weighed by t^3, t^2, t, 1; second depth = 0.2 * next + 0.8 * own; each through two matrices, divided by w
+0x004DDDF0	patch cut in finer triangles with the screen as its picture	mid values = row * share + base; the middle point = (a + b) / 2; picture place = ((x - 1792) / 512, (y - 1824) / 512) * factor, or the turned own place
+0x004DF440	ground trail as a cubic band	weights (1-t)^3, 3 t (1-t)^2, 3 t^2 (1-t), t^3 over four points; width across the way from the mean of the two neighbour ways on the screen; divided by w
+0x004E0F70	patch cut in finer triangles, own picture	as 0x004DDDF0 with the picture place * factor, the middle one (a + b) / 2
+0x004E31E0	branches along cubic paths, with leaves	the point = cubic with four rows; its section is turned round a unit axis by u u' (1 - c) + c I + s [u]; two colour sets are mixed by the way along
+0x004E7D90	branches along cubic paths, no second matrix	as 0x004E31E0
+0x004EB910	shared part of drawing programs: turned and scaled corners	corner = 2 x 2 turn * corner; then corner * scale + offset
+0x004EBE80	flash of screen quads with random strength	strength = (random * a + b) / 2 on each side; five calls of 0x004EB910 turn the quad by a fixed sine and cosine and draw it smaller
+0x004ECC50	screen-space picture turned and pushed at random	corner = turn of the half size + place; push = (random - 1) * size; grow factor = 1 + size * share
+0x004EF940	model pieces thrown out, one matrix set	three colour rows are mixed by the way along time (rise, hold, fall); start way at a random angle; the piece is turned round a unit axis by u u' (1 - c) + c I + s [u]
+0x004F7070	model pieces thrown out, second kind of piece	as 0x004EF940
+0x00505570	size and fade of a battle number	width = key 0x00D22800[step] and height = key 0x00D22800[step + 4], step held to 17 in both, * clamp(6 / d + 0.3, 0.8, 1.2) for the distance d; solid falls after step 30 by a seventh part, then times 1 - (d - 30) beyond 30 from the camera; corners = place on screen -/+ half the glyph
+0x00505E00	place and size of a battle number	size = 6 / distance + 0.3, held to 0.8 to 1.8; place = projected x / w + 2048 + half the screen
+0x005068C0	rotation about an axis	the matrix of 0x00188E60, with a full fourth column and row
+0x00506B40	palette operation 2: add or scale over time	n = time / period, held to the limit when there is one; add form: c += min(n, 255) * step; scale form: c += n * (c * share / 128); only the channels of the mask change
+0x00507120	palette operation 8: mix with a second palette	w = 0x0053DB50(track, time in the period) * 256; c += (second - c) * w / 256
+0x00507490	palette operation 6: toward a mix with a colour	target = c + (colour - c) * s / 128; c += (target - c) * w / 256 with w = n * 256 / length, and c = target once n reaches the length
+0x005080A0	palette operation 3: toward a colour	step form: c moves by at most n per channel toward the target; time form: c += (target - c) * min(n * 256 / length, 256) / 256
+0x00508C90	palette operation 7: a colour that sweeps along the palette	front = n * speed; the k entries behind the front take c + (colour - c) * weight, the weight rising by 1 / k an entry, and every entry behind those takes the colour; a negative speed sweeps from the end
+0x00509BB0	palette operation 5: toward grey	grey = (77 r + 150 g + 29 b) / 256; c += (grey - c) * w / 256 with w = n * 256 / length, and c = grey once n reaches the length
+0x0050A100	palette operation 4: toward a second palette	as 0x005080A0 with the colour of the second palette at the same index as the target
+0x0050AC20	palette operation 1: scroll	shift = n * speed; kind 0 wraps it by the entry count, kind 1 fills the freed entries with the end colour, kind 2 wraps by two times the count and runs back mirrored
+0x005121A0	swing of loose parts from turning	d = the change of heading, by the short way; v = [0x01DFE0BC] * f * (v + d * gain * [0x01DFE0BC]), f = `+0x1C` while d is at most 0.03 and `+0x24` else, held to the limit; each part gets the rotation by v about its own axis
+0x005124D0	turn chosen bones of a rig part by stored rotations	bone turn = stored rows * bone turn, place row set to (0, 0, 0, 1)
+0x005131C0	turn of an effect by two steered angles	a = a0 * (1 - share) for each angle; the turn is the axis matrix v v^T * (1 - cos) + cos on the diagonal and the signed sin terms beside it
+0x00514F20	the same, for the rig of kind 2	as 0x005124D0
+0x00515660	sway of a chain of bones	bone i turns about the axis (0, sin p, cos p), p = phase - i * step, by the angle a (1 + s sin q); a moves toward the bone's own angle each frame, phase and q grow with their speeds and wrap at 2 pi
+0x00516220	tilt of the two feet to the ground	the ground under each foot place (0x0026E350); for each: a = acos(foot direction . (foot to ground direction)); a gets a minus sign when the y of the ground direction is below that of the foot direction for the first foot, and above it for the second; the kept angle closes in by (a - kept) * `+0x98`
+0x00516970	turn two chosen bones by stored matrices	bone turn = stored rows * bone turn
+0x00517650	swing of a bone between two angles	the angle runs between random ends at random speeds and rests a random number of frames; turn by minus the angle about z, then, when switched on, a small swing about y of size * sin(phase * strength)
+0x005188C0	turn of a bone at a set speed, held in limits	both angles grow by speed * frame step, twice as fast when the time left was stored negative, each held within plus or minus its limit; matrix = turn about y by the first * turn about z by the second
+0x00519170	the same, only entries whose switch `+0x18` is set	as 0x005124D0
+0x00519880	product of two 3x3 matrices	row i of the first times column j of the second, for matrices with four words a row
+0x00519B60	lean of a model in a turn	the cross and dot product of the last two move directions give a state (straight, left, left hard, right, right hard, still), held for 5, 8, 10 or 20 * [0x01DFE0B4] steps; the lean moves by 0.02 * [0x01DFE0BC] to the state's value, by 0.01 or 0.06 back to 0; angle = ease(lean * k) * (a + b), and three rotations by its shares `+0xD0`, `+0xD4` and `+0xD8`
+0x0051A3C0	repeating turn of chosen bones	angle = curve(phase) * size + middle, the curve chosen by two 2-bit fields (0x0046FAE0); matrix = turn by the entry's factor * angle about its stored axis
+0x0051AA30	the same, for the rig of kind 5	turn rows = stored rows * the whole bone matrix; the place row stays
+0x0051B150	step of a counter	counts to 30 * [0x01DFE0B4] and starts again; no other arithmetic
+0x0051B330	the same, for one bone	bone turn = stored rows * bone turn; the place row stays
+0x0051C3C0	one bone trail step	d0 and d1 are the unit edges, n = their middle; the turn between them is v v^T * (1 - cos) with the cross product as axis; the tangent length is 0.2 * edge length * scale, the end tangents 0.8 * edge length; the age falls by 0.2 * [0x01DFE0BC] and rises by 0.5 * [0x01DFE0BC]
+0x0051D310	side and length of a trail record against its plane	side = (place - point) . (turned normal); length = min((length, + step when side is at least 0) * rate, limit, the sum of the trail's edge lengths)
+0x0051DE30	pulse of a glow on a model	phase += 0.033 * [0x01DFE0BC], w moves by 0.1 * [0x01DFE0BC]; k = (0.3 c + 0.7) w with the wave c; added light = (128, 16, 4) * k; tint = (1 + 0.3 c, 1 - 0.3 c, 1 - 0.3 c)
+0x00521450	cut a triangle at the six sides of the view	the corners go through the matrix; for each side the corners are tested against -w and w of x, y and z; a corner pair on the same side is kept or dropped, and a crossing one is cut by 0x00521BB0; the answer is the number of corners left
+0x00521BB0	corner where a triangle's side is cut by the edge of the picture	share = abs(a - limit) / (abs(a - limit) + abs(b - limit)) for the axis that is cut; place, colour and picture place = first + (second - first) * share
+0x00522810	place of an effect element and its nearness factor	world place = place turned by the parent's matrix; factor = 1 - k * min(distance to the camera, limit), or 1 without the switch
+0x00523380	values of the ground trail effect at a time	curves of its definition; the sizes are laid along the element's matrix, then 0x00540FD0 makes one step
+0x00524E30	screen effect quads: size from the picture	half width = w / 1234.2858 * 0.5 * 512; half height = h / 1080 * 0.5 * 448
+0x005259E0	place of an effect element and its nearness factor	as 0x00522810; the distance is taken from a second sum of the place
+0x00526D80	place of an effect element from a track and its nearness factor	place = track value + place, then as 0x00522810
+0x005271D0	screen effect quads, second form	half width = w / 1234.2858 * 0.5 * 512; half height = h / 1080 * 0.5 * 448
+0x00527DC0	place of an effect element and its nearness factor	as 0x00522810
+0x00528820	place of an effect element and its nearness factor	as 0x00522810
+0x00528F00	place of an effect element and its nearness factor	as 0x00526D80
+0x00530770	start place, matrix and values of a scattered piece	place in a box: random * side - side / 2 on x and z, on all three axes or on one face drawn from six; height by the anchor mark; + the track's value
+0x00532EF0	element start values with a random share	value = base + r * spread for each value, r random from 0 to 1; the planar offset is s * sin a and s * cos a, a random or stepped, from the table 0x01F004E0
+0x00533B20	step of an effect's trails of places	velocity a *= drag [+0x138], velocity b *= drag [+0x13C], sum = a + b; each place takes the place before it + sum + the emitter's move; the head = matrix * (unit(direction) * speed, height * sin(phase))
+0x005376D0	sine and cosine without a library call	the angle is folded to -pi/2 to pi/2; sin = x - 0.16666657 x^3 + 0.0083330255 x^5 - 0.00019807414 x^7 + 0.000002601887 x^9; cos is the same of x + pi / 2
+0x005383B0	place on a path of anchors and bend points	the three stretch lengths share the way (the first and last count double); t of the curve picks the stretch, the middle one is a straight mix, the ends are bent by 0x003A2B20
+0x0053F490	drawing program of the bone trail strip	the two edges run through a Hermite cubic h00 p0 + h10 m0 + h01 p1 + h11 m1 in t; texture places divide by clip w
+0x00540FD0	one step of the ground trail	the two sines swing the edge; the cut shares are held to 0 to 1; the edge point = base + turned axis * length; a cubic (3 t^2, t^3 terms) mixes the four edge points into the row of points
+0x00541E00	random start of a debris piece	five random numbers minus 1/2; direction = unit(random) * (speed + random * spread), and the same for the turn axis; life step = 0.99 / (steps + 1)
+0x00542740	the trail's history of 32 points	every step the stored points move one place on and the new one is put first; the number grows to 32
+0x00543E80	step of drifting specks	place += direction * speed; one that falls below its floor starts again on a ring: radius = r0 + random * r1, angle = random * 2 pi, height = h + random * h1, direction = unit(d + spread * (random - 1/2))
+0x005445E0	start of a batch of particles	place = ring of radius (width * random + least) at angle 2 pi * random, height between two values; speed = unit way (base + spread * (random - 0.5)) * random speed
+0x00545120	set-up of a water surface	with t = step, c = wave speed, s = cell size, m = damping, k = c^2 t^2 / s^2: a = (m t - 2) / (m t + 2), b = 2 k / (m t + 2), e = (4 - 8 k) / (m t + 2); next = e * now + a * before + b * the sum of the four neighbours
+0x00545490	one drop on a water surface	the cell gets h, its four neighbours h / 2 and the four corner cells h / 4; nothing within two cells of the edge
+0x00545650	step of the water grid	new = kx * now + ky * before + kz * (left + right + up + down); the normal is (left - right, 1, up - down) of the new heights
+0x00545FB0	ripples of walking models on a water surface	a model whose foot is inside the four edges (the dot products with the edge directions are above 0) and at most 0.4 from the plane makes a drop at its cell; strength = ease(min(moved, 0.15) / 0.15) * `+0xB4`
+0x005466E0	grid mesh of a wave surface	points at even shares of the two sides, normals from the neighbours, cut into strips of 22 columns
+0x00547060	ripple along a line of cells	as 0x00545490 for each cell, h = strength * (cos(phase * 2 pi) + 1) / 2 and phase + step for the next cell
+0x00548A00	step of a trail group	each place takes the one before it + its velocity + the emitter's move; the new velocity = matrix * unit(direction) * speed + side part * sin(phase)
+0x0054A690	point along a chain of bones	the first bone's place; then for each next bone p += unit(its place - p) * its length, over half or all of the bones
+0x0054C440	step of a burst of pieces	speed.y -= weight * g * drag * scale; place += speed * drag * scale, turn += turn speed * its scale; pieces whose life is past the given shares use the second set of factors
+0x0054C6B0	start of the flying pieces	groups pieces by shared edges; velocity = turned direction * speed, the direction from the phase angle or from unit(centre - origin), over half the size * 1.05
+0x0054DD30	step of a burst of pieces that settle	as 0x0054C440, with the fall weighted by each piece's own word `+0x7C` and the move turned by a matrix when flag 0x2 is set
+0x0054E040	start of the pieces of a broken model	delay = distance from the plane or point * factor, also 1 - it; way = the plane's normal or from the point, times a random size, its x turned by the mark or by chance
+0x00555F80	placement of the flat world map	place = 2048 - half the screen - scroll; scale (w s, 1, h s) turned by 90 degrees about x; shift = 2048 - half the screen + offset + (1 - s) * half the screen
+0x005B2D60	none: it binds animation channels to their targets	a table build with no maths of its own
+0x005B3DE0	sum of several animation values	value 0 whole, then value i * its weight added, for i from 1; missing values are left out
+0x005B45B0	weighted mix of several animation values	sum of value * weight, with the sum of the weights kept beside it for the values that are there
+0x005BF290	value of an animation clip at a time	the last key at or before the time is found by halving; kind 0: straight mix of the two keys, kind 1: quaternion mix, straight when their dot product is above 0.7 and by 0x005CAA80 with limit 0.999 below, sign turned when negative; kind 2: the key as it is
+0x005C72A0	node matrix from animated turn, size and place	the quaternion made unit length, then the matrix of 0x00380650 with each axis times its size; the place fills the last row
+0x005CAA80	mix of two quaternions along the arc	the first one's sign is turned when the dot product is below 0; dot >= the limit given: straight mix; else sin((1 - t) a) / sin a and sin(t a) / sin a, a = acos(dot)
+0x005DFDE0	matrix times a four-word vector	out = x * row 0 + y * row 1 + z * row 2 + w * row 3, and w is kept
+0x005FD810	box around a turned box	the eight corners o + a X + b Y + c Z of the box after the matrix; the smallest and the largest of each axis
+0x00600F30	shader values of a light	cone = cos(inner angle - 1e-06) and cos(outer angle + 1e-06); direction = unit(matrix * axis)
+0x006090B0	inverse of a 4 x 4 matrix	the cofactors divided by the determinant
+0x006264F0	size and pitch of texture levels	row = width * bits / 8; level = row * height; offset = sum of the levels before it
+0x00628730	matrix handed to a shader for a depth range of 0 to 1	the matrix with its z column = (z + w) / 2
+0x0062E5A0	turn a view by two angles	the angles come from the forward axis (asin of y, atan2 of x and z), the two inputs are added, both wrapped into 0 to 2 pi; new axes from their sine and cosine, up = cross product made unit length
+0x006515C0	lamps of a scene in view space	place = 4x4 matrix * place; way = 3x3 part * way, brought to length 1
+0x00652A90	matrices from this frame's view to earlier frames'	inverse of the view with its axes divided by the projection's two scales, times each stored view and projection matrix, 16 in all; the stored ones then move on by one
+0x0065D720	matrix from screen place to view place, and the stored view	the camera's inverse view with the first two axes divided by the projection's x and y scale and the third turned to -1; the view and projection are kept for the next frame
+0x00667C80	vertex values as three floats	half floats, bytes, shorts and ints turned to floats, at most three to a vertex; the ones that are missing are 0
+0x0067B530	mesh of a line of text	per letter: left = pen + its x offset, top = pen + its y offset, size from the font; picture places = its rectangle / the texture's size, turned a quarter for turned letters; pen + its advance + the pair's own spacing (0x0067B4C0); a line feed lowers the pen by line spacing * line height
+0x00690BF0	4x4 placement matrix from a quaternion and a place	rows (1 - 2y^2 - 2z^2, 2xy + 2wz, 2xz - 2wy, 0), (2xy - 2wz, 1 - 2x^2 - 2z^2, 2yz + 2wx, 0), (2xz + 2wy, 2yz - 2wx, 1 - 2x^2 - 2y^2, 0), (place, 1)
+0x0069F570	nearest hit of a ray in the Bullet world	keeps the hit fraction f (+0x08) and the body (+0x10). Normal: as given, or turned by the body's 3x3 rotation when it is in the body's space (+0x40). Hit place (+0x50) = start * (1 - f) + end * f. Returns f
+0x0069FB10	build a physics body from its shapes	mass = sum of the parts' masses; each part's matrix = its own turn and place less the mass centre, its shape scaled by the body's scale; inertia from the whole shape unless the body states one
+0x006A0A50	hit a physics body with a spin impulse	spin += inverse inertia matrix * impulse, each axis times the body's axis factor
+0x006A3E20	rotation matrix to quaternion	from the trace when it is above 0, else from the largest diagonal term; (x, y, z, w)
+0x006A4A60	give a physics body its place and turn	place = body place + turn(quaternion) * mass centre; with the scale flag each part's shape scale = the part's scale * the body's scale
+0x006A4E30	node matrix from a physics body	turn from the quaternion, each of the three axes times the body's scale, and the place
+0x006A57C0	quaternion to rotation matrix	the usual form with s = 2 / (x^2 + y^2 + z^2 + w^2), so a quaternion of any length works
+0x006A5C00	camera pulled in by walls	place wanted = target + offset - way * distance, not below the floor; 20 sample ways are cast; each gives a place weighted by its distance term, which moves by at most 0.5 a call; result = the weighted mean, pushed up when nearer than the least distance, then eased toward by speed^time - 1 held in 0 to 1
+0x006A6180	physics body from a node matrix	scale = lengths of the three axes, all three negated when the axes are left-handed; quaternion from the unit axes; place from the place column
+0x006D5DF0	skin of places and normals	out = sum over 4 bones of w * (M * p); the normal the same with the 3 x 3 part
+0x006D63D0	skin of places, normals and tangents	as 0x006D5DF0, with the tangent as a third vector
+0x006D6AC0	skin of places	out = sum over 4 bones of w * (M * p)
+0x006D7380	morph of two sources, two floats a vertex	out[i] = the sum of weight_k * source_k[i] over the sources whose weight is not 0, for i below 2 * count; one source of weight 1 is copied, no source left gives 0
+0x006D7630	morph of two sources, three floats a vertex	as 0x006D7380, i below 3 * count
+0x006D78E0	morph of two sources, four floats a vertex	as 0x006D7380, i below 4 * count
+0x006D7BA0	morph of three sources, two floats a vertex	as 0x006D7380
+0x006D7EA0	morph of three sources, three floats a vertex	as 0x006D7380
+0x006D81A0	morph of three sources, four floats a vertex	as 0x006D7380
+0x006D84A0	morph of four sources, two floats a vertex	as 0x006D7380
+0x006D87D0	morph of four sources, three floats a vertex	as 0x006D7380
+0x006D8B00	morph of four sources, four floats a vertex	as 0x006D7380
+0x006DF670	exposure program, one step: aperture value and time value from an exposure value	EV = arg 3. Mode 0: Av = r * EV, Tv = (1 - r) * EV (r = arg 7); mode 1: Av = arg 5, Tv = EV - Av; mode 2: Tv = arg 5, Av = EV - Tv; any other mode 0 and 0. Then Av -= shift, Tv += shift (arg 6). Av is held in [arg 8, arg 9], Tv in [arg 10, arg 11]. In mode 0, when Av was held it calls itself in mode 1 for Tv; when only Tv was held, in mode 2 for Av
+0x006DF860	exposure program from photographic values: f-number and exposure time	EV = -log2(arg 3); mode 1: Av = 2 * log2(arg 5); mode 2: Tv = -log2(arg 5); limits 2 * log2(arg 8), 2 * log2(arg 9) for Av and -log2(arg 10), -log2(arg 11) for Tv; the split, shift and limits of 0x006DF670. Results: f-number = 2 ^ (Av / 2) at arg 1, time = 2 ^ (-Tv) at arg 2
+0x006DFC90	sub-pixel offset of frame n, a 64-step pattern	(x, y) = entry n mod 16 of the pair table 0x00D8F940. n / 16 = 1: x - 0.5, y + 2.5; 2: x - 2.5, y - 0.5; 3: x - 2, y + 1.5; each brought back into 0 to 16 by whole 16s. Result ((x - 7.5) / 16, (y - 7.5) / 16)
+0x006E11B0	Fresnel reflectance of unpolarised light at a non-metal surface	c = abs(cosine), n = relative refractive index. n = 1: 0. n < 1 and sin(acos(c)) / n >= 1: 1. Else g = sqrt(n^2 - 1 + c^2); R = 0.5 * ((g - c) / (g + c))^2 * (1 + ((c * (g + c) - 1) / (c * (g - c) + 1))^2)
+0x006E12F0	point through a 4x4 matrix with the divide	row vector: x' = x*m0 + y*m4 + z*m8 + w*m12, y' and z' the same with columns 1 and 2, w' with column 3; result (x', y', z') / w'
+0x006E1420	four-vector through a 4x4 matrix	row vector (x, y, z, w) * M, all four components, no divide
+0x006E1910	table look-up of a scalar against colour temperature	T held between the first and last table temperature (0x01F3BC54, 0x01F3BEE4); i = (T - first) / 5; straight-line mix of the entries floor(i) and floor(i) + 1 (at most 82) of the table 0x01F3BC50, stride 8
+0x006E19C0	CIE XYZ of a colour temperature	T held in [0x01F3BEFC, 0x01F3C4FC]; i = (T - first) / 5; X, Y and Z are straight-line mixes of the entries floor(i) and floor(i) + 1 (at most 96) of the table 0x01F3BEF0 (X, Y, Z, T, stride 16)
+0x006E1AE0	RGB of a colour temperature in one of eleven colour spaces	(X, Y, Z) of 0x006E19C0 times the space's matrix (0x006E3000). Scaling on, or gamma argument other than 1: divide by the space's largest value 0x02EA13CC[space]. Softness s > 0: s *= 0.2126 * R + 0.7152 * G + 0.0722 * B (each no lower than 0). Lower limit: with s <= 0 each channel is raised to 0; else c' = s * ln(1 + e^(c / s)), kept only between c and the largest value and never below 0. Alpha = 0x006E1910(T). Gamma argument other than 1: every positive component to the power 1 / 2.2
+0x006E3000	XYZ to RGB matrix of a colour space	returns one of eleven constant 4x4 matrices, index 0 to 10; 10 is the identity; any other index writes nothing
+0x006E33F0	RGB to XYZ matrix from three primaries and a white point	rows of M are (x, y, 1 - x - y) of the red, green and blue primaries; W = (xw / yw, 1, (1 - xw - yw) / yw); S = W * inverse(M); result row i = S_i * M_i, with 0, 0, 0, 1 as the fourth row and column
+0x006E36E0	look-at view matrix	z = normalize(eye - target), or target - eye when the flag is set; x = normalize(up x z); y = z x x (cross product, not normalized). Columns 0 to 2 are x, y, z; last row -(x . eye), -(y . eye), -(z . eye), 1. A length of 0 or 1 is not divided out
+0x006E3AA0	camera placement matrix, the inverse of 0x006E36E0	the same x, y and z as rows 0 to 2 and the eye as row 3 with 1; the fourth column of the first three rows is 0
+0x006E3E90	projection matrix with the other handedness	s = 1 when m11 > 0, else -1. near = -m14 / (s * m10), far = -m14 / (s * m10 - 1), w = 2 * near / m0, h = 2 * near / m5; left = -(s * m8 + 1) * w / 2, right = (1 - s * m8) * w / 2, bottom and top the same with m9 and h; rebuilt as 0x006E42C0 with depth 0 to 1 and the sign -s
+0x006E42C0	off-centre perspective matrix	s = 1 left-handed, -1 right-handed. m0 = 2n / (r - l), m5 = 2n / (t - b), m8 = -s * (r + l) / (r - l), m9 = -s * (t + b) / (t - b), m11 = s. Depth 0 to 1: m10 = s * f / (f - n), m14 = -n * f / (f - n). Depth -1 to 1: m10 = s * (f + n) / (f - n), m14 = -2 * n * f / (f - n). Others 0
+0x006E4640	takes a perspective matrix apart	s as in 0x006E3E90. Depth 0 to 1: near = -m14 / (s * m10), far = -m14 / (s * m10 - 1); depth -1 to 1: near = -m14 / (s * m10 + 1), far = m14 / (1 - s * m10). Outputs, each only when its pointer is set: left-handed flag, left, right, bottom, top (0x006E3E90), near, far, tan of half the horizontal angle 1 / m0 and vertical 1 / m5, the angles 2 * atan(1 / m0) and 2 * atan(1 / m5), aspect m5 / m0, w = 2 * near / m0, h = 2 * near / m5
+0x006E4980	takes a perspective matrix apart, short form	near and far as in 0x006E4640; 1 / m0; 1 / m5; the centre offsets (left + right) / w = -s * m8 and (bottom + top) / h = -s * m9
+0x006E4DC0	projection matrix with depth 0 to 1 turned into depth -1 to 1	the planes of 0x006E3E90, handed to 0x006E42C0 with the depth flag 1; left-handed only when m11 > 0 and the flag argument is 0
+0x006E4F20	projection matrix with depth -1 to 1 turned into depth 0 to 1	near = -m14 / (s * m10 + 1), far = m14 / (1 - s * m10), sides as in 0x006E3E90; rebuilt with depth 0 to 1; left-handed when m11 > 0 or the flag argument is set
+0x006E5130	hue rotation matrix	flag 0: a turn by the angle about the axis (1, 1, 1) (0x006F0D60). Else, with c and s the cosine and sine, the luminance-keeping matrix; the new channels are red (0.213 + 0.787c - 0.213s, 0.715 - 0.715c - 0.715s, 0.072 - 0.072c + 0.928s), green (0.213 - 0.213c + 0.143s, 0.715 + 0.285c + 0.140s, 0.072 - 0.072c - 0.283s), blue (0.213 - 0.213c - 0.787s, 0.715 - 0.715c + 0.715s, 0.072 + 0.928c + 0.072s)
+0x006E5A20	light of a lens along its axis, the source of the ray picture	adds up rays from arg 16 start heights (or 16 for each row) for 43 or 121 colours along the ramp of 0x006F0070, the colour sum brought to equal red, green and blue. For each ray the bend function gives the hit, 0x006F04D0 the exit; where the line passes a column's place, its height times the row scale gives two rows, and the ray's light is added to them by nearness, faded over one texel at the lens. Round lens: light * 2 pi * height ratio. Then, by option, a hue turn (0x006E5130), an edge fade 1.02 * e^(-(1.4 * row * column)^3) - 0.02 and a gain of 1.332
+0x006E9850	half of a binomial row as blur weights	start (0.5, 0.25); each further step w'0 = (2 * w0 + 2 * w1) / 4, w'k = (w(k-1) + 2 * wk + w(k+1)) / 4, last = 4^-step. After n steps wk = C(2n, n - k) / 4^n for k = 0 to n
+0x006E9C20	YEBIS: weights of a shrinking pass	half extent = size * 0.5 / step; weight = strength / count for each axis
+0x006EA7B0	3x3 weights as five bilinear samples	input w0 to w8 in rows, dx = scale / width, dy = scale / height. Weights: w4, w0 + w1, w2 + w5, w3 + w6, w7 + w8. Offsets: (0, 0); (-dx * w0 / (w0 + w1), -dy); (dx, -dy * w2 / (w2 + w5)); (-dx, dy * (1 - w3 / (w3 + w6))); (dx * (1 - w7 / (w7 + w8)), dy). A pair with a sum of 0 or less takes the ratio 0
+0x006EA9F0	fixed nine-sample blur	centre weight 1; four axis samples at 1.4444444 pixels, weight 1.8; four diagonal samples at 1.2982457, weight 2.0306249; all divided by the sum. Pixel step = scale / width and scale / height
+0x006EAC30	fixed 25-sample blur	weights: centre 1; (+-1.5, 0) and (0, +-1.5) 2; (+-1.5, +-1.5) 4; (+-3.4285715, 0) and (0, +-3.4285715) 1.75; (+-3.1666667, +-3.1666667) 0.92160004; (+-1.4011977, +-3.3788047) and (+-3.3788047, +-1.4011977) 2.6883662; all divided by the sum
+0x006EB1D0	ring-shaped blur with 24 samples, or 28 with the flag	samples 0 to 3 at (-7.4736843, 1), (1, -7.4736843), (7.4736843, 1), (1, 7.4736843), weight 1.9; 4 to 7 the same with -0.5 for 1, weight 3.8; 8 to 15 at 8 - 1 / 1.8 on one axis and 3 - 1 / 1.9 on the other, all signs, weight 1.8 * 1.9; 16 to 23 at 8 - 1 / 1.1 and 5 - 1 / 1.8, weight 1.1 * 1.8 * 0.9. With the flag 1.8, 1.9 and 1.1 become 1.7, 1.85 and 1.05 for the samples from 8 on, and four samples at (+-6, +-6) of weight -0.5 are added. All divided by the sum
+0x006EC7C0	Gaussian 5x5 as nine bilinear samples	q = 1 / (2 * sigma^2), sigma at least 1e-8; g1 = e^-q, g2 = e^(-4q), p = g1 + g2, d = 2 - g1 / p. Centre 1; axis samples at d, weight p; diagonal samples at (d, d), weight p^2. Divided by the sum; with the flag, when sqrt(2 pi) * sigma >= 1, multiplied by 0.36 / (sqrt(2 pi) * sigma) instead
+0x006ECD60	Gaussian 5x5, 25 single samples	weight e^(-(x^2 + y^2) / (2 * sigma^2)) for x, y = -2 to 2, divided by the sum; with the flag and sqrt(2 pi) * sigma >= 1, multiplied by 1 / (sqrt(2 pi) * sigma) and not divided
+0x006ECFA0	one-axis Gaussian over -1 to 1 as two samples	gk = e^(-k^2 / (2 * sigma^2)). Samples: 1 - g0 / (g0 + g1), weight g0 + g1; -1, weight g1. Divided by the sum, or with the flag (sqrt(2 pi) * sigma >= 1) multiplied by 2 / (sqrt(2 pi) * sigma)
+0x006ED170	one-axis Gaussian over -3 to 3 as four samples	gk as 0x006ECFA0. Samples: 1 - g0 / (g0 + g1); -1 - g2 / (g1 + g2); 3 - g2 / (g2 + g3); -3; weights g0 + g1, g1 + g2, g2 + g3, g3; scaled as 0x006ECFA0
+0x006ED4A0	one-axis Gaussian over -5 to 5 as six samples	samples 1 - g0 / (g0 + g1); -1 - g2 / (g1 + g2); 3 - g2 / (g2 + g3); -3 - g4 / (g3 + g4); 5 - g4 / (g4 + g5); -5; weights are the pair sums and g5; scaled as 0x006ECFA0
+0x006ED8B0	one-axis Gaussian over 29 steps as 15 samples	step h = arg 6, gk = e^(-(k * h)^2 / (2 * sigma^2)). For k = 0 to 6 the steps a = 2k + 1 and b = 2k + 2: weight (ga + gb) / 2, place h * (b + (a - b) * ga / (ga + gb)) pixels, on both sides; centre weight g0 / 2. Order: centre, +0, -0, +1, -1 and on. Divided by the sum, or with the flag multiplied by 2 / (sqrt(2 pi) * sigma)
+0x006EDDB0	one-axis Gaussian over 61 steps as 31 samples	0x006ED8B0 with 15 pairs on each side
+0x006EE370	one-axis Gaussian over 17 steps as nine samples	0x006ED8B0 with four pairs on each side; order: centre, the four positive places, the four negative ones
+0x006EE880	one-axis Gaussian, seven single samples	places 0, +1, -1, +2, -2, +3, -3 pixels (1 / width); weight e^(-(k * h)^2 / (2 * sigma^2)), h = arg 6; divided by the sum, or with the flag multiplied by 1 / (sqrt(2 pi) * sigma)
+0x006EEB50	one-axis Gaussian, eleven single samples	0x006EE880 with places up to 5
+0x006EF030	one-axis Gaussian, fifteen single samples	0x006EE880 with places up to 7
+0x006EF6A0	sample places of a two-dimensional spread, small sets	n = 2^(quality / 4) + 1; when n is below the wanted radius r, the scale grows by r / n and r becomes n. Places: the centre and four neighbours; from r = 4 also (2, 1), (1, -2), (-2, -1), (-1, 2); from r = 6 (-4, 1), (1, 4), (4, -1), (-1, -4); from r = 10 (7, -8), (-8, -7), (-7, 8), (8, 7). Returns the count 5, 9, 13 or 17, and -1 for r of 18 and more
+0x006EFA50	sample places of a two-dimensional spread, large sets	n = 2^(quality / 8) + 1, else as 0x006EF6A0 with the counts 9, 17, 25, 33: the 3x3 block; from r = 4 the eight places (+-2, +-1) and (+-1, +-2); from r = 6 (-3, -2), (-1, -4), (-4, 1), (-2, 3), (1, 4), (3, 2), (4, -1), (2, -3); from r = 10 (8, 0), (7, -8), (0, -8), (8, 7), (0, 8), (-7, 8), (-8, 0), (-8, -7)
+0x006F0070	weights of a place in a four-band ramp	t held in [-0.2, 1], u = 2.5 * t, i = floor(u), f = u - i; result is the mix by f of list entry i + 1 and entry i + 2. With e = *arg7 the entries are (1, 0, 0, 0), (1, e, e^2, e^2), (e, 1, e, e^2), (e^2, e, 1, e), (e^2, e^2, e, 1), so the bands peak at t = 0, 0.4, 0.8 and 1.2. With the wrap argument 0 the last entry is replaced by the first. The normalize argument divides by the length. Below t = 0 the result is multiplied by a + (2f - 1) * (1 - a), a = *arg6, when a < 1; with the wrap argument 0 and t from 0.8 by 1 + 2f * (*arg5 - 1) when *arg5 < 1
+0x006F04D0	point where a light ray of the lens profile leaves the curved front	start (x0, y0), hit (x1, y1); abs(y1) = y0 returns the start. Flag 0: the ray crosses y = 0 at xa = (x0 * y1 - y0 * x1) / (y1 - y0); the result is the point of the ray on the start's side at the distance abs(xa - x0) from that crossing. Flag 1: the point (x, y0) for which the line to the hit crosses y = 0 at an xf with distance((x, y0), (xf, 0)) = xf - x0, a root of a quadratic
+0x006F0800	inverse of a 4x4 matrix	Gauss-Jordan elimination: for each of the four steps the largest abs value among the remaining columns is the pivot; a pivot of exactly 0 returns with the output left as it was
+0x006F0D60	rotation matrix about an axis	(x, y, z) = normalized axis (0x006F0EF0), c, s = cosine, sine, k = 1 - c. Rows: (x^2 + (1 - x^2)c, xyk + zs, xzk - ys), (xyk - zs, y^2 + (1 - y^2)c, yzk + xs), (xzk + ys, yzk - xs, z^2 + (1 - z^2)c); fourth row and column 0, 0, 0, 1
+0x006F1270	largest channel value of each colour space, built once	for each of the eleven spaces and each table temperature: RGB = XYZ * matrix; keeps the largest R, G and B, then stores the largest of the three at 0x02EA13CC + 16 * space
+0x006F2CB0	constants of the depth pass	rectangle size * scale + offset for source and target; exposure ratio of the frame; scale and offset of the depth value from 0x00708D10, for a curve picture of n texels turned into ((n - 1) / n) * x + 0.5 / n
+0x006F36D0	camera movement pass, set-up	the near-plane sides left, right = near * tangent * aspect * (centre -+ 1) and bottom, top for the current and the previous frame, each into a projection (0x006E42C0), then 0x007485F0
+0x006F8410	has the camera moved	the left, right, bottom and top of the near plane, near * tangent * (centre +- 1), horizontal also * aspect, of the current and the previous frame compared for equality; the distance of the two camera places; the nine rotation entries compared. Outputs: distance > limit (+0xA5C), distance > 0, projection changed, rotation changed, any of the last three
+0x006FD760	light list for the flare pass	for each light with a positive colour: its depth as (light depth - focus) / light depth * a + b, or a * depth + b, its colour times the exposure factor, and its place through the lens distortion 0x007293B0 when distortion is on
+0x006FE620	depth range of the blur pass	with near n and far f: z(d) = (f / (f - n)) * (d - n) / d; result scale 1 / (z(far edge) - z(near edge)) and offset -z(near edge) * scale, first applied to the stored depth scale of the frame
+0x00712B40	mix of two 4x4 matrices	each of the 16 entries a + (b - a) * t
+0x00727B80	texel of a round disc with a straight soft edge	texel size t per axis; x = 2 * (u - t/2) / (1 - t) - 1, y the same; r = sqrt(x^2 + y^2). r <= p: 1; p < r < 1: (1 - r) / (1 - p); r >= 1, or a texel size of 1 or more: 0. All four channels alike
+0x00727CA0	texel of a round Gaussian spot	x, y, r as 0x00727B80. v = e^(-(r * p)^2); 0.75 < r < 1: v * 4 * (1 - r); r >= 1, or a texel size of 1 or more: 0
+0x00727DF0	texel of a ringed disc	x, y, r as 0x00727B80. r < 1: v = (1 - b * cos(pi * a * r)) / 2, a and b the two parameters; from r = 0.8 on, with k = (1 - r) / 0.2: v * (1.1 * sin(pi * k)^2 + k); r >= 1: 0
+0x00727F90	texel of an aperture with n curved blades	parameters: n, turn, roundness k, curl q, skew s. r as 0x00727B80; angle = atan2(y, x) - turn + pi / 2 brought into 0 to 2 pi; w = 2 pi / n; f = fraction of angle / w; c = s, or 1 - s when q < 0. g = sin(pi * f / c)^0.75 for f < c, else -((1 - c) / c) * sin(pi * (f - c) / (1 - c))^0.75. edge = (1 + sin(pi * k) * g / n * q * k) * cos(w / 2) / cos(abs(f * w - w / 2)); d = r / (k + (1 - k) * edge); v = 1 - (r + d * (d - r)). Colour v; alpha 1 when v > 0, else 0. The parameter block keeps cos(w / 2) at +0x14
+0x00729020	mix of two camera states	rotation: the quaternion turn of 0x0075A960; place (+0x10 to +0x18) and the six floats +0x1C to +0x30: a + (b - a) * t
+0x00729160	lens distortion set-up: view angle, scale and strength for a frame	strength m follows the view angle v between the limits lo, mid and hi (used for 0 < mid <= pi). v < mid: m = -m for v <= lo, else m * (v - mid) / (mid - lo), and v = atan(cbrt(tan(h * a))), h = 1 - (v - lo) / mid held in 0 to 1; mid <= v < hi: m * cbrt((v - mid) / (hi - mid)). Mode 0: scale (aspect, 1). Mode 1: v = 2 * atan(aspect * tan(v / 2)), scale (1, 1 / aspect). Mode 2: v = 2 * atan(sqrt(aspect^2 + 1) * tan(v / 2)), scale (aspect, 1) / sqrt(aspect^2 + 1). Any other mode 0. Results: 2 * atan(zoom * tan(v / 2)); both scales / zoom; m
+0x007293B0	lens distortion of a screen point	set-up by 0x00729160: angle v, scale (sx, sy), strength m. x = 2 * sx * u - sx, y = 2 * sy * v' - sy, r = sqrt(x^2 + y^2). Flag 0: g = (2 / v) * atan(r * tan(v / 2)) / r. Flag set: g = tan(min(r * v / 2, 1.5707947)) / (r * tan(v / 2)). r = 0: the centre. Result (x * g^m / (2 * sx) + 0.5, y * g^m / (2 * sy) + 0.5)
+0x007296A0	scale and offset between texels and a value range	range x from a to b over W texels, y from 0 to c over H. Forward: 1 / (b - a), 1 / c, offsets -a / (b - a), 0. Back: b - a, c, a, 0
+0x0072F480	tone-curve constants	white a and middle b after 0x0075AE30, x = a / b. Kinds 2 to 5: (4 / x^2 - 2, 1 / b, 1 / x^2, a^2 / (2 * b)). Kinds 6 to 9: k = 0x0075B130(max(x, 1.01)): (k, 1 / k, (e^k - 1) / a, a / (e^k - 1)). Kinds 10, 11 and 13: (1 + 2.0891273 * cbrt(p), 0x0075A420(p), 0, 0). Kinds 14 and 15: (1 / b, 0, x - 1, 1 / (x - 1)). Others 0
+0x0072FC20	corners of up to 32 rectangles as one large triangle each, or as four corners	place to clip space: x = (px - w / 2) * 2 / w, y the same. As a triangle the right edge becomes left + 2 * width and the far edge bottom + 2 * height, and texture places grow alike. With a turn stored for a rectangle its texture places go through scale, turn and its inverse (0x006F0800, 0x006F1070, 0x006E16C0)
+0x007307A0	YEBIS start tables	dither value = previous * 0.0625 + 0.03125; spectrum from the wavelength 350 + n * 1.4901961; radius table over (n + 0.5) / size
+0x00731EA0	lens ray picture: from light sums to texels	0x006E5A20 fills W x H colours (doubles), with the mirror case run first for the largest value and then flipped top to bottom. Column scaling: M = the largest colour of the column * 2; each colour / M^0.9, alpha sqrt(M^0.9). Half-float picture: sqrt(colour * gain); byte picture: (colour * gain)^(1 / gamma) * 255.9999, held to 0 to 255
+0x007349A0	frame of four strips around a hole	the four rectangles between an outer and an inner rectangle, places as 0x0072FC20, two triangles each
+0x00739530	constants of the lens distortion pass	view angle v, scales sx and sy and strength from 0x00729160. Pixel to lens: x = (px - w / 2) / (w / (2 * sx)), y the same with sy; tan(v / 2) and 1 / tan(v / 2); border fade f at least 0.0001: scale 1 / (f * sx), offset -(1 - f) / f. With noise: four seeds s = s * 0x5D588B65 + 0x1000001, value (s >> 14) / 262143 * 2 - 1, giving the noise picture's start and its size 1024 / picture size * 2 * aspect / scale with a random sign
+0x00739DF0	YEBIS glare streak passes	3, 5 or 7 samples; weight = (base ^ (exponent * step)) ^ strength for each colour; step share = 1 / (samples - 1); a total above 1 is divided out
+0x0073AC70	YEBIS: equal blur weights	each of n samples weighs 1 / n; equal samples are added together
+0x0073B5A0	YEBIS: equal blur weights, second form	as 0x0073AC70
+0x0073BD30	YEBIS tone-mapping draw	exposure / white; grain offset = random word / 262143 * 2 - 1, its size by 1024 / width; the dirt and vignette rates 0.1 and 0.5
+0x0073E570	constants of the distance blur's radius pass	texture scale and offset (a, b). For a depth picture: a = a * k, b = b * k + (1 - focus / near), k = ((far - near) * focus) / (near * far); a further scale and offset (c, d) is applied as (a * c, c * b + d). The way back is (1 / c, -d / c)
+0x007400B0	constants of the noise pass with a view angle	as 0x00740490 with h = size / 8 * tan(angle / 2); the noise seed is the sum of the two place values
+0x00740490	constants of the sprite pass with a view angle	half height h = (pi / size) * tan(angle / 2), half width h * width / height; the corner rectangle is 2h wide and high, moved by 0.5 minus the centre place
+0x007422F0	image copy with a colour factor and any sample pattern	n samples from the size ratio (0x006E9C20), each weight strength / n * colour; when a bright colour is given one more sample at the centre with colour * bright colour. If the shader for n samples is missing, the largest smaller n' is used and the weights grow by n / n'
+0x00742B30	movement of a picture, one sample per sub-pixel	the difference of two scaled rectangles times the texel size, spread over the places of 0x006EF480
+0x00743F90	blur along a movement	the movement in pixels (-dx * width, -dy * height); its length, held to the sample limit, gives the sample count n; sample i lies at i / n of the movement, weights from 0x006EA580
+0x007445C0	screen movement of a far point between two camera turns	the forward direction of the old camera through the two turn matrices and the projection; p = (x, y) / z * (1 / m0, 1 / m5), r = sqrt(px^2 + py^2); turned into an angle by atan(r) / r and scaled by the given factor; length held to twice the limit; result (-x / 2 / aspect, y / 2)
+0x00744B90	camera movement between two frames as a list of in-between cameras	both cameras are taken apart (0x0075A740, 0x006E4640). Step k of n: s = k / n * shutter; rotation by 0x0075A960, place and every projection value a + (b - a) * s, put together with 0x0075A5C0 and 0x006E42C0; the old camera's inverse times the new one moves test points of the picture (corners and places inside, divided by w). The largest move in pixels, sqrt((x * w / 2)^2 + (y * h / 2)^2), gives the number of samples; a move longer than twice the limit shortens the shutter by limit / move
+0x007467E0	camera movement blur with a full matrix for each sample	the steps of 0x00744B90; for each sample the in-between camera, times the inverse of the other, as one matrix; sample weights divided by the sample count
+0x007472C0	camera movement blur, choice of sample count	0x00744B90 for the count; the shutter end camera from the same mixes; the count is made odd (n / 2 * 2 + 1) or even and lowered to one that has a shader; weights from 0x006EA580
+0x00747960	camera movement blur by a movement picture	matrix = inverse of the current projection * inverse of the current turn * old turn * old projection; pixel to screen scale (0.5 / tan x * aspect, -0.5 / tan y); depth taken from the depth picture as z(d) = (f / (f - n)) * (d - n) / d; then n samples along each pixel's movement, scale movement * 2 / height
+0x007485F0	movement picture from depth	the matrix of 0x00747960, written for every pixel from its depth
+0x00748C00	rain and snow streaks in front of the camera	each drop: place = centre + turn(x, y) by the angle * size; depth share z(d) as 0x006FE620, held in 0 to 1; brightness (1 - edge fade) * length factor; stretched by the camera's movement matrix, which is left out as 1 - angle / (pi / 2) grows small; four corners a drop
+0x0074A550	star-shaped eight-place sample pass	the eight places are the table 0x02EA19C0 to 0x02EA1A34 times the size, with the inverse of each colour width (1000 where the width is 0)
+0x0074B280	eight-place sample pass, second kind	as 0x0074A550 with the places written in reverse order
+0x0074BDE0	YEBIS: random sample points on a disc	r = sqrt((u + i) / n) * 0.99 + 0.01; angle = 2 pi (v + i) / n; the seed steps are s = (s ^ s >> 30) * 0x6C078965 + k
+0x0074DDF0	far-and-near mix of a blurred and a sharp picture	s = the smaller of two sharpness values. s >= 1: plain copy (0x007422F0). No depth picture: sharp * s + added colour, (c + (1 - c) * s) * (1 - s) * gain per channel. Else the depth pass 0x0073F920
+0x0074ED10	two-pass Gaussian blur of any count	n = (samples + 1) / 2 pairs from 0x006EA760; each weight times 0.5 for its two sides, all divided by their sum when asked, times sqrt(strength) per pass; the colour on the second
+0x0074F740	blur along a line	n samples at i * length / n texels, i = -(n - 1) / 2 upward, along (cos a, sin a), then the same across; weights from the given list or the table 0x00DA2C10, divided by their sum when asked, each pass times sqrt(strength)
+0x00750440	wide box blur by repeated three-sample passes	N rounds; round i = 0 to N - 1 samples at -1, 0 and 1 times 3^i texels, first along the direction (cos a, sin a), then across it. Every sample weight is strength^(1 / (2N)) / 3; the colour factor goes on the last pass. After N rounds the box is 3^N wide each way
+0x00750C30	repeated star blur	N rounds; round i turns the given sample list by the angle a and scales it by radius * growth^i: (x cos a - y sin a, x sin a + y cos a). Weight of each of the n samples strength^(1 / N) / sum, with the first sample counted as c times the others (c = arg 13 in the last round, arg 14 before); the colour goes on the last round
+0x00751620	disc blur, or a hexagon blur in three directions	kinds below 6: samples from a fixed place table turned by the angle and scaled by the radius: 7 for kind 3, else 19 (centre and six places, for kind 5 also the six at distance 2 and their six midpoints); each weight strength / n * colour. Kinds 9 and 17, m = kind / 2: for k = 0 to 2 and the direction d = a + 120 k degrees: m samples of weight 1 / m at 1 to m steps along (-sin d, cos d), then m + 1 samples of weight 1 / (m + 1) at 0 to m steps along d - 120 degrees. With g = 1 / (m * (m + 1)) the source is added with g / (g + 3) and the three results with 1 / (g + 3) each, times the colour
+0x007525E0	nine-sample blur pass	weights and places of 0x006EA9F0, each weight * strength * colour
+0x00752A70	25-sample blur pass	weights and places of 0x006EAC30, each weight * strength * colour
+0x00752E20	ring blur pass	weights and places of 0x006EB1D0, 24 or 28 samples, each weight * strength * colour
+0x00753610	five-sample blur pass from nine weights	0x006EA7B0 on the given 3x3 weights, then each weight * strength / sum * colour
+0x00753C30	tent blur pass	radius r at least 0.5. Plain case: four samples at the corners (+-(r - 0.5) texels, 0x006EA2D0), weight strength / 4 * colour. Else 3x3 weights, 1 at the corners, 2q at the edges, 4q^2 in the centre, with q = (1 - r / 2) / (r / 2), handed to 0x00753610
+0x00754CF0	two-pass Gaussian blur, reach 1	across, then down. One width per colour channel, four in all; where they differ each channel has its own weights and the sample places are the mean of the four. Weights 0x006ECFA0 (two samples) or 0x006EE6E0 (single samples); each pass is multiplied by sqrt(strength), the second also by the colour. All four widths 0 or less: no blur
+0x007558E0	two-pass Gaussian blur, reach 3	as 0x00754CF0 with 0x006ED170 or the seven samples of 0x006EE880
+0x007564C0	two-pass Gaussian blur, reach 5	as 0x00754CF0 with 0x006ED4A0 or the eleven samples of 0x006EEB50
+0x007570C0	two-pass Gaussian blur, any reach	hands widths that need little reach to 0x00754040, 0x00754CF0, 0x007558E0 or 0x007564C0; else as 0x00754CF0 with 0x006ED8B0 or the fifteen samples of 0x006EF030
+0x00758860	Gaussian blur on a chain of half-size images	level = log2(width of the blur / limit) + 1. The image is halved level by level, blurred on level floor(level) with the width divided by 2^i, and brought back up; the share of the next smaller level is (fraction of level - k) / (1 - k), k = 0.65 or 0.75, held in 0 to 1
+0x00759490	YEBIS rectangle draw with up to six pictures	picture place = value * scale + offset of the picture; the rectangle is held to the target
+0x00759D10	constants of the edge glow pass	radius r texels: twelve corner places of a frame between 0 and 0.5 * r; with k = r / 10 held in 0 to 1: scale 1 / k and offset (k - 1) / k
+0x0075A420	table look-up over 0 to 1	p held in 0 to 1; i = p / 0.05; straight-line mix of the entries floor(i) and floor(i) + 1 (at most 20) of the table 0x00DA5DD0
+0x0075A5C0	quaternion to 4x4 rotation matrix	rows (1 - 2y^2 - 2z^2, 2xy + 2wz, 2xz - 2wy), (2xy - 2wz, 1 - 2z^2 - 2x^2, 2yz + 2wx), (2xz + 2wy, 2yz - 2wx, 1 - 2x^2 - 2y^2); fourth row and column 0, 0, 0, 1
+0x0075A740	rotation matrix to quaternion	t = m0 + m5 + m10 + 1. t >= 1: s = 0.5 / sqrt(t); ((m6 - m9)s, (m8 - m2)s, (m1 - m4)s, 0.25 / s). Else the largest diagonal entry decides: that component is sqrt(1 + it - the other two) / 2 and the rest are sums or differences of opposite entries * 0.5 / that root
+0x0075A960	turn between two quaternions	both normalized; d = dot; d < 0 flips the second; d at most 1. abs(d - 1) >= 4 * [0x01F3CCDC]: (a * sin((1 - t) * w) + b * sin(t * w)) / sin(w), w = acos(d). Nearer: a + (b - a) * t, normalized. Equal quaternions: a
+0x0075AE30	limits the middle of a tone curve	kinds 6 to 9 only: a / b is held in 1.01 to 4096 and b = a / that ratio
+0x0075B130	solves k = ln(1 + k * x) by repetition	x <= 1: 0. Start 1, then k = ln(1 + k * x), 100 repeats for x < 1.5, 20 for x < 1.7, 10 for x < 10, 5 above, or the given count; for 1 < x < 1.1 the value of x = 1.1 times (x - 1), a tenth of the curve there
+0x00760700	YEBIS: sizes of the glare levels	levels = ceil(log(share) / log(1 / n)) - 1; size of level i = floor(size * 2^-i + 0.99)
+0x00763050	glare chain: brightness from level to level	growth g = ratio^(1 / levels), held to 2; start gain 1 / g^(-log2(1.8 * width / size) - 4), without 1.8 when g = 1; per-colour blur widths for wavelengths 615, 540 and 465 nm: width * sqrt(0.75) * wavelength / 615 nm
+0x00763890	YEBIS: coloured glare steps	colour = 1 + (table[1 + (i - first) mod 3] - 1) * f, scaled by 3 / (r + g + b); weight = brightness / base^i; the steps before the first one stay white
+0x00764240	YEBIS: star glare	strength = brightness * 0.035 * the settings, length from strength^0.2; angle between the rays = 2 pi / n; colours mix two times: to the tint, then to the level
+0x007651F0	YEBIS: ghost glare	random size = 2.5^(share * r), r the signed square root of a random value from -1 to 1; weight = 4^i / (a^i * b^i)
+0x00766680	glare after-image	with t = age / life: rise 1 - 0.5^(k^2 * t / 0.05), fall 0.5^(t / (k * 0.05)), k = 1.2 or 1.6; brightness fall * light * 0.035 * the three factors / 8, not drawn below 0.1 or 0.01 of a step
+0x00766C40	glare streak passes	a streak needs n = ceil(log4(log2(1 / smallest step) / fall)) passes; pass i samples at steps 4^i, weights strength^(1 / n) / 4 falling with the distance; brightness * 0.035 * gain / 4
+0x00769FC0	YEBIS: texture corners of a pass	u = x * scale u + offset u, v = y * scale v + offset v, for each source
+0x0076BA90	depth blur radius from two distances of a thin lens	with F = `+0x1AC`, L = `+0x1B4` and v = F * L / (L - F): largest radius r = v * size / 2 / abs(d); radius at d: d > 0: (d - L) * `+0x1C8` / d / 2, else -(v + max(-v, d)) * `+0x1B0` / d / 2, held to -r..r; both * 2 / `+0x1BC` when a share of the picture height is asked for
+0x0076C980	fade ranges of the depth blur levels	level i covers the radius from r(i - 1) to r(i) (from 0.0001 * r(0) for the first): scale 1 / (hi - lo), offset -lo / (hi - lo), with lo and hi raised by r(0) / 4; option bit 0x4 uses 0.61 * lo and 0.51 * hi, option bit 0x2 1.15 * lo and 0.98 * hi
+0x0076CC70	sizes of the depth blur levels	level count ceil(log(ratio) / log(1 / step)); dilation limits in lines 0.035, 0.14 and 0.56 * 360 / height; sprites per picture from a size of radius + 2
+0x0076F400	YEBIS: grid of the depth-of-field pass	point = ((i + 0.5) / n, (j + 0.5) / m), six vertices a cell
+0x00770D90	brightness fall-off of a round aperture picture, for the scatter	for each ring j of n: angle (j - 0.5) / n * pi, sum of angle * value^2 / n; the picture is scaled by the ratio of this sum to 2 / pi of the centre
+0x00771600	brightness of a picture	mean of the squares of red, green and blue, then 0.2126 r + 0.7152 g + 0.0722 b
+0x00771B30	constants of the scatter pass for one blur level	radius limits and fades: level fade scale -1 / (hi - lo) and 1 - scale * lo; the noise start from two random numbers, (n & 0x7FFFFFFF) * 4.656613e-10
+0x007758A0	which blur levels are drawn	a level whose depth range gives no positive radius, ((d - L) / d) * a + b, is left out; dilation size of level i = (size - 1.5) * 0.5^i + 1.5, held in 2 to 65000
+0x00779980	smallest aperture number of a zoom lens at a focal length	between the lens's stored pairs (f1, N1), (f2, N2), (f3, N3): with p = 1 - log(N2 / N1) / log(f2 / f1), N = N1 * (f / f1)^(1 - p); one pair gives (f / f1)^1 * N1, none the fixed number
+0x00779BC0	thin lens of the depth blur: focal length, aperture, blur scale	picture height h, distance D, view angle v: focal length f = D * h / 2 / (tan(v / 2) * D + h / 2), without a distance h / (2 tan(v / 2)). Aperture size A = f / N, or for a wanted blur c at distance d: A = sign(d - D) * abs(c) * 2 tan(v / 2) * (D - f) * (d - f) / (d - D). N is rounded by 0x0077F3D0 and held to 0x00779980. Blur constant A * f / (D - f), and as a share of the height that / h. Storage scale s: byte pictures share / (max(limit, near blur) + share), held in 0.0001 to 0.5, offset 1 - s; half-float pictures 64000 / abs((far - D) / far - 1), offset -s; the way back 1 / s and -offset / s
+0x0077A3C0	aperture size that gives a wanted blur	d = F / 2 * sign(-blur), e = blur of d by the two cases of 0x0076BA90 without the half; with x = (tan(angle / 2) / `+0x1A0`) / (L * `+0x1B8` / (L - F)) * `+0x1BC` * -blur / 2 / (e / 2): factor 1 / abs(x) / F in front of the sharp plane, 2 / (abs(x) + 1) behind it; aperture = `+0x1BC` * size / v * abs(d) * factor
+0x0077A8C0	YEBIS: lens shape texture	levels = log(size) / log 2 - 1; colour = value^p for each channel
+0x0077BF30	aperture picture of the scatter with its colours	the aperture picture turned by the hue matrix (0x006E5130, 0x006E54D0); each texel to linear by value^gamma; ring sums as 0x00770D90 give a colour balance of 1 in the middle; 4x4 ordered dither of a quarter step; smaller pictures by the mean of four squares and a square root
+0x0077F3D0	rounding of an aperture number to stops	step s in stops: 2^(floor(2 * log2(N) / s + 0.49999) * s / 2); s of 0 or less leaves it alone
+0x00781240	measured brightness, smoothed over 17 stored frames	average of the picture (0x00780590); key 1 also from the smallest and largest logarithms, else exposure = constant of 0x00729920 / measured value. Each stored frame: x = old + (new - old) * a, the light level mixed as logarithm or, for key 1, as 1 / x; between two stored frames the output is mixed by frames since / frames between, held in 0 to 1
+0x0079D730	a pad's axis or trigger as a share	sticks / 255, triggers / 1023
+0x0079DA10	value of one input source	value = raw * gain; wheel steps * 0.05; a direction counts when the cosine between it and the stick is above cos(30 degrees)
+0x007A2140	controller rumble	first motor = byte / 255 * 65535; second motor = 65535 when its byte is not 0, else 0
+0x007AF740	the block of sound handed to the device	each channel's samples times full scale (32767 for 16-bit), held within it, per-channel peaks kept; resampled by 0x007B0390 when the rates differ
+0x007B0390	change of sample rate	straight mix between two neighbouring frames at the running fraction, channels mixed by the table of 0x007B0B80; the fraction grows by the rate step
+0x007B8430	sound: gains of a source per speaker	the two speakers beside the direction take cos s and sin s, s = pi / 2 * the place between them; a centre share c mixes in the three front speakers, (1 - c) * g + c * g3; then g = level * g + 0.5 * cos(level * pi / 2) for every speaker; the low channel takes its own value / the count of source channels
+0x007BF0A0	one pass of a playing sound	each ramp's time grows by the pass's seconds up to its length; value = from + curve(time / length) * (to - from), curves by 0x007A9E50; length 0: the end value
+0x007C8CE0	mix of two music value blocks	from + (to - from) * t for every value; the two switches change at t = 1
+0x007C8E60	mix of two music modes	as 0x007C8CE0; a pitch given in half-tones becomes 2^(n / 12) before the mix
+0x007CC110	mix of the music's mode factors	v = the mode ramp's value; each factor = from + (to - from) * v
+0x007D3200	sound: second-order filter step on eight channels	y = b0 x + (b1 - a1) h1 + (b2 - a2) h2 over the state rows h1 and h2; then h2 = h1 and h1 = the first buffer
+0x007D3CB0	sound: reverb step of eight delay lines	each line = input * gain + sum of the eight delayed lines * the mixing matrix, then a second-order filter per line
+0x007D6270	one pass of the surround reverb's ramps	each ramp's time grows by the pass's seconds up to its length; new values are taken over when any ramp moved or the kind changed
+0x007D6CD0	sound: ramped values of the reverb	v = from + (to - from) * curve(t / T) for each setting
+0x007D76E0	values of the surround reverb	from the ramps; the delay lengths = the kind's table row (0x01CB7180) in thousandths of a second * the sample rate
+0x007D8BE0	sound: compressor	over = (slope - 1) * (abs(x) * input gain - threshold), at most 0; g = (abs(x) + over) / abs(x); s += (g - s) * rate, with the attack rate when g is below s and the release rate otherwise; y = x * input gain * output gain * s
+0x007D9200	sound: ramped values of the compressor	v = from + (to - from) * curve(t / T); the time factors are exp(-2 / (time * rate)) and exp(-1 / (time * rate))
+0x007D9EA0	values of a flanger	depth = count (at most 1023) * share; phase step = 2 pi * rate / sample rate; the others from their ramps
+0x007DA2E0	pitch change by two overlapping grains	a clock from 0 to 1; two read places half a turn apart, each a mix of two samples of a ring of 14400; share of the second = (cos(2 pi * clock) + 1) / 2
+0x007DACF0	shift of all frequencies	an eight-tap filter gives the signal turned by a quarter; out = cos(phase) * delayed signal - sin(phase) * turned signal, or the sine and cosine the other way about; phase grows each frame and wraps at 2 pi
+0x007DB8D0	reverb of delay lines	damping = exp(-2 pi * (cut-off - the line's step) * scale / sample rate); loop gain = 10^(-3 * line length / decay time)
+0x007E0B60	sound: one source voice of a block	frames = output frames * rate + phase; out = sample * filter gain * volume ramp, with a second gain added in while two filters cross
+0x007E7E00	one step of a sound's command track	time left -= seconds * speed; at 0 the next command runs: wait, start a ramp, or draw a random value low + (high - low) * n / 1000
+0x007E8410	five panning values of a sound	two sums and three products of a stored value with its ramp; a random value is added to or multiplied into the first two, then the two swings (0x007F3E60) are added
+0x007E9030	sound: place along a panning path	t = 1000 * elapsed / length; straight a + (b - a) t, or a cubic Bezier; angle = atan2 / pi, the length held to 1
+0x007EBAD0	start place of a voice	frame = rate * start seconds; past the loop end it wraps: loop start + (frame - loop start) mod (loop length + 1); bytes = frame * channels * 2
+0x007EF1E0	view matrix, left-handed	right = unit(up x front); up' = unit(front x right); last column = -(eye . axis)
+0x007EF3B0	view matrix, right-handed	0x007EF1E0 with the front negated
+0x007EF630	listener matrix	stores the eye, unit(front) and unit(up), then builds the view matrix
+0x007EF790	the listener's place and axes	forward and up made unit length with a reciprocal root and one correction step: r' = r (3 - v r^2) / 2
+0x007F0320	sound: volume and pan of a place	t = (far - d) / (far - near) held to 0 and 1, then the curve; angle = atan2(x, z) / pi; width = 1 - (1 - (d - near) / (far - near)) * share
+0x007F0820	sound: volume, pitch and distance values each step	x = time / length of the running fade; volume = (from + (to - from) * curve(x)) * own volume, held to 0 to 1; pitch the same way, held to 0.00195 to 2; d = length(place), and for one kind the level is 1 - d / range, at least 0
+0x007F1340	sound: is the listener in range	length(place - listener) < range, with the height difference held to the limit `+0x144` in one mode
+0x007F1A50	sound: is the listener in range, second form	length(place - listener) < range, with the height difference held to the limit `+0x124` in one mode
+0x007F20E0	volume, pan and distance of a sound spread over a shape	the shape's three nearest points are taken into the listener's space, their height moved toward the listener's by at most the shape's height; the answers are mixed from the three
+0x007F25E0	nearest place of a sound that lies on a path	kind 0: the nearest of the points; kind 1: the nearest place on any piece between two points; the distance is the plain length
+0x007F3E60	sound: slow wave shapes	0 none, 1 sine, 2 square, 3 triangle, 4 saw, 5 its own body 0x007F3E30, 6 to 9 the negatives; times the ramped depth
+0x007F7570	is a point inside a triangle	normal n = (C - A) x (B - A); inside when the cross products of the point with two of the sides both have a positive dot product with n
+0x007F9520	Vorbis codebook values (Tremor `_book_unquantize`)	value = (entry * step + base), summed along the vector when the book says so, in whole numbers with a shared exponent
+0x007F9EC0	Vorbis codebook set-up (Tremor `vorbis_book_init_decode`)	code words turned bit by bit, sorted, and a first-look table by the leading bits
+0x007FB530	Vorbis floor 0 set-up (Tremor `floor0_look`)	bark scale of the frequency from a 27-step table, times the map size over the bark of half the rate; cosines from a table with straight mixes
+0x007FB9B0	Vorbis floor 0 curve (Tremor `vorbis_lsp_to_curve`)	the curve from the line spectral pairs by products of cosine differences, then an inverse root and a decibel table
+0x007FE0F0	Vorbis inverse transform, last fold (Tremor `mdct_step7`)	bit-reversed reading with a turn by the sine table
+0x007FE820	Vorbis inverse transform, 32-point step (Tremor `mdct_butterfly_32`)	turns by multiples of pi / 8, then two 16-point steps
+0x007FEAC0	Vorbis inverse transform, general step (Tremor `mdct_butterfly_generic`)	sums and turned differences of the two halves
+0x007FF1C0	Vorbis inverse transform (Tremor `mdct_backward`)	fold and turn, the steps above, then the last fold and the window halves
+0x00809D80	C library: expf	n = round(x * 64 / ln 2); r = x - n * ln 2 / 64; e^x = 2^(n / 64) * (1 + r + r^2 / 2)
+0x0080A270	the runtime's power for four floats	2^(y log2 x): exponent and fraction parted, table and polynomial in doubles
+0x0080A720	the runtime's cosine for four floats	x less the nearest odd multiple of pi / 2, then x + x^3 (-0.16666658 + x^2 (0.008333075 + x^2 (-0.000198107 + 0.000002608 x^2))), sign by the multiple; above 10000 the slow way
+0x0080AFE0	the runtime's sine for four floats	x less the nearest multiple of pi, then the polynomial of 0x0080A720, sign by the multiple; above 10000 the slow way
+0x0080B8A0	the runtime's `powf`, special cases	zeros, infinities, not-a-number and signs by the C rules; whole powers by their oddness
+0x0080C750	zlib: inflate	the upstream state machine; copies length bytes from distance back
+0x0080E600	CRC-32 (zlib `crc32_little`)	eight four-byte words at a time through four tables of 256
+0x008216A0	Lua: luaV_execute	the upstream interpreter loop
+0x00830760	Bullet: box swept by a moving shape	box = box at the start; each side moves out by the linear step t * v where that enlarges it; then every side by t * length(angular velocity) * radius
+0x00830CD0	Bullet `convexHullSupport`	the point p of the list with the largest d . (p * scale)
+0x00830F20	Bullet `getNonvirtualAabb` of a cached convex shape	centre = the matrix times the box middle; half sides = the absolute matrix times (half sides + margin)
+0x00831230	Bullet `localGetSupportVertexNonVirtual`	the support point plus the unit direction times the margin; a direction shorter than about 1.2e-7 counts as (-1, -1, -1)
+0x00831380	Bullet `localGetSupportVertexWithoutMarginNonVirtual`	by shape kind: box corner by the direction's signs, triangle corner, cylinder rim, capsule end, hull point
+0x008319D0	Bullet `btConvexInternalShape::getAabbSlow`	the support point along plus and minus each axis, with the margin
+0x00831F80	Bullet `btPolyhedralConvexShape::calculateLocalInertia`	mass / 12 * (y^2 + z^2, x^2 + z^2, x^2 + y^2) of the box with its margin
+0x00832930	Bullet `btCompoundShape::getAabb`	as 0x00830F20 with the compound's own box; an empty compound has the box of a point
+0x00833830	Bullet `btConvexHullShape::batchedUnitVectorGetSupportingVertexWithoutMargin`	the support point of 0x00833CD0 for each direction of a list
+0x00833BA0	Bullet `localGetSupportingVertex` of a convex shape	the support point plus the unit direction times the margin
+0x00833CD0	Bullet `btConvexHullShape::localGetSupportingVertexWithoutMargin`	the hull point p with the largest d . (p * scale)
+0x00834970	Bullet `btCapsuleShape::batchedUnitVectorGetSupportingVertexWithoutMargin`	the support point of 0x00835000 for each direction of a list
+0x00834D50	Bullet `btCapsuleShape::getAabb`	half sides = the radius on each axis, the half height added on the up axis, then as 0x00830F20
+0x00835000	Bullet `btCapsuleShape::localGetSupportingVertexWithoutMargin`	the better of the two end spheres: end + unit direction * radius less the margin
+0x008355B0	Bullet `btCylinderShape::batchedUnitVectorGetSupportingVertexWithoutMargin`	rim point = radius * (x, z) / length, height by the direction's sign
+0x00835A60	Bullet `btBoxShape::getAabb` and `btCylinderShape::getAabb`	centre = the place; half sides = the absolute matrix times (half sides + margin)
+0x00835CE0	Bullet `btCylinderShape::localGetSupportingVertex`	the rim point plus the unit direction times the margin
+0x00836000	Bullet `btStridingMeshInterface::InternalProcessAllTriangles`	each corner = the stored vertex * scale
+0x00836E50	Bullet `btBvhTriangleMeshShape` ray and cast callback `processNode`	the triangle's corners = the stored vertices * scale
+0x00837120	Bullet `processAllTriangles` callback `processNode`	the triangle's corners = the stored vertices * scale
+0x00837880	Bullet `btStaticPlaneShape::processAllTriangles`	two triangles that cover the box's footprint: plane point +- the two tangents * the box's half diagonal
+0x00837F00	Bullet `btSphereShape::localGetSupportingVertex`	unit direction * (radius + margin)
+0x0083A520	Bullet `btSingleRayCallback` set-up	unit direction, one over each part (a very large number for 0), the signs, and the length to test
+0x0083A730	Bullet `btSingleSweepCallback` set-up	as 0x0083A520 for a swept shape
+0x0083B050	Bullet `btTransformUtil::calculateDiffAxisAngle`	difference turn = second matrix * inverse of the first, to a quaternion; angle = 2 acos(w), axis its unit vector part
+0x0083B780	Bullet `btCollisionWorld::debugDrawObject`	corners and rings of each shape kind through the object's matrix
+0x0083E7E0	Bullet `btCollisionWorld::objectQuerySingle`	cast of a convex shape against one object, by the kind of its shape
+0x0083F850	Bullet `DebugDrawcallback::processTriangle`	the three corners through the matrix; the normal drawn from the middle, (a + b + c) / 3
+0x0083FD10	Bullet `btCollisionWorld::rayTestSingle`	ray against one object, by the kind of its shape
+0x008419C0	Bullet `btTriangleMeshShape::getAabb`	as 0x00830F20 with the mesh's own box
+0x00842720	Bullet `btQuantizedBvh::calcSplittingAxis`	the axis on which the box middles have the largest variance, sum of (c - mean)^2 / (n - 1)
+0x00844090	Bullet `btQuantizedBvh::serialize`	a copy of the tree with the byte order turned when asked
+0x00844D80	Bullet `btQuantizedBvh::sortAndCalcSplittingIndex`	split at the mean of the box middles on the axis; when either side gets less than a third of the leaves, the middle index
+0x00845800	Bullet `walkStacklessQuantizedTreeAgainstRay`	whole-number box test, then the slab test of the ray against the box
+0x00846170	Bullet `walkStacklessTreeAgainstRay`	box test, then the slab test of the ray against the box
+0x00846F70	Bullet `QuantizedNodeTriangleCallback::internalProcessTriangleIndex`	box of the triangle, sides thinner than 0.002 widened by 0.001 each way, then turned into 16-bit steps
+0x008473A0	Bullet `btTriangleShape::batchedUnitVectorGetSupportingVertexWithoutMargin`	the corner with the largest d . corner, for each direction
+0x00847710	Bullet `btTriangleShape::calcNormal`	(b - a) x (c - a), made unit length
+0x00847980	Bullet `btTriangleShape::isInside`	inside when the distance to the plane is within the tolerance and the point is not outside any side by more than it
+0x008497D0	Bullet `btDbvt::rayTestInternal`	slab test of the ray against each node's box widened by the cast shape's box
+0x0084ADA0	Bullet `btTriangleRaycastCallback::processTriangle`	plane by the cross product; hit share t = da / (da - db); inside when the three edge tests pass with a tolerance of -0.0001 * the normal's squared length
+0x0084B320	Bullet `btSubsimplexConvexCast::calcTimeOfImpact`	closest points repeated with the second shape moved up to the time found; at most 32 steps
+0x0084BED0	Bullet `btContinuousConvexCollision::calcTimeOfImpact`	time += distance / closing speed, with the turn speed times the shapes' reach in the closing speed; at most 64 steps
+0x0084C6B0	Bullet `btTransformUtil::integrateTransform`	place += speed * step; turn by the quaternion (axis * sin(w step / 2) / w, cos(w step / 2)), w at most pi / 4 per step; small w by the series 0.5 step - step^3 w^2 / 48
+0x0084CB30	Bullet `btGjkPairDetector::getClosestPointsNonVirtual`	GJK distance of two convex shapes with their margins, then the depth solver when they overlap
+0x0084D7C0	Bullet `btGjkEpaSolver2::Distance`	GJK distance: the closest points are the simplex corners weighted by their shares
+0x0084DC20	Bullet `gjkepa2_impl::GJK::EncloseOrigin`	adds corners along the axes or the face normal until the simplex holds a volume
+0x0084E2F0	Bullet `gjkepa2_impl::EPA::Evaluate`	grows the hull at the face nearest the origin until the gain is below the tolerance
+0x0084EB60	Bullet `gjkepa2_impl::GJK::Evaluate`	the GJK loop: a new support point against the present way, then the nearest point of the simplex
+0x0084F5A0	Bullet `gjkepa2_impl::Initialize`	turn of one shape into the other: transpose of the first * the second, and the place likewise
+0x0084FB30	Bullet `btGjkEpaSolver2::Penetration`	GJK, then EPA when the origin is inside: depth and normal of the nearest face
+0x00850010	Bullet `gjkepa2_impl::MinkowskiDiff::Support1`	the second shape's support point for the turned direction, brought into the first shape's space
+0x008505B0	Bullet `gjkepa2_impl::EPA::newface`	normal = (b - a) x (c - a), distance = a . normal / length; faces that are flat or look inward are refused
+0x00850A50	Bullet `gjkepa2_impl::GJK::projectorigin`, triangle	nearest point of a triangle to the origin and the corners' shares
+0x00850FA0	Bullet `gjkepa2_impl::GJK::projectorigin`, tetrahedron	nearest point of a tetrahedron to the origin and the corners' shares
+0x00851500	Bullet `gjkepa2_impl::GJK::projectorigin`, line	t = -a . (b - a) / (b - a)^2: at 1 or more b, at 0 or less a, else shares 1 - t and t
+0x00851770	Bullet `btVoronoiSimplexSolver::closestPtPointTetrahedron`	the nearest of the closest points on the faces the point lies outside of
+0x00851BF0	Bullet `btVoronoiSimplexSolver::closestPtPointTriangle`	nearest corner, side or inner point by the six dot products of the side tests
+0x008521C0	Bullet `btVoronoiSimplexSolver::inSimplex`	yes when a corner is within the squared tolerance of the point
+0x00852420	Bullet `btVoronoiSimplexSolver::pointOutsideOfPlane`	sign of the point's plane distance against the fourth corner's; -1 when that corner's own product squared is below 1e-8
+0x00852720	Bullet `btVoronoiSimplexSolver::updateClosestVectorAndPoints`	by the number of corners: point, line, triangle or tetrahedron; the closest points are the corners weighted by their shares
+0x008531F0	Bullet `btRigidBody::applyDamping`	speed *= (1 - damping)^step; the extra damping scales slow bodies again and takes 0.005 off
+0x008537B0	Bullet `btRigidBody::integrateVelocities`	speed += force * inverse mass * step; spin += inverse inertia * torque * step; spin * step held to pi / 2
+0x00854560	Bullet `btRigidBody::updateInertiaTensor`	world inverse inertia = R * diagonal of the local one * R transposed
+0x00855B80	Bullet `btDiscreteDynamicsWorld::debugDrawConstraint`	frames and limits of a joint: limit points from the sines and cosines of its angles
+0x008592D0	friction factor by direction (Bullet's contact solver)	way turned into the object, times its three factors, turned back; only when the object has such factors
+0x008593F0	Bullet `btSequentialImpulseConstraintSolver::convertContact`	per contact point: a row for the normal, and friction rows along the sideways speed or two tangents
+0x00859EB0	Bullet `resolveSingleConstraintRowGeneric`	d = right side - impulse * softness - (row . speeds) * row mass; the sum is held between the lower and upper limit; speeds += d * inverse mass * row
+0x0085A1F0	the same as 0x00859EB0 with four values at once	as 0x00859EB0
+0x0085A400	Bullet `resolveSingleConstraintRowLowerLimit`	as 0x00859EB0 with the lower limit only
+0x0085A730	the same as 0x0085A400 with four values at once	as 0x0085A400
+0x0085A900	Bullet's split-impulse step	as 0x0085A400 on the push speeds, for rows whose penetration part is not 0
+0x0085AC50	the same as 0x0085A900 with four values at once	as 0x0085A900
+0x0085AE40	Bullet `setFrictionConstraintImpulse`	last step's friction impulses times the warm-start factor put back on the speeds, or 0
+0x0085B370	Bullet `setupContactConstraint`	row mass = 1 / (sum of inverse masses + turning parts); right side = -(speed along the normal) with the bounce, and the depth * error share / step
+0x0085BE20	Bullet `setupFrictionConstraint`	row mass as 0x0085B370 along the tangent; right side = wanted speed - present speed
+0x0085C4E0	Bullet `solveGroupCacheFriendlySetup`	body copies and all rows; joints first, then contacts; the order lists start as 0, 1, 2
+0x0085CED0	Bullet `solveGroupCacheFriendlyIterations`	the split-impulse passes, then the row passes, as often as asked
+0x0085DDE0	one pass over all rows (Bullet's solver)	every 8th pass shuffles the row order when asked, by n = n * 1664525 + 1013904223; joints, contacts, then friction with limit = factor * the contact's impulse
+0x0085E270	product of two quaternions	the first one replaced by first * second
+0x0085E3B0	Bullet `btConeTwistConstraint::GetPointForAngle`	swing limit at the angle: sqrt((1 + s^2) / (1 / span2^2 + s^2 / span1^2)), s the slope; the point is the length turned by that swing
+0x0085E740	Bullet hull builder `maxdirfiltered`	among the points still allowed, the one with the largest d . p
+0x0085EA40	Bullet hull builder `maxdirsterid`	the point that stays best when the way is tilted by 0.025 in steps of 45 degrees, then of 5
+0x0085F020	Bullet hull builder `CleanupVertices`	points scaled into the unit box, near ones merged; a flat box is widened to 0.01, or 0.05 of its shortest side
+0x00860070	Bullet hull builder `FindSimplex`	four far points: along (0.01, 0.02, 1), against it, along two ways across, then the triangle's normal
+0x00860720	Bullet hull builder `TriNormal`	(b - a) x (c - b), made unit length; (1, 0, 0) for a flat triangle
+0x00860E90	Bullet hull builder `calchullgen`	tolerance = the box's diagonal * 0.001; the point farthest from a face is added until none lies beyond the tolerance
+0x00861D30	Bullet hull builder `orth`	the longer of v x (0, 0, 1) and v x (0, 1, 0), made unit length
+0x008792D0	middle of an object's box in the world	(2 * least corner + size) / 2, through the object's matrix when it has one
+0x0087A8C0	sphere mesh by division	starts from an octahedron with y = 1 and -1 and a ring at 0.70710677; each triangle becomes four, the new points = unit of the edge middle
+0x00880DF0	Vorbis windows laid over each other (libvorbis `vorbis_synthesis_blockin`)	out = old * falling window + new * rising window, by the lengths of the two blocks
+0x00882C20	libvorbis `vorbis_book_init_decode`	code words turned bit by bit, sorted, and a first-look table by the leading bits
+0x008833D0	libvorbis `vorbis_book_decodev_add` family: residue decode over the channels	each decoded vector added to the channels in turn
+0x008845A0	libvorbis channel coupling with noise choice (encoder)	values divided by the floor and rounded, pairs turned into size and difference
+0x00885310	libvorbis `noise_normalize` (encoder)	rounded root of value^2 / floor^2; small values are kept until their energy adds up to 1, the largest get it
+0x00885960	libvorbis masking curve plus noise (encoder)	the larger of the noise curve with its offset and the tone curve; lines weighted by how far they lie over -17.2 dB
+0x008860D0	libvorbis `_vp_noisemask` (encoder)	two noise curves by 0x008865C0, the second on the spectrum less the first
+0x008865C0	libvorbis `bark_noise_hybridmp` (encoder)	straight line fitted by weighted least squares over a bark-wide window at each line
+0x00887810	libvorbis `_vp_tonemask` (encoder)	each loud line spreads its measured masking curve; levels held to -30 to 999
+0x008888F0	libvorbis `_vp_psy_init` (encoder)	octave = log2(frequency) - 5.965784; tables per line of the spectrum
+0x00889400	libvorbis `mdct_backward`	inverse cosine transform: turns, butterflies, bit-reversed order, last fold
+0x008897C0	libvorbis `mdct_bitreverse`	bit-reversed reading with a turn by the table
+0x00889A90	libvorbis `mdct_butterfly_first`	sums and turned differences of the two halves
+0x00889C60	libvorbis `mdct_butterfly_generic`	sums and turned differences of the two halves
+0x00889E20	libvorbis `mdct_butterfly_32`	turns by multiples of pi / 8, then two 16-point steps
+0x0088A110	libvorbis `mdct_butterfly_16`	turns by pi / 4, then two 8-point steps
+0x0088A340	libvorbis `mdct_forward` (encoder)	fold with turns, butterflies, bit-reversed order, scaled by 4 / n
+0x0088AD40	libvorbis `dradfg`	real transform step for any factor, angles 2 pi / factor
+0x0088C6D0	libvorbis `dradf4`	real transform step for factor 4
+0x0088D110	libvorbis `dradf2`	real transform step for factor 2
+0x0088DE20	Vorbis: floor0_map_lazy_init	map[j] = floor(toBARK(rate / 2 * j / n) * ln / toBARK(rate / 2)), at most ln - 1
+0x0088E280	Vorbis: mapping0_inverse	the upstream routine: floor inverse 1, residue inverse, the coupled pairs undone (magnitude and angle to left and right), floor inverse 2, inverse transform
+0x0088E8C0	Vorbis: floor1_fit	the upstream routine: least-squares lines over the posts, split where the error is above the limit
+0x00892C10	libvorbis `fit_line` (encoder)	least squares line through the groups; each group's weight = points over the floor * factor / (points under it + 1) + 1
+0x008932B0	libvorbis `accumulate_fit` (encoder)	sums of x, y, x^2, y^2 and x y with y = dB * 7.3142857 + 1023.5
+0x008955A0	libvorbis `vorbis_lsp_to_curve`	products of 2 cos(w) - 2 cos(line pair), then an inverse root and the decibel table
+0x008958C0	C library: cosine of large arguments	the argument times the bits of 2 / pi gives the remainder; 32 / pi picks the table row; then a polynomial
+0x00895DC0	C library: cos	n = round((x + pi / 2) / pi); r = x - (n - 1/2) pi in three parts; the odd polynomial r - r^3 / 6 + r^5 / 120 with the sign of n

@@ -380,8 +380,6 @@ own id equals `string_id`, as `0x002F9920` finds it. `text_us` is that row's str
 `text_index`.
 The 1,625 items with an id, 97 different ids, all resolve; `status` is `no text` for the 2,859 items with id -1.
 
-The tables are written by `Database/Tools/catalogues/ui_sprites.py`.
-
 </details>
 
 ## Loader behaviour

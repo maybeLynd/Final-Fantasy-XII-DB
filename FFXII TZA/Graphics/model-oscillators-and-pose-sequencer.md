@@ -869,7 +869,7 @@ One row per function, 39 rows, in address order.
 | Column | Holds |
 |---|---|
 | `address` | the function's start address |
-| `size` | its length in bytes, as the disassembly's function list gives it (equal on all 39 rows) |
+| `size` | its length in bytes (equal on all 39 rows) |
 | `role` | what the function does in the oscillator and sequencer code, with the callers, callees and record fields that show it |
 | `evidence` | how much of the function the role rests on: `full body` (the whole body read, 7 rows, four with the size in bytes); `head + call shape` or `head + store map` (the opening read, then its calls or its stores, 7 rows, one also with the float constants it loads); `call-signature` (its calls and the fields it touches, 19 rows); `body read in full` with the size in bytes (3 rows) or `body read at call sites` (`0x00415EE0`); `named` (by its function name, `0x001EDE70`); `non-function` (`0x00861F56`, a data row inside a math family) |
 
@@ -910,8 +910,6 @@ variants 1 to 7 in 34, 34, 29, 7, 4, 1 and 1 models.
 | `choice`, `frames`, `steps`, `after` | sequences | the choice, its frame count, each frame as `duration:end action:value`, and the two bytes after the last frame |
 | `destination_x`, `destination_y`, `width`, `height` | rectangles | the rectangle's first four words |
 | `raw_08_0d`, `sources` | rectangles | bytes `+0x08` to `+0x0D`, and the source position of each value the choices use, as `x,y` |
-
-`Database/Tools/catalogues/pose_records.py` writes these tables.
 
 </details>
 

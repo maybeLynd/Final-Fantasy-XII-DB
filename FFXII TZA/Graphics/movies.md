@@ -166,7 +166,7 @@ Subtitle timing depends on the voice language as well as the movie, so a script 
 
 </details>
 
-`Database/Tools/catalogues/voice_recordings.py` writes two tables from the script listings:
+Two tables come from the scripts:
 
 - [`movies-subtitle-steps.tsv`](movies-subtitle-steps.tsv): one row per statement, 6,216, of the 165 functions in 30
   scripts that test `getmovieframe` or are started from one that does.

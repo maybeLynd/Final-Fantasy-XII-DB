@@ -277,9 +277,9 @@ scripts cannot start before its navigation exists.
 
 ### The busy mask
 
-`0x022CB720` is a 32-bit mask of reasons the game is busy: `0x003601B0(n)` sets bit `1 << n`, `0x003601C0(n)`
-clears it, `0x00360360(n)` tests it, `0x00360100` and `0x00360370` zero it¹.
-A sweep of every call site, with the argument loaded into `ecx` before the call:
+`0x022CB720` is a 32-bit mask of reasons the game is busy: `0x003601B0(n)` sets bit `1 << n`, `0x003601C0(n)` clears it,
+`0x00360360(n)` tests it, `0x00360100` and `0x00360370` zero it¹. Every call
+site, with the argument loaded into `ecx` before the call:
 
 <details>
 <summary>Where in the code</summary>
@@ -527,7 +527,7 @@ that say where the change starts and what it tests, and these:
 
 | Column | Meaning |
 |---|---|
-| `destination_zone` | the zone script the change loads; `-` when the census names no single zone |
+| `destination_zone` | the zone script the change loads; `-` when the zone is not one fixed zone |
 | `entrance_resolved` | the entry number after the aliases: −1 or any other negative uses `entryDefault`, −2 `entryMinus2`, −3 `entryMinus3` |
 | `entries_in_list` | how many records the destination's list `entryPointsA` holds |
 | `status` | `entry`; `index past the list: zeros`; `entrance chosen at run time`; or `destination is not one zone` |
@@ -538,8 +538,6 @@ destination: 551 return to the field the party came from, 10 name a field with n
 current map, 1 names field 64, which has no map, and 96 name several zones (77 debug menus, 13 Strahl flights and
 6 script functions). On the 197 rows past the list `0x00264B90` gives zeros; the destination's script can still place
 the party with `setmapjumppos`. The list is the same for every language.
-
-`Database/Tools/catalogues/door_arrivals.py` writes this table.
 
 ### One row per way in
 
@@ -572,8 +570,6 @@ variable: the step has no row for that zone, so the table adds one, named by zon
 
 Crystal teleports are map changes here and do not date a zone. 576 rows carry `opens`: the 566 ways that date a zone
 and 10 further branches of those ways. `script_kind` marks the 1,910 developer rows.
-
-`Database/Tools/catalogues/zone_ways_in.py` writes this table.
 
 ## Layouts
 

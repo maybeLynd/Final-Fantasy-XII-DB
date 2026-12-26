@@ -1509,9 +1509,6 @@ The three sampler arrays go through `0x0072EC00`, which looks up one name per in
 </details>
 
 `m44_ModelViewProject` is the one with no lookup, and no program reads it: `stored_used` is 0 in all 2,534.
-`Database/Tools/catalogues/yebis_handles.py` and `dxbc_tokens.py` write these tables.
-
-`Database/Tools/catalogues/yebis_effects.py` writes them.
 
 `0x0078A530` copies the whole block into a `malloc` buffer in eight runs of `0x1D1D40` bytes (sources
 `0x00E21F90` to `0x01ADEC50`, the last run shorter) and returns it. Its only caller is

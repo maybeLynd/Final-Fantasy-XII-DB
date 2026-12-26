@@ -153,9 +153,12 @@ differs from `0x02064DB0 - 0x168`, calls `callback(cell address, context, 0)`²,
 
 </details>
 
-The image installs 57 distinct programs at 141 call sites ([ps2-vif1-vu1-emulation-programs.tsv]
-([`ps2-vif1-vu1-emulation-programs.tsv`](ps2-vif1-vu1-emulation-programs.tsv)), resolved from the `lea` that loads each site's program
-argument). Three routes build the packets that carry them:
+The formula table of the [maths library](../Compiler-And-C-Runtime/maths-library.md) page gives the work of each
+heavy program by address.
+
+The image installs 57 distinct programs at 141 call sites
+([`ps2-vif1-vu1-emulation-programs.tsv`](ps2-vif1-vu1-emulation-programs.tsv), resolved from the `lea` that loads each
+site's program argument). Three routes build the packets that carry them:
 
 - **77 boot templates.** `0x0037DF90` makes 28 calls and `0x0037E0F0` 49, each `lea rcx, object;
   call builder` with a distinct zero-initialised object at `0x02ADEF40` to `0x02AED330` (76 distinct

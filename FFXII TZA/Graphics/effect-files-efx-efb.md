@@ -278,8 +278,6 @@ points back at its source bytes. A stream shared by several files is written onc
 | [`effect-expression-readers.tsv`](effect-expression-readers.tsv) | 974 | direct call of an expression evaluator |
 | [`effect-expression-field-forms.tsv`](effect-expression-field-forms.tsv) | 767 | expression field, with the evaluators that read it |
 
-`Database/Tools/catalogues/efx_all.sh` writes them all.
-
 #### From a use to its parts
 
 [The effect file list](effect-file-list.md) gives the actions, models and script verbs

@@ -831,8 +831,7 @@ the model's `@FTR` node count and 16,497 name none.
 
 The other 53, all in seven models under `high/`, name a bone at or past that count. The bone becomes the child
 skeleton's word `+0x14`¹, and `0x00373F40` indexes the parent's `0x290`-byte node records with it without
-testing the count². The table is produced by
-`Database/Tools/catalogues/fcp_attachment_slots.py`.
+testing the count².
 
 <details>
 <summary>Where in the code</summary>

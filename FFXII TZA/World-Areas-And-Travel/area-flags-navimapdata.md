@@ -110,11 +110,10 @@ if (((stats[+0x3C] | stats[+0x64]) & 0x80000003) != 0 && townFlag() == 0)
     refuse;   /* the unit is out of play unless the area is a town */
 ```
 
-The pairing is the mechanism. A sweep of the code section finds 173 instructions carrying the
-immediate `0x80000003`; 117 of them sit within 96 bytes of a call to `0x00377C20` or its thunk
-`0x00313F60`. The flag is read by 65 functions directly and by 47 more through the thunk, two of them
-both ways¹, so 110 functions across the combat, AI, status, movement, actor,
-script, menu and reward systems consult one authored bit.
+The pairing is the mechanism. 173 instructions of the program carry the immediate `0x80000003`; 117 of them sit within
+96 bytes of a call to `0x00377C20` or its thunk `0x00313F60`. The flag is read by 65 functions directly and by 47 more
+through the thunk, two of them both ways¹, so 110 functions across the combat, AI, status,
+movement, actor, script, menu and reward systems consult one authored bit.
 
 <details>
 <summary>Where in the code</summary>

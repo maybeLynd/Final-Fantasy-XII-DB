@@ -996,6 +996,8 @@ A light request (entry `+0x20`):
 ## Related
 
 - [CharacterRenderObject](character-render-object.md): slot 8 and the part records.
+- [Character shader](../PhyreEngine/character-shader.md): what the pixel program does with the six
+  lights.
 - [Character render records](character-render-records.md): the record fields and promotion.
 - [Character fades](character-fades.md): the instance fields that scale the ambient.
 - [Character status visuals](character-status-visuals.md): the status lights.

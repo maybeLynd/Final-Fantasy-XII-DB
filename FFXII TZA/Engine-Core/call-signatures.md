@@ -68,17 +68,15 @@ and cannot be read from these counts.
 
 </details>
 
-`Database/Tools/catalogues/call_contracts.py` writes the table.
-
 ### Ownership, threads, failure and re-entry
 
 [`call-signatures-contract-flow.tsv`](call-signatures-contract-flow.tsv) has one row for each of the 39,115
 functions, measured along each function's control flow. A value is followed from an argument, a call's result or a
 constant to where it is used.
 
-[`call-signatures-contracts.tsv`](call-signatures-contracts.tsv) has 120 functions read by hand, whole: what each
-takes, returns and keeps, what it reads and writes, what happens when it fails, its locks and recursion, and where
-the evidence for it stops.
+[`call-signatures-contracts.tsv`](call-signatures-contracts.tsv) has 120 functions: what each takes, returns and
+keeps, what it reads and writes, what happens when it fails, its locks and recursion, and where the evidence for it
+stops.
 
 Along each function's control flow the flow table counts 1,831,216 instructions; the `instructions` column of the
 evidence table sums to 1,831,107 over the same 39,115 functions. The two are measured separately, and in some
@@ -105,7 +103,7 @@ entered through a pointer is not followed, so `-` says only that no start reache
 
 [`call-signatures-locks.tsv`](call-signatures-locks.tsv) has the 372 calls that take a lock, in 201 functions: 286
 `EnterCriticalSection`, 9 `TryEnterCriticalSection`, 15 slim reader/writer locks, 61 of the PhyreEngine lock
-`0x005CD4F0` and one of its re-entrant form `0x005CD370`. 309 name a lock the trace could follow.
+`0x005CD4F0` and one of its re-entrant form `0x005CD370`. 309 rows name the lock.
 
 The PhyreEngine lock `0x005CD4F0` keeps no owner: its state goes from 0 to 1, so a thread that already holds it waits
 with no time-out¹. `0x005CD370` stores the owner's thread id and only raises the hold count
@@ -134,7 +132,7 @@ jump. A function calling itself directly is counted in `direct_recursion` above.
 |---|---|
 | `addr` | the function |
 | `rcx_use`, `rdx_use`, `r8_use`, `r9_use` | the range of offsets read and written through the argument, counted when a path into the instruction holds it, with a pointer stepped around a loop counted at its first-pass offset and a path left out when a 64-bit `cmp` of the value with that same offset of the argument sends it away; other tests, such as a flag or a null check, do not narrow the count, so a counted access can sit on a path such a test excludes; `indexed at` the same for a base with an index register or a `lea` with one, at the fixed part of the offset; whether it is used as an array index; its width when below 8 bytes; and the constants it is compared with or tested against |
-| `return_values` | what `rax` holds at each `ret`: a number, an argument, a global, a load, or the result of a named call; `?` where the trace stops |
+| `return_values` | what `rax` holds at each `ret`: a number, an argument, a global, a load, or the result of a named call; `?` where the value is not one of these |
 | `zero_guards` | an argument tested against zero, with what is returned on that path when no call comes first |
 | `callers_use_return` | across call sites, how many test the result against zero, use it as an address, store it or otherwise compare it |
 | `releases` | the arguments, or fields of arguments, passed to a release on at least one path, including through other functions |
@@ -147,8 +145,7 @@ jump. A function calling itself directly is counted in `direct_recursion` above.
 The releases are `free`, `_aligned_free` and `0x00369860`. The allocators are `malloc`, `calloc`, `_aligned_malloc`,
 `realloc`, `0x0036A100`, `0x0036A190` and `0x0036B160`. Both sets are followed through the functions that forward to them.
 
-A `-` or a `?` in these columns says where the trace stops. It does not say the function has no such use.
-`Database/Tools/catalogues/call_flow.py`, `call_flow_tables.py` and `call_contracts_read.py` write these tables.
+A `-` or a `?` in these columns does not say that the function has no such use.
 
 ### Positions, not register counts
 

@@ -1315,6 +1315,8 @@ Entering a zone, as the map-art context sees it:
 ## Related
 
 - [MPK map pack](mpk-map-pack.md): the `YM00` tags that give the instance count and the paletted textures.
+- [Map shader](../PhyreEngine/map-shader.md): what the map's programs do with textures, sun and painted
+  light.
 - [Doors, gates and map changes](doors-gates-and-map-changes.md): the hidden-model sets the map draw list applies.
 - [Weather](weather.md): the weather slot behind the shadow set.
 - [Zone changes](zone-changes-and-mapjump.md): when the pack request that names the map happens.

@@ -1,0 +1,1209 @@
+function	size	does
+0x00160210	53	at start-up, builds the type record of `Phyre::PSerialization::PBinary::PClusterHeader` at `0x02CAA0A0` with `0x00597690` and files its clean-up `0x008A8150`
+0x00160250	53	at start-up, builds the type record of `Phyre::PSerialization::PBinary::PClusterHeaderBase` at `0x02CA9FA0` with `0x00597730` and files its clean-up `0x008A8170`
+0x00160290	53	at start-up, builds the type record of `Phyre::PSerialization::PBinary::PClusterHeaderD3D11` at `0x02CA9DA0` with `0x005977E0` and files its clean-up `0x008A8190`
+0x001602D0	53	at start-up, builds the type record of `Phyre::PSerialization::PBinary::PInternal::PInstanceListHeader` at `0x02CA9EA0` with `0x00597880` and files its clean-up `0x008A81B0`
+0x00160420	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationAdditiveBlenderController` at `0x02CAD240` with `0x005A7F70` and files its clean-up `0x008A8E40`
+0x00160480	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationChannel` at `0x02CAD440` with `0x005A80B0` and files its clean-up `0x008A8E80`
+0x001604C0	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationChannelBase` at `0x02CAD540` with `0x005A8150` and files its clean-up `0x008A8EA0`
+0x00160500	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationChannelTarget` at `0x02CAD640` with `0x005A81F0` and files its clean-up `0x008A8EC0`
+0x00160540	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationChannelTimes` at `0x02CAD740` with `0x005A82A0` and files its clean-up `0x008A8EE0`
+0x00160580	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationClip` at `0x02CAD840` with `0x005A8350` and files its clean-up `0x008A8F00`
+0x00160620	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationClipBinding::PAnimationClipBindingChannelMap` at `0x02CAD940` with `0x005A84B0` and files its clean-up `0x008A8F40`
+0x00160660	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationClipBinding::PAnimationClipBindingDataBlockCache` at `0x02CADA40` with `0x005A8560` and files its clean-up `0x008A8F60`
+0x001606A0	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationConstantChannel` at `0x02CADC50` with `0x005A8610` and files its clean-up `0x008A8F80`
+0x001606E0	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationController` at `0x02CADD50` with `0x005A86B0` and files its clean-up `0x008A8FA0`
+0x00160740	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationDataSourceListEntry` at `0x02CAE350` with `0x005A87F0` and files its clean-up `0x008A8FE0`
+0x00160780	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationEvent` at `0x02CAE050` with `0x005A88A0` and files its clean-up `0x008A9000`
+0x001607C0	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationEventController` at `0x02CADF50` with `0x005A8950` and files its clean-up `0x008A9020`
+0x00160800	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationEventList` at `0x02CAE150` with `0x005A89F0` and files its clean-up `0x008A9040`
+0x00160860	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationNetworkInstance` at `0x02CAE550` with `0x005A8B50` and files its clean-up `0x008A9080`
+0x001608A0	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationNetworkInstanceTarget` at `0x02CAE450` with `0x005A8C00` and files its clean-up `0x008A90A0`
+0x001608E0	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationSet` at `0x02CAE660` with `0x005A8CB0` and files its clean-up `0x008A90C0`
+0x00160920	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationSlotArray` at `0x02CAE860` with `0x005A8D60` and files its clean-up `0x008A90E0`
+0x00160960	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationSlotFilter` at `0x02CAEA60` with `0x005A8E10` and files its clean-up `0x008A9100`
+0x001609A0	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationSlotFilterDeferredLoad` at `0x02CAE960` with `0x005A8EB0` and files its clean-up `0x008A9120`
+0x001609E0	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationSlotListIndex` at `0x02CAE760` with `0x005A8F60` and files its clean-up `0x008A9140`
+0x00160A20	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationSpuTargetBlenderController` at `0x02CAEBE0` with `0x005A9010` and files its clean-up `0x008A9160`
+0x00160A60	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationTargetBlenderController` at `0x02CAECE0` with `0x005A90B0` and files its clean-up `0x008A9180`
+0x00160AA0	53	at start-up, builds the type record of `Phyre::PAnimation::PAnimationWeightedBlenderController` at `0x02CAEDE0` with `0x005A9150` and files its clean-up `0x008A91A0`
+0x00160AE0	53	at start-up, builds the type record of `Phyre::PAnimation::PBlendableAnimationSource` at `0x02CAD040` with `0x005A91F0` and files its clean-up `0x008A91C0`
+0x00160B20	53	at start-up, builds the type record of `Phyre::PAnimation::PTimeController` at `0x02CAEEE0` with `0x005A92A0` and files its clean-up `0x008A91E0`
+0x00160B60	53	at start-up, builds the type record of `Phyre::PAnimation::PTimeIntervalController` at `0x02CAEFE0` with `0x005A9340` and files its clean-up `0x008A9200`
+0x00160BA0	53	at start-up, builds the type record of `Phyre::PAnimation::PTimeScaleOffsetController` at `0x02CAF0E0` with `0x005A93E0` and files its clean-up `0x008A9220`
+0x00161140	53	at start-up, builds the type record of `Phyre::PRendering::PConstantBuffer` at `0x02CB6480` with `0x005D8F20` and files its clean-up `0x008AAE70`
+0x00161180	53	at start-up, builds the type record of `Phyre::PRendering::PConstantBufferBase` at `0x02CB6380` with `0x005D8FC0` and files its clean-up `0x008AAE90`
+0x001611C0	53	at start-up, builds the type record of `Phyre::PRendering::PContextVariantFoldingTable` at `0x02CB7BA0` with `0x005D9070` and files its clean-up `0x008AAEB0`
+0x00161200	64	at start-up, builds the type record of `Phyre::PRendering::PDynamicMeshInstance` at `0x02CB6580` with `0x005D9120` and files its clean-up `0x008AAED0`
+0x00161240	53	at start-up, builds the type record of `Phyre::PRendering::PEffect` at `0x02CB6680` with `0x005D91D0` and files its clean-up `0x008AAEF0`
+0x00161280	64	at start-up, builds the type record of `Phyre::PRendering::PEffectVariant` at `0x02CB6780` with `0x005D9280` and files its clean-up `0x008AAF10`
+0x001612C0	53	at start-up, builds the type record of `Phyre::PRendering::PForwardShadowRenderer` at `0x02CBB400` with `0x005D9330` and files its clean-up `0x008AAF30`
+0x00161300	53	at start-up, builds the type record of `Phyre::PRendering::PIndirectArgsBuffer` at `0x02CB6980` with `0x005D93D0` and files its clean-up `0x008AAF50`
+0x00161340	53	at start-up, builds the type record of `Phyre::PRendering::PIndirectArgsBufferBase` at `0x02CB6880` with `0x005D9470` and files its clean-up `0x008AAF70`
+0x00161380	64	at start-up, builds the type record of `Phyre::PRendering::PMaterial` at `0x02CB6B80` with `0x005D9520` and files its clean-up `0x008AAF90`
+0x001613C0	53	at start-up, builds the type record of `Phyre::PRendering::PMaterialSwitch` at `0x02CB6A80` with `0x005D95D0` and files its clean-up `0x008AAFB0`
+0x00161400	64	at start-up, builds the type record of `Phyre::PRendering::PMeshInstance` at `0x02CB6E80` with `0x005D9680` and files its clean-up `0x008AAFD0`
+0x00161440	64	at start-up, builds the type record of `Phyre::PRendering::PMeshInstanceAttachPoint` at `0x02CB6F80` with `0x005D9730` and files its clean-up `0x008AAFF0`
+0x00161480	53	at start-up, builds the type record of `Phyre::PRendering::PMeshInstanceBounds` at `0x02CB7080` with `0x005D97E0` and files its clean-up `0x008AB010`
+0x00161500	53	at start-up, builds the type record of `Phyre::PRendering::PMeshInstanceSegmentStreamBinding` at `0x02CB6C80` with `0x005D9930` and files its clean-up `0x008AB050`
+0x00161540	64	at start-up, builds the type record of `Phyre::PRendering::PModifierNetworkDynamicMeshInstance` at `0x02CB7180` with `0x005D99E0` and files its clean-up `0x008AB070`
+0x00161580	53	at start-up, builds the type record of `Phyre::PRendering::PNodeContext` at `0x02CB7280` with `0x005D9A80` and files its clean-up `0x008AB090`
+0x00161630	64	at start-up, builds the type record of `Phyre::PRendering::PRenderTarget` at `0x02CB76A0` with `0x005D9C80` and files its clean-up `0x008AB0F0`
+0x00161690	53	at start-up, builds the type record of `Phyre::PRendering::PSamplerState` at `0x02CB78A0` with `0x005D9DD0` and files its clean-up `0x008AB130`
+0x001616D0	53	at start-up, builds the type record of `Phyre::PRendering::PSamplerStateBase` at `0x02CB77A0` with `0x005D9E70` and files its clean-up `0x008AB150`
+0x00161710	53	at start-up, builds the type record of `Phyre::PRendering::PSceneRenderPass` at `0x02CB79A0` with `0x005D9F20` and files its clean-up `0x008AB170`
+0x00161750	53	at start-up, builds the type record of `Phyre::PRendering::PSceneWideParameterBuffer` at `0x02CB7CA0` with `0x005D9FD0` and files its clean-up `0x008AB190`
+0x00161790	53	at start-up, builds the type record of `Phyre::PRendering::PShader` at `0x02CB9000` with `0x005DA070` and files its clean-up `0x008AB1B0`
+0x001617D0	64	at start-up, builds the type record of `Phyre::PRendering::PShaderComputeProgram` at `0x02CBB200` with `0x005DA120` and files its clean-up `0x008AB1D0`
+0x00161810	64	at start-up, builds the type record of `Phyre::PRendering::PShaderFragmentProgram` at `0x02CBB000` with `0x005DA1C0` and files its clean-up `0x008AB1F0`
+0x00161850	64	at start-up, builds the type record of `Phyre::PRendering::PShaderGeometryProgram` at `0x02CBB100` with `0x005DA260` and files its clean-up `0x008AB210`
+0x00161890	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferByteAddressBuffer` at `0x02CBA500` with `0x005DA300` and files its clean-up `0x008AB230`
+0x001618D0	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferDataBlock` at `0x02CBA700` with `0x005DA3A0` and files its clean-up `0x008AB250`
+0x00161910	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferIndexDataBlock` at `0x02CBA800` with `0x005DA440` and files its clean-up `0x008AB270`
+0x00161950	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferLocation` at `0x02CB9100` with `0x005DA4E0` and files its clean-up `0x008AB290`
+0x00161990	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferLocationSize` at `0x02CB9200` with `0x005DA590` and files its clean-up `0x008AB2B0`
+0x001619D0	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferLocationType` at `0x02CB9300` with `0x005DA630` and files its clean-up `0x008AB2D0`
+0x00161A10	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferLocationTypeConstantBuffer` at `0x02CB9400` with `0x005DA6D0` and files its clean-up `0x008AB2F0`
+0x00161A50	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferRWByteAddressBuffer` at `0x02CBA600` with `0x005DA770` and files its clean-up `0x008AB310`
+0x00161A90	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferRWStructuredBuffer` at `0x02CBA400` with `0x005DA810` and files its clean-up `0x008AB330`
+0x00161AD0	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferRWTexture2D` at `0x02CBA900` with `0x005DA8B0` and files its clean-up `0x008AB350`
+0x00161B10	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferRWTexture3D` at `0x02CBAA00` with `0x005DA950` and files its clean-up `0x008AB370`
+0x00161B50	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferSampler` at `0x02CBA200` with `0x005DA9F0` and files its clean-up `0x008AB390`
+0x00161B90	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferStream` at `0x02CB9C00` with `0x005DAA90` and files its clean-up `0x008AB3B0`
+0x00161BD0	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferStructuredBuffer` at `0x02CBA300` with `0x005DAB40` and files its clean-up `0x008AB3D0`
+0x00161C10	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferTexture2D` at `0x02CB9F00` with `0x005DABE0` and files its clean-up `0x008AB3F0`
+0x00161C50	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferTexture3D` at `0x02CBA000` with `0x005DAC80` and files its clean-up `0x008AB410`
+0x00161CD0	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureBufferTextureCubeMap` at `0x02CBA100` with `0x005DADD0` and files its clean-up `0x008AB450`
+0x00161D10	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterCaptureConstantBuffer` at `0x02CB9E00` with `0x005DAE70` and files its clean-up `0x008AB470`
+0x00161D50	53	at start-up, builds the type record of `Phyre::PRendering::PShaderParameterDefinition` at `0x02CB9500` with `0x005DAF10` and files its clean-up `0x008AB490`
+0x00161D90	53	at start-up, builds the type record of `Phyre::PRendering::PShaderPass` at `0x02CB9A00` with `0x005DAFC0` and files its clean-up `0x008AB4B0`
+0x00161DD0	53	at start-up, builds the type record of `Phyre::PRendering::PShaderPassBase` at `0x02CB9900` with `0x005DB060` and files its clean-up `0x008AB4D0`
+0x00161E10	53	at start-up, builds the type record of `Phyre::PRendering::PShaderPassInfo` at `0x02CB7AA0` with `0x005DB110` and files its clean-up `0x008AB4F0`
+0x00161E50	53	at start-up, builds the type record of `Phyre::PRendering::PShaderPassParameterLocationTypes` at `0x02CB9700` with `0x005DB1C0` and files its clean-up `0x008AB510`
+0x00161E90	53	at start-up, builds the type record of `Phyre::PRendering::PShaderPassParameterLocationTypesBase` at `0x02CB9600` with `0x005DB260` and files its clean-up `0x008AB530`
+0x00161ED0	53	at start-up, builds the type record of `Phyre::PRendering::PShaderPassParameterLocationTypesConstantBuffer` at `0x02CB9800` with `0x005DB310` and files its clean-up `0x008AB550`
+0x00161F10	53	at start-up, builds the type record of `Phyre::PRendering::PShaderPassStateBase` at `0x02CB9B00` with `0x005DB3B0` and files its clean-up `0x008AB570`
+0x00161F50	53	at start-up, builds the type record of `Phyre::PRendering::PShaderProgramBase` at `0x02CBAD00` with `0x005DB460` and files its clean-up `0x008AB590`
+0x00161F90	53	at start-up, builds the type record of `Phyre::PRendering::PShaderProgramParamsAndStreams` at `0x02CBAC00` with `0x005DB510` and files its clean-up `0x008AB5B0`
+0x00161FD0	64	at start-up, builds the type record of `Phyre::PRendering::PShaderSource` at `0x02CBAB00` with `0x005DB5C0` and files its clean-up `0x008AB5D0`
+0x00162010	53	at start-up, builds the type record of `Phyre::PRendering::PShaderStreamDefinition` at `0x02CBAE00` with `0x005DB670` and files its clean-up `0x008AB5F0`
+0x00162050	64	at start-up, builds the type record of `Phyre::PRendering::PShaderVertexProgram` at `0x02CBAF00` with `0x005DB720` and files its clean-up `0x008AB610`
+0x00162090	53	at start-up, builds the type record of `Phyre::PRendering::PShadowRenderer` at `0x02CBB300` with `0x005DB7C0` and files its clean-up `0x008AB630`
+0x001620D0	53	at start-up, builds the type record of `Phyre::PRendering::PStructuredBuffer` at `0x02CBB600` with `0x005DB870` and files its clean-up `0x008AB650`
+0x00162110	53	at start-up, builds the type record of `Phyre::PRendering::PStructuredBufferBase` at `0x02CBB500` with `0x005DB910` and files its clean-up `0x008AB670`
+0x00162150	53	at start-up, builds the type record of `Phyre::PRendering::PTexture2D` at `0x02CBB900` with `0x005DB9C0` and files its clean-up `0x008AB690`
+0x00162190	53	at start-up, builds the type record of `Phyre::PRendering::PTexture2DBase` at `0x02CBB800` with `0x005DBA60` and files its clean-up `0x008AB6B0`
+0x001621D0	53	at start-up, builds the type record of `Phyre::PRendering::PTexture3D` at `0x02CBBB00` with `0x005DBB00` and files its clean-up `0x008AB6D0`
+0x00162210	53	at start-up, builds the type record of `Phyre::PRendering::PTexture3DBase` at `0x02CBBA00` with `0x005DBBA0` and files its clean-up `0x008AB6F0`
+0x00162250	53	at start-up, builds the type record of `Phyre::PRendering::PTextureCommonBase` at `0x02CBB700` with `0x005DBC40` and files its clean-up `0x008AB710`
+0x00162290	53	at start-up, builds the type record of `Phyre::PRendering::PTextureCubeMap` at `0x02CBBD00` with `0x005DBCF0` and files its clean-up `0x008AB730`
+0x001622D0	53	at start-up, builds the type record of `Phyre::PRendering::PTextureCubeMapBase` at `0x02CBBC00` with `0x005DBD90` and files its clean-up `0x008AB750`
+0x00162BD0	53	at start-up, builds the type record of `Phyre::PRendering::PConstantBufferD3D11` at `0x02CF2440` with `0x00614A90` and files its clean-up `0x008AE730`
+0x00162C10	53	at start-up, builds the type record of `Phyre::PRendering::PIndirectArgsBufferD3D11` at `0x02CF2340` with `0x00614B30` and files its clean-up `0x008AE750`
+0x00162C70	53	at start-up, builds the type record of `Phyre::PRendering::PSamplerStateD3D11` at `0x02CF2140` with `0x00614C70` and files its clean-up `0x008AE790`
+0x00162CB0	64	at start-up, builds the type record of `Phyre::PRendering::PShaderComputeProgramD3D11` at `0x02CF1C40` with `0x00614D10` and files its clean-up `0x008AE7B0`
+0x00162CF0	64	at start-up, builds the type record of `Phyre::PRendering::PShaderFragmentProgramD3D11` at `0x02CF1A40` with `0x00614DB0` and files its clean-up `0x008AE7D0`
+0x00162D30	64	at start-up, builds the type record of `Phyre::PRendering::PShaderGeometryProgramD3D11` at `0x02CF1B40` with `0x00614E50` and files its clean-up `0x008AE7F0`
+0x00162D70	53	at start-up, builds the type record of `Phyre::PRendering::PShaderPassD3D11` at `0x02CF1440` with `0x00614EF0` and files its clean-up `0x008AE810`
+0x00162DB0	53	at start-up, builds the type record of `Phyre::PRendering::PShaderPassStateD3D11` at `0x02CF1540` with `0x00614F90` and files its clean-up `0x008AE830`
+0x00162DF0	64	at start-up, builds the type record of `Phyre::PRendering::PShaderProgramD3D11` at `0x02CF1840` with `0x00615030` and files its clean-up `0x008AE850`
+0x00162E30	64	at start-up, builds the type record of `Phyre::PRendering::PShaderVertexProgramD3D11` at `0x02CF1940` with `0x006150D0` and files its clean-up `0x008AE870`
+0x00162E70	53	at start-up, builds the type record of `Phyre::PRendering::PStreamInputDescD3D11` at `0x02CF1640` with `0x00615170` and files its clean-up `0x008AE890`
+0x00162EB0	64	at start-up, builds the type record of `Phyre::PRendering::PStreamInputLayoutD3D11` at `0x02CF1740` with `0x00615220` and files its clean-up `0x008AE8B0`
+0x00162EF0	53	at start-up, builds the type record of `Phyre::PRendering::PStructuredBufferD3D11` at `0x02CF2240` with `0x006152D0` and files its clean-up `0x008AE8D0`
+0x00162F30	53	at start-up, builds the type record of `Phyre::PRendering::PTexture2DD3D11` at `0x02CF1D40` with `0x00615370` and files its clean-up `0x008AE8F0`
+0x00162F70	53	at start-up, builds the type record of `Phyre::PRendering::PTexture3DD3D11` at `0x02CF1E40` with `0x00615410` and files its clean-up `0x008AE910`
+0x00162FB0	53	at start-up, builds the type record of `Phyre::PRendering::PTextureCubeMapD3D11` at `0x02CF1F40` with `0x006154B0` and files its clean-up `0x008AE930`
+0x00164230	53	at start-up, builds the type record of `Phyre::PPostProcessing::PAtmospherics` at `0x02D368A0` with `0x00643E80` and files its clean-up `0x008AFEF0`
+0x001642B0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PAtmosphericsD3D11` at `0x02D369A0` with `0x00643FC0` and files its clean-up `0x008AFF30`
+0x001642F0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PCelShading` at `0x02D362A0` with `0x00644060` and files its clean-up `0x008AFF50`
+0x00164370	53	at start-up, builds the type record of `Phyre::PPostProcessing::PCelShadingD3D11` at `0x02D363A0` with `0x006441A0` and files its clean-up `0x008AFF90`
+0x001643B0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PDeferredLighting` at `0x02D34940` with `0x00644240` and files its clean-up `0x008AFFB0`
+0x00164430	53	at start-up, builds the type record of `Phyre::PPostProcessing::PDeferredLightingD3D11` at `0x02D34A40` with `0x00644380` and files its clean-up `0x008AFFF0`
+0x00164470	53	at start-up, builds the type record of `Phyre::PPostProcessing::PDepthOfField` at `0x02D34C40` with `0x00644420` and files its clean-up `0x008B0010`
+0x001644F0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PDepthOfFieldD3D11` at `0x02D34D40` with `0x00644560` and files its clean-up `0x008B0050`
+0x00164570	53	at start-up, builds the type record of `Phyre::PPostProcessing::PFXAABase` at `0x02D35EA0` with `0x006446A0` and files its clean-up `0x008B0090`
+0x001645B0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PFXAAD3D11` at `0x02D360A0` with `0x00644740` and files its clean-up `0x008B00B0`
+0x001645F0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PGlow` at `0x02D35CA0` with `0x006447E0` and files its clean-up `0x008B00D0`
+0x00164670	53	at start-up, builds the type record of `Phyre::PPostProcessing::PGlowD3D11` at `0x02D35DA0` with `0x00644920` and files its clean-up `0x008B0110`
+0x001646B0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PGlowGPUBase` at `0x02D35BA0` with `0x006449C0` and files its clean-up `0x008B0130`
+0x001646F0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PLowResParticles` at `0x02D36AA0` with `0x00644A60` and files its clean-up `0x008B0150`
+0x00164730	53	at start-up, builds the type record of `Phyre::PPostProcessing::PMLAA` at `0x02D357A0` with `0x00644B00` and files its clean-up `0x008B0170`
+0x00164770	53	at start-up, builds the type record of `Phyre::PPostProcessing::PMLAABase` at `0x02D356A0` with `0x00644BA0` and files its clean-up `0x008B0190`
+0x001647B0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PMLAAD3D11` at `0x02D358A0` with `0x00644C40` and files its clean-up `0x008B01B0`
+0x001647F0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PMaterialPostEffect` at `0x02D36BA0` with `0x00644CE0` and files its clean-up `0x008B01D0`
+0x00164830	53	at start-up, builds the type record of `Phyre::PPostProcessing::PMeshParticleSystemBase` at `0x02D359A0` with `0x00644D80` and files its clean-up `0x008B01F0`
+0x00164870	53	at start-up, builds the type record of `Phyre::PPostProcessing::PMotionBlur` at `0x02D34F40` with `0x00644E20` and files its clean-up `0x008B0210`
+0x001648B0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PMotionBlurBase` at `0x02D34E40` with `0x00644EC0` and files its clean-up `0x008B0230`
+0x001648F0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PMotionBlurD3D11` at `0x02D35040` with `0x00644F60` and files its clean-up `0x008B0250`
+0x00164970	53	at start-up, builds the type record of `Phyre::PPostProcessing::PPostEffectManager` at `0x02D36CA0` with `0x006450B0` and files its clean-up `0x008B0290`
+0x001649B0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PScreenSpaceAmbientOcclusion` at `0x02D35400` with `0x00645160` and files its clean-up `0x008B02B0`
+0x001649F0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PScreenSpaceAmbientOcclusionBase` at `0x02D35300` with `0x00645200` and files its clean-up `0x008B02D0`
+0x00164A30	53	at start-up, builds the type record of `Phyre::PPostProcessing::PScreenSpaceAmbientOcclusionD3D11` at `0x02D35500` with `0x006452A0` and files its clean-up `0x008B02F0`
+0x00164A70	53	at start-up, builds the type record of `Phyre::PPostProcessing::PScreenSpaceReflection` at `0x02D365A0` with `0x00645340` and files its clean-up `0x008B0310`
+0x00164AF0	53	at start-up, builds the type record of `Phyre::PPostProcessing::PScreenSpaceReflectionD3D11` at `0x02D366A0` with `0x00645480` and files its clean-up `0x008B0350`
+0x00165480	53	at start-up, builds the type record of `Phyre::PGeometry::PDataBlock` at `0x02D39E40` with `0x00661B30` and files its clean-up `0x008B0BA0`
+0x001654C0	53	at start-up, builds the type record of `Phyre::PGeometry::PDataBlockBase` at `0x02D39D40` with `0x00661BD0` and files its clean-up `0x008B0BC0`
+0x00165500	53	at start-up, builds the type record of `Phyre::PGeometry::PDataBlockBufferD3D11` at `0x02D39B40` with `0x00661C80` and files its clean-up `0x008B0BE0`
+0x00165540	53	at start-up, builds the type record of `Phyre::PGeometry::PDataBlockD3D11` at `0x02D39C40` with `0x00661D30` and files its clean-up `0x008B0C00`
+0x00165580	53	at start-up, builds the type record of `Phyre::PGeometry::PDynamicDataBlock` at `0x02D39F40` with `0x00661DD0` and files its clean-up `0x008B0C20`
+0x001655E0	53	at start-up, builds the type record of `Phyre::PGeometry::PDynamicMesh::PDynamicSegmentDesc` at `0x02D3A040` with `0x00661F30` and files its clean-up `0x008B0C60`
+0x00165620	53	at start-up, builds the type record of `Phyre::PGeometry::PIndexDataBlock` at `0x02D3A340` with `0x00661FE0` and files its clean-up `0x008B0C80`
+0x00165660	53	at start-up, builds the type record of `Phyre::PGeometry::PIndexDataBlockBase` at `0x02D3A240` with `0x00662080` and files its clean-up `0x008B0CA0`
+0x001656A0	53	at start-up, builds the type record of `Phyre::PGeometry::PIndexDataBlockBufferD3D11` at `0x02D39940` with `0x00662130` and files its clean-up `0x008B0CC0`
+0x001656E0	53	at start-up, builds the type record of `Phyre::PGeometry::PIndexDataBlockD3D11` at `0x02D39A40` with `0x006621E0` and files its clean-up `0x008B0CE0`
+0x00165720	53	at start-up, builds the type record of `Phyre::PGeometry::PMaterialSet` at `0x02D3A440` with `0x00662280` and files its clean-up `0x008B0D00`
+0x00165760	53	at start-up, builds the type record of `Phyre::PGeometry::PMesh` at `0x02D3A640` with `0x00662330` and files its clean-up `0x008B0D20`
+0x001657A0	53	at start-up, builds the type record of `Phyre::PGeometry::PMeshSegment` at `0x02D3A940` with `0x006623E0` and files its clean-up `0x008B0D40`
+0x001657E0	53	at start-up, builds the type record of `Phyre::PGeometry::PMeshSegmentBase` at `0x02D3A840` with `0x00662480` and files its clean-up `0x008B0D60`
+0x00165820	53	at start-up, builds the type record of `Phyre::PGeometry::PMeshSegmentD3D11` at `0x02D39840` with `0x00662530` and files its clean-up `0x008B0D80`
+0x00165860	53	at start-up, builds the type record of `Phyre::PGeometry::PShape` at `0x02D3ACE0` with `0x006625D0` and files its clean-up `0x008B0DA0`
+0x001658A0	53	at start-up, builds the type record of `Phyre::PGeometry::PSkeletonJointBounds` at `0x02D3A540` with `0x00662680` and files its clean-up `0x008B0DC0`
+0x001658E0	53	at start-up, builds the type record of `Phyre::PGeometry::PSkinBoneRemap` at `0x02D3A740` with `0x00662730` and files its clean-up `0x008B0DE0`
+0x00165920	53	at start-up, builds the type record of `Phyre::PGeometry::PVertexStream` at `0x02D3ADE0` with `0x006627E0` and files its clean-up `0x008B0E00`
+0x00165F00	64	at start-up, builds the type record of `Phyre::PAssetReference` at `0x02D3E680` with `0x006751A0` and files its clean-up `0x008B1AC0`
+0x00165F40	53	at start-up, builds the type record of `Phyre::PAssetReferenceImport` at `0x02D3E780` with `0x00675250` and files its clean-up `0x008B1AE0`
+0x00165FA0	53	at start-up, builds the type record of `Phyre::PCamera` at `0x02D3F210` with `0x00678370` and files its clean-up `0x008B1DB0`
+0x00166000	64	at start-up, builds the type record of `Phyre::PText::PBitmapFont` at `0x02E3FA60` with `0x0067CA70` and files its clean-up `0x008B1F80`
+0x00166040	53	at start-up, builds the type record of `Phyre::PText::PBitmapFontCharInfo` at `0x02E3F960` with `0x0067CB20` and files its clean-up `0x008B1FA0`
+0x00166080	53	at start-up, builds the type record of `Phyre::PWorldMatrix` at `0x02E404B0` with `0x0067E5D0` and files its clean-up `0x008B2110`
+0x001660C0	53	at start-up, builds the type record of `Phyre::PScripting::PAsyncProcessHeader` at `0x02E41270` with `0x00681200` and files its clean-up `0x008B22C0`
+0x00166100	64	at start-up, builds the type record of `Phyre::PScripting::PClassCallableMethodScript` at `0x02E41070` with `0x006812B0` and files its clean-up `0x008B22E0`
+0x00166140	64	at start-up, builds the type record of `Phyre::PScripting::PScheduler` at `0x02E41370` with `0x00681350` and files its clean-up `0x008B2300`
+0x00166180	53	at start-up, builds the type record of `Phyre::PScripting::PScript` at `0x02E41470` with `0x00681400` and files its clean-up `0x008B2320`
+0x001661C0	53	at start-up, builds the type record of `Phyre::PScripting::PScriptCallbackHandler` at `0x02E41170` with `0x006814B0` and files its clean-up `0x008B2340`
+0x00166270	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsBox` at `0x02E479D0` with `0x0068F250` and files its clean-up `0x008B26D0`
+0x001662B0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsBoxBase` at `0x02E478D0` with `0x0068F2F0` and files its clean-up `0x008B26F0`
+0x001662F0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsBoxBullet` at `0x02E496D0` with `0x0068F390` and files its clean-up `0x008B2710`
+0x00166330	64	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsCallbackData` at `0x02E48AD0` with `0x0068F430` and files its clean-up `0x008B2730`
+0x00166370	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsCapsule` at `0x02E47BD0` with `0x0068F4E0` and files its clean-up `0x008B2750`
+0x001663B0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsCapsuleBase` at `0x02E47AD0` with `0x0068F580` and files its clean-up `0x008B2770`
+0x001663F0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsCapsuleBullet` at `0x02E497D0` with `0x0068F620` and files its clean-up `0x008B2790`
+0x00166430	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsCharacterCamera` at `0x02E47CD0` with `0x0068F6C0` and files its clean-up `0x008B27B0`
+0x00166470	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsCharacterController` at `0x02E47ED0` with `0x0068F770` and files its clean-up `0x008B27D0`
+0x001664B0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsCharacterControllerBase` at `0x02E47DD0` with `0x0068F810` and files its clean-up `0x008B27F0`
+0x001664F0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsCharacterControllerBullet` at `0x02E49FD0` with `0x0068F8C0` and files its clean-up `0x008B2810`
+0x00166530	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsCylinder` at `0x02E480D0` with `0x0068F960` and files its clean-up `0x008B2830`
+0x00166570	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsCylinderBase` at `0x02E47FD0` with `0x0068FA00` and files its clean-up `0x008B2850`
+0x001665B0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsCylinderBullet` at `0x02E498D0` with `0x0068FAA0` and files its clean-up `0x008B2870`
+0x00166610	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsInterfaceBase` at `0x02E481D0` with `0x0068FBE0` and files its clean-up `0x008B28B0`
+0x00166650	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsInterfaceBullet` at `0x02E49ED0` with `0x0068FC90` and files its clean-up `0x008B28D0`
+0x00166690	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsMaterial` at `0x02E483D0` with `0x0068FD30` and files its clean-up `0x008B28F0`
+0x001666D0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsMesh` at `0x02E485D0` with `0x0068FDE0` and files its clean-up `0x008B2910`
+0x00166710	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsMeshBase` at `0x02E484D0` with `0x0068FE80` and files its clean-up `0x008B2930`
+0x00166750	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsMeshBullet` at `0x02E499D0` with `0x0068FF20` and files its clean-up `0x008B2950`
+0x00166790	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsModel` at `0x02E486D0` with `0x0068FFC0` and files its clean-up `0x008B2970`
+0x001667D0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsPlane` at `0x02E488D0` with `0x00690070` and files its clean-up `0x008B2990`
+0x00166810	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsPlaneBase` at `0x02E487D0` with `0x00690110` and files its clean-up `0x008B29B0`
+0x00166850	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsPlaneBullet` at `0x02E49AD0` with `0x006901B0` and files its clean-up `0x008B29D0`
+0x00166890	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsRigidBody` at `0x02E48BD0` with `0x00690250` and files its clean-up `0x008B29F0`
+0x001668D0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsRigidBodyBase` at `0x02E489D0` with `0x006902F0` and files its clean-up `0x008B2A10`
+0x00166910	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsRigidBodyBullet` at `0x02E49CD0` with `0x006903A0` and files its clean-up `0x008B2A30`
+0x00166950	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsShape` at `0x02E48DD0` with `0x00690440` and files its clean-up `0x008B2A50`
+0x001669B0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsShapeBullet` at `0x02E495D0` with `0x00690590` and files its clean-up `0x008B2A90`
+0x001669F0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsSphere` at `0x02E48FD0` with `0x00690630` and files its clean-up `0x008B2AB0`
+0x00166A30	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsSphereBase` at `0x02E48ED0` with `0x006906D0` and files its clean-up `0x008B2AD0`
+0x00166A70	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsSphereBullet` at `0x02E49BD0` with `0x00690770` and files its clean-up `0x008B2AF0`
+0x00166AB0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsTaperedCapsule` at `0x02E490D0` with `0x00690810` and files its clean-up `0x008B2B10`
+0x00166AF0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsTaperedCylinder` at `0x02E491D0` with `0x006908B0` and files its clean-up `0x008B2B30`
+0x00166B70	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsWorldBase` at `0x02E492D0` with `0x006909F0` and files its clean-up `0x008B2B70`
+0x00166BB0	53	at start-up, builds the type record of `Phyre::PPhysics::PPhysicsWorldBullet` at `0x02E49DD0` with `0x00690AA0` and files its clean-up `0x008B2B90`
+0x00166BF0	53	at start-up, builds the type record of `Phyre::PPhysics::PRaycastResult` at `0x02E493D0` with `0x00690B40` and files its clean-up `0x008B2BB0`
+0x00166C90	53	at start-up, builds the type record of `Phyre::PString` at `0x02E4D630` with `0x006A7190` and files its clean-up `0x008B3E90`
+0x00166CD0	53	at start-up, builds the type record of `Phyre::PGameplay::PTrigger` at `0x02E4D940` with `0x006A7BA0` and files its clean-up `0x008B3F20`
+0x00166D10	53	at start-up, builds the type record of `Phyre::PGameplay::PQuarryComponent` at `0x02E4E1E0` with `0x006A9720` and files its clean-up `0x008B4160`
+0x00166D50	64	at start-up, builds the type record of `Phyre::PTypedObject` at `0x02E4E430` with `0x006A9E50` and files its clean-up `0x008B41B0`
+0x00166D90	53	at start-up, builds the type record of `Phyre::PComponent` at `0x02E4E720` with `0x006AA970` and files its clean-up `0x008B4200`
+0x00166DD0	53	at start-up, builds the type record of `Phyre::PEntity` at `0x02E4EAF0` with `0x006AB680` and files its clean-up `0x008B4310`
+0x00166E20	53	at start-up, builds the type record of `Phyre::PCameraOrthographic` at `0x02E4F290` with `0x006ACFF0` and files its clean-up `0x008B4620`
+0x00166E60	53	at start-up, builds the type record of `Phyre::PCameraPerspective` at `0x02E4F710` with `0x006AD860` and files its clean-up `0x008B46B0`
+0x00166EA0	53	at start-up, builds the type record of `Phyre::PInstancesComponent` at `0x02E4F900` with `0x006ADED0` and files its clean-up `0x008B46E0`
+0x00166EE0	64	at start-up, builds the type record of `Phyre::PNameComponent` at `0x02E4FF60` with `0x006AFB70` and files its clean-up `0x008B48E0`
+0x00166F20	64	at start-up, builds the type record of `Phyre::PRandom::PRandomGenerator` at `0x02E50160` with `0x006B03F0` and files its clean-up `0x008B4970`
+0x00166F60	53	at start-up, builds the type record of `Phyre::PScene::PNode` at `0x02E518D0` with `0x006B3F40` and files its clean-up `0x008B5200`
+0x00166FD0	53	at start-up, builds the type record of `Phyre::PRendering::PMeshSegmentContext` at `0x02E522F0` with `0x006B84E0` and files its clean-up `0x008B5800`
+0x00167330	53	at start-up, builds the type record of `Phyre::PDynamicGeometry::PModifierNetworkDynamicMesh` at `0x02E58060` with `0x006BBAD0` and files its clean-up `0x008B5CF0`
+0x00167370	53	at start-up, builds the type record of `Phyre::PDynamicGeometry::PModifierNetworkDynamicMeshSegment` at `0x02E57F60` with `0x006BBB70` and files its clean-up `0x008B5D10`
+0x001673B0	53	at start-up, builds the type record of `Phyre::PRendering::PLight` at `0x02E58DB0` with `0x006BEB80` and files its clean-up `0x008B5EA0`
+0x001675A0	53	at start-up, builds the type record of `Phyre::PRendering::PShadowCaster::PShadowSplit` at `0x02E59CC0` with `0x006C0E00` and files its clean-up `0x008B65D0`
+0x00167750	53	at start-up, builds the type record of `Phyre::PDynamicGeometry::PModifierNetworkInstance` at `0x02E5A6C0` with `0x006C2E40` and files its clean-up `0x008B6920`
+0x00167790	53	at start-up, builds the type record of `Phyre::PDynamicGeometry::PModifierNetworkInstanceInput` at `0x02E5A4C0` with `0x006C2EF0` and files its clean-up `0x008B6940`
+0x001677D0	53	at start-up, builds the type record of `Phyre::PDynamicGeometry::PModifierNetworkInstancePacketInput` at `0x02E5A5C0` with `0x006C2F90` and files its clean-up `0x008B6960`
+0x00167910	53	at start-up, builds the type record of `Phyre::PLOD::PLODLevel` at `0x02E5AD00` with `0x006C4F70` and files its clean-up `0x008B6B20`
+0x00167950	64	at start-up, builds the type record of `Phyre::POccluderGeometry::POccluderGeometryInstance` at `0x02E5BBB0` with `0x006C8250` and files its clean-up `0x008B6D60`
+0x00167C70	64	at start-up, builds the type record of `Phyre::PGameplay::PTriggerReceiverTypeCallbackData` at `0x02E5C370` with `0x006CD8A0` and files its clean-up `0x008B7020`
+0x00167CB0	53	at start-up, builds the type record of `Phyre::PGameplay::PTriggerReceiverComponent` at `0x02E5C710` with `0x006CDFF0` and files its clean-up `0x008B7080`
+0x00167CF0	53	at start-up, builds the type record of `Phyre::PDynamicGeometry::PModifierAndInputs` at `0x02E5E030` with `0x006CFBA0` and files its clean-up `0x008B70F0`
+0x00167D30	53	at start-up, builds the type record of `Phyre::PDynamicGeometry::PModifierNetwork` at `0x02E5E540` with `0x006CFC50` and files its clean-up `0x008B7110`
+0x00167D70	53	at start-up, builds the type record of `Phyre::PDynamicGeometry::PModifierNetworkBuffer` at `0x02E5DF30` with `0x006CFD00` and files its clean-up `0x008B7130`
+0x00167E10	53	at start-up, builds the type record of `Phyre::PDynamicGeometry::PModifierNetworkInfoPacket_Buffer` at `0x02E5E330` with `0x006CFE60` and files its clean-up `0x008B7170`
+0x00167E50	53	at start-up, builds the type record of `Phyre::PDynamicGeometry::PModifierNetworkInfoPacket_ModifierCode` at `0x02E5E130` with `0x006CFF10` and files its clean-up `0x008B7190`
+0x00167ED0	53	at start-up, builds the type record of `Phyre::PDynamicGeometry::PRenderStream` at `0x02E5DE30` with `0x006D0070` and files its clean-up `0x008B71D0`
+0x00167F10	53	at start-up, builds the type record of `Phyre::PDynamicGeometry::PRenderStreamInput` at `0x02E5DD30` with `0x006D0120` and files its clean-up `0x008B71F0`
+0x00167FA0	53	at start-up, builds the type record of `Phyre::PDynamicGeometry::PMorphModifierWeightsUserDataObject` at `0x02E9FDF0` with `0x006D8E30` and files its clean-up `0x008B75F0`
+0x001692E0	64	at start-up, builds the type record of `Phyre::PFramework::PApplicationViewport` at `0x02EA5380` with `0x00791B70` and files its clean-up `0x008B79D0`
+0x00169320	53	at start-up, builds the type record of `Phyre::PFramework::PDebugUtils` at `0x02EA9400` with `0x00791C20` and files its clean-up `0x008B79F0`
+0x0016A3A0	53	at start-up, builds the type record of `Phyre::PInputs::PInputMap` at `0x02EB6DF0` with `0x0086B360` and files its clean-up `0x008B9200`
+0x0016A480	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceKey` at `0x02EB53F0` with `0x0086B600` and files its clean-up `0x008B9280`
+0x0016A4C0	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceMotionAngularVelocityX` at `0x02EB63F0` with `0x0086B6A0` and files its clean-up `0x008B92A0`
+0x0016A500	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceMotionAngularVelocityY` at `0x02EB64F0` with `0x0086B740` and files its clean-up `0x008B92C0`
+0x0016A540	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceMotionAngularVelocityZ` at `0x02EB65F0` with `0x0086B7E0` and files its clean-up `0x008B92E0`
+0x0016A580	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceMotionLinearAccelerationX` at `0x02EB66F0` with `0x0086B880` and files its clean-up `0x008B9300`
+0x0016A5C0	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceMotionLinearAccelerationY` at `0x02EB67F0` with `0x0086B920` and files its clean-up `0x008B9320`
+0x0016A600	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceMotionLinearAccelerationZ` at `0x02EB68F0` with `0x0086B9C0` and files its clean-up `0x008B9340`
+0x0016A640	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceMotionQuatW` at `0x02EB62F0` with `0x0086BA60` and files its clean-up `0x008B9360`
+0x0016A680	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceMotionQuatX` at `0x02EB5FF0` with `0x0086BB00` and files its clean-up `0x008B9380`
+0x0016A6C0	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceMotionQuatY` at `0x02EB60F0` with `0x0086BBA0` and files its clean-up `0x008B93A0`
+0x0016A700	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceMotionQuatZ` at `0x02EB61F0` with `0x0086BC40` and files its clean-up `0x008B93C0`
+0x0016A780	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceMouseDeltaX` at `0x02EB57F0` with `0x0086BD80` and files its clean-up `0x008B9400`
+0x0016A7C0	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceMouseDeltaY` at `0x02EB58F0` with `0x0086BE20` and files its clean-up `0x008B9420`
+0x0016A800	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceTouchDragX` at `0x02EB5BF0` with `0x0086BEC0` and files its clean-up `0x008B9440`
+0x0016A840	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceTouchDragY` at `0x02EB5CF0` with `0x0086BF60` and files its clean-up `0x008B9460`
+0x0016A880	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceTouchPinch` at `0x02EB5AF0` with `0x0086C000` and files its clean-up `0x008B9480`
+0x0016A8C0	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceTouchRotate` at `0x02EB59F0` with `0x0086C0A0` and files its clean-up `0x008B94A0`
+0x0016A900	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceTouchTwoFingerDragX` at `0x02EB5DF0` with `0x0086C140` and files its clean-up `0x008B94C0`
+0x0016A940	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceTouchTwoFingerDragY` at `0x02EB5EF0` with `0x0086C1E0` and files its clean-up `0x008B94E0`
+0x0016A980	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceVisionTrackerX` at `0x02EB69F0` with `0x0086C280` and files its clean-up `0x008B9500`
+0x0016A9C0	53	at start-up, builds the type record of `Phyre::PInputs::PInputSourceVisionTrackerY` at `0x02EB6AF0` with `0x0086C320` and files its clean-up `0x008B9520`
+0x0016AA40	53	at start-up, builds the type record of `Phyre::PVision::PVisionMoveTracker` at `0x02EB7CD0` with `0x00874B70` and files its clean-up `0x008B97D0`
+0x0016AAC0	53	at start-up, builds the type record of `Phyre::PVision::PVisionTracker` at `0x02EB8060` with `0x00875760` and files its clean-up `0x008B9830`
+0x0016B5E0	32	at start-up, adds the entry `Empty` (`0x01F456C8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BB720`
+0x0016B600	32	at start-up, adds the entry `Key_0` (`0x01F45E68`) to the list of key names with `0x00876C80` and files its clean-up `0x008BB780`
+0x0016B620	32	at start-up, adds the entry `Key_1` (`0x01F45F88`) to the list of key names with `0x00876C80` and files its clean-up `0x008BB7E0`
+0x0016B640	32	at start-up, adds the entry `Key_2` (`0x01F45F68`) to the list of key names with `0x00876C80` and files its clean-up `0x008BB840`
+0x0016B660	32	at start-up, adds the entry `Key_3` (`0x01F45F48`) to the list of key names with `0x00876C80` and files its clean-up `0x008BB8A0`
+0x0016B680	32	at start-up, adds the entry `Key_4` (`0x01F45F28`) to the list of key names with `0x00876C80` and files its clean-up `0x008BB900`
+0x0016B6A0	32	at start-up, adds the entry `Key_5` (`0x01F45F08`) to the list of key names with `0x00876C80` and files its clean-up `0x008BB960`
+0x0016B6C0	32	at start-up, adds the entry `Key_6` (`0x01F45EE8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BB9C0`
+0x0016B6E0	32	at start-up, adds the entry `Key_7` (`0x01F45EC8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBA20`
+0x0016B700	32	at start-up, adds the entry `Key_8` (`0x01F45EA8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBA80`
+0x0016B720	32	at start-up, adds the entry `Key_9` (`0x01F45E88`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBAE0`
+0x0016B740	32	at start-up, adds the entry `Key_A` (`0x01F462C8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBB40`
+0x0016B760	32	at start-up, adds the entry `Key_AccentGrave` (`0x01F456E8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBBA0`
+0x0016B780	32	at start-up, adds the entry `Key_Apostrophe` (`0x01F45B68`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBC00`
+0x0016B7A0	32	at start-up, adds the entry `Key_B` (`0x01F462A8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBC60`
+0x0016B7C0	32	at start-up, adds the entry `Key_Backslash` (`0x01F45BA8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBCC0`
+0x0016B7E0	32	at start-up, adds the entry `Key_Backspace` (`0x01F45C88`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBD20`
+0x0016B800	32	at start-up, adds the entry `Key_C` (`0x01F46288`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBD80`
+0x0016B820	32	at start-up, adds the entry `Key_Comma` (`0x01F45B48`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBDE0`
+0x0016B840	32	at start-up, adds the entry `Key_D` (`0x01F46268`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBE40`
+0x0016B860	32	at start-up, adds the entry `Key_Delete` (`0x01F459C8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBEA0`
+0x0016B880	32	at start-up, adds the entry `Key_Down` (`0x01F45A88`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBF00`
+0x0016B8A0	32	at start-up, adds the entry `Key_E` (`0x01F46248`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBF60`
+0x0016B8C0	32	at start-up, adds the entry `Key_End` (`0x01F45A48`) to the list of key names with `0x00876C80` and files its clean-up `0x008BBFC0`
+0x0016B8E0	32	at start-up, adds the entry `Key_Enter` (`0x01F45CA8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC020`
+0x0016B900	32	at start-up, adds the entry `Key_Equals` (`0x01F45C08`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC080`
+0x0016B920	32	at start-up, adds the entry `Key_Escape` (`0x01F45E48`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC0E0`
+0x0016B940	32	at start-up, adds the entry `Key_F10` (`0x01F45D08`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC140`
+0x0016B960	32	at start-up, adds the entry `Key_F11` (`0x01F45CE8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC1A0`
+0x0016B980	32	at start-up, adds the entry `Key_F12` (`0x01F45CC8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC200`
+0x0016B9A0	32	at start-up, adds the entry `Key_F1` (`0x01F45E28`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC260`
+0x0016B9C0	32	at start-up, adds the entry `Key_F2` (`0x01F45E08`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC2C0`
+0x0016B9E0	32	at start-up, adds the entry `Key_F3` (`0x01F45DE8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC320`
+0x0016BA00	32	at start-up, adds the entry `Key_F4` (`0x01F45DC8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC380`
+0x0016BA20	32	at start-up, adds the entry `Key_F5` (`0x01F45DA8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC3E0`
+0x0016BA40	32	at start-up, adds the entry `Key_F6` (`0x01F45D88`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC440`
+0x0016BA60	32	at start-up, adds the entry `Key_F7` (`0x01F45D68`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC4A0`
+0x0016BA80	32	at start-up, adds the entry `Key_F8` (`0x01F45D48`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC500`
+0x0016BAA0	32	at start-up, adds the entry `Key_F9` (`0x01F45D28`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC560`
+0x0016BAC0	32	at start-up, adds the entry `Key_F` (`0x01F46228`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC5C0`
+0x0016BAE0	32	at start-up, adds the entry `Key_G` (`0x01F46208`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC620`
+0x0016BB00	32	at start-up, adds the entry `Key_H` (`0x01F461E8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC680`
+0x0016BB20	32	at start-up, adds the entry `Key_Home` (`0x01F45A68`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC6E0`
+0x0016BB40	32	at start-up, adds the entry `Key_I` (`0x01F461C8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC740`
+0x0016BB60	32	at start-up, adds the entry `Key_Insert` (`0x01F459E8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC7A0`
+0x0016BB80	32	at start-up, adds the entry `Key_J` (`0x01F461A8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC800`
+0x0016BBA0	32	at start-up, adds the entry `Key_K` (`0x01F46188`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC860`
+0x0016BBC0	32	at start-up, adds the entry `Key_L` (`0x01F46168`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC8C0`
+0x0016BBE0	32	at start-up, adds the entry `Key_LeftBracket` (`0x01F45BE8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC920`
+0x0016BC00	32	at start-up, adds the entry `Key_Left_Alt` (`0x01F45768`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC980`
+0x0016BC20	32	at start-up, adds the entry `Key_Left_Control` (`0x01F457A8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BC9E0`
+0x0016BC40	32	at start-up, adds the entry `Key_Left_Shift` (`0x01F45788`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCA40`
+0x0016BC60	32	at start-up, adds the entry `Key_Left` (`0x01F45AE8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCAA0`
+0x0016BC80	32	at start-up, adds the entry `Key_M` (`0x01F46148`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCB00`
+0x0016BCA0	32	at start-up, adds the entry `Key_Minus` (`0x01F45C28`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCB60`
+0x0016BCC0	32	at start-up, adds the entry `Key_N` (`0x01F46128`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCBC0`
+0x0016BCE0	32	at start-up, adds the entry `Key_Numpad_0` (`0x01F45888`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCC20`
+0x0016BD00	32	at start-up, adds the entry `Key_Numpad_1` (`0x01F459A8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCC80`
+0x0016BD20	32	at start-up, adds the entry `Key_Numpad_2` (`0x01F45988`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCCE0`
+0x0016BD40	32	at start-up, adds the entry `Key_Numpad_3` (`0x01F45968`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCD40`
+0x0016BD60	32	at start-up, adds the entry `Key_Numpad_4` (`0x01F45948`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCDA0`
+0x0016BD80	32	at start-up, adds the entry `Key_Numpad_5` (`0x01F45928`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCE00`
+0x0016BDA0	32	at start-up, adds the entry `Key_Numpad_6` (`0x01F45908`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCE60`
+0x0016BDC0	32	at start-up, adds the entry `Key_Numpad_7` (`0x01F458E8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCEC0`
+0x0016BE00	32	at start-up, adds the entry `Key_Numpad_9` (`0x01F458A8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCF80`
+0x0016BE20	32	at start-up, adds the entry `Key_Numpad_Asterisk` (`0x01F45848`) to the list of key names with `0x00876C80` and files its clean-up `0x008BCFE0`
+0x0016BE40	32	at start-up, adds the entry `Key_Numpad_Enter` (`0x01F457E8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD040`
+0x0016BE60	32	at start-up, adds the entry `Key_Numpad_Minus` (`0x01F45828`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD0A0`
+0x0016BE80	32	at start-up, adds the entry `Key_Numpad_Period` (`0x01F457C8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD100`
+0x0016BEA0	32	at start-up, adds the entry `Key_Numpad_Plus` (`0x01F45808`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD160`
+0x0016BEC0	32	at start-up, adds the entry `Key_Numpad_Slash` (`0x01F45868`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD1C0`
+0x0016BEE0	32	at start-up, adds the entry `Key_O` (`0x01F46108`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD220`
+0x0016BF00	32	at start-up, adds the entry `Key_P` (`0x01F460E8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD280`
+0x0016BF20	32	at start-up, adds the entry `Key_PageDown` (`0x01F45A08`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD2E0`
+0x0016BF40	32	at start-up, adds the entry `Key_PageUp` (`0x01F45A28`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD340`
+0x0016BF60	32	at start-up, adds the entry `Key_Period` (`0x01F45B28`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD3A0`
+0x0016BF80	32	at start-up, adds the entry `Key_Q` (`0x01F460C8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD400`
+0x0016BFA0	32	at start-up, adds the entry `Key_R` (`0x01F460A8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD460`
+0x0016BFC0	32	at start-up, adds the entry `Key_RightBracket` (`0x01F45BC8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD4C0`
+0x0016BFE0	32	at start-up, adds the entry `Key_Right_Alt` (`0x01F45708`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD520`
+0x0016C000	32	at start-up, adds the entry `Key_Right_Control` (`0x01F45748`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD580`
+0x0016C020	32	at start-up, adds the entry `Key_Right_Shift` (`0x01F45728`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD5E0`
+0x0016C040	32	at start-up, adds the entry `Key_Right` (`0x01F45AC8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD640`
+0x0016C060	32	at start-up, adds the entry `Key_S` (`0x01F46088`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD6A0`
+0x0016C080	32	at start-up, adds the entry `Key_Semicolon` (`0x01F45B88`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD700`
+0x0016C0A0	32	at start-up, adds the entry `Key_Slash` (`0x01F45B08`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD760`
+0x0016C0C0	32	at start-up, adds the entry `Key_Space` (`0x01F45C48`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD7C0`
+0x0016C0E0	32	at start-up, adds the entry `Key_T` (`0x01F46068`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD820`
+0x0016C100	32	at start-up, adds the entry `Key_Tab` (`0x01F45C68`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD880`
+0x0016C120	32	at start-up, adds the entry `Key_U` (`0x01F46048`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD8E0`
+0x0016C140	32	at start-up, adds the entry `Key_Up` (`0x01F45AA8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD940`
+0x0016C160	32	at start-up, adds the entry `Key_V` (`0x01F46028`) to the list of key names with `0x00876C80` and files its clean-up `0x008BD9A0`
+0x0016C180	32	at start-up, adds the entry `Key_W` (`0x01F46008`) to the list of key names with `0x00876C80` and files its clean-up `0x008BDA00`
+0x0016C1A0	32	at start-up, adds the entry `Key_X` (`0x01F45FE8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BDA60`
+0x0016C1C0	32	at start-up, adds the entry `Key_Y` (`0x01F45FC8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BDAC0`
+0x0016C1E0	32	at start-up, adds the entry `Key_Z` (`0x01F45FA8`) to the list of key names with `0x00876C80` and files its clean-up `0x008BDB20`
+0x0016C280	64	at start-up, builds the type record of `Phyre::PHierarchy::POctree` at `0x02EB9070` with `0x00877BE0` and files its clean-up `0x008BDD20`
+0x0016C2C0	64	at start-up, builds the type record of `Phyre::PHierarchy::POctreeChildren` at `0x02EB9370` with `0x00877C90` and files its clean-up `0x008BDD40`
+0x0016C300	64	at start-up, builds the type record of `Phyre::PHierarchy::POctreeData` at `0x02EB9170` with `0x00877D40` and files its clean-up `0x008BDD60`
+0x0016C340	64	at start-up, builds the type record of `Phyre::PHierarchy::POctreeWorld` at `0x02EB9270` with `0x00877DF0` and files its clean-up `0x008BDD80`
+0x0016C380	32	at start-up, adds the entry `Button_0` (`0x01F47508`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BDF30`
+0x0016C3A0	32	at start-up, adds the entry `Button_10` (`0x01F47108`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BDF90`
+0x0016C3C0	32	at start-up, adds the entry `Button_11` (`0x01F470A8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BDFF0`
+0x0016C3E0	32	at start-up, adds the entry `Button_12` (`0x01F47048`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE050`
+0x0016C400	32	at start-up, adds the entry `Button_13` (`0x01F47008`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE0B0`
+0x0016C420	32	at start-up, adds the entry `Button_14` (`0x01F46FC8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE110`
+0x0016C440	32	at start-up, adds the entry `Button_15` (`0x01F46F88`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE170`
+0x0016C460	32	at start-up, adds the entry `Button_1` (`0x01F47488`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE1D0`
+0x0016C480	32	at start-up, adds the entry `Button_2` (`0x01F47408`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE230`
+0x0016C4A0	32	at start-up, adds the entry `Button_3` (`0x01F47388`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE290`
+0x0016C4C0	32	at start-up, adds the entry `Button_4` (`0x01F47328`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE2F0`
+0x0016C4E0	32	at start-up, adds the entry `Button_5` (`0x01F472C8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE350`
+0x0016C500	32	at start-up, adds the entry `Button_6` (`0x01F47268`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE3B0`
+0x0016C520	32	at start-up, adds the entry `Button_7` (`0x01F47208`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE410`
+0x0016C540	32	at start-up, adds the entry `Button_8` (`0x01F471A8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE470`
+0x0016C560	32	at start-up, adds the entry `Button_9` (`0x01F47148`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE4D0`
+0x0016C580	32	at start-up, adds the entry `Button_A` (`0x01F47448`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE530`
+0x0016C5A0	32	at start-up, adds the entry `Button_B` (`0x01F473C8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE590`
+0x0016C5C0	32	at start-up, adds the entry `Button_Back` (`0x01F47168`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE5F0`
+0x0016C5E0	32	at start-up, adds the entry `Button_Circle` (`0x01F473E8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE650`
+0x0016C600	32	at start-up, adds the entry `Button_Cross` (`0x01F47468`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE6B0`
+0x0016C620	32	at start-up, adds the entry `Button_Down` (`0x01F46FA8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE710`
+0x0016C640	32	at start-up, adds the entry `Button_L1` (`0x01F47308`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE770`
+0x0016C660	32	at start-up, adds the entry `Button_L2` (`0x01F47248`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE7D0`
+0x0016C680	32	at start-up, adds the entry `Button_L3` (`0x01F470E8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE830`
+0x0016C6A0	32	at start-up, adds the entry `Button_LB` (`0x01F472E8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE890`
+0x0016C6C0	32	at start-up, adds the entry `Button_LS` (`0x01F470C8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE8F0`
+0x0016C6E0	32	at start-up, adds the entry `Button_LT` (`0x01F47228`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE950`
+0x0016C700	32	at start-up, adds the entry `Button_LeftMB` (`0x01F474A8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BE9B0`
+0x0016C720	32	at start-up, adds the entry `Button_Left` (`0x01F46F68`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BEA10`
+0x0016C740	32	at start-up, adds the entry `Button_MiddleMB` (`0x01F47428`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BEA70`
+0x0016C760	32	at start-up, adds the entry `Button_R1` (`0x01F472A8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BEAD0`
+0x0016C780	32	at start-up, adds the entry `Button_R2` (`0x01F471E8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BEB30`
+0x0016C7A0	32	at start-up, adds the entry `Button_R3` (`0x01F47088`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BEB90`
+0x0016C7C0	32	at start-up, adds the entry `Button_RB` (`0x01F47288`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BEBF0`
+0x0016C7E0	32	at start-up, adds the entry `Button_RS` (`0x01F47068`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BEC50`
+0x0016C800	32	at start-up, adds the entry `Button_RT` (`0x01F471C8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BECB0`
+0x0016C820	32	at start-up, adds the entry `Button_RightMB` (`0x01F473A8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BED10`
+0x0016C840	32	at start-up, adds the entry `Button_Right` (`0x01F46FE8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BED70`
+0x0016C860	32	at start-up, adds the entry `Button_Select` (`0x01F47188`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BEDD0`
+0x0016C880	32	at start-up, adds the entry `Button_Square` (`0x01F474E8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BEE30`
+0x0016C8A0	32	at start-up, adds the entry `Button_Start` (`0x01F47128`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BEE90`
+0x0016C8C0	32	at start-up, adds the entry `Button_Triangle` (`0x01F47368`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BEEF0`
+0x0016C8E0	32	at start-up, adds the entry `Button_Up` (`0x01F47028`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BEF50`
+0x0016C900	32	at start-up, adds the entry `Button_X` (`0x01F474C8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BEFB0`
+0x0016C920	32	at start-up, adds the entry `Button_Y` (`0x01F47348`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF010`
+0x0016C940	32	at start-up, adds the entry `Empty` (`0x01F47528`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF070`
+0x0016C960	32	at start-up, adds the entry `Key_0` (`0x01F46AE8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF0D0`
+0x0016C980	32	at start-up, adds the entry `Key_1` (`0x01F46C08`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF130`
+0x0016C9A0	32	at start-up, adds the entry `Key_2` (`0x01F46BE8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF190`
+0x0016C9C0	32	at start-up, adds the entry `Key_3` (`0x01F46BC8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF1F0`
+0x0016C9E0	32	at start-up, adds the entry `Key_4` (`0x01F46BA8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF250`
+0x0016CA00	32	at start-up, adds the entry `Key_5` (`0x01F46B88`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF2B0`
+0x0016CA20	32	at start-up, adds the entry `Key_6` (`0x01F46B68`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF310`
+0x0016CA40	32	at start-up, adds the entry `Key_7` (`0x01F46B48`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF370`
+0x0016CA60	32	at start-up, adds the entry `Key_8` (`0x01F46B28`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF3D0`
+0x0016CA80	32	at start-up, adds the entry `Key_9` (`0x01F46B08`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF430`
+0x0016CAA0	32	at start-up, adds the entry `Key_A` (`0x01F46F48`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF490`
+0x0016CAC0	32	at start-up, adds the entry `Key_AccentGrave` (`0x01F46368`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF4F0`
+0x0016CAE0	32	at start-up, adds the entry `Key_Apostrophe` (`0x01F467E8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF550`
+0x0016CB00	32	at start-up, adds the entry `Key_B` (`0x01F46F28`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF5B0`
+0x0016CB20	32	at start-up, adds the entry `Key_Backslash` (`0x01F46828`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF610`
+0x0016CB40	32	at start-up, adds the entry `Key_Backspace` (`0x01F46908`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF670`
+0x0016CB60	32	at start-up, adds the entry `Key_C` (`0x01F46F08`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF6D0`
+0x0016CB80	32	at start-up, adds the entry `Key_Comma` (`0x01F467C8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF730`
+0x0016CBA0	32	at start-up, adds the entry `Key_D` (`0x01F46EE8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF790`
+0x0016CBC0	32	at start-up, adds the entry `Key_Delete` (`0x01F46648`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF7F0`
+0x0016CBE0	32	at start-up, adds the entry `Key_Down` (`0x01F46708`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF850`
+0x0016CC00	32	at start-up, adds the entry `Key_E` (`0x01F46EC8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF8B0`
+0x0016CC20	32	at start-up, adds the entry `Key_End` (`0x01F466C8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF910`
+0x0016CC40	32	at start-up, adds the entry `Key_Enter` (`0x01F46928`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF970`
+0x0016CC60	32	at start-up, adds the entry `Key_Equals` (`0x01F46888`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BF9D0`
+0x0016CC80	32	at start-up, adds the entry `Key_Escape` (`0x01F46AC8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFA30`
+0x0016CCA0	32	at start-up, adds the entry `Key_F10` (`0x01F46988`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFA90`
+0x0016CCC0	32	at start-up, adds the entry `Key_F11` (`0x01F46968`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFAF0`
+0x0016CCE0	32	at start-up, adds the entry `Key_F12` (`0x01F46948`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFB50`
+0x0016CD00	32	at start-up, adds the entry `Key_F1` (`0x01F46AA8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFBB0`
+0x0016CD20	32	at start-up, adds the entry `Key_F2` (`0x01F46A88`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFC10`
+0x0016CD40	32	at start-up, adds the entry `Key_F3` (`0x01F46A68`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFC70`
+0x0016CD60	32	at start-up, adds the entry `Key_F4` (`0x01F46A48`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFCD0`
+0x0016CD80	32	at start-up, adds the entry `Key_F5` (`0x01F46A28`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFD30`
+0x0016CDA0	32	at start-up, adds the entry `Key_F6` (`0x01F46A08`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFD90`
+0x0016CDC0	32	at start-up, adds the entry `Key_F7` (`0x01F469E8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFDF0`
+0x0016CDE0	32	at start-up, adds the entry `Key_F8` (`0x01F469C8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFE50`
+0x0016CE00	32	at start-up, adds the entry `Key_F9` (`0x01F469A8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFEB0`
+0x0016CE20	32	at start-up, adds the entry `Key_F` (`0x01F46EA8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFF10`
+0x0016CE40	32	at start-up, adds the entry `Key_G` (`0x01F46E88`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFF70`
+0x0016CE60	32	at start-up, adds the entry `Key_H` (`0x01F46E68`) to the list of input channel names with `0x00879570` and files its clean-up `0x008BFFD0`
+0x0016CE80	32	at start-up, adds the entry `Key_Home` (`0x01F466E8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0030`
+0x0016CEA0	32	at start-up, adds the entry `Key_I` (`0x01F46E48`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0090`
+0x0016CEC0	32	at start-up, adds the entry `Key_Insert` (`0x01F46668`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C00F0`
+0x0016CEE0	32	at start-up, adds the entry `Key_J` (`0x01F46E28`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0150`
+0x0016CF00	32	at start-up, adds the entry `Key_K` (`0x01F46E08`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C01B0`
+0x0016CF20	32	at start-up, adds the entry `Key_L` (`0x01F46DE8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0210`
+0x0016CF40	32	at start-up, adds the entry `Key_LeftBracket` (`0x01F46868`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0270`
+0x0016CF60	32	at start-up, adds the entry `Key_Left_Alt` (`0x01F463E8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C02D0`
+0x0016CF80	32	at start-up, adds the entry `Key_Left_Control` (`0x01F46428`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0330`
+0x0016CFA0	32	at start-up, adds the entry `Key_Left_Shift` (`0x01F46408`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0390`
+0x0016CFC0	32	at start-up, adds the entry `Key_Left` (`0x01F46768`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C03F0`
+0x0016CFE0	32	at start-up, adds the entry `Key_M` (`0x01F46DC8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0450`
+0x0016D000	32	at start-up, adds the entry `Key_Minus` (`0x01F468A8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C04B0`
+0x0016D020	32	at start-up, adds the entry `Key_N` (`0x01F46DA8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0510`
+0x0016D040	32	at start-up, adds the entry `Key_Numpad_0` (`0x01F46508`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0570`
+0x0016D060	32	at start-up, adds the entry `Key_Numpad_1` (`0x01F46628`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C05D0`
+0x0016D080	32	at start-up, adds the entry `Key_Numpad_2` (`0x01F46608`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0630`
+0x0016D0A0	32	at start-up, adds the entry `Key_Numpad_3` (`0x01F465E8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0690`
+0x0016D0C0	32	at start-up, adds the entry `Key_Numpad_4` (`0x01F465C8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C06F0`
+0x0016D0E0	32	at start-up, adds the entry `Key_Numpad_5` (`0x01F465A8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0750`
+0x0016D100	32	at start-up, adds the entry `Key_Numpad_6` (`0x01F46588`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C07B0`
+0x0016D120	32	at start-up, adds the entry `Key_Numpad_7` (`0x01F46568`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0810`
+0x0016D140	32	at start-up, adds the entry `Key_Numpad_8` (`0x01F46548`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0870`
+0x0016D160	32	at start-up, adds the entry `Key_Numpad_9` (`0x01F46528`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C08D0`
+0x0016D180	32	at start-up, adds the entry `Key_Numpad_Asterisk` (`0x01F464C8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0930`
+0x0016D1A0	32	at start-up, adds the entry `Key_Numpad_Enter` (`0x01F46468`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0990`
+0x0016D1C0	32	at start-up, adds the entry `Key_Numpad_Minus` (`0x01F464A8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C09F0`
+0x0016D1E0	32	at start-up, adds the entry `Key_Numpad_Period` (`0x01F46448`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0A50`
+0x0016D200	32	at start-up, adds the entry `Key_Numpad_Plus` (`0x01F46488`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0AB0`
+0x0016D220	32	at start-up, adds the entry `Key_Numpad_Slash` (`0x01F464E8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0B10`
+0x0016D240	32	at start-up, adds the entry `Key_O` (`0x01F46D88`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0B70`
+0x0016D260	32	at start-up, adds the entry `Key_P` (`0x01F46D68`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0BD0`
+0x0016D280	32	at start-up, adds the entry `Key_PageDown` (`0x01F46688`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0C30`
+0x0016D2A0	32	at start-up, adds the entry `Key_PageUp` (`0x01F466A8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0C90`
+0x0016D2C0	32	at start-up, adds the entry `Key_Period` (`0x01F467A8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0CF0`
+0x0016D2E0	32	at start-up, adds the entry `Key_Q` (`0x01F46D48`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0D50`
+0x0016D300	32	at start-up, adds the entry `Key_R` (`0x01F46D28`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0DB0`
+0x0016D320	32	at start-up, adds the entry `Key_RightBracket` (`0x01F46848`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0E10`
+0x0016D340	32	at start-up, adds the entry `Key_Right_Alt` (`0x01F46388`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0E70`
+0x0016D360	32	at start-up, adds the entry `Key_Right_Control` (`0x01F463C8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0ED0`
+0x0016D380	32	at start-up, adds the entry `Key_Right_Shift` (`0x01F463A8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0F30`
+0x0016D3A0	32	at start-up, adds the entry `Key_Right` (`0x01F46748`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0F90`
+0x0016D3C0	32	at start-up, adds the entry `Key_S` (`0x01F46D08`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C0FF0`
+0x0016D3E0	32	at start-up, adds the entry `Key_Semicolon` (`0x01F46808`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C1050`
+0x0016D400	32	at start-up, adds the entry `Key_Slash` (`0x01F46788`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C10B0`
+0x0016D420	32	at start-up, adds the entry `Key_Space` (`0x01F468C8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C1110`
+0x0016D440	32	at start-up, adds the entry `Key_T` (`0x01F46CE8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C1170`
+0x0016D460	32	at start-up, adds the entry `Key_Tab` (`0x01F468E8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C11D0`
+0x0016D480	32	at start-up, adds the entry `Key_U` (`0x01F46CC8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C1230`
+0x0016D4A0	32	at start-up, adds the entry `Key_Up` (`0x01F46728`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C1290`
+0x0016D4C0	32	at start-up, adds the entry `Key_V` (`0x01F46CA8`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C12F0`
+0x0016D4E0	32	at start-up, adds the entry `Key_W` (`0x01F46C88`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C1350`
+0x0016D500	32	at start-up, adds the entry `Key_X` (`0x01F46C68`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C13B0`
+0x0016D520	32	at start-up, adds the entry `Key_Y` (`0x01F46C48`) to the list of input channel names with `0x00879570` and files its clean-up `0x008C1410`
+0x0016D560	53	at start-up, builds the type record of `Phyre::PGame::PGameConfig` at `0x02EB9E60` with `0x00879A30` and files its clean-up `0x008C14E0`
+0x0017D900	36	returns byte `+0x10E0` of the settings object of `0x001D50D0`, 0 when there is none
+0x0017E470	20	returns the dword `+0x10DC` of the settings object of `0x001D50D0`
+0x0017F610	60	hands a value to the object of `0x001AD440` and stores it at `+0xD08` of the settings object of `0x001D50D0`, each only when it exists
+0x00185800	66	deleting destructor of `Phyre::PCameraProjection`: frees the object when the lowest bit of the flags is set
+0x00185850	66	deleting destructor of `Phyre::PCameraProjection`: frees the object when the lowest bit of the flags is set
+0x00185DA0	161	sets the target table entry `+0xB08 + n * 8` as the draw target and clears its colour with the depth value 1.0
+0x00185E50	351	copies the camera matrix `+0xC0` of the object of `0x0018A620` as a view matrix: the first, second and third rows turned round, the signs of two axes changed, the last column 0, 0, 0, 1.0
+0x001863F0	30	adds an `EnableMsaaObj` step (`0x0018BD30`) to the step list of `0x0018CA40`
+0x00186990	72	returns the target `+0xB48 + n * 8`, or the next one when `+0xDBB` is set and `0x0017F280` answers non-zero
+0x0018BA20	144	makes a drawing step `CopyFrontBufferForChrRefraction` (`0x001F1870`), adds it to the list of steps in its first argument and to the list of `0x0018B4E0` with `0x0018AFF0`
+0x0018BAB0	180	makes a drawing step `CopyFrontBufferForVFXObj` (`0x001F18A0`), adds it to the list of steps in its first argument and to the list of `0x0018B4E0` with `0x0018AFF0`
+0x0018BD30	150	makes a drawing step `EnableMsaaObj` (`0x001F1980`), adds it to the list of steps in its first argument and to the list of `0x0018B4E0` with `0x0018AFF0`
+0x0018C160	150	makes a drawing step `RazorMarkerPushObj` (`0x001F1C30`), adds it to the list of steps in its first argument and to the list of `0x0018B4E0` with `0x0018AFF0`
+0x0018C330	144	makes a drawing step `GaussianFilterObj` (`0x001F1A90`), adds it to the list of steps in its first argument and to the list of `0x0018B4E0` with `0x0018AFF0`
+0x0018C4F0	144	makes a drawing step `RenderMonsterGalleryChara` (`0x001F1D60`), adds it to the list of steps in its first argument and to the list of `0x0018B4E0` with `0x0018AFF0`
+0x0018C6B0	139	makes a drawing step `Ps2DofObj` (`0x001F1BD0`), adds it to the list of steps in its first argument and to the list of `0x0018B4E0` with `0x0018AFF0`
+0x0018C7D0	144	makes a drawing step `RenderSSSObj` (`0x001F1DC0`), adds it to the list of steps in its first argument and to the list of `0x0018B4E0` with `0x0018AFF0`
+0x0018C860	144	makes a drawing step `VideoObj` (`0x001F1F00`), adds it to the list of steps in its first argument and to the list of `0x0018B4E0` with `0x0018AFF0`
+0x0018CC60	143	makes a drawing step `SetScreenIndexToPostProcessManagerObj` (`0x001F1ED0`) with a screen number, adds it to the list of steps in its first argument and to the list of `0x0018B4E0` with `0x0018AFF0`
+0x0018D130	43	deleting destructor of `Phyre::PRendering::PMaterialSelectorBase`: frees the object when the lowest bit of the flags is set
+0x0018D340	164	finds in the mesh list of entry `+0x218 + n * 8` the first piece of the type at `0x02CB6780` that holds data and returns its address, 0 when none
+0x00193F90	595	makes two small look-up textures: 160 x 560 with two bytes a dot from `0x008C70B0`, and 64 x 16 from `0x008C6CB0`; both go to `+0x208` and `+0x210`
+0x00194A00	38	stores three dwords at `+0x18C`, `+0x190` and `+0x194` and clears byte `+0x188`
+0x00195518	12	moves the object address back by the offset stored before it and runs the deleting destructor `0x00195570`
+0x00195524	12	moves the object address back by the offset stored before it and runs the deleting destructor `0x001955B0`
+0x001955F0	43	deleting destructor of `InputManager`: frees the object when the lowest bit of the flags is set
+0x00197980	7	passes its second argument to `0x00197990`
+0x00198F60	81	flushes a wide-character file stream: writes the last piece by slot `+0x18`, then `fflush`; -1 on an error
+0x00199320	99	next wide character of a stream without taking it: from the buffer, or by slots `+0x38` and `+0x20`
+0x0019A1A0	249	loop of a worker thread: every 5 ms takes the first entry from its list under a lock, works on it and frees the list node, until byte `+0x154` is cleared
+0x0019A3E0	105	ends the array of 0x98-byte records at `+0x10` (each by `0x0019A450`), frees it and closes the file handle
+0x0019A450	156	frees the three buffers at `+0x08`, `+0x10` and `+0x18` with their 0x18-byte heads
+0x0019B4E8	12	moves the object address back by the offset stored before it and runs the deleting destructor `0x0019B540`
+0x0019B500	52	deleting destructor: runs `0x0019B400`, then frees the object when the lowest bit of the flags is set
+0x0019B800	20	locks the C file at `+0x80` of a file stream, when there is one
+0x0019B8A0	20	unlocks the C file at `+0x80` of a file stream, when there is one
+0x0019C0E0	67	flushes a file stream of bytes: writes the last piece by slot `+0x18`, then `fflush`; -1 on an error
+0x0019C490	103	next byte of a stream without taking it: from the buffer, or by slots `+0x38` and `+0x20`
+0x0019CD40	155	sets the number of elements of a vector of 0x18-byte elements; new ones are zero
+0x0019DA80	73	destructor of three containers at `+0x00`, `+0x20` and `+0x58`; leaves the lock at `+0x90` first when byte `+0xB8` is set
+0x0019DD30	85	container clean-up: gives the memory back to the container's allocator; elements of 0x118 bytes
+0x0019DF00	144	deleting destructor of `AssetListManager`: ends its lock and its four containers, then frees 0x188 bytes when the lowest bit of the flags is set
+0x0019EF90	196	puts a finished load group back: clears the marks of each asset in it, moves the assets to the list at `+0xC8`, empties the group and moves it to the list at `+0x08`
+0x0019F190	184	copies a range of 0x140-byte elements forward and returns the end of the copy
+0x0019F780	93	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x0019F870	86	container clean-up: gives the memory back to the container's allocator; elements of 0x140 bytes
+0x0019F8D0	86	container clean-up: gives the memory back to the container's allocator; elements of 0x18 bytes
+0x0019F9F0	82	deleting destructor: runs `0x0019F930`, then frees the object of 0x140228 bytes when the lowest bit of the flags is set
+0x001A2A90	115	container clean-up: goes through the elements, ends each with `0x001A48C0` and gives the memory back to the container's allocator
+0x001A2B10	115	container clean-up: goes through the elements, ends each with `0x001A48C0` and gives the memory back to the container's allocator
+0x001A2E10	58	container clean-up: gives the memory back to the container's allocator
+0x001A3220	337	map: insert, nothing is added when the key is there, nodes of 0x28 bytes, keyed by a signed number
+0x001A34F0	350	map: insert with a place given first, nodes of 0x38 bytes, keyed by a signed number
+0x001A3650	366	map: insert, nothing is added when the key is there, nodes of 0x38 bytes, keyed by a signed number
+0x001A3930	342	map: insert, nothing is added when the key is there, nodes of 0x28 bytes, keyed by a signed number
+0x001A3A90	330	map: insert with a place given first, nodes of 0x28 bytes, keyed by a signed number
+0x001A3BE0	387	map: insert, nothing is added when the key is there, nodes of 0x88 bytes, keyed by a key
+0x001A3D70	412	map: insert with a place given first, nodes of 0x88 bytes, keyed by a signed number
+0x001A3F10	404	map: insert, nothing is added when the key is there, keyed by a text of any length
+0x001A4390	161	map: puts a new node at a found place, nodes of 0x38 bytes, keyed by a signed number
+0x001A4440	165	map: puts a new node at a found place, nodes of 0x38 bytes, keyed by a signed number
+0x001A44F0	155	map: puts a new node at a found place, nodes of 0x28 bytes, keyed by a signed number
+0x001A4590	179	map: puts a new node at a found place, nodes of 0x88 bytes, keyed by a signed number
+0x001A94F0	198	grows a vector of 4-byte elements to a wanted size
+0x001AAEE0	52	container clean-up: gives the memory back to the container's allocator
+0x001AB2C0	137	makes a map node of 0x48 bytes from a text key and an 8-byte value
+0x001AB3D0	404	map: insert, nothing is added when the key is there, keyed by a text of any length
+0x001AD960	330	moves a range of 0x40-byte elements, each with a map inside, to a later place, last element first
+0x001ADAB0	127	makes copies of a range of 0x40-byte elements in free memory, each with its map (`0x0021A920`)
+0x001AE070	73	destructor of three containers at `+0x00`, `+0x20` and `+0x58`; leaves the lock at `+0x90` first when byte `+0xB8` is set
+0x001AE130	58	container clean-up: gives the memory back to the container's allocator
+0x001AE380	86	container clean-up: gives the memory back to the container's allocator; elements of 0x30 bytes
+0x001AE3E0	104	container clean-up: goes through the elements, ends each with `0x001FB460` and gives the memory back to the container's allocator
+0x001AE4B0	148	copies a map: makes a new tree from the other's nodes (`0x001AE6B0`) and sets the first node, the last node and the count
+0x001AE7C0	137	makes a map node of 0x48 bytes from a number key and a text value
+0x001AE850	344	map: insert, nothing is added when the key is there, nodes of 0x30 bytes, keyed by a signed number
+0x001B00E0	17	clears the two camera addresses `+0x2108` and `+0x2110`
+0x001B0FB0	284	gives the two camera addresses for a view: those at `+0x2108` and `+0x2110` when both are set, else those of the entry found by number in the map at `+0x2200`
+0x001B15A0	116	finds the entry of the current map number (`0x001B1440`) in the map at `+0x2200` and returns what `0x006B5C60` gives for it, 0 when there is none
+0x001B1F70	16	stores a whole number as a float at `+0x3A90`
+0x001B1FD0	12	stores whether a number is non-zero in byte `+0x3A98`
+0x001B3290	130	moves a range of 0x38-byte elements, each with a text, to a later place, last element first
+0x001B33A0	220	moves a range of 0x38-byte elements into free memory; the texts are taken over, not copied
+0x001B3480	180	makes n copies of a 0x38-byte element with its text in free memory
+0x001B3B50	73	destructor of three containers at `+0x00`, `+0x20` and `+0x58`; leaves the lock at `+0x90` first when byte `+0xB8` is set
+0x001B3D90	173	container clean-up: frees the text of each 0x38-byte element and gives the memory back to the container's allocator
+0x001B3E80	689	puts n copies of a text at a place in a vector of texts; the vector grows to the larger of its double size and the new size
+0x001B6FD0	69	empties an array that owns its elements: ends them with `0x001B70E0` when it owns them, then sets the count and the address to 0
+0x001B7070	60	frees an array of plain data when it owns it and sets the count and the address to 0
+0x001B70E0	130	frees the inner array of each of n 0x48-byte records, then the records
+0x001B7D50	393	draws the film grain and tone step for one view: chooses the target by the mode at `+0x04`, clears it, sets the shader values and draws the full-screen rectangle
+0x001B8600	523	moves a range of 0x2A8-byte model records, each with a map inside, to a later place, last record first
+0x001B8810	311	copies a range of 0x2A8-byte model records, each with its map and its 32 matrix rows
+0x001B9520	73	destructor of three containers at `+0x00`, `+0x20` and `+0x58`; leaves the lock at `+0x90` first when byte `+0xB8` is set
+0x001B9570	93	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x001B9870	151	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x001B9AF0	142	deleting destructor of `ChrModel`: clears its eight addresses and its map, then frees 0x2A8 bytes when the lowest bit of the flags is set
+0x001B9B80	247	copies a map tree with nodes of 0x58 bytes, side by side and going down
+0x001B9C80	110	copies one map node of 0x58 bytes and hangs it below the given parent
+0x001B9CF0	137	makes a map node of 0x48 bytes from a text key and an 8-byte value
+0x001B9D80	337	map: insert, nothing is added when the key is there, nodes of 0x28 bytes, keyed by a signed number
+0x001B9EE0	412	map: insert, nothing is added when the key is there, nodes of 0x58 bytes, keyed by a signed number
+0x001BA080	391	map: insert with a place given first, nodes of 0x58 bytes, keyed by a signed number
+0x001BA210	404	map: insert, nothing is added when the key is there, keyed by a text of any length
+0x001BA3B0	184	map: puts a new node at a found place, nodes of 0x58 bytes, keyed by a signed number
+0x001BC8C0	138	adds copies of a range of 0x20-byte list elements before a place in a list
+0x001BCCB0	93	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x001BCD10	93	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x001BCD90	93	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x001BD040	359	map: insert, nothing is added when the key is there, nodes of 0x40 bytes, keyed by a key
+0x001BD1B0	391	map: insert with a place given first, nodes of 0x40 bytes, keyed by a signed number
+0x001BD340	167	map: puts a new node at a found place, nodes of 0x40 bytes, keyed by a signed number
+0x001BEA90	135	makes a map node of 0x48 bytes from a text key and a 4-byte value
+0x001BEB20	137	makes a map node of 0x48 bytes from a text key and an 8-byte value
+0x001BEBB0	404	map: insert, nothing is added when the key is there, keyed by a text of any length
+0x001BED50	404	map: insert, nothing is added when the key is there, keyed by a text of any length
+0x001C0EB0	100	container clean-up: gives the memory back to the container's allocator
+0x001C2020	69	empties an array that owns its elements: ends them with `0x001C2720` when it owns them, then sets the count and the address to 0
+0x001C3600	161	copies a vector of 0x10-byte elements
+0x001D97A0	93	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x001D9800	93	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x001D9860	93	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x001D98C0	93	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x001DCEB0	402	finds the display mode of the chosen screen whose size fits the wanted window (`AdjustWindowRect` gives the frame) and stores it
+0x001DE384	12	moves the object address back by the offset stored before it and runs the deleting destructor `0x001DE3B0`
+0x001DE390	12	moves the object address back by the offset stored before it and runs the deleting destructor `0x001DE400`
+0x001DE39C	12	moves the object address back by the offset stored before it and runs the deleting destructor `0x001DE4A0`
+0x001DFA80	611	writes a byte past the end of a text stream's buffer: the buffer grows by half its size, at least 0x20 bytes
+0x001DFCF0	77	puts a byte back in a text stream
+0x001DFE20	404	moves the read or write place of a text stream by an offset from the start, the present place or the end
+0x001DFFC0	266	sets the read or write place of a text stream to a stored place
+0x001E0A40	40	asks the pad object of `0x00198790` for the value of `0x001976E0`, 0 when there is no pad object
+0x001E0A70	40	asks the pad object of `0x00198790` for the value of `0x001976F0`, 0 when there is no pad object
+0x001E1190	52	deleting destructor: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001E11D0	52	deleting destructor: runs `0x00212C50`, then frees the object when the lowest bit of the flags is set
+0x001E12C0	166	copies a range of 0x220-byte elements forward and returns the end of the copy
+0x001E1490	144	makes n copies of a 0x220-byte element in free memory
+0x001E1B20	85	container clean-up: gives the memory back to the container's allocator; elements of 0x220 bytes
+0x001E1B80	149	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x001E1C60	47	container clean-up: gives the memory back to the container's allocator
+0x001E5430	262	switches the box effect of a map part on or off and stores its size, colour and place at `+0x178` to `+0x1A4`
+0x001E6400	128	scroll factor of a text line: half of the width / (end - start); the line's own height is used in place of the width when it is not 0; the place starts at 0 and the size at 1.0
+0x001E6AB0	945	sets the start pose of a model from its bone table: unit matrices, then the bones' places, turns and sizes one below the other
+0x001E6F50	128	makes a vector of 0x3C-byte elements from a range
+0x001E7770	346	map: insert, nothing is added when the key is there, nodes of 0x30 bytes, keyed by a key
+0x001E7C90	156	map: puts a new node at a found place, nodes of 0x30 bytes, keyed by an 8-byte number
+0x001EA6C0	174	gives an array of records its new memory, sets the name of the element at n and ends the old elements
+0x001EA770	183	joins the texts of an array with a separator into the text at `+0x40`
+0x001EA990	242	puts the same start text in front of each text of an array
+0x001EAAB0	369	moves the place `+0x88` by the speed `+0xD8` for n frames, copies the present values to the last ones and works out the new ones
+0x001EBB30	34	sends the place `+0x144` with the weight 1.0 to slot `+0x40` of an object, when there is one
+0x001EBD70	62	fills the draw entry at `+0x20` from the texture at `+0x278`: 8 levels, values 255.0 and -31.875, and marks it as ready
+0x001EE410	447	adds a named entry to a parameter set: finds or makes the entry, gives it the name and the value
+0x001EF4B0	66	deleting destructor of `Phyre::PCameraProjection`: frees the object when the lowest bit of the flags is set
+0x001F1F60	62	deleting destructor of `AmbientOcclusionObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F1FA0	62	deleting destructor of `ApplyJsonForCutSceneObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F1FE0	62	deleting destructor of `BegineScene0Obj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2020	62	deleting destructor of `BegineSceneObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2060	62	deleting destructor of `CopyBufferObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F20A0	62	deleting destructor of `CopyDepthBufferObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F20E0	62	deleting destructor of `CopyFrontBufferForChrRefraction`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2120	62	deleting destructor of `CopyFrontBufferForVFXObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2160	62	deleting destructor of `CopyFrontBufferForWaterRefraction`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F21A0	62	deleting destructor of `DisableMsaaObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F21E0	62	deleting destructor of `EnableDofObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2220	62	deleting destructor of `EnableMsaaObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2260	62	deleting destructor of `EndScene0Obj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F22A0	62	deleting destructor of `EndSceneObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F22E0	62	deleting destructor of `FastClearObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2320	62	deleting destructor of `GaussianFilterObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2360	62	deleting destructor of `GiResetDefaultRenderTargetObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F23A0	62	deleting destructor of `GiResetRenderTargetObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F23E0	62	deleting destructor of `MaskBorderObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2420	62	deleting destructor of `MonsterGallerySoftParticleEnable`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2460	62	deleting destructor of `PostProcessObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F24A0	62	deleting destructor of `Ps2DofObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F24E0	62	deleting destructor of `RazorMarkerPopObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2520	79	deleting destructor of `RazorMarkerPushObj`: frees its text, then 0x20 bytes when the lowest bit of the flags is set
+0x001F2570	62	deleting destructor of `ReadPresetDofForCutSceneObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F25B0	62	deleting destructor of `RenderAfterWaterObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F25F0	62	deleting destructor of `RenderMapOpaqueObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2630	62	deleting destructor of `RenderMonsterGalleryChara`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2670	62	deleting destructor of `RenderOpaqueObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F26B0	62	deleting destructor of `RenderSSSObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F26F0	62	deleting destructor of `SetDofObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2730	62	deleting destructor of `SetPrimIdEnableObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2770	62	deleting destructor of `SetRendererCameraObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F27B0	62	deleting destructor of `SetScreenIndexToPostProcessManagerObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F27F0	62	deleting destructor of `VideoObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F2830	62	deleting destructor of `ZBufferObj`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F29D0	14	drawing step: sets the anti-alias mode to byte `+0x18`
+0x001F2A20	323	drawing step `CopyBufferObj`: copies the target at `+0x18` to its partner, for the first or the second picture buffer
+0x001F2B70	220	drawing step `CopyDepthBufferObj`: copies the depth target to the target at `+0x18`
+0x001F2C50	233	drawing step: when byte `+0x230` of the object of `0x001BC000` is set, copies the scene to the target the refraction of characters reads
+0x001F2D40	252	drawing step: copies the front target n (`+0x1C`) or the scene target to the target the effects read
+0x001F2E40	226	drawing step: when the map has water, copies the scene to the target the water reads
+0x001F2F30	21	drawing step: runs `0x00186130` of the target object
+0x001F2F70	31	drawing step: hands byte `+0x18` to `0x00186410` of the target object
+0x001F2F90	14	drawing step: sets the draw mode to the dword `+0x18` with `0x00600A60`
+0x001F2FA0	13	drawing step: sets the draw mode 3 with `0x00600A60`
+0x001F34F0	16	drawing step: opens a named section of the graphics profiler with the text at `+0x18`
+0x001F3910	22	drawing step: sets one number (`+0x18`) as the area to draw in with `0x005FEA50`
+0x001F3930	122	drawing step: sets the camera at `+0x18`, or the one of the photo view when that is on, and hands byte `+0x20` to `0x00189560`
+0x001F39E0	30	drawing step: runs `0x001B7D50` of the object of `0x001B7F20`
+0x001F49A0	52	deleting destructor: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x001F4A40	52	deleting destructor: runs `0x00215310`, then frees the object when the lowest bit of the flags is set
+0x001F4B30	195	makes copies of a range of 0x318-byte elements in free memory
+0x001F5080	88	container clean-up: gives the memory back to the container's allocator
+0x001F50E0	85	container clean-up: gives the memory back to the container's allocator; elements of 0x24 bytes
+0x001F5140	149	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x001F5330	698	puts one 0x318-byte element at a place in a vector; the vector grows to its double size when full
+0x001F55F0	495	puts one 0x24-byte element at a place in a vector; the vector grows to its double size when full
+0x001FB5C0	156	map: puts a new node at a found place, nodes of 0x30 bytes, keyed by a signed number
+0x001FB660	188	destructor of a texture set: frees the main texture and each texture of the map, then the map
+0x001FB8A0	62	deleting destructor of `DynGeoTextureInstance`: runs `0x00215380`, then frees the object when the lowest bit of the flags is set
+0x001FB8E0	161	draws a picture: sets its area (`+0x1E0` to `+0x1F0`), draws it with `0x00215440` and sets the area back to the whole target
+0x001FB990	191	draws a text or picture with places given for 1920 x 1080 or 512 x 448: the scale is chosen by `0x001B1620` and byte `+0x3A98`
+0x001FBA50	192	as `0x001FB990` with one place and one colour
+0x001FBB10	45	stores five dwords, the area and depth of a picture, at `+0x1E0` to `+0x1F0`
+0x001FBB70	62	deleting destructor of `DynGeo3DInstance`: runs `0x00215380`, then frees the object when the lowest bit of the flags is set
+0x001FBBB0	39	passes four numbers of a record to `0x001FBBF0`
+0x001FBBE0	5	goes on in `0x001FBBF0`, which turns the area of the present quad (x, y, width, height) by the view matrix of the camera (`0x001B0FA0`)
+0x001FC3A0	115	container clean-up: goes through the elements, ends each with `0x001FDA60` and gives the memory back to the container's allocator
+0x001FC890	342	map: insert, nothing is added when the key is there, nodes of 0x28 bytes, keyed by a signed number
+0x001FC9F0	330	map: insert with a place given first, nodes of 0x28 bytes, keyed by a signed number
+0x001FCB40	404	map: insert, nothing is added when the key is there, nodes of 0x60 bytes, keyed by a signed number
+0x001FCCE0	412	map: insert with a place given first, nodes of 0x60 bytes, keyed by a signed number
+0x001FCE80	390	map: insert, nothing is added when the key is there, nodes of 0x48 bytes, keyed by a signed number
+0x001FD4B0	155	map: puts a new node at a found place, nodes of 0x28 bytes, keyed by a signed number
+0x001FD550	178	map: puts a new node at a found place, nodes of 0x60 bytes, keyed by a signed number
+0x001FD610	176	map: puts a new node at a found place, nodes of 0x48 bytes, keyed by a signed number
+0x001FE0E0	99	gets memory for n 0x10-byte elements and copies a range into it
+0x001FE320	389	copies a range of tagged values: by the tag the new value is a map, a number, a text or a list; the old value is freed first
+0x001FE570	100	copies a pair of a text and a tagged value
+0x001FE5E0	201	copies a map from texts to tagged values into a new map
+0x001FE9B0	73	container clean-up: gives the memory back to the container's allocator
+0x001FEA20	183	sets a map from texts to tagged values equal to another: the old tree is freed first
+0x001FEAE0	327	sets a vector of tagged values equal to another
+0x001FF990	280	copies a map tree with nodes of 0x50 bytes (text to tagged value)
+0x001FFAB0	119	copies one map node of 0x50 bytes (text to tagged value) and hangs it below the given parent
+0x001FFB30	528	map: insert, nothing is added when the key is there, nodes of 0x50 bytes, keyed by a text
+0x00200090	174	map: puts a new node at a found place, nodes of 0x50 bytes, keyed by a key
+0x00200BC0	18	changes the format flags at `+0x18`: takes out the two bits 0x600 and sets 0x800 (whole numbers in base 16), and returns the object
+0x00201690	37	writes one character to a text stream over a C file: the end mark goes to slot `+0x68`, any other to `0x00216540`; -1 when there is no file
+0x00204AF0	52	deleting destructor: runs `0x002043A0`, then frees the object when the lowest bit of the flags is set
+0x00204BD0	52	deleting destructor: runs `0x002045E0`, then frees the object when the lowest bit of the flags is set
+0x00204C10	43	deleting destructor of `std::_Node_base`: frees the object when the lowest bit of the flags is set
+0x00204C40	43	deleting destructor of `std::_Node_base`: frees the object when the lowest bit of the flags is set
+0x00204C70	52	deleting destructor: runs `0x00204660`, then frees the object when the lowest bit of the flags is set
+0x00204CB0	43	deleting destructor of `std::_Node_base`: frees the object when the lowest bit of the flags is set
+0x00204CE0	43	deleting destructor of `std::_Node_base`: frees the object when the lowest bit of the flags is set
+0x0020AE70	151	grows the list of record numbers of the present depth level until it holds the wanted count; new entries are 0
+0x0020AFE0	32	calls slot `+0x20` of an object and returns its second argument
+0x0020B590	86	container clean-up: gives the memory back to the container's allocator; elements of 0x18 bytes
+0x0020BA70	156	map: puts a new node at a found place, nodes of 0x30 bytes, keyed by a signed number
+0x002106E0	43	deleting destructor of `SQEX::Sd::Driver::SeadCallback`: frees the object when the lowest bit of the flags is set
+0x00210930	36	returns 1 when the dword `+0x38` of the sound manager is not 0 and `0x002287A0` answers non-zero
+0x00210B70	105	plays a sound by number: first from the sounds of the bank object at `+0x08` (`0x0021B540`), then from the one at `+0x10` (`0x00219E30`); with a second argument of 0 the sign bit is added to the fourth
+0x00211970	93	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x00211B60	82	deleting destructor: runs `0x00211AC0`, then frees the object of 0x158 bytes when the lowest bit of the flags is set
+0x00212760	109	container clean-up: goes through the elements, ends each with `0x002218D0` and gives the memory back to the container's allocator
+0x002127D0	52	deleting destructor: runs `0x00212760`, then frees the object when the lowest bit of the flags is set
+0x00212810	80	adds an 8-byte value at the end of a list
+0x00212C90	43	deleting destructor of `RenderObject`: frees the object when the lowest bit of the flags is set
+0x00212DA0	62	deleting destructor of `FontBorderOrderedObject`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x00212DE0	62	deleting destructor of `FontBorderOrderedObject`: runs `0x00212CE0`, then frees the object when the lowest bit of the flags is set
+0x00213110	43	deleting destructor of `DynGeoFontTextInstance`: frees the object when the lowest bit of the flags is set
+0x00213AA0	43	deleting destructor of `DynGeoFontTextSpecialInstance`: frees the object when the lowest bit of the flags is set
+0x00213AD0	43	deleting destructor of `DynGeoFontTextSpecialInstance`: frees the object when the lowest bit of the flags is set
+0x00213B00	43	deleting destructor of `DynGeoFontTextSpecialInstance`: frees the object when the lowest bit of the flags is set
+0x00215390	43	deleting destructor of `DynGeoUIInstance`: frees the object when the lowest bit of the flags is set
+0x00215440	845	draws the quads of a two-dimensional draw object: sets blend, depth, cull and shader values, then sends the 0x30-byte quads in groups of up to 480
+0x00215790	48	stores the number of quads and gets frame memory of 0x30 bytes for each
+0x002157C0	235	sets the colour of the present quad from a primitive: each of the four values = colour x base colour / 128 / 128
+0x002158B0	234	sets the colour of the present quad from four numbers: each = colour x base colour / 128 / 128
+0x002159A0	144	stores the 16 dwords of a matrix at `+0x1F4`
+0x00215A30	109	sets the place (x, y) and size of the present quad from a record of four dwords
+0x00215AA0	105	sets the place (x, y) and size of the present quad from four numbers
+0x00215B10	407	copies the settings of a picture object: size, name (0x100 bytes) and the five dwords from `+0x108`; when the entry at `+0x138` is not 0 the width and height are raised to the next power of two
+0x00215CB0	163	chooses the sampler by the filter kind and the wrap kind (`0x0018A9E0`, `0x0018AA00`, or none), then sets the wrap area with `0x00215D60`
+0x00215D60	189	sets the wrap area of a picture: for kinds 2 and 3 the mark is 1.0 or 2.0 and the area is divided by the picture's size; any other kind clears the mark
+0x00215E20	36	stores four dwords, the first part of the draw area, at `+0x1E0` to `+0x1EC`
+0x00215EF0	134	finds the texture and its shader for a picture with `0x001B0FB0` and stores its kind at `+0x1C4`
+0x002160A0	87	sets the texture place of the present quad: two floats divided by the picture's width and height
+0x00216100	93	sets the texture place of the present quad: two numbers divided by a given width and height
+0x00216160	94	adds one quad when there is still room: runs slots `+0x30`, `+0x40` and `+0x20`, and always counts it
+0x002164C0	7	sets the first dword to 1 and returns the address
+0x00216530	9	sets the first dword to 0 and returns the address
+0x00218010	93	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x00218260	52	deleting destructor: runs `0x00221870`, then frees the object when the lowest bit of the flags is set
+0x002182A0	52	deleting destructor: runs `0x00222700`, then frees the object when the lowest bit of the flags is set
+0x002182E0	103	deleting destructor of `MusicAudioController`: ends its two pools, its map and its list, then frees 0xB8 bytes when the lowest bit of the flags is set
+0x00218350	43	deleting destructor of `SQEX::Sd::Driver::SoundCallback`: frees the object when the lowest bit of the flags is set
+0x002187D0	161	takes the lowest free record out of the free set of a pool, puts it in the used set and returns it; 0 when the pool is empty
+0x00218920	87	gets a free bank object by slot `+0x38`; when there is none, frees one by slot `+0x20` first; adds it to the list by slot `+0x28` and returns it
+0x00218980	9	takes a free record from the pool at `+0x20`
+0x00218B70	155	music: finds the bank object with the wanted number, or makes one, starts it and returns the sound handle
+0x00218CE0	28	hands a number to `0x00221280` of the sound object pools
+0x00218E20	45	finds the bank object with the wanted number (-1 = the first) and runs `0x00222B20` on it
+0x00218E50	45	finds the bank object with the wanted number (-1 = the first) and runs `0x00222B70` on it
+0x00219530	146	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x002195D0	52	deleting destructor: runs `0x00222CF0`, then frees the object when the lowest bit of the flags is set
+0x00219970	77	runs `0x00223300` with -1 and 0 on every bank object whose byte `+0x49` shares a bit with the mask
+0x00219B10	9	takes a free record from the pool at `+0x20` with `0x002199C0`
+0x00219D80	161	puts a used record of a pool back: finds it in the used set, adds it to the free set and takes it out of the used set
+0x0021AB20	153	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x0021ABC0	52	deleting destructor: runs `0x00223730`, then frees the object when the lowest bit of the flags is set
+0x0021AF80	161	takes the lowest free record out of the free set of a pool, puts it in the used set and returns it; 0 when the pool is empty
+0x0021B150	9	takes a free record from the pool at `+0x20` with `0x0021AF80`
+0x0021BF20	52	deleting destructor: runs `0x00224C30`, then frees the object when the lowest bit of the flags is set
+0x0021BF60	103	deleting destructor of `ShoutAudioController`: ends its two pools, its map and its list, then frees 0xB8 bytes when the lowest bit of the flags is set
+0x0021C3D0	101	gets a free shout object by slot `+0x38` and adds it to the list by slot `+0x28`; returns 0 when there is none
+0x0021C440	9	takes a free record from the pool at `+0x20` with `0x0021C280`
+0x0021C630	71	runs slot `+0x10` of every bank object whose dword `+0x3C` is the wanted number
+0x0021C680	214	shout: finds the bank object of the speaker or makes one, stops its present sound, starts the new one and returns the sound handle
+0x0021CD80	52	deleting destructor: runs `0x002251A0`, then frees the object when the lowest bit of the flags is set
+0x0021CDC0	103	deleting destructor of `StreamAudioController`: ends its two pools, its map and its list, then frees 0xB8 bytes when the lowest bit of the flags is set
+0x0021D280	161	takes the lowest free record out of the free set of a pool, puts it in the used set and returns it; 0 when the pool is empty
+0x0021D3D0	100	gets a free stream object; when there is none, frees one by slot `+0x20` first; adds it to the list by slot `+0x28` and returns it
+0x0021D4E0	137	when exactly 4 stream objects are in the list, ends the first one, puts it back in the pool and takes it out of the list
+0x0021D570	9	puts a used record back in the pool at `+0x20` with `0x00219D80`
+0x0021EC20	149	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x0021ECC0	149	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x0021ED60	149	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x0021EE00	151	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x0021EFC0	52	deleting destructor: runs `0x002254D0`, then frees the object when the lowest bit of the flags is set
+0x0021F000	52	deleting destructor: runs `0x0021EEA0`, then frees the object when the lowest bit of the flags is set
+0x0021F040	52	deleting destructor: runs `0x00225610`, then frees the object when the lowest bit of the flags is set
+0x0021F080	43	deleting destructor of `SQEX::Sd::Driver::BankCallback`: frees the object when the lowest bit of the flags is set
+0x0021F0B0	52	deleting destructor: runs `0x002258D0`, then frees the object when the lowest bit of the flags is set
+0x0021F0F0	52	deleting destructor: runs `0x00225920`, then frees the object when the lowest bit of the flags is set
+0x002203F0	165	takes the lowest free record out of the free set of a pool, puts it in the used set, starts it as a new object and returns it
+0x002204A0	161	takes the lowest free record out of the free set of a pool, puts it in the used set and returns it; 0 when the pool is empty
+0x00220550	161	takes the lowest free record out of the free set of a pool, puts it in the used set and returns it; 0 when the pool is empty
+0x00220600	161	takes the lowest free record out of the free set of a pool, puts it in the used set and returns it; 0 when the pool is empty
+0x002206B0	161	takes the lowest free record out of the free set of a pool, puts it in the used set and returns it; 0 when the pool is empty
+0x00220DE0	146	fills a pool, only the first time: makes n records of 0x10 bytes and puts the address of each in the free set
+0x00220FC0	146	fills a pool, only the first time: makes n records of 0x28 bytes and puts the address of each in the free set
+0x00221310	113	sets the number of elements of a vector of 0x10-byte elements; new ones are zero
+0x00221390	185	sets the number of elements of a vector of 0x30-byte sound bank objects
+0x00221450	185	sets the number of elements of a vector of 0x30-byte sound objects
+0x00221510	182	sets the number of elements of a vector of 0x28-byte stream readers
+0x00221810	93	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x00221870	93	container clean-up: goes through the elements and gives the memory back to the container's allocator
+0x00221FB0	73	returns 1 when any sound in the bank object's list is in a state other than 0 and 2
+0x00222000	78	stops a bank object: clears its sounds (`0x00222080`) and lets go of its bank with `0x007A88F0`
+0x00222700	52	destructor of `MusicAudioBank`: ends the callback at `+0x38` and then the base part (`0x00221870`)
+0x00222BD0	43	stops the music sound at `+0x38` with a fade of 0.1 s and then the bank object
+0x00222C70	62	when the sound manager is paused (`0x00210930`) and its flags `+0x3C` hold bit 0x1, calls slot 0 with 1
+0x00222CF0	64	destructor of `SepAudioBank`: frees the data at `+0x50` and then ends the base part (`0x00221870`)
+0x00222D30	131	when the bank's sound plays and its flags hold bit 0x40: sets the volume over 288 frames when the number is the present one, else stops it over 288 frames
+0x00222FE0	72	stops a bank object: its data at `+0x50` is freed at once, or handed to the bank to free when the bank is still in use
+0x002230D0	35	calls slot 0 of a bank object that holds data, has none of the flag bits 0x69 and a number outside 150000 to 150999
+0x00223100	41	calls slot 0 of a bank object that holds data, has flag bit 0x1, none of the bits 0x68 and a number outside 150000 to 150999
+0x00223130	35	calls slot 0 of a bank object that holds data, has not the flag bit 0x1 and a number from 150000 to 150999
+0x00223320	110	sets the volume over a number of frames: of the bank's own sound when the handle is 0 and the number fits, else of the sound with that handle; returns whether one was found
+0x00223390	122	stops with a fade of n frames (n / 60 s): the bank's own sound when the handle is 0 and the number fits, else the sound with that handle; returns whether one was found
+0x00223540	162	when the sound manager is paused, applies its flags `+0x3C` to the bank object: 0x2 stops it by slot `+0x48`, 0x8, 0x10 and the later bits call slots `+0x18`, `+0x20` and after
+0x00223790	344	map: insert, nothing is added when the key is there, nodes of 0x30 bytes, keyed by a signed number
+0x00223E60	80	as `0x00222FE0`, with `0x00223A20` run before the stop
+0x00223EE0	91	sets the pan of a sound, found by its handle, or by number when the handle is 0; returns whether one was found
+0x00224900	91	sets the volume of a sound, found by its handle, or by number when the handle is 0; returns whether one was found
+0x00224960	106	stops a sound with a fade of n frames (n / 60 s), found by its handle, or by number when the handle is 0; returns whether one was found
+0x00225440	73	when the sound manager is paused and its flags `+0x3C` hold bit 0x4, stops the bank object by slot `+0x48`
+0x00225490	61	constructor of `AudioSeadObjectBank`: no bank, number -1, all else 0
+0x002254F0	125	waits until a bank is no longer in use, frees its two data blocks and puts the bank object back in the pool
+0x002255C0	74	constructor of `AudioSeadObjectSound`: no sound, volume 0x7F, pan 0x40, handle -1
+0x00225630	49	marks a sound object as ended (state 2); with a non-zero second argument its volume, pan and handle go back to the start values
+0x00225830	67	constructor of `MemoryStreamingReader`: gets a buffer of 0x10000 bytes
+0x00225880	68	constructor of `MusicStreamingReader`: gets a buffer of 0x100000 bytes
+0x002258D0	65	destructor of `MemoryStreamingReader`: frees its buffer
+0x00225920	120	destructor of `MusicStreamingReader`: closes and ends its file reader and frees its buffer
+0x002259B0	157	end call of a stream from memory: checks that the bank is no longer in use, frees the buffer and puts the reader back in the pool
+0x00225A50	207	end call of a music stream: checks that the bank is no longer in use, closes the file reader, frees the buffer and puts the reader back in the pool
+0x00225B20	117	gives the next part of a stream from memory, only while the stream's own buffer is at most half full; returns the number of bytes copied
+0x00225BA0	158	gives the next part of a music file, only while the stream's own buffer is at most half full; opens the file when it is not open
+0x00227E70	110	makes the task of slot n at `+0xC0 + n * 8` with the function `0x00227EE0`, when the slot is still empty
+0x00229FA0	135	decides whether the picture is shown in the high size: always when `0x0017FFA0` answers non-zero, else only when the map number of the present scene is the one of `0x0017FF90`
+0x00238AB0	40	stores a value at `+0x6D0` of an actor's battle unit, when it has one
+0x002445D0	61	message handler of a drawing node: on message 1 sets the flag bits 0x23, stores the given number at `+0xC0` and takes the start size from two globals
+0x00247590	57	runs `0x002475D0`, sets the flag bits 0xC000000 and copies one start value to bytes `+0xAE` and `+0xAF`
+0x0024A5F0	19	returns the address of record n of the 0x48-byte records at `0x0208F580`
+0x0024B1C0	43	puts an address in the list of memory to free later at `0x02091150` (256 places); when the list is full, frees it at once
+0x0025A6A0	395	one frame of the camera controller of view n: turns the pose of the 0x860-byte record into the next one, step by step, and copies the result to the shown pose
+0x0025D4F0	78	class 3 bodies: lets go of the shared record at `+0xD8` of the class part (`0x003B42B0`) and clears it
+0x0025D690	173	class 3 bodies: lets go of the four records at `+0x108` to `+0x114` of the class part (`0x003ABCA0`) and clears them
+0x00265380	14	returns 0 for an actor whose byte `+0x18` is 1, else what `0x002652D0` gives
+0x0026A660	184	sets or clears bit 0x20 of an actor's byte `+0x0C`; when it is set, the actor's place in the map's talk table must exist, else the function never returns
+0x0026AF30	16	sets or clears bit 0x20 of an actor's byte `+0x0E`
+0x0026BB60	88	sets the radius of an actor's touch area: class 1 stores it in `+0x40` and `+0x44`, class 3 works out the ellipse with `0x003DA890` and sets byte `+0xDE`
+0x0026C290	101	class 3 bodies: stores an angle, brought into -pi to pi, at `+0x38` of the object at `+0xF0` of the class part
+0x0026DC70	211	goes through the actors of the four loaded map scripts and runs `0x002ECD50` on each that is of the wanted display state and has a byte `+0x12` over 3
+0x0026DF40	101	sets the six display settings 0 to 5 of an actor with `0x002EBC90`
+0x00276770	80	asks a text widget one thing: sends it command 0x2D and returns the answer
+0x0027F540	142	makes a menu object of 0xF0 bytes with the function `0x0027F5D0` from three numbers, when the pointer at `+0x100` of `[0x0209AC30]` is empty
+0x00284970	793	item for two or more members: finds which of the nine party places can take part and picks the next members; returns 0 unless one to three places are open
+0x00285190	241	up or down key in a menu page: goes to the next entry that exists and is open for use, over the end only when the key was pressed anew; returns whether it moved
+0x0028C9F0	62	places a widget between a start and an end point: the share is sin(progress x pi / 2)
+0x0028E070	77	hides the battle log: sets bit 0x40 of the flags at `+0x10F68` of `[0x0209BE80]` and runs `0x002BDB60` and `0x002BDCA0` with 0
+0x0028E0C0	80	shows the battle log again: clears bit 0x40 of the flags at `+0x10F68` of `[0x0209BE80]` and runs `0x002BDC00` and `0x002BDCA0` with 1
+0x0028E1D0	75	when the battle log is not hidden, runs `0x002BDB60` and `0x002BDCA0` with 1
+0x0028E8D0	47	clean-up of the battle menu: runs `0x00290E10`, `0x003CA1C0`, `0x00296670` on the part at `+0x7FB0` and `0x002970C0`
+0x0028F640	86	returns the party number of the actor the target menu points at (`0x0031C200`), -1 when no menu is open or nothing is chosen
+0x00290780	97	message handler of a sub-menu of the battle menu: message 0 runs `0x00244DD0`, message 1 ends the sub-menu and clears its pointer
+0x00295FE0	200	finds in the location list at `[0x02EBF038]` the first open entry that lists the given number among its eight, and returns its name; 0 when none
+0x002A1F20	131	makes a menu object of 0xF8 bytes with the function `0x002A1FB0` from six numbers, when the pointer `0x0209C4C8` is empty
+0x002A7EA0	21	debug stop with the number 0x1000, which does nothing in this build; returns 0
+0x002B1D20	246	writes the draw packet of one text line: head, texture setting and letters (`0x00202C70`), then the packet's length
+0x002B28F0	62	counts the line marks (3) in a text up to the present place and returns the start of the present line
+0x002B2C50	73	extra width of a text line: when flag 0x800000 of `+0xB0` is set and the line holds mark 5, (`[0x01E0CDC0]` x 2) x size x scale, else 0
+0x002B2DF0	598	measures the width of a text on a copy of the text object, so the object itself stays as it was
+0x002BDCA0	49	shows or hides the log widget: sets the lowest bit of its flags `+0x40B6` to 0 or 1
+0x002BE090	16	stores a value at `+0x10F8` and marks it as new with bit 0x2 of `+0x10FA`
+0x002BE110	139	keeps the next page for the message window (five values from `+0x10D0`), when the shown page is another one; always returns 1
+0x002BED30	203	clears the log widget and puts its 40 entries of 0x198 bytes in the free list
+0x002BF230	409	draws the last two lines of the log, each a bit fainter than the one below it
+0x002C34F0	97	fills one row of a list from record n: colour, text and text number, and grey or white by bit 0x20000 of its flags
+0x002C3B90	128	page of a list menu: puts the mark on the chosen row and shows the help text of that row
+0x002C4400	86	fills one row of a list from record n: text, text number, and grey or white by bit 0x20000 of its flags
+0x002C53B0	196	page of a list menu with four groups: finds the group of the chosen row, puts the mark on it and shows the help text
+0x002CEF10	143	ends the two pictures of the menu object at `+0x308` of `[0x0209AC30]` and frees their memory
+0x002D4FB0	118	makes a menu object of 0xF8 bytes with the function `0x002D59E0` from six numbers
+0x002D5060	67	makes a widget in the middle of the picture and hides it
+0x002D7020	65	returns 1 while the question window that is shown does not yet have the answer bit it waits for
+0x002D7670	66	returns the state of the window at `+0x100`: 1 when only the first of the two dwords `+0xE0` and `+0xE4` is set, 2 when only the second is, 0 for none or both
+0x002D7760	52	stores a number at `+0xC8` of the window at `+0xE8` and starts it; with a second argument of 0 its flag bit 0x10000 is set too
+0x002D79D0	178	answers the question window that is shown with choice kind 2 (bit 0x4) and a value, and tells the window with message 0x120 when the value is not 0
+0x002D7BF0	183	answers the question window that is shown with choice kind 3 (bit 0x8) and a value, and tells the window with message 0x120 when the value is not 0
+0x002E4330	74	model handle: runs `0x00427280` on its render record when that is in use; returns 0 for no handle
+0x002E4FE0	74	model handle: runs `0x00427300` on its render record when that is in use; returns 0 for no handle
+0x002E7150	108	actor's render record: hands a yes or no to `0x003E68A0` and marks the change with bit 0x800 of `+0x290`
+0x002E7290	79	actor's render record: returns what `0x0041E690` gives for part 3; 1 when the actor has no model
+0x002E72E0	79	actor's render record: returns what `0x0041E690` gives for part 4; 1 when the actor has no model
+0x002E8290	65	actor's render record: adds a number to the count at `+0x40A`; -1 sets it to 0 and sets the flag bit 0x20000
+0x002E82E0	96	actor's render record: sets or clears bit 0x200 of `+0x304` and marks the change with bit 0x2000000 of `+0x290`
+0x002E8400	72	actor's render record: runs `0x00428AF0` with a value and the kind 0x40
+0x002E87F0	164	model handle: sets bit 0x1000 or clears bits 0x3000 of `+0x304` of the render record and marks the change with bit 0x400000 of `+0x290`
+0x002E8A70	65	actor's render record: sets or clears bit 0x400 of `+0x304` and marks the change with bit 0x20000000 of `+0x290`
+0x002E8AC0	65	actor's render record: sets or clears bit 0x800 of `+0x304` and marks the change with bit 0x40000000 of `+0x290`
+0x002E8BB0	87	actor's render record: sets or clears bit 0x800000 of its state flags `+0x284`
+0x002E8C10	88	actor's render record: sets or clears bit 0x8 of `+0x304` and marks the change with bit 0x40 of `+0x290`
+0x002E8C70	79	actor's render record: stores a value at `+0x3FC` and marks the change with bit 0x200000 of `+0x290`
+0x002EA160	116	gives a place read from an actor's render record with `0x003E59F0`, and 0, 0, 0 when it has no model; the fourth value is 1.0
+0x002EA1E0	79	actor's render record: returns 1 when bit 0x8 of the state flags `+0x284` is clear; also 1 when the actor has no model
+0x002EA970	86	actor's render record: hands a turned-round yes or no to `0x003AF320` for the part at `+0x550`
+0x002EABF0	145	sets the two lowest bits of byte `+0x40B` of an actor's render record from bit 0x2 of byte `+0x14F` of its model data or a kind over 15, then puts the actor in its script's list
+0x002EBAD0	165	hands a value to `0x00428960` for the render record of an actor and for that of the second model at `+0x90`
+0x002EC5D0	89	actor's render record: runs `0x00426E20` on it and clears the dword `+0xEC` of the actor
+0x002EC630	74	model handle: runs `0x00426E20` on its render record when that is in use; returns 0 for no handle
+0x002ED0B0	125	gives two values of an actor's render record with `0x003E4EA0`, and 1 and 0 when it has no model
+0x002ED1E0	31	runs `0x002EDDC0` with the render record number of an actor
+0x002ED200	80	actor's render record: sets or clears bit 0x10 of byte `+0xD2`
+0x002ED300	31	runs `0x002EDE70` with the render record number of an actor
+0x002ED610	144	returns the address of the 0x290-byte bone record n of the model of a render record, 0 when there is none
+0x002EDC90	40	starts a render record again: clears the flag bits 0x205A0 of `+0x294`, sets 0x4 and runs `0x00422C20`
+0x002EE190	63	render record: sets or clears bit 0x2 of `+0x304` and marks the change with bit 0x10 of `+0x290`
+0x002EECC0	183	when the state `0x01EEBAA8` is 8, takes the shared material off the ten render records listed at `0x01EEBAB0` and lets go of them
+0x002EFF50	439	fills the packet that sets up the drawing of a class of effects: fixed register values, 4096.0 as the picture centre and the depth range
+0x002F0110	363	fills the second set-up packet: fixed register values, 1.0, 0.1 and the neutral colour 0x80 in each colour place
+0x0030A7C0	187	lists the party members that can act: goes through nine places and leaves out, as asked, those with a hindering status and guests; returns the number found
+0x0030BAF0	22	returns whether the upper four bits of a number are 8
+0x0030C620	43	returns byte `+0x1C2` of a battle unit by its number; a negative number takes the leader; 0 when there is none
+0x0031C200	73	returns byte `+0x04` of the battle unit of a script actor, -1 when there is none or the byte is 0xFF
+0x0031E7B0	74	returns the dword `+0x08` of the item in place n of a list of the save data; an empty place takes item 0xFF
+0x0031FBD0	51	returns byte `+0x1C2` of an actor's battle unit, -1 when it has none
+0x0031FC10	85	returns the HP limit shown for an actor's battle unit: 1 or the present HP with status bit 0x10000, double the maximum with bit 0x10000000, else the maximum; -1 when it has none
+0x0031FC70	127	writes for each of the 32 statuses of an actor's battle unit the count of the third and the seventh, less 1, and -2 for all others; returns 0 when it has none
+0x0031FD70	39	runs `0x0031FDA0` on an actor's battle unit part, or on 0
+0x00320640	155	HP or MP of an actor's battle unit: with a share over 0 that share of the maximum in percent, else the present value; -1 when it has none
+0x00320790	109	present HP or MP of an actor's battle unit in percent of the maximum (value x 100 / maximum), 0 when it has none
+0x00320A00	38	returns the battle unit at `+0x698` of an actor's battle part, 0 when there is none
+0x003242F0	98	party member below 0x28: changes the weapon set in hand at `+0x1C5` between the two bytes `+0x1C3` and `+0x1C4`
+0x00325090	86	runs `0x00319E40` on an actor's battle part, unless a status of the group 0x80000003 stops it; returns whether it ran
+0x00329020	88	stores one byte in slot n (0 to 15) at `+0xEC0` of an actor's battle part; -1 when there is no part, -2 for a slot out of range
+0x0033F870	23	reads one argument of a script call and keeps it in `0x022C7F80`
+0x0033F8E0	51	wait step of a script call: goes on when the pad word of `0x0036FFD0` has none of the wanted bits and then sets `0x022C7F88`
+0x0033FF00	62	script call: finds the party pick of its argument with `0x00359CA0(n, 1, 1)`, asks `0x00233DC0` and gives the answer back, 0 when there is none
+0x003401F0	51	wait step of a script call: as `0x0033F8E0`, with the pad word of `0x0036FFE0`
+0x00340340	61	script call: finds the party pick of its argument with `0x00359CA0(n, 1)`, asks `0x00233DC0` and gives the answer back, 0 when there is none
+0x00340C70	51	wait step of a script call: as `0x0033F8E0`, with the pad word of `0x002A28E0`
+0x003414E0	51	wait step of a script call: as `0x0033F8E0`, with the pad word of `0x002A2940`
+0x00341D70	51	wait step of a script call: as `0x0033F8E0`, with the pad word of `0x002A29A0`
+0x00342450	51	wait step of a script call: as `0x0033F8E0`, with the pad word of `0x002A2A00`
+0x003440E0	54	script call: gives back byte `+0x12` of the party leader's actor, -1 when there is none
+0x00345F60	69	script call: finds the party pick of its argument and keeps it for the wait step, 0 when `0x002EA6A0` says there is nothing to wait for
+0x0034F160	55	script call: gives back `0x003604A0` of its argument and the number of the calling script
+0x0034FDA0	29	script call: gives back the dword of `0x00314930`
+0x00350FB0	32	script call: hands its argument to `0x0026AD90` for the calling actor
+0x00353D00	34	script call: runs `0x00269F00` with 1 for the calling actor
+0x00353D10	60	script call: keeps its argument and the kind of that argument for the wait step
+0x00357B10	143	script call with two actor numbers and a time: turns the look of the calling actor to a part of another actor in that time (`0x002EBFA0`, `0x002EC380` with 2, `0x002EBE50`)
+0x00357BA0	149	script call as `0x00357B10`, with the time given to `0x0026AAD0` and `0x002EC380` called with 0 and 0
+0x0035A140	86	turns a number 0 to 6 into the bit 0x1 to 0x40; 0 for any other number
+0x0035ED50	131	begins a new entry in a ring of 16 records of 0x24 bytes: copies the last one, clears its two number fields and stores the kind
+0x003644B0	114	sets up 64 records of 0x28 bytes as a free list with links both ways; the colour starts as 0xFF0000
+0x00367FA0	104	returns the map place under the pointer: the place itself when its mark is set, else the last good place; 0 when there is none
+0x0036EB70	160	frees the drawing data of both picture buffers: for each entry the texture and the two memory blocks
+0x00373060	145	writes one value of a bone track n in the pose table of a model; any value but 0x7FFF also sets bit 0x1000 of the model's flags
+0x0037B2C0	41	stores three values in record n (0 to 4) of the 0x50-byte records at `0x02EBF460`
+0x003888C0	34	when a target has byte `+0x05` 0: marks the action as one that misses (`0x02AEDFB8` and `0x02AEDFBC` 1)
+0x003891F0	50	when the target has the status bit 0x400000: the chance `0x02AEDFE0` x 1.5, 100 at most
+0x0038AF50	56	damage factor `0x02AEE054`: x 1.5 with bit 0x400000 of the first status word, 0 with bit 0x10000 of the second
+0x0038C920	32	damage factor `0x02AEE054`: x 1.5 when byte `+0x1B` of the action's record has bit 0x40
+0x0038CCF0	99	damage base `0x02AEE004` = byte `+0x10` of the action record x byte `+0x1C2` (level) of the user
+0x0038F2D0	171	damage value `0x02AEE008` = byte `+0x10` of the action record x byte `+0x11`
+0x0038F380	26	when user and target are the same, marks the action as one that misses (`0x02AEDFB8` 1)
+0x0038F3A0	276	HP after healing: present HP + power x maximum / 100, at most the maximum; the maximum is doubled with status bit 0x10000000 and is the present HP with bit 0x10000
+0x0038FC10	170	takes off the statuses an action cures: for each bit that is wanted, held and not from equipment, sets its time to 0xFF and notes it in the target's result
+0x003900C0	173	puts the two bytes `+0x10` and `+0x11` of the action record in the target's result at `+0x3E` and `+0x3F`
+0x003A2A10	261	divides three values by a whole number and rounds each by adding a constant and going down
+0x003A3D30	230	takes the inverse of three values and rounds each by adding a constant and going down
+0x003A7F60	160	frees every loaded entry of a list that is of neither the present map nor the given one
+0x003A8DD0	423	ends all running effects of one number: with a second argument its eight sound entries are started or stopped as at a normal end, then its parts are freed
+0x003A9D00	242	frees a whole double list whose links are kept as short pointers, then the second list of blocks
+0x003AED50	23	sets up a counter record: 1, a start value and three zeros
+0x003AEEF0	39	clears every entry of a list and empties the list
+0x003AFC30	65	screen sprite by handle: sets kind 0, sizes 1.0, all places 0 and clears its two lowest flag bits
+0x003AFC80	75	screen sprite by handle: sets kind 0x11000000, sizes and strength 1.0, all places 0 and clears its two lowest flag bits
+0x003AFD50	37	screen sprite by handle: stores a value at `+0x08`
+0x003AFD80	73	screen sprite by handle: stores a scale at `+0x10` and 1 / scale at `+0x14`, when it changed
+0x003B5440	37	changes the lowest bit of `0x02B40518` and runs `0x003B4FD0` when it did change
+0x003B76B0	104	runs `0x002E7A10` with a value for every actor in the list `0x02EBCAC0` that has a model
+0x003B7880	311	hides the actors of the three loaded scripts for a talk scene: all are hidden but the one speaking, its partner and the actor `[0x02EBCC68]`; without the first argument each keeps its own setting
+0x003B8090	163	shows the actors of the three loaded scripts again after a talk scene
+0x003BA1F0	238	asks for the number of picture frames to wait (`+0x37B`), then runs one wait of the main task and puts the four task globals back
+0x003C81B0	1212	draws a ring of small star shapes round a place, with random lengths; kind 0 is the large ring and kind 1 the small one
+0x003DC130	122	takes entry n out of a double list of 0x14-byte records linked by byte numbers
+0x003DD0D0	65	returns whether slot n (0 to 3) at `+0x178 + n * 0x18` of a loaded script holds 1
+0x003DD350	36	stores the number n (0 to 3) in the script's table `+0x1C` at the place slot n names
+0x003E3B80	170	goes through the render records in use and runs the effect task of each: the one with a value through `0x005131C0`, any other through `0x005154B0`
+0x003E3CA0	196	fills the four short pointers of an actor pair: the two render records and the model data of each
+0x003E41F0	71	follows the parent links (`+0x06`) of a render record to the top one and returns its number; -1 when a link is broken
+0x003E4EA0	162	gives the kind of a model's touch shape (1 or 2) and its radius x the three size values of the render record
+0x003E54B0	85	height of a model: the value `09042A2E` of its data x the three size values of the render record; 1.75 without data
+0x003E59F0	221	gives the centre of a model: the place in its data turned by the pose of the render record, plus the record's place; without data the record's place alone
+0x003E5E70	38	sets the speed of track n (0 to 7) at `+0xA0` of a render record when it is not below 0; -1.0 when refused
+0x003E66D0	63	hands the texture data of a render record to `0x0051D310`: the start of the model data + the offset at `+0x300`
+0x003E6AC0	12	runs `0x003E2800` on the part at `+0x580`
+0x003E74B0	9	stores a value at `+0x278` of a render record
+0x003EB860	82	stores three values at `+0x380` to `+0x388` of a render record and marks the change with bit 0x8 of `+0x290`
+0x003EED60	340	draws a text line with its strength as the share of the shown time, and the second text to the right of the page when there is one; each is drawn two times
+0x003F80E0	84	clears four dwords at `+0x960` and fills them from the 0x10-byte entry n of `0x00D11D80`; entry 1 is left out in mode 4
+0x003F8510	289	message handler of the map view: message 1 sets the cursor kind and the owner, message 4 moves the map by the way the pointer moved, others go to `0x005C5230`
+0x003FA4E0	135	takes an entry out of the double list at `+0x2490` and clears its links
+0x003FCCC0	83	makes a menu object of 0xC0 bytes with the function `0x003FCD20` from two numbers
+0x004027D0	623	makes a curve of 3 to 16 points for a map line: a straight line with two end points, or a curve through three; the number of points is the length / 8
+0x004051B0	31	makes the map screen object of 0xF0 bytes with the function `0x00406A60`, when there is none yet
+0x004052A0	14	runs `0x00406DD0` on the map screen object with 0
+0x004052B0	17	runs `0x00406DD0` on the map screen object with 1
+0x0041C3B0	91	motion player: clears bit 0x800 of its flags and the place `+0x354`, and stops each part motion of kind 1 that is not held
+0x0041CEA0	22	motion player with data: sets or clears bit 0x8 of its flags `+0x0C`
+0x0041E690	455	answers whether the motion of a render record is of a wanted sort: part 0 asks for the stand and walk motions by number and by the flags of the running motion, parts 3 and 4 for motion 0x35 and 0x36
+0x0041F270	124	hands the colour setting of a render record (`+0x4A0` to `+0x4B0`) to its draw data, or clears the mark there when bit 0x2 of `+0x4A0` is clear
+0x00420860	35	runs `0x006C0520` on the part at `+0x210`
+0x004209C0	38	copies the matrix `+0x2E0` of a render record to `+0xD0` of its draw data
+0x004209F0	22	sets bit 0x200 of the state flags of a render record and runs `0x0046D100` on the part at `+0x180`
+0x00420F90	29	sets or clears bit 0x10 of the state flags of a render record and runs `0x00421030`
+0x00422D10	57	returns the motion player with the number `+0xC8` of a render record, 0 when there is none
+0x00422F30	65	main motion player of a render record: clears bit 0x2 of its flags and sets its state to 0 (hold)
+0x00422F80	68	main motion player of a render record: sets bit 0x2 of its flags and its state to 1 (run)
+0x00423920	94	main motion player of a render record: sets the speed of every part to 1.0
+0x00423980	137	ends the main motion player of a render record and, when its model was faded in fully, starts that fade again
+0x004253D0	320	main motion player of a render record: sets it running with the wanted start, end and speed and the mix time `+0x2BC`; returns 0 when the wanted motion runs already
+0x00428960	24	render record: stores 0x10 or 0x11 in byte `+0x3F4` for no or yes and marks the change with bit 0x200 of `+0x290`
+0x00428E40	48	runs `0x00426420` when the pause byte of the render records was just set and not yet handled, then `0x003B6020`
+0x00429410	237	runs `0x0042BDE0` on the render record of a model and on every record below it; clears bit 0x10000 of `+0x148` when there is none
+0x004295E0	382	hands two yes or no values and one number from the bits 17 to 31 of `+0x304` to the draw data of a render record and of every record below it (`0x0042D740`)
+0x00429760	204	ties a render record to its one or two parent records with `0x0041EDE0`, with the bone number at `+0x40C`
+0x00429830	237	runs `0x0042D8B0` on the render record of a model and on every record below it; clears bit 0x20000 of `+0x148` when there is none
+0x0042A050	289	starts the motions of a render record and of every record below it again with `0x00422C20`, or only marks it when the record is drawn by the other way
+0x0042A6B0	231	sets the motion speed of a render record and of every record below it to 1.0 with `0x00423920`
+0x0042A7A0	231	ends the motions of a render record and of every record below it with `0x00423980`
+0x0042B030	241	runs `0x0042E380` on a render record and on every record below it and returns the answer of the top one
+0x0042B460	231	runs `0x00424040` on a render record and on every record below it
+0x0042D740	88	puts two yes or no values in the bits 0x10 and 0x20 of `+0x244` of the draw data of a render record and a number in `+0xBC`
+0x0042E380	183	chooses the next motion of a render record: a record without a parent marks its present motion, one with a parent takes the parent's; then starts it with `0x00423FC0`
+0x0042EE70	20	sets the pause byte of the render records: 1 for the value 1, else 0
+0x0042F2A0	107	starts a model part: sets it up with `0x004219C0`, stores the owner's number and size and runs `0x00426E40`
+0x00442380	213	load step of an effect definition: turns the file offsets of its first seven number tracks (`+0x00` to `+0x60`), seven vector tracks (`+0x70` to `+0x1F0`) and one colour track (`+0x230`) into short pointers and returns the end `+0x2DC`
+0x00445B50	1269	new values for one frame of an effect element of kind 0x04: turn from track `+0x80` (the start turn `+0xE0` is added when it is asked for), size from `+0xC0` (x the start size `+0x100`), place from `+0x100` + the base place `+0x60`, all turned by the parent; six more numbers from tracks `+0x140` to `+0x180` and `+0x2A0`, two whole numbers from `+0x190` and `+0x1A0`; then the end check `0x005002E0` and the sound part `0x003A8950`
+0x00447830	1436	new values for one frame of an effect element of kind 0x06: turn from track `+0x80` (the start turn `+0xE0` is added when it is asked for), size from `+0xC0` (x the start size `+0x100`), place from `+0x100` + the base place `+0x60`, all turned by the parent; eleven more numbers from tracks `+0x140` to `+0x1E0`, three whole numbers from `+0x1F0` to `+0x210`; then the end check `0x005002E0` and the sound part `0x003A8950`
+0x00448800	1387	new values for one frame of an effect element of kind 0x07: turn from track `+0x80` (the start turn `+0xE0` is added when it is asked for), size from `+0xC0` (x the start size `+0x100`), place from `+0x100` + the base place `+0x60`, all turned by the parent; ten more numbers from tracks `+0x140` to `+0x1E0`, whole numbers from `+0x1F0` and `+0x200`, strength from `+0x30`; then the end check `0x005002E0` and the sound part `0x003A8950`
+0x00449560	965	new values for one frame of an effect element of kind 0x02: place `+0x270` = the base place `+0x60`, with track `+0x190` added when byte `+0x4E` of the definition is set; turn from the track before `+0x110`, size from `+0x110`, then the matrix at `+0x230` turned by the parent, the end check `0x005002E0` and the sound part `0x003A8950`
+0x0044B3C0	1273	new values for one frame of an effect element of kind 0x08: turn from track `+0x80`, two vectors from `+0xC0` and `+0x100`, size from `+0x140`, one vector from `+0x180`, two numbers from `+0x1C0` and `+0x1D0`, three whole numbers from `+0x2C0` to `+0x2E0`, vectors from `+0x200` to `+0x280` (the second in tenths of a degree), then colours tinted by `+0x1F0` and the matrix at `+0x2C0`
+0x0044B8C0	160	multiplies a vector by (1.0 + a number): each part x the number is added to the part
+0x0044C850	959	new values for one frame of an effect element of kind 0x0A: place from track `+0x180` + the base place `+0x60`, turned by the parent; a whole number from `+0x1C0`; colour from `+0x1D0`, tinted by `+0x1F0` and its strength x track `+0x30` in percent
+0x004500C0	959	new values for one frame of an effect element of kind 0x85: place from track `+0x180` + the base place `+0x60`, turned by the parent; a whole number from `+0x1C0`; colour from `+0x1D0`, tinted by `+0x1F0` and its strength x track `+0x30` in percent; turn from `+0x80` and size from `+0x100`
+0x00454F90	1018	new values for one frame of an effect element of kind 0x8B: turn from track `+0xC0` (the start turn `+0xE0` is added when it is asked for), size from `+0x100` (x the start size `+0x100`), place from `+0x80` + the base place `+0x60`, all turned by the parent; then the end check `0x005002E0` and the sound part `0x003A8950`
+0x004562B0	1000	new values for one frame of an effect element of kind 0x8D: turn from track `+0xD0` (the start turn `+0xE0` is added when it is asked for), size from `+0x110` (x the start size `+0x100`), place from `+0x150` + the base place `+0x60`, all turned by the parent; a whole number from `+0x230`; colour from `+0x80`, tinted by `+0x1F0` and its strength x track `+0x30` in percent; then the end check `0x005002E0` and the sound part `0x003A8950`
+0x00456B00	1000	new values for one frame of an effect element of kind 0x8E: turn from track `+0xD0` (the start turn `+0xE0` is added when it is asked for), size from `+0x110` (x the start size `+0x100`), place from `+0x150` + the base place `+0x60`, all turned by the parent; a whole number from `+0x190`; colour from `+0x80`, tinted by `+0x1F0` and its strength x track `+0x30` in percent; then the end check `0x005002E0` and the sound part `0x003A8950`
+0x00459BD0	1086	new values for one frame of an effect element of kind 0x91: turn from track `+0xD0` (the start turn `+0xE0` is added when it is asked for), size from `+0x110` (x the start size `+0x100`), place from `+0x150` + the base place `+0x60`, all turned by the parent; a whole number from `+0x1A0`; colour from `+0x80`, tinted by `+0x1F0` and its strength x track `+0x30` in percent; then the end check `0x005002E0` and the sound part `0x003A8950`
+0x0045C450	1155	new values for one frame of an effect element of kind 0x60: turn from track `+0x80` (the start turn `+0xE0` is added when it is asked for), size from `+0xC0` (x the start size `+0x100`), place from `+0x100` + the base place `+0x60`, all turned by the parent; then the end check `0x005002E0` and the sound part `0x003A8950`
+0x0045CDC0	1155	new values for one frame of an effect element of kind 0x61: turn from track `+0x80` (the start turn `+0xE0` is added when it is asked for), size from `+0xC0` (x the start size `+0x100`), place from `+0x100` + the base place `+0x60`, all turned by the parent; then the end check `0x005002E0` and the sound part `0x003A8950`
+0x0045D7D0	1155	new values for one frame of an effect element of kind 0x62: turn from track `+0x80` (the start turn `+0xE0` is added when it is asked for), size from `+0xC0` (x the start size `+0x100`), place from `+0x100` + the base place `+0x60`, all turned by the parent; then the end check `0x005002E0` and the sound part `0x003A8950`
+0x0045E3C0	1213	new values for one frame of an effect element of kind 0x65: turn from track `+0x80` (the start turn `+0xE0` is added when it is asked for), size from `+0xC0` (x the start size `+0x100`), place from `+0x100` + the base place `+0x60`, all turned by the parent; then the end check `0x005002E0` and the sound part `0x003A8950`
+0x0045F140	1213	new values for one frame of an effect element of kind 0x66: turn from track `+0x80` (the start turn `+0xE0` is added when it is asked for), size from `+0xC0` (x the start size `+0x100`), place from `+0x100` + the base place `+0x60`, all turned by the parent; then the end check `0x005002E0` and the sound part `0x003A8950`
+0x004607C0	894	new values for one frame of an effect element of kind 0x67: turn from track `+0xC0` (the start turn `+0xE0` is added when it is asked for), size from `+0x100` (x the start size `+0x100`), place from `+0x80` + the base place `+0x60`, all turned by the parent; then the end check `0x005002E0` and the sound part `0x003A8950`
+0x00460F30	275	new values for one frame of an effect element of kind 0xA0: two colours from tracks `+0xC0` and `+0x110`, each tinted by `+0x1F0`, their strengths x track `+0x30` in percent; the first is copied to `+0x1F4`
+0x004649A0	392	new values for one frame of an effect element of kind 0x40: place from track `+0x80` + the base place `+0x60`, turned by the parent; colour from `+0xD0`, tinted by `+0x1F0` and its strength x track `+0x30` in percent, then the sound part `0x003A8950`
+0x00467620	61	sets or clears the bits 0x1 and 0x10 together in the flags `+0x4C` of entry n of the 0x50-byte list at `[0x02EBB6F0]`
+0x004676C0	50	sets or clears bit 0x2 in the flags `+0x4C` of entry n of the 0x50-byte list at `[0x02EBB6F0]`
+0x00468070	84	adds one packet to a draw list that sends one vector to the drawing program at a given place
+0x0046C1E0	91	sets up the talk mouth of a model: stores the record number and its material and takes a random start of 3 to 11
+0x0046D0A0	30	when a sound entry of state 1 and kind 6, with byte `+0x07` 0, has a handle, stops that sound with `0x00211280`
+0x0046E300	111	links two bone sets of one model (`0x00370890`) and stores the short pointer between them, then runs `0x0046E6F0`
+0x0046F290	160	empties a table of 0xC0 loaded parts: frees each one and clears its place
+0x00473740	39	returns the present MP of an actor (`0x003206E0`, kind 1), 0 without an actor
+0x00473770	41	returns the MP limit of an actor (`0x003206E0`, kind 1 with the share 100), 0 without an actor
+0x00473980	120	sets the HP of an actor with `0x00329B70`: kind 0, with the options turned into the bits 0x10000000, 0x20000000 and 0x40000000; -1 without an actor
+0x00473A00	130	sets the MP of an actor with `0x00329B70`: kind 1, options as in `0x00473980`, with the sign bit added; -1 without an actor
+0x00473A90	123	sets the MP of an actor with `0x00329B70`: kind 1, options as in `0x00473980`; -1 without an actor
+0x00477E90	76	runs `0x00504800` with a number on the draw data of a render record, 0 when there is none
+0x00479450	379	fills one packet of fixed values for a drawing program of the effects: 0x0F quadwords
+0x004795D0	116	fills one packet of fixed values for a drawing program of the effects: with the program `0x00479650`
+0x0048D4B0	8026	drawing program of a burst of particles, run on the processor: the way of each is a unit vector of three random numbers; its place = way x (start distance + speed x t) + pull x t^2, its turn a random angle, its colour one of up to six steps by its age
+0x004B9840	46	adds two vectors of three parts
+0x004B9A30	82	adds a vector x the second part of another to a vector (four parts)
+0x004B9A90	82	adds a vector x the third part of another to a vector (four parts)
+0x004B9AF0	95	last step of a matrix product: the stored sum at `0x02064B20` + a vector x the fourth part of another
+0x004B9B50	46	multiplies two vectors of three parts, part by part
+0x004B9B80	59	multiplies a vector of four parts by the first part of another
+0x004B9BC0	35	multiplies a vector of three parts by a number
+0x004B9BF0	47	multiplies a vector of three parts by the fourth part of another
+0x004B9C20	47	multiplies a vector of three parts by the second part of another
+0x004C7FE0	146	fills one packet of fixed values for a drawing program of the effects: 6 quadwords
+0x004C8080	509	fills one packet of fixed values for a drawing program of the effects: with the program `0x004C8320`
+0x004C8280	157	fills one packet of fixed values for a drawing program of the effects: 6 quadwords
+0x004D0880	720	fills one packet of fixed values for a drawing program of the effects: with the program `0x004CF490`
+0x004D0B50	337	fills one packet of fixed values for a drawing program of the effects: 0x24 vectors of constants
+0x004D0CB0	450	fills one packet of fixed values for a drawing program of the effects: with the program `0x004D0FA0`
+0x004D0E80	274	fills one packet of fixed values for a drawing program of the effects: 0x0C quadwords
+0x004DA460	423	fills one packet of fixed values for a drawing program of the effects: 0x14 quadwords
+0x004DA650	584	fills one packet of fixed values for a drawing program of the effects: 0x18 quadwords
+0x004DADD0	650	fills one packet of fixed values for a drawing program of the effects: with the program `0x004DA8A0`
+0x004DB060	523	fills one packet of fixed values for a drawing program of the effects: 0x14 quadwords
+0x004DC8F0	260	fills one packet of fixed values for a drawing program of the effects: 0x0B quadwords
+0x004DCA00	507	fills one packet of fixed values for a drawing program of the effects: with the program `0x004DCC00`
+0x004E2930	863	fills one packet of fixed values for a drawing program of the effects: with the program `0x004DF440`
+0x004E2CD0	261	fills one packet of fixed values for a drawing program of the effects: 0x0B quadwords
+0x004E2DE0	814	fills one packet of fixed values for a drawing program of the effects: 0x1E quadwords
+0x004E7980	52	fills one packet of fixed values for a drawing program of the effects: with the program `0x004E7D90`, the rest by `0x004E7A90`
+0x004E79C0	199	fills one packet of fixed values for a drawing program of the effects: 0x22 vectors of constants
+0x004E7A90	707	fills one packet of fixed values for a drawing program of the effects: 0x1E quadwords
+0x004FE4A0	60	load step of a definition part: turns the offsets of three number tracks into short pointers and returns the end `+0x80`
+0x004FF230	63	load step of a definition part: turns the offsets of three vector tracks into short pointers and returns the end `+0xD0`
+0x00503830	78	lets go of a data block: frees it unless the owner bit is set, then clears the pointer, the size and the count
+0x00503DE0	71	lets go of a data block: frees it unless the lowest bit of byte `+0x18` is set, then clears the pointer and the size
+0x00504000	93	lets go of a loaded file and ends its load request when it is of kind 1 or 3
+0x005041F0	50	frees the data block at `+0x18` and clears `+0x10`
+0x00504610	225	model with 16 weapon trails: ends trail n and clears the places that use it (0xFFFF), or ends one of its parts
+0x0050CA10	42	script call: prints `debug_ignore_gramapcache` with its argument and hands the argument to `0x00378530`
+0x0050D4F0	29	script call: gives back the byte `0x0215F1A3`
+0x0050F100	29	script call: gives back 0
+0x0050F830	12	script call: gives back the global `0x0208D455`
+0x0050FC20	39	script call: gives back the 16-bit value n (0 to 15) of the table at `0x0208D334`, 0 for any other n
+0x0050FC50	50	script call: takes two arguments and hands them to `0x00328D90`
+0x00512060	30	script call: gives back the answer of `0x00394420`
+0x0051EAE0	93	effect task: goes on after a pause: clears its pause mark, runs `0x00470050` on its sounds and clears the pause bit of its render record
+0x0051EB40	89	effect task: pause: sets its pause mark, runs `0x0046FFA0` on its sounds and sets the pause bit of its render record
+0x0051EBA0	109	effect task: goes on after a pause (second mark `+0xCC`): the same with four sounds through `0x0051DDC0` and the effect through `0x003E1310`
+0x0051EC10	117	effect task: pause (second mark `+0xCC`): the same with four sounds through `0x0051DBF0` and the effect through `0x003E1310`
+0x0051EEB0	208	changes the size of a memory block: gets a new one, copies what fits, fills the rest with 0 when asked and lets go of the old one
+0x00521400	62	multiplies two vectors of four parts, part by part
+0x00524790	46	returns the bone number a model's part n belongs to (`0x00421D70`) for a render record in use, 0xFFFF when there is none
+0x00529D50	917	new values for one frame of an effect element of kind 0x6B (second set of methods): turn from track `+0xC0` (the start turn `+0xE0` is added when it is asked for), size from `+0x100` (x the start size `+0x100`), place from `+0x80` + the base place `+0x60`, all turned by the parent; then the end check `0x005002E0` and the sound part `0x003A8950`
+0x0052F780	1312	start place and direction of the next element of an emitter of shape 2 (`0x00442170`): a point of the box whose numbers come from tracks `+0x2DC` to `+0x2FC`, turned by `+0x30C` and scaled by `+0x34C`; the speed is from `+0x60` and its angles from `+0xB0`
+0x0052FCA0	1421	start place and direction of the next element of an emitter of shape 5 (`0x00442170`): a point of the shape with the four numbers of tracks `+0x2DC` to `+0x30C`, turned by `+0x31C` and scaled by `+0x35C`; the speed is from `+0x60` and its angles from `+0xB0`
+0x00530230	1338	start place and direction of the next element of an emitter of shape 6 (`0x00442170`): a point of the shape with the four numbers of tracks `+0x2DC` to `+0x30C`, turned by `+0x31C` and scaled by `+0x35C`; the speed is from `+0x60` and its angles from `+0xB0`
+0x005315B0	740	start place and direction of the next element of an emitter of shape 1 (`0x00442170`): the place is track `+0x70`; the direction is the speed of `+0x60` turned by the angles of `+0xB0`
+0x005318A0	1288	start place and direction of the next element of an emitter of shape 7 (`0x00442170`): a point on a ring: radius from track `+0x2DC`, number of places from `+0x2EC`, the place taken in turn or by chance, turned by `+0x33C`; the speed is from `+0x60` and its angles from `+0xB0`
+0x00531DB0	1329	start place and direction of the next element of an emitter of shape 3 (`0x00442170`): a point of the shape with the numbers of tracks `+0x2DC` and `+0x2EC` and the vector `+0x2FC`, turned by `+0x33C` and scaled by `+0x37C`; the speed is from `+0x60` and its angles from `+0xB0`
+0x00532310	108	load step of an emitter shape: runs `0x00442380`, then turns the offsets of three number tracks from `+0x2DC` and two vector tracks from `+0x30C` into short pointers; returns the end `+0x38C`
+0x00532380	108	load step of an emitter shape: runs `0x00442380`, then turns the offsets of two number tracks from `+0x2DC` and three vector tracks from `+0x2FC` into short pointers; returns the end `+0x3BC`
+0x00532440	122	load step of an emitter shape: runs `0x00442380`, then turns the offsets of four number tracks from `+0x2DC` and two vector tracks from `+0x31C` into short pointers; returns the end `+0x39C`
+0x00532520	174	load step of an emitter shape: runs `0x00442380`, then two vector tracks from `+0x2DC`, one number track at `+0x35C` and the records named by the 32 bytes at `+0x36C`; returns the end `+0x41C`
+0x00537180	25	returns the counter of `0x00879750` divided by the dword `+0x20`
+0x005371A0	26	runs `0x0051EE10` and clears `+0x20`
+0x0053DAF0	90	writes a formatted text into a buffer; -1 on an error
+0x00553AE0	202	message handler of a help line over the whole width: message 1 sets it up, message 4 draws its title and its text at fixed places
+0x00553CB0	287	shows or hides the four arrows at the edges of the large map, by how far it can still be moved to each side
+0x00556D20	136	makes a menu object of 0xD0 bytes with the function `0x00556DB0`, when there is none at `+0xD0`
+0x0055FAA0	64	sends message 0x8002 to the shop window, or else to the party window
+0x0055FFC0	165	returns whether the chosen party member is the first one in the window's list that can be used
+0x00560F20	119	stores a value in the place of a party member in the window's list at `+0x138`; -1 stores it in all six
+0x00560FA0	119	stores a value in the place of a party member in the window's list at `+0x144`; -1 stores it in all six
+0x005611A0	182	returns whether the chosen party member is the last one in the window's list that can be used
+0x0056FD30	360	message handler of a full picture: message 1 takes the whole picture size, message 3 draws the picture stretched over it with the present step of its fade
+0x00570460	57	message handler of a window: message 1 sets it up from its layout data
+0x00572460	412	message handler of a button: message 1 sets up its layout and picture, message 3 draws the picture, messages 0xE, 0xF and 0x12 are passed to its owner
+0x00572600	654	message handler of a list entry: message 1 fills its number, name and place from the entry; 0xE, 0xF and 0x12 are passed to its owner, 0xE and 0xF also end or close it
+0x00573B40	149	message handler of a text window: message 1 sets up its layout, text and place
+0x00577100	125	makes a menu object of 0x120 bytes with the function `0x005771F0`; returns 0 when one exists already
+0x00579990	169	makes a menu object of 0x140 bytes with the function `0x00579AF0` with no text and no owner
+0x0057C140	475	adds one line (at most 8) to a choice window: takes the text by number, widens the window to the longest line and puts it in the middle of the picture
+0x0057C320	26	adds one line to the choice window at `+0x328` of `[0x0209AC30]` with `0x0057C140`
+0x0057E610	184	message handler of one cell of a page: message 1 takes its place and size from the layout
+0x0057EDB0	552	message handler of a page of cells: message 1 sets up the layout, puts the texts 0x875 to 0x877 in it and makes its cells with `0x0057E610`

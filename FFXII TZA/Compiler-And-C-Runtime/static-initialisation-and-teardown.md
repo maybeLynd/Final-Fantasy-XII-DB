@@ -392,8 +392,8 @@ IMAGE_TLS_DIRECTORY64 at `0x01CEBED8`:
 | distinct teardowns | 2,582, by the `lea rcx` that sets the argument before each site |
 | TLS callbacks | 0 |
 
-Counts come from disassembling every C++ entry and every `atexit` site; a site's teardown is the target of the
-last `lea rcx` before it in its function, which for 35 sites is more than 64 bytes before the site.
+A site's teardown is the target of the last `lea rcx` before it in its function, which for 35 sites is more than 64
+bytes before the site.
 
 The member lists beside this page, each named `static-initialisation-and-teardown-<list>.tsv` with a
 function address in its first column:

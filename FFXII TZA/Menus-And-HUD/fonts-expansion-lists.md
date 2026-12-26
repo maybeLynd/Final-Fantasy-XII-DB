@@ -59,8 +59,6 @@ Every mark in `menumap_guide00.bin` and in the quest files joins. Marks in `menu
 written: the schedule never requests those files, so no font is bound to their pictures, and the `us` font
 folder, which `es`, `fr`, `it` and `us` read, has no `fontguide.dat`.
 
-`Database/Tools/catalogues/expansion_text.py` writes this table.
-
 ### The path of a list
 
 A list's key is `0x00674A00` of a name¹: for a `fontex_expand` or `fontex_subtitle` list a path

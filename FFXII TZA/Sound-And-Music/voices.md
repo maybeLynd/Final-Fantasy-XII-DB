@@ -622,7 +622,7 @@ Two settings decide what is heard and what is read, and they are separate. The v
 picks the dialogue table. The `.vpcjp` is identical in every folder, and so is the `.vpc` but for the two cues below,
 so a locale changes the lines on screen and not the recordings.
 
-`Database/Tools/catalogues/voice_recordings.py` reads every pack of the nine folders and writes two tables:
+Two tables cover every pack of the nine folders:
 
 - [`voices-recordings.tsv`](voices-recordings.tsv): one row per recording, 5,110. That is the 2,554 cues in both
   extensions, and two more rows for the two cues whose `.vpc` bank differs by folder.

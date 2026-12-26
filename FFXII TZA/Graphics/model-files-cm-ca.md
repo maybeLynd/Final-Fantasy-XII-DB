@@ -456,7 +456,7 @@ Section 10 is 48 bytes in all 613 models that have it. `0x003E6E40` is the path 
 `+0x08` is 75 in 578 models, 60 in 22, 50 in 11 and 120 in 2; byte
 `+0x10` is 8 in 609 and 16 in 4.
 
-`Database/Tools/catalogues/fcp_tables.py` writes the `fcp-` tables named in the table list below.
+The `fcp-` tables are named in the table list below.
 
 ### @FTR, the skeleton
 

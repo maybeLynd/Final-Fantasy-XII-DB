@@ -89,7 +89,7 @@ ten test the pointer for null and the other six are in the table.
 | Column | Meaning |
 |---|---|
 | `function` | the function containing the instruction |
-| `name` | the name the scan carried for that function; blank or `FUN_` when no name was assigned |
+| `name` | the function's name; blank or `FUN_` when it has none |
 | `site` | the instruction's address |
 | `disp` | the unit offset reached |
 | `kind` | `r` read, `w` write, `rw` read-modify-write, `addr` the address is formed and passed on, `set` a clear over the span the instruction cell gives |

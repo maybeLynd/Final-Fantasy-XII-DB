@@ -693,11 +693,10 @@ whose pairs are given on [Phyre asset files](../PhyreEngine/phyre-asset-files.md
 | `form` | `path` (98), the full path; `path under gamedata/d3d11/ + .phyre` (6,425), the remastered file of the path in the text; `name only, one file has it` (662), a bare file name that one archive file alone has |
 | `first_offset`, `count` | where the text first occurs, in hex, and how many times it occurs |
 
-The scan reads plain ASCII text and takes each run of path characters whole. A reference built from numbers, held in
-compressed data or written in UTF-16 has no row. Neither has a bare name that several archive files have, a name
-with any other character, such as the `#` of the 80 shader files in `artdata/shaders`, or a path with a path
-character directly before it. A file has no row for its own name, and a file with no row can still name others.
-`Database/Tools/catalogues/archive_refs.py` writes the table.
+Only plain ASCII text counts, and each run of path characters is taken whole. A reference built from numbers, held in
+compressed data or written in UTF-16 has no row. Neither has a bare name that several archive files have, a name with
+any other character, such as the `#` of the 80 shader files in `artdata/shaders`, or a path with a path character
+directly before it. A file has no row for its own name, and a file with no row can still name others.
 
 ### How far each format is read
 
@@ -714,14 +713,11 @@ stays distinct from non-use.
 |---|---|
 | `extension`, `files` | as in `archive-files.tsv`; `-` is a file without an extension |
 | `format_pages` | the pages that declare this extension in their `archive_formats` |
-| `read_by` | what reads the contents, and how many of the files, measured against the tables |
 | `tables` | the tables holding rows taken from those files |
 | `fields_held_raw` | the parts of the format kept as bytes or with no stated meaning, with the page section |
 | `status` | `parsed` or `parsed in part`, as above |
 
-`Database/Tools/catalogues/archive_format_status.py` writes the table and, after `archive_files.py`, the
-`content_status` column of `archive-files.tsv`. `fields_held_raw` stays per extension: it names fields of a format's
-layout, which are the same for each of its files.
+`fields_held_raw` stays per extension: it names fields of a format's layout, which are the same for each of its files.
 
 </details>
 

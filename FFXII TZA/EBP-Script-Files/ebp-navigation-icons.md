@@ -135,8 +135,6 @@ groups after it. The location map draws the same icon numbers from another atlas
 
 </details>
 
-The table is produced by `Database/Tools/catalogues/navi_icons.py`.
-
 | Column | Meaning |
 |---|---|
 | `tree`, `script` | the language tree, and the path under it |

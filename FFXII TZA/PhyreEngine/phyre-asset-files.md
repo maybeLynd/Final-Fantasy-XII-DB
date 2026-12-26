@@ -531,8 +531,8 @@ no material. A value the renderer sets at draw time is not a stored value and is
 - The other three, `high/n10/n1017/mws/hn1017_33`, `hn1017_43` and `monster/m11/m1134/mws/m1134`, draw with the rigid variant `CB0F9F994888730E82AD01521483E596`. Their modifier `SkinLocalTangent` writes `Vertex`, `Normal` and `Tangent` from five dynamic data blocks, and their vertex blocks carry the eight skinnable types.
 - So no stream of those three has the type `Binormal` that all 15 passes of that variant define: the match returns `0x13` in every pass, the shadow draw at `0x001F5F38` included, and the three meshes are not drawn: a character whose shadow model is one of them casts no shadow.
 
-The 93 `shaders/` model files ([`phyre-asset-files-models-shaders.tsv`](phyre-asset-files-models-shaders.tsv)) decoded
-with the `chr/` material walk, `shader_materials.py`:
+The 93 `shaders/` model files ([`phyre-asset-files-models-shaders.tsv`](phyre-asset-files-models-shaders.tsv)) store
+their materials in the same form as the `chr/` files:
 
 | table | rows | one row per |
 |---|---:|---|

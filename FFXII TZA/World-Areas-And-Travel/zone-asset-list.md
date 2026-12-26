@@ -143,10 +143,10 @@ steps of 0.1, and a point is blocked inside a solid at 0.05 above the floor:
 | `joined from some arrivals`: an arrival held in a saved value, joined from some of the zone's entrances | 1 |
 | `no walk-mesh basis`: the row's date does not rest on the walk mesh | 3 |
 
-A `separated` row does not make its date wrong by itself. The wall's condition, in `basis_text`, may be false when
-the party arrives, or a lift may run on the arrival side. `result` leaves out the body's radius, and
-`result_radius_0.5` repeats it for a radius of 0.5, and no row differs. Six rows also shut the floor groups
-that their listing shuts with the walls or at the row's date, as the table `ROW_STATE` in `wall_gates.py` gives.
+A `separated` row does not make its date wrong by itself. The wall's condition, in `basis_text`, may be false when the
+party arrives, or a lift may run on the arrival side. `result` leaves out the body's radius, and `result_radius_0.5`
+repeats it for a radius of 0.5, and no row differs. Six rows also shut the floor groups that their listing shuts with
+the walls or at the row's date.
 
 [`zone-openings-wall-verdicts.tsv`](zone-openings-wall-verdicts.tsv) joins these rows to their cutting wall, its
 condition, its lift and the arrival position:
@@ -158,9 +158,8 @@ condition, its lift and the arrival position:
 | the date stands | 7 |
 
 The `lus_a04` row there tests arrival entrance 1, the near side; the date rests on entrance 5, which the wall-gates
-table tests, so that row is `joined`. [`zone-openings-wall-points.tsv`](zone-openings-wall-points.tsv)
-gives the entrances, exit groups and listed points each wall state joins, by the same flood;
-`Database/Tools/catalogues/wall_points.py` writes it.
+table tests, so that row is `joined`. [`zone-openings-wall-points.tsv`](zone-openings-wall-points.tsv) gives the
+entrances, exit groups and listed points each wall state joins, by the same flood.
 
 In Barheim Passage the walls follow the power and door switches. `mic_a06` opens at 321, when `0x9C1` can reach 5
 (`mic_a01` lines 950, 1495). The rooms on the way to `mic_c02` open at 323, the counter stored on first entering
@@ -225,8 +224,8 @@ source shuts is reopened by that listing, `floor_check.main` among them, and in 
 `dor_b01` and `grm_b05` are `joined` with no solid tested: the groups their sources switch on hold no
 wall record or wall polygon, so `wall_records` and `edges_met` are 0.
 
-`wall_polygons`, `wall_records` and `edges_met` give what was tested; `edges_met` counts the floor edges a solid
-meets 1.0 above the floor. `Database/Tools/catalogues/wall_gates.py` writes the table.
+`wall_polygons`, `wall_records` and `edges_met` give what was tested; `edges_met` counts the floor edges a solid meets
+1.0 above the floor.
 
 A `gate_text` or `basis_text` cell names each saved value it tests by a label, `the value of <label> (stored as the
 <label> rows of saved-value-stores.tsv give)`. [saved-value-stores.tsv](saved-value-stores.tsv) gives every store of

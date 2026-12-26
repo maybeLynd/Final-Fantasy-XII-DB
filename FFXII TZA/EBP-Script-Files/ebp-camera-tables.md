@@ -190,9 +190,9 @@ Every count is per language tree; the CAM7 sections are byte-identical in all ni
 
 ### Every shot, shake and call
 
-`Database/Tools/catalogues/camera_shots.py` reads sections 8 to 11 of the `us` scripts and their code and writes ten
-tables. Sections 8 to 11 are byte-identical in all nine trees, so the rows hold for every language. They cover the
-script sections only. A camera stored in a map's art files is a different source and has no row here.
+Ten tables hold sections 8 to 11 of the `us` scripts and the code that uses them. Sections 8 to 11 are byte-identical
+in all nine trees, so the rows hold for every language. They cover the script sections only. A camera stored in a
+map's art files is a different source and has no row here.
 
 | Table | Rows | One row per |
 |---|---|---|

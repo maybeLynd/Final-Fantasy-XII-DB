@@ -79,7 +79,7 @@ built by the rules above, whether a model of that name ships, and how many `us` 
 
 ### Every entry and what names it
 
-`Database/Tools/catalogues/script_model_bindings.py` reads the `us` scripts and writes three tables:
+Three tables list the actors of the `us` scripts:
 
 - [`ebp-actor-manifest-entries.tsv`](ebp-actor-manifest-entries.tsv): one row per entry, 6,771, with its file.
 - [`ebp-actor-manifest-calls.tsv`](ebp-actor-manifest-calls.tsv): one row per call that names an entry, 25,316, with

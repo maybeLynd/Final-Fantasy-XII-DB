@@ -63,8 +63,6 @@ each, so they follow the spawn limit and are not listed. A function that receive
 is not listed unless it also uses one of these directly, or clears the 32 entries at unit `+0xDD4` as `0x003176C0` does.Compare and bit rows are the operations of that kind in a listed function; a row does not by itself say the
 operand is a unit index.
 
-`Database/Tools/catalogues/battle_unit_deps.py` writes the table.
-
 ### What uses a unit's slot number
 
 A unit's slot number is its byte `+0xEA9`, stored once by the allocator `0x00234480`¹. Raising the limit
@@ -90,8 +88,8 @@ the first row of the table below.
 | `array_base_loaded_at` | where the table's base address was loaded, when the use names one |
 | `pages` | the pages that cite the function; `-` for none |
 
-The trace reads forward from each read inside its function and follows direct jumps and both paths of a conditional
-jump, up to 48 instructions on a path.
+A use counts when it lies in the same function, up to 48 instructions after the read, along direct jumps and both
+paths of a conditional jump.
 
 The tables it indexes:
 
@@ -116,8 +114,6 @@ This table covers the slot number only.
 | ¹ | `0x00385A7F`, `0x00385AC0`, `0x00387B97` |
 
 </details>
-
-`Database/Tools/catalogues/battle_unit_index.py` writes the table.
 
 ### What depends on the limit
 
@@ -279,9 +275,6 @@ All three start with `family`: `spawn-records`, `memory-arenas` or `save-slots`.
 
 In `route`, `arena ?` is a call whose arena number the table does not follow back to a constant. 90 of the 112
 `memory-arenas` rows have one.
-
-`Database/Tools/catalogues/native_limit_unit_tables.py`, `native_limit_family_sites.py` and
-`native_limit_family_tables.py` write these tables.
 
 ## Related
 

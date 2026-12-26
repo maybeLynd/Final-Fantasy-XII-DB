@@ -60,12 +60,11 @@ party record (stats byte `+0x05` = 0) and 0 otherwise.
 
 ### Two more markers
 
-Two more markers are set by the result applier `0x003112F0` on the target unit. Bit `0x8` is set when
-the result's flag word `+0x2C` has bit `0x80000`¹. Bit `0x4` is set when the result's
-flag word `+0x140` has bit `0x4000`². The only instructions in the image that set bit `0x4000`
-of a `+0x140` word are the periodic tick's HP-drain arms at `0x00386DF5`, `0x00386E1D` and `0x00386E2F` in
-`0x00386C70` (linear sweep of `.text` for writes to `+0x140`; the two register ORs at `0x0038D6D5` and
-`0x0038E4AB` carry 1).
+Two more markers are set by the result applier `0x003112F0` on the target unit. Bit `0x8` is set when the result's flag
+word `+0x2C` has bit `0x80000`¹. Bit `0x4` is set when the result's flag word `+0x140` has bit
+`0x4000`². The only instructions in the image that set bit `0x4000` of a `+0x140` word are the
+periodic tick's HP-drain arms at `0x00386DF5`, `0x00386E1D` and `0x00386E2F` in `0x00386C70` (the two register ORs at
+`0x0038D6D5` and `0x0038E4AB` carry 1).
 
 <details>
 <summary>Where in the code</summary>

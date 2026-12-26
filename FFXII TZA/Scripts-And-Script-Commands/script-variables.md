@@ -501,10 +501,9 @@ The reasons:
 
 ### Every descriptor and its uses
 
-[`script-variables-descriptors.tsv`](script-variables-descriptors.tsv) has one row for each of the 43,466
-descriptors of the 1,114 decoded `us` scripts, keyed by `script` and `index`.
-`Database/Tools/catalogues/script_variables.py` produces it. Of the 1,115 `us` `.ebp` files, `event/evt_t/evt_t0020`
-is the one that is not an `EBP2` image.
+[`script-variables-descriptors.tsv`](script-variables-descriptors.tsv) has one row for each of the 43,466 descriptors
+of the 1,114 decoded `us` scripts, keyed by `script` and `index`. Of the 1,115 `us` `.ebp` files,
+`event/evt_t/evt_t0020` is the one that is not an `EBP2` image.
 
 Uses come from the script's own bytecode, over every function its actors list. Actors that share a function's
 start share its uses: they count once, and each such actor is credited.
@@ -529,8 +528,8 @@ start share its uses: they count once, and each such actor is credited.
 
 [`script-variables-uses-1.tsv`](script-variables-uses-1.tsv), [`-2`](script-variables-uses-2.tsv) and
 [`-3`](script-variables-uses-3.tsv) have one row for each of the 937,483 uses, in script order, and a script is never
-split between two parts. `Database/Tools/catalogues/script_variable_uses.py` produces them, over the same functions as
-the counts above, and each descriptor's rows add up to its `reads`, `stores`, `references` and `debug_resolves`.
+split between two parts. They cover the same functions as the counts above, and each descriptor's rows add up to its
+`reads`, `stores`, `references` and `debug_resolves`.
 
 | column | what it holds |
 |---|---|

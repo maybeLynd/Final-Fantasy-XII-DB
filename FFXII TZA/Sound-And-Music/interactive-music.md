@@ -1152,7 +1152,6 @@ commands `0x27` and `0x28` fail their method checks.
 
 [`music-sections.tsv`](music-sections.tsv) has one row for each of the 348 sections, and
 [`music-section-meters.tsv`](music-section-meters.tsv) one row for each of their 4,827 meters.
-`Database/Tools/catalogues/music_sections.py` produces both.
 
 | | |
 |---|---|

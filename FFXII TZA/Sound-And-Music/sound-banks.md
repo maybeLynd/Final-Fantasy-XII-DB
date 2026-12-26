@@ -931,8 +931,7 @@ tables of Layouts and Shipped data.
 
 ### Every sound in every bank
 
-`Database/Tools/catalogues/sound_members.py` reads all 4,609 `.sab` banks and all 248 `.seb` indexes and writes three
-tables:
+Three tables cover all 4,609 `.sab` banks and all 248 `.seb` indexes:
 
 | Table | Rows | One row per |
 |---|---:|---|

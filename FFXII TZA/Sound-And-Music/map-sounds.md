@@ -732,7 +732,6 @@ by entry 24 of the ten kind 1 arrays. It lists the eleven ambience ids 1,001 to 
 [`map-sounds-emitter-segments.tsv`](map-sounds-emitter-segments.tsv) has the 621 segments of the 400 shape 2 emitters.
 [`map-sounds-listener-grids.tsv`](map-sounds-listener-grids.tsv) has one grid per section, and
 [`map-sounds-listener-cells.tsv`](map-sounds-listener-cells.tsv) the 77,656 cells that hold a list.
-`Database/Tools/catalogues/sp1_emitters.py` produces all four.
 
 The emitters come from a field's own pack and the list from its block pack: mode 1 keeps slot 16, and only mode 0
 keeps slot 10¹. Each of the 456 own packs has one block pack. At the 1,865 listed emitters the own
