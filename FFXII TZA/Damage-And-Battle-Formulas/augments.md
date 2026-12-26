@@ -244,8 +244,11 @@ Last, the rebuild limits three values without going through the HP write¹:
 | current MP `+0x4C` | max MP `+0x28`, or 0 when augment 39 (Emptiness) is in either layer (byte `+0x6C` or `+0x7C`, bit `0x80`) |
 | Mist pool `+0x06` | max MP times the MP bars `+0x37` (0 counting as 1), or 0 under augment 39 (Emptiness) |
 
-The values only go down. Then `0x0030E060` sets the charge count `+0x4E` to `+0x06 / +0x28` when `+0x37` is
-not 0, and to 0 otherwise¹; it does nothing when max MP `+0x28` is 0 or less². With the rebuild's flags bit `0x2` clear, a changed count also goes to `0x0016D6A0`, a bare `ret`³. The new count is stored in `+0x4E` on every path past `0x0030E093`⁴.
+The values only go down. Then `0x0030E060` sets the charge count `+0x4E` to `+0x06 / +0x28` when `+0x37` is not 0, and
+to 0 otherwise¹; it does nothing when max MP `+0x28` is 0 or less². A
+changed count would also go to `0x0016D6A0`, a bare `ret`, when flags bit `0x2` is clear, which the rebuild never passes
+as it always sets that bit³⁴. The new count is stored in `+0x4E` on every path past
+`0x0030E093`⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -254,8 +257,9 @@ not 0, and to 0 otherwise¹; it does nothing when max MP `+0x28` is 0 or less².
 |---|---|
 | ¹ | `0x0030E0AF`-`0x0030E0C3`, `0x0031059C` |
 | ² | `0x0030E093` |
-| ³ | `0x0030E0C6`-`0x0030E0D5` |
-| ⁴ | `0x0030E111` |
+| ³ | `0x0030FEFB` |
+| ⁴ | `0x0030E0C6`-`0x0030E0D5` |
+| ⁵ | `0x0030E111` |
 
 </details>
 

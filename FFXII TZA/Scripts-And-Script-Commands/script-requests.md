@@ -747,6 +747,21 @@ ignore the result, so a requester with no free entry misses its notification.
 
 </details>
 
+The end notification of mode 3 is posted whenever the entry is removed, also when it is cancelled before it has
+started: `0x003DB2A0` does not test the run state¹. It is posted before the removed entry is free
+again². So when an actor makes a request to itself and its pool is full, the notification finds no entry
+and is lost.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003DB366`-`0x003DB37D` |
+| ² | `0x003DB3F0` |
+
+</details>
+
 `0x003DC0D0(actor, entry)` ignores the actor. It resolves the requester from the entry's manager `+8` and ordinal
 `+6` through `0x003587C0` and posts nothing when that gives null¹. Its descriptor takes the
 channel from the entry's `+3`, the manager from `+8` and the return offset from `+0xC`, and carries flags 1², below the 2 that makes `0x003DB2A0` call `0x00263050` on removal. It leaves the

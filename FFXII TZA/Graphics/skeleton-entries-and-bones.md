@@ -102,9 +102,9 @@ built from pool values (node flag bit `0x100`), then the extra slots.
   `+0x1EC`, the flags `+0x280` cleared, the links `+0x270` to `+0x276` and `+0x27C` set to −1,
   `+0x278` null, byte `+0x28A` = 3, bits `0x1` and `0x2` of `+0x28B` set and bit `0x4` clear.
 - `0x00372280(entry)`, from `0x0041CF00`, `0x00422A30` and `0x00424550`, resets each listed bone: it clears bit `0x10` of `+0x280` and sets `+0x1A0` and `+0x1C0` back to `(0, 0, 0, 1)`.
-- `0x00372510(entry)`, from `0x00424D80`, fills the extra slots with `0x7FFF`, as many as the model's
-  `@FTR` header word `+0x38` gives, and clears bit `0x1000` of the entry's `+0x00`. `0x00371330(entry, i)` returns
-  extra slot `i` of a kind-2 skeleton when `i` is below that count, else 0; `0x0053AB50` calls it.
+- `0x00372510(entry)`, from `0x00424D80`, fills the extra slots with `0x7FFF`, as many as the model's `@FTR` header word
+  `+0x38` gives, and clears bit `0x1000` of the entry's `+0x00`. `0x00371330(entry, i)` returns extra slot `i` of a
+  kind-2 skeleton when `i` is below that count and not -1, else 0; `0x0053AB50` calls it.
 - `0x003725A0(entry, bone)` holds when the bone is listed. `0x003737C0(entry, key)` returns the first
   node with flag bit `0x100` whose key² matches, and `0x00372760(entry, name)` the record whose
   name at `+0x00` of the `0x4C`-byte kind-0 records matches; both return −1 otherwise.

@@ -331,7 +331,7 @@ and what it does. The player is `[0x02EC0F88]`, the current track `[0x02EBA4F0]`
 Sounds come two ways. Command `0x1F` picks a bank slot, operand `+4`, or operand `+8` when that is non-zero and
 `0x003A6E60(2)` returns 1. It finds the kind-`0x59` record of that slot through `0x003AA280` and loads its `sabf` data
 through `0x002DF660`. All 292 slots are in their own stream. Commands `0x05` and `0x27` play a sound by id through
-`0x003B99D0`, and operand `+8` chooses the position it plays from.
+`0x003B99D0`, and operand `+8` chooses the position it plays from ([the choices](effect-anchors-and-targets.md)).
 
 The handler has arms for 13 more numbers, through the index bytes `0x003B994C` and the offsets `0x003B9854`¹. Numbers `0x04`, `0x17` and `0x40` to `0x7F` share the arm that does nothing². Six
 arms work on a loaded effect file kept in a slot of the current instance `[0x02F97348]`, the dword `+0x110 + 4 x`

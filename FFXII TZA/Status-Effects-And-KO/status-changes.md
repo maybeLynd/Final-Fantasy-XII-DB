@@ -273,6 +273,22 @@ When presence changed, in this order¹:
 | 5 | **The status's own arm**, below. | `0x0030E729`-`0x0030E759` |
 | 6 | **The rebuild.** Unless flags bit `0x200` is set, `0x0030FED0` rebuilds the unit's derived stats and auto-statuses (`0x0030E816`-`0x0030E828`; [Augments](../Damage-And-Battle-Formulas/augments.md)). |   |
 
+### Timers left behind
+
+A stored duration or beat does not mean that the status is there. Removing a status sets both to 0, but the applier
+copies the result's durations and beats afterwards, without looking at the status words¹. When
+Petrify turns to Stone, Stone cancels Haste, and Haste's remaining time is then written back. It has no effect: the
+countdown passes over a status whose bit is clear.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003115B6`-`0x00311606` |
+
+</details>
+
 ### A status applied again
 
 When an action adds a status whose timed bit is already set, `0x0030E360` returns at once¹, so nothing is

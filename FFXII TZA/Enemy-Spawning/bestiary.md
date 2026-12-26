@@ -144,6 +144,13 @@ Each line is read as the game reads the files:
    `battle_pack.bin`, as battle-text words `0x6800` + `+0x04` and `0x7000` + `+0x05` (Project notes give the
    basis).
 
+Definitions of one area can share a class row: the 1,146 definitions use 954 rows, and 103 rows serve two to nine
+definitions. These always have the same model and Primer entry, but can differ in name (26 rows), base stat row (90),
+growth row (5), order sets (62) and voice bank (8).
+
+A model does not name a species: of the 347 models in the class rows, 82 belong to more than one Primer entry number.
+`m1066` is every chocobo, and `m1014` is both the Coeurl and the Grimalkin.
+
 ### The Clan Primer Bestiary entry
 
 The class row's word `+0x52` is the number of the Clan Primer Bestiary entry whose kill count the enemy's defeats

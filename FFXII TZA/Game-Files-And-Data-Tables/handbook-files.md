@@ -536,7 +536,7 @@ completion marks the new load done before the new read has finished:
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | `0x00249210` returns its 40-byte request record: `+0x00` the group, `+0x08` the buffer, bit `0x1` of `+0x20` busy. It drops the id `0x0032E620` returns, and `0x00575C30` returns only the record's `+0x08`, which becomes `+0xF0`. The slot keeps the buffer, not the request. | `0x00249301`<br>`0x002492DE`<br>`0x002492F3`<br>`0x00575CF0`<br>`0x00575B30` |
-| 2 | `0x00575640` frees `+0xF0` through `0x003697F0` and `0x00369860`, which work on the heap alone: the in-use bit `0x1` of the block's `+0x14` is cleared, its size comes off the arena counts and it is merged with free neighbours. The read queue's cancel `0x0032E590` is called only at `0x002FC426`, `0x003B13AF`, `0x003B17BD` and `0x003B199D`.<br>• `0x00575640` does nothing for a slot whose `+0xF0` is null. With the state byte `+0xC9` not 0, slot 1 (byte `+0xC8`) first drops its picture `+0xF8` when it has one: `0x0017FA70(6)` for a kind byte `+0xD2` of 4 or `0x0017FA50` for 5, then `0x0039BB60(picture)` and 0 in `+0xF8`; slot 2 calls `0x00575A10`. After the free it zeroes `+0xF0` and `+0xC9`.<br>• It ends by sending `0x00247510([slot + 0xC0], 0x10, [slot + 0xC8] + 3)`, also when `+0xC9` was 0 and nothing was freed. | `0x005756C7`<br>`0x00369B09`<br>`0x00369B18`, `0x00369B34`<br>`0x00575646`-`0x005756B5`<br>`0x005756CC`-`0x005756D7`<br>`0x005756DE`-`0x005756FB` |
+| 2 | `0x00575640` frees `+0xF0` through `0x003697F0` and `0x00369860`, which work on the heap alone: the in-use bit `0x1` of the block's `+0x14` is cleared, its size comes off the arena counts and it is merged with free neighbours. The read queue's cancel `0x0032E590` is called only at `0x002FC426`, `0x003B13AF`, `0x003B17BD` and `0x003B199D`.<br>• `0x00575640` does nothing for a slot whose `+0xF0` is null, and with a buffer but the state byte `+0xC9` 0 it only posts message `0x10` with slot + 3.<br>• With the state byte `+0xC9` not 0, slot 1 (byte `+0xC8`) first drops its picture `+0xF8` when it has one: `0x0017FA70(6)` for a kind byte `+0xD2` of 4 or `0x0017FA50` for 5, then `0x0039BB60(picture)` and 0 in `+0xF8`; slot 2 calls `0x00575A10`. After the free it zeroes `+0xF0` and `+0xC9`.<br>• It ends by sending `0x00247510([slot + 0xC0], 0x10, [slot + 0xC8] + 3)`, also when `+0xC9` was 0 and nothing was freed. | `0x005756C7`<br>`0x00369B09`<br>`0x00369B18`, `0x00369B34`<br>`0x00575657`-`0x005756FB`<br>`0x00575646`-`0x005756B5`<br>`0x005756CC`-`0x005756D7`<br>`0x005756DE`-`0x005756FB` |
 | 3 | The read keeps the freed block as its destination. `0x0032E870` files at the tail of the pending list and the pump `0x0032E070` serves the head, so the earlier read completes first and writes the earlier file there. |   |
 | 4 | Its completion `0x002495C0` counts it on the earlier group, whose widget is the slot (`0x00249580` at `0x00575C92`, `0x002495B7`), and calls the slot's first word with message `0x10`. That word is `0x00575870`, written at creation. | `0x0024960B`-`0x00249632`<br>`0x00575848`; `0x00244F50`, `0x00246641` |
 | 5 | The new load has set state 2, so `0x00575870` sets state 1, runs `0x00575710` over the new buffer before the new read has written it and reports the slot ready to its owner `+0xC0`. The new read's own message `0x10` then finds state 1 and changes nothing. | `0x00575CC7`<br>`0x005758D3`-`0x005758DA`<br>`0x00575942`-`0x0057594E`<br>`0x005758E9`, `0x005759FD` |
@@ -845,6 +845,27 @@ the manager is missing, slot 1 holds no loaded bundle or the entry lies outside 
 | ¹ | `0x00576317` |
 | ² | `0x0057650F` |
 | ³ | `0x00576323`-`0x0057639E` |
+
+</details>
+
+`0x00574770` reads the tail as the entry's own layout, each part with a value that keeps the pane's:
+
+| Tail offset | Line record | Type | Sets | Keeps the pane's |
+|---|---|---|---|---|
+| `+0x00` | `+0x48` | `i16` | x of the text (`0x005747B1`) | `0x8000` |
+| `+0x02` | `+0x4A` | `i16` | y of the text (`0x005747BE`) | `0x8000` |
+| `+0x04` | `+0x4C` | `u16` | width the text wraps at (`0x005747E1`) | `0xFFFF` |
+| `+0x06` | `+0x4E` | `u8` | rows the pane is high (`0x005747F1`) | `0xFF` |
+| `+0x07` | - | `u8` | copied nowhere | - |
+
+Every shipped record keeps all four. For the Bestiary, a changed x or y moves the heading too¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00574859`-`0x005748DD` |
 
 </details>
 

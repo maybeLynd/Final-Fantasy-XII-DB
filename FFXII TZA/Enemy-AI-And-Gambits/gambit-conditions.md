@@ -266,6 +266,19 @@ change nothing on the candidate; a row that marks not one of them answers 0³:
 The units already committed against the candidate are the bits of its mask `+0xEA4`, each unit's action being
 its `+0x714` ([Committing an action](../Battle-Actions/action-commit.md); `0x00308520`-`0x00308535`, `0x003085A0`-`0x003085B4`).
 
+For every set bit the test takes the unit now in that slot¹, its present action word and its present stats
+record. It does not look at that unit's own target or phase, and several units together can cover the statuses². Remedy counts with the committed unit's own Remedy Lore.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00236820` |
+| ² | `0x00308520`-`0x00308565` |
+
+</details>
+
 `0x00320AF0(user, candidate, action)` returns the action's status mask `+0x18` without the candidate's statuses
 `+0x64 | +0x3C`, and 0 when either stats record is missing¹. The mask comes from
 `0x003875D0`, which returns it only for a row with bit `0x1` of `+0x36` set and bit `0x200` of `+0x2C` clear². An action row with none of the four bits is never passed over.
@@ -279,6 +292,10 @@ its `+0x714` ([Committing an action](../Battle-Actions/action-commit.md); `0x003
 | ² | `0x00387629` |
 
 </details>
+
+A status the candidate already has never counts as still to add, even one whose status row would let the action start
+its timer again (`0x20` of word `+0x06`, [Statuses](../Status-Effects-And-KO/statuses.md)). An action that only
+adds statuses the candidate has is passed over, so a gambit does not refresh a status.
 
 So an "Ally: status = Poison" line whose action removes Poison skips an ally whose Poison an action already
 committed against it removes, and an "Ally: any" line whose action restores HP skips allies at full HP.

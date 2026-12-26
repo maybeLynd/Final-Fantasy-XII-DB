@@ -191,10 +191,10 @@ store at `0x02EC3EC8`¹.
 
 </details>
 
-A cleared bit therefore stays cleared only until the next `settrapresource` for the field, which
-rolls every trap again and replaces the field's ring entry without reading the old mask¹; the ring keeps the three most recent fields' masks, and its only readers are the firing
-`0x002F8060` and the marker pass `0x002F82F0`, each on the current field's entry, so the arming walk never takes a mask
-back from it.
+A cleared bit therefore stays cleared only until the next `settrapresource` for the field, which rolls every trap
+again and replaces the field's ring entry without reading the old mask¹; the ring keeps three fields'
+masks, and its only readers are the firing `0x002F8060` and the marker pass `0x002F82F0`, each on the current field's
+entry, so the arming walk never takes a mask back from it.
 
 <details>
 <summary>Where in the code</summary>
@@ -202,6 +202,19 @@ back from it.
 | | Code |
 |---|---|
 | ¹ | `0x002FA740` |
+
+</details>
+
+A field that is already in the ring gets its new mask in place, and its age does not change¹.
+So a new field replaces the one that entered the ring first, not the one set least recently: after A, B, C and A
+again, D replaces A.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002FB3C0`-`0x002FB42F` |
 
 </details>
 
@@ -224,8 +237,8 @@ the call when:
 
 - the area is not a town¹ and the battle state `0x022C2160` is neither 5 nor 6
  ²;
-- `0x00265680()` is non-zero, `0x0030B770()` and `0x0030B7F0(unit, 0)` are 0 and unit flag bit `0x1000000000` is
-  clear³;
+- `0x00265680()` is non-zero, the low 16 bits of `0x0030B770()` and `0x0030B7F0(unit, 0)` are 0 and unit flag bit
+  `0x1000000000` is clear³;
 - for an Esper, the dismiss check between these two gates did not end the tick through `0x003138D0(0)`
  ⁴.
 
@@ -294,6 +307,18 @@ On a hit, in order:
 | 4 | `0x0046A9D0(stats, action)` posts the battle message: row 3 for action `0x103`, row 1 for `0x104`, row 2 for `0x105`, row 0 for anything else ([battle log](../Battle-Actions/battle-log.md)); |   |
 | 5 | `0x003EC700(i, 3)` retires marker `i` (`0x002E7410`: render record `+0x294` bit `0x8000000` set, `+0x304` top five bits = 3, both through `0x003E6AA0`);<br>• `0x002E7410(0x003EB720(i), mode)` does nothing when the slot's handle is negative or its low word is `0xFFFF`, when the record address `[0x022C6F28]` + `0x740` × that word is 0, or when the record's `+0x284` is 0; | `0x002E7410`-`0x002E743E` |
 | 6 | the bit is cleared in the ring and the walk returns the action id. At most one trap fires per call, and the first in index order wins when two overlap. | `0x002FB3B0` |
+
+Step 3 can store no unit at all. The trap is then used up all the same, with its flag, message and marker, and nobody
+is hit: the tick needs a count above 0 before it resolves the action¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00310FF0` |
+
+</details>
 
 ### What a trap does
 

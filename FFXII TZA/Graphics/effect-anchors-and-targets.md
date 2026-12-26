@@ -232,6 +232,21 @@ so the last record in that order with the point gives it.
 | 40 | `model`, with the position replaced by section 9's point (`0x003E4F50`) |
 | 0, or above 40 | `n_hara` |
 
+For kind 9 `0x003E5FA0` picks the matrix: the record's own, `+0x180`, unless the dword `+0x6A8` is 1. With a 1 and an
+`@FCP` block of version 3 or higher it is the matrix of the first bone among that block's words `+0x3A`, `+0x3C` and
+`+0x3E` that is not `0xFFFF`, or the unit matrix when the record has no skeleton¹. The matrix's
+position is set to 0 first².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E5FB9`-`0x003E6049` |
+| ² | `0x003E5846`-`0x003E5854` |
+
+</details>
+
 When a point is missing the query falls back to `n_hara` and then to a child's `n_grip`¹.
 
 <details>
@@ -537,10 +552,21 @@ Two more readers take the current instance `[0x02F97348]` without the `0x002E9B8
   while it is below `0x02096B24`, else −1.
 - `0x0024B6F0`, `0x0024C870` and `0x0024F9B0` call `0x003A6D90` with 0, and `0x003B99D0` with the byte `+0x10` of
   `[0x02EBA4F0]`¹.
+- `0x003B99D0` plays a sound of an effect, and the command's byte `+0x08` names its place. 1 is the actor `0x003A3FD0`
+  answers. 2 is the target `0x003A6BA0` answers, or the actor of 1 when there is none. 3 is the path object that the
+  word `+0x0A` names².
+- Any other value, or 1 and 2 without an actor, plays in the middle at full volume, pan `0x40` and volume `0x7F`
+ ³. No sound plays when the path object is missing⁴ or the actor's record is not in
+  use⁵.
+- When the first byte of the current instance is 3, a sound plays only for an actor whose record is in use and has bit
+  `0x10` of `+0x284`. Without an actor, and for a path object, nothing plays then⁶.
+- `0x003B99D0` then drops the sounds that have ended from the effect player's list and adds the new one. The list holds
+  ten: with ten still playing the new sound plays but is not listed, so `0x00332FA0` does not stop it
+ ⁷.
 - `0x003A4070(slot)`: with the bit set, `[0x02096A20]`. Otherwise −1 for a kind-3 instance, and for a
   kind-5, 6 or 9 instance whose request (`0x003B0BF0(+0x04)`) is missing or has target test `+0x11` =
   1; else the slot's `+0x90` entry, or the owner `+0x08` for slot −1 or a zero entry. `0x003B99D0`
-  calls it².
+  calls it⁸.
 
 <details>
 <summary>Where in the code</summary>
@@ -548,7 +574,13 @@ Two more readers take the current instance `[0x02F97348]` without the `0x002E9B8
 | | Code |
 |---|---|
 | ¹ | `0x003B9A5F` |
-| ² | `0x003B9AA1` |
+| ² | `0x003A8240` |
+| ³ | `0x003B99F7`-`0x003B9AB5` |
+| ⁴ | `0x003B9A41` |
+| ⁵ | `0x003B9AC5`-`0x003B9AEA` |
+| ⁶ | `0x003B9BC0`-`0x003B9C0B` |
+| ⁷ | `0x003B9CC3`-`0x003B9DAD` |
+| ⁸ | `0x003B9AA1` |
 
 </details>
 
@@ -683,7 +715,7 @@ Each row is a function this page names (left), whether it calls the functions on
 |---|---|---|
 | [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x002F8060`](../World-Areas-And-Travel/traps.md) Battle unit: try trigger nearby authored field action (on traps)<br>[`0x00307300`](../Battle-Actions/area-of-effect.md) Battle: process action target (on area of effect)<br>[`0x00320E10`](../Battle-Actions/action-range.md) (on action range) |
 | [`0x003229E0`](effect-anchors-and-targets.md) | calls | [`0x002FFA60`](../Battle-Actions/target-selection.md) Battle action: is target eligible for current action (on target selection)<br>[`0x00306BB0`](../Battle-Actions/quickenings-and-summons.md) (on quickenings and summons) |
-| [`0x003589B0`](effect-anchors-and-targets.md) Actor handle: encode registry entry | is called by | [`0x00319F50`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle actor timeline event (on ko and game over)<br>[`0x00325260`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle action timeline event (on ko and game over) |
+| [`0x003589B0`](effect-anchors-and-targets.md) Actor handle: encode registry entry | is called by | [`0x00319F50`](../Battle-Actions/area-of-effect.md) Battle unit: handle actor timeline event (on area of effect)<br>[`0x00325260`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle action timeline event (on ko and game over) |
 | [`0x003590D0`](effect-anchors-and-targets.md) | is called by | [`0x00317E60`](../Movement-And-Pathfinding/player-movement.md) (on player movement)<br>[`0x00319090`](../Characters-And-Objects/battle-units.md) (on battle units) |
 
 **Damage and battle formulas** (explained on [spawn record fields](../Enemy-Spawning/spawn-record-fields.md))

@@ -22,10 +22,11 @@ length runs out the status is removed.
 
 ### The periodic step
 
-`0x00310DB0(unit)` runs for every active unit that is not down, from the unit frame `0x00233F70`¹. It
-first refreshes unit `+0x24`² and `+0x60`³, and clears unit flag bit `0x40000000` once the battle
-clock passes `+0xDD0`, the window a revive opens ([KO and Game Over](ko-and-game-over.md); `0x00310DDC`-`0x00310DFC`).
-It stops at once, running nothing below, when⁴:
+`0x00310DB0(unit)` runs from the unit frame `0x00233F70`¹ for every active unit that is not down, and in a
+town for a downed one too², though the town test below then stops it early. It
+first refreshes unit `+0x24`³ and `+0x60`⁴, and clears unit flag bit `0x40000000` once the
+battle clock passes `+0xDD0`, the window a revive opens ([KO and Game Over](ko-and-game-over.md);
+`0x00310DDC`-`0x00310DFC`). It stops at once, running nothing below, when⁵:
 
 <details>
 <summary>Where in the code</summary>
@@ -33,9 +34,10 @@ It stops at once, running nothing below, when⁴:
 | | Code |
 |---|---|
 | ¹ | `0x00234001` |
-| ² | `0x00305E70` |
-| ³ | `0x002E8100` |
-| ⁴ | `0x00310DCB`-`0x00310E1B` |
+| ² | `0x00313F60`, `0x00233FAD`-`0x00233FEC` |
+| ³ | `0x00305E70` |
+| ⁴ | `0x002E8100` |
+| ⁵ | `0x00310DCB`-`0x00310E1B` |
 
 </details>
 
@@ -71,10 +73,9 @@ from its `+0x24`, it copies its `+0x754` to `+0x750` first².
 
 </details>
 
-A summoned Esper at 0 HP or below (a signed 32-bit test, `0x00310E5B`-`0x00310E5F`), or whose summoner is gone or
-down, is dismissed with `0x003138D0(0)` and nothing else runs¹. Then four gates skip to the tail, below²: the actor
-manager is not ready³, the battle or unit eligibility mask is set
-([Gaining and losing statuses](status-changes.md)), or unit flag bit `0x1000000000` is set.
+A summoned Esper at 0 HP or below (a signed 32-bit test, `0x00310E5B`-`0x00310E5F`), or whose summoner is gone or down, is
+dismissed with `0x003138D0(0)` and nothing else runs¹. Then four gates skip to the tail, below²: the actor manager is not ready³, the battle or unit eligibility mask has a bit
+set in its low 16 ([Gaining and losing statuses](status-changes.md)), or unit flag bit `0x1000000000` is set.
 
 <details>
 <summary>Where in the code</summary>

@@ -390,7 +390,7 @@ Each row is a function this page names (left) and the functions from this topic 
 |---|---|---|
 | [`0x00225CD0`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) | is called by | [`0x00313DB0`](../Battle-Actions/action-phases.md) (on action phases) |
 | [`0x00226BE0`](world-lock.md) | is called by | [`0x00313DB0`](../Battle-Actions/action-phases.md) (on action phases) |
-| [`0x003589B0`](../Graphics/effect-anchors-and-targets.md) Actor handle: encode registry entry (on effect anchors and targets) | is called by | [`0x00319F50`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle actor timeline event (on ko and game over)<br>[`0x00325260`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle action timeline event (on ko and game over) |
+| [`0x003589B0`](../Graphics/effect-anchors-and-targets.md) Actor handle: encode registry entry (on effect anchors and targets) | is called by | [`0x00319F50`](../Battle-Actions/area-of-effect.md) Battle unit: handle actor timeline event (on area of effect)<br>[`0x00325260`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle action timeline event (on ko and game over) |
 | [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x00317E60`](../Movement-And-Pathfinding/player-movement.md) (on player movement)<br>[`0x00319090`](../Characters-And-Objects/battle-units.md) (on battle units) |
 
 **Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md))

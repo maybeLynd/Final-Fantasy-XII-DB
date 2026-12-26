@@ -361,8 +361,8 @@ for a unit whose byte `+4` has bit `0x40`².
 
 </details>
 
-Timeline codes reach `0x00319F50` through `0x002EB740` from two senders: the battle effect program `0x003B8670`¹, and `0x002FC010`, which sends each queued value of a finished entry
-of the list `0x02EC3D60` with timeline code 0² and then timeline code 1 with the value 0³.
+Timeline codes reach `0x00319F50` through `0x002EB740` from two senders: the battle effect program `0x003B8670`¹, and `0x002FC010`, which sends each queued value of a finished entry of the list
+`0x02EC3D60` with timeline code 0² and then timeline code 1 with the value 0³.
 
 <details>
 <summary>Where in the code</summary>
@@ -372,6 +372,18 @@ of the list `0x02EC3D60` with timeline code 0² and then timeline code 1 with th
 | ¹ | `0x003B887D`, `0x003B8988`, `0x003B8A1C`, `0x003B9208` |
 | ² | `0x002FC085`, `0x002FC103` |
 | ³ | `0x002FC12D`, `0x002FC158` |
+
+</details>
+
+It sends neither when the current instance's word `+0x368` is `0x8000` or more, and no code 0 when the effect's id is
+`0xEF`, `0x138`, `0x13B`, `0x13F`, `0x140` or `0x14A`, the list at `0x01EEBCA8`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002FC0A7`-`0x002FC0E4`, `0x002FC144` |
 
 </details>
 

@@ -304,8 +304,10 @@ per byte with `0xEDB88320`, final complement; a non-positive length returns 0 wi
   at the destination's `+0xE200` and its complement at `+0x00`¹.
 - The submit `0x0057E310` recomputes it over the same bytes of the active buffer and stores the plain
   value at the written image's `+0x00`².
-- Nothing on the load path recomputes or compares it: the function's only callers are those two
- ³.
+- The checksum in a file therefore need not fit the file. The submit raises the save counter at `+0x50`, which the
+  checksum covers, only after it has taken the checksum, and puts the new value into the written image
+ ³. Nothing on the load path recomputes or compares it: the function's only callers are those
+  two⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -314,7 +316,8 @@ per byte with `0xEDB88320`, final complement; a non-positive length returns 0 wi
 |---|---|
 | ¹ | `0x00583F99`-`0x00583FA1` |
 | ² | `0x0057E3A9`-`0x0057E3BF` |
-| ³ | `0x00583F92`, `0x0057E3BA` |
+| ³ | `0x0057E3BF`-`0x0057E3DD` |
+| ⁴ | `0x00583F92`, `0x0057E3BA` |
 
 </details>
 
@@ -506,10 +509,25 @@ removes `sav_tmp`: the one `_wremove`³ is of the slot file.
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | `0x00255260(header + 0x68)`: when the pair is not both zero, `+0x68` must be `0x0131F3EA` and `+0x6C` must be `0x4818`, else the header is invalid. |   |
-| 2 | `0x00235AF0` (the prelude of the guard `0x00233C10`, `0x00233C14`) compares the block at `0x02EBF190` with the image's copy at `+0x2200`: its first two dwords, its byte `+0x5B42` and its word `+0x5B12`.<br>• On any difference the 40 members' gambit banks are rebuilt: three `0x34`-byte banks per member at block `+0x5B10 + k × 0x9C` ([gambits](../Enemy-AI-And-Gambits/gambits.md)).<br>• The selected bank `+0x7370 + 4k` is set to 0.<br>• Bank 0 is copied from the selected bank the member record keeps (block `+0x90 + k × 0x1C8`, `0x34` bytes), which `0x00234ED0` stores there before each capture ([save data fields](save-data-fields.md)).<br>• Banks 1 and 2 are filled from the gambit preset the member's party table row names (word `+0x14` of `[0x02EBF130]`, a row of `[0x02EBF0E0]` at id `0x5000` + row). Each filled slot's bit is set in the bank's `+0x30`, and byte `+0x32` is taken from the record's `+0xBA`.<br>• `0x002EF4A0` first copies `0x6000` bytes from `0x02166480` to `0x021B290C`, `0xC0` passes of `0x80` bytes. | `0x00235B83`-`0x00235D7E`<br>`0x002EF4A7`, `0x002EF500` |
+| 1 | `0x00255260(header + 0x68)`: when the pointer is not null and the pair is not both zero, `+0x68` must be `0x0131F3EA` and `+0x6C` must be `0x4818`, else the header is invalid. |   |
+| 2 | `0x00235AF0` (the prelude of the guard `0x00233C10`, `0x00233C14`) compares the block at `0x02EBF190` with the image's copy at `+0x2200`: its first two dwords, its byte `+0x5B42` and its word `+0x5B12`.<br>• On any difference the 40 members' gambit banks are rebuilt: three `0x34`-byte banks per member at block `+0x5B10 + k × 0x9C` ([gambits](../Enemy-AI-And-Gambits/gambits.md)).<br>• The selected bank `+0x7370 + 4k` is set to 0.<br>• Bank 0 is copied from the selected bank the member record keeps (block `+0x90 + k × 0x1C8`, `0x34` bytes), which `0x00234ED0` stores there before each capture ([save data fields](save-data-fields.md)).<br>• Banks 1 and 2 are filled from the gambit preset the member's party table row names (word `+0x14` of `[0x02EBF130]`, a row of `[0x02EBF0E0]` at id `0x5000` + row), up to the first pair with a `0xFFFF` word; the slots after it are emptied. Each filled slot's bit is set in the bank's `+0x30`, and byte `+0x32` is taken from the record's `+0xBA`.<br>• `0x002EF4A0` first copies `0x6000` bytes from `0x02166480` to `0x021B290C`, `0xC0` passes of `0x80` bytes. | `0x00235B83`-`0x00235D7E`<br>`0x00235CD0`-`0x00235D3A`<br>`0x002EF4A7`, `0x002EF500` |
 | 3 | `0x00233C10`: with no block bound, it binds `0x02EBF190` to the active image `+0x4E68C`, rebases the inventory descriptors and runs the battle reset `0x00237DF0` twice. With a block, the first dword must equal `0x05071901`; otherwise `0x00237DF0` runs, which reaches `0x002370C0`: the block is zeroed, stamped, and its seats at `+0x5A48` filled with `0xFFFF`.<br>• `0x002370C0` fills only map 0's nine seats, the words `+0x5A48`-`+0x5A58`, empties the inventory lists with `0x003047F0` and clears the dwords `+0x5AC8` and `+0x5ACC`, the walked distance (`0x00237118`-`0x0023712E`; [Party data](../Party/party-data.md)).<br>• With the magic in place it sets bit `0x1000` of the flag dword `+0x04` when bit `0x1` of `0x02089344` is set, clearing that bit and zeroing the dword `+0x5B00`, the word `+0x5B0C` and the byte `+0x5B0E`; otherwise it clears bit `0x1000`.<br>• It then rebuilds the gambit order sets, clears bit `0x2` of the word `+0x5AD0` (`0x003139A0(0)`) and bit `0x1` of the dword `+0x5AE0` (`0x00304770(0)`), empties the trap ring `0x02EC3EA0` and the presence ledger `0x02EC3E60`, sets the speed index `0x01FD4A98` to 0 (`0x00229ED0(0)`, `0x00233CD1`) and stores 0 at `0x0208E6B4`. | `0x0030B6A0`<br>`0x00233C3F`, `0x00233C48`<br>`0x00233C4D`<br>`0x00233C59`<br>`0x002370C0`<br>`0x002370EA`-`0x00237116`<br>`0x002370E5`<br>`0x00233C65`-`0x00233CA6`<br>`0x00327F80`, `0x00233CAD`<br>`0x002FA230`<br>`0x002FA260`<br>`0x00233CD6` |
-| 4 | `0x00584210`, called from the load lifecycle `0x00582860`, handles the stash:<br>• load mode `0x00394450()` = 3 with header flag bit `0x1` clear:<br>• the play clock `+0x10` to `+0x1B` is copied to `+0x70` to `+0x7B`, the walked total `0x00320D50()` to `+0x7C`, and the five transition dwords `+0x1244` to `+0x1257` to `+0x80` to `+0x93`;<br>• the entrance word `+0x1248` is then zeroed, bit `0x1` of the battle block's `+0x5B04` is cleared, the tick count and the hours, minutes and seconds dword are zeroed, `0x00322200` zeroes the walked pair at the battle block's `+0x5AC8` and `+0x5ACC`, and the header's walked mirror `+0x0C` is zeroed;<br>• `0x00314DC0` stores `0x483` as the destination field `+0x1244`; the previous field, previous entrance and mode words `+0x124C` to `+0x1257` keep their values;<br>• any other mode with flag bit `0x1` set:<br>• the stash is restored: `+0x70` to `+0x7B` back to `+0x10` to `+0x1B`, `+0x7C` to the walked mirror `+0x0C`, and `+0x80` to `+0x93` back to `+0x1244` to `+0x1257`;<br>• `0x00329E40(walked)` re-seats the accumulator, `0x00269A20(image + 0xE240)` and `0x002EF410(image + 0x4E660)` run, the flag is cleared, `0x01E0C3EC` is zeroed, bit `0x1` of the battle block's `+0x5B04` is cleared and `0x0023A390(0)` clears the block's `+4` bit `0x1000`.<br>• load mode 3 with the flag set, and any other mode with it clear, run neither path.<br>• Both paths, and the two combinations that skip them, then call `0x00316810` (`0x00584398`, [achievements](../Steam-And-Achievements/achievements.md)) and reseed the gameplay generator from the clock (see the [random number generators page](../Random-Numbers/random-number-generators.md)). | `0x00582EBA`<br>`0x00584255`-`0x005842B1`<br>`0x005842B7`<br>`0x005842BD`-`0x005842C4`<br>`0x005842CB`, `0x005842CF`<br>`0x005842D2`<br>`0x005842DC`<br>`0x005842D7`-`0x005842DF`<br>`0x005842F9`-`0x00584362`<br>`0x0058436D`<br>`0x0058437D`-`0x0058438C`<br>`0x0058424F`, `0x005842F3` |
+| 4 | `0x00584210`, called from the load lifecycle `0x00582860`, handles the stash:<br>• load mode `0x00394450()` = 3 with header flag bit `0x1` clear:<br>• the play clock `+0x10` to `+0x1B` is copied to `+0x70` to `+0x7B`, the walked total `0x00320D50()` to `+0x7C`, and the five transition dwords `+0x1244` to `+0x1257` to `+0x80` to `+0x93`;<br>• the entrance dword `+0x1248` is then zeroed, bit `0x1` of the battle block's `+0x5B04` is cleared, the tick count and the hours, minutes and seconds dword are zeroed, `0x00322200` zeroes the walked pair at the battle block's `+0x5AC8` and `+0x5ACC`, and the header's walked mirror `+0x0C` is zeroed;<br>• `0x00314DC0` stores `0x483` as the destination field `+0x1244`; the previous field, previous entrance and mode words `+0x124C` to `+0x1257` keep their values;<br>• any other mode with flag bit `0x1` set:<br>• the stash is restored: `+0x70` to `+0x7B` back to `+0x10` to `+0x1B`, `+0x7C` to the walked mirror `+0x0C`, and `+0x80` to `+0x93` back to `+0x1244` to `+0x1257`;<br>• `0x00329E40(walked)` re-seats the accumulator, `0x00269A20(image + 0xE240)` runs, the flag is cleared, `0x002EF410(image + 0x4E660)` runs, `0x01E0C3EC` is zeroed, bit `0x1` of the battle block's `+0x5B04` is cleared and `0x0023A390(0)` clears the block's `+4` bit `0x1000`.<br>• load mode 3 with the flag set, and any other mode with it clear, run neither path.<br>• Both paths, and the two combinations that skip them, then call `0x00316810` (`0x00584398`, [achievements](../Steam-And-Achievements/achievements.md)) and reseed the gameplay generator from the clock (see the [random number generators page](../Random-Numbers/random-number-generators.md)). | `0x00582EBA`<br>`0x00584255`-`0x005842B1`<br>`0x005842B7`<br>`0x005842BD`-`0x005842C4`<br>`0x005842CB`, `0x005842CF`<br>`0x005842D2`<br>`0x005842DC`<br>`0x005842D7`-`0x005842DF`<br>`0x005842F9`-`0x00584362`<br>`0x0058436D`<br>`0x0058437D`-`0x0058438C`<br>`0x0058424F`, `0x005842F3` |
+
+Only these four fields decide. A saved copy that differs elsewhere, in the gambits for example, is not copied back
+when all four are equal¹. The second dword holds the flag bit `0x1000`, Trial Mode stash, which
+`0x00233C10` itself sets or clears after the test². When that changes the bit, the next run of
+`0x00233C10` finds a difference and copies the block back.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00235B19`-`0x00235B48` |
+| ² | `0x00233C65`-`0x00233CA6` |
+
+</details>
 
 ### What is initialised at boot
 

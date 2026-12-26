@@ -182,6 +182,21 @@ sound¹.
 
 </details>
 
+A source finds its bank when it is made¹. It takes the bank handle it was given, or else looks the bank up
+by the sound id². It answers -1 when the id is -1, when no bank is found, or when the bank is marked for
+release³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007F0210` |
+| ² | `0x007A4BB0` |
+| ³ | `0x007F0244`-`0x007F02C7` |
+
+</details>
+
 A `PolygonSound` outline is drawn by its mode byte `+0x104`¹:
 
 <details>
@@ -369,9 +384,9 @@ starts with bit `0x20` of the element's byte `+9`, hold their volumes to 0-127 w
 
 </details>
 
-`0x00361BF0` and `0x00361CF0` work out a pan byte and a volume for a point seen from the listener at
-`0x022CBB00`¹, and scale the volume by `0x022CBA94 / 127`. `0x00332FA0` stops every sound of an effect
-element's list that still plays, through a 16-frame delayed stop², and empties the list.
+`0x00361BF0` and `0x00361CF0` work out a pan byte and a volume for a point seen from the listener at `0x022CBB00`¹, and scale the volume by `0x022CBA94 / 127`. `0x00332FA0` stops every sound of an effect element's list that
+still plays, through a 16-frame delayed stop², and empties the list: each handle and the count become 0,
+also when the delayed-stop queue is full.
 
 <details>
 <summary>Where in the code</summary>

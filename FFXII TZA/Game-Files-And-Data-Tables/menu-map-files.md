@@ -880,6 +880,18 @@ The minimap draws the zone pack's own picture and placement, not these ([MPK map
 
 </details>
 
+- `0x003BE3A0` asks with that bit clear first. When this finds points and byte `+1` of the location's row in the common
+  table is not 0, it sets the bit and asks again, and the second list counts¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003BE430`-`0x003BE4B2` |
+
+</details>
+
 ### Readers of cmap
 
 - `0x003C0450(out, group, check)` lists the sub-locations that share a persistence group for the World
@@ -1148,6 +1160,18 @@ While the widget's `+0xD0` has bits `0x100` and `0x200`, the maps read the selec
 |---|---|
 | ¹ | `0x00264F90` |
 | ² | `0x003C0380` |
+
+</details>
+
+- `out[1]` gets the index of the step copied, or stays `0xFF` when no step has that ordinal; the rest of `out` is then
+  as it was¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003BDA1D`, `0x003BDAC7` |
 
 </details>
 

@@ -186,8 +186,9 @@ otherwise `col`; a zero table entry gives NULL, an index at or past the count gi
 `low32(container) + 0x40 + table[index]`. Both return the sum zero-extended, unlike the
 sign-extending section helpers.
 
-Version 1 reads the table entry before it tests the index against the count¹.
-Any other version gives NULL².
+Version 1 reads the table entry before it tests the index against the count¹. The row test is
+unsigned², so a negative row counts as out of range and the index is `col`. Any other version
+gives NULL³.
 
 <details>
 <summary>Where in the code</summary>
@@ -195,7 +196,8 @@ Any other version gives NULL².
 | | Code |
 |---|---|
 | ¹ | `0x00409107`, `0x00409113` |
-| ² | `0x004090F0` |
+| ² | `0x004090FC`-`0x00409100` |
+| ³ | `0x004090F0` |
 
 </details>
 

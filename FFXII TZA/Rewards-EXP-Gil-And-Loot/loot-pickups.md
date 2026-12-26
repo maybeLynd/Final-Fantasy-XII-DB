@@ -375,6 +375,8 @@ nothing.
 
 </details>
 
+- The ground query's answer is not tested. When it finds no ground the height stays 0, so the element rests at y 0.5.
+
 It returns the element, or 0 when all 13 are in use. The handle is the element's address kept in a
 dword¹, and `0x003FA730` reads `[handle+0x272]` before any null test.
 `0x003FA730(manager, handle)` answers the element's state dword `+0x260` only when bit

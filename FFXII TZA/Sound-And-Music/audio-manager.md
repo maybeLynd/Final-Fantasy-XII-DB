@@ -300,6 +300,36 @@ language copies, at `+0x50` (language 0) and `+0x48`, and `0x00224C40` loads the
 
 </details>
 
+`0x002DF050(id)` releases a six-digit bank through `0x00219F40` of the controller at manager `+0x10` and ignores a
+negative id; `0x002DF060()` passes -1, which releases every bank¹. `0x00219F40` takes
+the first bank whose dword `+0x38` is the id, calls the controller's slot `+0x18`, `0x00219C40`, and removes the list
+entry².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002DF050`-`0x002DF063`, `0x00210C30` |
+| ² | `0x00219FC3`-`0x0021A01C` |
+
+</details>
+
+`0x00219C40` lowers the bank's count `+0x58`, which starts at 2, and only at 0 releases the bank's resources and gives
+it back to the pool¹. The other step comes from the bank's load: `0x00222F20` calls the same slot
+when the load is done². A bank released while it is still loading therefore lives until its
+load ends.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00219C61`-`0x00219C7A` |
+| ² | `0x00222FA5`-`0x00222FCD` |
+
+</details>
+
 `0x00224DC0(bank, a, b, data, size, language, load index)` stores the load index at `+0x28`, a at `+0x3C` and b at
 `+0x40`, and sets the state `+0x30` to 2¹. It takes a buffer of the size from `0x00221770` and
 copies the data into it²; for language 0 the buffer goes to `+0x50` and the size to `+0x5C`, otherwise to

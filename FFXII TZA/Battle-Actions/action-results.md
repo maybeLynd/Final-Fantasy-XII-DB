@@ -261,7 +261,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00319F50`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle actor timeline event (on ko and game over) | calls | [`0x001D6AE0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump) |
+| [`0x00319F50`](area-of-effect.md) Battle unit: handle actor timeline event (on area of effect) | calls | [`0x001D6AE0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump) |
 
 </details>
 

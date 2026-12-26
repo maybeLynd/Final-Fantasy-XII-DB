@@ -1240,6 +1240,19 @@ so loses bit `0x10`¹.
 
 </details>
 
+`0x00362DC0` answers null for an index at or above the pack's emitter count and for an index entry of 0¹. Many records name such a sound: of the 810 sound numbers in the shipped `ACTL` records, 244
+are at or above the count of their own pack's `SP1` index, often 100 and up in a pack with a handful of emitters, and
+19 more meet an entry of 0. Those records switch no map sound.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00362E06`-`0x00362E0F` |
+
+</details>
+
 On first touch `0x003E8020` runs `0x003E8990`, which clears state bits `0x8` and `0x10`, rewinds the animation
 slot (`0x00473500(slot, -1.0, -1.0)`), sets its rate to 0¹ and sets the sound emitter's
 flags with `0x00363A90`. A toggle with bit `0x2` clear runs `0x003E85B0` and sets the bit; with bit `0x2` set it
@@ -1297,7 +1310,7 @@ when no source is.
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
 | `+0x00` | `u8[4]` | magic | "SP1" |
-| `+0x04` | `u32` | listOffset | `0x20` in all 456 sections: `0x00363B40` reads the weather-slot list here when the SPP1 list is absent |
+| `+0x04` | `u32` | listOffset | `0x20` in all 456 sections: the weather-slot list {i32 count; i32 index[3]}, read by `0x00363B40` when the SPP1 list is absent |
 | `+0x08` | `u32` | areasOffset | the listener grid `0x00362E50` searches |
 | `+0x0C` | `u32` | indexOffset | {u16 bound; u16 recordOffset[]}: the emitter index `0x00362850` passes to `0x003631B0` |
 | `+0x10` | `u32` | emittersOffset | a u16 prefix list terminated by bit `0x8000`, then the emitter records |

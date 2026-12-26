@@ -114,9 +114,9 @@ so a repeat is stepped down by one, wrapping:
 | Type | Group | Variant |
 |---:|---:|---|
 | 1 | `1` | 0; the footstep varies by ground, below |
-| 2 | `0` | by the kind of the `0x200` attachment: kind 1 picks 0-2, 2 picks 3-5, 3 picks 6-7, 4 picks 8-9, 5 is `0x0C`, 6 is `0x0D`; no attachment, no sound |
+| 2 | `0` | by what the unit's action did (below): kind 1 picks 0-2, 2 picks 3-5, 3 picks 6-7, 4 picks 8-9, 5 is `0x0C`, 6 is `0x0D`; kind 0, no sound |
 | 3 | `0` | `0x0A` |
-| 4 | `2` | by the `0x400` attachment's kind: kind 1 draws 0-3, 0 is silence, else 0-2; kind 2 draws 0-4, 0 is silence, else 6-7; another kind is silence |
+| 4 | `2` | by the kind the battle unit gives: kind 1 draws 0-3, 0 is silence, else 0-2; kind 2 draws 0-4, 0 is silence, else 6-7; another kind is silence |
 | 5 | `2` | draws 0-3, 0 is silence, else 3-5 |
 | 6 | `2` | 8 or 9 |
 | 7 | `2` | a countdown in byte `+4`; at zero it reloads with 3-11 and draws 0-3, 0 is silence, else `0x0A`-`0x0C` |
@@ -133,6 +133,25 @@ Types 4 and 5 are also silent when `0x003326C0` finds nothing for emitter word `
 | ¹ | `0x0046C433`, `0x0046C50F` |
 
 </details>
+
+The kinds of types 2 and 4 come from the battle unit, not from an attachment. `0x002ED500` asks the unit's view for
+selector `0x200` or `0x400`, and the kind is view `+0x34` or `+0x38`¹. For type 4 it is 2 when
+the unit's first target entry has flag `0x800`, else 1². [Animation-driven
+movement](../Movement-And-Pathfinding/animation-driven-movement.md) has the rules for type 2.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046C2BB`-`0x0046C2CF` |
+| ² | `0x0031B3BC`-`0x0031B3CD` |
+
+</details>
+
+One of those rules sounds on the target instead. When the swing was parried (code 2 or 4), the query itself plays mode
+5, type 1 on the target and leaves the swing silent. That is variant `0x0C` of the target's own weapon: sound 12 of
+its block, which all 60 weapon blocks have. It is heard from the footstep point, at the footstep volume.
 
 Types 5 and 6 share one nibble, the high one of byte `+2`, so a pick of the one steers the next of the other¹. The pick is kept before the sound is found and before the spatial
 test, and nothing takes it back when either refuses². A cry nobody hears still changes the next
@@ -359,8 +378,8 @@ calls `0x0046CC70` on its emitter at `+0x5F0`.
 ## Modding notes
 
 - A sound is part of the animation: to add or move one, edit the `0x05` or `0x29` command in the animation block.
-- The swing sample follows the weapon attachment's kind; the footstep sample follows the ground type and
-  `soundfoottable.bin`.
+- The swing sample follows the action's result, and its bank the weapon in the first attach slot; the footstep sample
+  follows the ground type and `soundfoottable.bin`.
 - Voices interrupt voices on one character; footsteps and swings overlap.
 - A `0x29` volume that scales to 0 plays nothing.
 

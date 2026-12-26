@@ -1094,6 +1094,6 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00307300`](../Battle-Actions/area-of-effect.md) Battle: process action target (on area of effect) | calls | [`0x002FEE20`](../Battle-Actions/area-of-effect.md) (on area of effect)<br>[`0x00300CE0`](../Status-Effects-And-KO/mp.md) Battle stats: modify primary resource (on mp)<br>[`0x0030DAE0`](../Battle-Actions/area-of-effect.md) (on area of effect)<br>[`0x003112F0`](../Rewards-EXP-Gil-And-Loot/gil.md) Battle formula: apply target result (on gil)<br>[`0x00320A40`](../Menus-And-HUD/gambit-screen.md) (on gambit screen)<br>[`0x00385F60`](../Damage-And-Battle-Formulas/steal.md) Battle formula: resolve target result (on steal) |
-| [`0x00319F50`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle actor timeline event (on ko and game over) | calls | [`0x00300520`](../Damage-And-Battle-Formulas/hp-and-ko.md) (on hp and ko)<br>[`0x00385F60`](../Damage-And-Battle-Formulas/steal.md) Battle formula: resolve target result (on steal) |
+| [`0x00319F50`](../Battle-Actions/area-of-effect.md) Battle unit: handle actor timeline event (on area of effect) | calls | [`0x00300520`](../Damage-And-Battle-Formulas/hp-and-ko.md) (on hp and ko)<br>[`0x00385F60`](../Damage-And-Battle-Formulas/steal.md) Battle formula: resolve target result (on steal) |
 
 </details>

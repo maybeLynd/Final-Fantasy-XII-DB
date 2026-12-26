@@ -417,10 +417,10 @@ the save layer itself does to it:
   32-bit truncated sum of the block's address and the offset at `+0x08`, `+0x20` and `+0x30`, and
   `+0x40` the running total of the `+0x3C` sizes), zeroes the `0x200` bytes at block `+0x57C8` and
   clears the low three bits of the 128 bytes at `+0x59C8`.
-- Before a capture, `0x00234ED0` (called by `0x00229B40` at `0x00229B71` and by `0x005844A0` at `0x00584510`)
-  copies each of the 40 members' selected gambit bank, `+0x5B10 + (3k + [+0x7370 + 4k]) * 0x34`, to
-  `+0x90 + k * 0x1C8`. On load, when the saved block differs from the live one, `0x00235AF0` copies it
-  back as the member's bank 0 and sets the selected bank to 0 ([save file format](save-file-format.md)).
+- Before a capture, `0x00234ED0` (called by `0x00229B40` at `0x00229B71` and by `0x005844A0` at `0x00584510`) copies each of the
+  40 members' selected gambit bank, `+0x5B10 + (3k + [+0x7370 + 4k]) * 0x34`, to `+0x90 + k * 0x1C8`. On load, when
+  one of the four fields that `0x00235AF0` compares differs from the live block, it copies it back as the member's bank
+  0 and sets the selected bank to 0 ([save file format](save-file-format.md)).
 - Bits `0x1000` (Trial Mode stash), `0x2000` (New Game+) and `0x4000` (New Game-) of the flag dword at `+0x04`
   are read by `0x00236760`, `0x00236740` and `0x00236780` and set in the header's `+0x57` bits `0x1`, `0x2` and `0x4` by
   `0x00583D60` with `or`, which never clears them (`0x00583F63`-`0x00583F7D`; [New Game+ and New

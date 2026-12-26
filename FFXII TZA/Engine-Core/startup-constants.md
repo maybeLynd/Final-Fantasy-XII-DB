@@ -601,6 +601,19 @@ The accessors, each taking the slot index: `0x003EBBB0(slot, start, target)` and
 load a slot, `0x003EBD00` starts it (or marks it expired when start and target already agree), `0x003EBB90` clears its
 running byte, `0x003EBA90` returns its value and `0x003EBB70` its expired byte.
 
+A timer that has run out does not run again on `0x003EBD00` alone: the call sets the running byte, but the expired byte
+stays set and the step passes over the slot¹. It has to be loaded again
+first, which clears both.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003EBD0E`-`0x003EBD1C`, `0x003EBA29`-`0x003EBA2D` |
+
+</details>
+
 `0x0036F4D0` calls, in order, `0x0036D280`, `0x00465F60(0x100)`, `0x003A1D50`, `0x00467BB0`, `0x0026E1D0`, `0x00382910`, `0x003ECF70`,
 `0x00475310` and `0x003ED820`, and ends in a jump to `0x00467AD0`¹.
 

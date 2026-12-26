@@ -538,6 +538,19 @@ and hands its colour to `+0x30` (also kept at record `+0x94`): `rgb = (byte +0x9
 
 </details>
 
+`0x003656A0` writes neither result while the UTF-16 display `[0x022CBE00]` does not exist. `0x0029FE20(node, &w, &h)`
+measures a text node's string `+0x18` this way and multiplies both results by the node's scale `+0x28`, without
+testing the scale¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0029FE2D`-`0x0029FE9A` |
+
+</details>
+
 It places the text at (x, y) through `0x00397910` and draws it with `0x002B0280`. `0x002D8550` does the same colour and
 placement, without the palette, size, spacing or flag, and draws through `0x002AF960`, for the confirm windows and
 the pause task¹.

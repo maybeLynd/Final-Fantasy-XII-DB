@@ -125,6 +125,17 @@ item = (top row +0xF2 + cursor row +0xF4) x columns + left column +0xED + cursor
 `0x002D48C0(list, items)` sets the count and sizes the content widget to the rows and columns. The cursor position on
 screen is the pair `+0xF4`, `+0xEE`; the view's first row and column are `+0xF2`, `+0xED`.
 
+An empty list keeps a content widget one row high, though its row count is 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D48E5`-`0x002D48EA` |
+
+</details>
+
 ### Moving the cursor
 
 - `0x002D4B70(list, item)` puts the cursor on an item and moves the view only as far as needed to show it: to the item's

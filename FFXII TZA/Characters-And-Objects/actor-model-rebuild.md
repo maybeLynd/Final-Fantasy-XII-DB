@@ -342,6 +342,19 @@ is 0, frees its old loads¹ and starts the new one²; it returns
 
 </details>
 
+A bank with neither language file still gets an entry, but `0x0036ED50` starts no load and leaves the state byte as it
+was¹. When that state is not 3, state 5 of the rebuild waits for a load
+that never comes.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036ED94`-`0x0036EDFE`, `0x0036EE1C`-`0x0036EE85` |
+
+</details>
+
 It returns −1 at once for a negative id¹. A reused entry must have a non-zero state byte; its
 byte `+3` is cleared². The old loads of a taken entry are freed only when its handle `+0xC` is
 set (`0x001DC100` through `0x002DF440`, then `0x00369800` on `+0xC` and `+0x10`), and `+0x4` to `+0x13` are

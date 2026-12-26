@@ -324,6 +324,39 @@ other case it answers 0².
 
 </details>
 
+`0x0041D820(entry, frame)` brings an entry to a frame, 0 for a negative one. It does nothing for an entry with no
+current motion `+0x18`. It sets the speed to 30.0, resets the entry¹, puts state word `+0x24` to 1 and
+runs `0x0041C410` once. It then goes to the frame in one of two ways²:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041CFC0` |
+| ² | `0x0041D83D`-`0x0041DA0C` |
+
+</details>
+
+- When a playing track in the table form has a channel whose first dword has bit `0x80000000`, it jumps there with
+  `0x0041C850`.
+- Otherwise it plays up to the frame: it runs `0x003B5C00` and `0x003AFB30` on the effect handles `+0x35C` and `+0x360`
+  and `0x0041C410`, and adds the current motion's speed `+0x20` divided by its word `+0x1A`, until the frame is reached
+  or the motion ends (`+0x2C8` bit `0x1000`).
+
+At the end it sets `+0x24` to 0 and gives back the speed and the bits `0x8` and `0x10` of `+0x0C`¹. A motion that ended on the way loses bit `0x8`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041DA16`-`0x0041DA5C` |
+
+</details>
+
+For an entry that may run, `0x0041C410` then does these steps in order:
+
 - In state word `+0x24` = 1 with `+0x0C` bit `0x8` and `+0x2C8` bit `0x1000` set, it resets the entry
  ¹, clears `+0x2C8` bit `0x1000` and `+0x0C` bit `0x200` and, for a positive
   `+0x348`, seeks there² and sets `+0x24` to 0 when `+0x348` equals `+0x34C`, else 1.

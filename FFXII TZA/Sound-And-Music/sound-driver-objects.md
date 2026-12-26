@@ -77,6 +77,21 @@ is returned⁴.
 
 </details>
 
+`0x007B5690` makes a track. For a track record of type 1 it answers 5 at the track limit and takes nothing¹; type 2 has no limit. Otherwise it takes a block and a node and fills the handle, and only
+then tests whether the record is usable. Without a record, or with a type byte `+0x01` that is neither 1 nor 2, it
+gives back the node but not the block and answers -1². The handle it leaves is not 0, but finds
+nothing. No code gives that block back later, so every such try costs one of the pool's blocks.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B56D2`-`0x007B56E4` |
+| ² | `0x007B5826`-`0x007B5879` |
+
+</details>
+
 `0x007B5D20(out, a, b, c, a float, a byte)` makes a voice. When the qword `+0x08` of `c` is 0 it stores the class
 `0x01CB4E78` at the head of `c`, answers -1 and leaves the handle as it was¹. Otherwise it zeroes
 the handle, takes a block from the voice pool `0x02EAD6D0`, answering -1 when no block is free, and puts it in a node of
@@ -120,6 +135,17 @@ The handle helpers `0x007A4380` (-1), `0x007A5F10`
 | | Code |
 |---|---|
 | ¹ | `0x007A47A6`-`0x007A47BF` |
+
+</details>
+
+`0x007A4C40` and `0x007A4C70` take a 32-bit value and widen it with its sign, so -1 becomes the full 64-bit -1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A4C49`, `0x007A4C79` |
 
 </details>
 
@@ -184,6 +210,21 @@ Every node gets its class at `+0x00`, 0 at `+0x08`, `+0x10`, `+0x1C` and `+0x20`
 | ¹ | `0x007B470B`-`0x007B470E` |
 | ² | `0x007B471A`-`0x007B473E` |
 | ³ | `0x007B4742`-`0x007B474C` |
+
+</details>
+
+A pool keeps its first free block at `+0x30`, its first block at `+0x38`, the block size at `+0x40`, the block count
+at `+0x44` and the blocks in use at `+0x48`. Taking a block raises the last and giving one back lowers it; giving back
+a null block does nothing¹. The block given back last is the next one
+taken. The builder answers -1 when its allocation fails, and does not write `+0x48`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007DF767`-`0x007DF772`, `0x007DF8E6`-`0x007DF8F5` |
+| ² | `0x007DF802`-`0x007DF80B` |
 
 </details>
 
@@ -416,6 +457,20 @@ bucket.
 
 </details>
 
+The links are in the object itself: slot 2 gives a record with the bucket at `+0x00` and the neighbours at `+0x08` and
+`+0x10`. An add asks slot 1 for the bucket and puts the object at its front¹. A remove refuses
+a null object or a negative bucket with -1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E28AE`-`0x007E28F8` |
+| ² | `0x007E2920`-`0x007E294B` |
+
+</details>
+
 - `0x007B2200(id)` finds the bank whose number is the id's high 16 bits, in bucket `(id >> 16) % 257`
  ¹. It takes the first bank in the bucket whose slot 4 answers 1, whose slot 2 answers 0 and whose
   slot 7 record holds that number in its word `+0x0A`², moves it to the front of the
@@ -429,11 +484,15 @@ bucket.
     the music-bank header comes from slot 6 and its first music from `0x007D0550(0x007D0580(header), out, 0)`
    ⁹. The header and record holders are released through `0x007CF580` and
     `0x007CFFE0`¹⁰.
-- `0x007B4540(id)` finds a playing sound by its sound number and its bank's number; `0x007B7860(id)` does the same for a
-  music.
-- `0x007A4CA0(out, id)` gives the handle of the playing sound or music with that id, by the bank's content type
-  `+0x48`: 1 for a sound bank, 2 for a music bank.
-- `0x007A4BB0(out, id)` gives the handle of the bank that holds the id, under the bank lock¹¹.
+- `0x007B4540(id)` finds a playing sound by its sound number and its bank's number, in bucket `id % 257`
+ ¹¹; `0x007B7860(id)` does the same for a music, but walks the whole music list from its first
+  node¹².
+- `0x007A4CA0(out, id)` gives the handle of the playing sound or music with that id, by the bank's content type `+0x48`:
+  1 for a sound bank, 2 for a music bank. With no bank for the id it writes the empty handle 0 and answers -1.
+- A bank whose content type is neither 1 nor 2 also gives -1, and then `out` stays as it was¹³. With a bank
+  but nothing playing it answers 0 and leaves `out` as it was¹⁴.
+- `0x007A4BB0(out, id)` gives the handle of the bank that holds the id, under the bank lock¹⁵, and answers 0;
+  with no such bank it writes the empty handle 0 and answers -1¹⁶.
 
 <details>
 <summary>Where in the code</summary>
@@ -450,7 +509,12 @@ bucket.
 | ⁸ | `0x007B23FB`-`0x007B2408` |
 | ⁹ | `0x007B22E2`-`0x007B2311`, `0x007B2374`-`0x007B23A9` |
 | ¹⁰ | `0x007B2350`, `0x007B23E8`, `0x007B23F6`, `0x007B2437` |
-| ¹¹ | `0x007B24F0` |
+| ¹¹ | `0x007B455F`-`0x007B458E` |
+| ¹² | `0x007B788E` |
+| ¹³ | `0x007A4CF7` |
+| ¹⁴ | `0x007A4CBB`-`0x007A4CD5`, `0x007A4D00`-`0x007A4D34` |
+| ¹⁵ | `0x007B24F0` |
+| ¹⁶ | `0x007A4BE6`-`0x007A4BFB` |
 
 </details>
 
@@ -479,6 +543,18 @@ a sound bank and slot 4 for a music bank.
 | ¹ | `0x007B1AB0` |
 | ² | `0x007B1E10` |
 | ³ | `0x007D0A10`-`0x007D0A16` |
+
+</details>
+
+So a release only marks the bank. The driver's tick frees it later, and the wait has no time limit. A marked bank also
+starts nothing more: `0x007D08F0` and `0x007D0940` answer -1 while `+0x1C` is not 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007D0944` |
 
 </details>
 
@@ -520,6 +596,19 @@ sound number rather than an index¹.
 | 1 | `0x007B2CB0` takes a `0x540` block and a node in the sound list; with no block it prints "sound heap empty. could not create sound", with no node "using list full. could not create sound". |   |
 | 2 | It writes a kind 2 handle with the next serial and builds the object through the factory `0x007B2F70` ([Sound variations](sound-variations.md)). | `0x02EAD4C4` |
 | 3 | It records the object in its node and, unless the object is waiting for its bank (slot 38), adds it to the sound hash table. |   |
+
+`0x007B2CB0` zeroes the handle before anything else¹. When the factory fails, it takes the node out, gives
+back the block, zeroes the handle again and answers -1; the serial stays raised².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B2CDE` |
+| ² | `0x007B2E9D`-`0x007B2ED0` |
+
+</details>
 
 `0x007B72B0(out, bank, number, ...)` makes a music through `0x007B7460`, with its own pool and list. It zeroes `out`,
 takes a block from the music pool `0x02EADBC0` and a node in the music list `0x02EADC10`, and writes a kind 8 handle
@@ -627,11 +716,51 @@ path calls at `0x007B2F1D`.
 
 ### Reading a sound's header
 
-`0x007A8A50(bank, out, id)` copies one sound's or music's header into an info record, fields `+0x100` to `+0x11C`, without playing it: an id
-with bit `0x40000000` set is a number, found by `0x007A8F40` in a sound bank or `0x007A8EA0` in a music bank. `0x007A6C10` fills the
-record from a sound header and `0x007A6AC0` from a music header, reading each field only when the header's version byte
-is new enough; `0x007A6990` fills it from an instrument. `0x007A6DB0(handle, out)` fills the same record for a playing
-object of kind 2, 8 or 9.
+`0x007A8A50(bank, out, id)` copies one sound's or music's header into an info record, fields `+0x100` to `+0x11C`,
+without playing it: an id with bit `0x40000000` set is a number, found by `0x007A8F40` in a sound bank or `0x007A8EA0` in
+a music bank. `0x007A6C10` fills the record from a sound header and `0x007A6AC0` from a music header, with the version
+tests of the table below; `0x007A6990` fills it from an instrument. `0x007A6DB0(handle, out)` fills the same record for a
+playing object of kind 2, 8 or 9.
+
+It answers `0x81000000` when the handle finds no bank and `0x81000001` when the bank's slot 4 says it is not ready¹. In both cases the record is left as it was.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A8AA9`, `0x007A8AC0` |
+
+</details>
+
+The header is reached through `+0x08` of the object passed in, and the version is its byte `+0x00`. A field whose
+version test fails is written as 0, unless the table says otherwise¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A6C10`-`0x007A6DA6`, `0x007A6AC0`-`0x007A6C00` |
+
+</details>
+
+| Record | From a sound header | From a music header |
+|---|---|---|
+| `+0x000` name | none below version 3, `+0x50` in 3-8, the offset in word `+0x02` from 9 | `+0x10` below version 3, the offset in word `+0x02` from 3 |
+| `+0x100` | `+0x1C` | `+0x20`, from version 2 |
+| `+0x104` | `+0x2C`, from version 4 | `+0x24`, from version 2 |
+| `+0x108` | `+0x28`, from version 4 | `+0x0C`, from version 2 |
+| `+0x10C` | `+0x24` | `+0x4C`, from version 10 |
+| `+0x110` | bit `0x4` of `+0x19` | 1 |
+| `+0x111` | bits `0x18` of `+0x19` | bit `0x10` of `+0x0A`, from version 2 |
+| `+0x112` | `+0x21`, from version 5 | `+0x0B`, from version 2 |
+| `+0x114` | `+0x48`, from version 7 | 0 |
+| `+0x118` | bits `0x0A` of `+0x19` | bit `0x2` of `+0x0A`, from version 2 |
+| `+0x119` | `+0x06` | left as it was |
+| `+0x11A` | bits `0x48` of `+0x19` | left as it was |
+| `+0x11B` | bit `0x8` of `+0x19` | left as it was |
+| `+0x11C` | bit `0x2` of `+0x51`, from version 16 | left as it was |
 
 ### Posting a command
 
@@ -743,8 +872,24 @@ The driver thread `0x007A5400` measures the time since its last pass in seconds 
 | 1 | `0x007B1380`, which advances the external-parameter ramps. |   |
 | 2 | `0x007B6B00`, which runs each event and frees it once its state `+0x08` is 2. | `0x007EEA00` |
 | 3 | The command queue, then the master ramps. | `0x007AB5C0`<br>`0x007AAEA0` |
-| 4 | `0x007B2920`, one bank list per pass in turn, running each bank's slot 10 and retiring a bank once its slot 2 answers true: it leaves its lists and the hash table, runs slot 9 and is freed. | `0x02EAD408` |
+| 4 | `0x007B2920`, one bank list per pass in turn, running each bank's slot 10 and retiring a bank once its slot 2 answers true: it leaves its lists and the hash table, runs slot 9 and is freed. A streaming bank (type 2) that stays, is in no bucket yet and is ready (slot 4) goes into the hash table here. | `0x02EAD408`<br>`0x007B2A97`-`0x007B2ABA` |
 | 5 | `0x007B4A70`, every sound: its update (slot 42), and in state 3 it is removed and freed. A sound that was waiting for its bank is rebuilt by the factory once the bank is ready, and `0x007BFFA0` carries its settings over. |   |
+
+   The new object takes over the old one's handle, node and serial¹. When the factory fails,
+   the old object stays, and this function does not give back the block it took for the new one
+  ².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007B4C21`-`0x007B4CA7` |
+| ² | `0x007B4C57`-`0x007B4C59` |
+
+</details>
+| Step | What happens | Where in the code |
+|---|---|---|
 | 6 | `0x007B52B0` (sequences, freed in state 4), `0x007B5AD0` (tracks, freed in state 5), `0x007B7D60` (music, freed in state 7, giving back its track need) and, while instruments exist, `0x007B82D0` (freed in state 7); in the shipped game no instrument exists, so `0x007B82D0` does not run. | `0x007B8220` |
 | 7 | `0x007B6050` (voices, freed in state 3) and `0x007B99B0` (external sources), then the bus ramps. | `0x007AD310` |
 | 8 | `Sleep(10)`. | `0x007A5521` |

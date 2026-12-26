@@ -132,6 +132,7 @@ and null, and `0x00223EB0` passes 1 and its own fourth argument, with pan 0 and 
 | 4 | Otherwise it takes a voice and stores a copy of the flag byte in byte `+9` of the slot's entry: 0 with bit `0x80`, `(flags & 1) \| 0x40` with bit `0x20`, the flag byte itself otherwise. In the voice it stores slot `+0x14`, id with bit `0x80000000` set `+0x24`, handle `+0x18` and state 1 `+0x10`. | `0x00224766`-`0x0022477C`<br>`0x00224784`-`0x002247A7` |
 | 5 | With the sixth argument 0 or the seventh null it stores kind 2 at `+0x2C`, calls `0x00221C70` and sets pan and volume. With both set it stores kind 3, calls `0x00221940(bank, voice, seventh, bank)` and sets neither. | `0x002247DB`-`0x00224812`<br>`0x002247AC`-`0x002247D4` |
 | 6 | It posts the start to the driver, resets the voice with `0x002256B0` when the post answers non-zero and calls the bank's vtable slot `+0x50` with the voice. | `0x007A78B0`, `0x00224825`<br>`0x0022482A`-`0x00224831`<br>`0x00224836`-`0x0022483F` |
+| 7 | For a placed sound that start goes to the `Lay` source `0x00221940` made, whose handle is of kind 7. The `Lay` queue runs it as action 5, which only takes the source from state 1 to 2. The driver sound itself is made later, by the source's tick `0x007F0820` ([Spatial sound](spatial-sound.md)). | `0x007EFAF0` |
 
 | Flag bit | Effect |
 |---|---|
@@ -508,6 +509,19 @@ it instead calls `0x003B3E40`, which stops every queued handle at once and empti
 | ² | `0x003B3EE6`-`0x003B3EFB` |
 | ³ | `0x003B3ECE` |
 | ⁴ | `0x002DF0F0` |
+
+</details>
+
+After an entry runs out, `0x003B3D20` goes on with the next index, so the entry that has just moved down into the free
+place is not counted in that frame¹. Two entries in a row that both stand at 1 stop their
+sounds one frame apart. The countdown is stored as 16 bits.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B3D7C`-`0x003B3DE1` |
 
 </details>
 

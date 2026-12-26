@@ -27,7 +27,7 @@ Every quest field is in the save payload, the bytes from `SaveImage_GetPersisten
 |---|---|---|
 | `+0x1000` | ordered bits, bit *q* | 32 bytes |
 | `+0x1020` | cleared bits, bit *q* | 32 bytes |
-| `+0x1040` | quests cleared in total, at most `0xFFFF` | `u32` |
+| `+0x1040` | how often a quest was set cleared, counted up to `0xFFFF`; setting one already cleared counts again, and undoing one takes nothing off (`0x0046B2BF`-`0x0046B2DA`) | `u32` |
 | `+0x1064 + q` | scenario flag | 256 bytes |
 | `+0x1164 + 2q` | contract word; set to the field id when the quest is first ordered | 256 words |
 | `+0x1364` | OK bits, bit *q* | 32 bytes |
@@ -160,6 +160,8 @@ The quest list of the `menuhandbook` object, bound at `0x022C2550`, gives a mini
 | ⁵ | `0x00315DF5`-`0x00315E10`, `0x00315E75` |
 
 </details>
+
+- The first row of the list with the quest's number decides; a later row with the same number is never read.
 
 Besides these, the menu's quest readers¹ and the Clan Primer's hunt panes (`0x00577C30`, `0x005781A0`,
 `0x00578310`, `0x00578450`, `0x005789D0`; [Clan Primer](../Menus-And-HUD/clan-primer.md),

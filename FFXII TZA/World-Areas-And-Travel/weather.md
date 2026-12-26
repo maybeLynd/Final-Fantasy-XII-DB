@@ -175,12 +175,9 @@ roll is 0, 1 or 2 depending on the branch, and a reimplementation must draw the 
 | 7 | `payload[0x1061]` is cleared on every path, including the bail-out when the table is not bound. | `0x0026DA92` |
 | 8 | The tail jump `0x002E3D40(0, 0, 0, 0)` refreshes the map wind ([below](#the-map-wind)). | `0x0026DAAD` |
 
-Two slots can be in play inside one call. The gameplay wind class of step 6 is extracted with the
-requested slot `req + 1`¹, while the model selection of step 5, the two table
-lookups and the map wind refresh use the committed slot re-read from the payload. They differ only when
-the restore flag dropped the request: after the setup actor's `setweatherslot` arms the flag, the roll
-of the same zone start, when it lands elsewhere, publishes one slot's combat wind under another slot's
-sky.
+Two slots can be in play inside one call. The gameplay wind class of step 6 is extracted with the requested slot
+`req + 1`¹, while the model selection of step 5 and the two table lookups use the committed
+slot re-read from the payload.
 
 <details>
 <summary>Where in the code</summary>
@@ -190,6 +187,11 @@ sky.
 | ¹ | `0x0026DA2C`-`0x0026DA31` |
 
 </details>
+
+The map wind takes its slot from `0x00265920`: the debug override when that is positive, otherwise the committed slot.
+Without the override they differ only when the restore flag dropped the request: after the setup actor's
+`setweatherslot` arms the flag, the roll of the same zone start, when it lands elsewhere, publishes one slot's combat
+wind under another slot's sky.
 
 Shipped data reaches this: 41 zone scripts author `100, 0, 0` and call `setweatherslot`, and 40 of them can set
 slot 2 or 3. The roll then asks for slot 1¹, the request is dropped, slot 2 or 3 stays with its sky,
@@ -304,12 +306,13 @@ the reading the `-10` produces.
 
 ### The map wind
 
-`0x002E3D40(mode, preset, azimuth, elevation)` sets the map wind. It drives the sway of hair, cloth and hanging
-gear ([Model oscillators](../Graphics/model-oscillators-and-pose-sequencer.md)) and does not
-reach the sky, which the weather slot chooses ([What the sky is](#what-the-sky-is)). With `mode` 0 it computes
-the three values
-itself from the current field¹, its selector² and the committed slot³ through the three wrappers; with a non-zero mode it passes its arguments through. Either
-way it tail-calls `0x0040AAD0(preset, azimuth, elevation)`:
+`0x002E3D40(mode, preset, azimuth, elevation)` sets the map wind. It drives the sway of hair, cloth and hanging gear
+([Model oscillators](../Graphics/model-oscillators-and-pose-sequencer.md)) and does not reach the
+sky, which the weather slot chooses ([What the sky is](#what-the-sky-is)).
+
+With `mode` 0 it computes the three values itself from the current field¹, its selector² and
+the current slot (`0x00265920`: the committed slot, or a positive debug override) through the three wrappers; with a
+non-zero mode it passes its arguments through. Either way it tail-calls `0x0040AAD0(preset, azimuth, elevation)`:
 
 <details>
 <summary>Where in the code</summary>
@@ -318,7 +321,6 @@ way it tail-calls `0x0040AAD0(preset, azimuth, elevation)`:
 |---|---|
 | ¹ | `0x003148F0` |
 | ² | `0x00264F10` |
-| ³ | `0x00265920` |
 
 </details>
 
@@ -607,7 +609,7 @@ row per slot pattern and scene group, with the zones that load the pack, the rec
 | 0x40C | `getweatherslot()` | `0x00356250` | returns `0x00265920()` |
 | 0x481 | `setmapwind(preset, azimuth, elevation)` | `0x0034B6C0` | `0x002E3D40(1, preset, azimuth, elevation)`: the map wind from the operands, the table bypassed |
 | 0x482 | `defaultmapwind()` | `0x0034BD10` | `0x002E3D40(0, 0, 0, 0)`: the map wind from the table for the committed slot |
-| 0x3DD | `changeenvsoundweather(n)` | `0x0034D900` | `0x00363A20(n)`, the environment sound |
+| 0x3DD | `changeenvsoundweather(n)` | `0x0034D900` | `0x00363A20(n)`: starts the map's ambience of slot n, 1 to 3, at once ([Map sounds](../Sound-And-Music/map-sounds.md#weather-ambience)); the weather itself does not change |
 | 0x2024 | `debug_setweather` | `0x0050C7F0` | pops one operand and returns |
 | 0x209F | `debug_setlockweatherslot(n)` | `0x00510720` | pops one operand (`0x00267E10`) and jumps to the `ret` stub `0x0016D6A0` (`0x00510732`); writes nothing |
 

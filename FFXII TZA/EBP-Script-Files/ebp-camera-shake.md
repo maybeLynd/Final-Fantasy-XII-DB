@@ -113,11 +113,11 @@ Every count is per language tree; section 11 is byte-identical in all nine trees
 | files | 113: 109 event scripts and 4 field map scripts; every one also carries sections 8 and 9, and neither section appears without the other |
 | shakes | 299; 1 to 13 per file |
 | curves, keys | 1,839 curves of 1 to 85 keys, 5,103 keys; 2 to 127 curves per file |
-| CML1 rows | 300; one row is -1 and names no shake; the others are a permutation of the file's records, each row's name equal to its record's |
+| CML1 rows | 300; one row, `振動03` of `evt_t0083`, is -1 and names no shake; the others are a permutation of the file's records, each row's name equal to its record's |
 | `dataOffset` | `0x10 + 0x60 * records` in every file, `0x70` to `0x4F0` |
 | names | 4 to 20 bytes, NUL-padded to 24 |
 | durations | 10 to 1,000; most often 150 (32 shakes), 120 (27), 30 (24), 300 (17), 180 (15), 60 and 1,000 (14 each) |
-| curve slots | in every file the non-zero slots number the curves 1 to `curves` in order, once each |
+| curve slots | in every file the non-zero slots number the curves 1 to `curves` in order, once each; `振動01` of `mic_c0100` has no curve and shakes nothing |
 | slot use, k = 0 to 31 | 74, 38, 76, 33, 138, 79, 139, 62, 37, 16, 37, 13, 106, 72, 105, 66, 160, 93, 157, 73, 46, 11, 46, 7, 31, 13, 31, 11, 23, 12, 23, 11 |
 | curve checks | every length is `0x18 + 0x24 * keys`, every curve's spans sum to 1.0, each key starts at the previous key's end value (3,264 of 3,264 joints), and the chain ends on the zero padding |
 
@@ -222,6 +222,20 @@ bind stores the clock argument at `+0x17C`, the row number at `+0x17A`, the row'
 |---|---|---|
 | 1 | When the record's byte `+0x201` is set, `0x0037DD50(manager, shake, entry)` writes the shake's duration + 1 to the entry's `+0x08`, or state 2 to its `+0xE8` for a shake of -1. `0x0037D1F0` moves that value to `+0x10` and puts the record's clock at `+0x08` before its end test: the clock itself is unchanged. | `0x00267300`, `0x003DD04A`<br>`0x0037DDAC`<br>`0x0037DD76`<br>`0x0037D2C9`, `0x0037D2CE`<br>`0x0037D480` |
 | 2 | `0x0037D1F0(manager, shake, clock, entry)` marks a shake of -1 finished at once. Otherwise `0x0037D130` evaluates every curve slot at the clock with `0x003CC5F0` (a slot of 0 gives 0): it reads the clock at entry `+0x08` and writes slot `k`'s value to entry `+0x14 + 4 * k`. | `0x0037D1A6`, `0x0037D1B1` |
+
+   This comes before the entry's clock is set, so the curves are read at the clock of the step before, or at the
+   duration + 1 after step 1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037D27C`, `0x0037D2C9`-`0x0037D2CE` |
+
+</details>
+| Step | What happens | Where in the code |
+|---|---|---|
 | 3 | Slot `k` is value `k mod 4` of oscillator `k div 4`: the speed, the speed's random range, the size and the size's random range. Each oscillator's phase grows by `(random × range + speed)` times the frame factor `0x01DFE0BC`, and its output is `sin(phase) × (random × range + size)`.<br>• Each random is a float from the gameplay Mersenne Twister, sixteen per step, the generator that also rolls hits and chests ([which roll uses which generator](../Random-Numbers/which-roll-uses-which-generator.md)). | `0x00379CE0` |
 | 4 | The shake runs while `clock − 0.5 ≤ duration` (the margin is 0 when `0x001EDDA0` returns non-zero); then the entry is finished. |   |
 | 5 | Unless step 4 finished the entry, the clock at record `+0x17C + 0x18 x k` grows by the entry's rate (record `+0x180 + 0x18 x k`) × `0x02B58190` × the frame factor. When `0x0037DCC0` returns 2, `0x003DCFB0` stores 2 in the record word `+0x178 + 0x18 x k` instead; a word of 2 keeps the clock still on later frames (`0x003DD085`, mask `0xFFFD`). | `0x003DD08B`-`0x003DD0A5`<br>`0x003DD07F` |
@@ -239,6 +253,31 @@ non-zero².
 |---|---|
 | ¹ | `0x0037D212`, `0x0037DD64` |
 | ² | `0x003DD048` |
+
+</details>
+
+A finished shake, word 2, therefore still runs `0x0037D1F0` in every step and still uses its sixteen random numbers,
+until the word is set to 0. Only a shake of -1 uses none¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037D21F`-`0x0037D22E` |
+
+</details>
+
+`0x003DD320(record, entry)` stops a shake by setting that word to 0 and nothing else; the entry's own values stay¹. `0x0037DC30(manager, entry)` zeroes one entry and also drops the manager's section and frees its curve
+table, which all four entries share².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003DD338` |
+| ² | `0x0037DC6F`-`0x0037DC9C` |
 
 </details>
 

@@ -388,8 +388,15 @@ The effect loader `0x00504060` adds an entry for a kind-1 record and opens its b
 
 - `0x003D7C50(kind, id, handle)` keeps a handle in the entry's first empty cell.
 - `0x003D7E90(entry)` counts the handles that still play¹ and clears the rest.
-- `0x003D7DC0`, run from `0x00258D70` and `0x00258E40`, empties every kind-1 entry with no reference and no playing
-  handle and releases its bank²; it leaves kind-3 entries alone.
+- `0x003D7DC0`, run from `0x00258D70` and `0x00258E40`, empties every kind-1 entry with no reference and no playing handle
+  and releases its bank²; it leaves kind-3 entries alone.
+- `0x003D7F30(kind, id)` lowers the use count of the first entry of that kind and id by 1. It answers -1 when there is
+  none or when references are left. At 0 or below, a kind-1 entry with a playing handle stays and the answer is -1;
+  otherwise its bank is released, its kind becomes 0 and the answer is 0. A kind-3 entry is emptied through
+  `0x002DEB40(id)` and the answer is its index³.
+- While `0x00181DD0()` answers non-zero, an entry whose dword `+0x80` is 0 is protected: `0x003D7DC0` passes it over
+ ⁴ and `0x003D7E90` answers -1 for it⁵, so `0x003D7F30` does not release it
+  either.
 
 <details>
 <summary>Where in the code</summary>
@@ -398,6 +405,9 @@ The effect loader `0x00504060` adds an entry for a kind-1 record and opens its b
 |---|---|
 | ¹ | `0x002DEE80` |
 | ² | `0x002DF050` |
+| ³ | `0x003D7F50`-`0x003D7FEC` |
+| ⁴ | `0x003D7E02`-`0x003D7E12` |
+| ⁵ | `0x003D7EA6`-`0x003D7EB7` |
 
 </details>
 
@@ -1057,6 +1067,19 @@ or more, and `bank_used` the state from the bank tables.
 | 5 | `0x00223AD0` checks the index's block number against the one asked for only through a call of the empty `0x0016D6A0`, which does not branch. | `0x00223B53`-`0x00223B5F` |
 | 6 | It walks `slotCount` slots, skips an offset of -1, and copies each slot's `u32` and `u8` into a 10-byte node at `+0x00`/`+0x04` and again at `+0x05`/`+0x09`. It reads nothing past the slot's fifth byte. The `SeBlock` string does not occur in the executable, so no code compares the magic. | `0x00223B72` |
 | 7 | The driver reads every record through small wrapper classes, named by their run-time types. A chunk wrapper skips the chunk's name padding (`(byte +0x09 + 0x10) & 0xF0` from version 2) and indexes its offset table at `u16` `+0x02`; the record accessors that check the index refuse one at or past the count `u16` `+0x04`: |   |
+
+The readers of the sequence, track and material chunks look for the chunk's tag and do not test that it is there.
+Without the chunk they read address 8 and the game crashes¹. A bank therefore needs all the
+chunks its sounds use, even when one would be empty.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007CFA95`-`0x007CFA97` |
+
+</details>
 
 | Class | Accessor |
 |---|---|

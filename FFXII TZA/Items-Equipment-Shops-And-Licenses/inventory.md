@@ -139,6 +139,9 @@ A rise on channel 1 also sets the item's ever-owned bit¹. A relative channel-1 
 
 </details>
 
+The message gets the amount asked for, not the amount added. Ten more of an item the party has 98 of leave 99, and the
+line still says ten; one more at 99 changes nothing and is still announced.
+
 Neither handler has a channel 4: the packed handler returns 0 without writing¹, and the bit handler sets or clears the bit as for any channel. The bit handler
 ignores the channel: a result below 1 clears the bit and 1 or more sets it².
 

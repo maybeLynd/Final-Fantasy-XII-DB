@@ -21,7 +21,7 @@ options stored in the save take effect: the Config screen's options are the ones
 | 2 | **The mode screen.** The request reaches `0x00280A00` through the default arm of `0x00254B50`, and `0x00280A00` spawns the mode-screen task `0x0027FB70` and the area controller `0x00280140`, `0xD8` bytes each ([game over](../World-Areas-And-Travel/game-over.md)). | `0x00254C39` |
 | 3 | **The read.** State 8 of the save and load screen queues the storage requests that read the slot's file into the active image, `0x56690` bytes ([saving and loading](saving-and-loading-screen.md#the-save-and-load-screen), [save file format](save-file-format.md)). |   |
 | 4 | **Load complete.** State 9 reports the load ([saving and loading](saving-and-loading-screen.md#the-save-and-load-screen)). On message 12 with code `0x10` the screen `0x00582860` records the load mode (`0x00238A30(1)` for mode 3, else `0x00238A30(0)`) and calls `0x00285E60(-1)`, which sets bits `0x200` and `0x400` of the area controller's word `[0x0209AC30] + 0x400` and runs steps 5 and 6. | `0x00582CBA`-`0x00582CE6`<br>`0x00285E64`-`0x00285E7C` |
-| 5 | **`btlCallBackAfterReadSaveRam()`.** `0x00233C10` binds the party block `0x02EBF190` to the loaded image ([save data fields](save-data-fields.md), [party data](../Party/party-data.md)).<br>• It binds only while the pointer is empty, and then runs the battle reset `0x00237DF0` twice.<br>• With the pointer set it checks the magic `0x05071901`: a wrong magic runs `0x00237DF0`, and a match keeps the block, whose first `0x6000` bytes the prelude `0x00235AF0` has replaced with the image's copy at `+0x2200` when the two differ, and runs the steps listed on [party data](../Party/party-data.md). | `0x00285E86`<br>`0x00233C3F`, `0x00233C48`<br>`0x00233C4D`<br>`0x00233C59`<br>`0x00233C14`, `0x00235B76` |
+| 5 | **`btlCallBackAfterReadSaveRam()`.** `0x00233C10` binds the party block `0x02EBF190` to the loaded image ([save data fields](save-data-fields.md), [party data](../Party/party-data.md)).<br>• It binds only while the pointer is empty, and then runs the battle reset `0x00237DF0` twice.<br>• With the pointer set it checks the magic `0x05071901`: a wrong magic runs `0x00237DF0`, and a match keeps the block and runs the steps listed on [party data](../Party/party-data.md).<br>• Before the check the prelude `0x00235AF0` replaces the first `0x6000` bytes with the image's copy at `+0x2200` when one of four fields differs ([save file format](save-file-format.md#what-a-load-checks)). | `0x00285E86`<br>`0x00233C3F`, `0x00233C48`<br>`0x00233C4D`<br>`0x00233C59`<br>`0x00233C14`, `0x00235B76` |
 | 6 | **`YsSaveRam_CallBackInit()`.** `0x002CFD10` (`0x00285E92`, whose argument it ignores) clears entry 4 of the menu cursor bank 6 (`0x002527B0(6, 4, 0)`) and the battle menu's cursor block, `[0x0209BE80] + 0xAA60`, `0xC4` bytes ([battle menu](../Menus-And-HUD/battle-menu.md)). `0x0028E880` does nothing while `[0x0209BE80]` is null. | `0x0028E880`<br>`0x0028E887`-`0x0028E88A` |
 | 7 | **The post-load sequence.** On message `0x12`, with bit `0x10` of its `+0xC4` set, the screen runs its post-load calls:<br>• while its byte `+0x598` is clear, `0x001831A0`, the load flag `0x0209AC10` = 1, `0x005843E0` and `0x00182D40`;<br>• `0x00394400`, when `0x00394520` finds it, sends a close request to the title asset at `0x02AEE4C0`, the `0x00394070` widget that `0x00394460` creates;<br>• `0x00584210` handles the mode-3 stash or its restore, calls `0x00316810` and reseeds the gameplay generator from the clock ([saving and loading](saving-and-loading-autosave.md#what-a-load-runs), [save file format](save-file-format.md)). | `0x00582E81`-`0x00582EBA`<br>`0x00244F00`, `0x0039440A`<br>`0x00394495`-`0x003944A4`<br>`0x00584398` |
 | 8 | **`AtelRefreshByLoad()`.** When the mode screen closes, the area controller's message `0x12` finds bit `0x200`, clears bits `0x200` and `0x400` and runs `0x00268320`, which resets the scripts' scratch variables ([script variables](../Scripts-And-Script-Commands/script-variables.md)).<br>• It zeroes `scratch1` always.<br>• Only while the load flag `0x0209AC10` is 0 does it zero `scratch2` (`0x02099FF0`, when `0x01E0C3EC` is also non-zero, `0x00268324`-`0x00268345`) and set the zone transition record's `initState`, payload `+0x1061`, to 1; step 7 sets the flag to 1 while the screen's byte `+0x598` is clear.<br>• With `0x0020E5A0()` at 5 the controller then clears payload `+0x1061` and runs `0x0020E4E0`. | `0x002801DA`-`0x002801F8`<br>`0x002801FF`<br>`0x02099DF0`<br>`0x00268359`<br>`0x0026835E`-`0x0026836C`<br>`0x00280204`-`0x0028021A` |
@@ -222,7 +222,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00233C10`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) | calls | [`0x00327F80`](../Party/party-data.md) Gambit runtime: rebuild all order sets (on party data) |
+| [`0x00233C10`](save-file-format.md) (on save file format) | calls | [`0x00327F80`](../Enemy-AI-And-Gambits/gambits.md) Gambit runtime: rebuild all order sets (on gambits) |
 
 **Battle actions** (explained on [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md))
 
@@ -230,7 +230,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00314440`](../World-Areas-And-Travel/changing-areas.md) (on changing areas) | is called by | [`0x00319F50`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle actor timeline event (on ko and game over) |
+| [`0x00314440`](../World-Areas-And-Travel/changing-areas.md) (on changing areas) | is called by | [`0x00319F50`](../Battle-Actions/area-of-effect.md) Battle unit: handle actor timeline event (on area of effect) |
 
 **Damage and battle formulas** (explained on [battle unit construction](../Characters-And-Objects/battle-unit-construction.md))
 
@@ -246,7 +246,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00233C10`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) | calls | [`0x00229ED0`](game-settings.md) (on game settings) |
+| [`0x00233C10`](save-file-format.md) (on save file format) | calls | [`0x00229ED0`](game-settings.md) (on game settings) |
 | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) | calls | [`0x00229ED0`](game-settings.md) (on game settings)<br>[`0x0032A160`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
 | [`0x002EF650`](loading-a-save.md) | is called by | [`0x0022B6E0`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) |
 | [`0x00394130`](loading-a-save.md) | calls | [`0x001EDEC0`](saving-and-loading-screen.md) (on saving and loading screen) |
@@ -258,7 +258,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00233C10`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) | calls | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
+| [`0x00233C10`](save-file-format.md) (on save file format) | calls | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
 | [`0x00238A80`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) | calls | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
 | [`0x00394460`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) | calls | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
 
@@ -281,7 +281,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00233C10`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) | calls | [`0x0030B6A0`](../Items-Equipment-Shops-And-Licenses/inventory.md) Inventory runtime: rebase class descriptors and clear derived state (on inventory) |
+| [`0x00233C10`](save-file-format.md) (on save file format) | calls | [`0x0030B6A0`](../Items-Equipment-Shops-And-Licenses/inventory.md) Inventory runtime: rebase class descriptors and clear derived state (on inventory) |
 | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) | calls | [`0x0023AF50`](../Party/starting-inventory.md) Inventory: initialize primary state from authored table (on starting inventory) |
 | [`0x00238A80`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) | calls | [`0x0030B6A0`](../Items-Equipment-Shops-And-Licenses/inventory.md) Inventory runtime: rebase class descriptors and clear derived state (on inventory) |
 

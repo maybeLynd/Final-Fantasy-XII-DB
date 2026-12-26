@@ -296,6 +296,10 @@ tables give the name from the script's own directory.
 All 132 sides with attach mode 2 have one such file, and in all 132 the joint is the key of an `@FTR` node of that
 file, whose number is in `eye_joint_node` or `target_joint_node`. Mode 1 takes another lookup and has `-` there.
 
+Those are 66 shots. In 65 of them the file is `gadget/g0999.cm`, a model that only carries the camera: the eye follows
+its node 2 and the target its node 1, so the model's animation moves the camera. The other shot is in `sum_i0001` and
+follows node 33 of `hs0011_01.cm`.
+
 ### Columns of the ten tables
 
 | column | what it holds |

@@ -554,6 +554,20 @@ that is 0) + +0x50`, times `+0x08`, it saw. At the end, with `+0x62` set, it add
 
 </details>
 
+A code without a record or a glyph adds no width but still counts for the height, with the cell size of the glyph
+before it¹. The height's first part is cut to a whole number of 16 bits before
+`+0x50` is added².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003646A3`, `0x003646B3`, `0x003646FF` |
+| ² | `0x00364714`-`0x0036471E` |
+
+</details>
+
 `0x00366110(code, &text, state, flag)` returns at once when its first argument is `0x7D`¹. Each
 pass steps the text pointer by 2, takes one letter byte and steps by 1 more, and the passes end when the 16-bit value
 at the pointer is `0x7D`². An escape whose next 16-bit value is `0x7D`

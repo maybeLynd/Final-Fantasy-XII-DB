@@ -451,7 +451,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula) | is called by | [`0x002F8BB0`](../Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md) Reward: compute experience for recipient (on stat growth per level)<br>[`0x0030C650`](../Menus-And-HUD/hud.md) Battle stats: advance level to target and recompute growth (on hud) |
-| [`0x00329220`](../Party/party-table.md) (on party table) | calls | [`0x002F8F20`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) (on exp lp and level ups) |
+| [`0x00329220`](../Party/party-table.md) (on party table) | calls | [`0x002F8F20`](../Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md) (on stat growth per level) |
 
 **Status effects and KO** (explained on [status timers](../Status-Effects-And-KO/status-timers.md), [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md), [force fight mode](force-fight-mode.md), [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md))
 

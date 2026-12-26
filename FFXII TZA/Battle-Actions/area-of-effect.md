@@ -283,6 +283,50 @@ entry's actor `+0x00` is null or `0x00263E30(actor)` gives no unit, the target u
 
 </details>
 
+`0x00319F50(actor, target actor, code)` acts on these codes, after the refusals told in [KO and Game
+Over](../Status-Effects-And-KO/ko-and-game-over.md):
+
+| Code | What it does | Sites |
+|---:|---|---|
+| 0 | finds the target actor in the unit's list and runs `0x003191B0` on that entry; for the list's first entry only when the unit's current target `+0x710` is that actor | `0x00319FD8`-`0x0031A022` |
+| 1 | sets bit `0x8` of the unit's dword `+0x690` | `0x0031A031` |
+| 2 | sets the HP of a unit in play to 0 and sets flag bit `0x200000000`; not for action `0xAE` on itself | `0x0031A042`-`0x0031A0AA` |
+| 3 | resolves the action on the unit itself (`0x00385F60`) and asks for an area change to the id the result holds at `+0x130` (`0x00314440`) | `0x0031A0B7`-`0x0031A0F1` |
+| 4 | hides the body of a unit that is out of play; not for action `0xAE` on itself | `0x0031A100`-`0x0031A154` |
+| 5 | finds the target actor in the list and starts its reaction, `0x003176E0(unit, index)` | `0x0031A160`-`0x0031A18C` |
+| 6 | sets bit `0x4` of the dword `+0x04` and refreshes the unit's visibility (`0x00312700`) | `0x0031A198`-`0x0031A19F` |
+| 7 | sets flag bit `0x200` and refreshes visibility, for a unit whose byte `+0x04` has bit `0x40` | `0x0031A1AB`-`0x0031A1BA` |
+| 8 | runs `0x00313F70(unit)` | `0x0031A1C6` |
+
+The answer is 1 when the code was handled, also when it changed nothing, and 0 for a missing actor, unit or list
+entry, for code 0 on a first entry that is not the current target, and for any other code. In a town¹ code
+2 also acts on a unit that is out of play, and code 4 does nothing².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00313F60` |
+| ² | `0x0031A05F`, `0x0031A13A` |
+
+</details>
+
+`0x003176E0(unit, index)` sends the target an event that fits the outcome code of its entry: `0x2037` for code 1,
+`0x2039` for 2, `0x203A` for 3 and 10, `0x203B` for 4 and `0x203C` for 5, through `0x003299B0`; codes 6 to 9 send
+nothing¹. Both units need a stats record and must be in play, except in a town area, and the
+target needs flag bit `0x800000` set and bits `0x4000000000000` and `0x8000000000000` clear².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00317783`-`0x003177CF` |
+| ² | `0x0031776C`-`0x00317781` |
+
+</details>
+
 Two steps run only with `again` 0; a bounce pass (`again` 1) jumps past both to the code byte¹.
 First it sets the target unit's dword `+0xDD4 + 4 * slot`, for a user slot byte `+0xEA9` up to 31, to the tick counter
 `[0x0208D45C]` less `10 * (int)([0x01DFE0B8] * -30.0)`, 300 ticks ahead as shipped ([Enemy
@@ -760,7 +804,7 @@ and cones.
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 6 calls with 4 other topics</summary>
+<summary>Show the 7 calls with 5 other topics</summary>
 
 **Random numbers** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
 
@@ -793,6 +837,14 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00319F50`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle actor timeline event (on ko and game over) | calls | [`0x001D6AE0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump) |
+| [`0x00319F50`](area-of-effect.md) Battle unit: handle actor timeline event | calls | [`0x001D6AE0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump) |
+
+**Saving, loading and settings** (explained on [resource arena and relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x00314440`](../World-Areas-And-Travel/changing-areas.md) (on changing areas) | is called by | [`0x00280140`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) |
 
 </details>

@@ -20,7 +20,7 @@ battle message table ([Battle message list](battle-message-list.md)).
   lines - HP or MP partially or fully restored, regains consciousness, status cured - and the reserve
   members' lines for party-wide items.
 
-Each line starts from an action's result, and the game picks the message row from what the result holds. It then fills
+Most lines start from an action's result, and the game picks the message row from what the result holds. It then fills
 the row's blanks with the names of the units involved and with the amount, status, item, level or action from that
 result.
 
@@ -43,6 +43,9 @@ result)` when the result's byte `+0x1C` is 1, with the action id from the formul
 | ¹ | `0x00385C6F`-`0x00385C85` |
 
 </details>
+
+`0x0046A630` is the one for items gained outside an action. Its context holds only the item and the amount, with no
+unit, so the two "You obtain" events pass the tests on units; the repeat test below still applies to them.
 
 `0x004697C0(stats, action, previous action, kind)` posts through `0x0046AB10(stats, event, context)` with a 48-byte
 context, zeroed, that holds the stats record at `+0x00` and the action at `+0x28`¹. It first

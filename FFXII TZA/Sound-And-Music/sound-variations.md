@@ -329,7 +329,7 @@ When its delay has run out, the sequence starts its track¹:
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | It finds the track record the sequence names in the bank's `trk ` chunk and creates the track: a `MaterialTrack` plays a material, a `SoundTrack` plays another sound, both over the `Track` base `0x007E7A90` (`0x007E7D40` tears it down). | `0x007B5690`<br>`0x007E9240`<br>`0x007E99E0` |
+| 1 | It finds the track record the sequence names in the bank's `trk ` chunk and creates the track: a `MaterialTrack` plays a material, a `SoundTrack` plays another sound, both over the `Track` base `0x007E7A90` (`0x007E7D40` tears it down). When that fails or the limit is reached, the steps below are left out. | `0x007B5690`<br>`0x007E9240`<br>`0x007E99E0`<br>`0x007E6B6B`-`0x007E6B76` |
 | 2 | It hands the track the sequence's values; a `SoundTrack` also passes its child sound a ramp and the switch value. | `0x007E8B30`, `0x007E8B20`, `0x007E8AA0`, `0x007E8AB0`, `0x007E8AF0`<br>`0x007E9F40`, `0x007E9EF0` |
 | 3 | It applies the sequence's zero-one curves of type 3 to the track (its slot 3), then runs `0x007E8960` on it. |   |
 

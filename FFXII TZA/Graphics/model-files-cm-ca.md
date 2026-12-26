@@ -853,10 +853,11 @@ not name is given by its offsets, as hex bytes.
 - `0x002EDBD0(id)` takes a render id: -1 returns 0¹, and the record is
   `[0x022C6F28]` + id × `0x740`². A null record, a record whose `+0x284` is 0 and a record whose
   word `+0x408` is `0xFFFF` return 0 and store nothing³.
-- Otherwise it takes the container `0x00409F50` returns for word `+0x408`⁴, looks
-  `@FCP` up in it by tag and the record's 32-byte name at `+0x3C`⁵, and stores the
-  payload (`+0x30`) at record `+0x400`, or 0 when absent; it then jumps to `0x003E55F0`, which returns
-  it⁶. Nothing is checked or converted on load, and every later read goes through the getters.
+- Otherwise it takes the container `0x00409F50` returns for word `+0x408`⁴, looks `@FCP` up in it
+  by tag and the record's 32-byte name at `+0x3C`⁵, and stores the payload (`+0x30`) at record `+0x400`,
+  or 0 when absent; it then jumps to `0x003E55F0`, which returns it⁶.
+- Nothing is checked or converted on load. The early exits above leave the old payload in `+0x400`, and a function
+  that reads that field itself, such as `0x003E5FA0`, still uses it.
 - The bank is the descriptor at `+0xD90` of the root that record `+0x10` names⁷, and the lookup gives `0x00409660` the tag `0x50434640`, `@FCP`⁸.
 - `0x003E5AD0(record, id)` returns the bone for a special id: ids below `0x20` from section 1's table,
   `0x104`–`0x106` from `+0x3A`–`+0x3E`, `0xFFFF` otherwise.
@@ -1292,8 +1293,47 @@ window 1's `0x02EBA464` and `0x02EBA46C` (`0x00537AA0` indexes them by window). 
 </details>
 
 The draw writes its transfers and state into the current GS command buffer (`0x005044B0` returns
-`0x02EBEFC0 + 0x18 × [0x02EBEFF0]`), and when fewer than a block's bytes remain it closes the buffer
-with `0x00504450`: a `{0x10000000, 0}` record, then the flip `0x003A1DB0`. `0x00504490` only flips.
+`0x02EBEFC0 + 0x18 × [0x02EBEFF0]`), and when a block would reach the buffer's end or pass it, it closes the buffer with
+`0x00504450`: a `{0x10000000, 0}` record, then the flip `0x003A1DB0`. `0x00504490` only flips.
+
+`0x0053D4B0` makes that test twice, for its first block of `0x30` bytes and for the alpha and depth block of `0x40`
+bytes; each asks for 16 bytes more than it writes¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0053D4D3`-`0x0053D4DE`, `0x0053D5CB`-`0x0053D5D9` |
+
+</details>
+
+The first block is headed `0x6C020041` and holds eight dwords¹: 1 when bit `0x1` of the part's
+`+0x04` is set, else 0; 1 when either of two part values is not 0, else 0; the second and the first of those values;
+the signed bytes `+0x08` and `+0x09` of the part; and 1 or 0 each for the bits `0x10000000` and `0x20000000` of
+`+0x04`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0053D501`-`0x0053D5C0` |
+
+</details>
+
+`0x0053AB50` works out the two values when the part changes¹. They are the part's signed bytes
+`+0x02` and `+0x03`, unless the skeleton entry has bit `0x1000`. Then bits 8-17 and 18-27 of the part's `+0x04` name
+two extra slots, read with `0x00371330`: `0x3FF` gives 0, and a slot that holds `0x7FFF` gives the part's byte.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0053C335`-`0x0053C403` |
+
+</details>
 
 - `0x0053D4B0` writes a part's alpha and depth test: registers `0x47` and `0x48` with the reference `alpha ×
   [0x02CA81DC]`, at most `0x80` and raised to `[0x01F2CA90]` for an instance with `+0xF8` set whose `0x003E56A0` entry has

@@ -113,8 +113,8 @@ from `+0x08`, then a count at `+2` and up to eleven species words at `+4`) at a 
 
 </details>
 
-Of the eleven words only positions 1 (167) and 10 (170) hold a value other than -1, so a species at any other
-position of the list is counted. With no file at `[0x022C2550]`, a zero hop or a species not in the list,
+Of the eleven words only positions 1 (167) and 10 (170) hold a value other than -1, so a species at any other position
+of the list is counted. With no file at `[0x022C2550]`, an address of 0 after a hop or a species not in the list,
 `0x00315D50` returns -1¹.
 
 <details>

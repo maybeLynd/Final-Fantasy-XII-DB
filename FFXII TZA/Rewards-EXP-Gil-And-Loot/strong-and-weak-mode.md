@@ -380,7 +380,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00233C10`](strong-and-weak-mode.md) | calls | [`0x00327F80`](../Party/party-data.md) Gambit runtime: rebuild all order sets (on party data) |
+| [`0x00233C10`](../Saving-Loading-And-Settings/save-file-format.md) (on save file format) | calls | [`0x00327F80`](../Enemy-AI-And-Gambits/gambits.md) Gambit runtime: rebuild all order sets (on gambits) |
 | [`0x00239960`](../Party/scenario-presets.md) (on scenario presets) | calls | [`0x00327CB0`](../Enemy-AI-And-Gambits/gambits.md) Gambit config: load authored preset and rebuild runtime orders (on gambits) |
 | [`0x0023AC80`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: initialize definition record (on equipment) | calls | [`0x00326030`](../Enemy-AI-And-Gambits/gambits.md) Gambit config: initialize three banks from base pairs (on gambits)<br>[`0x00327CB0`](../Enemy-AI-And-Gambits/gambits.md) Gambit config: load authored preset and rebuild runtime orders (on gambits)<br>[`0x00327DE0`](../Enemy-AI-And-Gambits/gambits.md) Gambit runtime: rebuild order set for stats record (on gambits) |
 
@@ -411,7 +411,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00233C10`](strong-and-weak-mode.md) | calls | [`0x00229ED0`](../Saving-Loading-And-Settings/game-settings.md) (on game settings) |
+| [`0x00233C10`](../Saving-Loading-And-Settings/save-file-format.md) (on save file format) | calls | [`0x00229ED0`](../Saving-Loading-And-Settings/game-settings.md) (on game settings) |
 | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) | calls | [`0x00229ED0`](../Saving-Loading-And-Settings/game-settings.md) (on game settings)<br>[`0x0032A160`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
 | [`0x002DDE60`](../Saving-Loading-And-Settings/game-settings.md) (on game settings) | calls | [`0x00229E40`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences) |
 | [`0x002EF650`](../Saving-Loading-And-Settings/loading-a-save.md) (on loading a save) | is called by | [`0x0022B6E0`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) |
@@ -423,7 +423,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00233C10`](strong-and-weak-mode.md) | calls | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
+| [`0x00233C10`](../Saving-Loading-And-Settings/save-file-format.md) (on save file format) | calls | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
 | [`0x00236740`](strong-and-weak-mode.md) | is called by | [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members) |
 | [`0x00239960`](../Party/scenario-presets.md) (on scenario presets) | calls | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
 | [`0x0023AC80`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: initialize definition record (on equipment) | is called by | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
@@ -453,7 +453,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00233C10`](strong-and-weak-mode.md) | calls | [`0x0030B6A0`](../Items-Equipment-Shops-And-Licenses/inventory.md) Inventory runtime: rebase class descriptors and clear derived state (on inventory) |
+| [`0x00233C10`](../Saving-Loading-And-Settings/save-file-format.md) (on save file format) | calls | [`0x0030B6A0`](../Items-Equipment-Shops-And-Licenses/inventory.md) Inventory runtime: rebase class descriptors and clear derived state (on inventory) |
 | [`0x002370C0`](../Party/party-data.md) (on party data) | is called by | [`0x0023AF50`](../Party/starting-inventory.md) Inventory: initialize primary state from authored table (on starting inventory) |
 | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) | calls | [`0x0023AF50`](../Party/starting-inventory.md) Inventory: initialize primary state from authored table (on starting inventory) |
 | [`0x00239960`](../Party/scenario-presets.md) (on scenario presets) | calls | [`0x00300BA0`](../Items-Equipment-Shops-And-Licenses/inventory.md) (on inventory)<br>[`0x0031A630`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot direct (on equipment)<br>[`0x00323910`](../Items-Equipment-Shops-And-Licenses/buying-a-license.md) Battle stats: set license node state and apply side effects (on buying a license) |
@@ -529,11 +529,11 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00233C10`](strong-and-weak-mode.md) | is called by | [`0x00280140`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) |
+| [`0x00233C10`](../Saving-Loading-And-Settings/save-file-format.md) (on save file format) | is called by | [`0x00280140`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) |
 | [`0x002EF640`](strong-and-weak-mode.md) | is called by | [`0x00280140`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) |
 | [`0x002EF650`](../Saving-Loading-And-Settings/loading-a-save.md) (on loading a save) | is called by | [`0x00280140`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) |
 | [`0x00229B40`](../Saving-Loading-And-Settings/save-data-fields.md) World transition snapshot: capture runtime state (on save data fields) | calls | [`0x002EF620`](../Saving-Loading-And-Settings/save-data-fields.md) (on save data fields)<br>[`0x002EF640`](strong-and-weak-mode.md) |
-| [`0x00233C10`](strong-and-weak-mode.md) | calls | [`0x002EF640`](strong-and-weak-mode.md) |
+| [`0x00233C10`](../Saving-Loading-And-Settings/save-file-format.md) (on save file format) | calls | [`0x002EF640`](strong-and-weak-mode.md) |
 | [`0x00236740`](strong-and-weak-mode.md) | is called by | [`0x00583D60`](../Saving-Loading-And-Settings/save-file-format.md) Save image: finalize header and checksum (on save file format) |
 | [`0x00236760`](strong-and-weak-mode.md) | is called by | [`0x001C1720`](../Saving-Loading-And-Settings/saving-and-loading-autosave.md) (on saving and loading autosave)<br>[`0x002EF690`](../Party/party-data.md) Save image: copy capture to write submission buffer (on party data)<br>[`0x00583D60`](../Saving-Loading-And-Settings/save-file-format.md) Save image: finalize header and checksum (on save file format) |
 | [`0x00236780`](strong-and-weak-mode.md) | is called by | [`0x00583D60`](../Saving-Loading-And-Settings/save-file-format.md) Save image: finalize header and checksum (on save file format) |

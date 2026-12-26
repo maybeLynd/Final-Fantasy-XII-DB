@@ -84,8 +84,8 @@ name. `0x00875F00`, `0x008762F0` and `0x008766D0` build them once each, under th
 | `0x02EB8350` | `PInputJoypadButtonSemantic` | `0x20` | `0x00876870` | `0x00876930` | `0x01CD8480` | `0x00876A80` | `0x008769A0` |
 
 - `0x00876870` returns the object's name and its length with the terminator¹.
-- The resolvers walk the list comparing names, store the object found through their first argument and return
-  `0x13` when no object has the name².
+- The resolvers walk the list comparing names, store the object found through their first argument, and store 0 there
+  and return `0x13` when no object has the name².
 - Slot 9 returns the object with a name, or 0³; slot 10 copies every object pointer into
   an array⁴.
 

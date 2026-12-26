@@ -179,7 +179,7 @@ its first word is the render index, -1 when the actor has no model.
 | `0x003E88C0(mode, id)`, `0x003E8900(mode, id)` | `animeplay` `0x0213`, `animeplaytiming` `0x0280` | on the `ACTL` record of the id ([MPK map pack](../World-Areas-And-Travel/mpk-map-pack.md)): `+0x15` = mode, state bit `0x10` set and bit `0x8` cleared; the mode nibble of `+0x12` becomes 0, or 1 for the timing form |
 | `0x003E8890`, `0x003E8860` | `animepause` `0x0218`, `animepauseclear` `0x0219` | set or clear the record's state bit `0x8` |
 | `0x003E8BF0`, `0x003E82F0` | `animestop` `0x0215`, `animesync` `0x0214` | run `0x003E8C50`, or return the test `0x003E8350`, on the record with the aux table and the weather slot (`0x00265920`) |
-| `0x003E8AA0(mode)` | `animesync`, `skipexec` `0x0539` | hands every record whose `+0x15` is the mode (any for a negative one) and whose light `+0x08` is set to `0x0037A500` |
+| `0x003E8AA0(mode)` | `animesync`, `skipexec` `0x0539` | hands every record whose `+0x15` is the mode (any for a negative one) and whose light `+0x08` is not negative to `0x0037A500`, which puts the light's clock at its end; an id with bit `0x4000` is passed on as it is, so its list of lights is not used (`0x003E8BA2`-`0x003E8BAB`) |
 | `0x003E8F70(type)` | `setgaugecountertype` `0x01C1`, `setgaugetimertype` `0x01C2`, `setgaugeracetype` `0x0348` | `0x00408A20` with 1 to 4, or 0 for any other type |
 | `0x003E9120(i, r, g, b, a)` | `setgaugecolor` `0x01CC` | stores the colour in entry i (0 to 3) of `0x02B5D098` and passes all four to `0x00408780` |
 | `0x003E9190()` | `setgaugeraceiconparty` `0x0371` | `0x002E9FE0` on each of the four party actors |

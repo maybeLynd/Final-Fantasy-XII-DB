@@ -594,7 +594,7 @@ For each glyph `0x002AC2F0` computes the advance:
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | `ceil(advance / scale)` from the glyph record, or the raw advance when the byte `0x01F811E0` is set. A glyph with no record uses bits `0x1F00000000` of the font sheet's glyph entry. | `0x0017F9C0`, `0x001E9BD0`<br>`0x002AC4F6`-`0x002AC504` |
+| 1 | `ceil(advance / scale)` from the glyph record, or the raw advance when the byte `0x01F811E0` is set or no font is bound. A glyph with no record uses bits `0x1F00000000` of the font sheet's glyph entry. | `0x0017F9C0`, `0x001E9BD0`<br>`0x001E9BE4`-`0x001E9C1C`<br>`0x002AC4F6`-`0x002AC504` |
 | 2 | Plus the letter spacing `state + 0x4C`. | `0x002AC507` |
 | 3 | Plus 1.5, or 0.5 when `0x00254A10` returns 0, for glyphs marked by bit `0x80000000` of the sheet entry while the float `state + 0x40` is non-zero. | `0x002AC4B8`-`0x002AC4DF` |
 

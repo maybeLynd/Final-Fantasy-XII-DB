@@ -325,7 +325,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x002DF070`](../Sound-And-Music/sound-banks.md) (on sound banks) | calls | [`0x001DBE60`](../Sound-And-Music/audio-manager.md) (on audio manager) |
 | [`0x002DF070`](../Sound-And-Music/sound-banks.md) (on sound banks) | is called by | [`0x003635E0`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack) |
 | [`0x003B8670`](effect-file-loading.md) (on effect file loading) | calls | [`0x002DF660`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x003B3EA0`](character-effects.md) (on character effects)<br>[`0x003B99D0`](effect-anchors-and-targets.md) (on effect anchors and targets) |
-| [`0x00504060`](effect-file-list.md) | calls | [`0x002DF070`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x003D7CE0`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x003D7F30`](effect-file-list.md) |
+| [`0x00504060`](effect-file-list.md) | calls | [`0x002DF070`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x003D7CE0`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x003D7F30`](../Sound-And-Music/sound-banks.md) (on sound banks) |
 
 **Battle actions** (explained on [action phases](../Battle-Actions/action-phases.md), [frame update order](../Engine-Core/frame-update-order.md), [action definition row](../Battle-Actions/action-definition-row.md), [battle units](../Characters-And-Objects/battle-units.md), [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md))
 

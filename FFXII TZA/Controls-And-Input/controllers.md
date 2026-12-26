@@ -257,6 +257,37 @@ The XInput controller's poll `0x007A2140` passes that index to `XInputGetState`�
 
 </details>
 
+The poll sends the motor values each time, but goes on only while the game window is in front¹.
+It rewrites the sticks and buttons only when the pad's packet number has changed since the last poll and the read
+succeeded². A changed number with a failed read clears the connected byte `+0xA9` and leaves
+the sticks and buttons as they were³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A2224`-`0x007A2236` |
+| ² | `0x007A2243`-`0x007A2255` |
+| ³ | `0x007A23C7`-`0x007A23F3` |
+
+</details>
+
+Each stick value is the 16-bit reading divided by 128, cut toward zero, with the vertical ones negated: left x at
+`+0x414`, right x at `+0x418`, left y at `+0x420` and right y at `+0x424`¹. The 16 button bytes
+from `+0x43C` come, in order, from the button word's bits 14, 12, 13, 15, 8 and 9, the left and the right trigger (any
+value above 0), and bits 5, 4, 6, 7, 0, 3, 1 and 2².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A2291`-`0x007A22DF` |
+| ² | `0x007A22E5`-`0x007A23BF` |
+
+</details>
+
 The base stores its second argument at `+0x28`¹. The DirectInput constructor `0x00792AB0` passes the
 device that `CreateDevice` opened²; the Steam and XInput constructors pass the value 0³. Each constructor then sets its own vtable, `0x01CB2638` for DirectInput, `0x01CB26B8` for
 Steam and `0x01CB2678` for XInput⁴, and returns the object⁵. The XInput constructor also zeroes `+0x45C`-`+0x46B`⁶.
@@ -285,6 +316,126 @@ and its destructor `0x007935C0` unacquires and releases the device when `+0x28` 
 |---|---|
 | ¹ | `0x007A1A6F`-`0x007A1A79` |
 | ² | `0x007935E1`-`0x007935FA` |
+
+</details>
+
+When the device's `Poll` fails, the DirectInput poll only calls `Acquire`, again and again while the answer is
+`0x8007001E`, and reads nothing in that call¹. Otherwise it sets the connected byte `+0xA9`
+from the device's attached status and reads the state, whatever that status was; a failed read changes nothing more².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A1A97`-`0x007A1AC5` |
+| ² | `0x007A1ADB`-`0x007A1B50` |
+
+</details>
+
+Its sticks come from the state dwords `+0x00`, `+0x08`, `+0x04` and `+0x14`, in the order left x, right x, left y,
+right y. The buttons are the high bits of the 17 bytes from `+0x30`, but `+0x444` takes the one of `+0x3D`, and
+`+0x448` to `+0x44B` take the up, right, down and left of the direction pad¹. A pad whose
+product GUID is the one at `0x01F40398` has its first four buttons in reverse order².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A1B56`-`0x007A1C47` |
+| ² | `0x007A1C47`-`0x007A1C99` |
+
+</details>
+
+The Steam poll `0x007A1CD0` accepts only the first controller the interface lists, and only when it is the saved handle
+`0x02EA95A0`¹. It then reads the 16 buttons and the two sticks, x times 256 and y times -256.
+Without that controller it clears `+0xA9` and still refreshes the entries below from the last buttons and sticks, so
+losing the pad does not release a held button there².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A1D09`-`0x007A1D1D` |
+| ² | `0x007A20F2`-`0x007A2116` |
+
+</details>
+
+Each poll that gets this far ends in `0x007A15A0`, which walks the entries linked from the device's `+0x18`. An entry
+with a button pointer `+0x38` copies that byte to `+0x30`, sets `+0x31` only when it goes from 0 to 1 and `+0x32` only
+when it goes from 1 to 0. Otherwise an entry with a stick pointer `+0x40` goes to `0x0079A5F0`, by its type `+0x18`¹:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A15C5`-`0x007A160E` |
+
+</details>
+
+| Type | Value | Dead zone |
+|---|---|---|
+| 1, 2, 4, 5 | reading / 255 | no |
+| 3, 6 | reading / 255 | yes |
+| 7-10 | reading / 1023 | yes |
+| any other | 0 | yes |
+
+The value is multiplied by `+0x1C`, `+0x20` is added, and the result goes to `+0x28`; with a dead zone, a result
+smaller in size than `+0x24` becomes 0. `+0x2C` gets half of the reading plus 255 or 1023, cut toward zero¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0079A64C`-`0x0079A685` |
+
+</details>
+
+The keyboard poll `0x007A1640` turns the 256 key states into the bytes from `+0x231`, 0 or 1, through the table
+`0x01F3DAB0`, where 0 means no key¹. When the read fails, it calls `Acquire` as above. It first
+clears the bytes from `+0x231`, `+0x30` and `+0x130`, but only when the object at `0x02EA5368` exists and its qword
+`+0x58` is 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A1712`-`0x007A1758` |
+| ² | `0x007A169F`-`0x007A16E2` |
+
+</details>
+
+The mouse poll `0x007A1790` has two modes, chosen by its byte `+0x1E6`, which the binding `0x0079A430` copies from the
+input object's `+0x176`¹. In both, x, y and wheel go to `+0x1E8`, `+0x1EC` and `+0x1F0` times
+255, and the left, middle and right buttons to `+0x1F4`, `+0x1F5` and `+0x1F6`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0079A452`-`0x0079A45F` |
+
+</details>
+
+- With any value but 1, x and y are the device's own movement¹.
+- With 1, they are the cursor's place in the window, also when it is outside². A button can
+  only be newly pressed when the cursor is inside and was inside at the last poll; a button already held is followed
+  everywhere³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A19A1`-`0x007A19E9` |
+| ² | `0x007A182B`-`0x007A18AE` |
+| ³ | `0x007A18B4`-`0x007A199C` |
 
 </details>
 
@@ -415,7 +566,7 @@ head pointing at itself in the file.
 | `0x01F401F0` | `void*` | `0x01F401E8` | the live list's last node | `0x007927C0` (`0x00792815`); `0x00792870` (`0x007928C2`); `0x00792940` (`0x00792992`); through the nodes, when the last one is unlinked: `0x00797460` (`0x007975A2`) and the shutdown `0x00799860` (`0x007998AA`) | `0x007927C0` (`0x007927F4`); `0x00792870` (`0x007928AA`); `0x00792940` (`0x0079297A`) |
 | `0x01F40200` | `void*` | `0x01F401F8` | the retired list's last node | `0x00797460` (`0x007975C8`); through the nodes, when `0x007998E0` unlinks the last one (`0x0079994A`) | `0x00797460` (`0x007975B0`) |
 | `0x02EA58B8` | `void*` | 0 | the mouse object. When a mouse is set up again, `0x00797460` unlinks the old one's six `0x48`-byte entries from `+0x30` that still name it (`0x00797489`-`0x00797593`), moves it from the live list to the retired list (`0x00797597`-`0x007975C8`), builds a new one and stores it here; the retired objects are destroyed only at shutdown (`0x007998E0`) | `0x00797460` (`0x00797671`) | `0x00797460` (`0x00797479`) |
-| `0x01F3DA04` | `u8` | 1 | lets the XInput controller's poll `0x007A2140` run (`0x007A2194`-`0x007A219B`). On Windows 7 (`GetVersionExA` platform 2, version 6.1) with an XInput pad marked in `0x02EA5379`, the poll calls `0x00799A80`, which clears it and notes the clock's second in `0x01F4012C`, then sets it again once more than `0x01F40188` (1) second has passed and clears `0x02EA5379`, so it happens once (`0x00799A80`-`0x00799B06`) | `0x00799A80`: 0 (`0x00799AD8`), 1 (`0x00799AFF`) | `0x007A2140` (`0x007A2194`) |
+| `0x01F3DA04` | `u8` | 1 | lets the XInput controller's poll `0x007A2140` run (`0x007A2194`-`0x007A219B`). On Windows 7 (`GetVersionExA` platform 2, version 6.1) with an XInput pad marked in `0x02EA5379`, the poll calls `0x00799A80`, which clears it and notes the clock's second in `0x01F4012C`, then sets it again once the clock's second is more than `0x01F40188` (1) past the noted one, with 60 added after a wrap, and clears `0x02EA5379`, so it happens once (`0x00799A80`-`0x00799B06`) | `0x00799A80`: 0 (`0x00799AD8`), 1 (`0x00799AFF`) | `0x007A2140` (`0x007A2194`) |
 | `0x02EA537A` | `u8` | 0 | Set to 1 at `0x007975CF`, which runs only when `0x02EA58B8` already names a mouse object (`0x00797480`-`0x00797483`), so a first set-up leaves it 0. The input poll `0x007A2440`, which the window's update slot `0x007A3110` runs on the application's input object, then binds that object to the first controller of kind 0, the mouse (`0x0079A430`, through `0x00796FC0(0, 0)`; the mouse class `0x01CB23F8` answers 0 from slot 1, `0x005C5230`), and clears it; the poll also binds when the object holds no mouse at `+0x150` (`0x007A2446`-`0x007A246B`) | `0x00797460`, 1 (`0x007975CF`); `0x007A2440`, 0 (`0x007A246B`) | `0x007A2440` (`0x007A245D`) |
 
 No other instruction reaches these five. The lists' heads are also taken by the walkers `0x00796FC0`, `0x00797690`,

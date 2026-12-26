@@ -6,9 +6,9 @@
 
 ## What the player sees
 
-When an enemy dies, the party members fighting on the field share its EXP; party members not on the
-field get no EXP. Every party member who is not KO'd, turned to stone or sent to X-Zone, on the field or in
-reserve, receives the enemy's full LP.
+When an enemy dies, the party members fighting on the field share its EXP; party members not on the field get no EXP.
+Every main character who is not KO'd, turned to stone or sent to X-Zone, on the field or in reserve, receives the
+enemy's full LP. Guests and Espers get none.
 
 Four augments, each carried by one piece of equipment, change this per member:
 
@@ -220,7 +220,7 @@ whose augment byte `+0x1A` carries the augment:
 | 1 | When the recipient's stats byte `+0x69` or `+0x79` has bit `0x10` set, `level × LP × 5` is added to the kill's gil and the recipient's LP becomes 0 (see the gil page). |   |
 | 2 | Unless bit `0x4000` of `[0x02EBF190] + 4` is set, EXP is added to the dword at `+0x18C` and the sum, read as unsigned, is capped at 99,999,999. Bit `0x4000` is New Game- (see below). | `0x00236780`<br>`0x00312432`-`0x00312444` |
 | 3 | The new level: starting from `+0x1C2`, the level rises while `0x002F8F20(level)` is positive and not above the EXP total. |   |
-| 4 | LP is added to the dword at `+0x190`; the sum, read as unsigned, is capped at 99,999 and stored, and the LP is metered as counter kind 11 (`0x00316A50(0xB, LP)`, `0x00312475`-`0x00312496`). An amount of 0 takes the same path. |   |
+| 4 | LP is added to the dword at `+0x190`; the sum, read as unsigned, is capped at 99,999 and stored, and the LP is metered as counter kind 11 (`0x00316A50(0xB, LP)`, `0x00312475`-`0x00312496`). The counter gets the LP awarded, also the part that the cap cuts off. An amount of 0 takes the same path. |   |
 | 5 | `0x0030C650(record, newLevel, 0)` applies the level change. |   |
 
 `0x00323790(record, delta)` changes the LP total by a signed amount and treats the sum as signed: a negative sum becomes

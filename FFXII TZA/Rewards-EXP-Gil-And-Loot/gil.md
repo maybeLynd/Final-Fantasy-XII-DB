@@ -318,8 +318,8 @@ Every function that changes gil: the callers of the setter and of its two wrappe
 | `0x002FD880` | `0x002FD8B4` | inventory class 19 (id nibble `0xE`; descriptor record 14, handler slot `0x01EEC1D8`): on a mode-1 add, gil += `(id & 0xFFF)` × count |
 | `0x003F4AA0` | `0x003F4AC1` | applies a reward record: when bit `0x1` of byte `+0` is set, gil += dword `+4` (not floored before the setter; the setter's clamp applies); then grants the `+0x08`-counted `{item, count}` list at `+0x0C` and the `+0x0A`-counted single items at `+0x1C` through `0x00300B80` |
 | `0x0030EF20` | `0x0030EFD8` | reserves an action's gil cost: stores `0x00309060`'s result at unit `+0xE58` (`0x0030EFC0`), then gil = max(gil - cost, 0) |
-| `0x00300280` | `0x003002F0` | refunds a party unit's reservation: gil = max(gil + `[unit+0xE58]`, 0), then clears `+0xE58` |
-| `0x00305640` | `0x0030572B` | consumes an action: clears a party unit's reservation `+0xE58` without refunding it (so the reserved deduction stands), then, for any unit, gil = max(gil - `[unit+0xE54]`, 0) as a separate charge; `+0xE54` is field `+0x08` of the action's result evaluated per target, stored by `0x00303954` (in `0x00303830`) and `0x00303B2E` (in `0x00303A00`), the last target's value standing |
+| `0x00300280` | `0x003002F0` | refunds a party unit's reservation: gil = max(gil + `[unit+0xE58]`, 0), then clears `+0xE58`; the reservation holds the full cost, also when the purse held less, so a refund gives back the full cost |
+| `0x00305640` | `0x0030572B` | consumes an action: clears a party unit's reservation `+0xE58` without refunding it (so the reserved deduction stands), then, for any unit, gil = max(gil - `[unit+0xE54]`, 0) as a separate charge; `+0xE54` is field `+0x08` of the action's result evaluated per target, stored by `0x00303954` (in `0x00303830`) and `0x00303B2E` (in `0x00303A00`), the last stored value standing; the charge does not clear `+0xE54` |
 | `0x003112F0` | `0x00311A9E` | applies a result: when the result's dword `+0x08` is non-zero, gil = max(gil - value, 0) (`0x00311A84`-`0x00311A9E`) |
 | `0x003058B0` | `0x003058B5` (jump) | sets gil to 99,999,999 (`mov ecx, 0x05F5E0FF; jmp 0x00254EE0`); called from `0x001D3E9C`, `0x0023E168` and `0x00240BAE` |
 
@@ -351,7 +351,7 @@ verb `questresultwindow` (`0x37C`).
 | `[0x020927C0] + 0x3864` | `i32` | gil spent, saturating at `0x7FFFFFFF` | `0x00316BF0` for kind 7 |
 | `[0x020927C0] + 0x3844` | bits | counters whose achievement has fired (bit `1 << kind`) | `0x00316A50`, `0x00315E90` |
 | unit `+0xE58` | `i32` | gil reserved for the action being carried out | `0x0030EFC0`; cleared by `0x00300280`, `0x00305640` |
-| unit `+0xE54` | `i32` | gil amount from the action's result evaluation, deducted on consume | `0x00303954`, `0x00303B2E` |
+| unit `+0xE54` | `i32` | gil amount from the action's last result evaluation, deducted on consume and kept until the next evaluation or a reset | `0x00303954`, `0x00303B2E` |
 
 </details>
 

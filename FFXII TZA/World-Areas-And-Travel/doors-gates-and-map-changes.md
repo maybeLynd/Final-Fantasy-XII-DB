@@ -257,6 +257,10 @@ The four writers are reached from these natives only, each by tail jumps: `0x002
 `0x0026E850` from 16 and `0x0026E880` from 16, all in `0x003791DB`-`0x00379607`. No other instruction refers to them and no
 data cell holds their addresses outside the exception tables.
 
+`0x003792E0(g, kind, v)` writes for the kinds 0, 1, 2, 3, 7 and 9 only: the block bits of movement kinds 0, 1, 2, 3 and
+5, and bit `0x1000`. Kinds 4, 5, 6, 8 and any above 9 return with nothing written (tables `0x003793D8` and `0x00379400`).
+Some shipped scripts pass kind 4 to a floor; those calls change nothing.
+
 The stock zone scripts use the mj verbs mostly in three patterns:
 
 - the `__MJ_CTRL` exit handlers of 428 scripts run `setmapidmj(regI0, 1, 1)` for `regI0` from 1 to 15 (1,497 steps) or

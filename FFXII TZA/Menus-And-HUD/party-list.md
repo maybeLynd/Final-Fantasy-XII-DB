@@ -699,12 +699,12 @@ runs `0x003F8BF0(node)`¹: it calls the node's callback `+0x38` with 5, links it
 
 </details>
 
-`0x0028F1F0(handle, old, new, mp)`, called by the HP write `0x00300530` (`0x003006E7`,
-[HP and KO](../Damage-And-Battle-Formulas/hp-and-ko.md)) and the MP write `0x00300CE0` (`0x00300DD3`,
+`0x0028F1F0(handle, old, new, mp)`, called by the HP write `0x00300530` (`0x003006E7`, [HP and
+KO](../Damage-And-Battle-Formulas/hp-and-ko.md)) and the MP write `0x00300CE0` (`0x00300DD3`,
 [MP](../Status-Effects-And-KO/mp.md)), starts a roll: it finds the member's pair (`0x00296280`: the first of the
 four `0xC0`-byte pairs from `0x0209BF40` in which bit `0x2` of the byte `+0x26` of either record is set and the handle
-`+0xB0` matches, or 0, `0x00296280`-`0x002962B2`), or the target window's pair when its handle matches, and sends the HP
-or MP counter message 1¹.
+`+0xB0` matches, or 0, `0x00296280`-`0x002962B2`), or, when no member matches, the target window's pair when its handle
+matches, and sends the HP or MP counter message 1¹.
 
 <details>
 <summary>Where in the code</summary>

@@ -88,9 +88,10 @@ Passage scenes](barheim-passage-scenes.md).
   `mic_b0601` (event 188), writes 325, 330 and 333, the value after Basch's apology, and replaces Basch's guest entry
   (`removeguestbattlemember(8)`, `addguestbattlemember(9)`).
 - Terminus No. 4: `常駐監督.main` first writes 340, the value at the start of the Mimic Queen battle; while
-  `g_btl_ミミッククイーン` is 1 it loads and plays scenes `mic_c0100` (event 180) and `mic_c0101` (event 181) and shows the
-  boss gauge; when the fight ends it removes every foe, writes 341 and jumps to Passage Entrance (Dalmasca Estersand),
-  field 231.
+  `g_btl_ミミッククイーン` is 1 it loads and plays scenes `mic_c0100` (event 180) and `mic_c0101` (event 181)
+  and shows the boss gauge; when the fight ends it removes every foe, writes 341 and jumps to Passage Entrance
+  (Dalmasca Estersand), field 231. The charge gauge steers this fight; see [The Mimic Queen
+  fight](#the-mimic-queen-fight).
 - Terminus No. 7: arriving by entrance 2 sets flag `0x0040`, the location map's exits between Barheim Passage and the
   Garamsythe Waterway; an exit leads to East Sluice Control (Garamsythe Waterway), field 840. While `g_btl_ザルエラ` is 1,
   `常駐監督.main` loads and plays scenes `mic_d0100` (event 182) and `mic_d0101` (event 183).
@@ -124,6 +125,29 @@ hint of semblance with the sword of legend I seek. Yours for the taking, should 
   - no other row of the area script tables names field 63, 64, 65, 67 or 68 as a jump destination;
   - `mic_b07` also carries the five helper actors and the chocobo dismount
     `choco_sum_ctrl_murasawa.sumcho_byebye`, which releases flag `0x0073`.
+
+### The Mimic Queen fight
+
+Eight Tiny Batteries take part, in four pairs, and each pair keeps to its own point of the room. The first of a pair
+comes once. When it falls, it lets the second in, and that one comes back up to a death limit of 2 to 5, 30 to 70
+seconds after it fell. Each Tiny Battery that falls adds 1 to 6 to the charge gauge (`Ｂミミック監視君.main`).
+
+`アニメ切り替え.ゲージアニメチェック` turns the charge into a value that the Queen's orders read: 0
+up to a charge of 30, 1 from 31 to 49 and 2 from 50. The orders are rows of
+[`enemy-orders.tsv`](../Enemy-AI-And-Gambits/enemy-orders.tsv), area `mic_c`, sets 0 and 1:
+
+- Above 20% HP she counts her turns. An Attack or a Thunder adds 1; Breath of Life with Spawn adds 2. Shockstorm or
+  Ground Shaker sets the count back to 0.
+- At a charge of 30 or less, a count of 4 allows them, Shockstorm more often, and at 8 one of them is certain, nearly
+  always Shockstorm. At 31 to 49 it takes a count of 6, Ground Shaker comes more often, and at 12 one of them is
+  certain, nearly always Ground Shaker.
+- At a charge of 50 or more she uses neither of the two.
+- While a second of a pair is there and nobody is committed against it, she may use Breath of Life and then Spawn. The
+  chance is 20% at the lowest charge, 40% in the middle and 60% from 50 up.
+- Below 20% HP she changes to set 1. The charge no longer matters and she does not use Breath of Life or Spawn. When
+  she has used neither of the two before, she opens with Shockstorm. Otherwise she starts to count: after an earlier
+  Shockstorm the first is Ground Shaker, after two turns; after only a Ground Shaker it is Shockstorm, after eight.
+- From then on Ground Shaker follows two turns after a Shockstorm, and Shockstorm eight turns after a Ground Shaker.
 
 ### How a call is read
 

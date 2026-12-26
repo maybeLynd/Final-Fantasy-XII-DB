@@ -37,11 +37,15 @@ The popups live in a ring of 64 records of 0x50 bytes at `[0x02B457D0]`; the byt
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | it refuses when the ring is absent, when the next slot is still in use, and for a status word whose record `0x0035D330(0x1A, status)` has `+0x24` = `-1`; |   |
+| 1 | it refuses when the ring is absent, when the next slot is still in use, and for a status word whose record `0x0035D330(0x1A, status)` has `+0x24` = `-1` (for a status it cannot find, the record is all zeros, so this test does not refuse it); |   |
 | 2 | it notes the spread positions held by the owner's popups younger than 30 frames (256 for a word) and takes position 0 when it is free; otherwise 2 when 1 is held and 2 is free, 4 when 3 is held and 4 is free, 1 when only 3 is held, 3 when only 1 is held, and 1 or 3 at random (`rand`) in every other case; |   |
 | 3 | for a number with a non-zero amount and colour slot 1-3 or 5-7 it flashes the owner's party row (`0x0028FBE0` returns for the other kinds and a zero amount, an owner with no row or no list and the other slots (`0x0028FC31`, table `0x0028FC8C`), and slots 3 and 7 skip a row of kind 3; [Party list](party-list.md)); | `0x0028FBE6`-`0x0028FBF7`<br>`0x0028FC16`, `0x0028FC29`<br>`0x0029706D` |
-| 4 | for a status word it pushes every live status word in the ring on, whatever its owner (their step `+0x3A` grows by 3, `0x003BBEC0`), and delays the new one until 3 frames after the latest delay `+0x44` among the owner's words not yet shown (age `+0x38` at most 0, `0x003BBECA`); with none it is not delayed; |   |
-| 5 | `0x00506700` fills the record, and the spread offset `+0x14`/`+0x18` is the position's pair at `0x00D11600` times a random factor `1 + (rand() & 31) / 32`. |   |
+| 4 | for a status word it pushes every live status word in the ring on, whatever its owner (their step `+0x3A` grows by 3, `0x003BBEC0`), and delays the new one behind the owner's words not yet shown (age `+0x38` at most 0, `0x003BBECA`). It goes from the newest word back to the oldest, and a word whose delay `+0x44` is not below the delay found so far sets it to its own delay plus 3. | `0x003BBED1`-`0x003BBED8` |
+
+   So it is the newest word's delay plus 3, unless an older word waits at least that long. With none it is not
+   delayed;
+5. `0x00506700` fills the record, and the spread offset `+0x14`/`+0x18` is the position's pair at `0x00D11600` times a
+   random factor `1 + (rand() & 31) / 32`.
 
 | Position | Offset |
 |---:|---|
@@ -59,7 +63,7 @@ sets the step `+0x3A` to 1 and the kind `+0x3C` from the request's byte `+0x0C`:
 | Kind | Posted by | Record |
 |---:|---|---|
 | 0, number | `0x003283D0(unit, amount, isHeal, b)` for HP ([HP and KO](../Damage-And-Battle-Formulas/hp-and-ko.md)) and MP ([MP](../Status-Effects-And-KO/mp.md)) | the digits of the absolute amount (`0x003EFD00`) at `+0x40`, their count `+0x3F`, the atlas `battle_4_c` (`0x0024A5A0`), the colour `0x002DD7E0(0x00D227A8[colour])` at `+0x0C` and its palette `0x002DD7B0` at `+0x3D` |
-| 1, picture | `0x00328480(unit, frame)`, from the result reactions `0x00307300` (frames 0, 2, 4 and 5) and the auto-attack start `0x00312FA0` (frame 3) | the frame `+0x3F`, the atlas `battle_4_p`, two colours from the byte pairs at `0x00D22780` |
+| 1, picture | `0x00328480(unit, frame)`, from the result reactions `0x00307300` (frames 0, 2, 4 and 5) and the auto-attack start `0x00312FA0` (frame 3) | the frame `+0x3F`, the atlas `battle_4_p`, two menu colours from the byte pairs at `0x00D22780`: `0x20 + 2 * frame` and the one after it, for frames 0 to 5 |
 | 2, status word | `0x003284D0(unit, status)` ([Gaining and losing statuses](../Status-Effects-And-KO/status-changes.md)) | step 3, the status's name (`0x002B58B0` of the record's `+0x18`) laid out by `0x002B3050`, palette 4, and the colour by the record's `+0x25`: bit `0x2` colour 1, bit `0x4` `0x12`, bit `0x8` `0xB6`, bit `0x10` `0xF3`, else grey `0x80808080` |
 
 Where `0x00506700` takes each field from:
@@ -166,8 +170,8 @@ While bit `0x2` of the update word `0x01EFE31C` is set (`0x003BBF90`, from `0x00
   ending past 256.
 
 The same call moves the layer's alpha `0x01EFE320` by 0.2 toward 1.0 while bit `0x2` of `0x01EFE31D` is set and toward 0
-otherwise.
-A live popup is one whose owner `+0x00` is set, and freeing it stores 0 in the owner and in the handle `+0x08`¹. The alpha is kept between 0 and 1.0².
+otherwise. A live popup is one whose owner `+0x00` is set, and freeing it stores 0 in the owner, in the handle `+0x08`
+and in the colour `+0x0C`¹. The alpha is kept between 0 and 1.0².
 
 <details>
 <summary>Where in the code</summary>
@@ -176,6 +180,18 @@ A live popup is one whose owner `+0x00` is set, and freeing it stores 0 in the o
 |---|---|
 | ¹ | `0x003BBA93`, `0x003BBAAE`-`0x003BBAB4` |
 | ² | `0x003BBAF9`-`0x003BBB21` |
+
+</details>
+
+`0x003BBC80(owner)` frees every popup of one owner the same way and answers 1 when there was one¹. `0x003BBCF0` takes the ring away by storing 0 in `[0x02B457D0]`; the 64 records and the next slot
+stay as they are.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003BBCA0`-`0x003BBCC3` |
 
 </details>
 
@@ -207,6 +223,52 @@ writes into the next of 64 `0x130`-byte entries on the stack, advanced by what `
 | ¹ | `0x003BBB7F` |
 | ² | `0x003BBBC6`-`0x003BBBFC`, `0x003BBC3C` |
 | ³ | `0x003BBC04`-`0x003BBC2B` |
+
+</details>
+
+### Status words on screen
+
+`0x0028A090(popup, entry, list, alpha)` draws one status word. It returns 0, and adds nothing, at age 256 or more¹ and at a distance of exactly 0 from the camera². The position is the owner's or
+the last one kept, and the distance fade is that of the numbers (below). Past 31 units the word still goes into the
+list, with alpha 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028A0B8` |
+| ² | `0x0028A16F`-`0x0028A176` |
+| ³ | `0x0028A18D`-`0x0028A19F` |
+
+</details>
+
+The offset, the brightness and the alpha come from a track of seven 12-byte keys at `0x00915E40`, read by `0x00271AB0`
+with the age `+0x38`:
+
+| Age | x | y | Alpha | Brightness | Curve |
+|---:|---:|---:|---:|---:|---|
+| 0 | 0 | 0 | 0 | 128 | linear |
+| 32 | 0 | -32 | 128 | 255 | sine, slowing down |
+| 64 | 0 | -16 | 128 | 255 | sine, speeding up |
+| 96 | 0 | 4 | 128 | 128 | sine, slowing down |
+| 128 | 0 | 0 | 128 | 128 | sine, speeding up |
+| 213 | 0 | 0 | 128 | 128 | linear |
+| 256 | 0 | 0 | 0 | 128 | linear |
+
+The curve of a row is the one used on the way to it¹. Brightness 128 leaves the word's colour
+as it is and 255 nearly doubles it, each channel stopping at 255². So a word rises and flashes,
+falls back a little below its start, and then stands still until it fades out. The size is `6 / distance + 0.3`,
+clamped as the digits' is³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00271B24`-`0x00271BAE` |
+| ² | `0x0028A224`-`0x0028A257` |
+| ³ | `0x0028A1B3`-`0x0028A1DC` |
 
 </details>
 
@@ -288,7 +350,7 @@ slot or a first dword of -1 it stores 0, 0, 0 and 1.0².
 | `+0x3D` | `u8` | palette | `0x002DD7B0` of the colour; 4 for a status word |
 | `+0x3E` | `u8` | spread | position 0 to 4 |
 | `+0x3F` | `u8` | count | digits, picture frame or status |
-| `+0x40` | `char[8]` | text | kind 0: the digits; kind 2: `0x002B3050` writes `+0x40` and `+0x42` and `+0x44` is the delay |
+| `+0x40` | `char[11]` | text | kind 0: up to ten digits, an ending 0; kind 2: `0x002B3050` fills `+0x40` and `+0x42`, delay `+0x44` |
 
 </details>
 
@@ -296,7 +358,7 @@ slot or a first dword of -1 it stores 0, 0, 0 and 1.0².
 
 - A number or picture lasts 38 frames at step 1; a status word takes 22 frames after its delay to reach
   age 132, then grows by its step until it passes 256.
-- Popups beyond 31 units from the camera are not drawn at all.
+- Popups 31 units or more from the camera cannot be seen: their alpha is 0.
 - The ring holds 64 popups; a post is refused while the next slot is still showing.
 
 ## Related

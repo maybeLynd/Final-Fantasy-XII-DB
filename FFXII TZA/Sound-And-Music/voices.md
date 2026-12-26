@@ -392,10 +392,23 @@ answer of `0x002650B0(block, calling script, number)` to `0x003EBE70`¹. The pic
 
 </details>
 
-1. `0x00321EA0` runs the search `0x00321F10` first with the party test and, when that finds no answer, again without it.
-2. `0x00321F10` gives each group in turn one of its candidates, `0xC4` bytes per group with a count at `+0x04` and
-   12-byte candidates from `+0x08` whose third word is the member (-1 fits any group), never the same member twice. With the test on, a member must be below 40 and its
-   member stats record at `[0x02EBF190] + 8 + member x 0x1C8` must have none of the bits `0x88000013` in `+0x64` or `+0x3C`.
+| Step | What happens | Where in the code |
+|---|---|---|
+| 1 | `0x00321EA0` runs the search `0x00321F10` first with the party test and, when that finds no answer, again without it. The picks are written only when a complete choice is found; `0x003EBE70` clears them before the search, so after a failed one every group has pick 0. | `0x00322023`-`0x0032203E` |
+| 2 | `0x00321F10` gives each group in turn one of its candidates, `0xC4` bytes per group with a count at `+0x04` and 12-byte candidates from `+0x08` whose third dword is the member (-1 fits any group and takes no member), never the same member twice; the first complete choice in stored order is kept. |   |
+
+   The check for doubles is a mask of 32 bits, bit `member & 31`¹. With the test on, a member
+   must be below 40 and its member stats record at `[0x02EBF190] + 8 + member x 0x1C8` must have none of the bits
+   `0x88000013` in `+0x64` or `+0x3C`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00321F8A`-`0x00321F96` |
+
+</details>
 3. `battlevoice_calc_member` `0x46D` (`0x003447E0` -> `0x003EBD30`) clears the eight picks and runs the search again on
    the kept table.
 

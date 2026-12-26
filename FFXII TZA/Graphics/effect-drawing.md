@@ -840,7 +840,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00181DD0`](effect-drawing.md) | is called by | [`0x00332C40`](../Sound-And-Music/spatial-sound.md) (on spatial sound)<br>[`0x003B99D0`](effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003D7CE0`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x003D7DC0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x003D7E90`](effect-drawing.md) |
+| [`0x00181DD0`](effect-drawing.md) | is called by | [`0x00332C40`](../Sound-And-Music/spatial-sound.md) (on spatial sound)<br>[`0x003B99D0`](effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003D7CE0`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x003D7DC0`](../Sound-And-Music/sound-banks.md) (on sound banks)<br>[`0x003D7E90`](../Sound-And-Music/sound-banks.md) (on sound banks) |
 | [`0x00229EA0`](effect-drawing.md) | is called by | [`0x003638B0`](../Sound-And-Music/map-sounds.md) (on map sounds) |
 | [`0x0022A770`](../Engine-Core/frame-update-order.md) (on frame update order) | calls | [`0x0036F460`](../Engine-Core/frame-update-order.md) (on frame update order) |
 | [`0x0024D540`](effect-drawing.md) | calls | [`0x003B3D20`](effect-drawing.md) |

@@ -113,7 +113,8 @@ pool's entries in turn¹:
 
 - twelve `0x30`-byte EXP and LP numbers at `+0x000`, listed from `+0x420`, claimed by `0x00289BD0` and timed out by
   `0x0028A550`. The number pop-up `0x0028FB80` calls `0x00289D00` twice¹, and `0x00289D00` claims
-  through `0x00289BD0`²;
+  through `0x00289BD0`². EXP asks first, so with one free place left the EXP number shows and the LP number
+  does not; the reward itself is not changed;
 - six `0x28`-byte combo counts at `+0x240`, listed from `+0x428`, claimed by `0x00289D70` and ended by `0x0028A350`.
   The combo count arrives from `0x00307300` through `0x0028E920`³, which jumps to `0x00289D70`⁴;
 - six `0x28`-byte pictures at `+0x330`, listed from `+0x430`, claimed by `0x00289F50` and ended by `0x0028A620`. The
@@ -130,6 +131,33 @@ pool's entries in turn¹:
 | ⁴ | `0x0028E935` |
 | ⁵ | `0x0030B03D` |
 | ⁶ | `0x00290585` |
+
+</details>
+
+An EXP or LP number does not show at once. `0x00289BD0` puts a wait of 60 updates in its word `+0x2A`, times the frame
+base `0x01DFE0B4` (1 or 2), plus 2 for EXP or 8 for LP¹. `0x0028A550` counts the wait down, but not
+while `0x0036D830()` answers non-zero, and `0x00289A10` draws the number only once the wait is 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00289C8B`-`0x00289CA4` |
+| ² | `0x00289A90` |
+
+</details>
+
+From then on its word `+0x0C` grows by 6 divided by the frame base each update, and the number is freed above `0x100`¹. It is drawn twice: once in its colours, and once in black at half the strength, 2 to the
+right and 3 down, as its shadow².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028A59B`-`0x0028A5F6` |
+| ² | `0x00289ABA`-`0x00289B2D` |
 
 </details>
 
@@ -2057,6 +2085,34 @@ on, wrapping at 3; `+0xF0` is cleared when the entry under the new cursor is 0³
 
 </details>
 
+The claim and the widget are separate. `0x002966E0(records, n, unit handle, value)` first looks for a record of the
+unit, a live widget over it or a claim for it¹, and adds the value to its queue unless one of the three
+cells holds it already². It does not set the claim again. A value added after the pump has
+dropped the claim therefore waits until the record is claimed anew.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00299A30` |
+| ² | `0x00296712`-`0x00296765` |
+
+</details>
+
+For a unit without a record it claims the first unclaimed one with no live widget, else the first unclaimed one, and
+with all six claimed it does nothing¹. Every level-up queues the same value, 1, so a second
+level-up while one is waiting adds nothing.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0029676A`-`0x00296839` |
+
+</details>
+
 `LevelUpBlink` (`0x110` bytes, offsets from the start of the record):
 
 | Offset | Type | Name | Meaning |
@@ -2076,6 +2132,18 @@ on, wrapping at 3; `+0xF0` is cleared when the entry under the new cursor is 0³
 | `+0x104` | `i16` | consumeCursor0104 | the pump's index into `+0xF8`, wrapping at 3 (`0x002968AC`, `0x002968F3`-`0x002968FC`) |
 | `+0x106` | `i16` | produceCursor0106 | the producer's index into `+0xF8`, wrapping at 3 (`0x00296736`-`0x0029675D`, `0x002967CB`-`0x002967FD`, `0x00296807`-`0x00296839`) |
 | `+0x108` | `u8[8]` | unobservedSpan0108 | read and written by no function; nothing fixes its width |
+
+Flag bit `0x1` is never set again. When the handle fails to resolve once and later resolves, the popup follows the
+unit again but goes on fading out¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00299FCF`-`0x0029A059` |
+
+</details>
 
 ### The set-up and update of the part at +0xA0
 

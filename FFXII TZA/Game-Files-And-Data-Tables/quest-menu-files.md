@@ -826,16 +826,17 @@ reads it.
  ¹⁵.
 - `0x00473CC0(entry, step, first, second)` writes the addresses of the step's two labels to `first` and `second`,
   null for an offset of `0x8000` or more¹⁶, and returns the entry's `value` byte.
-- `0x0037EB90` returns the location of the first step that applies, and `0x0037EC70` whether that step is type
-  0 or type 1, which `0x0037E350` hands back to its caller.
+- `0x0037EB90` returns the location of the first step that applies, and `0x0037EC70` whether that step is type 0 or not,
+  which `0x0037E350` hands back to its caller. `0x0037EC70` answers 0 with type 2 when it meets a step of type 2 before a
+  shown one, or finds none shown¹⁷.
 - `0x0037EB90()` answers 0 with no widget at `0x02AED490` or with bit `0x100` of its `+0xE0`
-  clear¹⁷. Otherwise it asks `0x00473BB0(0, i, progress, record)` for
+  clear¹⁸. Otherwise it asks `0x00473BB0(0, i, progress, record)` for
   each step `i` below `0x00473B70(0)`, the progress being `0x0046B180(word +0xEA)`, and
   answers the dword `+0x0C` of the first record whose dword `+0x14` is not 0, or -1 when
-  no step has one¹⁸.
+  no step has one¹⁹.
 - `0x0037ED80()` returns that type, or 2 when no step applies; `0x003BC160`, `0x003C18A0` and `0x00578F50` call it.
 - The map-data widget's `0x003BCAB0(widget)` turns the quest id at `+0xCC` into a record index
- ¹⁹, keeps it at `+0xCE` and loads that quest's group file²⁰; with no such quest it
+ ²⁰, keeps it at `+0xCE` and loads that quest's group file²¹; with no such quest it
   returns 0.
 
 <details>
@@ -859,10 +860,11 @@ reads it.
 | ¹⁴ | `0x00473CC0` |
 | ¹⁵ | `0x003BDC43`-`0x003BDC7D` |
 | ¹⁶ | `0x00473CE4`-`0x00473D14` |
-| ¹⁷ | `0x0037EBA3`-`0x0037EBCD` |
-| ¹⁸ | `0x0037EBE0`-`0x0037EC66` |
-| ¹⁹ | `0x0037EDB0` |
-| ²⁰ | `0x0037FD50` |
+| ¹⁷ | `0x0037ED08`-`0x0037ED25` |
+| ¹⁸ | `0x0037EBA3`-`0x0037EBCD` |
+| ¹⁹ | `0x0037EBE0`-`0x0037EC66` |
+| ²⁰ | `0x0037EDB0` |
+| ²¹ | `0x0037FD50` |
 
 </details>
 

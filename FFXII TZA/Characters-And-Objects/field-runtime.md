@@ -466,6 +466,21 @@ The interpreter `0x0025E4C0` arms a wait only when the thing waited on is alread
 `0x0020E600` adds it back as 64 bits, so a reference is faithful only for objects within 4 GB above
 the base.
 
+A function wait (kinds 3 and 5) looks only at the function number. It does not test whether the request has started,
+and a newer request for the same function keeps it waiting¹. It does not see entries of the
+detached list. A channel wait (kinds 6 and 7) looks only at the channel, so a request for any other function there
+also keeps it waiting².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003DBFDA`-`0x003DBFE6` |
+| ² | `0x003DB640` |
+
+</details>
+
 Kind 7 is armed by the list opcodes REQALL `0x5F` and REQIALL `0x63` while the slot's skip mask is set
 ([script interpreter](../Scripts-And-Script-Commands/script-interpreter.md)): they store `listRef`¹, zero `listCursor`², pop `waitChannel`³ and, while `0x00267420`
 finds a record with that channel bit set, write `waitKind` and `commandPhase` as the word `0x0107`⁴.

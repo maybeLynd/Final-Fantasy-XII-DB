@@ -84,6 +84,18 @@ the manager³.
 | 3 | It checks that no code repeats and no code is reserved, and that profile 1 is filled with legal codes. | `0x00196550`<br>`0x001965E0` |
 | 4 | When both checks pass it publishes what was read; otherwise it installs the shipped defaults over it. | `0x00195DF0`<br>`0x00198B60` |
 
+The defaults cover 76 of the 84 codes. `0x00198B60` writes group 2 for profile 1 only¹, so what a refused
+file gave the eight group 2 slots of profiles 2 and 3 stays, with no second check.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00198E5A` |
+
+</details>
+
 The file is written by `0x001993B0`, from the Config screen (`0x001E0F40`, called at `0x0023D263`) and when the game shuts
 down (`0x0017D670`, from `0x0017CDC0`). A first run with no file therefore ends by writing the defaults.
 

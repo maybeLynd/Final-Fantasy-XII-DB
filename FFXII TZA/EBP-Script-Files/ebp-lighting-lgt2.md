@@ -126,6 +126,18 @@ to `+0x3F`, 1.0 into the three colour floats and 0 into `+0x4C` (group 0: `0x003
 
 </details>
 
+`0x0037AA50(group)`, which runs just before the section is freed, clears less: the pointers `+0x00` to `+0x18` and the
+ready byte. The pointers `+0x20` to `+0x38` keep addresses in the freed section until the next reset¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032EF28`, `0x00378411` |
+
+</details>
+
 `0x00379F70` also rebuilds the default request `0x02ADD8E0`. It zeroes its `0x50` bytes¹ and stores the
 dword `0x01050006` at `+0x00`, kind 6 with `+0x02` 5 and the filter byte 1², the test byte `0x02ADD8E4` = 1³, the flags `0x02ADD8E7` = `0x20`, the exclusion bit that group 0's records get⁴,
 and four 1.0 at `+0x10`⁵.
@@ -186,6 +198,14 @@ The rows, once per light set (the nine trees carry the same bytes):
 
 Map packs carry the same section as their slot 17 ([map_ctrl pack](../World-Areas-And-Travel/mpk-map-pack.md)): 212 light
 sets with `+0x08` 0 in all, chunk type 7 in 20 of them, and their own rows beside that page.
+
+In each of the 140 event sets every record belongs to exactly one cut or to the type-0 range, and no cut id occurs
+twice: 1,653 cuts for 5,747 records. In 123 of the sets nothing is lit when the scene loads, because they have neither
+a cut 0 nor a type-0 range; the script has to switch a cut on first.
+
+Of the 514 point lights, 265 have 10,000 at record `+0x50`, which `0x003AE0E0` multiplies by the squared distance
+([character lighting](../Graphics/character-lighting-and-shadows.md)). Such a light reaches 0.01
+units and lights nothing in practice. To use one, store 1 divided by the squared range there.
 
 Each of the 20 type-7 chunks is 28 bytes, three sets for the selectors 0 to 2. The sets are listed only when the
 section has no type-0 range (Which records are lit, below), and 16 of the 20 have one, so only the map light sets
@@ -348,11 +368,11 @@ results; no shipped file has one.
 
 </details>
 
-The collector writes every listed request into the array at `0x02EBF5C0` and applies the 128 cap only
-at the end, so a frame that lists more than 128 records writes past slot 128 before the count
-returned is cut to 128. With one cut on, a shipped light set lists at most 11 records.
-`setlightallcutstatus` on would list 287 in `alc_z0104`, 259 in `gil_z0100` (256 cut records and a
-type-0 range of 3) and 204 in `bhm_c0102`.
+The collector writes every listed request into the array at `0x02EBF5C0` and applies the 128 cap only at the end, so a
+frame that lists more than 128 records writes past slot 128 before the count returned is cut to 128. With one cut on,
+a shipped light set lists at most 11 records. With every cut on, six of the 140 sets would go past it: `alc_z0104`
+287, `gil_z0100` 259 (256 cut records and a type-0 range of 3), `bhm_c0102` 204, `bhm_c0101` 160, `rbn_a1700` 144 and
+`bul_a0100` 137. `setlightallcutstatus` turns every cut on.
 
 The object light pass
 `0x003ACC10` reaches the collector when it meets a kind-7 request. For each listed request it skips the
@@ -416,7 +436,7 @@ wrap or hold run on every animated record³.
 | `setlightcutstatus` (`0x00351210`), `setlightcutstatus_21c` (`0x00351D90`) | `0x003DEA00`: a cut's status on (`0x0037A9B0`) or off (`0x0037A910`) |
 | `setlightallcutstatus` (`0x00351850`) | `0x003DEA10`: every cut on (`0x0037AA00`) or off (`0x0037A960`) |
 | `setlightcutanimestatus` (`0x00352130`), `setlightcutanimestatus_21e` (`0x00352780`) | `0x003DE9A0(group, cut, status)`: state bit `0x2` set on every record of the cut's range (`0x0037A880`) or cleared (`0x0037A7F0`); the group is the caller's actor manager `+0x28` |
-| `0x003E8440`, `0x003E8690`, `0x003E8A10`, `0x003E8A70`, `0x003E8C50` | by id through types 6 and 3: off and on (`0x0037B0F0`, `0x0037B190`), animation start and stop (`0x0037A1D0`, `0x0037A130`), loop on and off (`0x0037A3B0`, `0x0037A310`), clock reset (`0x0037A270`, `0x0037A500`), the still-running test (`0x0037B030`: 1 while an on kind 2 record's clock is below its duration, `0x0037B0BE`) |
+| `0x003E8440`, `0x003E8690`, `0x003E8A10`, `0x003E8A70`, `0x003E8C50` | by id through types 6 and 3: off and on (`0x0037B0F0`, `0x0037B190`), animation start and stop (`0x0037A1D0`, `0x0037A130`), loop on and off (`0x0037A3B0`, `0x0037A310`), clock to 0 (`0x0037A270`) and clock to the duration, the end of the animation (`0x0037A500`), the still-running test (`0x0037B030`: 1 while an on kind 2 record's clock is below its duration, `0x0037B0BE`) |
 
 Animation start and stop by id go through `0x003E8A40(id, start)`, which calls `0x0037A1D0(0, id)` when
 `start` is non-zero and `0x0037A130(0, id)` otherwise; `0x003E8440`, `0x003E85B0`, `0x003E8690` and
@@ -438,6 +458,19 @@ a type-3 index at or past the table's count, changes nothing³.
 
 </details>
 
+The lookup stops at the first pair with the id¹. In the event sets an id is often shared: the
+5,747 pairs hold only 551 different ids within their sets, so an id names one light of several. The routines above ask
+for group 0, the map's set, and the event sets are in groups 1 to 4; a scene switches its own lights by cut.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037A212`-`0x0037A217` |
+
+</details>
+
 `0x0037B030(group, id)` returns 1 only while the record is on, is of kind 2
 and its clock `+0x1C` is below the duration `+0x18`¹, and 0 otherwise. For an id
 without bit `0x4000`, `0x003E8440` resets the clock² and starts the animation³ when
@@ -452,6 +485,18 @@ it returns 0⁴.
 | ² | `0x0037A270` |
 | ³ | `0x0037A1D0` |
 | ⁴ | `0x003E84D3`-`0x003E851B` |
+
+</details>
+
+Both clock routines change a record of kind 2 only, animated or not. `0x0037A500` also wants the light on¹; `0x0037A270` does not test that².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037A581`-`0x0037A593` |
+| ² | `0x0037A2E2`-`0x0037A2E9` |
 
 </details>
 

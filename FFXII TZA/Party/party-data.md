@@ -22,10 +22,10 @@ copy ([Save file format](../Saving-Loading-And-Settings/save-file-format.md)).
 </details>
 
 With an empty pointer (twice, `0x00233C3F` and `0x00233C48`) or a wrong magic¹ `0x00233C10` then runs the
-battle-state reset `0x00237DF0`,
-whose first step `0x0023AF50` resets the block and adds the starting inventory
-([Starting inventory](starting-inventory.md)). With the magic in place it rebuilds the gambit order set of all forty
-members with `0x00327F80`, the loop form of `0x00327DE0` (`0x00233CAD`; [Gambits](../Enemy-AI-And-Gambits/gambits.md)).
+battle-state reset `0x00237DF0`, whose first step `0x0023AF50` resets the block and adds the starting inventory ([Starting
+inventory](starting-inventory.md)). The magic is tested after `0x00235AF0`, so a bad one can already have been replaced
+by the image's copy. With the magic in place it rebuilds the gambit order set of all forty members with `0x00327F80`,
+the loop form of `0x00327DE0` (`0x00233CAD`; [Gambits](../Enemy-AI-And-Gambits/gambits.md)).
 
 <details>
 <summary>Where in the code</summary>

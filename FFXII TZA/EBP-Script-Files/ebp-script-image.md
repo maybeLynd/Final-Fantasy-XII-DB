@@ -81,7 +81,7 @@ All multi-byte fields are little-endian.
 | `+0x04` | `u16` | type | actor type 0..7 |
 | `+0x06` | `u16` | partySlot | `0xFF`, or `0x80`..0x83 for a party member's script |
 | `+0x08` | `u32` | codeStart | bytecode base -> actor record `+0x58` |
-| `+0x0C` | `u32` | word0C | never more than the bytes to the next entry's code |
+| `+0x0C` | `u32` | instructions | number of instructions in the actor's code; not read by the game |
 | `+0x10` | `u32` | functions | -> u32 count, {u32 nameOff, u32 codeOff}[count] -> record `+0x48` |
 | `+0x14` | `u32` | jumps | -> u32 count, u32 codeOff[count] -> record `+0x50` |
 | `+0x18` | `u32` | slotFooter | -> s16 18, s16 function[18], one per entry slot |
@@ -106,6 +106,10 @@ each one's footer holds 15 entry slots, not 18.
 
 A function's `nameOff` is from the name pool `+0x4C` as well: all 1,412,541 function entries name a string there, and
 768,115 do not from the image start; `codeStart` + `codeOff` lies inside the length `+0x04` in all.
+
+Counting `+0x0C` instructions from `codeStart` ends at the end of the actor's code in all 26,390 `us` entries,
+13,495,180 instructions; only a few zero bytes follow before the next actor's code. A jump target may be that end
+offset itself: 3,915 of the 1,834,423 are.
 
 ### Actor lists
 

@@ -380,10 +380,13 @@ record fields](../Enemy-Spawning/spawn-record-fields.md)).
 |---|---|---|
 | 1 | `+0x1C2` = 0, then by kind:<br>• kind 0: the base values come from the party row named by `+0x04`: `+0x08` = word `+0x16`, `+0x0C` = word `+0x1A`, `+0x10`, `+0x14`, `+0x18`, `+0x1C` = the floats of bytes `+0x1E`, `+0x21`, `+0x24`, `+0x27`, `+0x20` = the larger of byte `+0x46` and the licence rank `0x00324100(record)`;<br>• kind 1: only `+0x88` = `baseLevel` (1 from the initialiser, the minimum level from `0x002398F0`, 0 from the four other callers: the scenario set `0x00239960`, the Esper summon, New Game+ and the catch-up, `0x00239BED`, `0x003069EE`, `0x00316E3D`, `0x0031762C`);<br>• any other kind returns; |   |
 | 2 | `0x0030C650(record, level, 2)` grows to the level ([stat growth per level](../Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md)); |   |
-| 3 | `+0x18C` = `min(0x002F8F20(level - 1), 99999999)`, the experience of the level reached ([EXP, LP and level ups](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md)); |   |
+| 3 | `+0x18C` = `min(0x002F8F20(level - 1), 99999999)`, the experience of the level asked for ([EXP, LP and level ups](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md)); |   |
 | 4 | when the status masks `0x0208D320` or `0x0208D324` are non-zero, the statuses in their union are removed (`0x0030F690(record, union)`); HP and MP are reconciled to their capacities; | `0x0030F340`, `0x0030F5A0` |
 | 5 | the starting MP: `cap` = `+0x28` when the layer bytes `+0x6C` and `+0x7C` are both non-negative, else 0; kind 0 sets `+0x4C` = `cap * row byte +0x47 / 100`, kind 1 sets `+0x4C` = `cap`; |   |
 | 6 | `0x0030FED0(record, 0)` rebuilds the derived state ([augments](../Damage-And-Battle-Formulas/augments.md)). |   |
+
+Step 4 also fills the Mist pool `+0x06`, to `cap` times the number of Mist bars. Step 5 changes only the MP, so a
+member can start with part of the MP and all Mist charges.
 
 For kind 0 the party row is the table's word `+8` times byte `+0x04` plus the value `0x0020E600` returns for the
 table's `+0xC`, added in 32 bits¹, so the upper half of that pointer is dropped. Nothing

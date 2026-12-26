@@ -523,6 +523,10 @@ when the index is below 64, `0x02098E20` bit `0x1` is set and the pointer is non
 Zone scripts wait on that word (`scratch1 @0x06`) with `waitv`, which waits while it is zero; the word is cleared on
 every field transition ([field runtime](../Characters-And-Objects/field-runtime.md)).
 
+The word holds one number. When two groups complete in the same step, both pending bits are cleared and the script
+sees only the higher number, because the walk goes up. A script that waits for several groups should not rely on
+seeing each one.
+
 `0x003070E0` reports whether any entry has flag bit `0x1`. The per-unit frame `0x00233F70` calls it¹ and sets `0x02089340` bit `0x2` when nothing is pending.
 
 <details>

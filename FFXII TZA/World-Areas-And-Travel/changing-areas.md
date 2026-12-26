@@ -85,7 +85,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00314440`](changing-areas.md) | is called by | [`0x00319F50`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle actor timeline event (on ko and game over) |
+| [`0x00314440`](changing-areas.md) | is called by | [`0x00319F50`](../Battle-Actions/area-of-effect.md) Battle unit: handle actor timeline event (on area of effect) |
 | [`0x0032FC30`](../Story-Events-And-Hunts/tutorials-scenes.md) (on tutorials scenes) | is called by | [`0x00306BD0`](../Story-Events-And-Hunts/summons-scenes.md) Battle action: initialize global special sequence mode (on summons scenes) |
 
 **Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md))

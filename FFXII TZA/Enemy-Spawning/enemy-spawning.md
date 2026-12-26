@@ -179,6 +179,11 @@ result: the winning lane, or -1. The selector:
 | 7 | a candidate records the lane, the lane's record and the position when its attempt counter is not `n` at the end of its attempts: with `n` of 1 or more that is an accepted attempt. Both loops run on, so the last accepted candidate of the highest accepting lane wins. A negative `n` runs no attempt and still records the lane, and `n` = 0 records no lane; | `0x0023597A`-`0x00235990`<br>`0x00235929`-`0x0023592B` |
 | 8 | on a win (a lane and a record, `0x002359FF`-`0x00235A06`) it stores the position at the record's `+0x60` and `+0x50` as whole 16-byte moves, sets unit flag bit `0x4000000` and returns the lane; otherwise it returns -1. After a negative `n` that position is the stack slot the attempts fill, which no attempt of this candidate wrote. | `0x00235A08`, `0x00235A0F`<br>`0x00235A14`<br>`0x00235A1D`<br>`0x00235981` |
 
+The words `table[1 + lane]` count from the table's own start, not from its first id. In the scripts the table is data
+that `btlAtelSetPoint2` names by its `msp` offset, and every actor names its own. For example the seven words of
+`monster_09` of `nal_c01` at `msp +0x2C` are 3, 5, 6, 7, 7, 255 and 46. Lane 0 holds the skipped 255, lane 1 the point
+46 and lane 2 nothing.
+
 Bit `0x2000000000000` is set once per unit by the activation `0x00233AD0`¹. The unit reset `0x00236A60`
 keeps it (mask `0xFFFF7FFDFFE7FFFD`, [battle units](../Characters-And-Objects/battle-units.md)), but the slot release
 `0x00234200` zeroes the whole `0xF50`-byte unit², and the acquire `0x00234480` zeroes the unit
@@ -992,7 +997,7 @@ BattleUnit fields this page uses:
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
 | `+0x000` | `u64` |  | flags: bit `0x4` active, `0x8` definition applied, `0x10` drive, `0x200000` cap-tracked, `0x4000000` candidate prepared, `0x10000000000` special range, `0x200000000000` not an initial placement, `0x2000000000000` activated once |
-| `+0x038` | `void*` |  | candidate table: u16 count, then u16 offsets per lane, then i16 candidate ids |
+| `+0x038` | `void*` |  | candidate table: u16 lane count n, n + 1 u16 word indexes, i16 candidate ids |
 | `+0x040` | `void*` |  | lane map: u8 count, u8 slot per lane (`0xFF` no record) |
 | `+0x04C` | `f32` |  | mode-2 threshold |
 | `+0x050` | `u8` | despawn mode 0/1/2 |  |
@@ -1187,7 +1192,7 @@ prints; `how_set` gives the steps that store the word and what it changes, and `
 |---|---|
 | `other_test` | the tests on the path that are not story, weather, count or random tests, written as conditions on script words (`file +0x000D == 1`), calls (`btlAtelGetActiveActorNow() < btlAtelGetActiveActorMax()`) and the loop register, separated by semicolons; `-` on the 13,034 rows with no such test |
 | `entry_struct` | the lane's storage, on all 22,571 rows: the bank slot the lane map in the `msp` area gives the lane, with the map's offset and the step that writes it, then the lane's respawn table row (its `msp` offset, the step that writes it and its eight operand bytes) decoded as death limit and cooldown, each as base and range, and the key |
-| `native_gate` | for a lane the automatic selector offers (9,289 rows), the gates of `btlAtelDecideEntryPointAuto` (`0x00235720`) with their instruction addresses and the values the script sets for them: the active cap, the lane's candidate ids, the attempts, the distance band and the arc, or the defaults; `-` on the other 13,282 |
+| `native_gate` | for a lane the automatic selector offers (9,289 rows), the gates of `btlAtelDecideEntryPointAuto` (`0x00235720`) with their instruction addresses and the values the script sets for them: the active cap, the lane's candidate ids (`no id` for a lane whose table entry is empty or only the skipped `0x00FF`, which the selector then never picks), the attempts, the distance band and the arc, or the defaults; `-` on the other 13,282 |
 | `cite` | the steps the row comes from: the script, actor and `entryNN` function, then each `requestreentry` step that enters it, with its function, step and byte offset, and, in brackets, the selector step that chose the group where one did |
 
 ### Columns of enemy-spawn-variables.tsv

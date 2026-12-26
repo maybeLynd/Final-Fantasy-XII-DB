@@ -630,9 +630,9 @@ map gives 0 becomes the blank control byte `0x07`, or `0x01` with `fullwidth`, a
 Three writers build codes for menu strings:
 
 - `0x002AB870(size, out, rgba)` writes the colour code `0F )`, 8 bytes with its terminator, the same encoding as the
-  `0F ,` arm;
+  `0F ,` arm; with a size below 8 it writes nothing and answers 0¹;
 - `0x002AC2C0(n)` returns the static code `0F ? 81 n` at `0x01E0CDFC`;
-- `0x002B5240(record)` copies a string, replacing each `0F 8` with the name it stands for¹, and
+- `0x002B5240(record)` copies a string, replacing each `0F 8` with the name it stands for², and
   `0x002B5680(size, out, in)` copies one without its line breaks `0x02` and baseline codes `0F <`.
 
 <details>
@@ -640,7 +640,8 @@ Three writers build codes for menu strings:
 
 | | Code |
 |---|---|
-| ¹ | `0x002639E0` |
+| ¹ | `0x002AB870`-`0x002AB877` |
+| ² | `0x002639E0` |
 
 </details>
 

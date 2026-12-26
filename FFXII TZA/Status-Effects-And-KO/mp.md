@@ -44,8 +44,8 @@ next point.
 | 1 | With flags bit `0x1` clear, the battle and unit eligibility masks of [Gaining and losing statuses](status-changes.md) refuse the change on any low bit. | `0x00300D42`-`0x00300D63` |
 | 2 | The new value is floored at 0 and capped at max MP `+0x28`. With augment 39 in either layer (byte `+0x6C` or `+0x7C`, bit `0x80`) the cap is 0, so MP stays at 0. | `0x00300D6D`-`0x00300D9F` |
 | 3 | Unless flags bit `0x10` is set, `0x003283D0` shows the change; unless bit `0x80` is set, `0x0028F1F0` reports it. `0x003283D0` posts a battle number through `0x003BBD00` (`0x00328462`, [Battle numbers](../Menus-And-HUD/battle-numbers.md)); `0x0028F1F0` finds the member's counter pair with `0x00296280` and starts its roll ([Party list](../Menus-And-HUD/party-list.md)). | `0x00300DA6`-`0x00300DD3`<br>`0x0028F20E` |
-| 4 | A loss is refused at this point when the unit mask has a high bit; otherwise MP is stored. | `0x00300DD8`-`0x00300DFE`<br>`0x00300E00` |
-| 5 | A gain also feeds the Mist charges through `0x00300BC0` ([Augments](../Damage-And-Battle-Formulas/augments.md)), and any loss clears the walking progress. | `0x00300E04`-`0x00300E25` |
+| 4 | A loss is refused at this point when the battle mask or the unit mask has a high bit; otherwise MP is stored. | `0x00300DD8`-`0x00300DFE`<br>`0x00300E00` |
+| 5 | A gain also feeds the Mist charges through `0x00300BC0` with the whole gain asked for, not only the part that MP had room for ([Augments](../Damage-And-Battle-Formulas/augments.md)), so a gain at full MP can still fill the Mist charges; and any loss clears the walking progress. | `0x00300E04`-`0x00300E25` |
 
 Current and max MP are signed 16-bit reads¹. The show and the report need the unit
 `0x0031B860` gives for the stats record²: `0x003283D0(unit, delta, gain, 1)` gets
@@ -347,10 +347,26 @@ Each augment counts in either layer. The action pays when it runs: `0x00305640` 
 [Action phases](../Battle-Actions/action-phases.md)), the gil through `0x00253690` and `0x00254EE0`
 (`0x0030571A`, `0x0030572B`; [Gil](../Rewards-EXP-Gil-And-Loot/gil.md)).
 
-`0x00305640` passes `0x10` as the flags of both calls, plus 1 when its `flag` is non-zero¹:
-the MP loss is not shown, and with `flag` the eligibility masks are skipped. The Mist argument is
-`-(max MP * 0x00308FF0(unit, id))`, with max MP the signed 16-bit `+0x28`², and
-the action id is the row's index in `[0x02EBF138]`³.
+The Channeling cut has no floor at 0. The shipped rows add up to 30 at most, but in a changed table a sum above 100
+gives a negative cost: the test for enough MP then passes, and the payment becomes a gain of MP.
+
+The augment 32 step gives the scaled amount to any record that has the augment; whether it is paid in gil is a test of
+its own, `0x002F9820`, which answers no for an enemy record¹. An enemy with that augment would pay the ten
+times larger amount in MP.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F9831` |
+
+</details>
+
+`0x00305640` passes `0x10` as the flags of both calls, plus 1 when its `flag` is non-zero¹: the
+MP loss is not shown as a battle number, and with `flag` the first test of the eligibility masks is skipped. A loss of
+MP still meets the second test, on the masks' high words, whatever the flags are². The Mist
+argument is `-(max MP * 0x00308FF0(unit, id))`, with max MP the signed 16-bit `+0x28`³, and the action id is the row's index in `[0x02EBF138]`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -358,8 +374,9 @@ the action id is the row's index in `[0x02EBF138]`³.
 | | Code |
 |---|---|
 | ¹ | `0x003056E3`-`0x00305700` |
-| ² | `0x003056D4`, `0x00305704`-`0x0030570D` |
-| ³ | `0x0030565E`-`0x00305693` |
+| ² | `0x00300DD8`-`0x00300DFE` |
+| ³ | `0x003056D4`, `0x00305704`-`0x0030570D` |
+| ⁴ | `0x0030565E`-`0x00305693` |
 
 </details>
 

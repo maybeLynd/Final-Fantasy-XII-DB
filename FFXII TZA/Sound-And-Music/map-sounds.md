@@ -326,14 +326,11 @@ instruction reads the count.
 
 </details>
 
-1. It reads up to three entries of the list's weather table, or of the `SP1` block's table at `+0x04` when the list
-   has no weather table, into three selections at `0x022CBB58`. An index in range whose id is above 0 is kept, and each
-   id is added once to a keep list at `0x022CBB64`.
-2. The weather slot is `0x00265920()` minus one; a slot at or past the table's count picks nothing.
-3. A new ambience becomes `0x022CBA7C`. While `0x022CBB2D` is set it starts at once through `0x00363840`. Otherwise it
-   waits in `0x022CBA7C` until `0x003633B0` or `0x00363410` sets `0x022CBB2D`, which starts it through `0x00363840`: a
-   playing ambience fades out over 15 frames (`0x002DF190(current, 0xF)`), and with no ambience playing `0x003636A0` releases
-   the previous map's kept ambiences (below).
+| Step | What happens | Where in the code |
+|---|---|---|
+| 1 | It reads up to three entries of the list's weather table, or of the `SP1` block's table at `+0x04` when the list has no weather table, into three selections at `0x022CBB58`. An index in range whose id is above 0 is kept, and each id is added once to a keep list at `0x022CBB64`. The list's table is a `u16` count and `i16` indices; the `SP1` table is an `i32` count and `i32` indices. | `0x00363BD0`-`0x00363BDE`<br>`0x00363C74`-`0x00363C79` |
+| 2 | The weather slot is `0x00265920()` minus one; a slot at or past the table's count picks nothing. |   |
+| 3 | A new ambience becomes `0x022CBA7C`. While `0x022CBB2D` is set it starts at once through `0x00363840`. Otherwise it waits in `0x022CBA7C` until `0x003633B0` or `0x00363410` sets `0x022CBB2D`, which starts it through `0x00363840`: a playing ambience fades out over 15 frames (`0x002DF190(current, 0xF)`), and with no ambience playing `0x003636A0` releases the previous map's kept ambiences (below). |   |
 
    With a waiting id above 0, `0x00363840` copies the playing handle `0x022CBA70` to `0x022CBA74`, stores `0xB4` in
    `0x022CBA78`, starts `0x002DEF40(id, 0x40, byte 0x022CBA92)` into `0x022CBA70` and copies `0x022CBA92` to `0x022CBA93`
@@ -350,6 +347,20 @@ instruction reads the count.
 
 </details>
 4. With no ambience for the slot, the current one fades out over 180 frames (`0x002DF190(current, 0xB4)`).
+
+The script verb `changeenvsoundweather(n)` (`0x3DD`) starts one of the three selections itself: `0x00363A20(n)` does
+nothing for an n outside 1 to 3 or a negative selection, and otherwise plays it (`0x002DEF40(id, 0x40, byte 0x022CBA92)`)
+and stores the handle, the volume and the id in `0x022CBA70`, `0x022CBA93` and `0x022CBA7C`¹. It
+neither fades nor stops the ambience that was playing, and that one's handle is lost.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00363A24`-`0x00363A68` |
+
+</details>
 
 Every update `0x00362850` also runs the two ambience steps:
 
@@ -449,9 +460,8 @@ entry gets its word `+0x06` set back to 1².
 
 ### The previous map's keep list
 
-The copy keeps the previous map's ambiences loaded until the next ambience is picked. `0x003636A0` then releases¹ each of the previous ids at `0x022CBB44` that is above 0 and not in the current keep list `0x022CBB64`
-(count `0x022CBB70`)², so an ambience both maps keep stays loaded. It runs from the weather
-pick³, `0x00362C60`⁴, `0x00363E40`⁵, `0x002628B0`⁶, `0x003601D0`⁷ and `0x00363560`⁸.
+The copy keeps the previous map's ambiences loaded until the next ambience is picked. `0x003636A0` then releases¹ each of the previous ids at `0x022CBB44` that is above 0, unless the current keep list `0x022CBB64` holds the
+same id at the same place². It runs from the weather pick³, `0x00362C60`⁴, `0x00363E40`⁵, `0x002628B0`⁶, `0x003601D0`⁷ and `0x00363560`⁸.
 
 <details>
 <summary>Where in the code</summary>
@@ -466,6 +476,20 @@ pick³, `0x00362C60`⁴, `0x00363E40`⁵, `0x002628B0`⁶, `0x003601D0`⁷ and `
 | ⁶ | `0x00262920` |
 | ⁷ | `0x00360317` |
 | ⁸ | `0x0036359B` |
+
+</details>
+
+The routine looks like a search of the whole keep list, but its inner loop raises only its counter and compares the
+same cell every time¹. An id that both maps keep in different places is released. `0x00363750`
+does search the whole list².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003636E1`-`0x003636F9` |
+| ² | `0x00363774`-`0x003637E4` |
 
 </details>
 
@@ -809,7 +833,9 @@ All but one id name a shipped bank under `se600`-`se610`; `600070` has no bank.
 
 - A script plays a map sound by its number in the list, so reordering a list changes which sound each script line
   plays.
-- To keep an ambience across a map change, give it an id from 1,000 to 1,999 and list it in both maps' weather tables.
+- To keep an ambience across a map change, give it an id from 1,000 to 1,999 and list it in both maps' weather tables,
+  at the same place in the keep list. That place is the id's order among the different ids of the table's three
+  entries.
 - A new id needs its bank record in the pack's slot 0 and its file under `sead_data_win`.
 
 ## Related

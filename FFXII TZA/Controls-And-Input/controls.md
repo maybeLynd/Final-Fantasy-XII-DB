@@ -77,7 +77,7 @@ so does nothing. The poll runs in this order:
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | With `+0x39` at 0 it returns at once. | `0x0019701D` |
-| 2 | It updates every device, which lists them again after a pad arrives ([Controllers](controllers.md)). | `0x007999E0`, `0x0019702D` |
+| 2 | It updates every device, which lists them again after a pad arrives ([Controllers](controllers.md)). When that listing fails, no device is read in this call, but the steps below still run: the answer is not tested. | `0x007999E0`, `0x0019702D`<br>`0x0019702D` |
 | 3 | With `+0x3B` set it copies the published profiles back into the records, rebuilds the movement-key blocks and clears the flag: it calls `0x00196680`, then `0x00196C40` when mode bit `0x4` is set, `0x00196EE0` when bit `0x1` is set and `0x00196DF0` when bit `0x2` is set. | `0x0019703B`-`0x00197073`<br>`0x00197040`-`0x0019706E` |
 | 4 | It starts the 18-byte frame: a button mask of `0xFFFF`, four stick bytes of `0x80` and twelve zero bytes. | `0x00197085`-`0x001970A9` |
 | 5 | It runs the translator `0x00197160` over the five records at `0x01DF1480`, then over the three at `0x01F80550` when mode bit `0x2` is set, and the three at `0x01F80970` when bit `0x1` or `0x4` is set. | `0x001970B0`<br>`0x001970C8`-`0x001970FE` |
@@ -95,6 +95,9 @@ for each profile's four left-stick keys, in the order LY_N, LX_P, LY_P, LX_N, re
 | ¹ | `0x0019668A`-`0x001966F6` |
 
 </details>
+
+`0x007A0B50` takes a key code from 28 to 283 and, in each of the mapper's keyboards (seven places from `+0x118`), copies
+the key's byte from `+0x130` to `+0x30`. It reads no device.
 
 ### Control codes
 
@@ -151,6 +154,20 @@ Each axis entry is `{mode, axis, codeA, codeB}`, dispatched on its mode¹:
 | `4` | mouse: buttons through the backend bytes `+0x170`-`+0x172`, and code 3 as the wheel, one notch per 120 (`0x001972C7`-`0x001973BC`) |
 
 All records add into the same frame, so a key and a pad stick move the same byte.
+
+A pad's axis comes from `0x0079D1D0(mapper, axis)`¹. It walks up to 18 pads from mapper `+0x88`, stops at
+the first empty place and returns the first value that is not 0, for each axis on its own, so X and Y can come from
+two pads. A value counts as 0 only when it and the other axis of its stick are both below their threshold², 0.005 from the constructor `0x00792D90`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001973F4` |
+| ² | `0x0079D2D9`-`0x0079D2E9` |
+
+</details>
 
 ### The records
 

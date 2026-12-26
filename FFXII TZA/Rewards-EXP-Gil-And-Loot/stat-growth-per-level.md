@@ -62,6 +62,10 @@ included³.
 
 </details>
 
+A level-up does not refill HP, MP or Mist; the rebuild only lowers them to their maximum. Mist charges are the pool
+divided by the maximum MP, so a higher maximum can take a charge away: a pool of 60 is two charges at 30 maximum MP
+and one at 31.
+
 The notices, for a party record:
 
 - message 4 carrying the record and the new level, through `0x0046A690` and `0x0046AB10`;
@@ -85,6 +89,10 @@ The notices, for a party record:
 | ⁴ | `0x0030C840`-`0x0030C857` |
 
 </details>
+
+The popup call uses neither level: `0x002905D0` queues the value 1 for the unit
+([HUD](../Menus-And-HUD/hud.md#the-level-up-popups)). When the sound does not start, `0x002DF220` answers 0 and that 0 is still
+handed to `0x00329210`.
 
 ### HP and MP growth
 
@@ -178,6 +186,10 @@ level 0 to the summoner's level every time it is summoned.
 | ² | `0x0030C573`-`0x0030C586` |
 
 </details>
+
+The EXP comes from the level asked for, not from the level reached. A request above 99 grows to 99 but gets 99,999,999
+EXP, because `0x002F8F20` answers `0xFFFFFFFF` there. The catch-up of a joining member can ask for that: it adds the
+row's bonus to the average level without a limit ([Party members](../Party/party-members.md)).
 
 An enemy record (kind byte `+5` = 1) skips the row copy and stores the third argument at `+0x88`¹; a
 record of any other kind keeps only the level byte 0 and returns². For a party record the row read is
@@ -317,8 +329,9 @@ The fixed parts sum to 3,210 HP and 333 MP from level 0 to 99, before the random
   character's own HP and MP differ by its starting values `+0x16` / `+0x1A`, its percentages `+0x19` and
   `+0x1D` and its factor `+0x18`, which `0x002FEF30` applies to the raw values
   ([the party table](../Party/party-table.md)).
-- Per-character growth of the four stats is `chr_data` bytes `+0x1F`, `+0x22`, `+0x25`, `+0x28`, in
-  1/128 per level; with the base bytes, a stat at level `L` is `base + L × growth / 128`.
+- Per-character growth of the four stats is `chr_data` bytes `+0x1F`, `+0x22`, `+0x25`, `+0x28`, in 1/128 per level;
+  with the base bytes, a stat at level `L` is `base + L × growth / 128` as long as it stays at or below 100; the step
+  that passes 100 stores 99.99999.
 - The level cap 99 is code (`0x0030C650`, and `0x002F8F20` on [EXP, LP and level-ups](exp-lp-and-level-ups.md)), not data.
 
 ## Related

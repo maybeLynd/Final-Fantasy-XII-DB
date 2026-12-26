@@ -401,6 +401,19 @@ For each enabled entry (dword `+0x18` non-zero, `0x00518FE4`), while its counter
 adds the acceleration `+0x14` to the speed `+0x08` (at 60 fps only on odd counts, tested after the count-down through
 `0x001EDE70`, `0x00518FF4`-`0x00519010`).
 
+The setup `0x00519730` turns the controller off (byte `+0x06` = 0) and gives every entry the same start: enabled
+(`+0x18` = 1), counter `+0x10` 0, `+0x04` 0 and the identity matrix¹. A stored
+`+0x18` of 0 in the model file is therefore no disabled entry.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00519736`, `0x00519810`-`0x0051985A` |
+
+</details>
+
 The angle `+0x04` advances by `speed × [0x01DFE0BC]`, wraps at ±2π (one step of 2π, `0x00519027`-`0x00519040`), and becomes
 a 2 × 2 rotation through the sine table `0x01F004E0`: the cosine at `+0x34` and `+0x48`, minus the sine at `+0x38`, the
 sine at `+0x44`¹.

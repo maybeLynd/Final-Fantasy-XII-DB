@@ -236,8 +236,9 @@ left by padding with blanks.
   splits off the title before code 3², then copies the text with its names filled in³
   and breaks it into lines⁴, keeping
   each line's start, colour, width and flags at `+0x41E0`.
-- `0x00574160` paints one text line into `+0x4120`, with the line's colour code first⁵ and right-aligned
-  when its flag says so; `0x00574080` and `0x00574770` size the page from the layout.
+- `0x00574160` paints one text line into `+0x4120`, with the line's colour code first⁵ unless the colour is
+  the default `0x80808080`⁶, and right-aligned when its flag says so; `0x00574080` and `0x00574770`
+  size the page from the layout.
 - `0x0056FEA0` closes the entry page and its two panes, and `0x00577A00` records the current pane on the data manager.
 - `0x00574A90(kind)` sets the current-entry pane's title, `0x002F9860([0x00D236A0 + 6 x kind])`.
 
@@ -251,6 +252,21 @@ left by padding with blanks.
 | ³ | `0x002B5240` |
 | ⁴ | `0x002B5390` |
 | ⁵ | `0x002AB870` |
+| ⁶ | `0x005741CF`-`0x005741FB` |
+
+</details>
+
+- The line buffer holds 128 bytes with the ending 0, so a line shows at most 127 bytes of text, or 120 when it starts
+  with a colour code¹. Each line starts with the colour in force when the line before it ended
+ ².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00574207`-`0x0057421F` |
+| ² | `0x00573E80`, `0x00573EDE` |
 
 </details>
 
@@ -478,7 +494,8 @@ busy):
 - `0x00577880(entry)` asks slot 0 for a load¹ unless the manager is closing (`+0x100` bit `0x40`); `0x005776D0`
   cancels every slot (busy ones are marked 3, idle ones reset by `0x00575640`) and sets bit `0x40`; `0x00575F10` releases every
   slot the same way and sets bit `0x8`.
-- `0x00575A10(slot)` frees a slot's content `+0xF8`² and resets its id `+0xD0` to `0xFFFF`.
+- `0x00575A10(slot)` frees a slot's content `+0xF8`² and resets its id `+0xD0` to `0xFFFF`; with no content
+  it does nothing, and the id stays³.
 - `0x005777C0(manager)` tears down: it unregisters the glyph sheets (`0x002F83E0(7)`, `0x002F83E0(8)`) and frees the six
   bound tables and `+0xF8`.
 - `0x005770A0(widget, v)` and `0x00577180` send message 16 to a widget, the latter after re-attaching it; `0x00577BD0` sends
@@ -491,6 +508,7 @@ busy):
 |---|---|
 | ¹ | `0x00575A50` |
 | ² | `0x0024A680` |
+| ³ | `0x00575A20` |
 
 </details>
 

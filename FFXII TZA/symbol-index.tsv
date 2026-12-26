@@ -16846,7 +16846,7 @@ function	0x00210B60	-	Compiler-And-C-Runtime/generated-function-families.md	-	9
 function	0x00210B70	-	Compiler-And-C-Runtime/generated-function-families-nativeadapter-savedfourargcallresultcall.tsv	-	6
 function	0x00210BE0	-	Sound-And-Music/audio-manager.md	-	6
 function	0x00210C00	-	Sound-And-Music/sound-effects.md	-	8
-function	0x00210C30	-	Compiler-And-C-Runtime/generated-function-families-nativeadapter-callresultwithsavedinttailcall.tsv	-	7
+function	0x00210C30	-	Sound-And-Music/audio-manager.md	-	8
 function	0x00210C40	-	Sound-And-Music/audio-manager.md	-	8
 function	0x00210C50	-	Sound-And-Music/audio-manager.md	-	8
 function	0x00210CD0	-	Sound-And-Music/audio-manager.md	-	6
@@ -17095,12 +17095,12 @@ function	0x00219A70	-	Sound-And-Music/audio-manager.md	-	6
 function	0x00219B10	-	Compiler-And-C-Runtime/generated-function-families-nativeadapter-memberoffsettailcall.tsv	-	8
 function	0x00219B20	-	Sound-And-Music/audio-manager.md	-	6
 function	0x00219BC0	-	Sound-And-Music/audio-manager.md	-	7
-function	0x00219C40	-	PhyreEngine/phyre-asset-files.md	-	9
+function	0x00219C40	-	Sound-And-Music/audio-manager.md	-	10
 function	0x00219CA0	-	Sound-And-Music/audio-manager.md	-	6
 function	0x00219D80	-	Compiler-And-C-Runtime/generated-function-families-nativeadapter-memberoffsettailcall.tsv	-	7
 function	0x00219E30	-	Compiler-And-C-Runtime/generated-function-families.md	-	8
 function	0x00219EA0	-	Sound-And-Music/sound-effects.md	-	7
-function	0x00219F40	-	Compiler-And-C-Runtime/generated-function-families-nativeadapter-memberpointertailcall.tsv	-	6
+function	0x00219F40	-	Sound-And-Music/audio-manager.md	-	7
 function	0x0021A040	-	Sound-And-Music/sound-banks.md	-	9
 function	0x0021A100	-	Sound-And-Music/audio-manager.md	-	6
 function	0x0021A1E0	-	Sound-And-Music/audio-manager.md	-	7
@@ -17324,7 +17324,7 @@ function	0x00222CB0	-	Sound-And-Music/audio-manager.md	-	6
 function	0x00222CF0	-	Compiler-And-C-Runtime/exception-handling-cleanup-funclets.tsv	-	7
 function	0x00222D30	-	Engine-Core/vtable-methods.tsv	-	7
 function	0x00222DC0	-	Sound-And-Music/sound-banks.md	-	7
-function	0x00222F20	-	Sound-And-Music/sound-banks.md	-	10
+function	0x00222F20	-	Sound-And-Music/audio-manager.md	-	11
 function	0x00222FE0	-	Engine-Core/vtable-methods.tsv	-	7
 function	0x00223030	-	Sound-And-Music/audio-manager.md	-	6
 function	0x00223060	-	Sound-And-Music/audio-manager.md	-	7
@@ -17601,7 +17601,7 @@ function	0x00233780	Spawn_SwapOrPushBanks	Enemy-Spawning/enemy-respawning.md	-	2
 function	0x00233A20	-	Enemy-Spawning/enemy-spawning.md	-	10
 function	0x00233AA0	-	Characters-And-Objects/actor-model-rebuild.md	-	10
 function	0x00233AD0	BattleUnit_ActivateAppliedDefinitionRuntime	Enemy-Spawning/spawn-record-fields.md	-	20
-function	0x00233C10	-	Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md	-	27
+function	0x00233C10	-	Saving-Loading-And-Settings/save-file-format.md	-	27
 function	0x00233CF0	-	Engine-Core/party-control-modes.md	-	15
 function	0x00233D20	-	Story-Events-And-Hunts/script-censuses.md	-	11
 function	0x00233D50	-	Scripts-And-Script-Commands/verb-table.md	-	7
@@ -17662,7 +17662,7 @@ function	0x00236740	-	Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md	-	14
 function	0x00236760	-	Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md	-	26
 function	0x00236780	-	Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md	-	15
 function	0x002367A0	-	Party/party-members.md	-	27
-function	0x00236820	-	Items-Equipment-Shops-And-Licenses/equipping-an-item.md	-	37
+function	0x00236820	-	Items-Equipment-Shops-And-Licenses/equipping-an-item.md	-	38
 function	0x00236850	-	Enemy-AI-And-Gambits/enemy-order-sets.md	-	28
 function	0x00236860	SpawnEntry_ResetTransientState	Enemy-Spawning/spawn-record-fields.md	-	17
 function	0x002368D0	BattleStorage_InitializeWorkArrays	Game-Files-And-Data-Tables/authored-data-tables.md	-	37
@@ -18949,7 +18949,7 @@ function	0x00271870	-	Graphics/legacy-ps2-gs-layer.md	-	6
 function	0x002718C0	-	Menus-And-HUD/map-screens.md	-	6
 function	0x002718E0	-	Engine-Core/subsystem-update-flags.md	-	9
 function	0x00271960	-	Menus-And-HUD/party-list.md	-	10
-function	0x00271AB0	-	Menus-And-HUD/hud.md	-	9
+function	0x00271AB0	-	Menus-And-HUD/hud.md	-	10
 function	0x00271CB0	-	Menus-And-HUD/map-screens.md	-	8
 function	0x00271DB0	-	Menus-And-HUD/party-list.md	-	6
 function	0x00271E50	-	Menus-And-HUD/party-list.md	-	7
@@ -19120,7 +19120,7 @@ function	0x0027FB50	-	Engine-Core/party-control-modes-manager-0209ac60-accesses.
 function	0x0027FB70	-	Story-Events-And-Hunts/tutorials-scenes.md	-	21
 function	0x002800F0	-	Menus-And-HUD/menu-screens.md	-	10
 function	0x00280120	-	Menus-And-HUD/menu-screens.md	-	19
-function	0x00280140	-	Items-Equipment-Shops-And-Licenses/bazaar.md	-	44
+function	0x00280140	-	Items-Equipment-Shops-And-Licenses/bazaar.md	-	45
 function	0x002804E0	-	Menus-And-HUD/menu-screens.md	-	11
 function	0x002805D0	-	World-Areas-And-Travel/game-over.md	-	9
 function	0x00280670	-	Menus-And-HUD/menu-screens.md	-	13
@@ -19728,7 +19728,7 @@ function	0x002AAE40	-	Menus-And-HUD/text-drawing.md	-	13
 function	0x002AB7D0	-	Game-Files-And-Data-Tables/handbook-files.md	-	9
 function	0x002AB820	-	Menus-And-HUD/text-drawing.md	-	6
 function	0x002AB860	-	Controls-And-Input/on-screen-keyboard.md	-	8
-function	0x002AB870	-	Menus-And-HUD/clan-primer.md	-	8
+function	0x002AB870	-	Menus-And-HUD/text-codes.md	-	8
 function	0x002AB8F0	-	Controls-And-Input/controls.md	-	7
 function	0x002ABA20	-	Engine-Core/call-signatures-forwards.tsv	-	5
 function	0x002ABAA0	-	Menus-And-HUD/text-drawing.md	-	7
@@ -19774,7 +19774,7 @@ function	0x002B2D20	-	Menus-And-HUD/message-windows.md	-	8
 function	0x002B2D60	-	Menus-And-HUD/message-windows.md	-	6
 function	0x002B2D90	-	Menus-And-HUD/message-windows.md	-	7
 function	0x002B2DF0	-	Game-Files-And-Data-Tables/json-configs-inputs.tsv	-	8
-function	0x002B3050	-	Menus-And-HUD/battle-numbers.md	-	17
+function	0x002B3050	-	Menus-And-HUD/text-drawing.md	-	17
 function	0x002B3120	-	Menus-And-HUD/text-drawing.md	-	7
 function	0x002B3280	-	Menus-And-HUD/message-windows.md	-	7
 function	0x002B32C0	-	Compiler-And-C-Runtime/thunks-and-import-stubs-internal-tail-call-forwarders.tsv	-	7
@@ -20344,7 +20344,7 @@ function	0x002DE360	-	Sound-And-Music/spatial-sound.md	-	11
 function	0x002DE420	-	Sound-And-Music/spatial-sound.md	-	6
 function	0x002DE7F0	-	Sound-And-Music/music-table.md	-	8
 function	0x002DE800	-	Sound-And-Music/spatial-sound.md	-	7
-function	0x002DEB40	-	Sound-And-Music/map-sounds.md	-	10
+function	0x002DEB40	-	Sound-And-Music/map-sounds.md	-	11
 function	0x002DEB90	-	Characters-And-Objects/actor-model-rebuild.md	-	11
 function	0x002DEBA0	-	Engine-Core/debug-menu.md	-	14
 function	0x002DEBB0	-	Graphics/effect-file-list.md	-	20
@@ -20375,8 +20375,8 @@ function	0x002DEF20	-	Sound-And-Music/sound-effects.md	-	8
 function	0x002DEF40	-	Sound-And-Music/sound-effects.md	-	14
 function	0x002DEFA0	-	Sound-And-Music/spatial-sound.md	-	11
 function	0x002DF010	-	Sound-And-Music/sound-effects.md	-	11
-function	0x002DF050	-	Sound-And-Music/map-sounds.md	-	11
-function	0x002DF060	-	Graphics/effect-file-loading.md	-	8
+function	0x002DF050	-	Sound-And-Music/map-sounds.md	-	12
+function	0x002DF060	-	Sound-And-Music/audio-manager.md	-	9
 function	0x002DF070	-	Sound-And-Music/sound-banks.md	-	13
 function	0x002DF0F0	-	Sound-And-Music/sound-effects.md	-	23
 function	0x002DF120	-	Sound-And-Music/sound-effects.md	-	10
@@ -20871,7 +20871,7 @@ function	0x002ED3F0	-	Scripts-And-Script-Commands/verb-arguments.tsv	-	8
 function	0x002ED430	-	EBP-Script-Files/ebp-camera-tables.md	-	6
 function	0x002ED470	-	Menus-And-HUD/clan-primer.md	-	12
 function	0x002ED4E0	-	Scripts-And-Script-Commands/script-name-bindings.md	-	20
-function	0x002ED500	-	Movement-And-Pathfinding/animation-driven-movement.md	-	9
+function	0x002ED500	-	Movement-And-Pathfinding/animation-driven-movement.md	-	10
 function	0x002ED530	-	Graphics/presentation-entries.md	-	9
 function	0x002ED570	ResourceTable_ResolveEntryByIndex	Graphics/skeleton-entries-and-bones.md	-	31
 function	0x002ED610	-	Graphics/character-render-records-character-render-record-accesses.tsv	-	7
@@ -21049,7 +21049,7 @@ function	0x002F8D60	BattleSpecialSequence_SelectActionByAuthoredThreshold	Battle
 function	0x002F8E50	-	Party/party-table.md	-	9
 function	0x002F8E70	-	Battle-Actions/action-range.md	-	10
 function	0x002F8E90	-	Status-Effects-And-KO/status-timers.md	-	19
-function	0x002F8F20	-	Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md	-	12
+function	0x002F8F20	-	Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md	-	12
 function	0x002F8FA0	LicenseData_BuildPrerequisiteNodeMaskForRequirement	Items-Equipment-Shops-And-Licenses/licenses.md	-	12
 function	0x002F90C0	Reward_ComputeLicensePointsForRecipient	Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md	-	17
 function	0x002F9180	-	Damage-And-Battle-Formulas/stats.md	-	9
@@ -21453,7 +21453,7 @@ function	0x00312170	-	Story-Events-And-Hunts/story-progress.md	-	12
 function	0x00312280	BattleUnit_ProcessDefeatRewardsAndLoot	Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md	-	39
 function	0x003125E0	BattleUnit_ComputePresentationSuppressionMask	Status-Effects-And-KO/ko-and-game-over.md	-	24
 function	0x003126E0	-	Status-Effects-And-KO/ko-and-game-over.md	-	8
-function	0x00312700	-	Engine-Core/frame-update-order.md	-	14
+function	0x00312700	-	Engine-Core/frame-update-order.md	-	15
 function	0x00312730	BattleLocomotion_DecodeOrderGoal	EBP-Script-Files/ebp-position-entries.md	-	22
 function	0x00312B40	-	Battle-Actions/battle-orders.md	-	17
 function	0x00312DF0	-	Movement-And-Pathfinding/battle-locomotion.md	-	14
@@ -21487,8 +21487,8 @@ function	0x00313B30	BattleUnit_BroadcastPartyCombatTargetRelation	Party/party-sl
 function	0x00313CD0	BattleUnit_ProcessPendingActionSelectionQueue	Battle-Actions/action-commit.md	-	18
 function	0x00313DB0	-	Battle-Actions/action-phases.md	-	21
 function	0x00313F20	BattleUnit_ApplyPartyCombatStanceTransition	Battle-Actions/action-commit.md	-	9
-function	0x00313F60	-	Items-Equipment-Shops-And-Licenses/equipping-an-item.md	-	40
-function	0x00313F70	-	Characters-And-Objects/battle-units.md	-	11
+function	0x00313F60	-	Items-Equipment-Shops-And-Licenses/equipping-an-item.md	-	41
+function	0x00313F70	-	Battle-Actions/area-of-effect.md	-	12
 function	0x00313F80	-	Movement-And-Pathfinding/movement-bodies-and-separation.md	-	9
 function	0x00314000	-	Sound-And-Music/map-sounds.md	-	8
 function	0x00314010	-	Scripts-And-Script-Commands/event-scenes.md	-	12
@@ -21496,7 +21496,7 @@ function	0x00314020	-	Movement-And-Pathfinding/movement-bodies-and-separation.md
 function	0x00314370	-	Engine-Core/frame-update-order.md	-	10
 function	0x003143D0	-	Graphics/scripted-camera.md	-	8
 function	0x00314410	-	Engine-Core/debug-menu.md	-	8
-function	0x00314440	-	World-Areas-And-Travel/changing-areas.md	-	22
+function	0x00314440	-	World-Areas-And-Travel/changing-areas.md	-	23
 function	0x00314530	WorldTransition_RequeueCurrentFieldForRestore	World-Areas-And-Travel/zone-changes-and-mapjump.md	-	26
 function	0x003145E0	WorldTransition_StageFieldTransition	World-Areas-And-Travel/zone-changes-and-mapjump.md	-	84
 function	0x00314820	-	Engine-Core/frame-update-order.md	-	10
@@ -21646,7 +21646,7 @@ function	0x00319B10	-	Rewards-EXP-Gil-And-Loot/loot-pickups.md	-	10
 function	0x00319CA0	-	Rewards-EXP-Gil-And-Loot/loot-pickups.md	-	11
 function	0x00319E30	-	Graphics/effect-file-loading.md	-	7
 function	0x00319E40	-	Graphics/effect-file-loading.md	-	10
-function	0x00319F50	BattleUnit_HandleActorTimelineEvent	Status-Effects-And-KO/ko-and-game-over.md	-	28
+function	0x00319F50	BattleUnit_HandleActorTimelineEvent	Battle-Actions/area-of-effect.md	-	28
 function	0x0031A230	-	Battle-Actions/action-phases.md	-	6
 function	0x0031A260	-	Items-Equipment-Shops-And-Licenses/equipment.md	-	10
 function	0x0031A300	BattleStats_ClearAllEquipmentSlotsByMappedId	Menus-And-HUD/status-and-equip-screen.md	-	23
@@ -21669,7 +21669,7 @@ function	0x0031ABF0	-	Engine-Core/debug-menu.md	-	13
 function	0x0031AC00	-	Party/party-data.md	-	14
 function	0x0031AC90	Vector3_ComputeXZHeadingOrFallback	Enemy-Spawning/enemy-spawning.md	-	12
 function	0x0031ACC0	-	Characters-And-Objects/battle-units.md	-	10
-function	0x0031ADB0	-	Movement-And-Pathfinding/animation-driven-movement.md	-	27
+function	0x0031ADB0	-	Movement-And-Pathfinding/animation-driven-movement.md	-	28
 function	0x0031B4B0	-	Movement-And-Pathfinding/animation-driven-movement.md	-	7
 function	0x0031B4F0	-	Engine-Core/frame-update-order.md	-	11
 function	0x0031B510	-	Scripts-And-Script-Commands/party-verbs.md	-	14
@@ -21908,7 +21908,7 @@ function	0x00327BE0	GambitConfig_CopyBasePairSetForStatsIndex	Menus-And-HUD/menu
 function	0x00327C40	GambitConfig_CopySelectedBankForStatsIndex	Party/party-data.md	-	12
 function	0x00327CB0	GambitConfig_LoadAuthoredPresetAndRebuildRuntimeOrders	Enemy-AI-And-Gambits/gambits.md	-	27
 function	0x00327DE0	GambitRuntime_RebuildOrderSetForStatsRecord	Enemy-AI-And-Gambits/gambits.md	-	22
-function	0x00327F80	GambitRuntime_RebuildAllOrderSets	Party/party-data.md	-	15
+function	0x00327F80	GambitRuntime_RebuildAllOrderSets	Enemy-AI-And-Gambits/gambits.md	-	16
 function	0x00328140	GambitRuntime_RebuildOrderSetFromConfig	Menus-And-HUD/gambit-screen.md	-	12
 function	0x003282C0	-	Menus-And-HUD/gambit-screen.md	-	8
 function	0x003282D0	GambitConfig_CommitBankAndRebuildRuntimeOrders	Menus-And-HUD/gambit-screen.md	-	13
@@ -22059,7 +22059,7 @@ function	0x0032EC40	-	Game-Files-And-Data-Tables/file-requests-and-the-read-queu
 function	0x0032ECE0	-	Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md	-	6
 function	0x0032ED20	-	Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md	-	6
 function	0x0032ED70	-	World-Areas-And-Travel/zone-changes-and-mapjump.md	-	12
-function	0x0032ED80	-	EBP-Script-Files/ebp-camera-shake.md	-	124
+function	0x0032ED80	-	EBP-Script-Files/ebp-camera-shake.md	-	125
 function	0x0032F170	-	Game-Files-And-Data-Tables/prefetch-manifests.md	-	11
 function	0x0032F1B0	ActorResource_FinalizeManagerRuntimeAfterLoads	Scripts-And-Script-Commands/event-scenes.md	-	19
 function	0x0032F240	-	Scripts-And-Script-Commands/event-scenes.md	-	17
@@ -22122,7 +22122,7 @@ function	0x003326C0	-	Graphics/character-render-records.md	-	16
 function	0x003326F0	-	Graphics/effect-files-efx-efb.md	-	8
 function	0x00332750	-	Graphics/effect-element-runtime.md	-	7
 function	0x00332C40	-	Sound-And-Music/spatial-sound.md	-	20
-function	0x00332FA0	-	Graphics/effect-element-runtime.md	-	7
+function	0x00332FA0	-	Graphics/effect-anchors-and-targets.md	-	8
 function	0x00333030	-	Graphics/effect-element-runtime.md	-	6
 function	0x003331A0	-	Graphics/effect-element-runtime.md	-	7
 function	0x00333280	-	Graphics/effect-element-runtime.md	-	10
@@ -24099,7 +24099,7 @@ function	0x00362C60	-	Sound-And-Music/map-sounds.md	-	10
 function	0x00362D20	-	Sound-And-Music/map-sounds.md	-	9
 function	0x00362DA0	-	Engine-Core/frame-update-order.md	-	8
 function	0x00362DB0	-	Engine-Core/frame-update-order.md	-	8
-function	0x00362DC0	-	Sound-And-Music/map-sounds.md	-	9
+function	0x00362DC0	-	World-Areas-And-Travel/mpk-map-pack.md	-	9
 function	0x00362E30	-	World-Areas-And-Travel/mpk-map-pack.md	-	9
 function	0x00362E50	-	Sound-And-Music/map-sounds.md	-	8
 function	0x00362F60	-	Story-Events-And-Hunts/draklor-laboratory-script-steps.tsv	-	47
@@ -24313,7 +24313,7 @@ function	0x0036D400	-	Graphics/render-command-list.md	-	14
 function	0x0036D7E0	-	Graphics/graphics-thread-handshake.md	-	9
 function	0x0036D810	-	Engine-Core/frame-update-order.md	-	8
 function	0x0036D820	-	Compiler-And-C-Runtime/thunks-and-import-stubs-internal-tail-call-forwarders.tsv	-	7
-function	0x0036D830	-	Story-Events-And-Hunts/archades-script-steps.tsv	-	16
+function	0x0036D830	-	Menus-And-HUD/hud.md	-	17
 function	0x0036D840	-	Scripts-And-Script-Commands/party-during-scenes.md	-	10
 function	0x0036D890	-	Sound-And-Music/sound-banks.md	-	8
 function	0x0036D8B0	-	Engine-Core/startup-constants.md	-	7
@@ -24426,7 +24426,7 @@ function	0x003710E0	-	Graphics/skeleton-entries-and-bones.md	-	11
 function	0x003711D0	-	Graphics/bone-trails.md	-	7
 function	0x003712C0	-	Graphics/bone-trails.md	-	8
 function	0x003712E0	-	Graphics/animation-playback.md	-	11
-function	0x00371330	-	Graphics/skeleton-entries-and-bones.md	-	6
+function	0x00371330	-	Graphics/skeleton-entries-and-bones.md	-	7
 function	0x003713C0	-	Graphics/skeleton-entries-and-bones.md	-	10
 function	0x003714A0	AddMotion_ApplyBonePose	Graphics/add-motion-tables.md	-	16
 function	0x003721E0	-	Graphics/skeleton-entries-and-bones.md	-	9
@@ -24537,7 +24537,7 @@ function	0x00377DB0	-	Story-Events-And-Hunts/opening-setup-scripts.md	-	18
 function	0x00377DC0	-	Graphics/effect-files-efx-efb.md	-	16
 function	0x00378030	-	World-Areas-And-Travel/mpk-map-pack.md	-	19
 function	0x00378120	-	World-Areas-And-Travel/mpk-map-pack.md	-	20
-function	0x00378230	-	World-Areas-And-Travel/mpk-map-pack.md	-	21
+function	0x00378230	-	World-Areas-And-Travel/mpk-map-pack.md	-	22
 function	0x003784A0	-	World-Areas-And-Travel/mpk-map-pack.md	-	8
 function	0x00378530	-	Compiler-And-C-Runtime/generated-function-families-trivial-global-accessors.tsv	-	7
 function	0x00378540	-	World-Areas-And-Travel/area-flags-navimapdata.md	-	29
@@ -24620,7 +24620,7 @@ function	0x0037A880	-	EBP-Script-Files/ebp-lighting-lgt2.md	-	6
 function	0x0037A910	-	EBP-Script-Files/ebp-lighting-lgt2.md	-	7
 function	0x0037A960	-	EBP-Script-Files/ebp-lighting-lgt2.md	-	7
 function	0x0037A9B0	-	EBP-Script-Files/ebp-lighting-lgt2.md	-	8
-function	0x0037AA50	-	World-Areas-And-Travel/mpk-map-pack.md	-	7
+function	0x0037AA50	-	World-Areas-And-Travel/mpk-map-pack.md	-	8
 function	0x0037AA80	-	EBP-Script-Files/ebp-lighting-lgt2.md	-	9
 function	0x0037AA90	-	EBP-Script-Files/ebp-lighting-lgt2.md	-	12
 function	0x0037ACA0	-	EBP-Script-Files/ebp-lighting-lgt2.md	-	11
@@ -24696,7 +24696,7 @@ function	0x0037DA90	-	EBP-Script-Files/ebp-camera-shake.md	-	9
 function	0x0037DB40	-	EBP-Script-Files/ebp-camera-shake.md	-	7
 function	0x0037DB70	-	Scripts-And-Script-Commands/verb-arguments.tsv	-	9
 function	0x0037DB80	-	EBP-Script-Files/ebp-camera-shake.md	-	6
-function	0x0037DC30	-	EBP-Script-Files/ebp-script-container.md	-	9
+function	0x0037DC30	-	EBP-Script-Files/ebp-camera-shake.md	-	9
 function	0x0037DCC0	-	EBP-Script-Files/ebp-camera-shake.md	-	8
 function	0x0037DCF0	-	Characters-And-Objects/actor-managers.md	-	9
 function	0x0037DD50	-	EBP-Script-Files/ebp-camera-shake.md	-	6
@@ -25391,7 +25391,7 @@ function	0x003ACC10	-	Graphics/character-lighting-and-shadows.md	-	12
 function	0x003AD540	-	Graphics/character-lighting-and-shadows.md	-	6
 function	0x003AD830	-	Graphics/character-lighting-and-shadows.md	-	6
 function	0x003ADC40	-	Graphics/character-lighting-and-shadows.md	-	6
-function	0x003AE0E0	-	Graphics/character-lighting-and-shadows.md	-	6
+function	0x003AE0E0	-	Graphics/character-lighting-and-shadows.md	-	7
 function	0x003AE4C0	-	Graphics/character-lighting-and-shadows.md	-	6
 function	0x003AE9C0	-	Graphics/character-lighting-and-shadows.md	-	6
 function	0x003AEBC0	-	Graphics/character-lighting-and-shadows.md	-	6
@@ -25409,7 +25409,7 @@ function	0x003AF320	-	Movement-And-Pathfinding/animation-driven-movement.md	-	11
 function	0x003AF330	-	Graphics/effect-element-runtime.md	-	10
 function	0x003AF340	-	Graphics/character-lighting-and-shadows.md	-	13
 function	0x003AF460	-	Graphics/character-lighting-and-shadows.md	-	8
-function	0x003AFB30	-	Graphics/model-effects-and-motion-commands.md	-	8
+function	0x003AFB30	-	Graphics/model-effects-and-motion-commands.md	-	9
 function	0x003AFBE0	-	Graphics/character-lighting-and-shadows.md	-	11
 function	0x003AFC10	-	Graphics/authored-presentation-commands.md	-	10
 function	0x003AFC30	-	Engine-Core/engine-types-fields.tsv	-	7
@@ -25537,7 +25537,7 @@ function	0x003B5520	-	Game-Files-And-Data-Tables/small-bin-tables.md	-	10
 function	0x003B56D0	-	Graphics/authored-presentation-commands.md	-	14
 function	0x003B5890	-	Graphics/authored-presentation-commands.md	-	10
 function	0x003B5980	-	Graphics/authored-presentation-commands.md	-	11
-function	0x003B5C00	-	Graphics/authored-presentation-commands.md	-	7
+function	0x003B5C00	-	Graphics/authored-presentation-commands.md	-	8
 function	0x003B5CE0	-	Graphics/authored-presentation-commands.md	-	8
 function	0x003B5D40	-	Graphics/authored-presentation-commands.md	-	11
 function	0x003B5E20	-	Graphics/character-lighting-and-shadows.md	-	8
@@ -25647,9 +25647,9 @@ function	0x003BB9B0	-	Saving-Loading-And-Settings/saving-and-loading-transaction
 function	0x003BBA60	-	Menus-And-HUD/battle-numbers.md	-	8
 function	0x003BBB30	-	Menus-And-HUD/battle-numbers.md	-	8
 function	0x003BBB60	-	Menus-And-HUD/battle-numbers.md	-	7
-function	0x003BBC80	-	Characters-And-Objects/battle-units.md	-	6
+function	0x003BBC80	-	Characters-And-Objects/battle-units.md	-	7
 function	0x003BBCD0	-	Menus-And-HUD/battle-numbers.md	-	7
-function	0x003BBCF0	-	Controls-And-Input/controls.md	-	7
+function	0x003BBCF0	-	Menus-And-HUD/battle-numbers.md	-	8
 function	0x003BBD00	-	Random-Numbers/which-roll-uses-which-generator.md	-	20
 function	0x003BBF90	-	Engine-Core/subsystem-update-flags.md	-	9
 function	0x003BBFA0	-	Menus-And-HUD/hud.md	-	8
@@ -25902,10 +25902,10 @@ function	0x003CD840	-	Graphics/model-files-cm-ca.md	-	10
 function	0x003D2B60	-	Engine-Core/ps2-cpu-emulation.md	-	12
 function	0x003D7C50	-	Graphics/effect-anchors-and-targets.md	-	7
 function	0x003D7CE0	-	Sound-And-Music/sound-banks.md	-	11
-function	0x003D7DC0	-	Graphics/effect-element-runtime.md	-	10
-function	0x003D7E90	-	Graphics/effect-drawing.md	-	8
+function	0x003D7DC0	-	Sound-And-Music/sound-banks.md	-	10
+function	0x003D7E90	-	Sound-And-Music/sound-banks.md	-	8
 function	0x003D7F10	-	Engine-Core/startup-constants.md	-	6
-function	0x003D7F30	-	Graphics/effect-file-list.md	-	8
+function	0x003D7F30	-	Sound-And-Music/sound-banks.md	-	8
 function	0x003D7FF0	-	Graphics/effect-element-types.md	-	10
 function	0x003D8190	-	Graphics/effect-element-runtime.md	-	7
 function	0x003D8300	-	Graphics/effect-element-types.md	-	7
@@ -26033,7 +26033,7 @@ function	0x003DD1F0	-	Characters-And-Objects/actor-managers.md	-	7
 function	0x003DD210	-	Engine-Core/frame-update-order.md	-	9
 function	0x003DD220	-	Characters-And-Objects/actor-managers.md	-	10
 function	0x003DD230	-	EBP-Script-Files/ebp-camera-shake.md	-	48
-function	0x003DD320	-	Characters-And-Objects/actor-managers.md	-	11
+function	0x003DD320	-	Characters-And-Objects/actor-managers.md	-	12
 function	0x003DD350	-	Characters-And-Objects/actor-managers-accesses.tsv	-	10
 function	0x003DD380	-	Game-Files-And-Data-Tables/resource-ownership-and-disposal.md	-	9
 function	0x003DD420	-	Game-Files-And-Data-Tables/resource-ownership-and-disposal.md	-	12
@@ -26261,7 +26261,7 @@ function	0x003E5E50	CharacterRenderRecord_EnableLocalLodThresholds	Graphics/effe
 function	0x003E5E70	CharacterRenderRecord_SetLocalLodThreshold	Engine-Core/engine-types-fields.tsv	-	9
 function	0x003E5EA0	-	Graphics/model-files-cm-ca.md	-	9
 function	0x003E5ED0	-	Graphics/character-rig-and-look.md	-	8
-function	0x003E5FA0	-	Graphics/character-rig-and-look.md	-	9
+function	0x003E5FA0	-	Graphics/character-rig-and-look.md	-	10
 function	0x003E6070	-	Graphics/character-rig-and-look.md	-	9
 function	0x003E6150	-	Graphics/model-files-cm-ca.md	-	17
 function	0x003E6310	-	Battle-Actions/action-range.md	-	8
@@ -27051,7 +27051,7 @@ function	0x0041C720	-	Graphics/presentation-entries.md	-	7
 function	0x0041C760	-	Graphics/character-render-records.md	-	54
 function	0x0041C770	-	Graphics/presentation-entries.md	-	6
 function	0x0041C7C0	-	Graphics/character-render-records.md	-	9
-function	0x0041C850	-	Graphics/model-effects-and-motion-commands.md	-	7
+function	0x0041C850	-	Graphics/model-effects-and-motion-commands.md	-	8
 function	0x0041C970	-	Graphics/model-files-cm-ca.md	-	8
 function	0x0041C9A0	-	Graphics/presentation-entries.md	-	6
 function	0x0041CA70	-	Graphics/animation-playback.md	-	10
@@ -27073,7 +27073,7 @@ function	0x0041D6E0	-	Graphics/presentation-entries.md	-	7
 function	0x0041D6F0	-	Graphics/animation-playback.md	-	8
 function	0x0041D790	-	Graphics/character-render-records.md	-	7
 function	0x0041D7E0	-	Graphics/animation-playback.md	-	11
-function	0x0041D820	-	Graphics/authored-presentation-commands.md	-	10
+function	0x0041D820	-	Graphics/presentation-entries.md	-	10
 function	0x0041DA90	-	Graphics/authored-presentation-commands.md	-	12
 function	0x0041DD40	PresentationEmbeddedRecord_ActivatePendingState	Graphics/presentation-entries.md	-	9
 function	0x0041E000	-	Graphics/authored-presentation-commands.md	-	7
@@ -27731,7 +27731,7 @@ function	0x00469C00	-	Battle-Actions/battle-log.md	-	10
 function	0x00469E30	-	Battle-Actions/battle-log.md	-	8
 function	0x00469E80	-	Scripts-And-Script-Commands/reward-verbs.md	-	11
 function	0x00469EC0	BattleFormula_DispatchPostResultEvents	Battle-Actions/battle-log.md	-	19
-function	0x0046A630	-	Engine-Core/item-and-ability-ids.md	-	8
+function	0x0046A630	-	Battle-Actions/battle-log.md	-	8
 function	0x0046A690	-	Battle-Actions/battle-log.md	-	12
 function	0x0046A6E0	-	Battle-Actions/battle-log.md	-	9
 function	0x0046A720	-	Battle-Actions/battle-log.md	-	7
@@ -29574,12 +29574,12 @@ function	0x00573690	-	Graphics/menu-effects.md	-	6
 function	0x005738D0	-	Menus-And-HUD/menu-screens.md	-	9
 function	0x00573980	-	Graphics/menu-effects.md	-	10
 function	0x00573B40	-	Menus-And-HUD/menu-screens.tsv	-	6
-function	0x00573BE0	-	Game-Files-And-Data-Tables/ui-typed-lists.md	-	10
+function	0x00573BE0	-	Menus-And-HUD/clan-primer.md	-	10
 function	0x00573F40	-	Menus-And-HUD/clan-primer.md	-	6
 function	0x00574080	-	Menus-And-HUD/clan-primer.md	-	6
 function	0x00574160	-	Menus-And-HUD/clan-primer.md	-	6
 function	0x005742D0	-	Menus-And-HUD/clan-primer.md	-	9
-function	0x00574770	-	Menus-And-HUD/clan-primer.md	-	6
+function	0x00574770	-	Game-Files-And-Data-Tables/handbook-files.md	-	7
 function	0x00574900	-	Game-Files-And-Data-Tables/handbook-files.md	-	8
 function	0x005749B0	-	Menus-And-HUD/clan-primer.md	-	7
 function	0x00574A00	-	Menus-And-HUD/clan-primer.md	-	8
@@ -40116,7 +40116,7 @@ function	0x00792940	-	Controls-And-Input/controllers.md	-	7
 function	0x00792AB0	-	Controls-And-Input/controllers.md	-	8
 function	0x00792B70	-	Controls-And-Input/controllers.md	-	7
 function	0x00792CB0	-	Controls-And-Input/controllers.md	-	7
-function	0x00792D90	-	Controls-And-Input/controllers.md	-	6
+function	0x00792D90	-	Controls-And-Input/controllers.md	-	7
 function	0x00792DD0	-	Controls-And-Input/phyre-input-semantics.md	-	12
 function	0x00792F10	-	PhyreEngine/phyre-application.md	-	9
 function	0x00793050	-	Compiler-And-C-Runtime/exception-handling-cleanup-funclets.tsv	-	7
@@ -40231,7 +40231,7 @@ function	0x0079A080	-	PhyreEngine/phyre-modules-attribution.tsv	-	6
 function	0x0079A120	-	PhyreEngine/phyre-application.md	-	11
 function	0x0079A430	-	Controls-And-Input/controllers.md	-	7
 function	0x0079A550	-	PhyreEngine/phyre-application.md	-	9
-function	0x0079A5F0	-	Controls-And-Input/vibration.md	-	7
+function	0x0079A5F0	-	Controls-And-Input/controllers.md	-	8
 function	0x0079A6C0	-	Engine-Core/vtable-methods.tsv	-	9
 function	0x0079A720	-	Engine-Core/vtable-methods.tsv	-	9
 function	0x0079A770	-	Engine-Core/vtable-methods.tsv	-	8
@@ -40298,7 +40298,7 @@ function	0x0079CFB0	-	Controls-And-Input/phyre-input-semantics.md	-	10
 function	0x0079CFF0	-	Engine-Core/small-reader-bodies.tsv	-	8
 function	0x0079D000	-	Controls-And-Input/phyre-input-semantics.md	-	12
 function	0x0079D010	-	Controls-And-Input/controls.md	-	9
-function	0x0079D1D0	-	Engine-Core/identifier-spaces.md	-	6
+function	0x0079D1D0	-	Controls-And-Input/controls.md	-	7
 function	0x0079D320	-	PhyreEngine/phyre-modules-attribution.tsv	-	6
 function	0x0079D430	-	PhyreEngine/phyre-application.md	-	8
 function	0x0079D560	-	Engine-Core/game-application.md	-	9
@@ -40383,11 +40383,11 @@ function	0x007A11A0	-	Compiler-And-C-Runtime/memory-and-allocation.md	-	9
 function	0x007A1230	-	PhyreEngine/phyre-application.md	-	7
 function	0x007A12B0	-	PhyreEngine/phyre-mesh-instance-draws.md	-	8
 function	0x007A1320	-	PhyreEngine/phyre-application.md	-	7
-function	0x007A15A0	InputDevice_FinalizeButtonTransitions	Controls-And-Input/vibration.md	-	9
-function	0x007A1640	DirectInputKeyboard_PollState	Engine-Core/vtable-methods.tsv	-	10
-function	0x007A1790	DirectInputMouse_PollState	PhyreEngine/phyre-application.md	-	9
+function	0x007A15A0	InputDevice_FinalizeButtonTransitions	Controls-And-Input/vibration.md	-	10
+function	0x007A1640	DirectInputKeyboard_PollState	Controls-And-Input/controllers.md	-	11
+function	0x007A1790	DirectInputMouse_PollState	Controls-And-Input/controllers.md	-	10
 function	0x007A1A50	DirectInputController_PollState	Controls-And-Input/controllers.md	-	10
-function	0x007A1CD0	SteamController_PollState	Controls-And-Input/vibration.md	-	9
+function	0x007A1CD0	SteamController_PollState	Controls-And-Input/vibration.md	-	10
 function	0x007A2140	XInputController_PollState	Controls-And-Input/controllers.md	-	11
 function	0x007A2440	InputBackend_UpdateResolvedDeviceState	Controls-And-Input/controllers.md	-	10
 function	0x007A3110	-	Steam-And-Achievements/steam-integration.md	-	12
@@ -40466,10 +40466,10 @@ function	0x007A4930	-	Sound-And-Music/sound-engine.md	-	7
 function	0x007A4A10	-	Sound-And-Music/sound-driver-objects.md	-	9
 function	0x007A4AC0	-	Sound-And-Music/sound-streaming.md	-	9
 function	0x007A4B30	-	Sound-And-Music/sound-streaming.md	-	11
-function	0x007A4BB0	-	Engine-Core/jump-thunks.md	-	8
+function	0x007A4BB0	-	Sound-And-Music/sound-driver-objects.md	-	9
 function	0x007A4C40	-	Sound-And-Music/sound-driver-objects.md	-	6
-function	0x007A4C70	-	Engine-Core/jump-thunks.md	-	7
-function	0x007A4CA0	-	Engine-Core/jump-thunks.md	-	8
+function	0x007A4C70	-	Sound-And-Music/sound-driver-objects.md	-	7
+function	0x007A4CA0	-	Sound-And-Music/sound-driver-objects.md	-	8
 function	0x007A4D50	-	Sound-And-Music/sound-engine-config.md	-	18
 function	0x007A52B0	-	Sound-And-Music/sound-engine.md	-	7
 function	0x007A52C0	-	Sound-And-Music/sound-driver-objects.md	-	6
@@ -41619,7 +41619,7 @@ function	0x007EF8F0	-	Sound-And-Music/spatial-sound.md	-	6
 function	0x007EF910	-	Sound-And-Music/sound-effects.md	-	8
 function	0x007EFA30	-	Engine-Core/jump-thunks.md	-	7
 function	0x007EFA70	-	Engine-Core/jump-thunks.md	-	8
-function	0x007EFAF0	-	Engine-Core/vtable-methods.tsv	-	7
+function	0x007EFAF0	-	Sound-And-Music/sound-effects.md	-	8
 function	0x007EFB20	-	Sound-And-Music/spatial-sound.md	-	7
 function	0x007EFB60	-	Sound-And-Music/spatial-sound.md	-	9
 function	0x007EFBE0	-	Engine-Core/vtable-methods.tsv	-	8
@@ -41640,7 +41640,7 @@ function	0x007EFFE0	-	Engine-Core/jump-thunks.md	-	8
 function	0x007F0060	-	Engine-Core/jump-thunks.md	-	8
 function	0x007F0120	-	Engine-Core/jump-thunks.md	-	8
 function	0x007F0190	-	Engine-Core/jump-thunks.md	-	8
-function	0x007F0210	-	Compiler-And-C-Runtime/maths-library.md	-	10
+function	0x007F0210	-	Sound-And-Music/spatial-sound.md	-	11
 function	0x007F0320	-	Sound-And-Music/spatial-sound.md	-	7
 function	0x007F0580	-	Engine-Core/jump-thunks.md	-	8
 function	0x007F0610	-	Sound-And-Music/spatial-sound.md	-	6
@@ -41650,7 +41650,7 @@ function	0x007F0660	-	Engine-Core/jump-thunks.md	-	8
 function	0x007F06E0	-	Engine-Core/vtable-methods.tsv	-	7
 function	0x007F0700	-	Engine-Core/jump-thunks.md	-	8
 function	0x007F0790	-	Engine-Core/jump-thunks.md	-	8
-function	0x007F0820	-	Sound-And-Music/spatial-sound.md	-	11
+function	0x007F0820	-	Sound-And-Music/spatial-sound.md	-	12
 function	0x007F0FD0	-	Sound-And-Music/spatial-sound.md	-	6
 function	0x007F1030	-	Engine-Core/vtable-methods.tsv	-	7
 function	0x007F1090	-	Engine-Core/vtable-methods.tsv	-	6
@@ -49703,7 +49703,7 @@ global	0x022CBB38	-	Sound-And-Music/map-sounds.md	-	0
 global	0x022CBB48	-	Sound-And-Music/map-sounds.md	-	0
 global	0x022CBB50	-	Sound-And-Music/map-sounds.md	-	0
 global	0x022CBB70	-	Sound-And-Music/map-sounds.md	-	0
-global	0x022CBE00	-	Game-Files-And-Data-Tables/btm-exfont-bitmaps.md	-	5
+global	0x022CBE00	-	Game-Files-And-Data-Tables/btm-exfont-bitmaps.md	-	6
 global	0x022CBE08	-	Controls-And-Input/escape.md	-	2
 global	0x022CBE0C	-	Controls-And-Input/escape.md	-	1
 global	0x022CBE10	-	Controls-And-Input/escape.md	-	0
@@ -57357,7 +57357,7 @@ global	0x02EA5360	-	PhyreEngine/phyre-application.md	-	0
 global	0x02EA5361	-	PhyreEngine/phyre-application.md	-	0
 global	0x02EA5363	-	Controls-And-Input/controllers.md	-	0
 global	0x02EA5364	-	PhyreEngine/phyre-application.md	-	0
-global	0x02EA5368	-	PhyreEngine/phyre-application.md	-	10
+global	0x02EA5368	-	PhyreEngine/phyre-application.md	-	11
 global	0x02EA5370	-	Controls-And-Input/controllers.md	-	1
 global	0x02EA5378	-	PhyreEngine/phyre-application.md	-	0
 global	0x02EA5379	-	Controls-And-Input/controllers.md	-	0
@@ -59140,6 +59140,7 @@ data	0x00915DE0	-	Controls-And-Input/on-screen-keyboard.md	-	0
 data	0x00915DF0	-	Controls-And-Input/on-screen-keyboard.md	-	0
 data	0x00915E00	-	Controls-And-Input/on-screen-keyboard.md	-	0
 data	0x00915E10	-	Menus-And-HUD/menu-screens.md	-	0
+data	0x00915E40	-	Menus-And-HUD/battle-numbers.md	-	0
 data	0x00915E98	-	Menus-And-HUD/hud.md	-	0
 data	0x00915ED0	-	Menus-And-HUD/hud.md	-	0
 data	0x00915F68	-	Menus-And-HUD/hud.md	-	1
@@ -60386,7 +60387,7 @@ data	0x01EEBAB0	-	Menus-And-HUD/clan-primer.md	-	0
 data	0x01EEBB00	-	Battle-Actions/battle-log.md	-	1
 data	0x01EEBB08	-	Battle-Actions/battle-log.md	-	0
 data	0x01EEBB10	-	Engine-Core/startup-constants.md	-	4
-data	0x01EEBCA8	-	Graphics/effect-element-runtime.md	-	0
+data	0x01EEBCA8	-	Graphics/effect-element-runtime.md	-	1
 data	0x01EEBCC0	-	Engine-Core/item-and-ability-ids.md	-	8
 data	0x01EEBCD0	-	Scripts-And-Script-Commands/reward-verbs.md	-	3
 data	0x01EEBCF8	-	Game-Files-And-Data-Tables/authored-data-tables.md	-	2
@@ -60682,6 +60683,7 @@ data	0x01F3C820	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	1
 data	0x01F3CF20	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	1
 data	0x01F3D000	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	1
 data	0x01F3D9F4	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	0
+data	0x01F3DAB0	-	Controls-And-Input/controllers.md	-	0
 data	0x01F40128	-	Compiler-And-C-Runtime/runtime-services.md	-	0
 data	0x01F40188	-	Controls-And-Input/controllers.md	-	0
 data	0x01F401E8	-	PhyreEngine/phyre-application.md	-	3
@@ -60689,6 +60691,7 @@ data	0x01F401F8	-	Controls-And-Input/controllers.md	-	0
 data	0x01F40210	-	Controls-And-Input/controllers.md	-	0
 data	0x01F40290	-	Controls-And-Input/controllers.md	-	0
 data	0x01F40380	-	Third-Party-Libraries/third-party-libraries.md	-	0
+data	0x01F40398	-	Controls-And-Input/controllers.md	-	0
 data	0x01F40400	-	Sound-And-Music/sound-engine-config.md	-	0
 data	0x01F40404	-	Sound-And-Music/sound-engine-config.md	-	0
 data	0x01F40430	-	Sound-And-Music/sound-engine-config.md	-	0
