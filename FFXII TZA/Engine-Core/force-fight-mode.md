@@ -178,7 +178,7 @@ functions:
 | `0x00307FF0` | does not read the predicate itself: it makes the fleeing arm's two global writes alone (`0x022C1F48 &= 0xF9`, `0x022C1F40` = 0), run by the area initialisation `0x002342F0` and by `0x002348E0`, which first tears down every enemy unit (`0x00300E40`) |
 | `0x00308130` | "may the unit engage", after running `0x00307D10`, answers false for a unit with the two statuses clear; otherwise true for unit `+4` bit `0x10000`, and false when `0x022C1F48` bit `0x1` is clear. With bit `0x1` set it first arms the clock through `0x003081E0` (`0x00308192`): when unit `+0` bit `0x800000` is clear and `+0xDCC` is 0, `+0xDCC = trunc(0x0032A150() + trunc([0x01DFE0B8] * 30) * ((0x00328370() & 3) * 0.25 + 0.5))`, the sum stored as an integer. It then answers true when unit `+0x698` is null or that block's byte `+5` is non-zero (`0x003081A1`, `0x003081A9`), and otherwise when the clock `0x0032A150()` is at or past `+0xDCC` (`0x003081B2`) |
 | `0x00309A90` | the approach distance is 3.8 at party-control level 1 or 2.2 otherwise, instead of the fighting value 24.0 ([party control modes](party-control-modes.md)) |
-| `0x00313A00` | the action availability row writes: the second of its fourteen bits is set (`0x002E1C20`) instead of cleared (`0x002E1CA0`) while a unit's action is being shown (`0x02089350`, [Action phases](../Battle-Actions/action-phases.md)) or the party is fleeing |
+| `0x00313A00` | the action availability row writes: of the thirteen bits of row 2 it writes, bit `0x2` is set (`0x002E1C20`) instead of cleared (`0x002E1CA0`) while a unit's action is being shown (`0x02089350`, [Action phases](../Battle-Actions/action-phases.md)) or the party is fleeing |
 | `0x00234590` | the orchestrator's reset loop runs once each time the predicate changes against the battle-state word's bit `0x8` ([frame update order](frame-update-order.md)) |
 | `0x00336710`, `0x00339BF0`, `0x0033A720`, `0x0033C310`, `0x0033CEF0` | battle locomotion, in full below the table |
 
@@ -234,6 +234,19 @@ With bit `0x200` set, `0x0030B050(unit)` non-zero clears bit `0x400` and sets bi
 |---|---|
 | ¹ | `0x00307D84`-`0x00307DB0` |
 | ² | `0x00307DB2`-`0x00307DE2` |
+
+</details>
+
+`0x0030B050(unit)` answers 1 when a hostile unit is in the unit's perception list, the `+0xBC4` entries at `+0xBC8`; it
+does not ask whether that unit is down¹. `0x0030BF20(line)` answers 1 when the pointer is one of
+the lines of the two order sets for Confuse and Berserk, `0x01EEC320` and `0x01EEC370`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0030B056`-`0x0030B0AE` |
 
 </details>
 

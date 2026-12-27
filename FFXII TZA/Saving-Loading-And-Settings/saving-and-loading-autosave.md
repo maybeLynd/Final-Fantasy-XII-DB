@@ -316,151 +316,109 @@ and the boss whose fight it tracks, and the rule in words. What the rows show:
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 151 calls with 30 other topics</summary>
+<summary>Show the list</summary>
 
-**Characters and objects** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00236760`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) | is called by | [`0x00300E40`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle unit: teardown and despawn (on equipping an item) |
-
-**Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md), [game application](../Engine-Core/game-application.md), [debug menu](../Engine-Core/debug-menu.md), [global state accessors](../Engine-Core/global-state-accessors.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00182D40`](saving-and-loading-autosave.md) | is called by | [`0x0022B8C0`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake) |
-| [`0x001831A0`](saving-and-loading-autosave.md) | is called by | [`0x0017D4C0`](../Engine-Core/startup-constants.md) (on startup constants) |
-| [`0x001C1710`](saving-and-loading-autosave.md) | is called by | [`0x0017D4C0`](../Engine-Core/startup-constants.md) (on startup constants) |
-| [`0x001C18A0`](saving-and-loading-autosave.md) | is called by | [`0x0017D4C0`](../Engine-Core/startup-constants.md) (on startup constants) |
-| [`0x001C18E0`](saving-and-loading-autosave.md) | is called by | [`0x0017D4C0`](../Engine-Core/startup-constants.md) (on startup constants)<br>[`0x0017D6E0`](../Engine-Core/game-application.md) (on game application) |
-| [`0x00265270`](../Menus-And-HUD/clan-primer-entries.md) Field data: get variable0 (on clan primer entries) | is called by | [`0x001EC760`](../Engine-Core/frame-update-order.md) (on frame update order) |
-| [`0x00582860`](saving-and-loading-screen.md) (on saving and loading screen) | calls | [`0x001EDEC0`](saving-and-loading-screen.md) (on saving and loading screen) |
-
-**Controls and input** (explained on [controls](../Controls-And-Input/controls.md), [game application](../Engine-Core/game-application.md), [force fight mode](../Engine-Core/force-fight-mode.md), [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00182D40`](saving-and-loading-autosave.md) | calls | [`0x001986E0`](../Controls-And-Input/controls.md) (on controls)<br>[`0x00198790`](../Controls-And-Input/controls.md) (on controls) |
-| [`0x00236760`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
-| [`0x00265270`](../Menus-And-HUD/clan-primer-entries.md) Field data: get variable0 (on clan primer entries) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
-| [`0x0027F5D0`](../Menus-And-HUD/menu-screens.md) (on menu screens) | calls | [`0x002D66A0`](../Controls-And-Input/controls.md) (on controls) |
-| [`0x00582860`](saving-and-loading-screen.md) (on saving and loading screen) | calls | [`0x00182D40`](saving-and-loading-autosave.md) |
-
-**Steam and achievements** (explained on [handbook files](../Game-Files-And-Data-Tables/handbook-files.md), [achievements](../Steam-And-Achievements/achievements.md), [loading a save](loading-a-save.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00265270`](../Menus-And-HUD/clan-primer-entries.md) Field data: get variable0 (on clan primer entries) | is called by | [`0x003154B0`](../Menus-And-HUD/clan-primer-entries.md) (on clan primer entries)<br>[`0x003161A0`](../Steam-And-Achievements/achievements.md) (on achievements) |
-| [`0x00584210`](save-data-fields.md) Save load: normalize loaded runtime state and reseed rng (on save data fields) | calls | [`0x00316810`](../Steam-And-Achievements/achievements.md) (on achievements) |
-
-**Graphics** (explained on [quest menu files](../Game-Files-And-Data-Tables/quest-menu-files.md), [debug menu](../Engine-Core/debug-menu.md), [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00247870`](saving-and-loading-transaction.md) (on saving and loading transaction) | is called by | [`0x00579420`](../Menus-And-HUD/status-and-equip-screen.md) (on status and equip screen) |
-| [`0x00265270`](../Menus-And-HUD/clan-primer-entries.md) Field data: get variable0 (on clan primer entries) | is called by | [`0x001CD0E0`](../Engine-Core/graphics-settings.md) (on graphics settings) |
-| [`0x002CC9B0`](saving-and-loading-autosave.md) | is called by | [`0x002BAF80`](../Menus-And-HUD/widgets.md) (on widgets) |
-| [`0x002CC9C0`](saving-and-loading-autosave.md) | is called by | [`0x002BAF80`](../Menus-And-HUD/widgets.md) (on widgets) |
-
-**Random numbers** (explained on [startup constants](../Engine-Core/startup-constants.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00584210`](save-data-fields.md) Save load: normalize loaded runtime state and reseed rng (on save data fields) | calls | [`0x00379CF0`](../Engine-Core/startup-constants.md) (on startup constants) |
-
-**Game files and data tables** (explained on [async load manager](../Game-Files-And-Data-Tables/async-load-manager.md), [prefetch manifests](../Game-Files-And-Data-Tables/prefetch-manifests.md), [binmenu images](../Game-Files-And-Data-Tables/binmenu-images.md), [debug menu](../Engine-Core/debug-menu.md), [battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md), [verb table](../Scripts-And-Script-Commands/verb-table.md), [mrp menu resource packages](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md), [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001C1810`](saving-and-loading-autosave.md) | calls | [`0x001A0A90`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A0BB0`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A1220`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager) |
-| [`0x00265270`](../Menus-And-HUD/clan-primer-entries.md) Field data: get variable0 (on clan primer entries) | is called by | [`0x001DA220`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests)<br>[`0x001DA970`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests) |
-| [`0x0027F5D0`](../Menus-And-HUD/menu-screens.md) (on menu screens) | calls | [`0x0024A5A0`](../Game-Files-And-Data-Tables/binmenu-images.md) (on binmenu images) |
-| [`0x003145E0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) World transition: stage field transition (on zone changes and mapjump) | calls | [`0x0032E520`](../Graphics/effect-file-loading.md) (on effect file loading) |
-| [`0x00582790`](saving-and-loading-autosave.md) | calls | [`0x00249210`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages)<br>[`0x00249580`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages)<br>[`0x003933F0`](../Menus-And-HUD/clan-primer.md) (on clan primer)<br>[`0x00393460`](../Game-Files-And-Data-Tables/tim2-images.md) (on tim2 images) |
-
-**Scripts and script commands** (explained on [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md), [debug logging](../Engine-Core/debug-logging.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001831A0`](saving-and-loading-autosave.md) | is called by | [`0x00354D00`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump) |
-| [`0x00236760`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) | is called by | [`0x0050F540`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) |
-| [`0x003BB420`](../World-Areas-And-Travel/changing-areas.md) (on changing areas) | is called by | [`0x0050C670`](../Engine-Core/debug-logging.md) (on debug logging)<br>[`0x0050C8D0`](saving-and-loading-autosave.md)<br>[`0x0050C990`](saving-and-loading-autosave.md)<br>[`0x0050EEA0`](saving-and-loading-transaction.md) (on saving and loading transaction)<br>[`0x0050F0A0`](saving-and-loading-transaction.md) (on saving and loading transaction) |
-| [`0x003BB430`](saving-and-loading-autosave.md) | is called by | [`0x0050C960`](saving-and-loading-autosave.md)<br>[`0x0050ED50`](saving-and-loading-autosave.md) |
-
-**Enemy spawning** (explained on [native limits](../Engine-Core/native-limits.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x005843E0`](../World-Areas-And-Travel/chocobos-and-airships.md) World transition snapshot: restore persistence pair for active slot (on chocobos and airships) | calls | [`0x00233550`](save-data-fields.md) Spawn keep: restore persistence bank (on save data fields) |
-
-**Story, events and hunts** (explained on [model effects and motion commands](../Graphics/model-effects-and-motion-commands.md), [menu map files](../Game-Files-And-Data-Tables/menu-map-files.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00265270`](../Menus-And-HUD/clan-primer-entries.md) Field data: get variable0 (on clan primer entries) | is called by | [`0x001ED240`](../Graphics/model-effects-and-motion-commands.md) G0999; (on model effects and motion commands) |
-| [`0x00265270`](../Menus-And-HUD/clan-primer-entries.md) Field data: get variable0 (on clan primer entries) | is called by | [`0x00377970`](../Story-Events-And-Hunts/story-flags.md) (on story flags) |
-
-**Menus and HUD** (explained on [ui typed lists](../Game-Files-And-Data-Tables/ui-typed-lists.md), [battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md), [force fight mode](../Engine-Core/force-fight-mode.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [subsystem update flags](../Engine-Core/subsystem-update-flags.md), [battle menu](../Menus-And-HUD/battle-menu.md), [binmenu images](../Game-Files-And-Data-Tables/binmenu-images.md), [party list](../Menus-And-HUD/party-list.md), [map screens](../Menus-And-HUD/map-screens.md), [hud](../Menus-And-HUD/hud.md), [menu screens](../Menus-And-HUD/menu-screens.md), [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md), [menu map files](../Game-Files-And-Data-Tables/menu-map-files.md), [as7 menu graphics](../Game-Files-And-Data-Tables/as7-menu-graphics.md), [time stop and freeze](../Engine-Core/time-stop-and-freeze.md), [resource arena and relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md), [cl2 menu colour tables](../Game-Files-And-Data-Tables/cl2-menu-colour-tables.md), [widget messages](../Menus-And-HUD/widget-messages.md), [party member status record](../Characters-And-Objects/party-member-status-record.md), [controls](../Controls-And-Input/controls.md), [tim2 images](../Game-Files-And-Data-Tables/tim2-images.md), [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md), [clan primer](../Menus-And-HUD/clan-primer.md), [text handbook unrequested](../Menus-And-HUD/text-handbook-unrequested.md), [on screen keyboard](../Controls-And-Input/on-screen-keyboard.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00244960`](loading-a-save.md) (on loading a save) | is called by | [`0x0023ED80`](../Menus-And-HUD/config-screen.md) (on config screen)<br>[`0x00252030`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x00276D30`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x002778C0`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x00279E20`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x0027AD70`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x00298250`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x002985D0`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x0029BB40`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x0029C770`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x0029C850`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x0029C9D0`](../Menus-And-HUD/party-list.md) (on party list) |
-| [`0x00244960`](loading-a-save.md) (on loading a save) | is also called by | [`0x002B6350`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x002B9D30`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x002BDCE0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002BFB40`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x002C9BF0`](../Menus-And-HUD/shop-screens.md) (on shop screens)<br>[`0x003CA310`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships)<br>[`0x003CA860`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships)<br>[`0x003CAE00`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships)<br>[`0x003CB0C0`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships)<br>[`0x003CB650`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x003F8790`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x00551E00`](loading-a-save.md) (on loading a save) |
-| [`0x00244960`](loading-a-save.md) (on loading a save) | is also called by | [`0x00551F00`](loading-a-save.md) (on loading a save)<br>[`0x005528C0`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x00567200`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x0056C170`](../Menus-And-HUD/menu-screens.md) (on menu screens) |
-| [`0x00245020`](../Menus-And-HUD/widgets.md) (on widgets) | is called by | [`0x00253780`](../Game-Files-And-Data-Tables/ps2data-bin-families.md) (on ps2data bin families)<br>[`0x002778C0`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x00279E20`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x0027AD70`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x0027EFA0`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x0027FB70`](../Story-Events-And-Hunts/tutorials-scenes.md) (on tutorials scenes)<br>[`0x0028B860`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x0028F2F0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x00296670`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002985D0`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x0029A0A0`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x0029C850`](../Menus-And-HUD/party-list.md) (on party list) |
-| [`0x00245020`](../Menus-And-HUD/widgets.md) (on widgets) | is also called by | [`0x002BF3D0`](../Game-Files-And-Data-Tables/ui-typed-lists.md) (on ui typed lists)<br>[`0x002BF4F0`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x002BFB40`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x002C0870`](../Engine-Core/subsystem-update-flags.md) (on subsystem update flags)<br>[`0x003CA310`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships)<br>[`0x003CB410`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x003CB4F0`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x003CB650`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x005519E0`](../Game-Files-And-Data-Tables/as7-menu-graphics.md) (on as7 menu graphics)<br>[`0x00552250`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x005528C0`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x00558BB0`](../Game-Files-And-Data-Tables/battle-text-tables.md) (on battle text tables) |
-| [`0x00247870`](saving-and-loading-transaction.md) (on saving and loading transaction) | is called by | [`0x00276960`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x00279E20`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x0027DCA0`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x00297880`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x0029A0A0`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x002BE450`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002BF690`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x002C0400`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x002C3560`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x002C4720`](../Game-Files-And-Data-Tables/ui-typed-lists.md) (on ui typed lists)<br>[`0x002CC2A0`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x003C5910`](../Menus-And-HUD/map-screens.md) (on map screens) |
-| [`0x00247870`](saving-and-loading-transaction.md) (on saving and loading transaction) | is also called by | [`0x00553F40`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x005542D0`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x005771F0`](../Game-Files-And-Data-Tables/battle-text-tables.md) (on battle text tables)<br>[`0x0057E6D0`](saving-and-loading-screen.md) (on saving and loading screen) |
-| [`0x0027F5D0`](../Menus-And-HUD/menu-screens.md) (on menu screens) | calls | [`0x0028E790`](../Menus-And-HUD/map-screens.md) (on map screens) |
-| [`0x002CA110`](saving-and-loading-autosave.md) | is called by | [`0x002C2320`](../Menus-And-HUD/status-and-equip-screen.md) (on status and equip screen)<br>[`0x00558FB0`](../Menus-And-HUD/license-board-screen.md) (on license board screen)<br>[`0x00560910`](../Game-Files-And-Data-Tables/battle-text-tables.md) (on battle text tables)<br>[`0x00561390`](../Graphics/menu-effects.md) (on menu effects)<br>[`0x00565E00`](../Menus-And-HUD/inventory-screen.md) (on inventory screen) |
-| [`0x002CC9B0`](saving-and-loading-autosave.md) | is called by | [`0x005528C0`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x005542D0`](../Menus-And-HUD/widgets.md) (on widgets) |
-| [`0x002CC9C0`](saving-and-loading-autosave.md) | is called by | [`0x0027FB70`](../Story-Events-And-Hunts/tutorials-scenes.md) (on tutorials scenes)<br>[`0x00281ED0`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x005528C0`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x005542D0`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x0056F810`](../Menus-And-HUD/dialogs.md) (on dialogs) |
-| [`0x0036FD80`](saving-and-loading-autosave.md) | is called by | [`0x00252030`](../Menus-And-HUD/widgets.md) (on widgets) |
-| [`0x003BB420`](../World-Areas-And-Travel/changing-areas.md) (on changing areas) | is called by | [`0x00252030`](../Menus-And-HUD/widgets.md) (on widgets) |
-| [`0x003BB430`](saving-and-loading-autosave.md) | is called by | [`0x00252030`](../Menus-And-HUD/widgets.md) (on widgets) |
-| [`0x00582860`](saving-and-loading-screen.md) (on saving and loading screen) | calls | [`0x002814E0`](../Menus-And-HUD/status-and-equip-screen.md) (on status and equip screen) |
-
-**World, areas and travel** (explained on [force fight mode](../Engine-Core/force-fight-mode.md), [game application](../Engine-Core/game-application.md), [changing areas](../World-Areas-And-Travel/changing-areas.md), [native limits](../Engine-Core/native-limits.md), [model effects and motion commands](../Graphics/model-effects-and-motion-commands.md), [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md), [menu map files](../Game-Files-And-Data-Tables/menu-map-files.md), [debug menu](../Engine-Core/debug-menu.md), [script variables](../Scripts-And-Script-Commands/script-variables.md), [game over](../World-Areas-And-Travel/game-over.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003145E0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) World transition: stage field transition (on zone changes and mapjump) | is called by | [`0x00266D10`](../Engine-Core/frame-update-order.md) (on frame update order) |
-| [`0x001831A0`](saving-and-loading-autosave.md) | is called by | [`0x00314530`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) World transition: requeue current field for restore (on zone changes and mapjump) |
-| [`0x0020E500`](saving-and-loading-autosave.md) | is called by | [`0x003145E0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) World transition: stage field transition (on zone changes and mapjump) |
-| [`0x00236760`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) | is called by | [`0x003145E0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) World transition: stage field transition (on zone changes and mapjump)<br>[`0x005843E0`](../World-Areas-And-Travel/chocobos-and-airships.md) World transition snapshot: restore persistence pair for active slot (on chocobos and airships)<br>[`0x00584580`](save-data-fields.md) World transition snapshot: capture persistence pair for active slot (on save data fields) |
-| [`0x00265270`](../Menus-And-HUD/clan-primer-entries.md) Field data: get variable0 (on clan primer entries) | is called by | [`0x001EDCD0`](../Graphics/model-oscillators-and-pose-sequencer.md) M1126 (on model oscillators and pose sequencer)<br>[`0x003145E0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) World transition: stage field transition (on zone changes and mapjump)<br>[`0x003EAA70`](../Sound-And-Music/sound-banks.md) (on sound banks) |
-| [`0x003145E0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) World transition: stage field transition (on zone changes and mapjump) | calls | [`0x00229B40`](save-data-fields.md) World transition snapshot: capture runtime state (on save data fields)<br>[`0x00264F90`](../World-Areas-And-Travel/zone-asset-list.md) Map ref: get persistence group id (on zone asset list)<br>[`0x00265270`](../Menus-And-HUD/clan-primer-entries.md) Field data: get variable0 (on clan primer entries)<br>[`0x00287D00`](../Scripts-And-Script-Commands/script-variables.md) (on script variables)<br>[`0x00584580`](save-data-fields.md) World transition snapshot: capture persistence pair for active slot (on save data fields) |
-| [`0x003145E0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) World transition: stage field transition (on zone changes and mapjump) | is called by | [`0x00314440`](../World-Areas-And-Travel/changing-areas.md) (on changing areas) |
-| [`0x00394450`](saving-and-loading-autosave.md) | is called by | [`0x005843E0`](../World-Areas-And-Travel/chocobos-and-airships.md) World transition snapshot: restore persistence pair for active slot (on chocobos and airships) |
-| [`0x00582860`](saving-and-loading-screen.md) (on saving and loading screen) | calls | [`0x005843E0`](../World-Areas-And-Travel/chocobos-and-airships.md) World transition snapshot: restore persistence pair for active slot (on chocobos and airships) |
-| [`0x00584210`](save-data-fields.md) Save load: normalize loaded runtime state and reseed rng (on save data fields) | calls | [`0x00269A20`](save-data-fields.md) World persistence: import group persistent bank (on save data fields)<br>[`0x00314DC0`](loading-a-save.md) World transition: set active or pending field id (on loading a save) |
-| [`0x005843E0`](../World-Areas-And-Travel/chocobos-and-airships.md) World transition snapshot: restore persistence pair for active slot (on chocobos and airships) | calls | [`0x00269A20`](save-data-fields.md) World persistence: import group persistent bank (on save data fields) |
+- Actor entity: `0x00236760` is called by `0x00300E40`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- Core runtime: `0x00182D40` is called by `0x0022B8C0`; `0x001831A0` is called by `0x0017D4C0`; `0x001C1710` is called by
+  `0x0017D4C0`; `0x001C18A0` is called by `0x0017D4C0`; `0x001C18E0` is called by `0x0017D4C0`, `0x0017D6E0`; `0x00265270` is called
+  by `0x001EC760`; `0x00582860` calls `0x001EDEC0`.
+- Core runtime: those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [game application](../Engine-Core/game-application.md),
+  [debug menu](../Engine-Core/debug-menu.md),
+  [global state accessors](../Engine-Core/global-state-accessors.md).
+- Input: `0x00182D40` calls `0x001986E0`, `0x00198790`; `0x00236760` is called by `0x00253C70`; `0x00265270` is called by
+  `0x00253C70`; `0x0027F5D0` calls `0x002D66A0`; `0x00582860` calls `0x00182D40`.
+- Input: those functions are documented on [controls](../Controls-And-Input/controls.md),
+  [game application](../Engine-Core/game-application.md),
+  [force fight mode](../Engine-Core/force-fight-mode.md),
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Platform online achievements: `0x00265270` is called by `0x003154B0`, `0x003161A0`; `0x00584210` calls `0x00316810`; those
+  functions are documented on [handbook files](../Game-Files-And-Data-Tables/handbook-files.md),
+  [achievements](../Steam-And-Achievements/achievements.md), [loading a save](loading-a-save.md).
+- Presentation: `0x00247870` is called by `0x00579420`; `0x00265270` is called by `0x001CD0E0`; `0x002CC9B0` is called by
+  `0x002BAF80`; `0x002CC9C0` is called by `0x002BAF80`; those functions are documented on
+  [quest menu files](../Game-Files-And-Data-Tables/quest-menu-files.md),
+  [debug menu](../Engine-Core/debug-menu.md),
+  [frame update order](../Engine-Core/frame-update-order.md).
+- RNG random selection: `0x00584210` calls `0x00379CF0`; those functions are documented on
+  [startup constants](../Engine-Core/startup-constants.md).
+- Resource: `0x001C1810` calls `0x001A0A90`, `0x001A0BB0`, `0x001A1220`; `0x00265270` is called by `0x001DA220`, `0x001DA970`;
+  `0x0027F5D0` calls `0x0024A5A0`; `0x003145E0` calls `0x0032E520`; `0x00582790` calls `0x00249210`, `0x00249580`, `0x003933F0`,
+  `0x00393460`.
+- Resource: those functions are documented on
+  [async load manager](../Game-Files-And-Data-Tables/async-load-manager.md),
+  [prefetch manifests](../Game-Files-And-Data-Tables/prefetch-manifests.md),
+  [binmenu images](../Game-Files-And-Data-Tables/binmenu-images.md),
+  [debug menu](../Engine-Core/debug-menu.md).
+- Resource: and on [battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md),
+  [verb table](../Scripts-And-Script-Commands/verb-table.md),
+  [mrp menu resource packages](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md); and on
+  [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md).
+- Script VM: `0x001831A0` is called by `0x00354D00`; `0x00236760` is called by `0x0050F540`; `0x003BB420` is called by
+  `0x0050C670`, `0x0050C8D0`, `0x0050C990`, `0x0050EEA0`, `0x0050F0A0`; `0x003BB430` is called by `0x0050C960`, `0x0050ED50`;
+  `0x00354D00` is documented on [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md).
+- Script VM: `0x0050C670` is documented on [debug logging](../Engine-Core/debug-logging.md).
+- Spawn encounter lifecycle: `0x005843E0` calls `0x00233550`; those functions are documented on
+  [native limits](../Engine-Core/native-limits.md).
+- Story event quest hunt: `0x00265270` is called by `0x001ED240`; those functions are documented on
+  [model effects and motion commands](../Graphics/model-effects-and-motion-commands.md).
+- Story event quest hunt: `0x00265270` is called by `0x00377970`; those functions are documented on
+  [menu map files](../Game-Files-And-Data-Tables/menu-map-files.md).
+- UI: `0x00244960` is called by `0x0023ED80`, `0x00252030`, `0x00276D30`, `0x002778C0`, `0x00279E20`, `0x0027AD70`, `0x00298250`,
+  `0x002985D0`, `0x0029BB40`, `0x0029C770`, `0x0029C850`, `0x0029C9D0`; `0x00244960` is also called by `0x002B6350`, `0x002B9D30`,
+  `0x002BDCE0`, `0x002BFB40`, `0x002C9BF0`, `0x003CA310`, `0x003CA860`, `0x003CAE00`, `0x003CB0C0`, `0x003CB650`, `0x003F8790`,
+  `0x00551E00`.
+- UI: `0x00244960` is also called by `0x00551F00`, `0x005528C0`, `0x00567200`, `0x0056C170`; `0x00245020` is called by `0x00253780`,
+  `0x002778C0`, `0x00279E20`, `0x0027AD70`, `0x0027EFA0`, `0x0027FB70`, `0x0028B860`, `0x0028F2F0`, `0x00296670`, `0x002985D0`,
+  `0x0029A0A0`, `0x0029C850`.
+- UI: `0x00245020` is also called by `0x002BF3D0`, `0x002BF4F0`, `0x002BFB40`, `0x002C0870`, `0x003CA310`, `0x003CB410`, `0x003CB4F0`,
+  `0x003CB650`, `0x005519E0`, `0x00552250`, `0x005528C0`, `0x00558BB0`; `0x00247870` is called by `0x00276960`, `0x00279E20`,
+  `0x0027DCA0`, `0x00297880`, `0x0029A0A0`, `0x002BE450`, `0x002BF690`, `0x002C0400`, `0x002C3560`, `0x002C4720`, `0x002CC2A0`,
+  `0x003C5910`.
+- UI: `0x00247870` is also called by `0x00553F40`, `0x005542D0`, `0x005771F0`, `0x0057E6D0`; `0x0027F5D0` calls `0x0028E790`;
+  `0x002CA110` is called by `0x002C2320`, `0x00558FB0`, `0x00560910`, `0x00561390`, `0x00565E00`; `0x002CC9B0` is called by
+  `0x005528C0`, `0x005542D0`; `0x002CC9C0` is called by `0x0027FB70`, `0x00281ED0`, `0x005528C0`, `0x005542D0`, `0x0056F810`;
+  `0x0036FD80` is called by `0x00252030`; `0x003BB420` is called by `0x00252030`.
+- UI: `0x003BB430` is called by `0x00252030`; `0x00582860` calls `0x002814E0`; `0x0023ED80`, `0x0029A0A0`, `0x002BF3D0`, `0x002C4720`
+  and `0x0057E6D0` are documented on [ui typed lists](../Game-Files-And-Data-Tables/ui-typed-lists.md); `0x00252030`,
+  `0x00253780`, `0x00558BB0`, `0x005771F0`, `0x00560910` and `0x00565E00` are documented on [battle text
+  tables](../Game-Files-And-Data-Tables/battle-text-tables.md).
+- UI: `0x00276D30` is documented on [force fight mode](../Engine-Core/force-fight-mode.md); `0x002778C0` is
+  documented on [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md); `0x00279E20`, `0x002985D0` and `0x002C0870`
+  are documented on [subsystem update flags](../Engine-Core/subsystem-update-flags.md).
+- UI: `0x0027AD70`, `0x002BFB40`, `0x002BF4F0`, `0x00276960`, `0x0027DCA0` and `0x002BF690` are documented on [battle
+  menu](../Menus-And-HUD/battle-menu.md); `0x00298250` is documented on [binmenu
+  images](../Game-Files-And-Data-Tables/binmenu-images.md); `0x0029BB40`, `0x0029C770`, `0x0029C850`, `0x0029C9D0`,
+  `0x00297880` and `0x002C0400` are documented on [party list](../Menus-And-HUD/party-list.md).
+- UI: `0x002B6350`, `0x002B9D30`, `0x003CB650`, `0x005528C0`, `0x003CB410`, `0x003CB4F0`, `0x00552250`, `0x003C5910`, `0x00553F40`,
+  `0x005542D0`, `0x0028E790` and `0x002814E0` are documented on [map screens](../Menus-And-HUD/map-screens.md); `0x002BDCE0`,
+  `0x003F8790`, `0x0028F2F0`, `0x00296670` and `0x002BE450` are documented on [hud](../Menus-And-HUD/hud.md).
+- UI: `0x002C9BF0`, `0x003CAE00`, `0x00567200`, `0x0056C170`, `0x0027EFA0`, `0x0027FB70`, `0x0028B860`, `0x002C3560`, `0x002CC2A0`,
+  `0x002C2320` and `0x00281ED0` are documented on [menu screens](../Menus-And-HUD/menu-screens.md); `0x003CA310`, `0x003CA860` and
+  `0x003CB0C0` are documented on [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md).
+- UI: `0x005519E0` and `0x00561390` are documented on [widget messages](../Menus-And-HUD/widget-messages.md); `0x00558FB0` is
+  documented on [tim2 images](../Game-Files-And-Data-Tables/tim2-images.md); `0x0056F810` is documented on [clan
+  primer](../Menus-And-HUD/clan-primer.md).
+- World area: `0x003145E0` is called by `0x00266D10`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- World area: `0x001831A0` is called by `0x00314530`; `0x0020E500` is called by `0x003145E0`; `0x00236760` is called by
+  `0x003145E0`, `0x005843E0`, `0x00584580`; `0x00265270` is called by `0x001EDCD0`, `0x003145E0`, `0x003EAA70`; `0x003145E0` calls
+  `0x00229B40`, `0x00264F90`, `0x00265270`, `0x00287D00`, `0x00584580`; `0x003145E0` is called by `0x00314440`; `0x00394450` is called
+  by `0x005843E0`; `0x00582860` calls `0x005843E0`.
+- World area: `0x00584210` calls `0x00269A20`, `0x00314DC0`; `0x005843E0` calls `0x00269A20`.
+- World area: those functions are documented on [game application](../Engine-Core/game-application.md),
+  [changing areas](../World-Areas-And-Travel/changing-areas.md),
+  [native limits](../Engine-Core/native-limits.md),
+  [model effects and motion commands](../Graphics/model-effects-and-motion-commands.md).
+- World area: and on [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md),
+  [menu map files](../Game-Files-And-Data-Tables/menu-map-files.md),
+  [debug menu](../Engine-Core/debug-menu.md),
+  [script variables](../Scripts-And-Script-Commands/script-variables.md); and on
+  [game over](../World-Areas-And-Travel/game-over.md).
 
 </details>

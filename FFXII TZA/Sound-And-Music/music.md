@@ -121,6 +121,18 @@ When no track is chosen and one is playing, `0x002DEE50(current, 0x78)` and `0x0
 
 </details>
 
+Both tasks call the load `0x00361630` once and go on to the wait whatever it answers¹. When both loadable slots hold other tracks, the load is refused and the task waits for a slot
+that nobody fills: the change stays pending until something else loads that track.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00360F3A`-`0x00360F41`, `0x003613D9`-`0x003613DF` |
+
+</details>
+
 The start is fresh¹ when the top byte of the task word is 0, and from the track's resume point² otherwise; `0x003614C0` passes 0, so area music always starts fresh.
 
 <details>

@@ -672,18 +672,15 @@ The members below are the ones the code of this page's classes uses or the refle
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 23 calls with 2 other topics</summary>
+<summary>Show the list</summary>
 
-**Game files and data tables** (explained on [phyre field schema](phyre-field-schema.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00630490`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics) | is called by | [`0x00586170`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00587370`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00588570`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00589770`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x0058A970`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x0058BB70`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x0058CD70`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x0058DF70`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x0058F170`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00590370`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00591570`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x005916F0`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics) |
-| [`0x00630490`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics) | is also called by | [`0x00591870`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x005919F0`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00591B70`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00591CF0`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00591E70`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00591FF0`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00592170`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x005922F0`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00592470`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x005925F0`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics)<br>[`0x00592770`](../Compiler-And-C-Runtime/image-hardening.md) (on image hardening) |
+- Resource: `0x00630490` is called by `0x00586170`, `0x00587370`, `0x00588570`, `0x00589770`, `0x0058A970`, `0x0058BB70`,
+  `0x0058CD70`, `0x0058DF70`, `0x0058F170`, `0x00590370`, `0x00591570`, `0x005916F0`; `0x00630490` is also called by `0x00591870`,
+  `0x005919F0`, `0x00591B70`, `0x00591CF0`, `0x00591E70`, `0x00591FF0`, `0x00592170`, `0x005922F0`, `0x00592470`, `0x005925F0`,
+  `0x00592770`.
+- Resource: `0x00592770` is documented on [phyre field schema](phyre-field-schema.md).
 
 </details>

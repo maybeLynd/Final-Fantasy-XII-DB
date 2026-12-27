@@ -56,109 +56,58 @@ model loads. When nothing uses the model any more it is unloaded, and a later sc
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 75 calls with 17 other topics</summary>
+<summary>Show the list</summary>
 
-**Characters and objects** (explained on [actor lifecycle](../Characters-And-Objects/actor-lifecycle.md), [frame update order](../Engine-Core/frame-update-order.md), [startup constants](../Engine-Core/startup-constants.md), [event scenes](event-scenes.md), [actor record](../Characters-And-Objects/actor-record.md), [actor managers](../Characters-And-Objects/actor-managers.md), [native commands](native-commands.md), [debug menu](../Engine-Core/debug-menu.md), [script name bindings](script-name-bindings.md), [force fight mode](../Engine-Core/force-fight-mode.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](event-scenes.md) (on event scenes) | calls | [`0x0025B070`](../Characters-And-Objects/actor-lifecycle.md) Actor system: release manager records (on actor lifecycle)<br>[`0x00263660`](../Characters-And-Objects/actor-managers.md) (on actor managers)<br>[`0x002695A0`](../World-Areas-And-Travel/save-and-teleport-crystals.md) (on save and teleport crystals)<br>[`0x0037B230`](event-scenes.md) (on event scenes)<br>[`0x003B6C20`](../Characters-And-Objects/actor-record.md) (on actor record)<br>[`0x003DDC20`](../Characters-And-Objects/actor-managers.md) (on actor managers)<br>[`0x003DE920`](event-scenes.md) (on event scenes) |
-| [`0x002628B0`](event-scenes.md) (on event scenes) | is called by | [`0x0025BFB0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x0032FCA0`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin manager resource set load (on ebp script container) |
-| [`0x002E28E0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) | calls | [`0x0025AB30`](../Characters-And-Objects/actor-model-rebuild.md) (on actor model rebuild)<br>[`0x00263FF0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) |
-| [`0x002E28E0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) | is called by | [`0x0037B4D0`](../Characters-And-Objects/actor-record-fields.md) (on actor record fields) |
-| [`0x002E3110`](../Characters-And-Objects/actor-model-rebuild.md) (on actor model rebuild) | is called by | [`0x0037B4D0`](../Characters-And-Objects/actor-record-fields.md) (on actor record fields) |
-| [`0x002E65A0`](script-binding-lifecycle.md) | is called by | [`0x002628B0`](event-scenes.md) (on event scenes) |
-| [`0x002EAE20`](script-binding-lifecycle.md) | is called by | [`0x0037B4D0`](../Characters-And-Objects/actor-record-fields.md) (on actor record fields) |
-| [`0x002EB540`](script-name-bindings.md) (on script name bindings) | is called by | [`0x0037B4D0`](../Characters-And-Objects/actor-record-fields.md) (on actor record fields) |
-
-**Sound and music** (explained on [music](../Sound-And-Music/music.md), [game over](../World-Areas-And-Travel/game-over.md), [script name bindings](script-name-bindings.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](event-scenes.md) (on event scenes) | calls | [`0x00360B50`](../Sound-And-Music/music.md) (on music)<br>[`0x00360DD0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003636A0`](../Sound-And-Music/map-sounds.md) (on map sounds) |
-| [`0x002E9360`](script-binding-lifecycle.md) | calls | [`0x003A0F80`](../Sound-And-Music/sound-banks.md) (on sound banks) |
-
-**Engine core** (explained on [game over](../World-Areas-And-Travel/game-over.md), [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](event-scenes.md) (on event scenes) | calls | [`0x00229EE0`](../Graphics/effect-lifecycle.md) (on effect lifecycle) |
-| [`0x002E65A0`](script-binding-lifecycle.md) | is called by | [`0x0022A770`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x0022AF50`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x0022B000`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x0022B6E0`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar)<br>[`0x0022B7E0`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x0022B8C0`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x0022BC20`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake) |
-
-**Controls and input** (explained on [vibration](../Controls-And-Input/vibration.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](event-scenes.md) (on event scenes) | calls | [`0x0035B5D0`](../Controls-And-Input/vibration.md) (on vibration) |
-
-**Movement and pathfinding** (explained on [frame update order](../Engine-Core/frame-update-order.md), [time stop and freeze](../Engine-Core/time-stop-and-freeze.md), [doors gates and map changes](../World-Areas-And-Travel/doors-gates-and-map-changes.md), [script name bindings](script-name-bindings.md), [facing and steering](../Movement-And-Pathfinding/facing-and-steering.md), [movement bodies and separation](../Movement-And-Pathfinding/movement-bodies-and-separation.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](event-scenes.md) (on event scenes) | calls | [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x0026A1D0`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata)<br>[`0x00379070`](../World-Areas-And-Travel/doors-gates-and-map-changes.md) (on doors gates and map changes)<br>[`0x003791C0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003792D0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003DAA20`](../Engine-Core/frame-update-order.md) (on frame update order) |
-| [`0x002E28E0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) | calls | [`0x00269E60`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x00269F90`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering)<br>[`0x0026A370`](script-name-bindings.md) (on script name bindings)<br>[`0x0026AF40`](../Graphics/model-lifecycle.md) (on model lifecycle)<br>[`0x0026B2E0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x002E3500`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x002E5C90`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering)<br>[`0x002E5E10`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering)<br>[`0x002E8E20`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x002EC3F0`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering) |
-| [`0x002E3110`](../Characters-And-Objects/actor-model-rebuild.md) (on actor model rebuild) | calls | [`0x002EC3F0`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering) |
-
-**Party** (explained on [player movement](../Movement-And-Pathfinding/player-movement.md), [actor managers](../Characters-And-Objects/actor-managers.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](event-scenes.md) (on event scenes) | calls | [`0x00358B40`](../Movement-And-Pathfinding/player-movement.md) (on player movement)<br>[`0x00359200`](../Party/party-leader.md) (on party leader) |
-
-**Graphics** (explained on [frame update order](../Engine-Core/frame-update-order.md), [verb table](verb-table.md), [party during scenes](party-during-scenes.md), [script name bindings](script-name-bindings.md), [battle verbs](battle-verbs.md), [party verbs](party-verbs.md), [game application](../Engine-Core/game-application.md), [add motion tables](../Graphics/add-motion-tables.md), [authored presentation commands](../Graphics/authored-presentation-commands.md), [bone trails](../Graphics/bone-trails.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](event-scenes.md) (on event scenes) | calls | [`0x002E65A0`](script-binding-lifecycle.md)<br>[`0x002E8CC0`](../Characters-And-Objects/actor-lifecycle.md) Character render system: refresh distance cull enable (on actor lifecycle)<br>[`0x003EB500`](verb-table.md) (on verb table)<br>[`0x003EB5F0`](verb-table.md) (on verb table) |
-| [`0x002E28E0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) | calls | [`0x002E8FD0`](party-during-scenes.md) Actor: refresh presentation visibility (on party during scenes)<br>[`0x003E6150`](../Graphics/model-files-cm-ca.md) (on model files cm ca)<br>[`0x00426FA0`](../Graphics/character-render-records.md) (on character render records)<br>[`0x00427280`](party-verbs.md) (on party verbs)<br>[`0x0042FB80`](../Graphics/character-render-records.md) (on character render records) |
-| [`0x002E3110`](../Characters-And-Objects/actor-model-rebuild.md) (on actor model rebuild) | calls | [`0x002E8FD0`](party-during-scenes.md) Actor: refresh presentation visibility (on party during scenes)<br>[`0x002EDF90`](../Graphics/add-motion-tables.md) Character render: update add motion binding state (on add motion tables)<br>[`0x004288B0`](../Graphics/character-render-records.md) (on character render records)<br>[`0x0042F250`](../Menus-And-HUD/clan-primer.md) (on clan primer)<br>[`0x0042FB80`](../Graphics/character-render-records.md) (on character render records) |
-| [`0x002E65A0`](script-binding-lifecycle.md) | calls | [`0x003DD4C0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
-| [`0x002E6700`](script-name-bindings.md) (on script name bindings) | is called by | [`0x002E65A0`](script-binding-lifecycle.md) |
-| [`0x002E9360`](script-binding-lifecycle.md) | is called by | [`0x002E65A0`](script-binding-lifecycle.md) |
-
-**Game files and data tables** (explained on [debug menu](../Engine-Core/debug-menu.md), [script name bindings](script-name-bindings.md), [startup constants](../Engine-Core/startup-constants.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](event-scenes.md) (on event scenes) | calls | [`0x0032E520`](../Graphics/effect-file-loading.md) (on effect file loading) |
-| [`0x002E4D20`](script-name-bindings.md) (on script name bindings) | calls | [`0x00409090`](script-name-bindings.md) (on script name bindings) |
-| [`0x002E6700`](script-name-bindings.md) (on script name bindings) | calls | [`0x0032E400`](../Graphics/effect-file-list.md) (on effect file list) |
-| [`0x002EAD50`](script-binding-lifecycle.md) | calls | [`0x0032E400`](../Graphics/effect-file-list.md) (on effect file list)<br>[`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) |
-
-**Saving, loading and settings** (explained on [script name bindings](script-name-bindings.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](event-scenes.md) (on event scenes) | calls | [`0x002EF2B0`](../Saving-Loading-And-Settings/save-data-fields.md) (on save data fields) |
-
-**World, areas and travel** (explained on [doors gates and map changes](../World-Areas-And-Travel/doors-gates-and-map-changes.md), [ebp navigation icons](../EBP-Script-Files/ebp-navigation-icons.md), [ard area battle data](../Game-Files-And-Data-Tables/ard-area-battle-data.md), [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](event-scenes.md) (on event scenes) | calls | [`0x00378230`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x003DFA50`](../EBP-Script-Files/ebp-navigation-icons.md) (on ebp navigation icons)<br>[`0x003EAA00`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle) |
-| [`0x002E28E0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) | calls | [`0x00377C20`](party-during-scenes.md) (on party during scenes) |
+- Actor entity: `0x002628B0` calls `0x0025B070`, `0x00263660`, `0x002695A0`, `0x0037B230`, `0x003B6C20`, `0x003DDC20`, `0x003DE920`;
+  `0x002628B0` is called by `0x0025BFB0`, `0x0032FCA0`; `0x002E28E0` calls `0x0025AB30`, `0x00263FF0`; `0x002E28E0` is called by
+  `0x0037B4D0`; `0x002E3110` is called by `0x0037B4D0`; `0x002E65A0` is called by `0x002628B0`; `0x002EAE20` is called by
+  `0x0037B4D0`; `0x002EB540` is called by `0x0037B4D0`.
+- Actor entity: those functions are documented on [actor lifecycle](../Characters-And-Objects/actor-lifecycle.md),
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [startup constants](../Engine-Core/startup-constants.md), [event scenes](event-scenes.md),
+  [actor record](../Characters-And-Objects/actor-record.md).
+- Actor entity: and on [actor managers](../Characters-And-Objects/actor-managers.md), [native commands](native-commands.md),
+  [debug menu](../Engine-Core/debug-menu.md), [script name bindings](script-name-bindings.md),
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- Audio: `0x002628B0` calls `0x00360B50`, `0x00360DD0`, `0x003636A0`; `0x002E9360` calls `0x003A0F80`; those functions are
+  documented on [music](../Sound-And-Music/music.md), [game over](../World-Areas-And-Travel/game-over.md),
+  [script name bindings](script-name-bindings.md).
+- Core runtime: `0x002628B0` calls `0x00229EE0`; `0x002E65A0` is called by `0x0022A770`, `0x0022AF50`, `0x0022B000`, `0x0022B6E0`,
+  `0x0022B7E0`, `0x0022B8C0`, `0x0022BC20`; those functions are documented on
+  [game over](../World-Areas-And-Travel/game-over.md),
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Input: `0x002628B0` calls `0x0035B5D0`; those functions are documented on [vibration](../Controls-And-Input/vibration.md).
+- Movement: `0x002628B0` calls `0x00263560`, `0x0026A1D0`, `0x00379070`, `0x003791C0`, `0x003792D0`, `0x003DAA20`; `0x002E28E0` calls
+  `0x00269E60`, `0x00269F90`, `0x0026A370`, `0x0026AF40`, `0x0026B2E0`, `0x002E3500`, `0x002E5C90`, `0x002E5E10`, `0x002E8E20`,
+  `0x002EC3F0`; `0x002E3110` calls `0x002EC3F0`; `0x00263560` and `0x003DAA20` are documented on [frame update
+  order](../Engine-Core/frame-update-order.md).
+- Movement: `0x0026A1D0` is documented on [time stop and freeze](../Engine-Core/time-stop-and-freeze.md);
+  `0x00379070` is documented on [doors gates and map changes](../World-Areas-And-Travel/doors-gates-and-map-changes.md).
+- Movement: `0x00269E60`, `0x00269F90`, `0x0026A370`, `0x0026AF40`, `0x0026B2E0`, `0x002E3500`, `0x002E5C90`, `0x002E5E10`, `0x002E8E20`
+  and `0x002EC3F0` are documented on [script name bindings](script-name-bindings.md).
+- Party: `0x002628B0` calls `0x00358B40`, `0x00359200`; those functions are documented on
+  [player movement](../Movement-And-Pathfinding/player-movement.md),
+  [actor managers](../Characters-And-Objects/actor-managers.md).
+- Presentation: `0x002628B0` calls `0x002E65A0`, `0x002E8CC0`, `0x003EB500`, `0x003EB5F0`; `0x002E28E0` calls `0x002E8FD0`,
+  `0x003E6150`, `0x00426FA0`, `0x00427280`, `0x0042FB80`; `0x002E3110` calls `0x002E8FD0`, `0x002EDF90`, `0x004288B0`, `0x0042F250`,
+  `0x0042FB80`; `0x002E65A0` calls `0x003DD4C0`; `0x002E6700` is called by `0x002E65A0`; `0x002E9360` is called by `0x002E65A0`.
+- Presentation: `0x002E65A0` is documented on [frame update order](../Engine-Core/frame-update-order.md);
+  `0x003EB500`, `0x003EB5F0`, `0x002E8FD0` and `0x003E6150` are documented on [verb table](verb-table.md); `0x00426FA0`,
+  `0x00427280`, `0x0042FB80`, `0x002EDF90`, `0x004288B0`, `0x0042F250` and `0x003DD4C0` are documented on [script name
+  bindings](script-name-bindings.md).
+- Resource: `0x002628B0` calls `0x0032E520`; `0x002E4D20` calls `0x00409090`; `0x002E6700` calls `0x0032E400`; `0x002EAD50` calls
+  `0x0032E400`, `0x0032E620`; those functions are documented on [debug menu](../Engine-Core/debug-menu.md),
+  [script name bindings](script-name-bindings.md),
+  [startup constants](../Engine-Core/startup-constants.md).
+- Save load settings: `0x002628B0` calls `0x002EF2B0`; those functions are documented on
+  [script name bindings](script-name-bindings.md).
+- World area: `0x002628B0` calls `0x00378230`, `0x003DFA50`, `0x003EAA00`; `0x002E28E0` calls `0x00377C20`; those functions are
+  documented on [doors gates and map changes](../World-Areas-And-Travel/doors-gates-and-map-changes.md),
+  [ebp navigation icons](../EBP-Script-Files/ebp-navigation-icons.md),
+  [ard area battle data](../Game-Files-And-Data-Tables/ard-area-battle-data.md).
+- World area: and on [force fight mode](../Engine-Core/force-fight-mode.md).
 
 </details>

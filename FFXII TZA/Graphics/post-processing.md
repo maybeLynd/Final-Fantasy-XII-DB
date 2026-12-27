@@ -1218,34 +1218,16 @@ device context).
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 4 calls with 3 other topics</summary>
+<summary>Show the list</summary>
 
-**Developer** (explained on [game application](../Engine-Core/game-application.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00796E20`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x001C2F50`](../Game-Files-And-Data-Tables/standard-file-formats.md) (on standard file formats) |
-
-**Steam and achievements** (explained on [steam integration](../Steam-And-Achievements/steam-integration.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00796E20`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x008655A0`](../Steam-And-Achievements/steam-integration.md) (on steam integration) |
-
-**Scripts and script commands** (explained on [debug menu](../Engine-Core/debug-menu.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002E30D0`](post-processing.md) | is called by | [`0x0034DEE0`](post-processing.md) |
-| [`0x00382B50`](post-processing.md) | is called by | [`0x00356D40`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
+- Developer: `0x00796E20` is called by `0x001C2F50`; those functions are documented on
+  [game application](../Engine-Core/game-application.md).
+- Platform online achievements: `0x00796E20` is called by `0x008655A0`; those functions are documented on
+  [steam integration](../Steam-And-Achievements/steam-integration.md).
+- Script VM: `0x002E30D0` is called by `0x0034DEE0`; `0x00382B50` is called by `0x00356D40`; `0x00356D40` is documented on
+  [debug menu](../Engine-Core/debug-menu.md).
 
 </details>

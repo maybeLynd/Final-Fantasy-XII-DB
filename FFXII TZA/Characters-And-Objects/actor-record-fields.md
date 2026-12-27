@@ -281,6 +281,6 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x002E28E0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) | calls | [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
-| [`0x0037B4D0`](actor-record-fields.md) | calls | [`0x00377A90`](actor-model-rebuild.md) (on actor model rebuild)<br>[`0x00377DB0`](../Story-Events-And-Hunts/opening-setup-scripts.md) (on opening setup scripts) |
+| [`0x0037B4D0`](../Engine-Core/identifier-spaces.md) (on identifier spaces) | calls | [`0x00377A90`](actor-model-rebuild.md) (on actor model rebuild)<br>[`0x00377DB0`](../Story-Events-And-Hunts/opening-setup-scripts.md) (on opening setup scripts) |
 
 </details>

@@ -1352,11 +1352,11 @@ signature³ after the packet's type byte and dispatches on that type:
 
 A null packet and any other case return -133 (`OV_EBADHEADER`); a wrong signature returns -132 (`OV_ENOTVORBIS`).
 
-Tremor's inverse MDCT works in fixed point, keeping the high 32 bits of each 64-bit product. Its
-entry `0x007FF1C0`, called from `0x007FDC60`, rotates the input with the sine and cosine table
-`0x01CC4810` and calls `0x007FE530` and `0x007FE0F0`. `0x007FE0F0` reorders the result by bit reversal,
-building each index from the nibble table `0x01F41F68`, and rotates again with `0x01CC4810` or, when its step argument is
-below 4, `0x01CC5820`. Neither body is in the Tremor member list.
+Tremor's inverse MDCT works in fixed point, keeping the high 32 bits of each 64-bit product. Its entry `0x007FF1C0`,
+called from `0x007FDC60`, rotates the input with the sine and cosine table `0x01CC4810` and calls `0x007FE530` and
+`0x007FE0F0`. `0x007FE0F0` reorders the result by bit reversal, building each index from the nibble table `0x01F41F68`, and
+rotates again with `0x01CC4810` or, when its step argument is below 4, `0x01CC5820`. All three are in the Tremor member
+list.
 
 libogg is linked in two parts:
 
@@ -1893,7 +1893,7 @@ and `0x8`, `0x10` and `0x20` for `ecx` bits `0x1`, `0x200` and `0x80000`².
   the player's flag `+0x538` is 0, any other tag when it is 1.
 - A movie whose Vorbis headers do not parse plays without sound.
 - libvpx 1.6.0, libwebm and the Xiph decoders are published source; the functions on this page follow
-  that source, so it can be read in place of decompiled code.
+  that source.
 - Changing the CRI copyright text in the image makes the HCA decoder's start-up loop forever.
 
 ## Related
@@ -1927,7 +1927,7 @@ Each row is a function this page names (left) and the functions from this topic 
 |---|---|---|
 | [`0x00584740`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation) | is called by | [`0x00650D40`](../Controls-And-Input/controllers.md) (on controllers) |
 
-**Graphics** (explained on [tim2 images](../Game-Files-And-Data-Tables/tim2-images.md))
+**Graphics** (explained on [render command list](../Graphics/render-command-list.md), [tim2 images](../Game-Files-And-Data-Tables/tim2-images.md))
 
 Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
 

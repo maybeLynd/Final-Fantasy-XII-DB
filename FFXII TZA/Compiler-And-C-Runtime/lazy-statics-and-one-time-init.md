@@ -711,7 +711,7 @@ The functions on this page call, or are called by, functions that belong to othe
 <details>
 <summary>Show the 4 calls with 3 other topics</summary>
 
-**Platform** (explained on [bigfile archive](../Game-Files-And-Data-Tables/bigfile-archive.md))
+**Platform** (explained on [bigfile archive](../Game-Files-And-Data-Tables/bigfile-archive.md), [runtime services](runtime-services.md))
 
 Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
 

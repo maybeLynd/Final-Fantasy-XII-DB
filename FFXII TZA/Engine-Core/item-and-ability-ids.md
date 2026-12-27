@@ -449,10 +449,11 @@ in the second key-item sub-range, so it is row 5 of g_daiji_data (`0x02EBF088`, 
 
 The exceptions, each read at its bytes:
 
-- **Class 13, key items.** The validator sums the four sub-tables' counts from `0x8000`¹,
-  but a row is `id − 0x8000` in m_daiji_data², `id − 0x8040` in g_daiji_data³ or
-  `id − 0x8060` in q_daiji_data⁴, chosen by the sub-range tests in the table above; s_daiji_data
-  ships no rows and is reached by no reader.
+- **Class 13, key items.** The validator sums the four sub-tables' counts from `0x8000`¹, but a
+  row is `id − 0x8000` in m_daiji_data², `id − 0x8040` in g_daiji_data³ or `id − 0x8060`
+  in q_daiji_data⁴, chosen by the sub-range tests in the table above; s_daiji_data ships no rows and is
+  reached by no reader.
+- The sum is the only bound: the filler does not test the row against the count of the sub-table it reads.
 - **Class 19, gil.** No table: the arm is compiled in as `0xE000`-`0xEFFF`⁵, so the last
   valid id is `0xEFFE`; the gil handler `0x002FD880` takes the amount as `id & 0xFFF`⁶ and the
   filler only validates and returns −1⁷.

@@ -146,13 +146,13 @@ The functions on this page call, or are called by, functions that belong to othe
 <details>
 <summary>Show the 8 calls with 5 other topics</summary>
 
-**Movement and pathfinding** (explained on [native commands](native-commands.md), [movement bodies and separation](../Movement-And-Pathfinding/movement-bodies-and-separation.md))
+**Movement and pathfinding** (explained on [verb table](verb-table.md), [native commands](native-commands.md), [movement bodies and separation](../Movement-And-Pathfinding/movement-bodies-and-separation.md))
 
 Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00267F60`](verb-arguments.md) | is called by | [`0x00345430`](verb-table.md) (on verb table)<br>[`0x003488B0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x00349680`](party-during-scenes.md) (on party during scenes)<br>[`0x003548B0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) |
+| [`0x00267F60`](verb-arguments.md) | is called by | [`0x00345430`](verb-table.md) (on verb table)<br>[`0x003488B0`](party-during-scenes.md) (on party during scenes)<br>[`0x00349680`](party-during-scenes.md) (on party during scenes)<br>[`0x003548B0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) |
 
 **Characters and objects** (explained on [time stop and freeze](../Engine-Core/time-stop-and-freeze.md))
 
@@ -160,7 +160,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00263F40`](party-during-scenes.md) (on party during scenes) | calls | [`0x003587C0`](script-requests.md) (on script requests) |
+| [`0x00263F40`](party-during-scenes.md) (on party during scenes) | calls | [`0x003587C0`](party-during-scenes.md) (on party during scenes) |
 
 **Battle actions** (explained on [game over](../World-Areas-And-Travel/game-over.md))
 

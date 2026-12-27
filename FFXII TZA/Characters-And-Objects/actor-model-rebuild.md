@@ -463,6 +463,18 @@ answers 1¹.
 
 </details>
 
+`0x00326500` only asks for the default leader; the change is made by the next `0x00358BC0`. So `0x00311E20` records the
+anchor from the character still under control, or keeps the old one when that character has no actor or placement¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0033CA15`-`0x0033CAF2` |
+
+</details>
+
 In the read-in record `0x0037C730` stores the state byte `0x02EBF3F8` as 0¹, the slot `0x02EBF3F9`²,
 the pass `0x02EBF3FA` as 0³ and the saved byte `0x02EBF3FB` from `0x002DEBD0`⁴. The world tick's
 `0x0037C1A0` fills the tick record the same way: `0x02EBF3D8`⁵, `0x02EBF3D9`⁶, `0x02EBF3DA`⁷ and `0x02EBF3DB`⁸.
@@ -568,6 +580,10 @@ actor¹. `0x0037CE80` clears the context bit before the fill² and sets bit `0x8
 | ³ | `0x0037CEE7` |
 
 </details>
+
+The saved byte `+0x0B` is given back only by state 22, and without a compare. A run that ends another way, because the
+unit of `btlAtelSetUnit` is no longer ready or the slot's actor is gone, leaves `0x0215EF4E` at 1. A rebuild started
+while another runs saves that 1, and whichever reaches state 22 last decides the value.
 
 ### Dispose and recover
 

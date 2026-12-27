@@ -187,6 +187,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002ED6F0`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings) | is called by | [`0x003580C0`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs) |
+| [`0x002ED6F0`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings) | is called by | [`0x003580C0`](../Graphics/model-asset-list.md) (on model asset list) |
 
 </details>

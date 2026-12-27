@@ -184,6 +184,22 @@ y = b * x + a * y1
 | `1` | `exp(-w)` | `1 - a` |
 | `2` | `exp(w - pi)` | `1 - a` |
 
+Slot 2, `0x007D97F0(filter, id, value, seconds)`, takes two parameters. `0x400` starts the frequency ramp, with the
+value held between `0x01F41D28` and `0x01F41D24`; with 0 seconds `a` and `b` are set at once¹.
+`0x401` stores the mode, its fraction cut off, and sets them at once². With any other mode `a`
+and `b` stay as they were³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007D9826`-`0x007D9861` |
+| ² | `0x007D980E`-`0x007D9822` |
+| ³ | `0x007D9939`-`0x007D9950` |
+
+</details>
+
 `0x007D9530` builds it in mode 0 at 2,000 Hz. It stores `1 / device rate` at `0x01F41D20`, half the rate at `0x01F41D24`,
 that half divided by 2,400 at `0x01F41D28`, and minus the base-10 logarithm of their ratio at `0x01F41D2C`. `0x007D9600`
 puts back the base vtables of the voice's embedded filter when the voice is torn down¹.

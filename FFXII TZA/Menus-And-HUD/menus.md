@@ -155,6 +155,29 @@ delivery overwrites the first and still answers 1².
 
 </details>
 
+No request is kept for its poster. Game Over's id 11 can be replaced like any other before it is delivered, and a
+manager's unload request, `0x0026A5F0`, clears pending, id and parameter through `0x002E15D0` and then sets blocked¹. Neither touches the flags `0x0215F1AE` and `0x0215F1AF`, nor Game Over's posted and armed bits.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026A626`-`0x0026A635` |
+
+</details>
+
+`openfullscreenmenu_48d` does not look at the answer of its post: it sets blocked and clears `0x0215F1AE` in any case¹. After a refused post the script waits for the next menu that closes, whichever it is.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00346308`-`0x0034631C` |
+
+</details>
+
 | Poster | Posts |
 |---|---|
 | the input arbiter | id 2 on Triangle (`0x00253D78`); id 2 on Select and L3 with `0x21`, the location map (`0x00253EE6`, `0x00253F53`), or, once story flag `0x5E` is set, with `0x00264640(2)`, or 1 when that is 0 (`0x00253F2C`-`0x00253F44`) |
@@ -251,20 +274,20 @@ The drain `0x002E09A0` runs once per world tick:
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | While manager slot 0 is not ready, it throws the request away. | `0x002E0B8B`-`0x002E0BAA` |
+| 1 | While manager slot 0 is not ready, it throws the request away with its id and parameter. The drops of steps 2 and 5 clear only pending. None of them sets the flags of a closed menu. | `0x002E0B8B`-`0x002E0BAA` |
 | 2 | A pending id 2 is dropped when `0x0037B330` answers non-zero or availability bit `0x1` or `0x8` is set. | `0x002E0BC0`-`0x002E0C65` |
 | 3 | While one of the eight message window slots at `0x0215F200` holds a window with its byte `+0x38` or bit `0x1` of `+0x3E` set, or the request word `0x02092730` is non-zero and not 5, it keeps the request for a later tick. | `0x002E0C6C`-`0x002E0CC2` |
 | 4 | It then tests `0x00226BA0` and `0x0053DD10` for ids other than 12, 15, 17, 18 and 19, but `0x0053DD10` always answers 1, so this never holds a request. | `0x002E0CC9`-`0x002E0CF3` |
 | 5 | It calls the router and clears pending whether or not the router opened anything. | `0x002E0CFC`-`0x002E0D10` |
-| 6 | It always clears blocked. | `0x002E0D3E` |
+| 6 | It always clears blocked, also while it keeps a request, so another post can then replace that one. | `0x002E0D3E` |
 
 ### While a menu is open
 
-When the router opens a full-screen id, 2, 6, 8-11, 15-19 or 22¹, the drain sets action availability row 7 to
-`0x100203` and the main loop's mode to 4². Mode 4 captures the screen once and becomes mode 3,
-which waits each frame for the menu to close³. Then the loop returns to mode 2, sets the flags `0x0215F1AE` and
-`0x0215F1AF`⁴ and clears row 7⁵. While row 7 is set, the router refuses ids 1, 2, 3, 5 and
-14.
+When the router opens a full-screen id, 2, 6, 8-11, 15-19 or 22¹, the drain adds `0x100203` to action
+availability row 7 with an `or` and sets the main loop's mode to 4². Mode 4 captures the screen
+once and becomes mode 3, which waits each frame for the menu to close³. Then the loop returns to mode 2,
+sets the flags `0x0215F1AE` and `0x0215F1AF`⁴ and clears row 7⁵. While row 7 is set,
+the router refuses ids 1, 2, 3, 5 and 14.
 
 <details>
 <summary>Where in the code</summary>
@@ -372,7 +395,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002E1C20`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
+| [`0x002E1C20`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x00313A00`](../Controls-And-Input/action-availability.md) (on action availability) |
 
 </details>
 

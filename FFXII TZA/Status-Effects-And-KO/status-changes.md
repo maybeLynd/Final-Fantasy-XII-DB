@@ -77,8 +77,8 @@ and flags through². `0x0030E990` is used by:
 </details>
 
 - `0x0030E8F0`, for each of the 32 statuses with `flags | 0x200`¹;
-- the area initialisation `0x002342F0`, which removes X-Zone (31) with flags 0 from each of the 40
-  stats records at `[0x02EBF190] + 8`, `0x1C8` bytes apart²;
+- the area initialisation `0x002342F0`, which removes X-Zone (31) with flags 0 from each of the 40 stats records at
+  `[0x02EBF190] + 8`, `0x1C8` bytes apart²; it does not read the answers;
 - `0x00318A00` and `0x00318A90`, which pick `0x0030EAE0` or `0x0030E990` by a flag³. `setpartybattlestatus`⁴ reaches `0x00318A00` through `0x00473820`, which
   sets the flag to 1⁵, so it always calls the add `0x0030EAE0`.
 - `0x00318A00(index, status, flag)` answers -1 for an index byte above `0x27`, compared unsigned, and
@@ -397,19 +397,13 @@ control with `0x0023B040` (`0x00301063`-`0x003010C0`; [Party leader](../Party/pa
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 2 calls with 1 other topic</summary>
+<summary>Show the list</summary>
 
-**Scripts and script commands** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00347F80`](status-changes.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00473820`](status-changes.md) | is called by | [`0x00347F80`](status-changes.md) |
+- Script VM: `0x00347F80` calls `0x00267E10`; `0x00473820` is called by `0x00347F80`; `0x00267E10` is documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
 
 </details>
 

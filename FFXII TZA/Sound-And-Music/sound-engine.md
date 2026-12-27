@@ -87,7 +87,7 @@ The voice pass calls `0x007E0B60` once per 256-frame block for every live source
 | 4 | It builds the gain rows: for each source channel, eight output gains from the matrix at `+0x10C`, times the sample scale, which is 1/32767 for 16-bit input and 1.0 for float. | `0x01CB83E8`<br>`0x007E0CE1`-`0x007E0DA4` |
 | 5 | A negative start offset `+0xA0` is a start delay: the voice renders zeros and counts it up. | `0x007E0DA9`-`0x007E0E6F` |
 | 6 | It ramps the gain from the current `+0x104` to the target `+0x100` across the block. A step of exactly 1.0 copies samples; any other step resamples linearly. | `0x007E0E71`-`0x007E0EBE`<br>`0x007E0EDC` |
-| 7 | When a buffer runs out, it retires it and calls the producer's buffer callback, slot 1. That callback decodes and queues the next buffer, so decoding runs on the device thread. | `0x007E0F21`-`0x007E0F6A`<br>`0x007E0F70`-`0x007E0F99` |
+| 7 | When a buffer runs out, it retires it and calls the producer's buffer callback, slot 1. That callback decodes and queues the next buffer, so decoding runs on the device thread; when none is queued by then, the rest of the block is not cleared as a whole: only `4 x` the frames left, in bytes, are zeroed, an eighth of it. | `0x007E0F21`-`0x007E0F6A`<br>`0x007E0F70`-`0x007E0F99`<br>`0x007E1D5D`-`0x007E1D64`, `0x007E23D9`-`0x007E23EA` |
 | 8 | It runs each effect on the block. It then mixes into each send: a kind 1 destination through `0x007DFE30`, a kind 2 through `0x007E0550`. | `0x007E2418`-`0x007E2457`<br>`0x007E2462`-`0x007E2525` |
 
 A source voice queues at most two buffers. `0x007E0A40` refuses a third, and refuses a byte count that is not a whole
@@ -245,7 +245,7 @@ A `Voice` keeps its source voice at `+0x68` and a state at `+0x70`: 1 once open,
 | pitch | `0x007EE300` | clamps to 1/512-2 and sets the source voice's pitch (slot 7) |
 | low-pass | `0x007EDD20` | clamps to 0-1 and sets the `SimpleFilter`'s parameter `0x400` through `0x007D99A0` |
 | granular pitch | `0x007EDB60` | clamps to 0.5-512 on the voice's `GranularPitchShift` effect |
-| filter reset | `0x007EA9C0` | with a true flag sets the filter's parameter `0x400` to half the device rate (`0x007AED00`); stores the opposite flag at `+0x90` |
+| filter reset | `0x007EA9C0` | with a true flag, and only when the filter was bypassed, sets its parameter `0x400` to half the device rate (`0x007AED00`); stores the opposite flag at `+0x90` |
 | loop | `0x007EA920`, `0x007EBA90` | set the loop flag `+0x120`, and answer whether the material has a loop region and the flag is set |
 | effect value | `0x007EDB10` | sets a value of effect 1, 2 or 3 at `+0x108` |
 | sends | `0x007EDAF0`, `0x007EDE70`, `0x007EE470` | set a send level on the source voice (its slot 16); `0x007EE470` can scale the current one |
@@ -527,15 +527,39 @@ The device asks for each block through `0x007DF690`, which runs `0x007AF740` und
 |---|---|---|
 | 1 | With `[0x02EAD390]` = 1 every master buffer is zeroed and sent. |   |
 | 2 | Otherwise it runs the voice pass `0x007B0000`. |   |
-| 3 | For each master it copies the mix clamped to -1 to 1 when the device has eight channels, or folds it down through `0x007B0B80` otherwise; it resamples with `0x007B0390` when the device rate is not 48000. |   |
+| 3 | For each master it copies the mix clamped to -1 to 1 when the device has eight channels, or folds it down with the weights of `0x007B0B80` otherwise and clamps the sum; when the device rate is not 48000 it resamples and folds with `0x007B0390`, which clamps after each source channel it adds. | `0x007B0610`-`0x007B064F` |
 | 4 | It hands the block to the device, and updates a per-channel peak meter at `[0x02EAD378]`. | `0x007DF3F0` |
+
+`0x007B0B80(matrix, channels, outputs, scale)` fills the eight by eight weights. With q = 0.70710677¹, and
+every other weight 0:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x01CEBB88` |
+
+</details>
+
+| Outputs | Weights |
+|---:|---|
+| 8 | each channel to itself, 1 |
+| 6 | 0 to 3 to themselves, 1; 4 and 5 to themselves, q; 6 to 4 and 7 to 5, 1 |
+| 2 | 0 to 0 and 1 to 1, 1; 2 to both, q; 4 to 0 and 5 to 1, q x q; 6 to 0 and 7 to 1, q |
+| 1 | 0, 1 and 2, q; 6 and 7, q x q; 4 and 5, q x q x q |
+
+For one and two outputs channel 3 is left out. Any other count answers -1 and fills nothing.
 
 The two output ports are `WASAPI::AudioRenderer` objects at `0x02EAE0B8` and `0x02EAE0C0`, built by `0x007DDED0` (`0x007DD2B0`;
 `0x007DD360` stops and frees one) with two callbacks, `0x007DF690` and `0x007DF660`; the second runs the function the start-up
 block gives at `0x02EAE0A8` under the lock `0x02EAE0B0`.
 
-`0x007DDD60` and `0x007DDE20` give a port's channel count and rate. `0x007DD980` reads a device
-format: 16-bit PCM gives sample kind 2 and float gives 1. A renderer takes requests through a four-entry ring¹ and output blocks through another²; `0x007DD410` releases a `WASAPIDevice`'s interfaces.
+`0x007DDD60` and `0x007DDE20` give a port's channel count and rate. `0x007DD980` reads a device format: 16-bit PCM gives
+sample kind 2 and float gives 1. A renderer takes requests through a four-entry ring¹ and output blocks
+through another², four pairs of pointer and byte count from `+0x98`; a block that comes while four are
+waiting is dropped, and `0x007DF3F0` answers 0 all the same³; `0x007DD410` releases a
+`WASAPIDevice`'s interfaces.
 
 <details>
 <summary>Where in the code</summary>
@@ -544,6 +568,24 @@ format: 16-bit PCM gives sample kind 2 and float gives 1. A renderer takes reque
 |---|---|
 | ¹ | `0x007DDC20` |
 | ² | `0x007DF340` |
+| ³ | `0x007DF449`-`0x007DF45B`, `0x007DF4E3` |
+
+</details>
+
+`0x007DEC50(port, silent)` fills the device's free frames. It copies whole frames from the waiting blocks, and after
+each block it finishes it takes it off the ring and asks for the next one, which it can use in the same call¹. Frames it has nothing for are zeroed². With no block waiting at the
+start it hands the frames back as silent and asks for a block³; with `silent` set it only hands
+them back as silent⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007DEDE7`-`0x007DEE55` |
+| ² | `0x007DEE7A`-`0x007DEE87` |
+| ³ | `0x007DEEAF`-`0x007DEECB` |
+| ⁴ | `0x007DEC94`-`0x007DECCA` |
 
 </details>
 
@@ -695,7 +737,7 @@ a time.
 | `0x00` | `0x007AAA20`, then `0x007AA5B0` | stops each sound on the category's list whose slot `+0xC0` answer equals the category's `+0x60` (`ISound` slot `+0x10`) |
 | `0x01` | `0x007AAA20`, then `0x007AA680` | when the category's pause count `+0x64` is 0, pauses those sounds (slot `+0x18`) and keeps the value at `+0x68`; either way counts it up |
 | `0x02` | `0x007AAA20`, then `0x007AA3E0` | when the pause count is 1, resumes them (slot `+0x20`); either way counts it down, to no lower than 0 |
-| `0x03` | `0x007AAA20`, then `0x007AA570` | starts the ramp of entry n + 1 of the category's 48-byte array at `+0x38` (count `+0x78`) |
+| `0x03` | `0x007AAA20`, then `0x007AA570` | starts the ramp of entry n + 1 of the category's 48-byte array at `+0x38` (count `+0x78`); only the upper bound is tested (`0x007AA57A`-`0x007AA57E`) |
 | `0x04` | `0x007AAA20`, then `0x007AA550` | starts the ramp at the category's `+0x40` |
 | `0x05` | `0x007AAD90` | starts the global ramp at `0x01F403E0` |
 | `0x06` | `0x007AAC80` | starts the global ramp at `0x01F40410` |

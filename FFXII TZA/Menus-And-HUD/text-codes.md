@@ -185,6 +185,42 @@ The parsers `0x003FFAB0`, `0x003FFB00` and `0x003FFBC0` look their argument up t
 5-byte record `v & 0x1FF` of the table at `[0x02AEE870]` (`fontpack_it.bin` entry 2), counting from its byte 1, and
 record 0 when that is 0.
 
+The table holds 29 records, 0 to 28, each a byte 4 and four payload bytes; the rest of its 192 bytes is `0xFF`. A size
+or speed takes the first payload byte, and a colour takes all four, stored as alpha, blue, green, red¹. `{color:8094}` in the text lists is record `0x14`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003FFBFB`-`0x003FFC12` |
+
+</details>
+
+| Record | Payload | As a colour: red, green, blue |
+|---|---|---|
+| 0 | `7E 80 80 80` | 128, 128, 128 |
+| 1 | `80 00 00 00` | 0, 0, 0 |
+| 2 | `80 45 3D 80` | 128, 61, 69 |
+| 3, 8 | `80 76 7A 32` | 50, 122, 118 |
+| 4 | `80 80 50 40` | 64, 80, 128 |
+| 5 | `80 80 4A 77` | 119, 74, 128 |
+| 6 | `80 66 4A 80` | 128, 74, 102 |
+| 7 | `80 1A 5F 80` | 128, 95, 26 |
+| 9, 13 | `10 00 00 00` | the number 16 |
+| 10 | `18 00 00 00` | the number 24 |
+| 11, 12 | `20 00 00 00` | the number 32 |
+| 14 | `08 00 00 00` | the number 8 |
+| 15, 16, 27 | `00 00 00 00` | as a colour: back to the default |
+| 17, 18 | `7E 76 7A 32` | 50, 122, 118 |
+| 19 to 21 | `7E 1A 5F 80` | 128, 95, 26 |
+| 22 | `1A 00 00 00` | the number 26 |
+| 23, 24, 25 | `15`, `16`, `19` and zeros | the numbers 21, 22, 25; 48, 50, 56 in the `in`, `kr`, `cn` and `ch` packs |
+| 26 | `80 39 80 38` | 56, 128, 57 |
+| 28 | `7F 1A 5F 80` | 128, 95, 26 |
+
+The `us` and `it` packs have the same 29 records, and the other four differ from them only in 23 to 25.
+
 `0x003937C0(out, size, text)` copies at most `size` - 1 bytes of a string and a terminator: for a template that
 starts with `ex`¹ it stops at a zero two-byte unit and writes a two-byte terminator, otherwise it
 stops at a zero byte and writes one. The battle log's
@@ -596,15 +632,17 @@ the list at `slots + 0x88` (16-byte stride) to 1. Every other code does nothing.
 | `0F m` | with `typed`: a word row's singular, or for a count above 1 its plural (below) |
 | `0F n` | with `typed`: variant `k + 2` of a word row; for locale ids 1-6 and 9 (`0x00254A10` answers 0) its first letter is capitalised when no character has been copied before it; codes of `0x0F` and below do not count (`0x002B51B5`-`0x002B51BD`) |
 
-Any other unit is copied. A result that does not fit ends `out` at `size - 1` and returns `0xFFFF`¹.
-`0x002B58B0(row, k)` returns string `k` of a word row ([battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md)).
+Any other unit is copied. A result that fits returns its length less 1, so -1 for an empty one¹. One that does not fit ends `out` at `size - 1` and returns `0xFFFF`².
+`0x002B58B0(row, k)` returns string `k` of a word row ([battle text
+tables](../Game-Files-And-Data-Tables/battle-text-tables.md)).
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002B51C3` |
+| ¹ | `0x002B4BB0`-`0x002B4BB7` |
+| ² | `0x002B51C3` |
 
 </details>
 
@@ -693,8 +731,18 @@ at `0x0209C390`, rotating through `0x01E0C560`, and `0x0029CC70(out, id, n)` int
 100,000 is read with `0x002F9860`, a larger one with `0x002F9920(id - 100000)`. `0x0029CB80(id, arg)` does the same
 with the formatter `0x002B4090` instead; the magick and equipment description builders use it.
 
-`0x00365B50` returns the length written plus 2, or 0 when the template lacks the head or the result does not
-fit. Its callers include `0x0029FF60`, `0x002D66D0`, `0x002D7A90`, `0x00407450`, `0x00407720` and `0x0055BAC0`.
+`0x00365B50` returns the length written plus 2, or 0 when the template lacks the head or a copied unit does not fit.
+Only copied units are tested against the size: a number and the two closing zero bytes are written without a test¹. Its callers include `0x0029FF60`, `0x002D66D0`, `0x002D7A90`, `0x00407450`, `0x00407720`
+and `0x0055BAC0`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00365D10`-`0x00365D3B`, `0x00365D74` |
+
+</details>
 
 ### Description lines
 

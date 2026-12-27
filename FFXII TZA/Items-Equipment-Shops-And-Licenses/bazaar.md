@@ -384,7 +384,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x0031BAC0`](../Party/party-slots.md) (on party slots)<br>[`0x00326BB0`](../Party/party-data.md) (on party data) |
+| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x0031BAC0`](../Party/party-slots.md) (on party slots)<br>[`0x00326BB0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
 
 **Party** (explained on [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [party data](../Party/party-data.md), [party control modes](../Engine-Core/party-control-modes.md))
 
@@ -441,7 +441,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00280140`](bazaar.md) | calls | [`0x0032E4D0`](../Graphics/effect-file-loading.md) (on effect file loading) |
 | [`0x0032E4D0`](../Graphics/effect-file-loading.md) (on effect file loading) | is called by | [`0x003EADE0`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
 | [`0x0032E520`](../Graphics/effect-file-loading.md) (on effect file loading) | calls | [`0x0032E070`](../Saving-Loading-And-Settings/saving-and-loading-transaction.md) (on saving and loading transaction)<br>[`0x0046DFE0`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
-| [`0x0032E520`](../Graphics/effect-file-loading.md) (on effect file loading) | is called by | [`0x0024AC30`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
+| [`0x0032E520`](../Graphics/effect-file-loading.md) (on effect file loading) | is called by | [`0x0024AC30`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
 
 **World, areas and travel** (explained on [frame update order](../Engine-Core/frame-update-order.md), [loading a save](../Saving-Loading-And-Settings/loading-a-save.md), [script variables](../Scripts-And-Script-Commands/script-variables.md), [debug menu](../Engine-Core/debug-menu.md), [changing areas](../World-Areas-And-Travel/changing-areas.md), [game over](../World-Areas-And-Travel/game-over.md), [native limits](../Engine-Core/native-limits.md))
 

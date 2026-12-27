@@ -38,7 +38,7 @@ ten test the pointer for null and the other six are in the table.
 | `+0x6A0` | 8 | the spawn record for an enemy, null for a party member | [battle units](battle-units.md) |
 | `+0x6B0` | 4 | the command word: bit `0x2` a command issued and not yet committed | [action commit](../Battle-Actions/action-commit.md) |
 | `+0x6B4` | 1 | the action phase | [action phases](../Battle-Actions/action-phases.md) |
-| `+0x6B7`, `+0x6B8` | 2 | combo progress and its saved copy | [combos](../Battle-Actions/combos.md) |
+| `+0x6B7`, `+0x6B8` | 2 | extra hits of the running combo, and the hits of action `0x96` counted for the HUD | [combos](../Battle-Actions/combos.md) |
 | `+0x700` | 24 | the action block; `+0x708` the action context, `+0x710` the target focus handle, `+0x714` the action id | [action commit](../Battle-Actions/action-commit.md), [battle orders](../Battle-Actions/battle-orders.md) |
 | `+0x718` | 24 | the copy of the action block taken at commit | [action commit](../Battle-Actions/action-commit.md) |
 | `+0x730`, `+0x740` | 16 + 8 | the cancelled action's record, target and id | [action phases](../Battle-Actions/action-phases.md) |

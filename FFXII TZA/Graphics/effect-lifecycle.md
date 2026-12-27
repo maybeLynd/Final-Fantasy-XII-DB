@@ -58,114 +58,60 @@ stopped, and disappears when it ends or when the party leaves the area.
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 56 calls with 18 other topics</summary>
+<summary>Show the list</summary>
 
-**Characters and objects** (explained on [force fight mode](../Engine-Core/force-fight-mode.md), [actor lifecycle](../Characters-And-Objects/actor-lifecycle.md), [frame update order](../Engine-Core/frame-update-order.md), [startup constants](../Engine-Core/startup-constants.md), [event scenes](../Scripts-And-Script-Commands/event-scenes.md), [actor record](../Characters-And-Objects/actor-record.md), [actor managers](../Characters-And-Objects/actor-managers.md), [debug menu](../Engine-Core/debug-menu.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0024E910`](effect-lifecycle.md) | is called by | [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-| [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x0025B070`](../Characters-And-Objects/actor-lifecycle.md) Actor system: release manager records (on actor lifecycle)<br>[`0x00263660`](../Characters-And-Objects/actor-managers.md) (on actor managers)<br>[`0x002695A0`](../World-Areas-And-Travel/save-and-teleport-crystals.md) (on save and teleport crystals)<br>[`0x0037B230`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x003B6C20`](../Characters-And-Objects/actor-record.md) (on actor record)<br>[`0x003DDC20`](../Characters-And-Objects/actor-managers.md) (on actor managers)<br>[`0x003DE920`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-| [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x0025BFB0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x0032FCA0`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin manager resource set load (on ebp script container) |
-| [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x00263FF0`](effect-anchors-and-targets.md) (on effect anchors and targets) |
-
-**Sound and music** (explained on [effect anchors and targets](effect-anchors-and-targets.md), [music](../Sound-And-Music/music.md), [game over](../World-Areas-And-Travel/game-over.md), [force fight mode](../Engine-Core/force-fight-mode.md), [time stop and freeze](../Engine-Core/time-stop-and-freeze.md), [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md), [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) | is called by | [`0x003B99D0`](effect-anchors-and-targets.md) (on effect anchors and targets) |
-| [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x00360B50`](../Sound-And-Music/music.md) (on music)<br>[`0x00360DD0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003636A0`](../Sound-And-Music/map-sounds.md) (on map sounds) |
-| [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x002DF060`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x002DF0F0`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x002DF370`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00360D70`](../Sound-And-Music/music-table.md) (on music table)<br>[`0x00362850`](../Sound-And-Music/spatial-sound.md) (on spatial sound)<br>[`0x003633B0`](effect-file-loading.md) (on effect file loading)<br>[`0x003636A0`](../Sound-And-Music/map-sounds.md) (on map sounds)<br>[`0x00363750`](../Sound-And-Music/map-sounds.md) (on map sounds)<br>[`0x00363E40`](../Sound-And-Music/map-sounds.md) (on map sounds) |
-
-**Battle actions** (explained on [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002FCB60`](effects-on-actors-and-scripts.md) (on effects on actors and scripts) | calls | [`0x002FC3C0`](effect-element-runtime.md) (on effect element runtime) |
-
-**Engine core** (explained on [script screen effects](script-screen-effects.md), [native commands](../Scripts-And-Script-Commands/native-commands.md), [global state accessors](../Engine-Core/global-state-accessors.md), [game over](../World-Areas-And-Travel/game-over.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) | is called by | [`0x00265860`](effect-lifecycle.md)<br>[`0x00265880`](../Scripts-And-Script-Commands/native-commands.md) (on native commands) |
-| [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x00229EE0`](effect-lifecycle.md) |
-| [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x00229EE0`](effect-lifecycle.md)<br>[`0x00229EF0`](effect-file-loading.md) (on effect file loading) |
-| [`0x003A8AE0`](effect-lifecycle.md) | calls | [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) |
-
-**Controls and input** (explained on [vibration](../Controls-And-Input/vibration.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x0035B5D0`](../Controls-And-Input/vibration.md) (on vibration) |
-
-**Movement and pathfinding** (explained on [frame update order](../Engine-Core/frame-update-order.md), [time stop and freeze](../Engine-Core/time-stop-and-freeze.md), [doors gates and map changes](../World-Areas-And-Travel/doors-gates-and-map-changes.md), [heading speed to position delta](../Movement-And-Pathfinding/heading-speed-to-position-delta.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) | is called by | [`0x0025DF00`](../Characters-And-Objects/field-runtime.md) World actor: update runtime and script execution state (on field runtime) |
-| [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x0026A1D0`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata)<br>[`0x00379070`](../World-Areas-And-Travel/doors-gates-and-map-changes.md) (on doors gates and map changes)<br>[`0x003791C0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003792D0`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle)<br>[`0x003DAA20`](../Engine-Core/frame-update-order.md) (on frame update order) |
-| [`0x003A7360`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024C870`](effect-element-runtime.md) (on effect element runtime) |
-
-**Party** (explained on [player movement](../Movement-And-Pathfinding/player-movement.md), [actor managers](../Characters-And-Objects/actor-managers.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x00358B40`](../Movement-And-Pathfinding/player-movement.md) (on player movement)<br>[`0x00359200`](../Party/party-leader.md) (on party leader) |
-
-**Game files and data tables** (explained on [debug menu](../Engine-Core/debug-menu.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x0032E520`](effect-file-loading.md) (on effect file loading) |
-| [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x0032E520`](effect-file-loading.md) (on effect file loading) |
-
-**Saving, loading and settings** (explained on [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md), [game over](../World-Areas-And-Travel/game-over.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x002EF2B0`](../Saving-Loading-And-Settings/save-data-fields.md) (on save data fields) |
-| [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x002EF5F0`](../Rewards-EXP-Gil-And-Loot/gil.md) (on gil) |
-
-**Menus and HUD** (explained on [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x003A7050`](effect-lifecycle.md) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x003A7300`](effect-lifecycle.md) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x003A74F0`](effect-lifecycle.md) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
-
-**World, areas and travel** (explained on [doors gates and map changes](../World-Areas-And-Travel/doors-gates-and-map-changes.md), [ebp navigation icons](../EBP-Script-Files/ebp-navigation-icons.md), [ard area battle data](../Game-Files-And-Data-Tables/ard-area-battle-data.md), [game over](../World-Areas-And-Travel/game-over.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x00378230`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x003DFA50`](../EBP-Script-Files/ebp-navigation-icons.md) (on ebp navigation icons)<br>[`0x003EAA00`](../Characters-And-Objects/actor-lifecycle.md) (on actor lifecycle) |
-| [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x00331920`](../Saving-Loading-And-Settings/game-settings.md) (on game settings) |
+- Actor entity: `0x0024E910` is called by `0x002628B0`; `0x002628B0` calls `0x0025B070`, `0x00263660`, `0x002695A0`, `0x0037B230`,
+  `0x003B6C20`, `0x003DDC20`, `0x003DE920`; `0x002628B0` is called by `0x0025BFB0`, `0x0032FCA0`; `0x003601D0` calls `0x00263FF0`.
+- Actor entity: those functions are documented on [force fight mode](../Engine-Core/force-fight-mode.md),
+  [actor lifecycle](../Characters-And-Objects/actor-lifecycle.md),
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [startup constants](../Engine-Core/startup-constants.md).
+- Actor entity: and on [event scenes](../Scripts-And-Script-Commands/event-scenes.md),
+  [actor record](../Characters-And-Objects/actor-record.md), [actor managers](../Characters-And-Objects/actor-managers.md),
+  [debug menu](../Engine-Core/debug-menu.md).
+- Audio: `0x001EDDA0` is called by `0x003B99D0`; `0x002628B0` calls `0x00360B50`, `0x00360DD0`, `0x003636A0`; `0x003601D0` calls
+  `0x002DF060`, `0x002DF0F0`, `0x002DF370`, `0x00360D70`, `0x00362850`, `0x003633B0`, `0x003636A0`, `0x00363750`, `0x00363E40`.
+- Audio: those functions are documented on [effect anchors and targets](effect-anchors-and-targets.md),
+  [music](../Sound-And-Music/music.md), [game over](../World-Areas-And-Travel/game-over.md),
+  [force fight mode](../Engine-Core/force-fight-mode.md),
+  [time stop and freeze](../Engine-Core/time-stop-and-freeze.md).
+- Audio: and on [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md),
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Combat action: `0x002FCB60` calls `0x002FC3C0`; those functions are documented on
+  [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md).
+- Core runtime: `0x001EDDA0` is called by `0x00265860`, `0x00265880`; `0x0024B9B0` calls `0x001EDDA0`; `0x002628B0` calls
+  `0x00229EE0`; `0x003601D0` calls `0x00229EE0`, `0x00229EF0`; `0x003A8AE0` calls `0x001EDDA0`.
+- Core runtime: those functions are documented on [script screen effects](script-screen-effects.md),
+  [native commands](../Scripts-And-Script-Commands/native-commands.md),
+  [global state accessors](../Engine-Core/global-state-accessors.md),
+  [game over](../World-Areas-And-Travel/game-over.md).
+- Input: `0x002628B0` calls `0x0035B5D0`; those functions are documented on [vibration](../Controls-And-Input/vibration.md).
+- Movement: `0x001EDDA0` is called by `0x0025DF00`; `0x002628B0` calls `0x00263560`, `0x0026A1D0`, `0x00379070`, `0x003791C0`,
+  `0x003792D0`, `0x003DAA20`; `0x003A7360` calls `0x0024C6B0`, `0x0024C870`; `0x0025DF00`, `0x00263560` and `0x003DAA20` are
+  documented on [frame update order](../Engine-Core/frame-update-order.md).
+- Movement: `0x0026A1D0` is documented on [time stop and freeze](../Engine-Core/time-stop-and-freeze.md);
+  `0x00379070` is documented on [doors gates and map changes](../World-Areas-And-Travel/doors-gates-and-map-changes.md);
+  `0x0024C6B0` and `0x0024C870` are documented on
+  [heading speed to position delta](../Movement-And-Pathfinding/heading-speed-to-position-delta.md).
+- Party: `0x002628B0` calls `0x00358B40`, `0x00359200`; those functions are documented on
+  [player movement](../Movement-And-Pathfinding/player-movement.md),
+  [actor managers](../Characters-And-Objects/actor-managers.md).
+- Resource: `0x002628B0` calls `0x0032E520`; `0x003601D0` calls `0x0032E520`; those functions are documented on
+  [debug menu](../Engine-Core/debug-menu.md).
+- Save load settings: `0x002628B0` calls `0x002EF2B0`; `0x003601D0` calls `0x002EF5F0`; those functions are documented on
+  [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md),
+  [game over](../World-Areas-And-Travel/game-over.md).
+- UI: `0x001EDDA0` is called by `0x0024B9B0`; `0x003A7050` is called by `0x0024B9B0`; `0x003A7300` is called by `0x0024B9B0`;
+  `0x003A74F0` is called by `0x0024B9B0`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
+- World area: `0x002628B0` calls `0x00378230`, `0x003DFA50`, `0x003EAA00`; `0x003601D0` calls `0x00331920`.
+- World area: those functions are documented on
+  [doors gates and map changes](../World-Areas-And-Travel/doors-gates-and-map-changes.md),
+  [ebp navigation icons](../EBP-Script-Files/ebp-navigation-icons.md),
+  [ard area battle data](../Game-Files-And-Data-Tables/ard-area-battle-data.md),
+  [game over](../World-Areas-And-Travel/game-over.md).
 
 </details>

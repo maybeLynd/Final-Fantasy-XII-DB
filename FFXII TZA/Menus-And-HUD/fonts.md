@@ -649,11 +649,11 @@ number writer `0x002B3770`, the encoders `0x002B5AB0` and `0x002B5A20`, the text
 Two more lookups sit beside it: `0x0039C100()` returns entry `[0x02AEE894]` of the 26-entry table `0x02AEE898`, and
 `0x0039C120(n)` entry n - 1 with n clamped to 1-26; the battle menu's `0x0027E530` reads both.
 
-The font pack binder fills that table when the language test `0x00254A10` is false. For n = 1 to 26 it
-calls `0x0039C4A0(0)` and `0x002B58F0(buffer, 0x20, n, 0, 1, 0)`, takes the buffer's third byte less `0x20`
-as an index into the 8-byte entries that `0x0020E600` gives for the dword `+0x0C` of `0x0039C4A0`'s answer,
-and stores the entry's first dword under mask `0x01F00000`, shifted right 20, less 2, or 0 when that is
-negative. `0x02AEE894` takes the n of each value larger than every one before it, counting from 0¹.
+The font pack binder fills that table when the language test `0x00254A10` is false. For n = 1 to 26 it calls
+`0x0039C4A0(0)` and `0x002B58F0(buffer, 0x20, n, 0, 1, 0)`, takes the buffer's third byte less `0x20` as an index into the
+8-byte entries that `0x0020E600` gives for the dword `+0x0C` of `0x0039C4A0`'s answer, and stores the entry's first dword
+under mask `0x01F00000`, shifted right 20, less 2, or 0 when that is negative. `0x02AEE894` takes the n, 1 to 26, of
+each value larger than every one before it, starting from 0¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -661,6 +661,18 @@ negative. `0x02AEE894` takes the n of each value larger than every one before it
 | | Code |
 |---|---|
 | ¹ | `0x0039C2DF`-`0x0039C395` |
+
+</details>
+
+So `0x0039C100()`, which uses that n as an index from 0, returns the width of the letter after the widest one, and not
+the greatest width. The battle menu's target list places its letters with that value¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0027E530` |
 
 </details>
 

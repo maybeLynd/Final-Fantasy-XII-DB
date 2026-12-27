@@ -1050,9 +1050,10 @@ actors' halt class `0x16`; `0x022C3158` to `0x022C3178` after a crystal touch.
 
 ## Modding notes
 
-- A respawn has to intercept before `0x0035C7B0(0x0B, …)`: once the request byte is written the chain
-  runs to the title screen with no hook that reloads or revives. `0x002E1B10` refuses while
-  `0x0215F1A1` is set, which is the one latch on the post.
+- A respawn has to intercept before `0x0035C7B0(0x0B, …)`: once the request is delivered the chain runs to the title
+  screen with no hook that reloads or revives. Until then a later post can replace it, and a manager's unload request
+  drops it ([menus](../Menus-And-HUD/menus.md#the-mailbox)). `0x002E1B10` refuses while `0x0215F1A1` is set, which is the one
+  latch on the post.
 - Field `0x0C` is never a zone change on this path. A detour that watches `0x00314440` for the return
   to the title screen sees nothing; watch `0x003603E0` or `0x022CB72B` instead.
 - "Respawn at the last crystal" has no native field: the crystal-touch point is the verb handler

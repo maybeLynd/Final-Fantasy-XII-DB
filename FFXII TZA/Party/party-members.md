@@ -153,6 +153,18 @@ step 2 straight to step 6¹.
 
 </details>
 
+None of the answers of these adds is read, so an id the inventory refuses, or a count cut at its limit, does not stop
+the rest, and bit `0x8` is set all the same¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00316E90`-`0x00317034`, `0x0031707A` |
+
+</details>
+
 `0x00323540(record)` deactivates an active main character¹: each of the five equipment words
 leaves the equipped count and the inventory, and flag bit `0x10` is cleared. A guest's equipment is never counted, and
 the first-join items and gil are not taken back.
@@ -201,6 +213,30 @@ byte `+0x2C`, bits `0x18`, says when: 1 on the first activation only, 2 on every
 | 1 | It takes the two other active main characters with the highest levels, record `+0x1C2`: of the 40 records it skips the member itself, a record without bit `0x10`, one whose kind byte `+0x05` is not 0 and one whose row byte `+0x04` is above 6. | `0x00317540`-`0x003175B4`<br>`0x00317543`-`0x00317557` |
 | 2 | The level becomes their average level, at least 1, plus the row's byte `+0x2E`, through `0x0030C470`. The sum has no upper limit here; the level stops at 99, but a sum above 99 gives 99,999,999 EXP. | `0x00317600`-`0x0031762C` |
 | 3 | The LP at `+0x190` becomes the row's word `+0x44` plus their average LP, counting the licences they own, minus the cost of the licences the member owns; the result is kept between 0 and 99,999. | `0x003237C0`<br>`0x003175DF`, `0x00317614`-`0x00317652` |
+
+A later record takes a place only when its level is higher¹. Among members of the same level
+the choice changes the LP the joining member gets, not the level.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00317575`-`0x003175A5` |
+
+</details>
+
+A requested level above 99 stops at 99, but the experience is worked out from the request itself and becomes
+99,999,999¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0030C573`-`0x0030C586` |
+
+</details>
 
 With no other active main character, the level is 1 plus the row's byte. The shipped values are under Shipped
 data.
@@ -666,58 +702,24 @@ holds only the 0 its constructor `0x001CCB20` stores², so it reads the first po
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 8 calls with 6 other topics</summary>
+<summary>Show the list</summary>
 
-**Enemy AI and gambits** (explained on [glossary](../Engine-Core/glossary.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002367A0`](party-members.md) | is called by | [`0x00301AD0`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Ai order: evaluate target selector (on enemy order sets) |
-
-**Platform** (explained on [game application](../Engine-Core/game-application.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001CCB20`](party-members.md) | calls | [`0x005CC930`](../PhyreEngine/phyre-modules.md) (on phyre modules) |
-
-**Characters and objects** (explained on [actor record](../Characters-And-Objects/actor-record.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002E8FD0`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: refresh presentation visibility (on party during scenes) | is called by | [`0x00265B60`](../Characters-And-Objects/actor-record.md) (on actor record)<br>[`0x002E35B0`](../Menus-And-HUD/clan-primer.md) (on clan primer) |
-
-**Controls and input** (explained on [time stop and freeze](../Engine-Core/time-stop-and-freeze.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00263750`](../Graphics/model-asset-list.md) (on model asset list) | is called by | [`0x00226BE0`](../Scripts-And-Script-Commands/world-lock.md) (on world lock) |
-
-**Saving, loading and settings** (explained on [native limits](../Engine-Core/native-limits.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00236740`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) | is called by | [`0x00583D60`](../Saving-Loading-And-Settings/save-file-format.md) Save image: finalize header and checksum (on save file format) |
-
-**Menus and HUD** (explained on [action definition row](../Battle-Actions/action-definition-row.md), [target selection](../Battle-Actions/target-selection.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x0031EB20`](../Menus-And-HUD/battle-menu.md) Battle menu: build command entry list (on battle menu)<br>[`0x00322A80`](../Battle-Actions/target-selection.md) (on target selection) |
+- Combat AI: `0x002367A0` is called by `0x00301AD0`; those functions are documented on
+  [glossary](../Engine-Core/glossary.md).
+- Platform: `0x001CCB20` calls `0x005CC930`; those functions are documented on
+  [game application](../Engine-Core/game-application.md).
+- Actor entity: `0x002E8FD0` is called by `0x00265B60`, `0x002E35B0`; `0x00265B60` is documented on
+  [actor record](../Characters-And-Objects/actor-record.md).
+- Input: `0x00263750` is called by `0x00226BE0`; those functions are documented on
+  [time stop and freeze](../Engine-Core/time-stop-and-freeze.md).
+- Save load settings: `0x00236740` is called by `0x00583D60`; those functions are documented on
+  [native limits](../Engine-Core/native-limits.md).
+- UI: `0x00236820` is called by `0x0031EB20`, `0x00322A80`; those functions are documented on
+  [action definition row](../Battle-Actions/action-definition-row.md),
+  [target selection](../Battle-Actions/target-selection.md).
 
 </details>
 

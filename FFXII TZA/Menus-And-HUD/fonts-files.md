@@ -180,6 +180,18 @@ record's `+0x70` and x and y³; for any other text it builds the context with
 
 </details>
 
+For text that does not start with `ex` the twins differ in one thing. Both build a matrix T that moves by x and y and
+join it with the record's own matrix D through `0x00397910(a, b, out)`. `0x002D8690` passes T, D and `0x002D87D0` D, T¹, so the two place a scaled or turned record differently.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D8752`-`0x002D8775`, `0x002D8892`-`0x002D88B5` |
+
+</details>
+
 `0x002DD5D0` sets the context's face `+0x60` from `+0x64` as `0x002D8690` does¹. It also gives
 the context the record's dword `+0x60` at `+0x00`, its byte `+0x5C` at `+0x61` and its byte `+0x66` at `+0x63`², and the colour `rgb = (byte +0x90..+0x92 x s16 +0x5A) >> 7`, `a = (byte +0x93 x s16 +0x58) >> 7` at
 `+0x30`, kept at the record's `+0x94`³. It reads neither its x nor its y.
@@ -248,9 +260,10 @@ register, make a positive number⁵.
 
 </details>
 
-With such a field and a buffer of 32 bytes or less, `0x0029CC70` formats instead, with a 32-byte limit¹. A field not above 0, that is 0 or with bit `0x8000` of `+0x08` set, formats with `0x002B4090`². With no buffer the text goes to the next of the eight rotating buffers through `0x0029CC00`, or
-`0x0029CB80` for a field not above 0³. The node keeps
-the text at `+0x18` and `0x0020E620(p)` at `+0x20`⁴.
+With such a field and a buffer of 32 bytes or less, `0x0029CC70` formats instead, with a 32-byte limit¹. A
+field not above 0, that is 0 or with bit `0x8000` of `+0x08` set, formats with `0x002B4090`². With no buffer
+the text goes to the next of the eight rotating buffers through `0x0029CC00`, or `0x0029CB80` for a field not above 0³. The answers of these formatters are ignored. The node keeps the text at `+0x18` and
+`0x0020E620(p)` at `+0x20`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -572,126 +585,67 @@ loads it.
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 102 calls with 18 other topics</summary>
+<summary>Show the list</summary>
 
-**Characters and objects** (explained on [npc names](../Characters-And-Objects/npc-names.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0027E530`](battle-menu.md) (on battle menu) | calls | [`0x00272C80`](enemy-names-on-screen.md) (on enemy names on screen)<br>[`0x00272CB0`](enemy-names-on-screen.md) (on enemy names on screen) |
-
-**Sound and music** (explained on [audio manager](../Sound-And-Music/audio-manager.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00225690`](fonts-files.md) | is called by | [`0x00221F40`](fonts-files.md)<br>[`0x00222410`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x002238F0`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x00223FA0`](fonts-files.md)<br>[`0x002240B0`](fonts-files.md)<br>[`0x00224180`](fonts-files.md)<br>[`0x00224290`](fonts-files.md)<br>[`0x00224360`](fonts-files.md)<br>[`0x00224470`](../Sound-And-Music/audio-manager.md) (on audio manager) |
-
-**Engine core** (explained on [text drawing](text-drawing.md), [startup constants](../Engine-Core/startup-constants.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001E8580`](text-drawing.md) (on text drawing) | calls | [`0x001A1470`](../Graphics/gi-render-commands.md) (on gi render commands) |
-| [`0x00254A10`](text-string-tables.md) (on text string tables) | calls | [`0x00229E40`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences) |
-| [`0x002B0280`](text-drawing.md) (on text drawing) | calls | [`0x00229E40`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences) |
-
-**Platform** (explained on [phyre d3d11 device and resources](../PhyreEngine/phyre-d3d11-device-and-resources.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00225690`](fonts-files.md) | is called by | [`0x0061F200`](../PhyreEngine/phyre-d3d11-device-and-resources.md) (on phyre d3d11 device and resources)<br>[`0x0061F710`](../PhyreEngine/phyre-d3d11-device-and-resources.md) (on phyre d3d11 device and resources)<br>[`0x006209C0`](../PhyreEngine/phyre-d3d11-device-and-resources.md) (on phyre d3d11 device and resources)<br>[`0x006239C0`](../PhyreEngine/phyre-d3d11-device-and-resources.md) (on phyre d3d11 device and resources) |
-
-**Graphics** (explained on [message windows](message-windows.md), [handbook files](../Game-Files-And-Data-Tables/handbook-files.md), [tim2 images](../Game-Files-And-Data-Tables/tim2-images.md), [fonts](fonts.md), [fonts glyphs](fonts-glyphs.md), [text drawing](text-drawing.md), [menu lists](menu-lists.md), [battle numbers](battle-numbers.md), [hud](hud.md), [call signatures](../Engine-Core/call-signatures.md), [quest menu files](../Game-Files-And-Data-Tables/quest-menu-files.md), [graphics thread handshake](../Graphics/graphics-thread-handshake.md), [btm exfont bitmaps](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md), [bone trails](../Graphics/bone-trails.md), [ps2 cpu emulation](../Engine-Core/ps2-cpu-emulation.md), [debug menu](../Engine-Core/debug-menu.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0017FD30`](fonts-files.md) | is called by | [`0x002AAE40`](text-drawing.md) (on text drawing)<br>[`0x002B0280`](text-drawing.md) (on text drawing) |
-| [`0x001B4590`](fonts.md) (on fonts) | is called by | [`0x001B47A0`](fonts.md) (on fonts) |
-| [`0x001B4D70`](fonts.md) (on fonts) | calls | [`0x001FC060`](fonts-files.md)<br>[`0x001FDCC0`](fonts-files.md)<br>[`0x001FE020`](fonts.md) (on fonts)<br>[`0x001FE080`](fonts.md) (on fonts) |
-| [`0x001B58E0`](fonts-files.md) | calls | [`0x001FDE60`](fonts-files.md)<br>[`0x001FDF10`](fonts-files.md) |
-| [`0x001B6230`](fonts.md) (on fonts) | calls | [`0x001FDF10`](fonts-files.md) |
-| [`0x001B6510`](fonts.md) (on fonts) | calls | [`0x001B4590`](fonts.md) (on fonts) |
-| [`0x001E7F90`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) | is called by | [`0x001B4590`](fonts.md) (on fonts) |
-| [`0x001FDD60`](aerodrome-airship-dialogue.md) (on aerodrome airship dialogue) | is called by | [`0x001B4590`](fonts.md) (on fonts) |
-| [`0x00213560`](fonts-files.md) | is called by | [`0x001E8580`](text-drawing.md) (on text drawing) |
-| [`0x00225690`](fonts-files.md) | is called by | [`0x001E8070`](fonts.md) (on fonts) |
-| [`0x00254A10`](text-string-tables.md) (on text string tables) | is called by | [`0x002B0280`](text-drawing.md) (on text drawing)<br>[`0x002D2DB0`](widgets.md) (on widgets) |
-| [`0x002AC2F0`](text-drawing.md) (on text drawing) | is called by | [`0x002AAE40`](text-drawing.md) (on text drawing) |
-| [`0x002B0280`](text-drawing.md) (on text drawing) | calls | [`0x003A1DB0`](../Graphics/authored-presentation-commands.md) Render command: submit current buffer and swap (on authored presentation commands) |
-| [`0x002B0280`](text-drawing.md) (on text drawing) | is called by | [`0x003F1530`](hud.md) (on hud) |
-| [`0x002B3400`](fonts-files.md) | is called by | [`0x0035C160`](hud.md) (on hud) |
-| [`0x002D8650`](fonts-files.md) | is called by | [`0x0035C160`](hud.md) (on hud) |
-| [`0x002D8690`](fonts-files.md) | calls | [`0x002B0280`](text-drawing.md) (on text drawing)<br>[`0x003649A0`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) |
-| [`0x002D87D0`](fonts-files.md) | calls | [`0x002B0280`](text-drawing.md) (on text drawing)<br>[`0x003649A0`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) |
-| [`0x002DD5D0`](fonts-files.md) | calls | [`0x003649A0`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) |
-| [`0x002DD680`](fonts-files.md) | calls | [`0x002B0280`](text-drawing.md) (on text drawing) |
-| [`0x002F9920`](clan-primer-entries.md) (on clan primer entries) | is called by | [`0x0037E5B0`](../Game-Files-And-Data-Tables/quest-menu-files.md) (on quest menu files)<br>[`0x0037E8D0`](../Game-Files-And-Data-Tables/quest-menu-files.md) (on quest menu files) |
-| [`0x00364530`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) | calls | [`0x00366110`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) |
-| [`0x003649A0`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) | calls | [`0x003A1DB0`](../Graphics/authored-presentation-commands.md) Render command: submit current buffer and swap (on authored presentation commands)<br>[`0x003A2020`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake)<br>[`0x003A2090`](../Graphics/legacy-ps2-gs-layer.md) (on legacy ps2 gs layer) |
-| [`0x003649A0`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) | is called by | [`0x0053E0B0`](staff-roll.md) (on staff roll) |
-| [`0x003659F0`](fonts-files.md) | is called by | [`0x0053E0B0`](staff-roll.md) (on staff roll) |
-| [`0x00365B20`](fonts-files.md) | is called by | [`0x004213E0`](../Graphics/bone-trails.md) (on bone trails) |
-| [`0x0039C4A0`](fonts-files.md) | is called by | [`0x002AAE40`](text-drawing.md) (on text drawing)<br>[`0x002B0280`](text-drawing.md) (on text drawing) |
-| [`0x0053E0B0`](staff-roll.md) (on staff roll) | calls | [`0x003649A0`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) |
-| [`0x0055BAC0`](license-board-screen.md) (on license board screen) | calls | [`0x002DB080`](menu-sprites.md) (on menu sprites) |
-| [`0x005C5310`](fonts-files.md) | is called by | [`0x001CD0E0`](../Engine-Core/graphics-settings.md) (on graphics settings) |
-| [`0x0079E3C0`](fonts-files.md) | is called by | [`0x001E8070`](fonts.md) (on fonts) |
-
-**Game files and data tables** (explained on [fonts](fonts.md), [fonts expansion lists](fonts-expansion-lists.md), [file path resolution](../Game-Files-And-Data-Tables/file-path-resolution.md), [fonts kerning](fonts-kerning.md), [async load manager](../Game-Files-And-Data-Tables/async-load-manager.md), [fonts glyphs](fonts-glyphs.md), [prefetch manifests](../Game-Files-And-Data-Tables/prefetch-manifests.md), [startup constants](../Engine-Core/startup-constants.md), [resource ownership and disposal](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001B44A0`](fonts.md) (on fonts) | calls | [`0x001B53F0`](fonts.md) (on fonts) |
-| [`0x001B4930`](fonts.md) (on fonts) | is called by | [`0x001B5140`](fonts.md) (on fonts) |
-| [`0x001B4C00`](fonts-expansion-lists.md) (on fonts expansion lists) | is called by | [`0x001B6030`](fonts-expansion-lists.md) (on fonts expansion lists) |
-| [`0x001B4D70`](fonts.md) (on fonts) | calls | [`0x001B5480`](fonts-files.md)<br>[`0x001B5750`](fonts-files.md)<br>[`0x001B58E0`](fonts-files.md)<br>[`0x0020B5F0`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution) |
-| [`0x001B4D70`](fonts.md) (on fonts) | is called by | [`0x001B5FE0`](fonts-files.md) |
-| [`0x001B5230`](fonts-kerning.md) (on fonts kerning) | is called by | [`0x001B6080`](fonts.md) (on fonts) |
-| [`0x001B5480`](fonts-files.md) | calls | [`0x001A0A90`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A0BB0`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A1220`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager) |
-| [`0x001B5480`](fonts-files.md) | is called by | [`0x001B4D70`](fonts.md) (on fonts) |
-| [`0x001B5610`](fonts-files.md) | calls | [`0x001A0A90`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A0BB0`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A1220`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager) |
-| [`0x001B5610`](fonts-files.md) | is called by | [`0x001B5140`](fonts.md) (on fonts) |
-| [`0x001B5750`](fonts-files.md) | calls | [`0x001A0A90`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A0BB0`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A1220`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager) |
-| [`0x001B5750`](fonts-files.md) | is called by | [`0x001B4D70`](fonts.md) (on fonts) |
-| [`0x001B58E0`](fonts-files.md) | calls | [`0x001A0A90`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A0BB0`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A1220`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager) |
-| [`0x001B58E0`](fonts-files.md) | is called by | [`0x001B4D70`](fonts.md) (on fonts) |
-| [`0x001EA3C0`](fonts-files.md) | calls | [`0x00796350`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests) |
-| [`0x001FC060`](fonts-files.md) | is called by | [`0x001B4D70`](fonts.md) (on fonts) |
-| [`0x001FDCC0`](fonts-files.md) | is called by | [`0x001B4D70`](fonts.md) (on fonts) |
-| [`0x001FDE60`](fonts-files.md) | is called by | [`0x001B58E0`](fonts-files.md)<br>[`0x001B6110`](fonts.md) (on fonts) |
-| [`0x001FDF10`](fonts-files.md) | is called by | [`0x001B58E0`](fonts-files.md)<br>[`0x001B6230`](fonts.md) (on fonts) |
-| [`0x00213560`](fonts-files.md) | is called by | [`0x001B6230`](fonts.md) (on fonts) |
-| [`0x00365810`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) | calls | [`0x0032E400`](../Graphics/effect-file-list.md) (on effect file list)<br>[`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) |
-| [`0x006B5C70`](fonts-files.md) | is called by | [`0x004096F0`](../Graphics/model-files-cm-ca.md) (on model files cm ca)<br>[`0x00409960`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00409A60`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
-
-**Saving, loading and settings** (explained on [standard file formats](../Game-Files-And-Data-Tables/standard-file-formats.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00254A10`](text-string-tables.md) (on text string tables) | is called by | [`0x005832B0`](../Game-Files-And-Data-Tables/standard-file-formats.md) (on standard file formats) |
-
-**World, areas and travel** (explained on [menu map files](../Game-Files-And-Data-Tables/menu-map-files.md), [handbook files](../Game-Files-And-Data-Tables/handbook-files.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002F9920`](clan-primer-entries.md) (on clan primer entries) | is called by | [`0x003C0450`](../Game-Files-And-Data-Tables/menu-map-files.md) (on menu map files)<br>[`0x00576A50`](../Game-Files-And-Data-Tables/handbook-files.md) (on handbook files) |
+- Actor entity: `0x0027E530` calls `0x00272C80`, `0x00272CB0`; those functions are documented on
+  [npc names](../Characters-And-Objects/npc-names.md).
+- Audio: `0x00225690` is called by `0x00221F40`, `0x00222410`, `0x002238F0`, `0x00223FA0`, `0x002240B0`, `0x00224180`, `0x00224290`,
+  `0x00224360`, `0x00224470`; `0x00221F40`, `0x00222410`, `0x002238F0`, `0x002240B0`, `0x00224290` and `0x00224470` are documented on
+  [audio manager](../Sound-And-Music/audio-manager.md).
+- Core runtime: `0x001E8580` calls `0x001A1470`; `0x00254A10` calls `0x00229E40`; `0x002B0280` calls `0x00229E40`; those functions
+  are documented on [text drawing](text-drawing.md),
+  [startup constants](../Engine-Core/startup-constants.md).
+- Platform: `0x00225690` is called by `0x0061F200`, `0x0061F710`, `0x006209C0`, `0x006239C0`; those functions are documented on
+  [phyre d3d11 device and resources](../PhyreEngine/phyre-d3d11-device-and-resources.md).
+- Presentation: `0x0017FD30` is called by `0x002AAE40`, `0x002B0280`; `0x001B4590` is called by `0x001B47A0`; `0x001B4D70` calls
+  `0x001FC060`, `0x001FDCC0`, `0x001FE020`, `0x001FE080`; `0x001B58E0` calls `0x001FDE60`, `0x001FDF10`; `0x001B6230` calls
+  `0x001FDF10`; `0x001B6510` calls `0x001B4590`; `0x001E7F90` is called by `0x001B4590`; `0x001FDD60` is called by `0x001B4590`;
+  `0x00213560` is called by `0x001E8580`.
+- Presentation: `0x00225690` is called by `0x001E8070`; `0x00254A10` is called by `0x002B0280`, `0x002D2DB0`; `0x002AC2F0` is
+  called by `0x002AAE40`; `0x002B0280` calls `0x003A1DB0`; `0x002B0280` is called by `0x003F1530`; `0x002B3400` is called by
+  `0x0035C160`; `0x002D8650` is called by `0x0035C160`; `0x002D8690` calls `0x002B0280`, `0x003649A0`; `0x002D87D0` calls
+  `0x002B0280`, `0x003649A0`; `0x002DD5D0` calls `0x003649A0`.
+- Presentation: `0x002DD680` calls `0x002B0280`; `0x002F9920` is called by `0x0037E5B0`, `0x0037E8D0`; `0x00364530` calls
+  `0x00366110`; `0x003649A0` calls `0x003A1DB0`, `0x003A2020`, `0x003A2090`; `0x003649A0` is called by `0x0053E0B0`; `0x003659F0` is
+  called by `0x0053E0B0`; `0x00365B20` is called by `0x004213E0`; `0x0039C4A0` is called by `0x002AAE40`, `0x002B0280`; `0x0053E0B0`
+  calls `0x003649A0`; `0x0055BAC0` calls `0x002DB080`.
+- Presentation: `0x005C5310` is called by `0x001CD0E0`; `0x0079E3C0` is called by `0x001E8070`.
+- Presentation: those functions are documented on [message windows](message-windows.md),
+  [handbook files](../Game-Files-And-Data-Tables/handbook-files.md),
+  [tim2 images](../Game-Files-And-Data-Tables/tim2-images.md), [fonts](fonts.md), [fonts glyphs](fonts-glyphs.md),
+  [text drawing](text-drawing.md), [menu lists](menu-lists.md).
+- Presentation: and on [battle numbers](battle-numbers.md), [hud](hud.md),
+  [call signatures](../Engine-Core/call-signatures.md),
+  [quest menu files](../Game-Files-And-Data-Tables/quest-menu-files.md),
+  [graphics thread handshake](../Graphics/graphics-thread-handshake.md).
+- Presentation: and on [btm exfont bitmaps](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md),
+  [bone trails](../Graphics/bone-trails.md),
+  [ps2 cpu emulation](../Engine-Core/ps2-cpu-emulation.md),
+  [debug menu](../Engine-Core/debug-menu.md).
+- Resource: `0x001B44A0` calls `0x001B53F0`; `0x001B4930` is called by `0x001B5140`; `0x001B4C00` is called by `0x001B6030`;
+  `0x001B4D70` calls `0x001B5480`, `0x001B5750`, `0x001B58E0`, `0x0020B5F0`; `0x001B4D70` is called by `0x001B5FE0`; `0x001B5230` is
+  called by `0x001B6080`; `0x001B5480` calls `0x001A0A90`, `0x001A0BB0`, `0x001A1220`; `0x001B5480` is called by `0x001B4D70`;
+  `0x001B5610` calls `0x001A0A90`, `0x001A0BB0`, `0x001A1220`.
+- Resource: `0x001B5610` is called by `0x001B5140`; `0x001B5750` calls `0x001A0A90`, `0x001A0BB0`, `0x001A1220`; `0x001B5750` is
+  called by `0x001B4D70`; `0x001B58E0` calls `0x001A0A90`, `0x001A0BB0`, `0x001A1220`; `0x001B58E0` is called by `0x001B4D70`;
+  `0x001EA3C0` calls `0x00796350`; `0x001FC060` is called by `0x001B4D70`; `0x001FDCC0` is called by `0x001B4D70`; `0x001FDE60` is
+  called by `0x001B58E0`, `0x001B6110`.
+- Resource: `0x001FDF10` is called by `0x001B58E0`, `0x001B6230`; `0x00213560` is called by `0x001B6230`; `0x00365810` calls
+  `0x0032E400`, `0x0032E620`; `0x006B5C70` is called by `0x004096F0`, `0x00409960`, `0x00409A60`.
+- Resource: those functions are documented on [fonts](fonts.md), [fonts expansion lists](fonts-expansion-lists.md),
+  [file path resolution](../Game-Files-And-Data-Tables/file-path-resolution.md),
+  [fonts kerning](fonts-kerning.md), [async load manager](../Game-Files-And-Data-Tables/async-load-manager.md),
+  [fonts glyphs](fonts-glyphs.md).
+- Resource: and on [prefetch manifests](../Game-Files-And-Data-Tables/prefetch-manifests.md),
+  [startup constants](../Engine-Core/startup-constants.md),
+  [resource ownership and disposal](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md).
+- Save load settings: `0x00254A10` is called by `0x005832B0`; those functions are documented on
+  [standard file formats](../Game-Files-And-Data-Tables/standard-file-formats.md).
+- World area: `0x002F9920` is called by `0x003C0450`, `0x00576A50`; those functions are documented on
+  [menu map files](../Game-Files-And-Data-Tables/menu-map-files.md),
+  [handbook files](../Game-Files-And-Data-Tables/handbook-files.md).
 
 </details>

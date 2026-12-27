@@ -390,8 +390,10 @@ fails:
 - `0x15`¹, with operand `+4` at 0, waits until `0x004231E0(record)` is non-zero.
 - `0x16`², with operand `+4` at 0, waits the same way and then calls `0x00424040(record)` unless
   `0x00423190(record)` is non-zero.
-- `0x20`³ calls `0x0046CC20(record, operand +4)`.
-- `0x28`⁴ calls `0x003B3C00(dword +0x288 of the record, operand +4)` unless that dword is -1.
+- `0x20`³ calls `0x0046CC20(record, operand +4)`: operand 1 to 3 plays the actor's group 2 voice variant 0
+  to 2, 4 and 5 variant 6 and 7, any other value nothing. The voice plays centred at full volume through
+  `0x003A0E20(id, 0x40, 0x7F)`, past the actor's sound emitter⁴.
+- `0x28`⁵ calls `0x003B3C00(dword +0x288 of the record, operand +4)` unless that dword is -1.
 
 <details>
 <summary>Where in the code</summary>
@@ -401,7 +403,8 @@ fails:
 | ¹ | `0x003B8D80` |
 | ² | `0x003B8DCB` |
 | ³ | `0x003B9172` |
-| ⁴ | `0x003B936B` |
+| ⁴ | `0x0046CC24`-`0x0046CC62` |
+| ⁵ | `0x003B936B` |
 
 </details>
 

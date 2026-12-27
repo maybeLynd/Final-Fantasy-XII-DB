@@ -615,7 +615,7 @@ declares 49 rows of 8 bytes; each row's id is a movie code of path kind `0x1C` (
 Every row whose movie is missing has its seven fade bytes zero (its first byte is still the row's id); ids 0 (`OPN`) and 32 (`WAR`) ship and take no
 scheduled fade.
 
-In the decompiled `us` scripts (1,114 files), counting every call:
+In the `us` scripts (1,114 files), counting every call:
 
 | Fact | Value |
 |---|---|

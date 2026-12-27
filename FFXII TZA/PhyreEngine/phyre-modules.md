@@ -788,43 +788,20 @@ stores 0.
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 12 calls with 4 other topics</summary>
+<summary>Show the list</summary>
 
-**Sound and music** (explained on [audio manager](../Sound-And-Music/audio-manager.md), [sound engine](../Sound-And-Music/sound-engine.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00584740`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation) | is called by | [`0x002125A0`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x00225C40`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x006794D0`](../Sound-And-Music/sound-engine.md) (on sound engine) |
-| [`0x005CC930`](phyre-modules.md) | is called by | [`0x00223190`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00224570`](../Sound-And-Music/audio-manager.md) (on audio manager) |
-
-**Engine core** (explained on [game application](../Engine-Core/game-application.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x005CC930`](phyre-modules.md) | is called by | [`0x001E03F0`](../Engine-Core/game-application.md) (on game application) |
-
-**Controls and input** (explained on [controllers](../Controls-And-Input/controllers.md), [phyre application](phyre-application.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00584740`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation) | is called by | [`0x007973D0`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x00797460`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x00797690`](../Controls-And-Input/controllers.md) (on controllers) |
-| [`0x005CC930`](phyre-modules.md) | is called by | [`0x00196480`](../Engine-Core/identifier-spaces.md) (on identifier spaces)<br>[`0x0079D920`](phyre-application.md) (on phyre application) |
-
-**Saving, loading and settings** (explained on [screen mode and aspect](../Graphics/screen-mode-and-aspect.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001DDBA0`](phyre-modules.md) | calls | [`0x001DFD40`](../Saving-Loading-And-Settings/game-settings.md) (on game settings) |
+- Audio: `0x00584740` is called by `0x002125A0`, `0x00225C40`, `0x006794D0`; `0x005CC930` is called by `0x00223190`, `0x00224570`;
+  those functions are documented on [game application](../Engine-Core/game-application.md), [audio
+  manager](../Sound-And-Music/audio-manager.md), [sound engine](../Sound-And-Music/sound-engine.md).
+- Core runtime: `0x005CC930` is called by `0x001E03F0`; those functions are documented on
+  [game application](../Engine-Core/game-application.md).
+- Input: `0x00584740` is called by `0x007973D0`, `0x00797460`, `0x00797690`; `0x005CC930` is called by `0x00196480`, `0x0079D920`;
+  `0x007973D0`, `0x00797460` and `0x00797690` are documented on [controllers](../Controls-And-Input/controllers.md); `0x0079D920` is
+  documented on [phyre application](phyre-application.md).
+- Save load settings: `0x001DDBA0` calls `0x001DFD40`; those functions are documented on
+  [screen mode and aspect](../Graphics/screen-mode-and-aspect.md).
 
 </details>

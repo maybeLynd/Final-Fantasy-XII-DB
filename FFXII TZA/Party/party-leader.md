@@ -93,6 +93,18 @@ follows the new one from the frame of the commit.
 
 </details>
 
+The commit stores the new handle before it looks for the actor¹, so a handle that no longer
+names an actor becomes the leader all the same, and the old one does not come back.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00358C2F`-`0x00358C49` |
+
+</details>
+
 ### Who asks for a new leader
 
 Three functions call `0x003594B0`:

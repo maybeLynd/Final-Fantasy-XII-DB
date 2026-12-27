@@ -28,6 +28,21 @@ text is flushed.
 | 5 | Each vertex carries two colours: the glyph colour from the palette's `+0x14`-`+0x20` and the border colour from `+0x04`-`+0x10`. Each red, green and blue is `palette channel x (c / 128) / 255`, with `c` the record's integer at `+0x5C`, `+0x6C` or `+0x7C` plus 4 x corner.<br>• The border alpha is `+0x10 / 128`; the glyph alpha is `+0x20 / 128`, times `[record +0x8C + 4 x corner] / 128` and the corner factor below unless the line's byte `+0x2348` is set (`0x001E81AA`-`0x001E834D`, 1/128 at `0x008C5B34`, 255.0 at `0x008C5B40`). |   |
 | 6 | The vertices go into the open batch of the current font. `0x001E9D20` picks that batch from the font id, one batch per font in each of two groups of 32. The line's box and origin are widened to cover the glyph. | `0x001E8361`-`0x001E838C`<br>`0x001E9E26`-`0x001E9E46` |
 
+The loop prepares the colour of each glyph. With the context's float `+0x40` at 0 it takes 8 from red, green and blue,
+not below 0; otherwise it leaves them¹. The alpha is the context's byte `+0x33` while the
+painter's `+0x10DC` is above 0. After that it is multiplied by the painter's `+0x10E4` and limited to 0-128, and
+`+0x10E4` goes down by the context's `+0x50` with each glyph².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002AA293`-`0x002AA2F4` |
+| ² | `0x002AA05C`-`0x002AA09C` |
+
+</details>
+
 The palette entries are named `fontclut_%d`¹. When a language's font folder is chosen²,
 `0x001E98A0` loads every entry from 0 to 27 that is not loaded yet through the reader `0x001C5F20`.
 
@@ -482,8 +497,8 @@ Menu code measures a string without drawing it:
   when it is above 0.
   - The two results of `0x002B3050` are signed 16-bit values; with a scale above 0 each is converted to float,
     multiplied and cut toward zero, `w = (int)(w16 * scale)`³, and with a scale of 0 or less
-    they are stored sign-extended and unscaled⁴; `0x0029CD90` first adds `n` for every character
-   ⁵.
+    they are stored sign-extended and unscaled⁴; `0x0029CD90` first adds `n` for every unit
+    `0x002B4540` counts, in 16 bits⁵.
 - `0x002B3E30(line)`, called from the line layout `0x002AF340`, closes a measured line: it adds the line's height to the
   total, keeps the widest line, and resets the line's values.
 - `0x002B3E90(context, text)` measures `text` with `0x002AF340` under the terminator `0x00916544` and moves the context's
@@ -498,7 +513,7 @@ Menu code measures a string without drawing it:
 | ² | `0x002B313F` |
 | ³ | `0x0029CD36`-`0x0029CD60` |
 | ⁴ | `0x0029CD6D`-`0x0029CD7E` |
-| ⁵ | `0x002B4540` |
+| ⁵ | `0x0029CDC3`-`0x0029CDD9` |
 
 </details>
 
@@ -626,7 +641,9 @@ the alternate font (bit `0x800` of `+0x44`), otherwise `0x0017F8A0` and `0x0017F
 opens a font's batch with `0x002AB820(font, group)`, which calls `0x001E9D20` through `0x0017FD30` with the painter
 `[0x0209D480]` and keeps the pair at `0x0209CC30` and `0x0209CC34`.
 
-`0x001E9D20(display, font, group, line)` keeps the open font while the pair is the one at `+0x18`, `+0x1C`¹. Otherwise it looks the pair up in the display's map at `+0xF38`²,
+`0x001E9D20(display, font, group, line)` keeps the open font while there is one, the pair is the one at `+0x18`,
+`+0x1C`, and the byte `+0x2379` is clear¹; it then does not look at the map, so a changed or
+removed entry has no effect. Otherwise it looks the pair up in the display's map at `+0xF38`²,
 whose record holds the font id at `+0x04`, finds the font with `0x001B51C0` on the font manager `[0x01F81200]`³ and stores it as the current font `+0x00`.
 
 <details>
@@ -868,7 +885,7 @@ terminator at `+0x10C8` and clears `+0x10D8`, `+0x10FC`-`+0x10FF`, the column ma
 | `+0x20` | `f32` | firstAlpha | `0x001E84F9` |
 | `+0x24` | `f32` | latestAlpha | `0x001E8523` |
 | `+0x28` | `u8` | offscreen | set by begin `0x001E99AA` |
-| `+0x29` | `u8` | firstPending | 1 from the begin call (`0x001E99AE`); the line's first glyph clears it and sets `firstAlpha` from its alpha (`0x001E84C6`-`0x001E84F9`) |
+| `+0x29` | `u8` | firstPending | 1 from the begin call (`0x001E99AE`); the line's first glyph clears it and sets `firstAlpha` from its first corner's alpha / 128 times the first corner factor (`0x001E84C6`-`0x001E84F9`) |
 
 </details>
 

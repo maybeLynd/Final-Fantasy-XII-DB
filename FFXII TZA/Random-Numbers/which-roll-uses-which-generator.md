@@ -95,6 +95,18 @@ its three steps. Every draw, inline or not, advances the same word.
 | `0x003FBE90` | the loot pickup object's initialiser, 6 sites |
 | `0x00177850`, `0x001A7770`, `0x00866200`, `0x00336E40`, `0x0033DB60`, `0x00337D90`, `0x0029F130`, `0x002FA1A0`, `0x00384B10`, `0x004225A0`, `0x00530E40`, `0x0055B3F0`, `0x007D0260`, `0x007E6DD0`, `0x007E7E00`, `0x007E5160`, `0x007E5E80`, `0x007E65B0`, `0x007E6620`, `0x007F3E30` | the other twenty callers |
 
+Cancelling an action also draws from this generator: the action reset `0x003105D0` ends in `0x0033C9B0`, which runs
+`0x0033E1F0`. That takes two numbers, or three for a unit whose class row gives movement mode 2¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0033E21C`-`0x0033E2BC` |
+
+</details>
+
 ### Rolls on the presentation generator
 
 `0x003D8E50` (220 call sites in 49 functions, all between `0x003D8190` and `0x0054E040`) and `0x004005E0`

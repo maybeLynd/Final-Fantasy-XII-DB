@@ -160,9 +160,60 @@ byte `+0x02` is 0:
 
 </details>
 
-The apply works on the linked bones' pose matrices: `0x0040DBB0` loads bone `+0x80` into the VU0 register bank¹ and computes the sway from it. It writes the result back to bone `+0x80` and a second matrix to the
-bone's skinning slot, the address in `+0x284`². The weighted apply
-`0x0040B780` writes the same two places.
+#### How the three stages compute
+
+`0x0040FF30` makes the wind and the waves. For each chain it takes the global phase `P` (`+0x20`), amplitude `A`
+(`+0x28`) and the preset's words `B = [0x02CA4388]` and `K = [0x02CA438C]`; `u` is the wind direction, `t` its tangent and
+`x` the chain's own offset:
+
+```python
+f = K * x + P;   g = sin(f);   if ([0x02CA4394] == 2) g = g < 0 ? -1 : 1;
+wind = u * (g * A + B) + t * (0.2 * B * sin(2 * f));
+```
+
+This global wind is 0 while the byte `[0x02CA4390]` is 0 or bit `0x8` of the record's `+0x3F` is set. The per-record
+pair adds the same form with its own preset row, phase and amplitude, `u` and `t` being the record's two directions
+turned by the bone's matrix and made unit length.
+
+The stage then moves two histories on by one entry each: how far the root bone moved in this step, and how far a
+bone's axis turned. Each wave of the chain adds `direction * amplitude * cos(phase)` to the newest root move; a phase
+that passes 2π draws a new speed and amplitude. At the end, for each node with velocity `v` and place `p`:
+
+```c
+v.y -= node.gravity * s;
+p += node.follow * rootMove[node.delay];
+v += node.windShare * wind;
+v.xz += turnAxis[node.delay].xz * turnAmount[node.delay] * node.turnShare;
+```
+
+`0x00413C80` first adds the kicks and the pulls: a kick is
+`axis * min(scale * (1 - abs(dot(axis, oldAxis))), cap) * gain`, a pull `direction * (base + amplitude * sin(phase))`,
+each times a weight per node. Then it runs the springs between node pairs `a` and `b`, the friction and the step:
+
+```c
+n = (a.p - b.p) / L;   e = rest * s - L;               // above 0 only with the spring's bit 0x1, below 0 with 0x2
+b.p -= n * e * k1;
+h = (1 - k1) * k2 * min(max(e, -0.8), 0.8);
+a.v += n * h * w1;   b.v -= n * h * w2;
+v += (v - n * dot(v, n)) * mu;                         // only a node with a contact this step
+v *= drag;   if (length(v) > limit) v *= limit / length(v);
+p += v * share;                                        // share holds one factor for each axis
+```
+
+`0x00411650` then keeps the nodes out of the character's body, given as spheres, cylinders and planes that move with
+bones. For a sphere `d = p - centre`; for a cylinder the part of `d` along its axis is taken off first; the depth is
+the radius less the length of `d`, and for a plane the distance behind it. With `m` the surface's move in this step:
+
+```c
+if (depth > 0) {
+    out = max(dot(m, n), 0) * bounce;   in = dot(v, n);
+    v = (v - n * in) * friction + n * out + (in < 0 ? n * abs(in) * bounce : 0);
+    p += n * depth;
+}
+```
+
+The apply works on the linked bones' pose matrices: `0x0040DBB0` loads bone `+0x80` into the VU0 register bank¹ and aims each bone of the chain at its next link. It writes the result back to bone `+0x80` and a second
+matrix to the bone's skinning slot, the address in `+0x284`².
 
 <details>
 <summary>Where in the code</summary>
@@ -171,6 +222,32 @@ bone's skinning slot, the address in `+0x284`². The weighted apply
 |---|---|
 | ¹ | `0x0040DC93` |
 | ² | `0x0040E728`-`0x0040E752`, `0x0040EC53`-`0x0040ECB3` |
+
+</details>
+
+For each link but the last, with `A` the unit first row of the first bone's matrix, `s` the record's scale `+0x10`,
+`p` the link's place `+0x10` and `q` the next link's place:
+
+```python
+d = q - p;   u = d / length(d);
+L = min(max(length(d), next.lo * s), next.hi * s);        # next +0x30, +0x34
+c = dot(A, u);   n = unit(cross(A, u));   sn = sqrt(abs(1 - c * c));
+M = M * turn(n, c, sn);                                   # all three rows
+out.row0 = M.row0 * L / (next.rest * s);                  # next +0x38; rows 1 and 2 as turned
+out.place = place;   place += M.row0 * L / s;   A = u;
+bone.pose = out;   bone.skin = inverseBind * out;         # inverse bind matrix at bone +0x150
+```
+
+So a stretched link stretches its bone along the first axis only. The weighted apply `0x0040B780` does the same from the
+parent's matrix (bone `+0x270`), blends the turned matrix with the animated one by the entry's weight¹ and
+writes the same two places.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00380410` |
 
 </details>
 

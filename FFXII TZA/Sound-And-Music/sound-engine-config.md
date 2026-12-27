@@ -481,9 +481,9 @@ shares (`+0x58`):
 
 `0x007A9F40` multiplies the category's volume ramps `+0x38` and its master volume `+0x48`; `0x007A9D30` multiplies its
 pitch ramps `+0x40` and its master pitch `+0x4C`. Each driver pass `0x007AAEA0` advances the master volume ramp
-`0x01F403E0` (type 5, `0x007AAD90`) and the master pitch ramp `0x01F40410` (type 6, `0x007AAC80`) and stores them into every
-category (`0x007AA540` at `+0x48`, `0x007AA530` at `+0x4C`). `0x007AA550` sets a pitch ramp (type 4), and `0x007AA510`, run by
-a macro, the first volume ramp.
+`0x01F403E0` (type 5, `0x007AAD90`) and the master pitch ramp `0x01F40410` (type 6, `0x007AAC80`), and stores the value of
+each that was running, the last one included, into every category (`0x007AA540` at `+0x48`, `0x007AA530` at `+0x4C`;
+`0x007AB010`-`0x007AB02B`). `0x007AA550` sets a pitch ramp (type 4), and `0x007AA510`, run by a macro, the first volume ramp.
 
 ### The bus
 
@@ -1460,9 +1460,9 @@ The master volume ramp `0x01F403E0` and the master pitch ramp `0x01F40410` are l
 ramp starts from, then the fields below. When the configuration is loaded, `0x007AAA40` sets each to start 0, target
 1.0, time 0 and duration 0 (the vector `0x008C5F90`, `0x007AAC12`, `0x007AAC20`) and the other fields to 0.
 
-Command `0x05` starts the volume ramp (`0x007AAD90`, from `0x007AB751`) and command `0x06` the pitch ramp (`0x007AAC80`, from
-`0x007AB765`): the current value becomes the start, the argument the target and the duration, time 0, curve 0, and
-the ramp runs. Each driver pass advances both (`0x007AAEA0`, from `0x007A54B2`).
+Command `0x05` starts the volume ramp (`0x007AAD90`, from `0x007AB751`) and command `0x06` the pitch ramp (`0x007AAC80`,
+from `0x007AB765`): the current value becomes the start, the argument the target and the duration, time 0, curve 0, and
+the ramp runs. Each driver pass advances those that run (`0x007AAEA0`, from `0x007A54B2`).
 
 Each ramp is a static `SQEX::Sd::DynamicValue<0>` whose vtable word sits 8 bytes before it, at `0x01F403D8` and
 `0x01F40408`; the file holds the vtable `0x01CB44A0` in both. At exit, `0x008B8690` and `0x008B8680` store the base vtable

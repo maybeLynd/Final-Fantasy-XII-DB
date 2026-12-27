@@ -27,7 +27,7 @@ There are three ways in:
 
 | Entry | Does |
 |---|---|
-| `0x00244F50(size, procedure, record)` | the factory: size 0 becomes `0xC0`; up to `0x120` bytes it takes a free slot of the 112-slot pool at `*0x0208EA58` (`0x00244F7F`-`0x00244FAE`), otherwise or when the pool is full it allocates from the heap (`0x002497B0`). The slots are `0x120` bytes apart, and the first one with `+0x40` bit `0x4000` clear and byte `+0xA2` 0 is free (`0x00244F90`-`0x00244FA0`); it writes the slot number plus 1 to `+0xA2` and builds with borrowed 1 (`0x00244FEA`-`0x00244FFD`), and `0x002465F0` then clears the object and stores `0xFF` at `+0xA2` with the word `0xFF80` at `+0xA1` (`0x00246626`, `0x002466E6`). A heap widget is built with borrowed 0 (`0x00244FB0`-`0x00244FCD`). It returns the widget (`0x00244FD7`) |
+| `0x00244F50(size, procedure, record)` | the factory: size 0 becomes `0xC0`; up to `0x120` bytes it takes a free slot of the 112-slot pool at `*0x0208EA58` (`0x00244F7F`-`0x00244FAE`), otherwise or when the pool is full it allocates from the heap (`0x002497B0`). The slots are `0x120` bytes apart, and the first one with `+0x40` bit `0x4000` clear and byte `+0xA2` 0 is free (`0x00244F90`-`0x00244FA0`); it writes the slot number plus 1 to `+0xA2` and builds with borrowed 1 (`0x00244FEA`-`0x00244FFD`), and `0x002465F0` then clears the object and stores `0xFF` at `+0xA2` with the word `0xFF80` at `+0xA1` (`0x00246626`, `0x002466E6`). A heap widget is built with borrowed 0, and the answer of `0x002497B0` is not tested: with no memory left `0x002465F0` clears through address 0 at `0x00246626` and the game faults (`0x00244FB0`-`0x00244FCD`). It returns the widget (`0x00244FD7`) |
 | `0x00245000(object, size, procedure, record)` | builds in memory the caller provides, usually inside the parent |
 | `0x002465F0` directly | 7 sites, in `0x00241BF0`, `0x00241C90` and `0x00247AE0` |
 
@@ -336,8 +336,30 @@ The box itself is a nine-piece panel. `0x00245E60` sets up a draw record¹ and c
 |---|---|---|
 | 1 | It takes the atlas `0x0208EAA0` (`cm_win_c`), or `0x0208EAB0` with `+0x40` bit `0x400000`, and nine consecutive 8-byte pieces from the index its header gives at `+0x44`: `i16` x and y, then 12-bit width and height. |   |
 | 2 | The middle column is the widget width `+0x9C` less the two corner widths plus `+0xA6`; the middle row the height `+0x9E` less the two corner heights plus `+0xA7`. The panel starts at `+0xA4`, `+0xA5`. |   |
-| 3 | Its colour is `0x80808080` for a style byte `+0xA3` below 2, else colour-table entry `+0xA3 + 0x92`; its palette byte is the first piece's byte `+7` for a style below 10, else `0x002DD7B0(+0xA3 + 0x92)`. | `0x002DD7E0` |
+| 3 | Its colour is `0x80808080` for a style byte `+0xA3`, read as signed, below 2, else colour-table entry `+0xA3 + 0x92`; its palette byte is the first piece's byte `+7` for a style below 10, else `0x002DD7B0(+0xA3 + 0x92)`. Bit `0x100000` of the record's `+0x5C` is set for the styles 1 and 10 and otherwise copies widget flag `0x800000`. | `0x002DD7E0`<br>`0x002452DF`-`0x00245315` |
 | 4 | It draws the nine pieces row by row with `0x002DA7C0` between `0x002DAF30` and `0x002DAC70`, leaving out the middle row or column when its size is not above 0. |   |
+
+The other panel, `0x002455A0`, takes the atlas `0x0208EA98` and draws up to three layers: a shadow, only with bit
+`0x8000000` of `+0x40`, a coloured panel, and an uncoloured one over it. The coloured layer gives each corner of a
+piece its own colour, entry `44 + 4 × style + n` of the colour table, with the style byte read as signed¹. The n of the four corners comes from one of two tables: `0x00915208`, by row, or, with bit
+`0x4000000` of `+0x40`, `0x00915218`, by row and column:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00245872`-`0x002459BF` |
+
+</details>
+
+| Row | `0x00915208` | `0x00915218`, left column | Middle | Right |
+|---|---|---|---|---|
+| top | 0, 0, 0, 0 | 0, 0, 0, 0 | 0, 1, 0, 1 | 1, 1, 1, 1 |
+| middle | 0, 0, 2, 2 | 0, 0, 2, 2 | 0, 1, 2, 3 | 1, 1, 3, 3 |
+| bottom | 2, 2, 2, 2 | 2, 2, 2, 2 | 2, 3, 2, 3 | 3, 3, 3, 3 |
+
+So a style is four colours: the first table shades the panel from top to bottom, and the second from corner to corner.
 
 `0x00272310(widget, out)` gives a widget's place on screen: its own box position¹ plus that of every ancestor up the `+0x10` chain, for `0x003EE420`².
 `0x003EE420` also steps four fades of its object with `0x003EEBD0(object, up)`³. Each moves by

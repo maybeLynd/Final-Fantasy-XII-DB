@@ -340,7 +340,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00253B90`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion) | is called by | [`0x00313A00`](action-phases.md) (on action phases) |
+| [`0x00253B90`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion) | is called by | [`0x00313A00`](../Controls-And-Input/action-availability.md) (on action availability) |
 
 **Menus and HUD** (explained on [action definition row](action-definition-row.md), [battle menu](../Menus-And-HUD/battle-menu.md))
 

@@ -262,9 +262,26 @@ walks.
 
 </details>
 
+`0x0046B560` also uses this builder for modes 3 and 4 ([map screens](../Menus-And-HUD/map-screens.md)). Neither lists the
+class-1 run, and neither lets a record with an answer of 1 through¹. Mode 3 keeps the answer 0
+and marks a 2 with bit `0x8`; mode 4 keeps the 2 and marks a 0 with bit `0x10`². A kept record
+is listed when it is in range, else it gets bit `0x4`; `0x00317D80` answering 0 only adds bit `0x1`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046BC16`-`0x0046BC22` |
+| ² | `0x0046BC64`-`0x0046BCC4` |
+| ³ | `0x0046BCC6`-`0x0046BD0A` |
+
+</details>
+
 For all three codes the builder appends every listed record (for `0x1B`/`0x1C` after `0x003230E0` passes) and makes the
-entry nearest the controlled member the default (`0x0031E630`; entries whose `0x002647E0(id)` has bit `0x1` are not
-considered).
+entry nearest the controlled member the default (`0x0031E630`, the squared distance over x and z; entries whose
+`0x002647E0(id)` has bit `0x1` are not considered). Of two at the same distance the first stays, and with none that
+qualifies `+0x44` stays -1.
 
 ### While the action runs
 

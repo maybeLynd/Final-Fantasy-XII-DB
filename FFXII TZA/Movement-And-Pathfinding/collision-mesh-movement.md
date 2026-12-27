@@ -50,13 +50,15 @@ same edge: 14 between floor polygons (type 0), 15 of type 1 and 4 of type 2. The
 
 </details>
 
-A cell's list in bank `k` is the ids from `index[k (n + 1) + cell]` up to `index[k (n + 1) + cell +
-1]`. The cell of a point is the staggered-grid lookup `0x00233050` ([geometry
-primitives](geometry-primitives.md)). `0x0022F830(query)` runs the query's callback once per bank whose
-bit is set in the query's mask byte `+0x16` (mask `0xF`), each time with the list start at `+0x12` and
-its count at `+0x14`. The floor searches¹ read bank 0 directly, the marker
-search `0x00231A90` reads bank 3, and the sweep's penetration test reads bank 1, plus bank 0 for a
-flier.
+A cell's list in bank `k` is the ids from `index[k (n + 1) + cell]` up to `index[k (n + 1) + cell + 1]`. The cell of a
+point is the staggered-grid lookup `0x00233050` ([geometry primitives](geometry-primitives.md)). `0x0022F830(query)` runs
+the query's callback once per bank whose bit is set in the query's mask byte `+0x16` (mask `0xF`), each time with the
+list start at `+0x12` and its count at `+0x14`.
+
+The floor searches¹ read bank 0 directly, and `0x00233110`, unlike the ray walks, does not
+refuse the cell -1 of a point outside the grid: it takes `index[-1]`, the word before the table, and `index[0]` as the
+bounds². The marker search `0x00231A90` reads bank 3, and the sweep's penetration test reads bank
+1, plus bank 0 for a flier.
 
 <details>
 <summary>Where in the code</summary>
@@ -64,6 +66,7 @@ flier.
 | | Code |
 |---|---|
 | ¹ | `0x00231900`, `0x00233110` |
+| ² | `0x00233153`-`0x00233171` |
 
 </details>
 

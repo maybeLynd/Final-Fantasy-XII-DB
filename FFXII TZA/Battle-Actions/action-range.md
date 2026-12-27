@@ -424,35 +424,23 @@ the speed `ctx+0xB0` is non-zero; otherwise it clears bit `0x100` and returns 0Â
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 30 calls with 4 other topics</summary>
+<summary>Show the list</summary>
 
-**Sound and music** (explained on [frame update order](../Engine-Core/frame-update-order.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00203080`](action-range.md) | is called by | [`0x00362850`](../Sound-And-Music/spatial-sound.md) (on spatial sound) |
-
-**Scripts and script commands** (explained on [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [facing and steering](../Movement-And-Pathfinding/facing-and-steering.md), [bestiary](../Enemy-Spawning/bestiary.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x0033FD60`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x00344AF0`](action-range.md)<br>[`0x00345180`](action-range.md)<br>[`0x00345830`](action-range.md)<br>[`0x003461B0`](action-range.md)<br>[`0x00346710`](action-range.md)<br>[`0x00346D40`](action-range.md)<br>[`0x00347170`](action-range.md)<br>[`0x00347580`](action-range.md)<br>[`0x003478A0`](action-range.md)<br>[`0x00347AB0`](action-range.md)<br>[`0x00347FF0`](action-range.md) |
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is also called by | [`0x0034BE50`](action-range.md)<br>[`0x0034CC00`](action-range.md)<br>[`0x00350DD0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003516E0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003562B0`](action-range.md)<br>[`0x00357DE0`](action-range.md)<br>[`0x0050E060`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x0050F6E0`](action-range.md)<br>[`0x00510040`](action-range.md)<br>[`0x00510080`](action-range.md)<br>[`0x005100C0`](action-range.md) |
-| [`0x004686D0`](../Movement-And-Pathfinding/battle-locomotion.md) Vector3: compute xz distance (on battle locomotion) | is called by | [`0x00344390`](action-range.md)<br>[`0x003448F0`](action-range.md)<br>[`0x00345630`](action-range.md) |
-
-**Enemy spawning** (explained on [enemy spawning](../Enemy-Spawning/enemy-spawning.md), [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x00234AF0`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning)<br>[`0x00234DA0`](../Party/party-slots.md) Spawn: validate candidate distance to players (on party slots)<br>[`0x002350C0`](../Enemy-Spawning/enemy-spawning.md) Spawn lifecycle: check and retire by native range (on enemy spawning) |
+- Audio: `0x00203080` is called by `0x00362850`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Script VM: `0x00265020` is called by `0x0033FD60`, `0x00344AF0`, `0x00345180`, `0x00345830`, `0x003461B0`, `0x00346710`,
+  `0x00346D40`, `0x00347170`, `0x00347580`, `0x003478A0`, `0x00347AB0`, `0x00347FF0`; `0x00265020` is also called by `0x0034BE50`,
+  `0x0034CC00`, `0x00350DD0`, `0x003516E0`, `0x003562B0`, `0x00357DE0`, `0x0050E060`, `0x0050F6E0`, `0x00510040`, `0x00510080`,
+  `0x005100C0`.
+- Script VM: `0x004686D0` is called by `0x00344390`, `0x003448F0`, `0x00345630`; `0x0033FD60` is documented on [party
+  verbs](../Scripts-And-Script-Commands/party-verbs.md); `0x0050F6E0` is documented on [facing and
+  steering](../Movement-And-Pathfinding/facing-and-steering.md); `0x003448F0` is documented on
+  [bestiary](../Enemy-Spawning/bestiary.md).
+- Spawn encounter lifecycle: `0x00265020` is called by `0x00234AF0`, `0x00234DA0`, `0x002350C0`; those functions are
+  documented on [enemy spawning](../Enemy-Spawning/enemy-spawning.md),
+  [frame update order](../Engine-Core/frame-update-order.md).
 
 </details>

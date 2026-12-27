@@ -412,6 +412,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x003462D0`](../Story-Events-And-Hunts/shared-zone-script-actors.md) (on shared zone script actors) | calls | [`0x00229EB0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
+| [`0x003462D0`](../Story-Events-And-Hunts/tutorials-scenes.md) (on tutorials scenes) | calls | [`0x00229EB0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
 
 </details>

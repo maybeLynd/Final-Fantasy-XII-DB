@@ -261,6 +261,43 @@ The table counts the requests that store the message number directly. The 14 req
 sale gives. Those numbers are 81 to 89, 92, 95, 98 to 101, 106 and 117, each "Your location map for this area is
 complete!" (kind 5) with the map sold as its first id.
 
+### Every system message
+
+The list is the same in all six font packs that ship, 1,164 bytes each. The 145 entries, with the `us` texts
+(`text id` less 2000 is the row of `menu_message.bin`):
+
+| Number | Kind | Text id | `us` message, with the names the entry carries |
+|---|---:|---|---|
+| 1 to 13 | 1 | 2116 | "NOT USED"; the first ids are the thirteen Espers `0xC012` to `0xC01E`, which a call would give |
+| 14 to 31 | 2 | 2117 | "Your location map for this area is complete!"; the ids are the eighteen Quickenings `0xD0` to `0xE1` and their owners, which the text does not show |
+| 32 to 37 | 3 | 2118 | "[name] joins the party!": Vaan, Fran, Balthier, Basch, Ashe, Penelo |
+| 38 to 43 | 3 | 2119 | "[name] leaves the party.": the same six |
+| 44 to 49 | 3 | 2120 | "[name] joins the party as a guest!": Vaan, Fran, Balthier, Basch, Amalia, Penelo |
+| 50 to 60 | 0 | 2121 to 2131 | the colossus, the cab, Lowtown, Clan Primer, the moogles, the Lusterless Medallion, "You recover your lost items and equipment!", then World Map, Party, Gambits and Licenses "has been added to the Party Menu." |
+| 61, 67 | 3 | 2135 | "[name] and Fran leave the party.": Vaan, Balthier |
+| 62 | 3 | 2136 | "You are now a member of Clan Centurio!" |
+| 63 to 65 | 3 | 2137 to 2139 | empty |
+| 66, 69 | 4 | 2140 | "[name] and [name] join the party!": Balthier and Fran |
+| 68 | 3 | 2141 | "[name] and Fran leave the party.": Balthier |
+| 70 | 4 | 2142 | "[name] leaves the party." and on a second line "[name] joins the party!": Vossler and Penelo |
+| 71 to 78 | 3 | 2120, 2119 | "[name] joins the party as a guest!", then "[name] leaves the party.": Lamont, Vossler, Larsa, Reddas |
+| 79 to 117 | 5 | 2149 | "Your location map for this area is complete!": the maps `0x8000` to `0x8026` in order |
+| 118 to 122 | 5 | 2150 | "The candle reveals hidden areas on your map of the [map]!": Garamsythe Waterway, Barheim Passage, Lhusu Mines, Henne Mines, Feywood |
+| 123 to 126 | 5 | 2149 | "Your location map for this area is complete!": `0x802C`, `0x802F`, `0x802E`, `0x802D` |
+| 127 | 0 | 2170 | "You can now change leaders and issue party commands!" |
+| 128 | 0 | 2171 | "Gambits has been added to the Battle Menu." |
+| 129 to 133 | 0 | 2177 to 2181 | the crystal, the Urutan Eater, the ancient device, the potion, the gil snapper |
+| 134 | 0 | 2182 | "NOT USED" |
+| 135, 136 | 0 | 2183, 2184 | the Strahl and jagd, the Strahl and Bahamut |
+| 137 | 0 | 2117 | "Your location map for this area is complete!" |
+| 138 to 141 | 0 | 2121, 2122, 2125, 2126 | the colossus, the cab, the moogles, the medallion |
+| 142 | 0 | 2136 | "You are now a member of Clan Centurio!" |
+| 143 to 145 | 0 | 2137 to 2139 | empty |
+
+The names stand in the text by order: the first string code takes the first name and the next code the second,
+whatever number the code carries. Five entries are there twice: 50 and 138, 51 and 139, 54 and 140, 55 and 141, 66 and
+69.
+
 ### How a call is read
 
 The verbs whose effect this page states, with their native bodies ([verb table](../Scripts-And-Script-Commands/verb-table.md)):
@@ -446,109 +483,60 @@ pages show it as differing from the shared actor.
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 58 calls with 17 other topics</summary>
+<summary>Show the list</summary>
 
-**Characters and objects** (explained on [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [time stop and freeze](../Engine-Core/time-stop-and-freeze.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00352FA0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | calls | [`0x00264050`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x0035AE10`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
-| [`0x00354110`](shared-zone-script-actors.md) | calls | [`0x002693D0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
-
-**Engine core** (explained on [event scenes](../Scripts-And-Script-Commands/event-scenes.md), [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003462D0`](shared-zone-script-actors.md) | calls | [`0x00229EB0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-| [`0x00354D00`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump) | calls | [`0x00229EA0`](../Graphics/effect-drawing.md) (on effect drawing) |
-
-**Gameplay** (explained on [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [item and ability ids](../Engine-Core/item-and-ability-ids.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00300B80`](shared-zone-script-actors.md) | is called by | [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members)<br>[`0x00323540`](../Party/party-members.md) Definition runtime: deactivate and remove configured items (on party members) |
-| [`0x0035D330`](shared-zone-script-actors.md) | calls | [`0x0031C5D0`](../Engine-Core/item-and-ability-ids.md) (on item and ability ids) |
-
-**Items, equipment, shops and licenses** (explained on [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [identifier spaces](../Engine-Core/identifier-spaces.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002A5330`](shared-zone-script-actors.md) | calls | [`0x00300B80`](shared-zone-script-actors.md) |
-| [`0x00300B80`](shared-zone-script-actors.md) | calls | [`0x003008A0`](../Scripts-And-Script-Commands/reward-verbs.md) Inventory: modify encoded item and update discovery state (on reward verbs) |
-| [`0x00300B80`](shared-zone-script-actors.md) | is called by | [`0x00323910`](../Items-Equipment-Shops-And-Licenses/buying-a-license.md) Battle stats: set license node state and apply side effects (on buying a license) |
-
-**Party** (explained on [debug menu](../Engine-Core/debug-menu.md), [party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00352FA0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | calls | [`0x00263750`](../Graphics/model-asset-list.md) (on model asset list)<br>[`0x002647C0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
-
-**Graphics** (explained on [augments](../Damage-And-Battle-Formulas/augments.md), [battle numbers](../Menus-And-HUD/battle-numbers.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0035D330`](shared-zone-script-actors.md) | is called by | [`0x003BBD00`](../Random-Numbers/which-roll-uses-which-generator.md) (on which roll uses which generator)<br>[`0x00506700`](../Menus-And-HUD/battle-numbers.md) (on battle numbers) |
-
-**Game files and data tables** (explained on [debug logging](../Engine-Core/debug-logging.md), [prefetch manifests](../Game-Files-And-Data-Tables/prefetch-manifests.md), [debug menu](../Engine-Core/debug-menu.md), [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0017D280`](shared-zone-script-actors.md) | is called by | [`0x0017D9D0`](../Engine-Core/startup-constants.md) (on startup constants)<br>[`0x001B14E0`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests)<br>[`0x001F4340`](../Compiler-And-C-Runtime/runtime-services.md) (on runtime services)<br>[`0x002EEEE0`](../Engine-Core/debug-menu.md) (on debug menu) |
-| [`0x008620C0`](../Scripts-And-Script-Commands/verb-dispatch.md) (on verb dispatch) | is called by | [`0x0032E3B0`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
-
-**Rewards: EXP, LP, gil and loot** (explained on [loot pickups](../Rewards-EXP-Gil-And-Loot/loot-pickups.md), [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00300B80`](shared-zone-script-actors.md) | is called by | [`0x00319920`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) (on loot pickups)<br>[`0x003F4AA0`](../Rewards-EXP-Gil-And-Loot/gil.md) (on gil) |
-
-**Saving, loading and settings** (explained on [resource arena and relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md), [debug logging](../Engine-Core/debug-logging.md), [saving and loading](../Saving-Loading-And-Settings/saving-and-loading.md), [party data](../Party/party-data.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00254CB0`](../Saving-Loading-And-Settings/loading-a-save.md) (on loading a save) | is called by | [`0x00280140`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) |
-| [`0x0017D280`](shared-zone-script-actors.md) | is called by | [`0x001DE5D0`](../Saving-Loading-And-Settings/game-settings.md) (on game settings)<br>[`0x001DF350`](../Saving-Loading-And-Settings/game-settings.md) Game setting config: parse one setting value (on game settings) |
-| [`0x00254CB0`](../Saving-Loading-And-Settings/loading-a-save.md) (on loading a save) | is called by | [`0x00580840`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen)<br>[`0x00580EB0`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen)<br>[`0x005819F0`](../Saving-Loading-And-Settings/saving-and-loading-transaction.md) Save slot scan: controller callback (on saving and loading transaction) |
-
-**Menus and HUD** (explained on [battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md), [item and ability ids](../Engine-Core/item-and-ability-ids.md), [battle menu](../Menus-And-HUD/battle-menu.md), [small bin tables](../Game-Files-And-Data-Tables/small-bin-tables.md), [menu screens](../Menus-And-HUD/menu-screens.md), [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md), [party control modes](../Engine-Core/party-control-modes.md), [controls](../Controls-And-Input/controls.md), [as7 menu graphics](../Game-Files-And-Data-Tables/as7-menu-graphics.md), [dialogs](../Menus-And-HUD/dialogs.md), [ui typed lists](../Game-Files-And-Data-Tables/ui-typed-lists.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002B4090`](shared-zone-script-actors.md) | is called by | [`0x00252030`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x00292B70`](../Menus-And-HUD/text-codes.md) (on text codes)<br>[`0x00295D90`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x002A86A0`](../Menus-And-HUD/message-windows.md) (on message windows)<br>[`0x002D66D0`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x003CA310`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships)<br>[`0x003CAB00`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships)<br>[`0x00551F00`](../Saving-Loading-And-Settings/loading-a-save.md) (on loading a save)<br>[`0x005595E0`](../Menus-And-HUD/license-board-screen.md) (on license board screen) |
-| [`0x0035D330`](shared-zone-script-actors.md) | is called by | [`0x00250270`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x00273E30`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x0027B880`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x0027D480`](../Menus-And-HUD/battle-menu.md) (on battle menu)<br>[`0x0027F210`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item)<br>[`0x00292B70`](../Menus-And-HUD/text-codes.md) (on text codes)<br>[`0x002986E0`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x002C38B0`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x002C4720`](../Game-Files-And-Data-Tables/ui-typed-lists.md) (on ui typed lists)<br>[`0x00558CE0`](../Controls-And-Input/on-screen-keyboard.md) (on on screen keyboard)<br>[`0x00559E30`](../Menus-And-HUD/license-board-screen.md) (on license board screen)<br>[`0x00560210`](shared-zone-script-actors.md) |
-| [`0x0035D330`](shared-zone-script-actors.md) | is also called by | [`0x005618E0`](../Controls-And-Input/on-screen-keyboard.md) (on on screen keyboard)<br>[`0x00567B60`](../Menus-And-HUD/text-word-bank.md) (on text word bank)<br>[`0x0056A890`](../Menus-And-HUD/gambit-screen.md) (on gambit screen)<br>[`0x0056AE80`](../Menus-And-HUD/gambit-screen.md) (on gambit screen)<br>[`0x0056B100`](../Menus-And-HUD/gambit-screen.md) (on gambit screen)<br>[`0x0056BC70`](../Menus-And-HUD/gambit-screen.md) (on gambit screen) |
-
-**World, areas and travel** (explained on [debug logging](../Engine-Core/debug-logging.md), [game over](../World-Areas-And-Travel/game-over.md), [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0017D280`](shared-zone-script-actors.md) | is called by | [`0x00314020`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) |
-| [`0x0034AC10`](shared-zone-script-actors.md) | calls | [`0x00314D80`](../Saving-Loading-And-Settings/save-data-fields.md) World transition: set destination parameter (on save data fields) |
-| [`0x00352FA0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | calls | [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
+- Actor entity: `0x00352FA0` calls `0x00264050`, `0x0035AE10`; `0x00354110` calls `0x002693D0`; those functions are documented
+  on [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md),
+  [time stop and freeze](../Engine-Core/time-stop-and-freeze.md).
+- Core runtime: `0x003462D0` calls `0x00229EB0`; `0x00354D00` calls `0x00229EA0`; those functions are documented on
+  [event scenes](../Scripts-And-Script-Commands/event-scenes.md),
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Gameplay: `0x00300B80` is called by `0x00316DF0`, `0x00323540`; `0x0035D330` calls `0x0031C5D0`; those functions are
+  documented on [party verbs](../Scripts-And-Script-Commands/party-verbs.md),
+  [item and ability ids](../Engine-Core/item-and-ability-ids.md).
+- Items equipment shops license: `0x002A5330` calls `0x00300B80`; `0x00300B80` calls `0x003008A0`; `0x00300B80` is called by
+  `0x00323910`; those functions are documented on [party verbs](../Scripts-And-Script-Commands/party-verbs.md),
+  [identifier spaces](../Engine-Core/identifier-spaces.md),
+  [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md).
+- Party: `0x00352FA0` calls `0x00263750`, `0x002647C0`; those functions are documented on
+  [debug menu](../Engine-Core/debug-menu.md),
+  [party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md).
+- Presentation: `0x0035D330` is called by `0x003BBD00`, `0x00506700`; those functions are documented on
+  [augments](../Damage-And-Battle-Formulas/augments.md), [battle numbers](../Menus-And-HUD/battle-numbers.md).
+- Resource: `0x0017D280` is called by `0x0017D9D0`, `0x001B14E0`, `0x001F4340`, `0x002EEEE0`; `0x008620C0` is called by
+  `0x0032E3B0`; those functions are documented on [debug logging](../Engine-Core/debug-logging.md),
+  [prefetch manifests](../Game-Files-And-Data-Tables/prefetch-manifests.md),
+  [debug menu](../Engine-Core/debug-menu.md).
+- Resource: and on
+  [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md).
+- Rewards progression economy: `0x00300B80` is called by `0x00319920`, `0x003F4AA0`; those functions are documented on
+  [loot pickups](../Rewards-EXP-Gil-And-Loot/loot-pickups.md),
+  [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md).
+- Save load settings: `0x00254CB0` is called by `0x00280140`; `0x0017D280` is called by `0x001DE5D0`, `0x001DF350`; `0x00254CB0`
+  is called by `0x00580840`, `0x00580EB0`, `0x005819F0`.
+- Save load settings: those functions are documented on [resource arena and
+  relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md), [debug
+  logging](../Engine-Core/debug-logging.md), [saving and loading
+  screen](../Saving-Loading-And-Settings/saving-and-loading-screen.md), [party data](../Party/party-data.md).
+- UI: `0x002B4090` is called by `0x00252030`, `0x00292B70`, `0x00295D90`, `0x002A86A0`, `0x002D66D0`, `0x003CA310`, `0x003CAB00`,
+  `0x00551F00`, `0x005595E0`; `0x0035D330` is called by `0x00250270`, `0x00273E30`, `0x0027B880`, `0x0027D480`, `0x0027F210`,
+  `0x00292B70`, `0x002986E0`, `0x002C38B0`, `0x002C4720`, `0x00558CE0`, `0x00559E30`, `0x00560210`.
+- UI: `0x0035D330` is also called by `0x005618E0`, `0x00567B60`, `0x0056A890`, `0x0056AE80`, `0x0056B100`, `0x0056BC70`; `0x00252030`,
+  `0x0027D480`, `0x002986E0`, `0x00558CE0`, `0x005618E0`, `0x00567B60`, `0x0056A890` and `0x0056BC70` are documented on [battle text
+  tables](../Game-Files-And-Data-Tables/battle-text-tables.md).
+- UI: `0x00292B70`, `0x0056AE80` and `0x0056B100` are documented on [item and ability
+  ids](../Engine-Core/item-and-ability-ids.md); `0x00295D90`, `0x00250270`, `0x00273E30` and `0x0027B880` are
+  documented on [battle menu](../Menus-And-HUD/battle-menu.md); `0x002A86A0`, `0x003CAB00` and `0x005595E0` are documented on
+  [small bin tables](../Game-Files-And-Data-Tables/small-bin-tables.md).
+- UI: `0x002D66D0`, `0x0027F210`, `0x002C38B0` and `0x002C4720` are documented on [menu screens](../Menus-And-HUD/menu-screens.md);
+  `0x003CA310` is documented on [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md); `0x00559E30`
+  is documented on [ui typed lists](../Game-Files-And-Data-Tables/ui-typed-lists.md).
+- World area: `0x0017D280` is called by `0x00314020`; `0x0034AC10` calls `0x00314D80`; `0x00352FA0` calls `0x00377C20`; those
+  functions are documented on [debug logging](../Engine-Core/debug-logging.md),
+  [game over](../World-Areas-And-Travel/game-over.md),
+  [force fight mode](../Engine-Core/force-fight-mode.md).
 
 </details>

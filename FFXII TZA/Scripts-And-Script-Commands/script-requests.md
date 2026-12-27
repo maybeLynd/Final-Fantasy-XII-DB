@@ -350,6 +350,59 @@ bit `0x400` for any other slot¹. It writes the manager's `+0x28` to
 
 </details>
 
+`0x0025B820(manager)` runs the talk tests, for a live manager and a focus actor that passes `0x002EA6A0` and `0x002E9FE0`¹. It walks two ranges of records:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0025B83A`-`0x0025B873` |
+
+</details>
+
+- the count `+0x1D6` from `+0x1DE`: `0x0025BAD0` with slot 10 when `+0x1C` bit `0x400` is set and the slot names a
+  function, else with slot 2 under bit `0x4`. A record tested with slot 10 gets no second test with slot 2
+ ¹;
+- the count `+0x1D2` from `+0x1DA`: `0x0025BE50`, for a record with bit `0x20` of `+0x14`, under bit `0x4` and slot 2
+ ².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0025B943`-`0x0025B9EA` |
+| ² | `0x0025BA20`-`0x0025BA84` |
+
+</details>
+
+The first range leaves out the focus actor itself in manager 0, a record whose `+0x18` is 1, one whose `+0x18` is 2
+while `+0x1A` and `+0x19` name the focus actor, one without bit `0x20` of `+0x14`, and one that fails `0x002EA6A0` or
+`0x002E9FE0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0025B8DA`-`0x0025B93D` |
+
+</details>
+
+Both tests compare with the same float `0x0209A2B0`, but `0x0025BAD0` puts a distance there and `0x0025BE50` the squared
+distance over x and z from `0x003A1960`¹. `0x0025BE50` does not write the slot
+`0x0209A2BC`, so when it takes over from a slot-10 candidate the slot stays 10.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0025BF1D`-`0x0025BF30`, `0x0025BF7C` |
+
+</details>
+
 When the countdown has reached 0, or the `0x0037C860` test, the height test or the box test left the record out, a
 record whose `+0x0B` has bit `0x4` set and bit `0x8` clear gets bit `0x4` cleared and `+0x118` zeroed¹; a class nibble or slot that does not pass returns without this².
 
@@ -539,6 +592,32 @@ and otherwise from that entry of the footer when the footer's count word is abov
 
 </details>
 
+`0x0025AD10(manager, actor, mode, group)` puts an actor on another entry group. It stores the group at `+0xF6`, asks
+`0x00263D40` for that group's function and files it in the cache of slot 0, 7, 10 or 14 for mode 0, 1, 2 or 4¹. A group with no function leaves the slot as it was. `0x00263D40` skips mode + 1 counted lists
+from the actor's footer and answers -1 for a group at or past the list's count, or a script image of version 3 or less².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0025AD34`-`0x0025AD7E` |
+| ² | `0x00263D60`-`0x00263DAF` |
+
+</details>
+
+After mode 2 it sets bit `0x400` of `+0x1C` and clears bit `0x4` when slot 10 names a function, and clears bit `0x400`
+when it does not¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0025AD83`-`0x0025ADD9` |
+
+</details>
+
 `0x003A17D0(A, B, C, D)` asks `0x003A1C90(A, B, C)` and `0x003A1C90(A, B, D)`¹ and answers 0 when
 the product of the two answers is not 0 or below²; it then asks `0x003A1C90(C, D, A)` and
 `0x003A1C90(C, D, B)`³ and answers 0 on the same test⁴. Otherwise it
@@ -674,8 +753,10 @@ bit `channel & 31` of `+0x06` is set.
 ### Selection and start
 
 Requests filed in state 1 (every `0x003DBB60` filing, and a `0x003DBBF0` filing with a null requester) wait for
-`0x003DB1F0`, which the script step `0x00314020` runs for every manager after each drive pass (the manager initialisation `0x0026CE60` also runs it once, `0x0026D365`). It works only on a live manager
-(`+0x10` bit `0x1`, `0x003DB1FE`): for every actor whose `+0x63` is non-zero every state-1 entry becomes state 2¹, then for every actor the selection runs and `+0x63 >>= 1`².
+`0x003DB1F0`, which the script step `0x00314020` runs for every manager after each drive pass (the manager initialisation
+`0x0026CE60` also runs it once, `0x0026D365`). It works only on a live manager (`+0x10` bit `0x1`, `0x003DB1FE`): one actor
+after another, every state-1 entry becomes state 2 when the actor's `+0x63` is non-zero¹, the
+selection runs and `+0x63 >>= 1`².
 
 <details>
 <summary>Where in the code</summary>
@@ -683,9 +764,12 @@ Requests filed in state 1 (every `0x003DBB60` filing, and a `0x003DBBF0` filing 
 | | Code |
 |---|---|
 | ¹ | `0x003DB222`-`0x003DB250` |
-| ² | `0x003DB25A` |
+| ² | `0x003DB252`-`0x003DB25A` |
 
 </details>
+
+A selection that files a request on a later actor can still have it raised in the same pass, one on an earlier actor
+cannot.
 
 The step repeats up to sixteen times a frame, later rounds only for managers whose byte `0x02099011 + manager × 0x288`
 is set¹, so a request a touch files runs within the frame. A script's request on another actor is promoted
@@ -1333,7 +1417,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x003A1960`](../Compiler-And-C-Runtime/maths-library.md) Vector3: compute squared xz distance (on maths library) | is called by | [`0x00319850`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) (on loot pickups) |
+| [`0x003A1960`](script-requests.md) Vector3: compute squared xz distance | is called by | [`0x00319850`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) (on loot pickups) |
 
 **Enemy spawning** (explained on [frame update order](../Engine-Core/frame-update-order.md))
 
@@ -1369,10 +1453,10 @@ Each row is a function this page names (left), whether it calls the functions on
 |---|---|---|
 | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) | calls | [`0x00254B50`](../World-Areas-And-Travel/game-over.md) (on game over)<br>[`0x0028F970`](../World-Areas-And-Travel/game-over.md) (on game over)<br>[`0x003669D0`](../Controls-And-Input/controls.md) (on controls)<br>[`0x003C87B0`](../Controls-And-Input/controls.md) (on controls)<br>[`0x003C8990`](../Controls-And-Input/controls.md) (on controls) |
 | [`0x00263990`](../Menus-And-HUD/enemy-names-on-screen.md) (on enemy names on screen) | is called by | [`0x002AC5F0`](../Menus-And-HUD/text-codes.md) (on text codes) |
-| [`0x00265680`](../Story-Events-And-Hunts/script-censuses.md) (on script censuses) | is called by | [`0x00279E20`](../Menus-And-HUD/widgets.md) (on widgets) |
+| [`0x00265680`](../Story-Events-And-Hunts/script-censuses.md) (on script censuses) | is called by | [`0x00279E20`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests) |
 | [`0x002678C0`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) | calls | [`0x002509A0`](../Menus-And-HUD/hud.md) (on hud) |
 | [`0x0026CE60`](../Characters-And-Objects/actor-managers.md) Actor system: initialize manager runtime (on actor managers) | calls | [`0x00253A30`](../Menus-And-HUD/map-screens.md) (on map screens) |
-| [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x00299BD0`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x002C7660`](../Menus-And-HUD/battle-menu.md) (on battle menu) |
+| [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x00299BD0`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x002C7660`](../Engine-Core/glossary.md) (on glossary) |
 
 **Damage and battle formulas** (explained on [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md))
 

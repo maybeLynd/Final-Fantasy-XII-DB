@@ -128,66 +128,63 @@ and stored once by the loader⁴; none of them reads the count.
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 77 calls with 16 other topics</summary>
+<summary>Show the list</summary>
 
-**Enemy AI and gambits** (explained on [frame update order](../Engine-Core/frame-update-order.md), [enemy ai](../Enemy-AI-And-Gambits/enemy-ai.md), [glossary](../Engine-Core/glossary.md), [spawn record fields](../Enemy-Spawning/spawn-record-fields.md), [battle units](../Characters-And-Objects/battle-units.md), [enmity](../Enemy-AI-And-Gambits/enmity.md), [gambit screen](../Menus-And-HUD/gambit-screen.md), [item and ability ids](../Engine-Core/item-and-ability-ids.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00263E30`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor work: get battle unit raw (on character se tables chse) | is called by | [`0x003247F0`](../Enemy-AI-And-Gambits/enemy-ai.md) Battle unit: rebuild perception candidate cache (on enemy ai)<br>[`0x00324F20`](../Enemy-AI-And-Gambits/enemy-ai.md) Battle perception: refresh candidate cache generation (on enemy ai) |
-| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x00301AD0`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Ai order: evaluate target selector (on enemy order sets)<br>[`0x003215C0`](../Enemy-AI-And-Gambits/enmity.md) Battle enmity: read for combatant id (on enmity)<br>[`0x00321630`](../Enemy-AI-And-Gambits/enmity.md) Battle enmity: get highest relevant (on enmity)<br>[`0x00321770`](../Enemy-AI-And-Gambits/enmity.md) Battle enmity: any above threshold (on enmity)<br>[`0x00321850`](../Enemy-AI-And-Gambits/enmity.md) Battle enmity: write for combatant id (on enmity)<br>[`0x003219D0`](../Enemy-AI-And-Gambits/enmity.md) Battle enmity: propagate to perceiving foes (on enmity)<br>[`0x00321B00`](../Enemy-AI-And-Gambits/enmity.md) Battle enmity: adjust other relevant combatants (on enmity)<br>[`0x00321E40`](weapon-motion-list.md) Battle enmity: clamp and store<br>[`0x00327A10`](../Menus-And-HUD/widgets.md) Gambit config: classify action target pair compatibility (on widgets)<br>[`0x00327CB0`](../Enemy-AI-And-Gambits/gambits.md) Gambit config: load authored preset and rebuild runtime orders (on gambits) |
-
-**Items, equipment, shops and licenses** (explained on [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [stats](../Damage-And-Battle-Formulas/stats.md), [bazaar](../Items-Equipment-Shops-And-Licenses/bazaar.md), [item and ability ids](../Engine-Core/item-and-ability-ids.md), [party data](../Party/party-data.md), [party table](../Party/party-table.md), [quickening and esper list](quickening-and-esper-list.md), [command availability](command-availability.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula) | is called by | [`0x0031A410`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot by stats index (on equipment)<br>[`0x0031A510`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot by mapped id (on equipment)<br>[`0x0031A630`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot direct (on equipment)<br>[`0x00323910`](../Items-Equipment-Shops-And-Licenses/buying-a-license.md) Battle stats: set license node state and apply side effects (on buying a license) |
-| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x003096F0`](../Damage-And-Battle-Formulas/stats.md) Equipment: check matching secondary partner selected or owned (on stats)<br>[`0x0030B180`](../Items-Equipment-Shops-And-Licenses/bazaar.md) Battle id class d: reset purchased entry and nested prerequisite state (on bazaar)<br>[`0x0030B4B0`](../Engine-Core/item-and-ability-ids.md) (on item and ability ids)<br>[`0x0030B510`](action-list.md) (on action list)<br>[`0x0030B570`](../Items-Equipment-Shops-And-Licenses/bazaar.md) Battle id class d: set runtime flag bit1 if supported (on bazaar)<br>[`0x0030B630`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar)<br>[`0x00317930`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Equipment: check item eligible for slot (on equipping an item)<br>[`0x0031A510`](../Items-Equipment-Shops-And-Licenses/equipment.md) Battle stats: set equipment slot by mapped id (on equipment)<br>[`0x00323910`](../Items-Equipment-Shops-And-Licenses/buying-a-license.md) Battle stats: set license node state and apply side effects (on buying a license)<br>[`0x00323C60`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle stats: has required license for equipment (on equipping an item)<br>[`0x00323D10`](../Items-Equipment-Shops-And-Licenses/licenses.md) Battle stats: check license node acquire reason (on licenses)<br>[`0x00323EC0`](command-availability.md) Battle stats: has required license for action (on command availability) |
-| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is also called by | [`0x00325F40`](../Items-Equipment-Shops-And-Licenses/inventory.md) Inventory derived index: update on presence transition (on inventory) |
-
-**Movement and pathfinding** (explained on [frame update order](../Engine-Core/frame-update-order.md), [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md), [battle units](../Characters-And-Objects/battle-units.md), [party data](../Party/party-data.md), [party slots](../Party/party-slots.md), [movement bodies and separation](../Movement-And-Pathfinding/movement-bodies-and-separation.md), [heading speed to position delta](../Movement-And-Pathfinding/heading-speed-to-position-delta.md), [bestiary](../Enemy-Spawning/bestiary.md), [force fight mode](../Engine-Core/force-fight-mode.md), [navigation mesh and pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md), [status timers](../Status-Effects-And-KO/status-timers.md), [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md), [game over](../World-Areas-And-Travel/game-over.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00263750`](../Graphics/model-asset-list.md) (on model asset list) | is called by | [`0x0034A940`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x0037CF00`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x0037D000`](../Party/party-slots.md) (on party slots) |
-| [`0x00263E30`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor work: get battle unit raw (on character se tables chse) | is called by | [`0x00319490`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) (on loot pickups)<br>[`0x00326BB0`](../Party/party-data.md) (on party data)<br>[`0x00326D60`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x00329A80`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x00329B00`](../Movement-And-Pathfinding/heading-speed-to-position-delta.md) (on heading speed to position delta)<br>[`0x003357B0`](../Movement-And-Pathfinding/battle-locomotion.md) Battle locomotion: query dynamic actor obstruction (on battle locomotion)<br>[`0x003377C0`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) (on loot pickups)<br>[`0x00338490`](../Party/party-leader.md) Party follow: solve formation (on party leader)<br>[`0x0033C310`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x003911D0`](weapon-motion-list.md) |
-| [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula) | is called by | [`0x0033CB10`](../Status-Effects-And-KO/ko-and-game-over.md) (on ko and game over)<br>[`0x0033D890`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion) |
-| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x0031BAC0`](../Party/party-slots.md) (on party slots)<br>[`0x00326BB0`](../Party/party-data.md) (on party data) |
-
-**Rewards: EXP, LP, gil and loot** (explained on [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula) | is called by | [`0x002F8BB0`](../Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md) Reward: compute experience for recipient (on stat growth per level)<br>[`0x0030C650`](../Menus-And-HUD/hud.md) Battle stats: advance level to target and recompute growth (on hud) |
-
-**Scripts and script commands** (explained on [party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00263750`](../Graphics/model-asset-list.md) (on model asset list) | is called by | [`0x003415D0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x00341CB0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x00342250`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x00342910`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x00342EC0`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x003446D0`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x00344740`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x00346EB0`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x003473E0`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x00347970`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x0034AF80`](weapon-motion-list.md)<br>[`0x0034DF40`](weapon-motion-list.md) |
-| [`0x00263750`](../Graphics/model-asset-list.md) (on model asset list) | is also called by | [`0x0034F060`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x0034F890`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x00350050`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x003507B0`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x003509E0`](weapon-motion-list.md)<br>[`0x00352190`](../Story-Events-And-Hunts/mt-bur-omisace-scripts.md) (on mt bur omisace scripts)<br>[`0x00352FA0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x003537D0`](weapon-motion-list.md) |
-
-**Status effects and KO** (explained on [status timers](../Status-Effects-And-KO/status-timers.md), [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md), [force fight mode](../Engine-Core/force-fight-mode.md), [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00263E30`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor work: get battle unit raw (on character se tables chse) | is called by | [`0x00386860`](../Status-Effects-And-KO/statuses.md) Battle formula: build runtime counter periodic hp credit (on statuses) |
-| [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula) | is called by | [`0x002F9400`](../Status-Effects-And-KO/mp.md) Battle unit: resolve periodic primary resource recovery step (on mp)<br>[`0x0030E360`](../Status-Effects-And-KO/status-changes.md) Battle stats: change status and process side effects (on status changes)<br>[`0x0030F690`](../Damage-And-Battle-Formulas/augments.md) Battle stats: remove statuses from mask and recompute (on augments)<br>[`0x0030FED0`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle stats: recompute derived state and auto statuses (on equipping an item)<br>[`0x00386860`](../Status-Effects-And-KO/statuses.md) Battle formula: build runtime counter periodic hp credit (on statuses) |
-| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x0030E130`](../Status-Effects-And-KO/battle-buffs.md) Battle stats: modify status layer state and process side effects (on battle buffs)<br>[`0x0030FED0`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle stats: recompute derived state and auto statuses (on equipping an item)<br>[`0x00310DB0`](action-results.md) Battle unit: run periodic combat maintenance (on action results) |
+- Combat AI: `0x00263E30` is called by `0x003247F0`, `0x00324F20`; `0x00322C50` is called by `0x00301AD0`, `0x003215C0`,
+  `0x00321630`, `0x00321770`, `0x00321850`, `0x003219D0`, `0x00321B00`, `0x00321E40`, `0x00327A10`, `0x00327CB0`.
+- Combat AI: those functions are documented on [frame update order](../Engine-Core/frame-update-order.md),
+  [enemy ai](../Enemy-AI-And-Gambits/enemy-ai.md), [glossary](../Engine-Core/glossary.md),
+  [spawn record fields](../Enemy-Spawning/spawn-record-fields.md).
+- Combat AI: and on [battle units](../Characters-And-Objects/battle-units.md),
+  [enmity](../Enemy-AI-And-Gambits/enmity.md), [gambit screen](../Menus-And-HUD/gambit-screen.md),
+  [item and ability ids](../Engine-Core/item-and-ability-ids.md).
+- Items equipment shops license: `0x0031B860` is called by `0x0031A410`, `0x0031A510`, `0x0031A630`, `0x00323910`; `0x00322C50` is
+  called by `0x003096F0`, `0x0030B180`, `0x0030B4B0`, `0x0030B510`, `0x0030B570`, `0x0030B630`, `0x00317930`, `0x0031A510`,
+  `0x00323910`, `0x00323C60`, `0x00323D10`, `0x00323EC0`; `0x00322C50` is also called by `0x00325F40`.
+- Items equipment shops license: those functions are documented on
+  [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [stats](../Damage-And-Battle-Formulas/stats.md),
+  [bazaar](../Items-Equipment-Shops-And-Licenses/bazaar.md),
+  [item and ability ids](../Engine-Core/item-and-ability-ids.md), [party data](../Party/party-data.md).
+- Items equipment shops license: and on [party table](../Party/party-table.md),
+  [quickening and esper list](quickening-and-esper-list.md), [command availability](command-availability.md).
+- Movement: `0x00263750` is called by `0x0034A940`, `0x0037CF00`, `0x0037D000`; `0x00263E30` is called by `0x00319490`,
+  `0x00326BB0`, `0x00326D60`, `0x00329A80`, `0x00329B00`, `0x003357B0`, `0x003377C0`, `0x00338490`, `0x0033C310`, `0x003911D0`;
+  `0x0031B860` is called by `0x0033CB10`, `0x0033D890`; `0x00322C50` is called by `0x0031BAC0`, `0x00326BB0`.
+- Movement: `0x0037CF00` is documented on [frame update order](../Engine-Core/frame-update-order.md);
+  `0x0037D000` and `0x0031BAC0` are documented on [zone changes and
+  mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md); `0x00319490` is documented on [battle
+  units](../Characters-And-Objects/battle-units.md); `0x00326BB0` is documented on [party data](../Party/party-data.md).
+- Movement: `0x00326D60` and `0x00338490` are documented on [party slots](../Party/party-slots.md); `0x00329A80` is
+  documented on [movement bodies and separation](../Movement-And-Pathfinding/movement-bodies-and-separation.md);
+  `0x00329B00` is documented on [heading speed to position
+  delta](../Movement-And-Pathfinding/heading-speed-to-position-delta.md).
+- Movement: `0x003357B0`, `0x003377C0` and `0x0033C310` are documented on
+  [bestiary](../Enemy-Spawning/bestiary.md); `0x003911D0` is documented on [navigation mesh and
+  pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md); `0x0033CB10` and `0x0033D890` are
+  documented on [status timers](../Status-Effects-And-KO/status-timers.md).
+- Rewards progression economy: `0x0031B860` is called by `0x002F8BB0`, `0x0030C650`; those functions are documented on
+  [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md),
+  [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md).
+- Script VM: `0x00263750` is called by `0x003415D0`, `0x00341CB0`, `0x00342250`, `0x00342910`, `0x00342EC0`, `0x003446D0`,
+  `0x00344740`, `0x00346EB0`, `0x003473E0`, `0x00347970`, `0x0034AF80`, `0x0034DF40`; `0x00263750` is also called by `0x0034F060`,
+  `0x0034F890`, `0x00350050`, `0x003507B0`, `0x003509E0`, `0x00352190`, `0x00352FA0`, `0x003537D0`.
+- Script VM: `0x003415D0`, `0x00341CB0`, `0x00342250` and `0x00352FA0` are documented on [party during
+  scenes](../Scripts-And-Script-Commands/party-during-scenes.md); `0x00342910`, `0x00342EC0`, `0x0034F060`, `0x0034F890`,
+  `0x00350050`, `0x003507B0` and `0x00352190` are documented on [party verbs](../Scripts-And-Script-Commands/party-verbs.md).
+- Script VM: `0x003446D0`, `0x00344740`, `0x00346EB0`, `0x003473E0` and `0x00347970` are documented on [battle
+  verbs](../Scripts-And-Script-Commands/battle-verbs.md); `0x003509E0` is documented on [model effects and motion
+  commands](../Graphics/model-effects-and-motion-commands.md).
+- Status periodic terminal: `0x00263E30` is called by `0x00386860`; `0x0031B860` is called by `0x002F9400`, `0x0030E360`,
+  `0x0030F690`, `0x0030FED0`, `0x00386860`; `0x00322C50` is called by `0x0030E130`, `0x0030FED0`, `0x00310DB0`.
+- Status periodic terminal: those functions are documented on
+  [status timers](../Status-Effects-And-KO/status-timers.md),
+  [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md),
+  [force fight mode](../Engine-Core/force-fight-mode.md),
+  [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md).
+- Status periodic terminal: and on [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md),
+  [frame update order](../Engine-Core/frame-update-order.md).
 
 </details>

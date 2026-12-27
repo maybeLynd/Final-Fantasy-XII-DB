@@ -268,6 +268,18 @@ curve(level) = sum for k = 2 .. level + 1 of trunc(float(k * k * k) * 0.4 + floa
 +0x94 = curve(level) - experience
 ```
 
+At level 99 the difference is negative, -1 less the experience. The experience panel `0x002C1000` turns only -1 itself
+into 0 and caps the rest as unsigned at 999,999, so it passes 999,999 on¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002C10E5`-`0x002C1105` |
+
+</details>
+
 ### The unit-side fields
 
 While a unit owns the record:

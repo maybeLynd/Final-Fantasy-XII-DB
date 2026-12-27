@@ -863,46 +863,34 @@ these draws ask for neither.
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 35 calls with 7 other topics</summary>
+<summary>Show the list</summary>
 
-**Gameplay** (explained on [frame update order](../Engine-Core/frame-update-order.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00394460`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) | calls | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
-
-**Party** (explained on [identifier spaces](../Engine-Core/identifier-spaces.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0030BEF0`](prefetch-manifests.md) | calls | [`0x0031B7E0`](../Engine-Core/identifier-spaces.md) (on identifier spaces) |
-
-**Menus and HUD** (explained on [ps2 cpu emulation](../Engine-Core/ps2-cpu-emulation.md), [tutorial battle commands](../Battle-Actions/tutorial-battle-commands.md), [binmenu images](binmenu-images.md), [clan primer](../Menus-And-HUD/clan-primer.md), [hud](../Menus-And-HUD/hud.md), [subsystem update flags](../Engine-Core/subsystem-update-flags.md), [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md), [widget messages](../Menus-And-HUD/widget-messages.md), [tim2 images](tim2-images.md), [battle text tables](battle-text-tables.md), [mrp menu resource packages](mrp-menu-resource-packages.md), [world map mesh mg](world-map-mesh-mg.md), [map screens](../Menus-And-HUD/map-screens.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001819A0`](prefetch-manifests.md) | is called by | [`0x002A0440`](../Engine-Core/ps2-cpu-emulation.md) (on ps2 cpu emulation) |
-| [`0x0024A5A0`](binmenu-images.md) (on binmenu images) | is called by | [`0x00279E20`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x00280DE0`](../Menus-And-HUD/opening-the-main-menu.md) (on opening the main menu)<br>[`0x002814E0`](../Menus-And-HUD/status-and-equip-screen.md) (on status and equip screen)<br>[`0x00281AE0`](binmenu-images.md) (on binmenu images)<br>[`0x00291010`](prefetch-manifests.md)<br>[`0x002911D0`](prefetch-manifests.md)<br>[`0x002915C0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002917E0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002D70F0`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x003C9E50`](binmenu-images.md) (on binmenu images)<br>[`0x003EE420`](../Menus-And-HUD/widgets.md) (on widgets)<br>[`0x00558FB0`](../Menus-And-HUD/license-board-screen.md) (on license board screen) |
-| [`0x0024A5A0`](binmenu-images.md) (on binmenu images) | is also called by | [`0x00560910`](battle-text-tables.md) (on battle text tables)<br>[`0x00562F90`](world-map-mesh-mg.md) (on world map mesh mg)<br>[`0x00563110`](world-map-mesh-mg.md) (on world map mesh mg) |
-| [`0x002713B0`](../Menus-And-HUD/hud.md) (on hud) | is called by | [`0x002911D0`](prefetch-manifests.md) |
-| [`0x00291010`](prefetch-manifests.md) | calls | [`0x003F6FD0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F7380`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F73D0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F73F0`](../Menus-And-HUD/hud.md) (on hud) |
-| [`0x00291010`](prefetch-manifests.md) | is called by | [`0x00290300`](../Menus-And-HUD/hud.md) (on hud) |
-| [`0x002911D0`](prefetch-manifests.md) | calls | [`0x003F34D0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F3510`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F3580`](prefetch-manifests.md) |
-| [`0x002911D0`](prefetch-manifests.md) | is called by | [`0x0028EA20`](prefetch-manifests.md) |
-| [`0x0030BEF0`](prefetch-manifests.md) | is called by | [`0x003F77F0`](prefetch-manifests.md) |
-| [`0x003F3660`](prefetch-manifests.md) | is called by | [`0x003F3510`](../Menus-And-HUD/hud.md) (on hud) |
-| [`0x003F77F0`](prefetch-manifests.md) | calls | [`0x002732E0`](../Menus-And-HUD/battle-menu.md) (on battle menu) |
-| [`0x003F77F0`](prefetch-manifests.md) | is called by | [`0x003F6BB0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003F7CC0`](prefetch-manifests.md) |
-| [`0x005621A0`](../Menus-And-HUD/map-screens.md) (on map screens) | is called by | [`0x005512B0`](prefetch-manifests.md) |
-| [`0x00562A30`](../Menus-And-HUD/map-screens.md) (on map screens) | is called by | [`0x005551F0`](../Menus-And-HUD/map-screens.md) (on map screens) |
+- Gameplay: `0x00394460` calls `0x00237DF0`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Party: `0x0030BEF0` calls `0x0031B7E0`; those functions are documented on
+  [identifier spaces](../Engine-Core/identifier-spaces.md).
+- UI: `0x001819A0` is called by `0x002A0440`; `0x0024A5A0` is called by `0x00279E20`, `0x00280DE0`, `0x002814E0`, `0x00281AE0`,
+  `0x00291010`, `0x002911D0`, `0x002915C0`, `0x002917E0`, `0x002D70F0`, `0x003C9E50`, `0x003EE420`, `0x00558FB0`; `0x0024A5A0` is also
+  called by `0x00560910`, `0x00562F90`, `0x00563110`; `0x002713B0` is called by `0x002911D0`; `0x00291010` calls `0x003F6FD0`,
+  `0x003F7380`, `0x003F73D0`, `0x003F73F0`.
+- UI: `0x00291010` is called by `0x00290300`; `0x002911D0` calls `0x003F34D0`, `0x003F3510`, `0x003F3580`; `0x002911D0` is called by
+  `0x0028EA20`; `0x0030BEF0` is called by `0x003F77F0`; `0x003F3660` is called by `0x003F3510`; `0x003F77F0` calls `0x002732E0`;
+  `0x003F77F0` is called by `0x003F6BB0`, `0x003F7CC0`; `0x005621A0` is called by `0x005512B0`; `0x00562A30` is called by
+  `0x005551F0`.
+- UI: `0x002A0440` is documented on [ps2 cpu emulation](../Engine-Core/ps2-cpu-emulation.md); `0x00279E20` is
+  documented on [tutorial battle commands](../Battle-Actions/tutorial-battle-commands.md); `0x00280DE0`, `0x00281AE0`
+  and `0x003C9E50` are documented on [binmenu images](binmenu-images.md); `0x002814E0` is documented on [clan
+  primer](../Menus-And-HUD/clan-primer.md).
+- UI: `0x00291010`, `0x002911D0`, `0x002915C0`, `0x002917E0`, `0x003F6FD0`, `0x003F7380`, `0x003F73D0`, `0x003F73F0`, `0x00290300`,
+  `0x003F34D0`, `0x003F3510` and `0x003F3580` are documented on [hud](../Menus-And-HUD/hud.md); `0x0028EA20`, `0x003F77F0`, `0x002732E0`,
+  `0x003F6BB0` and `0x003F7CC0` are documented on [hud](../Menus-And-HUD/hud.md).
+- UI: `0x002D70F0` is documented on [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md);
+  `0x003EE420` is documented on [widget messages](../Menus-And-HUD/widget-messages.md); `0x00558FB0` and `0x00562F90` are documented
+  on [tim2 images](tim2-images.md); `0x00560910` is documented on [battle text tables](battle-text-tables.md).
+- UI: `0x00563110` is documented on [world map mesh mg](world-map-mesh-mg.md); `0x005551F0` is documented on
+  [map screens](../Menus-And-HUD/map-screens.md).
 
 </details>

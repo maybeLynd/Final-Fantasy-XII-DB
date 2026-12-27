@@ -7,7 +7,7 @@
 ## What the player sees
 
 - A talking character flaps its mouth, nods and shakes its head; scripts switch these on and off around message
-  windows, and a third of the script corpus does so.
+  windows, and a third of the scripts do so.
 - Heads turn toward a point or a person over a number of frames and relax back; eyes move on their own.
 - A Confused character sways, and stops while it is also Asleep; an Immobilized character has its own motion; a
   Floating character bobs up and down and settles when Float ends.
@@ -1555,7 +1555,7 @@ The tables are [`model-rig-headers.tsv`](model-rig-headers.tsv),
 <details>
 <summary>Show the shipped data</summary>
 
-Counts of the talking-head verbs in the 1,114 decompiled `us` scripts
+Counts of the talking-head verbs in the 1,114 `us` scripts
 ([calls per verb](character-rig-and-look-rig-verb-calls.tsv), [calls per first argument](character-rig-and-look-rig-verb-first-arguments.tsv), [calls per frame count](character-rig-and-look-rig-verb-frames.tsv)), and tables from the
 executable image.
 

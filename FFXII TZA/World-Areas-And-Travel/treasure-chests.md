@@ -43,7 +43,7 @@ setuptreasure(ref); npc_to_gimmick(); btlAtelTreasureInitWithRange(0.5, n); setn
 
 and its talk function runs the opening sequence that
 [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md) gives (`talktreasure(ref)`,
-`btlAtelOpenTreasureMessage(ref)`, `talktreasureafter(ref)` with the same `ref`). In the decompiled `us` scripts, `n`
+`btlAtelOpenTreasureMessage(ref)`, `talktreasureafter(ref)` with the same `ref`). In the `us` scripts, `n`
 is 5 in 1,826 of the 1,966 `btlAtelTreasureInitWithRange` calls, 1 in 110, 2 in 18, 0 in 5, 3 in 3, 4 in 3 and 50
 in 1.
 
@@ -502,250 +502,152 @@ The 35 pieces of equipment chests give only with Treasure Hunter:
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 209 calls with 42 other topics</summary>
+<summary>Show the list</summary>
 
-**Characters and objects** (explained on [debug menu](../Engine-Core/debug-menu.md), [frame update order](../Engine-Core/frame-update-order.md), [party data](../Party/party-data.md), [force fight mode](../Engine-Core/force-fight-mode.md), [zone changes and mapjump](zone-changes-and-mapjump.md), [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md), [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md), [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002F8060`](traps.md) Battle unit: try trigger nearby authored field action (on traps) | calls | [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) |
-| [`0x003148F0`](treasure-chests.md) World transition: get active or pending field id | is called by | [`0x0025D9E0`](../Story-Events-And-Hunts/opening-setup-scripts.md) Actor manager: run field runtime pass (on opening setup scripts)<br>[`0x00329CC0`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle slot map: initialize mapping classes (on strong and weak mode) |
-| [`0x003272A0`](treasure-chests.md) Battle unit: get party leader | calls | [`0x00263E30`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor work: get battle unit raw (on character se tables chse)<br>[`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
-| [`0x0032FCA0`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin manager resource set load (on ebp script container) | calls | [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x0032ED80`](../EBP-Script-Files/ebp-camera-shake.md) (on ebp camera shake)<br>[`0x00330310`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin primary payload load (on ebp script container)<br>[`0x003306E0`](../EBP-Script-Files/atel-debug-companions.md) (on atel debug companions) |
-| [`0x00354400`](treasure-chests.md) | calls | [`0x0026E060`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings) |
-| [`0x00355210`](treasure-chests.md) | calls | [`0x0026E060`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings) |
-| [`0x00355830`](treasure-chests.md) | calls | [`0x0025D5E0`](../Scripts-And-Script-Commands/script-requests.md) (on script requests)<br>[`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
-| [`0x00356570`](treasure-chests.md) | calls | [`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
-
-**Sound and music** (explained on [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003148F0`](treasure-chests.md) World transition: get active or pending field id | is called by | [`0x00261F90`](chocobos-and-airships.md) (on chocobos and airships) |
-
-**Enemy AI and gambits** (explained on [glossary](../Engine-Core/glossary.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003272A0`](treasure-chests.md) Battle unit: get party leader | is called by | [`0x00301AD0`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Ai order: evaluate target selector (on enemy order sets) |
-
-**Battle actions** (explained on [traps](traps.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003148F0`](treasure-chests.md) World transition: get active or pending field id | is called by | [`0x002F8060`](traps.md) Battle unit: try trigger nearby authored field action (on traps)<br>[`0x002FA740`](traps.md) (on traps) |
-| [`0x0032AA60`](treasure-chests.md) Persistent flag: query bank512 low | is called by | [`0x002FA740`](traps.md) (on traps) |
-| [`0x0032AD70`](treasure-chests.md) Persistent flag: set bank512 low | is called by | [`0x002F8060`](traps.md) Battle unit: try trigger nearby authored field action (on traps) |
-| [`0x00379CD0`](treasure-chests.md) | is called by | [`0x002F8060`](traps.md) Battle unit: try trigger nearby authored field action (on traps)<br>[`0x002FA740`](traps.md) (on traps) |
-
-**Damage and battle formulas** (explained on [action definition row](../Battle-Actions/action-definition-row.md), [status timers](../Status-Effects-And-KO/status-timers.md), [augment list](../Damage-And-Battle-Formulas/augment-list.md), [damage formula](../Damage-And-Battle-Formulas/damage-formula.md), [combos](../Battle-Actions/combos.md), [bestiary](../Enemy-Spawning/bestiary.md), [formula slots](../Damage-And-Battle-Formulas/formula-slots.md), [action results](../Battle-Actions/action-results.md), [weapon formulas](../Damage-And-Battle-Formulas/weapon-formulas.md), [traps](traps.md), [battle unit construction](../Characters-And-Objects/battle-unit-construction.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00379CD0`](treasure-chests.md) | is called by | [`0x003851F0`](../Battle-Actions/action-definition-row.md) Battle formula: build candidate status mask (on action definition row)<br>[`0x00387130`](../Battle-Actions/action-phases.md) (on action phases)<br>[`0x00387FD0`](../Damage-And-Battle-Formulas/damage-formula.md) Battle formula: roll special guard outcome (on damage formula)<br>[`0x00388350`](../Damage-And-Battle-Formulas/damage-formula.md) Battle formula: compute knockback chance (on damage formula)<br>[`0x00388440`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula)<br>[`0x003884F0`](../Damage-And-Battle-Formulas/damage-formula.md) Battle formula: roll guard parry mode (on damage formula)<br>[`0x00388660`](../Battle-Actions/combos.md) Battle formula: roll and store combo count (on combos)<br>[`0x00388B50`](../Battle-Actions/action-definition-row.md) (on action definition row)<br>[`0x00388E80`](treasure-chests.md)<br>[`0x00389140`](../Damage-And-Battle-Formulas/weapon-formulas.md) Battle formula: roll primary formula resource reaction mode2 chance (on weapon formulas)<br>[`0x00389670`](../Rewards-EXP-Gil-And-Loot/kill-rewards.md) (on kill rewards)<br>[`0x003896B0`](../Damage-And-Battle-Formulas/damage-formula.md) Battle formula: roll avoid guard parry outcome (on damage formula) |
-| [`0x00379CD0`](treasure-chests.md) | is also called by | [`0x00389820`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula)<br>[`0x00389950`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula)<br>[`0x00389A50`](../Damage-And-Battle-Formulas/weapon-formulas.md) (on weapon formulas)<br>[`0x00389AB0`](../Rewards-EXP-Gil-And-Loot/kill-rewards.md) (on kill rewards)<br>[`0x00389BE0`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula)<br>[`0x00389C60`](../Damage-And-Battle-Formulas/weapon-formulas.md) (on weapon formulas)<br>[`0x00389DD0`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula)<br>[`0x00389F80`](../Damage-And-Battle-Formulas/formula-slots.md) (on formula slots)<br>[`0x0038A110`](../Damage-And-Battle-Formulas/weapon-formulas.md) (on weapon formulas)<br>[`0x0038A1F0`](../Damage-And-Battle-Formulas/weapon-formulas.md) (on weapon formulas)<br>[`0x0038A2D0`](../Damage-And-Battle-Formulas/weapon-formulas.md) (on weapon formulas)<br>[`0x0038A3A0`](../Damage-And-Battle-Formulas/weapon-formulas.md) (on weapon formulas) |
-| [`0x00379CD0`](treasure-chests.md) | is also called by | [`0x0038A470`](../Damage-And-Battle-Formulas/weapon-formulas.md) (on weapon formulas)<br>[`0x0038A590`](treasure-chests.md)<br>[`0x0038A680`](../Damage-And-Battle-Formulas/weapon-formulas.md) (on weapon formulas)<br>[`0x0038A820`](treasure-chests.md)<br>[`0x0038AAF0`](../Damage-And-Battle-Formulas/weapon-formulas.md) (on weapon formulas)<br>[`0x0038ABC0`](treasure-chests.md)<br>[`0x0038AD70`](treasure-chests.md)<br>[`0x0038AE50`](../Damage-And-Battle-Formulas/weapon-formulas.md) (on weapon formulas)<br>[`0x0038CC10`](treasure-chests.md)<br>[`0x0038CD60`](traps.md) (on traps)<br>[`0x0038CE40`](traps.md) (on traps)<br>[`0x0038CF20`](traps.md) (on traps) |
-| [`0x00379CD0`](treasure-chests.md) | is also called by | [`0x0038D000`](traps.md) (on traps)<br>[`0x0038D7E0`](treasure-chests.md)<br>[`0x0038D970`](../Damage-And-Battle-Formulas/weapon-formulas.md) (on weapon formulas)<br>[`0x0038DA90`](treasure-chests.md)<br>[`0x0038DB10`](treasure-chests.md)<br>[`0x0038DB50`](../Damage-And-Battle-Formulas/weapon-formulas.md) (on weapon formulas)<br>[`0x0038E590`](treasure-chests.md)<br>[`0x0038E770`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula)<br>[`0x0038E950`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula)<br>[`0x0038E9D0`](treasure-chests.md)<br>[`0x0038EAB0`](treasure-chests.md)<br>[`0x0038F6F0`](traps.md) (on traps) |
-| [`0x00379CD0`](treasure-chests.md) | is also called by | [`0x0038FB80`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula)<br>[`0x0038FBC0`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula)<br>[`0x003902F0`](treasure-chests.md)<br>[`0x00390390`](../Damage-And-Battle-Formulas/steal.md) (on steal)<br>[`0x00390680`](../Enemy-Spawning/bestiary.md) Battle formula: select poach reward item95 5 (on bestiary) |
-
-**Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002FA470`](treasure-chests.md) | is called by | [`0x002341C0`](traps.md) (on traps) |
-| [`0x00379CD0`](treasure-chests.md) | is called by | [`0x0022B6E0`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar)<br>[`0x0022B7E0`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake) |
-
-**Gameplay** (explained on [frame update order](../Engine-Core/frame-update-order.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [spawn record fields](../Enemy-Spawning/spawn-record-fields.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002FA260`](treasure-chests.md) | is called by | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
-| [`0x003004B0`](../Rewards-EXP-Gil-And-Loot/gil.md) (on gil) | is called by | [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members) |
-| [`0x00300B80`](../Story-Events-And-Hunts/shared-zone-script-actors.md) (on shared zone script actors) | is called by | [`0x00316DF0`](../Party/party-members.md) Definition runtime: activate and apply configured side effects (on party members)<br>[`0x00323540`](../Party/party-members.md) Definition runtime: deactivate and remove configured items (on party members) |
-| [`0x003272A0`](treasure-chests.md) Battle unit: get party leader | is called by | [`0x00312B40`](../Battle-Actions/battle-orders.md) (on battle orders) |
-
-**Items, equipment, shops and licenses** (explained on [identifier spaces](../Engine-Core/identifier-spaces.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00300B80`](../Story-Events-And-Hunts/shared-zone-script-actors.md) (on shared zone script actors) | calls | [`0x003008A0`](../Scripts-And-Script-Commands/reward-verbs.md) Inventory: modify encoded item and update discovery state (on reward verbs) |
-| [`0x00300B80`](../Story-Events-And-Hunts/shared-zone-script-actors.md) (on shared zone script actors) | is called by | [`0x00323910`](../Items-Equipment-Shops-And-Licenses/buying-a-license.md) Battle stats: set license node state and apply side effects (on buying a license) |
-| [`0x0050FAF0`](treasure-chests.md) | calls | [`0x00300B80`](../Story-Events-And-Hunts/shared-zone-script-actors.md) (on shared zone script actors) |
-
-**Movement and pathfinding** (explained on [movement bodies and separation](../Movement-And-Pathfinding/movement-bodies-and-separation.md), [traps](traps.md), [force fight mode](../Engine-Core/force-fight-mode.md), [mpk map pack](mpk-map-pack.md), [navigation mesh and pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md), [spawn record fields](../Enemy-Spawning/spawn-record-fields.md), [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md), [bestiary](../Enemy-Spawning/bestiary.md), [party leader](../Party/party-leader.md), [party control modes](../Engine-Core/party-control-modes.md), [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md), [script binding lifecycle](../Scripts-And-Script-Commands/script-binding-lifecycle.md), [time stop and freeze](../Engine-Core/time-stop-and-freeze.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0023B2A0`](treasure-chests.md) | calls | [`0x0026BBC0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x0026BF60`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) |
-| [`0x002FA740`](traps.md) (on traps) | calls | [`0x002FB560`](traps.md) (on traps) |
-| [`0x003148F0`](treasure-chests.md) World transition: get active or pending field id | is called by | [`0x0033A720`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x003ED190`](mpk-map-pack.md) (on mpk map pack)<br>[`0x003ED3F0`](mpk-map-pack.md) (on mpk map pack) |
-| [`0x003272A0`](treasure-chests.md) Battle unit: get party leader | is called by | [`0x00310920`](../Party/party-slots.md) (on party slots)<br>[`0x00312730`](../EBP-Script-Files/ebp-position-entries.md) Battle locomotion: decode order goal (on ebp position entries)<br>[`0x00313670`](../Party/party-slots.md) (on party slots)<br>[`0x00336040`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00336710`](../Movement-And-Pathfinding/battle-locomotion.md) Battle locomotion: build solver context (on battle locomotion)<br>[`0x00336E40`](../Status-Effects-And-KO/ko-and-game-over.md) (on ko and game over)<br>[`0x00338490`](../Party/party-leader.md) Party follow: solve formation (on party leader)<br>[`0x00339A60`](../Party/party-leader.md) (on party leader)<br>[`0x00469A50`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion) |
-| [`0x00355210`](treasure-chests.md) | calls | [`0x0026A0D0`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: set desired movement heading (on party during scenes)<br>[`0x0026AF80`](../Graphics/effect-file-loading.md) (on effect file loading)<br>[`0x0026B620`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x002E28E0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x002EC5B0`](../Movement-And-Pathfinding/player-movement.md) (on player movement) |
-| [`0x00355830`](treasure-chests.md) | calls | [`0x0026D6D0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
-| [`0x0050F850`](treasure-chests.md) | calls | [`0x0023B2A0`](treasure-chests.md) |
-
-**Party** (explained on [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md), [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002FAFD0`](treasure-chests.md) | calls | [`0x003272A0`](treasure-chests.md) Battle unit: get party leader |
-| [`0x003272A0`](treasure-chests.md) Battle unit: get party leader | calls | [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) |
-| [`0x003272A0`](treasure-chests.md) Battle unit: get party leader | is called by | [`0x0023B040`](../Engine-Core/party-control-modes.md) Party control: recompute suppression from leader battle state (on party control modes) |
-| [`0x00355830`](treasure-chests.md) | calls | [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) |
-| [`0x00356570`](treasure-chests.md) | calls | [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) |
-
-**Steam and achievements** (explained on [handbook files](../Game-Files-And-Data-Tables/handbook-files.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003148F0`](treasure-chests.md) World transition: get active or pending field id | is called by | [`0x003160C0`](../Steam-And-Achievements/achievements.md) (on achievements) |
-
-**Graphics** (explained on [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003148F0`](treasure-chests.md) World transition: get active or pending field id | is called by | [`0x002B7B80`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x002BAF80`](../Menus-And-HUD/widgets.md) (on widgets) |
-| [`0x00377B60`](area-flags-navimapdata.md) (on area flags navimapdata) | is called by | [`0x002B7B80`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x002BAF80`](../Menus-And-HUD/widgets.md) (on widgets) |
-
-**Random numbers** (explained on [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002F8060`](traps.md) Battle unit: try trigger nearby authored field action (on traps) | calls | [`0x00379CD0`](treasure-chests.md) |
-| [`0x002FA740`](traps.md) (on traps) | calls | [`0x00379CD0`](treasure-chests.md) |
-| [`0x002FAED0`](treasure-chests.md) | calls | [`0x00379CD0`](treasure-chests.md) |
-| [`0x002FAFD0`](treasure-chests.md) | calls | [`0x00379CD0`](treasure-chests.md) |
-
-**Game files and data tables** (explained on [debug menu](../Engine-Core/debug-menu.md), [startup constants](../Engine-Core/startup-constants.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0032FCA0`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin manager resource set load (on ebp script container) | calls | [`0x002DF980`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x0032E400`](../Graphics/effect-file-list.md) (on effect file list)<br>[`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) |
-
-**Rewards: EXP, LP, gil and loot** (explained on [item and ability ids](../Engine-Core/item-and-ability-ids.md), [debug menu](../Engine-Core/debug-menu.md), [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md), [loot pickups](../Rewards-EXP-Gil-And-Loot/loot-pickups.md), [stat growth per level](../Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003004B0`](../Rewards-EXP-Gil-And-Loot/gil.md) (on gil) | calls | [`0x00253690`](../Menus-And-HUD/party-list.md) Game state: get gil (on party list)<br>[`0x00254EE0`](../Engine-Core/debug-menu.md) Game state: set gil (on debug menu) |
-| [`0x003004B0`](../Rewards-EXP-Gil-And-Loot/gil.md) (on gil) | is called by | [`0x0032A7F0`](../Rewards-EXP-Gil-And-Loot/gil.md) (on gil) |
-| [`0x00300B80`](../Story-Events-And-Hunts/shared-zone-script-actors.md) (on shared zone script actors) | is called by | [`0x00319920`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) (on loot pickups)<br>[`0x003F4AA0`](../Rewards-EXP-Gil-And-Loot/gil.md) (on gil) |
-| [`0x00379CD0`](treasure-chests.md) | is called by | [`0x002F9A60`](../Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md) (on stat growth per level)<br>[`0x002F9B20`](../Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md) (on stat growth per level) |
-| [`0x0050FAF0`](treasure-chests.md) | calls | [`0x003004B0`](../Rewards-EXP-Gil-And-Loot/gil.md) (on gil) |
-
-**Saving, loading and settings** (explained on [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md), [strong and weak mode](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003148F0`](treasure-chests.md) World transition: get active or pending field id | calls | [`0x002EF2B0`](../Saving-Loading-And-Settings/save-data-fields.md) (on save data fields) |
-| [`0x003148F0`](treasure-chests.md) World transition: get active or pending field id | is called by | [`0x00583D60`](../Saving-Loading-And-Settings/save-file-format.md) Save image: finalize header and checksum (on save file format) |
-| [`0x0032AA60`](treasure-chests.md) Persistent flag: query bank512 low | calls | [`0x002EF2B0`](../Saving-Loading-And-Settings/save-data-fields.md) (on save data fields) |
-| [`0x0032AD70`](treasure-chests.md) Persistent flag: set bank512 low | calls | [`0x002EF2B0`](../Saving-Loading-And-Settings/save-data-fields.md) (on save data fields) |
-
-**Scripts and script commands** (explained on [voices](../Sound-And-Music/voices.md), [quickenings and summons](../Battle-Actions/quickenings-and-summons.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [verb dispatch](../Scripts-And-Script-Commands/verb-dispatch.md), [zone changes and mapjump](zone-changes-and-mapjump.md), [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md), [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md), [party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [enemy spawning](../Enemy-Spawning/enemy-spawning.md), [gambit screen](../Menus-And-HUD/gambit-screen.md), [force fight mode](../Engine-Core/force-fight-mode.md), [native commands](../Scripts-And-Script-Commands/native-commands.md), [bestiary](../Enemy-Spawning/bestiary.md), [which roll uses which generator](../Random-Numbers/which-roll-uses-which-generator.md), [script interpreter](../Scripts-And-Script-Commands/script-interpreter.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0023B2A0`](treasure-chests.md) | is called by | [`0x0050F850`](treasure-chests.md) |
-| [`0x002650B0`](../Scripts-And-Script-Commands/verb-dispatch.md) (on verb dispatch) | is called by | [`0x0033F100`](treasure-chests.md)<br>[`0x00344000`](../Sound-And-Music/voices.md) (on voices)<br>[`0x00348330`](../Battle-Actions/quickenings-and-summons.md) (on quickenings and summons)<br>[`0x0034B4B0`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x0034F5A0`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x003512A0`](treasure-chests.md)<br>[`0x00351970`](treasure-chests.md)<br>[`0x003538F0`](../Scripts-And-Script-Commands/verb-dispatch.md) (on verb dispatch)<br>[`0x00353ED0`](treasure-chests.md)<br>[`0x003540B0`](treasure-chests.md)<br>[`0x00354230`](treasure-chests.md)<br>[`0x00354400`](treasure-chests.md) |
-| [`0x002650B0`](../Scripts-And-Script-Commands/verb-dispatch.md) (on verb dispatch) | is also called by | [`0x00355210`](treasure-chests.md)<br>[`0x00355570`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences)<br>[`0x00355830`](treasure-chests.md)<br>[`0x00355D20`](chocobos-and-airships.md) (on chocobos and airships)<br>[`0x0050D3B0`](treasure-chests.md)<br>[`0x0050D420`](treasure-chests.md)<br>[`0x0050E060`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x0050FAF0`](treasure-chests.md)<br>[`0x005103B0`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x005105A0`](treasure-chests.md)<br>[`0x00510620`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning)<br>[`0x005106D0`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning) |
-| [`0x002650B0`](../Scripts-And-Script-Commands/verb-dispatch.md) (on verb dispatch) | is also called by | [`0x00510B80`](../Menus-And-HUD/gambit-screen.md) (on gambit screen)<br>[`0x00510C80`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x00510E40`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x00510F30`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x00511010`](../Menus-And-HUD/menu-screens.md) (on menu screens) |
-| [`0x002FAF60`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings) | is called by | [`0x00355210`](treasure-chests.md) |
-| [`0x002FAFD0`](treasure-chests.md) | is called by | [`0x0050FAF0`](treasure-chests.md) |
-| [`0x003004B0`](../Rewards-EXP-Gil-And-Loot/gil.md) (on gil) | is called by | [`0x0050FAF0`](treasure-chests.md) |
-| [`0x00300B80`](../Story-Events-And-Hunts/shared-zone-script-actors.md) (on shared zone script actors) | is called by | [`0x0050FAF0`](treasure-chests.md) |
-| [`0x003148F0`](treasure-chests.md) World transition: get active or pending field id | is called by | [`0x0033F310`](treasure-chests.md)<br>[`0x00357450`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen) |
-| [`0x0032AA60`](treasure-chests.md) Persistent flag: query bank512 low | is called by | [`0x00354540`](treasure-chests.md) |
-| [`0x0032AD70`](treasure-chests.md) Persistent flag: set bank512 low | is called by | [`0x00353750`](treasure-chests.md)<br>[`0x00353BD0`](treasure-chests.md) |
-| [`0x00353750`](treasure-chests.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00353BD0`](treasure-chests.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00354400`](treasure-chests.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00354540`](treasure-chests.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter)<br>[`0x0026B4E0`](../Scripts-And-Script-Commands/verb-dispatch.md) (on verb dispatch) |
-| [`0x00355830`](treasure-chests.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00356570`](treasure-chests.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x0035DF40`](../Menus-And-HUD/message-windows.md) (on message windows) | is called by | [`0x0050FAF0`](treasure-chests.md) |
-| [`0x0035E500`](treasure-chests.md) | is called by | [`0x0050FAF0`](treasure-chests.md) |
-| [`0x00379CD0`](treasure-chests.md) | is called by | [`0x00354BF0`](../Random-Numbers/which-roll-uses-which-generator.md) (on which roll uses which generator)<br>[`0x00355140`](../Random-Numbers/which-roll-uses-which-generator.md) (on which roll uses which generator) |
-| [`0x0050F850`](treasure-chests.md) | calls | [`0x00267DB0`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x0050FAF0`](treasure-chests.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-
-**Enemy spawning** (explained on [enemy respawning](../Enemy-Spawning/enemy-respawning.md), [enemy spawning](../Enemy-Spawning/enemy-spawning.md), [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003148F0`](treasure-chests.md) World transition: get active or pending field id | is called by | [`0x00233780`](../Enemy-Spawning/enemy-respawning.md) Spawn: swap or push banks (on enemy respawning) |
-| [`0x003272A0`](treasure-chests.md) Battle unit: get party leader | is called by | [`0x00234AF0`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning)<br>[`0x002350C0`](../Enemy-Spawning/enemy-spawning.md) Spawn lifecycle: check and retire by native range (on enemy spawning) |
-
-**Status effects and KO** (explained on [frame update order](../Engine-Core/frame-update-order.md), [unit stats fields](../Damage-And-Battle-Formulas/unit-stats-fields.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002F8060`](traps.md) Battle unit: try trigger nearby authored field action (on traps) | is called by | [`0x00310DB0`](../Battle-Actions/action-results.md) Battle unit: run periodic combat maintenance (on action results) |
-| [`0x00379CD0`](treasure-chests.md) | is called by | [`0x00386C70`](../Damage-And-Battle-Formulas/unit-stats-fields.md) Battle formula: advance status timers and build result (on unit stats fields) |
-
-**Story, events and hunts** (explained on [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002F8060`](traps.md) Battle unit: try trigger nearby authored field action (on traps) | calls | [`0x0032AD70`](treasure-chests.md) Persistent flag: set bank512 low |
-| [`0x002FA740`](traps.md) (on traps) | calls | [`0x0032AA60`](treasure-chests.md) Persistent flag: query bank512 low |
-| [`0x002FAED0`](treasure-chests.md) | calls | [`0x0032AA60`](treasure-chests.md) Persistent flag: query bank512 low |
-| [`0x002FAFD0`](treasure-chests.md) | calls | [`0x0032AD70`](treasure-chests.md) Persistent flag: set bank512 low |
-| [`0x00353750`](treasure-chests.md) | calls | [`0x0032AD70`](treasure-chests.md) Persistent flag: set bank512 low |
-| [`0x00353BD0`](treasure-chests.md) | calls | [`0x0032AD70`](treasure-chests.md) Persistent flag: set bank512 low |
-| [`0x00354540`](treasure-chests.md) | calls | [`0x0032AA60`](treasure-chests.md) Persistent flag: query bank512 low |
-
-**Menus and HUD** (explained on [zone asset list](zone-asset-list.md), [hud](../Menus-And-HUD/hud.md), [map screens](../Menus-And-HUD/map-screens.md), [area flags navimapdata](area-flags-navimapdata.md), [battle menu](../Menus-And-HUD/battle-menu.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003148F0`](treasure-chests.md) World transition: get active or pending field id | is called by | [`0x0029C530`](zone-asset-list.md) (on zone asset list)<br>[`0x003C5F00`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003C80C0`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x003F92B0`](../Menus-And-HUD/text-drawing.md) (on text drawing)<br>[`0x003F9720`](../Menus-And-HUD/hud.md) (on hud) |
-| [`0x003272A0`](treasure-chests.md) Battle unit: get party leader | is called by | [`0x00318CD0`](../Menus-And-HUD/battle-menu.md) (on battle menu) |
-| [`0x003778B0`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen) | is called by | [`0x0029C530`](zone-asset-list.md) (on zone asset list) |
-| [`0x00377B60`](area-flags-navimapdata.md) (on area flags navimapdata) | is called by | [`0x0029C530`](zone-asset-list.md) (on zone asset list) |
+- Actor entity: `0x002F8060` calls `0x00265020`; `0x003148F0` is called by `0x0025D9E0`, `0x00329CC0`; `0x003272A0` calls
+  `0x00263E30`, `0x003588B0`; `0x0032FCA0` calls `0x002628B0`, `0x0032ED80`, `0x00330310`, `0x003306E0`; `0x00354400` calls
+  `0x0026E060`; `0x00355210` calls `0x0026E060`; `0x00355830` calls `0x0025D5E0`, `0x003588B0`; `0x00356570` calls `0x003588B0`.
+- Actor entity: those functions are documented on [debug menu](../Engine-Core/debug-menu.md),
+  [frame update order](../Engine-Core/frame-update-order.md), [party data](../Party/party-data.md),
+  [force fight mode](../Engine-Core/force-fight-mode.md),
+  [zone changes and mapjump](zone-changes-and-mapjump.md).
+- Actor entity: and on [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md),
+  [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md),
+  [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md).
+- Audio: `0x003148F0` is called by `0x00261F90`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Combat AI: `0x003272A0` is called by `0x00301AD0`; those functions are documented on
+  [glossary](../Engine-Core/glossary.md).
+- Combat action: `0x003148F0` is called by `0x002F8060`, `0x002FA740`; `0x0032AA60` is called by `0x002FA740`; `0x0032AD70` is
+  called by `0x002F8060`; `0x00379CD0` is called by `0x002F8060`, `0x002FA740`; those functions are documented on
+  [traps](traps.md).
+- Combat formula: `0x00379CD0` is called by `0x003851F0`, `0x00387130`, `0x00387FD0`, `0x00388350`, `0x00388440`, `0x003884F0`,
+  `0x00388660`, `0x00388B50`, `0x00388E80`, `0x00389140`, `0x00389670`, `0x003896B0`; `0x00379CD0` is also called by `0x00389820`,
+  `0x00389950`, `0x00389A50`, `0x00389AB0`, `0x00389BE0`, `0x00389C60`, `0x00389DD0`, `0x00389F80`, `0x0038A110`, `0x0038A1F0`,
+  `0x0038A2D0`, `0x0038A3A0`.
+- Combat formula: `0x00379CD0` is also called by `0x0038A470`, `0x0038A590`, `0x0038A680`, `0x0038A820`, `0x0038AAF0`, `0x0038ABC0`,
+  `0x0038AD70`, `0x0038AE50`, `0x0038CC10`, `0x0038CD60`, `0x0038CE40`, `0x0038CF20`; `0x00379CD0` is also called by `0x0038D000`,
+  `0x0038D7E0`, `0x0038D970`, `0x0038DA90`, `0x0038DB10`, `0x0038DB50`, `0x0038E590`, `0x0038E770`, `0x0038E950`, `0x0038E9D0`,
+  `0x0038EAB0`, `0x0038F6F0`.
+- Combat formula: `0x00379CD0` is also called by `0x0038FB80`, `0x0038FBC0`, `0x003902F0`, `0x00390390`, `0x00390680`; `0x003851F0`
+  and `0x00388B50` are documented on [action definition row](../Battle-Actions/action-definition-row.md); `0x00387130`
+  and `0x00388660` are documented on [status timers](../Status-Effects-And-KO/status-timers.md).
+- Combat formula: `0x00387FD0` is documented on [augment list](../Damage-And-Battle-Formulas/augment-list.md); `0x00388350`,
+  `0x00388440`, `0x003884F0`, `0x00389140`, `0x003896B0`, `0x00389DD0`, `0x0038FB80` and `0x0038FBC0` are documented on [damage
+  formula](../Damage-And-Battle-Formulas/damage-formula.md); `0x00389670`, `0x00389F80` and `0x0038AAF0` are documented on [formula
+  slots](../Damage-And-Battle-Formulas/formula-slots.md).
+- Combat formula: `0x00389820`, `0x00389950`, `0x00389A50`, `0x00389C60`, `0x0038A110`, `0x0038A1F0`, `0x0038A2D0`, `0x0038A3A0`,
+  `0x0038A470`, `0x0038A680`, `0x0038AE50` and `0x0038D970` are documented on [weapon
+  formulas](../Damage-And-Battle-Formulas/weapon-formulas.md); `0x0038DB50` is documented on [weapon
+  formulas](../Damage-And-Battle-Formulas/weapon-formulas.md).
+- Combat formula: `0x0038CD60`, `0x0038CE40`, `0x0038CF20`, `0x0038D000` and `0x0038F6F0` are documented on [traps](traps.md);
+  `0x00390390` and `0x00390680` are documented on [bestiary](../Enemy-Spawning/bestiary.md).
+- Core runtime: `0x002FA470` is called by `0x002341C0`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Core runtime: `0x00379CD0` is called by `0x0022B6E0`, `0x0022B7E0`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Gameplay: `0x002FA260` is called by `0x00237DF0`; `0x003004B0` is called by `0x00316DF0`; `0x00300B80` is called by
+  `0x00316DF0`, `0x00323540`; `0x003272A0` is called by `0x00312B40`.
+- Gameplay: those functions are documented on [frame update order](../Engine-Core/frame-update-order.md),
+  [party verbs](../Scripts-And-Script-Commands/party-verbs.md),
+  [spawn record fields](../Enemy-Spawning/spawn-record-fields.md).
+- Items equipment shops license: `0x00300B80` calls `0x003008A0`; `0x00300B80` is called by `0x00323910`; `0x0050FAF0` calls
+  `0x00300B80`; those functions are documented on [identifier spaces](../Engine-Core/identifier-spaces.md),
+  [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md),
+  [party verbs](../Scripts-And-Script-Commands/party-verbs.md).
+- Movement: `0x0023B2A0` calls `0x0026BBC0`, `0x0026BF60`; `0x002FA740` calls `0x002FB560`; `0x003148F0` is called by `0x0033A720`,
+  `0x003ED190`, `0x003ED3F0`; `0x003272A0` is called by `0x00310920`, `0x00312730`, `0x00313670`, `0x00336040`, `0x00336710`,
+  `0x00336E40`, `0x00338490`, `0x00339A60`, `0x00469A50`; `0x00355210` calls `0x0026A0D0`, `0x0026AF80`, `0x0026B620`, `0x002E28E0`,
+  `0x002EC5B0`; `0x00355830` calls `0x0026D6D0`.
+- Movement: `0x0050F850` calls `0x0023B2A0`; those functions are documented on
+  [movement bodies and separation](../Movement-And-Pathfinding/movement-bodies-and-separation.md),
+  [traps](traps.md), [force fight mode](../Engine-Core/force-fight-mode.md),
+  [mpk map pack](mpk-map-pack.md).
+- Movement: and on
+  [navigation mesh and pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md),
+  [spawn record fields](../Enemy-Spawning/spawn-record-fields.md),
+  [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md).
+- Movement: and on [bestiary](../Enemy-Spawning/bestiary.md),
+  [party leader](../Party/party-leader.md),
+  [party control modes](../Engine-Core/party-control-modes.md),
+  [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md).
+- Movement: and on [script binding lifecycle](../Scripts-And-Script-Commands/script-binding-lifecycle.md),
+  [time stop and freeze](../Engine-Core/time-stop-and-freeze.md).
+- Party: `0x002FAFD0` calls `0x003272A0`; `0x003272A0` calls `0x003590D0`; `0x003272A0` is called by `0x0023B040`; `0x00355830`
+  calls `0x003590D0`; `0x00356570` calls `0x003590D0`; those functions are documented on
+  [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md),
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Platform online achievements: `0x003148F0` is called by `0x003160C0`; those functions are documented on
+  [handbook files](../Game-Files-And-Data-Tables/handbook-files.md).
+- Presentation: `0x003148F0` is called by `0x002B7B80`, `0x002BAF80`; `0x00377B60` is called by `0x002B7B80`, `0x002BAF80`; those
+  functions are documented on [frame update order](../Engine-Core/frame-update-order.md).
+- RNG random selection: `0x002F8060` calls `0x00379CD0`; `0x002FA740` calls `0x00379CD0`; `0x002FAED0` calls `0x00379CD0`;
+  `0x002FAFD0` calls `0x00379CD0`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Resource: `0x0032FCA0` calls `0x002DF980`, `0x0032E400`, `0x0032E620`; those functions are documented on
+  [debug menu](../Engine-Core/debug-menu.md),
+  [startup constants](../Engine-Core/startup-constants.md).
+- Rewards progression economy: `0x003004B0` calls `0x00253690`, `0x00254EE0`; `0x003004B0` is called by `0x0032A7F0`; `0x00300B80`
+  is called by `0x00319920`, `0x003F4AA0`; `0x00379CD0` is called by `0x002F9A60`, `0x002F9B20`; `0x0050FAF0` calls `0x003004B0`.
+- Rewards progression economy: those functions are documented on
+  [item and ability ids](../Engine-Core/item-and-ability-ids.md),
+  [debug menu](../Engine-Core/debug-menu.md),
+  [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md),
+  [loot pickups](../Rewards-EXP-Gil-And-Loot/loot-pickups.md).
+- Rewards progression economy: and on
+  [stat growth per level](../Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md),
+  [party verbs](../Scripts-And-Script-Commands/party-verbs.md).
+- Save load settings: `0x003148F0` calls `0x002EF2B0`; `0x003148F0` is called by `0x00583D60`; `0x0032AA60` calls `0x002EF2B0`;
+  `0x0032AD70` calls `0x002EF2B0`; those functions are documented on
+  [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md),
+  [strong and weak mode](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md).
+- Script VM: `0x0023B2A0` is called by `0x0050F850`; `0x002650B0` is called by `0x0033F100`, `0x00344000`, `0x00348330`,
+  `0x0034B4B0`, `0x0034F5A0`, `0x003512A0`, `0x00351970`, `0x003538F0`, `0x00353ED0`, `0x003540B0`, `0x00354230`, `0x00354400`;
+  `0x002650B0` is also called by `0x00355210`, `0x00355570`, `0x00355830`, `0x00355D20`, `0x0050D3B0`, `0x0050D420`, `0x0050E060`,
+  `0x0050FAF0`, `0x005103B0`, `0x005105A0`, `0x00510620`, `0x005106D0`.
+- Script VM: `0x002650B0` is also called by `0x00510B80`, `0x00510C80`, `0x00510E40`, `0x00510F30`, `0x00511010`; `0x002FAF60` is
+  called by `0x00355210`; `0x002FAFD0` is called by `0x0050FAF0`; `0x003004B0` is called by `0x0050FAF0`; `0x00300B80` is called
+  by `0x0050FAF0`; `0x003148F0` is called by `0x0033F310`, `0x00357450`; `0x0032AA60` is called by `0x00354540`; `0x0032AD70` is
+  called by `0x00353750`, `0x00353BD0`.
+- Script VM: `0x00353750` calls `0x00267E10`; `0x00353BD0` calls `0x00267E10`; `0x00354400` calls `0x00267E10`; `0x00354540` calls
+  `0x00267E10`, `0x0026B4E0`; `0x00355830` calls `0x00267E10`; `0x00356570` calls `0x00267E10`; `0x0035DF40` is called by
+  `0x0050FAF0`; `0x0035E500` is called by `0x0050FAF0`; `0x00379CD0` is called by `0x00354BF0`, `0x00355140`; `0x0050F850` calls
+  `0x00267DB0`; `0x0050FAF0` calls `0x00267E10`.
+- Script VM: `0x00344000` and `0x00267E10` are documented on [voices](../Sound-And-Music/voices.md); `0x00348330` is documented on
+  [quickenings and summons](../Battle-Actions/quickenings-and-summons.md); `0x0034B4B0`, `0x0034F5A0` and `0x0026B4E0` are
+  documented on [party verbs](../Scripts-And-Script-Commands/party-verbs.md).
+- Script VM: `0x003538F0` and `0x00267DB0` are documented on [verb
+  dispatch](../Scripts-And-Script-Commands/verb-dispatch.md); `0x00353ED0` and `0x0033F310` are documented on [zone changes
+  and mapjump](zone-changes-and-mapjump.md); `0x00354400`, `0x00355830` and `0x0050FAF0` are documented on [reward
+  verbs](../Scripts-And-Script-Commands/reward-verbs.md).
+- Script VM: `0x00355210` is documented on [script name
+  bindings](../Scripts-And-Script-Commands/script-name-bindings.md); `0x00355570` is documented on [party during
+  scenes](../Scripts-And-Script-Commands/party-during-scenes.md); `0x00355D20` is documented on [chocobos and
+  airships](chocobos-and-airships.md); `0x005103B0` is documented on
+  [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md).
+- Script VM: `0x00510620` and `0x005106D0` are documented on [enemy
+  spawning](../Enemy-Spawning/enemy-spawning.md); `0x00510B80` is documented on [gambit
+  screen](../Menus-And-HUD/gambit-screen.md); `0x00354BF0` is documented on
+  [bestiary](../Enemy-Spawning/bestiary.md).
+- Script VM: `0x00355140` is documented on [which roll uses which
+  generator](../Random-Numbers/which-roll-uses-which-generator.md).
+- Spawn encounter lifecycle: `0x003148F0` is called by `0x00233780`; `0x003272A0` is called by `0x00234AF0`, `0x002350C0`; those
+  functions are documented on [enemy respawning](../Enemy-Spawning/enemy-respawning.md),
+  [enemy spawning](../Enemy-Spawning/enemy-spawning.md),
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Status periodic terminal: `0x002F8060` is called by `0x00310DB0`; `0x00379CD0` is called by `0x00386C70`; those functions
+  are documented on [frame update order](../Engine-Core/frame-update-order.md),
+  [unit stats fields](../Damage-And-Battle-Formulas/unit-stats-fields.md).
+- Story event quest hunt: `0x002F8060` calls `0x0032AD70`; `0x002FA740` calls `0x0032AA60`; `0x002FAED0` calls `0x0032AA60`;
+  `0x002FAFD0` calls `0x0032AD70`; `0x00353750` calls `0x0032AD70`; `0x00353BD0` calls `0x0032AD70`; `0x00354540` calls `0x0032AA60`;
+  those functions are documented on [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md).
+- UI: `0x003148F0` is called by `0x0029C530`, `0x003C5F00`, `0x003C80C0`, `0x003F92B0`, `0x003F9720`; `0x003272A0` is called by
+  `0x00318CD0`; `0x003778B0` is called by `0x0029C530`; `0x00377B60` is called by `0x0029C530`.
+- UI: those functions are documented on [zone asset list](zone-asset-list.md), [hud](../Menus-And-HUD/hud.md),
+  [map screens](../Menus-And-HUD/map-screens.md), [area flags navimapdata](area-flags-navimapdata.md),
+  [battle menu](../Menus-And-HUD/battle-menu.md).
 
 </details>

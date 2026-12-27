@@ -1112,123 +1112,61 @@ placement `0x00373F40` (P).
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 114 calls with 17 other topics</summary>
+<summary>Show the list</summary>
 
-**Damage and battle formulas** (explained on [damage formula](../Damage-And-Battle-Formulas/damage-formula.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x004FE2F0`](model-files-cm-ca.md) (on model files cm ca) | is called by | [`0x00384E50`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula) |
-
-**Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0041C410`](presentation-entries.md) (on presentation entries) | calls | [`0x00229EA0`](effect-drawing.md) (on effect drawing) |
-
-**Gameplay** (explained on [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00202B10`](animation-playback.md) | is called by | [`0x00339630`](../Battle-Actions/action-phases.md) (on action phases) |
-
-**Movement and pathfinding** (explained on [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md), [spawn record fields](../Enemy-Spawning/spawn-record-fields.md), [bestiary](../Enemy-Spawning/bestiary.md), [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00202B10`](animation-playback.md) | is called by | [`0x00334220`](animation-playback.md)<br>[`0x003347C0`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00334E00`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00335B60`](../Movement-And-Pathfinding/battle-locomotion.md) Battle locomotion: test forward step clearance (on battle locomotion)<br>[`0x00335E50`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00336E40`](../Status-Effects-And-KO/ko-and-game-over.md) (on ko and game over)<br>[`0x00337470`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00338490`](../Party/party-leader.md) Party follow: solve formation (on party leader)<br>[`0x00339F00`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033A3D0`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033BAA0`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033C310`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion) |
-| [`0x00202B10`](animation-playback.md) | is also called by | [`0x0033CC80`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033D890`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033DB60`](../EBP-Script-Files/ebp-position-entries.md) (on ebp position entries)<br>[`0x0033DFD0`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion) |
-| [`0x00202FE0`](animation-playback.md) | is called by | [`0x00334220`](animation-playback.md)<br>[`0x00334E00`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00335B60`](../Movement-And-Pathfinding/battle-locomotion.md) Battle locomotion: test forward step clearance (on battle locomotion)<br>[`0x00335E50`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00336E40`](../Status-Effects-And-KO/ko-and-game-over.md) (on ko and game over)<br>[`0x00338490`](../Party/party-leader.md) Party follow: solve formation (on party leader)<br>[`0x00339F00`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033A3D0`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033BAA0`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033CC80`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033D890`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x0033DFD0`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion) |
-
-**Party** (explained on [actor record](../Characters-And-Objects/actor-record.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002ED530`](presentation-entries.md) (on presentation entries) | calls | [`0x0030BEB0`](presentation-entries.md) (on presentation entries) |
-
-**Game files and data tables** (explained on [resource ownership and disposal](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md), [resource lifecycle](../Game-Files-And-Data-Tables/resource-lifecycle.md), [resource sections](../Game-Files-And-Data-Tables/resource-sections.md), [character render records](character-render-records.md), [model effects and motion commands](model-effects-and-motion-commands.md), [bestiary](../Enemy-Spawning/bestiary.md), [native limits](../Engine-Core/native-limits.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) | is called by | [`0x00409CA0`](character-effects.md) (on character effects)<br>[`0x00409D60`](character-effects.md) (on character effects)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca)<br>[`0x00409FE0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0046E1B0`](animation-playback.md)<br>[`0x004780B0`](animation-playback.md) |
-| [`0x003712E0`](animation-playback.md) | calls | [`0x00409660`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |
-| [`0x003714A0`](add-motion-tables.md) Add motion: apply bone pose (on add motion tables) | calls | [`0x004780B0`](animation-playback.md) |
-| [`0x00372820`](animation-playback.md) | calls | [`0x004096C0`](animation-playback.md)<br>[`0x00409A30`](animation-playback.md)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |
-| [`0x003AB7F0`](animation-playback.md) | is called by | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409600`](animation-playback.md) Resource entry: get resolved base pointer<br>[`0x00409780`](../Game-Files-And-Data-Tables/resource-sections.md) Resource entry: find section index and offset (on resource sections)<br>[`0x00409A60`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00409FE0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0040A210`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x0051FBB0`](character-render-records.md) (on character render records)<br>[`0x0051FCF0`](skeleton-entries-and-bones.md) (on skeleton entries and bones)<br>[`0x0051FE30`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0051FF30`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections) |
-| [`0x00408F80`](animation-playback.md) | calls | [`0x004090D0`](animation-playback.md) |
-| [`0x004090D0`](animation-playback.md) | is called by | [`0x00408F80`](animation-playback.md) |
-| [`0x00409210`](animation-playback.md) | is called by | [`0x00409780`](../Game-Files-And-Data-Tables/resource-sections.md) Resource entry: find section index and offset (on resource sections) |
-| [`0x004096C0`](animation-playback.md) | calls | [`0x00409600`](animation-playback.md) Resource entry: get resolved base pointer |
-| [`0x004096C0`](animation-playback.md) | is called by | [`0x00504940`](model-files-cm-ca.md) (on model files cm ca) |
-| [`0x00409A30`](animation-playback.md) | calls | [`0x00409780`](../Game-Files-And-Data-Tables/resource-sections.md) Resource entry: find section index and offset (on resource sections) |
-| [`0x00409A30`](animation-playback.md) | is called by | [`0x00409FE0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0040A1E0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00504E70`](model-files-cm-ca.md) (on model files cm ca)<br>[`0x00504F00`](model-files-cm-ca.md) (on model files cm ca) |
-| [`0x0041B4E0`](model-effects-and-motion-commands.md) (on model effects and motion commands) | calls | [`0x00408F80`](animation-playback.md)<br>[`0x004096C0`](animation-playback.md)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |
-| [`0x0041BEE0`](animation-playback.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409A30`](animation-playback.md)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |
-| [`0x0041CA70`](animation-playback.md) | calls | [`0x00408F80`](animation-playback.md)<br>[`0x004090D0`](animation-playback.md)<br>[`0x004096C0`](animation-playback.md)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |
-| [`0x0041CF00`](animation-playback.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-| [`0x0041D220`](animation-playback.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409210`](animation-playback.md)<br>[`0x00409660`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x00409A30`](animation-playback.md)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |
-| [`0x0041F340`](model-files-cm-ca.md) (on model files cm ca) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409660`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca)<br>[`0x00409FA0`](model-files-cm-ca.md) (on model files cm ca) |
-| [`0x0041FCF0`](model-files-cm-ca.md) (on model files cm ca) | calls | [`0x004096C0`](animation-playback.md)<br>[`0x00409930`](model-effects-and-motion-commands.md) (on model effects and motion commands)<br>[`0x00409960`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00409A30`](animation-playback.md)<br>[`0x00409C00`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca)<br>[`0x00409FA0`](model-files-cm-ca.md) (on model files cm ca) |
-| [`0x004211B0`](animation-playback.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-| [`0x004215A0`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-| [`0x004219C0`](animation-playback.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-| [`0x00422D90`](animation-playback.md) | calls | [`0x00408F80`](animation-playback.md)<br>[`0x00408F90`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections) |
-| [`0x004242B0`](animation-playback.md) Character render record: update skeleton final pose | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-| [`0x004256E0`](animation-playback.md) | calls | [`0x00409600`](animation-playback.md) Resource entry: get resolved base pointer<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca) |
-| [`0x0042E550`](animation-playback.md) Character render record: update skeleton parent link and final pose | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-| [`0x0046E0F0`](animation-playback.md) Skeleton model group: update final poses | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-| [`0x0046E420`](animation-playback.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-| [`0x0046E640`](animation-playback.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-| [`0x0046E6F0`](skeleton-entries-and-bones.md) (on skeleton entries and bones) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-| [`0x0046E8B0`](animation-playback.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-| [`0x0046E8D0`](animation-playback.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-
-**Story, events and hunts** (explained on [model effects and motion commands](model-effects-and-motion-commands.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00418880`](model-effects-and-motion-commands.md) (on model effects and motion commands) | calls | [`0x001EC6B0`](animation-playback.md) M1009;<br>[`0x001ED240`](model-effects-and-motion-commands.md) G0999; (on model effects and motion commands) |
-
-**Menus and HUD** (explained on [call signatures](../Engine-Core/call-signatures.md), [hud](../Menus-And-HUD/hud.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00202B10`](animation-playback.md) | is called by | [`0x002C7B10`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002C84E0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x003FC170`](animation-playback.md)<br>[`0x005512B0`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests) |
-
-**World, areas and travel** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003714A0`](add-motion-tables.md) Add motion: apply bone pose (on add motion tables) | calls | [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
-
-**Saving, loading and settings** (explained on [save file format](../Saving-Loading-And-Settings/save-file-format.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0019C580`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation) | is called by | [`0x00866200`](../Saving-Loading-And-Settings/save-file-format.md) (on save file format) |
+- Combat formula: `0x004FE2F0` is called by `0x00384E50`; those functions are documented on
+  [damage formula](../Damage-And-Battle-Formulas/damage-formula.md).
+- Core runtime: `0x0041C410` calls `0x00229EA0`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Gameplay: `0x00202B10` is called by `0x00339630`; those functions are documented on
+  [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md).
+- Movement: `0x00202B10` is called by `0x00334220`, `0x003347C0`, `0x00334E00`, `0x00335B60`, `0x00335E50`, `0x00336E40`,
+  `0x00337470`, `0x00338490`, `0x00339F00`, `0x0033A3D0`, `0x0033BAA0`, `0x0033C310`; `0x00202B10` is also called by `0x0033CC80`,
+  `0x0033D890`, `0x0033DB60`, `0x0033DFD0`.
+- Movement: `0x00202FE0` is called by `0x00334220`, `0x00334E00`, `0x00335B60`, `0x00335E50`, `0x00336E40`, `0x00338490`,
+  `0x00339F00`, `0x0033A3D0`, `0x0033BAA0`, `0x0033CC80`, `0x0033D890`, `0x0033DFD0`.
+- Movement: those functions are documented on [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md),
+  [spawn record fields](../Enemy-Spawning/spawn-record-fields.md),
+  [bestiary](../Enemy-Spawning/bestiary.md),
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- Party: `0x002ED530` calls `0x0030BEB0`; those functions are documented on
+  [actor record](../Characters-And-Objects/actor-record.md).
+- Resource: `0x002ED570` is called by `0x00409CA0`, `0x00409D60`, `0x00409F50`, `0x00409FE0`, `0x0046E1B0`, `0x004780B0`; `0x003712E0`
+  calls `0x00409660`, `0x00409F50`; `0x003714A0` calls `0x004780B0`; `0x00372820` calls `0x004096C0`, `0x00409A30`, `0x00409F50`;
+  `0x003AB7F0` is called by `0x002ED570`, `0x00409600`, `0x00409780`, `0x00409A60`, `0x00409FE0`, `0x0040A210`, `0x0051FBB0`,
+  `0x0051FCF0`, `0x0051FE30`, `0x0051FF30`.
+- Resource: `0x00408F80` calls `0x004090D0`; `0x004090D0` is called by `0x00408F80`; `0x00409210` is called by `0x00409780`;
+  `0x004096C0` calls `0x00409600`; `0x004096C0` is called by `0x00504940`; `0x00409A30` calls `0x00409780`; `0x00409A30` is called
+  by `0x00409FE0`, `0x0040A1E0`, `0x00504E70`, `0x00504F00`; `0x0041B4E0` calls `0x00408F80`, `0x004096C0`, `0x00409F50`; `0x0041BEE0`
+  calls `0x002ED570`, `0x00409A30`, `0x00409F50`.
+- Resource: `0x0041CA70` calls `0x00408F80`, `0x004090D0`, `0x004096C0`, `0x00409F50`; `0x0041CF00` calls `0x002ED570`; `0x0041D220`
+  calls `0x002ED570`, `0x00409210`, `0x00409660`, `0x00409A30`, `0x00409F50`; `0x0041F340` calls `0x002ED570`, `0x00409660`,
+  `0x00409F50`, `0x00409FA0`; `0x0041FCF0` calls `0x004096C0`, `0x00409930`, `0x00409960`, `0x00409A30`, `0x00409C00`, `0x00409F50`,
+  `0x00409FA0`; `0x004211B0` calls `0x002ED570`.
+- Resource: `0x004215A0` calls `0x002ED570`; `0x004219C0` calls `0x002ED570`; `0x00422D90` calls `0x00408F80`, `0x00408F90`;
+  `0x004242B0` calls `0x002ED570`; `0x004256E0` calls `0x00409600`, `0x00409F50`; `0x0042E550` calls `0x002ED570`; `0x0046E0F0` calls
+  `0x002ED570`; `0x0046E420` calls `0x002ED570`; `0x0046E640` calls `0x002ED570`; `0x0046E6F0` calls `0x002ED570`; `0x0046E8B0` calls
+  `0x002ED570`; `0x0046E8D0` calls `0x002ED570`.
+- Resource: `0x00409CA0`, `0x00409D60`, `0x00409FE0`, `0x00409A30`, `0x00409780`, `0x00409A60`, `0x0051FBB0`, `0x0051FCF0`,
+  `0x0051FE30`, `0x0040A1E0`, `0x00409960` and `0x00409C00` are documented on [resource ownership and
+  disposal](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md).
+- Resource: `0x00409F50`, `0x00409660`, `0x004096C0`, `0x002ED570`, `0x00409600`, `0x0040A210`, `0x0051FF30`, `0x004090D0`,
+  `0x00409210`, `0x00409930` and `0x00408F90` are documented on [resource
+  sections](../Game-Files-And-Data-Tables/resource-sections.md); `0x004780B0`, `0x00408F80` and `0x00409FA0` are
+  documented on [character render records](character-render-records.md).
+- Resource: `0x00504940`, `0x00504E70` and `0x00504F00` are documented on [model effects and motion
+  commands](model-effects-and-motion-commands.md).
+- Story event quest hunt: `0x00418880` calls `0x001EC6B0`, `0x001ED240`; those functions are documented on
+  [model effects and motion commands](model-effects-and-motion-commands.md).
+- UI: `0x00202B10` is called by `0x002C7B10`, `0x002C84E0`, `0x003FC170`, `0x005512B0`; `0x002C7B10` is documented on [call
+  signatures](../Engine-Core/call-signatures.md); `0x002C84E0` is documented on [hud](../Menus-And-HUD/hud.md).
+- World area: `0x003714A0` calls `0x00377C20`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- Save load settings: `0x0019C580` is called by `0x00866200`; those functions are documented on
+  [save file format](../Saving-Loading-And-Settings/save-file-format.md).
 
 </details>
 

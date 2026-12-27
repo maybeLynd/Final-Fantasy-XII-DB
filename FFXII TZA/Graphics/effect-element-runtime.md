@@ -23,10 +23,10 @@ The parsed data lives in an effect context, which is on the
 [resource ownership](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) page; its
 records are on [effect files](effect-files-efx-efb.md). Running it takes three levels:
 
-- An effect instance, `0x3B0` bytes made by `0x0024B270(template)` from a template. A null template
-  returns 0¹; otherwise the block from `0x0036A100(0x3B0)` takes a copy of all `0x3B0`
-  template bytes². Its byte `+0` is
-  its kind; it is linked at the head of `0x020910F0[kind]` through `+0x348` / `+0x350`, stamped with
+- An effect instance, `0x3B0` bytes made by `0x0024B270(template)` from a template. A null template returns 0
+ ¹; otherwise the block from `0x0036A100(0x3B0)`, which is not tested for 0, takes a copy of all `0x3B0`
+  template bytes².
+- Its byte `+0` is its kind; it is linked at the head of `0x020910F0[kind]` through `+0x348` / `+0x350`, stamped with
   `0x00181DD0()` at `+0x3A8` (a 16-bit store), and made current³.
 - Making it current there sets `0x02F97348`, `0x02EBEF98` (`+0x120`), `0x02EBEFB0` (`+0x130`) and `0x02EBEF88`
   (`+0x1B8`), and clears the `+0x120` pair⁴, the player block⁵ and the emitter

@@ -435,51 +435,25 @@ Meteorite (`0x0019`-`0x001C`, 5).
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 16 calls with 6 other topics</summary>
+<summary>Show the list</summary>
 
-**Steam and achievements** (explained on [debug menu](../Engine-Core/debug-menu.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00312280`](exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) | calls | [`0x00316A50`](../Steam-And-Achievements/achievements.md) (on achievements) |
-
-**Sound and music** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003112F0`](gil.md) Battle formula: apply target result (on gil) | calls | [`0x002DF220`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x003A1180`](../Engine-Core/identifier-spaces.md) (on identifier spaces) |
-
-**Controls and input** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
-
-**Input gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
-
-**Scripts and script commands** (explained on [battle unit construction](../Characters-And-Objects/battle-unit-construction.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md), [script censuses](../Story-Events-And-Hunts/script-censuses.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00320AB0`](../Engine-Core/subsystem-update-flags.md) (on subsystem update flags) | is called by | [`0x0050FD00`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FD50`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FDD0`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FE20`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FE80`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FED0`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FF20`](../Characters-And-Objects/battle-unit-construction.md) (on battle unit construction) |
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00344740`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x00352FA0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x003537D0`](../Battle-Actions/weapon-motion-list.md) (on weapon motion list)<br>[`0x00355680`](../Story-Events-And-Hunts/script-censuses.md) (on script censuses) |
+- Platform online achievements: `0x00312280` calls `0x00316A50`; those functions are documented on
+  [debug menu](../Engine-Core/debug-menu.md).
+- Audio: `0x003112F0` calls `0x002DF220`, `0x003A1180`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- Input: `0x00377C20` is called by `0x00253C70`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- Input gameplay: `0x00377C20` is called by `0x00313A00`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- Script VM: `0x00320AB0` is called by `0x0050FD00`, `0x0050FD50`, `0x0050FDD0`, `0x0050FE20`, `0x0050FE80`, `0x0050FED0`,
+  `0x0050FF20`; `0x00377C20` is called by `0x00344740`, `0x00352FA0`, `0x003537D0`, `0x00355680`; `0x0050FF20` is documented on
+  [battle unit construction](../Characters-And-Objects/battle-unit-construction.md); `0x00344740` is documented on [battle
+  verbs](../Scripts-And-Script-Commands/battle-verbs.md).
+- Script VM: `0x00352FA0` is documented on [party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md);
+  `0x00355680` is documented on [script censuses](../Story-Events-And-Hunts/script-censuses.md).
 
 </details>
 

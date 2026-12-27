@@ -1357,30 +1357,18 @@ Counts over the 1,114 `us` zone and event scripts. Five scripts spend the Gysahl
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 10 calls with 3 other topics</summary>
+<summary>Show the list</summary>
 
-**Game files and data tables** (explained on [battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md), [resource sections](../Game-Files-And-Data-Tables/resource-sections.md), [character render records](../Graphics/character-render-records.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00253780`](../Game-Files-And-Data-Tables/ps2data-bin-families.md) (on ps2data bin families) | calls | [`0x00249180`](../Game-Files-And-Data-Tables/ps2data-bin-families.md) (on ps2data bin families)<br>[`0x00249580`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages) |
-| [`0x004215A0`](chocobos-and-airships.md) | calls | [`0x002ED570`](../Graphics/skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-| [`0x004218A0`](../Graphics/skeleton-entries-and-bones.md) (on skeleton entries and bones) | calls | [`0x002ED570`](../Graphics/skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-| [`0x0042F880`](../Graphics/character-render-records.md) (on character render records) | calls | [`0x002ED570`](../Graphics/skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x004780B0`](../Graphics/animation-playback.md) (on animation playback) |
-| [`0x0046E640`](../Graphics/animation-playback.md) (on animation playback) | calls | [`0x002ED570`](../Graphics/skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-
-**Characters and objects** (explained on [actor record](../Characters-And-Objects/actor-record.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002E8FD0`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: refresh presentation visibility (on party during scenes) | is called by | [`0x00265B60`](../Characters-And-Objects/actor-record.md) (on actor record)<br>[`0x002E35B0`](../Menus-And-HUD/clan-primer.md) (on clan primer) |
-| [`0x0042F250`](../Menus-And-HUD/clan-primer.md) (on clan primer) | is called by | [`0x002E35B0`](../Menus-And-HUD/clan-primer.md) (on clan primer) |
+- Resource: `0x00253780` calls `0x00249180`, `0x00249580`; `0x004215A0` calls `0x002ED570`; `0x004218A0` calls `0x002ED570`;
+  `0x0042F880` calls `0x002ED570`, `0x004780B0`; `0x0046E640` calls `0x002ED570`.
+- Resource: those functions are documented on
+  [battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md),
+  [resource sections](../Game-Files-And-Data-Tables/resource-sections.md),
+  [character render records](../Graphics/character-render-records.md).
+- Actor entity: `0x002E8FD0` is called by `0x00265B60`, `0x002E35B0`; `0x0042F250` is called by `0x002E35B0`; `0x00265B60` is
+  documented on [actor record](../Characters-And-Objects/actor-record.md).
 
 </details>

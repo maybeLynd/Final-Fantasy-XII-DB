@@ -13,7 +13,7 @@ sets Primary ids 155, 156, 196 and 197 (lines 2516-2517 and 2557-2558) and relea
 
 ### How a call is read
 
-A call's id is the instruction just before the verb call in the ff12-script listing of each script: `PUSHII` or
+A call's id is the instruction just before the verb call in the listing of each script: `PUSHII` or
 `PUSHI` is a literal, anything else is computed. The scripts make 13,098 flag-verb calls:
 
 | Verb | Bank | Calls |

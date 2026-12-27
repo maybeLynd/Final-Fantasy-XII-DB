@@ -287,6 +287,18 @@ Action `0xB1` with a target present then posts `0x3B`¹.
 | 3 | For a row with bit `0x1` of byte `+4`, it drops it when one of the ten 0x20-byte ring entries at `0x02EBB560` (event `u16` at `+0`, tick at `+4`, stats at `+8`) holds the same event and stats and its tick plus `450 * [0x01DFE0B4]` is still ahead of `0x0032A150()`. | `0x0046ABB3`-`0x0046ABF5` |
 | 4 | It records `{event, tick, stats}` in the ring entry `[0x02EBB54C]`, advances that index modulo 10, so ten later posts of any message overwrite an entry; a message dropped in steps 1-3 records nothing (`0x0046ABF5` jumps to the exit `0x0046AC6B`), and calls `0x005369C0(stats, event, context)`. | `0x0046AC00`-`0x0046AC66` |
 
+The entry is written before the message is queued and is not taken back, so a message the queue has no room for still
+holds back its repeats. At exactly `450 * [0x01DFE0B4]` ticks the message passes again¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0046ABF3`-`0x0046ABF5` |
+
+</details>
+
 The row of step 3 is the event's row of the table of `[0x02EBF018]`: it calls `0x0020E600([0x02EBF018] dword +0xC)` twice,
 tests only the first answer for null, and takes the low 32 bits of the second plus the stride word `+8` times the
 event, a 32-bit sum¹. With `[0x02EBF018]` null or a null first answer the row address is 0² and the test at `0x0046ABB3` reads the byte at address 4.

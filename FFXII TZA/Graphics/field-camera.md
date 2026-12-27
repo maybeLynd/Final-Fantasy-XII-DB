@@ -1331,7 +1331,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00327200`](field-camera.md) | is called by | [`0x00313DB0`](../Battle-Actions/action-phases.md) (on action phases) |
+| [`0x00327200`](field-camera.md) | is called by | [`0x00313DB0`](../Engine-Core/identifier-spaces.md) (on identifier spaces) |
 
 **Gameplay** (explained on [identifier spaces](../Engine-Core/identifier-spaces.md))
 

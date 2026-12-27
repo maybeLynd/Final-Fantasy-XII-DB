@@ -773,50 +773,25 @@ test). Last, it frees the qword `+0x08` with `0x00584730` when that is not null 
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 30 calls with 6 other topics</summary>
+<summary>Show the list</summary>
 
-**Application** (explained on [game application](../Engine-Core/game-application.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00792350`](../PhyreEngine/phyre-application.md) (on phyre application) | is called by | [`0x0015BC40`](../Engine-Core/game-application.md) (on game application) |
-
-**Sound and music** (explained on [audio manager](../Sound-And-Music/audio-manager.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00879750`](phyre-input-semantics.md) | is called by | [`0x00221ED0`](phyre-input-semantics.md)<br>[`0x00222390`](phyre-input-semantics.md) |
-
-**Platform** (explained on [game application](../Engine-Core/game-application.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00792350`](../PhyreEngine/phyre-application.md) (on phyre application) | calls | [`0x005CD0A0`](../PhyreEngine/phyre-application.md) (on phyre application) |
-
-**Graphics** (explained on [game application](../Engine-Core/game-application.md), [random number generators](../Random-Numbers/random-number-generators.md), [movies](../Graphics/movies.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0063A990`](phyre-input-semantics.md) | is called by | [`0x0018D850`](../Graphics/render-parameters-and-shader-assets.md) (on render parameters and shader assets)<br>[`0x001946E0`](../Random-Numbers/random-number-generators.md) (on random number generators)<br>[`0x001B72B0`](phyre-input-semantics.md) |
-
-**Game files and data tables** (explained on [phyre field schema](../PhyreEngine/phyre-field-schema.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00630490`](phyre-input-semantics.md) | is called by | [`0x00586170`](phyre-input-semantics.md)<br>[`0x00587370`](phyre-input-semantics.md)<br>[`0x00588570`](phyre-input-semantics.md)<br>[`0x00589770`](phyre-input-semantics.md)<br>[`0x0058A970`](phyre-input-semantics.md)<br>[`0x0058BB70`](phyre-input-semantics.md)<br>[`0x0058CD70`](phyre-input-semantics.md)<br>[`0x0058DF70`](phyre-input-semantics.md)<br>[`0x0058F170`](phyre-input-semantics.md)<br>[`0x00590370`](phyre-input-semantics.md)<br>[`0x00591570`](phyre-input-semantics.md)<br>[`0x005916F0`](phyre-input-semantics.md) |
-| [`0x00630490`](phyre-input-semantics.md) | is also called by | [`0x00591870`](phyre-input-semantics.md)<br>[`0x005919F0`](phyre-input-semantics.md)<br>[`0x00591B70`](phyre-input-semantics.md)<br>[`0x00591CF0`](phyre-input-semantics.md)<br>[`0x00591E70`](phyre-input-semantics.md)<br>[`0x00591FF0`](phyre-input-semantics.md)<br>[`0x00592170`](phyre-input-semantics.md)<br>[`0x005922F0`](phyre-input-semantics.md)<br>[`0x00592470`](phyre-input-semantics.md)<br>[`0x005925F0`](phyre-input-semantics.md)<br>[`0x00592770`](../Compiler-And-C-Runtime/image-hardening.md) (on image hardening) |
+- Application: `0x00792350` is called by `0x0015BC40`; those functions are documented on
+  [game application](../Engine-Core/game-application.md).
+- Audio: `0x00879750` is called by `0x00221ED0`, `0x00222390`; those functions are documented on
+  [audio manager](../Sound-And-Music/audio-manager.md).
+- Platform: `0x00792350` calls `0x005CD0A0`; those functions are documented on
+  [game application](../Engine-Core/game-application.md).
+- Presentation: `0x0063A990` is called by `0x0018D850`, `0x001946E0`, `0x001B72B0`; those functions are documented on
+  [game application](../Engine-Core/game-application.md),
+  [random number generators](../Random-Numbers/random-number-generators.md),
+  [movies](../Graphics/movies.md).
+- Resource: `0x00630490` is called by `0x00586170`, `0x00587370`, `0x00588570`, `0x00589770`, `0x0058A970`, `0x0058BB70`,
+  `0x0058CD70`, `0x0058DF70`, `0x0058F170`, `0x00590370`, `0x00591570`, `0x005916F0`; `0x00630490` is also called by `0x00591870`,
+  `0x005919F0`, `0x00591B70`, `0x00591CF0`, `0x00591E70`, `0x00591FF0`, `0x00592170`, `0x005922F0`, `0x00592470`, `0x005925F0`,
+  `0x00592770`.
+- Resource: `0x00592770` is documented on [phyre field schema](../PhyreEngine/phyre-field-schema.md).
 
 </details>

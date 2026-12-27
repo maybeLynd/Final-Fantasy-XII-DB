@@ -190,6 +190,12 @@ offset	region	function	site	kind	instruction	via	note
 0x8030	image-backed block	0x002527B0	0x00252819	w	mov word ptr [r9 + rax*2 + 0x30], r8w		
 0x8030	image-backed block	0x002527B0	0x0025282D	w	mov word ptr [r9 + rax*2 + 0x30], r8w		
 0x8030	image-backed block	0x00253A80	0x00253B3E	addr	lea rcx, [rbx + 0x30]		
+0x8070	image-backed block	0x00252610	0x00252681	w	mov byte ptr [rax + r9 + 0x70], r8b		
+0x8070	image-backed block	0x00252610	0x00252691	w	mov byte ptr [rax + r9 + 0x70], r8b		
+0x8070	image-backed block	0x002526F0	0x00252763	r	movzx eax, byte ptr [rax + rbp + 0x70]		
+0x8070	image-backed block	0x002526F0	0x00252777	r	movzx eax, byte ptr [rax + rbp + 0x70]		
+0x8070	image-backed block	0x002527B0	0x002527F7	w	mov byte ptr [rax + r9 + 0x70], r8b		
+0x8070	image-backed block	0x002527B0	0x0025280A	w	mov byte ptr [rax + r9 + 0x70], r8b		
 0x8090	image-backed block	0x00252610	0x0025265B	w	mov dword ptr [r9 + rax*4 + 0x90], r8d		
 0x8090	image-backed block	0x00252610	0x0025266E	w	mov dword ptr [r9 + rax*4 + 0x90], r8d		
 0x8090	image-backed block	0x002526F0	0x0025273B	r	mov eax, dword ptr [rbp + rax*4 + 0x90]		
@@ -292,7 +298,21 @@ offset	region	function	site	kind	instruction	via	note
 0xB868	image-backed block	0x00315390	0x003153A4	r	mov ebx, dword ptr [rax]		
 0xC7B8	image-backed block	0x00250270	0x002502D9	r	cmp dword ptr [rdx + r10*4 + 0x47b8], eax		
 0xC7B8	image-backed block	0x00250270	0x002503D9	r	cmp r15d, dword ptr [rdx + r10*4 + 0x47b8]		
+0xC7B8	image-backed block	0x00252E60	0x00252EC9	r	mov edx, dword ptr [rdi + 0x47b8]		
+0xC7B8	image-backed block	0x00252E60	0x00252F07	r	movsxd rcx, dword ptr [rdi + 0x47b8]		
+0xC7B8	image-backed block	0x00252E60	0x00252F12	rw	inc dword ptr [rdi + 0x47b8]		
 0xC7B8	image-backed block	0x00252FA0	0x00252FD7	r	mov eax, dword ptr [rax + rcx*4 + 0x47b8]		
+0xC7B8	image-backed block	0x00252FF0	0x00253024	r	cmp dword ptr [rsi + 0x47b8], ebx		
+0xC7B8	image-backed block	0x00252FF0	0x00253056	r	mov eax, dword ptr [rsi + 0x47b8]		
+0xC7B8	image-backed block	0x00252FF0	0x0025307D	r	mov r10d, dword ptr [rsi + 0x47b8]		
+0xC7B8	image-backed block	0x002530E0	0x00253152	r	movsxd r10, dword ptr [rdi + 0x47b8]		
+0xC7B8	image-backed block	0x00253240	0x002533F6	w	mov dword ptr [r14 + 0x47b8], edi		
+0xC7B8	image-backed block	0x002534C0	0x00253522	r	cmp dword ptr [r14 + 0x47b8], edi		
+0xC7B8	image-backed block	0x002534C0	0x0025355C	r	mov ecx, dword ptr [r14 + 0x47b8]		
+0xC7B8	image-backed block	0x002534C0	0x00253583	r	cmp ebx, dword ptr [r14 + 0x47b8]		
+0xC7B8	image-backed block	0x002534C0	0x00253594	r	cmp edi, dword ptr [r14 + 0x47b8]		
+0xC7B8	image-backed block	0x002534C0	0x0025359F	w	mov dword ptr [r14 + 0x47b8], edi		
+0xC7B8	image-backed block	0x002535D0	0x0025363E	r	mov edx, dword ptr [r14 + 0x47b8]		
 0xC7E8	image-backed block	0x002542B0	0x002542D1	r	mov r11, qword ptr [rax + 0x47e8]		
 0xC7E8	image-backed block	0x00254CC0	0x00254D06	rw	add qword ptr [rbx + 0x47e8], rcx		
 0xC7E8	image-backed block	0x00254CC0	0x00254D0F	r	mov rax, qword ptr [rbx + 0x47e8]		

@@ -196,6 +196,19 @@ listed in a point's cell in or out by their distance from the point, uses it wit
 
 </details>
 
+When the segment starts outside the grid the walk returns before it looks at any cell, with the state `+0x44` 0 and
+the hit `+0x42` `0xFFFF`¹. That is the answer of a clear segment, so a wall in between is not
+found.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022F48F`-`0x0022F4B9` |
+
+</details>
+
 `0x00233050(part, p)` reads the grid header `[part]`. `originX` and `originZ` are the ints at `part + 0x38` and
 `part + 0x3C`, added to `p.x` and `p.z` as floats, and either sum below 0 answers `0xFFFF` at once¹.
 

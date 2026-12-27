@@ -352,7 +352,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x005CD4F0`](../Engine-Core/call-signatures.md) (on call signatures) | is called by | [`0x0019CC50`](../Engine-Core/debug-menu.md) (on debug menu) |
-| [`0x005CD820`](../PhyreEngine/phyre-asset-files.md) (on phyre asset files) | is called by | [`0x0019CC50`](../Engine-Core/debug-menu.md) (on debug menu) |
+| [`0x005CD4F0`](../Engine-Core/call-signatures.md) (on call signatures) | is called by | [`0x0019CC50`](../Graphics/map-cubemaps.md) (on map cubemaps) |
+| [`0x005CD820`](../PhyreEngine/phyre-asset-files.md) (on phyre asset files) | is called by | [`0x0019CC50`](../Graphics/map-cubemaps.md) (on map cubemaps) |
 
 </details>

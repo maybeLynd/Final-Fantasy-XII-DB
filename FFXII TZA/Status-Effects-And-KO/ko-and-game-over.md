@@ -57,9 +57,10 @@ The survivors' pass collects the up to four active members still standing and ca
 
 ### The four wipe tests
 
-Each test walks the four active slots¹ and, for two of them, the nine roster records².
-A unit is down when it has KO, Stone or X-Zone and the field's bit `0x8000` is clear. A main character is a party
-record of type 0-6; a guest is a party record of type 7-25. Each test returns 0 when no slot or record exists.
+Each test walks the four active slots¹ and, for two of them, the nine roster records². A unit
+is down when it has KO, Stone or X-Zone and the field's bit `0x8000` is clear. A main character is a party record of
+type 0-6; a guest is a party record of type 7-25. Each test returns 0 when no slot or record exists. A guest alone is
+enough to exist: with only guests in the four, `0x00237260` and `0x00237140` answer 1³.
 
 <details>
 <summary>Where in the code</summary>
@@ -68,6 +69,7 @@ record of type 0-6; a guest is a party record of type 7-25. Each test returns 0 
 |---|---|
 | ¹ | `0x0031B810` |
 | ² | `0x00320AB0` |
+| ³ | `0x002371D3`, `0x00237283` |
 
 </details>
 
@@ -114,6 +116,11 @@ fallen character as gone only once its body has been torn down.
 
 </details>
 
+The three locks share row 8 and nothing counts who set a bit, so clearing one arming also clears the bits it shares
+with another. `0x00254850(1)` sets `0x100AF7`, `0x002548F0` works on `0xB40` and `0x00254940` on `0xAF6`: with Game Over
+armed, clearing `0x17` leaves `0x1000B7` and clearing `0x18` leaves `0x100001`. The arbiter's own test below still
+holds.
+
 While Game Over is armed (bit `0x2` of `0x022C83E8`, read by `0x0035C740`) or a mode request is stored in `0x0215F1A0`¹, or `0x00228380` answers non-zero², the input arbiter `0x00253C70` returns before reading
 any field button (`0x00253C97`-`0x00253CCC`,
 [Controls](../Controls-And-Input/controls.md)).
@@ -157,6 +164,19 @@ posts `0x0B` when `0x002371B0` is 1, else `0x18` when `0x00237140` is 1, through
 |---|---|
 | ¹ | `0x0035C806`-`0x0035C870` |
 | ² | `0x0035C7FD`, `0x0035C832`-`0x0035C844` |
+
+</details>
+
+The answer of `0x002E1B10` is not looked at. When `0x0215F1A1` refuses the request, flag `0x100`, the arming and the lock
+are set all the same¹, and a second call returns at once on flag `0x100`: no request is stored
+and none follows by this route.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0035C81E`-`0x0035C870` |
 
 </details>
 
@@ -429,6 +449,17 @@ While `0x00313F60` answers non-zero, a unit with a stats record gets neither². 
 
 </details>
 
+For an enemy with bit `0x10` of its flags set, the mask reads the spawn record at `+0x6A0` with no null test¹, so such a unit must have one. Its bits `0x10` and `0x8` add `0x40` and `0x80` one by one.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003126B7`-`0x003126BE` |
+
+</details>
+
 | Mask bit | Condition |
 |---|---|
 | `0x10` | KO, Stone or X-Zone without the field's bit `0x8000`, or no stats record, and torn down (flag bit `0x2`) (`0x00312652`-`0x0031267C`) |
@@ -648,6 +679,19 @@ records the anchor from the actor of the character under control⁴.
 
 </details>
 
+It does not look at the answer¹: when `0x00336E40` answers 0, the unit's own position goes to
+`+0xD0` and `+0xE0` and flag bit `0x4000000` is set as for a found point. That bit says that the unit was placed, not
+that a free place was found.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00311FCE`-`0x00311FD3` |
+
+</details>
+
 ## Modding notes
 
 - Game Over is posted only through `0x0035C7B0`, from the field frame, from the verb `callgameover`
@@ -671,7 +715,7 @@ The functions on this page call, or are called by, functions that belong to othe
 <details>
 <summary>Show the 7 calls with 4 other topics</summary>
 
-**Saving, loading and settings** (explained on [saving and loading](../Saving-Loading-And-Settings/saving-and-loading.md), [party data](../Party/party-data.md), [strong and weak mode](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md), [game application](../Engine-Core/game-application.md))
+**Saving, loading and settings** (explained on [saving and loading autosave](../Saving-Loading-And-Settings/saving-and-loading-autosave.md), [party data](../Party/party-data.md), [strong and weak mode](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md), [saving and loading transaction](../Saving-Loading-And-Settings/saving-and-loading-transaction.md), [saving and loading](../Saving-Loading-And-Settings/saving-and-loading.md))
 
 Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
 

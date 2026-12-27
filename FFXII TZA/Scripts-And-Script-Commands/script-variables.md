@@ -370,7 +370,7 @@ Banks:
 ### What each global variable is for
 
 [`script-variables-global-meanings.tsv`](script-variables-global-meanings.tsv) has one row for each of the 624
-save-payload offsets. It is counted over the 1,114 decompiled `us` scripts and the three controller scripts
+save-payload offsets. It is counted over the 1,114 `us` scripts and the three controller scripts
 `bin/evctrl`, `bin/mapctrl` and `bin/btlctrl`, which ship in the `in` and `ch` trees only. A row gives the variable's role, one
 sentence on what the scripts use it for, and its values: those the scripts write, test, switch on or mask. It also
 gives the kinds of steps its tests choose, and the scripts that use it.
@@ -406,7 +406,7 @@ developer event scripts (the evt_t scripts) can still write other values.
 
 [`script-variables-global-gates.tsv`](script-variables-global-gates.tsv) joins the global variables to the script
 steps their tests choose. It has 4,230 rows, one for each variable and each script whose steps it gates, keyed by
-`payload_offset` and `script`, and covers 562 of the 620 offsets. The joins are counted over the 1,114 decompiled `us`
+`payload_offset` and `script`, and covers 562 of the 620 offsets. The joins are counted over the 1,114 `us`
 scripts and `ttl_a01_e3`, which ships in the `cn` and `kr` trees only.
 
 - A step is gated by a variable when a part of the condition on its row in an area step table (the `*-script-steps`
@@ -483,7 +483,7 @@ The reasons:
 | `value` | the value: a number; `bit` and a mask for a bit test; `a to b` for a range case; `any other value` for a switch default; `compared with` another variable; `computed` for a test inside an expression with no number to name; `each pass` for a counter rule; `-` for a variable with no written value |
 | `condition_forms` | each form of the test that picks the value, with its number of steps; `within:` gives a condition part that tests several things at once, in full |
 | `leads_to` | for each form, after `When`: the place and script, the actor (by its in-game name where it has one) and function, and what each gated step does, with its step numbers; message steps quote the full `us` text in double quotes, except a few texts that hold double quotes of their own, which the row names by line and leaves to the step table's `quoted_lines`; verbs with no plain reading are written as their call, `verb(arguments)` |
-| `steps` | what the row rests on: for gated steps, the step table, script, actor and function, and step ranges; for a written value or a counter rule, the stores, by script, actor, function and line of the decompiled script counted from 1; for a variable with no gated step, the nogate table |
+| `steps` | what the row rests on: for gated steps, the step table, script, actor and function, and step ranges; for a written value or a counter rule, the stores, by script, actor, function and line of the script listing counted from 1; for a variable with no gated step, the nogate table |
 | `source` | gated steps, written value, counter rule or no gated step (above) |
 
 ### Columns of script-variables-global-nogate.tsv

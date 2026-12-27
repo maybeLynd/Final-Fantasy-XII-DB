@@ -655,9 +655,9 @@ Nothing else reads or writes these globals. The block's address is taken only by
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 5 calls with 1 other topic</summary>
+<summary>Show the 5 calls with 2 other topics</summary>
 
-**Saving, loading and settings** (explained on [changing areas](../World-Areas-And-Travel/changing-areas.md), [saving and loading](../Saving-Loading-And-Settings/saving-and-loading.md), [game application](../Engine-Core/game-application.md))
+**Saving, loading and settings** (explained on [changing areas](../World-Areas-And-Travel/changing-areas.md), [saving and loading screen](../Saving-Loading-And-Settings/saving-and-loading-screen.md), [saving and loading transaction](../Saving-Loading-And-Settings/saving-and-loading-transaction.md), [saving and loading](../Saving-Loading-And-Settings/saving-and-loading.md))
 
 Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
 

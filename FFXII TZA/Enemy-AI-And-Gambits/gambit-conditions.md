@@ -174,6 +174,18 @@ bit `0x8000` (MP) of word `+0x2C`, adds the previewed result of every action alr
 
 </details>
 
+Each preview runs the resolver, so it overwrites the resolver's working globals like a real action. The attackers are
+taken by the mask alone: a slot whose bit is still set is previewed with whatever its `+0x714` and `+0x698` hold¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00308D10`-`0x00308D43` |
+
+</details>
+
 The maximum is max HP `+0x24`, doubled under Bubble (bit `0x10000000`), or under Disease (bit `0x10000`,
 tested first, so it wins over Bubble) the current HP and at least 1, both bits of `+0x64 | +0x3C`¹. For MP it is max MP `+0x28`, or 0 when augment 39 (Emptiness) is in either layer
 ([Augments](../Damage-And-Battle-Formulas/augments.md)). MP and max MP are signed 16-bit reads².

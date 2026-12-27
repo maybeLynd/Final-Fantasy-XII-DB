@@ -304,7 +304,7 @@ each. Their credit files hold three sets of text:
 | `font` | A, B or C, the verb `fsroll_nameA`, `fsroll_nameB` or `fsroll_nameC`; `-` for a picture |
 | `source` | `menu03.bin` (a role), `menu04.bin` (a name) or `sf_logo_c` (a picture) |
 | `source_row` | the row of that file, or the picture cell |
-| `script_line` | the line of the decompiled `us` listing of `men_z0005` that adds it (a loop's line for each pass) |
+| `script_line` | the line of the `us` script listing of `men_z0005` that adds it (a loop's line for each pass) |
 | `text_us`, `text_in`, `text_fr` | the row's text in each set (above); `-` where the row is empty, so the line is blank |
 
 [staff-roll-unshown.tsv](staff-roll-unshown.tsv): the filled rows of each set that no line shows (18 roles and 192
@@ -317,8 +317,8 @@ names in `us`, 4 and 20 in `in`, 36 and 262 in the European set).
 | `source_row` | the row |
 | `text` | its text |
 
-Both tables are read from the decompiled `us` listing of `men_z0005` and the credit files `menu03.bin` and
-`menu04.bin` of each text set.
+Both tables hold what the `us` script `men_z0005` and the credit files `menu03.bin` and `menu04.bin` of each text set
+say.
 
 </details>
 
@@ -337,82 +337,42 @@ Both tables are read from the decompiled `us` listing of `men_z0005` and the cre
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 53 calls with 10 other topics</summary>
+<summary>Show the list</summary>
 
-**Engine core** (explained on [global state accessors](../Engine-Core/global-state-accessors.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0053E380`](staff-roll.md) | calls | [`0x001EDEC0`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen) |
-
-**Controls and input** (explained on [startup constants](../Engine-Core/startup-constants.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00249810`](staff-roll.md) | is called by | [`0x00291C80`](../Graphics/effect-file-list.md) (on effect file list) |
-
-**Graphics** (explained on [frame update order](../Engine-Core/frame-update-order.md), [controls](../Controls-And-Input/controls.md), [menu lists](menu-lists.md), [escape](../Controls-And-Input/escape.md), [tim2 images](../Game-Files-And-Data-Tables/tim2-images.md), [menu map files](../Game-Files-And-Data-Tables/menu-map-files.md), [btm exfont bitmaps](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md), [call signatures](../Engine-Core/call-signatures.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001EDEC0`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen) | is called by | [`0x002B7B80`](map-screens.md) (on map screens)<br>[`0x002BAF80`](widgets.md) (on widgets)<br>[`0x002BC3E0`](widgets.md) (on widgets)<br>[`0x002D2DB0`](widgets.md) (on widgets)<br>[`0x00366B80`](../Controls-And-Input/escape.md) (on escape) |
-| [`0x00249FD0`](../Game-Files-And-Data-Tables/ui-typed-lists.md) (on ui typed lists) | calls | [`0x003A1DB0`](../Graphics/authored-presentation-commands.md) Render command: submit current buffer and swap (on authored presentation commands) |
-| [`0x00249FD0`](../Game-Files-And-Data-Tables/ui-typed-lists.md) (on ui typed lists) | is called by | [`0x002B8EE0`](map-screens.md) (on map screens) |
-| [`0x002D8BB0`](staff-roll.md) | is called by | [`0x0053E0B0`](staff-roll.md) |
-| [`0x002DDC50`](battle-numbers.md) (on battle numbers) | is called by | [`0x003649A0`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps)<br>[`0x00366110`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps)<br>[`0x003F0170`](hud.md) (on hud)<br>[`0x00505570`](battle-numbers.md) (on battle numbers)<br>[`0x00505E00`](battle-numbers.md) (on battle numbers) |
-| [`0x0053E0B0`](staff-roll.md) | calls | [`0x003649A0`](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md) (on btm exfont bitmaps) |
-| [`0x0053E380`](staff-roll.md) | calls | [`0x0053E0B0`](staff-roll.md) |
-
-**Game files and data tables** (explained on [verb table](../Scripts-And-Script-Commands/verb-table.md), [battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0053EB90`](staff-roll.md) | calls | [`0x002493D0`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages)<br>[`0x00249580`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages) |
-
-**Saving, loading and settings** (explained on [game application](../Engine-Core/game-application.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001EDEC0`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen) | is called by | [`0x00582860`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen) |
-
-**Scripts and script commands** (explained on [force fight mode](../Engine-Core/force-fight-mode.md), [btm exfont bitmaps](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md), [verb table](../Scripts-And-Script-Commands/verb-table.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00511610`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00511760`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00511810`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00511830`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00511890`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00511900`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00511980`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x005119A0`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x005119F0`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00511A40`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00511A60`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00511AC0`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00511B30`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00511BD0`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00511DE0`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00511E00`](staff-roll.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x0053ED10`](staff-roll.md) | is called by | [`0x00511540`](staff-roll.md) |
-| [`0x0053EFC0`](staff-roll.md) | is called by | [`0x00511E00`](staff-roll.md) |
-| [`0x0053F0D0`](staff-roll.md) | is called by | [`0x00511610`](staff-roll.md)<br>[`0x00511760`](staff-roll.md)<br>[`0x00511810`](staff-roll.md)<br>[`0x00511830`](staff-roll.md)<br>[`0x00511890`](staff-roll.md)<br>[`0x00511900`](staff-roll.md)<br>[`0x00511980`](staff-roll.md)<br>[`0x005119A0`](staff-roll.md)<br>[`0x005119F0`](staff-roll.md)<br>[`0x00511A40`](staff-roll.md)<br>[`0x00511A60`](staff-roll.md)<br>[`0x00511AC0`](staff-roll.md) |
-| [`0x0053F0D0`](staff-roll.md) | is also called by | [`0x00511B30`](staff-roll.md)<br>[`0x00511BD0`](staff-roll.md)<br>[`0x00511DE0`](staff-roll.md) |
+- Core runtime: `0x0053E380` calls `0x001EDEC0`; those functions are documented on
+  [global state accessors](../Engine-Core/global-state-accessors.md).
+- Input: `0x00249810` is called by `0x00291C80`; those functions are documented on
+  [startup constants](../Engine-Core/startup-constants.md).
+- Presentation: `0x001EDEC0` is called by `0x002B7B80`, `0x002BAF80`, `0x002BC3E0`, `0x002D2DB0`, `0x00366B80`; `0x00249FD0` calls
+  `0x003A1DB0`; `0x00249FD0` is called by `0x002B8EE0`; `0x002D8BB0` is called by `0x0053E0B0`; `0x002DDC50` is called by
+  `0x003649A0`, `0x00366110`, `0x003F0170`, `0x00505570`, `0x00505E00`; `0x0053E0B0` calls `0x003649A0`; `0x0053E380` calls
+  `0x0053E0B0`.
+- Presentation: those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md), [controls](../Controls-And-Input/controls.md),
+  [menu lists](menu-lists.md), [escape](../Controls-And-Input/escape.md),
+  [tim2 images](../Game-Files-And-Data-Tables/tim2-images.md).
+- Presentation: and on [menu map files](../Game-Files-And-Data-Tables/menu-map-files.md),
+  [btm exfont bitmaps](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md),
+  [call signatures](../Engine-Core/call-signatures.md).
+- Resource: `0x0053EB90` calls `0x002493D0`, `0x00249580`; those functions are documented on
+  [verb table](../Scripts-And-Script-Commands/verb-table.md),
+  [battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md).
+- Save load settings: `0x001EDEC0` is called by `0x00582860`; those functions are documented on
+  [game application](../Engine-Core/game-application.md).
+- Script VM: `0x00511610` calls `0x00267E10`; `0x00511760` calls `0x00267E10`; `0x00511810` calls `0x00267E10`; `0x00511830` calls
+  `0x00267E10`; `0x00511890` calls `0x00267E10`; `0x00511900` calls `0x00267E10`; `0x00511980` calls `0x00267E10`; `0x005119A0` calls
+  `0x00267E10`; `0x005119F0` calls `0x00267E10`; `0x00511A40` calls `0x00267E10`; `0x00511A60` calls `0x00267E10`; `0x00511AC0` calls
+  `0x00267E10`; `0x00511B30` calls `0x00267E10`.
+- Script VM: `0x00511BD0` calls `0x00267E10`; `0x00511DE0` calls `0x00267E10`; `0x00511E00` calls `0x00267E10`; `0x0053ED10` is
+  called by `0x00511540`; `0x0053EFC0` is called by `0x00511E00`; `0x0053F0D0` is called by `0x00511610`, `0x00511760`,
+  `0x00511810`, `0x00511830`, `0x00511890`, `0x00511900`, `0x00511980`, `0x005119A0`, `0x005119F0`, `0x00511A40`, `0x00511A60`,
+  `0x00511AC0`.
+- Script VM: `0x0053F0D0` is also called by `0x00511B30`, `0x00511BD0`, `0x00511DE0`; `0x00267E10` is documented on [force fight
+  mode](../Engine-Core/force-fight-mode.md); `0x00511540` is documented on [btm exfont
+  bitmaps](../Game-Files-And-Data-Tables/btm-exfont-bitmaps.md); `0x00511E00` is documented on
+  [verb table](../Scripts-And-Script-Commands/verb-table.md).
 
 </details>

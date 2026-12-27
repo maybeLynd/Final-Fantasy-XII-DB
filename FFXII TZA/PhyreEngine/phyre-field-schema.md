@@ -1151,7 +1151,7 @@ Each row is a function this page names (left) and the functions from this topic 
 |---|---|---|
 | [`0x00584740`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation) | is called by | [`0x001A98B0`](../World-Areas-And-Travel/map-art.md) (on map art) |
 
-**Sound and music** (explained on [audio manager](../Sound-And-Music/audio-manager.md), [sound engine](../Sound-And-Music/sound-engine.md))
+**Sound and music** (explained on [game application](../Engine-Core/game-application.md), [audio manager](../Sound-And-Music/audio-manager.md), [sound engine](../Sound-And-Music/sound-engine.md))
 
 Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
 
@@ -1165,7 +1165,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00584740`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation) | is called by | [`0x007973D0`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x00797460`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x00797690`](../Controls-And-Input/controllers.md) (on controllers) |
+| [`0x00584740`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation) | is called by | [`0x007973D0`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x00797460`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x00797690`](phyre-modules.md) (on phyre modules) |
 
 **Platform** (explained on [phyre post effect classes](phyre-post-effect-classes.md))
 

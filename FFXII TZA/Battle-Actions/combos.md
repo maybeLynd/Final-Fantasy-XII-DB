@@ -61,11 +61,9 @@ non-zero, and sets bit `0x1` of `+0x12`¹.
 
 ### The chance, slot 9
 
-`0x00388550(stats, target, context)` reads the attacker's weapon id at stats
-`+0x50`; when it is below the equipment table's count plus `0x1000` (table `0x02EBF0F8`), the threshold is
-`(int)(byte +0x1C of the equipment row * 0.7)`¹, or `* 1.8`² when bit `0x20` of the
-evaluation context's byte `+0x1B` (merged augment 13) is set³. It is stored at
-`0x02AEDFE4`⁴. An id outside the table gives 0.
+`0x00388550(stats, target, context)` reads the attacker's weapon id at stats `+0x50`; when it is below the equipment
+table's count plus `0x1000` (table `0x02EBF0F8`), the threshold is `(int)(byte +0x1C of the equipment row * 0.7)`¹, or `* 1.8`² when bit `0x20` of the evaluation context's byte `+0x1B` (merged augment 13) is
+set³. It is stored at `0x02AEDFE4`⁴. An id at or above that sum gives 0.
 
 <details>
 <summary>Where in the code</summary>

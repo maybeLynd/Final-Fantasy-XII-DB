@@ -755,17 +755,12 @@ one body, one row per body in address order. Every body of a list has the form b
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 6 calls with 1 other topic</summary>
+<summary>Show the list</summary>
 
-**Sound and music** (explained on [audio manager](../Sound-And-Music/audio-manager.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x005CD6D0`](phyre-lua-bindings.md) | is called by | [`0x002118E0`](phyre-lua-bindings.md)<br>[`0x00211AC0`](phyre-lua-bindings.md)<br>[`0x00219610`](phyre-lua-bindings.md)<br>[`0x0021AC00`](phyre-lua-bindings.md)<br>[`0x0021EEA0`](phyre-lua-bindings.md)<br>[`0x00220B80`](phyre-lua-bindings.md) |
+- Audio: `0x005CD6D0` is called by `0x002118E0`, `0x00211AC0`, `0x00219610`, `0x0021AC00`, `0x0021EEA0`, `0x00220B80`; `0x002118E0`
+  and `0x00211AC0` are documented on [audio manager](../Sound-And-Music/audio-manager.md).
 
 </details>

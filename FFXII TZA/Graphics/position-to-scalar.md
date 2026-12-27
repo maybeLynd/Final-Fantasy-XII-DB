@@ -539,7 +539,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00351AA0`](position-to-scalar.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
+| [`0x00351AA0`](position-to-scalar.md) | calls | [`0x00267E10`](../Story-Events-And-Hunts/opening-setup-scripts.md) (on opening setup scripts) |
 | [`0x00379950`](position-to-scalar.md) | is called by | [`0x00351AA0`](position-to-scalar.md) |
 
 **World, areas and travel** (explained on [mpk map pack](../World-Areas-And-Travel/mpk-map-pack.md), [debug logging](../Engine-Core/debug-logging.md), [doors gates and map changes](../World-Areas-And-Travel/doors-gates-and-map-changes.md))

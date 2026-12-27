@@ -378,6 +378,18 @@ Obtaining the Second Board ends with the chooser opening for the member's second
 
 </details>
 
+In phase 2 `0x0055F010` counts the word `+0x2A` down to 0. It then ends the old effect, takes the pending state as the
+state shown, and starts the new effect in phase 3, or goes back to phase 0 when there is none¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0055F089`-`0x0055F141` |
+
+</details>
+
 ### Detail panel and member switch
 
 - `0x0055A180(view, square)` fills the four detail panes (`+0x140`) through `0x00559E30`, or, when the panel is open
@@ -812,19 +824,21 @@ No other instruction reaches `0x02CA8FD8`.
 
 ## Modding notes
 
-- The view is the board file plus one row and column; a larger board needs `+0x559`/`+0x55A` to fit a byte.
-- The screen tests LP against the menu record's `+0xB0`¹, and the purchase charges the member's stats
+- The view is the board file plus one row and column. The change sweep reads both sizes, `+0x559` and `+0x55A`, as
+  signed bytes¹, so a board may have at most 126 rows and 126 columns.
+- The screen tests LP against the menu record's `+0xB0`², and the purchase charges the member's stats
   record.
 - One purchase animates at most 32 changed squares; a square past the 32nd is neither listed nor updated and keeps
-  its old look until a later fill lists it or, without the collect bit, copies its state².
+  its old look until a later fill lists it or, without the collect bit, copies its state³.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0055C496` |
-| ² | `0x0055B380`-`0x0055B3A6` |
+| ¹ | `0x0055B340`, `0x0055B3C3` |
+| ² | `0x0055C496` |
+| ³ | `0x0055B380`-`0x0055B3A6` |
 
 </details>
 

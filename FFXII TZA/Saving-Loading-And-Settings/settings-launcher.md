@@ -162,7 +162,7 @@ and 22 unused members.
 |---|---|
 | `detail` | in settings-launcher-instances-rows.tsv, by kind: the file's size; the default the launcher's code gives the key (`""`, `"us"` ...; `-` on `Mute` and `Volume`); the control's type; the item's built-in text; the gamepad mask bit; the .NET calls that open the file; the element's text; what the unused member is |
 | `value_or_text` | by kind: the file's SHA-256; the values the launcher writes to the key, or that it never writes it; the control's built-in text, `-` on the 11 controls without one; the setting the item writes (`ScreenMode=SM_WINDOW`); `-` for gamepad inputs and unused members; what is done with the file (`read`, `read and written`, `deleted`, `read, result discarded`, `named mutex`); `embedded resource PathConfig`, where the element comes from |
-| `read_or_created_by` | the methods that read the key, input, file or element, or the form that creates the control (`ConfigForm`, `MsgForm`, `ConfigWindow`); for an unused member, the source file and line of its declaration in the decompiled launcher (`Program` alone for the two static fields); `-` for the shipped files; on 10 `PathConfig` elements and `Mute` the cell says no code reads it |
+| `read_or_created_by` | the methods that read the key, input, file or element, or the form that creates the control (`ConfigForm`, `MsgForm`, `ConfigWindow`); for an unused member, the source file and line of its declaration in the launcher (`Program` alone for the two static fields); `-` for the shipped files; on 10 `PathConfig` elements and `Mute` the cell says no code reads it |
 | `written_or_handled_by` | the methods that write the key, or the control's event and handler (`Click: button_OK_Click`); `ConfigForm.SaveConfiguration` for the items and `ConfigForm.timer1_Tick` for the gamepad inputs; `-` for the shipped files, files and `PathConfig` elements; on the 22 unused members, 15 controls and the keys `LastX`, `LastY` and `Volume` the cell says no code writes or handles it |
 | `string_in_binary` | `yes` on the 71 rows whose name's text is in the launcher's binary, with the text in parentheses where the row names a variable (`Program.ConfigPath`, `Program.ResetFilePath`, the mutex name); `-` on the 2 shipped files, 8 gamepad inputs and 22 unused members |
 | `domain` | in settings-launcher-program-inputs.tsv, by kind: the file's size and SHA-256; the key's values (the text of `value_or_text`); the control's type, the file's .NET calls and what the member is (the text of `detail`); `the item text` and the item's built-in text; `pressed or not` with the mask bit; `text; shipped` and the element's text |
@@ -341,36 +341,19 @@ it and what the player sees are given there, and no setting takes effect, becaus
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 17 calls with 3 other topics</summary>
+<summary>Show the list</summary>
 
-**Sound and music** (explained on [audio manager](../Sound-And-Music/audio-manager.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002256A0`](settings-launcher.md) | is called by | [`0x00221940`](../Sound-And-Music/spatial-sound.md) (on spatial sound)<br>[`0x00221C70`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00221E60`](settings-launcher.md)<br>[`0x002238F0`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x00223F40`](settings-launcher.md)<br>[`0x00223FA0`](../Menus-And-HUD/fonts-files.md) (on fonts files)<br>[`0x002240B0`](../Menus-And-HUD/fonts-files.md) (on fonts files)<br>[`0x00224180`](../Menus-And-HUD/fonts-files.md) (on fonts files)<br>[`0x00224290`](../Menus-And-HUD/fonts-files.md) (on fonts files)<br>[`0x00224360`](../Menus-And-HUD/fonts-files.md) (on fonts files)<br>[`0x00224470`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00224A30`](settings-launcher.md) |
-
-**Graphics** (explained on [game application](../Engine-Core/game-application.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001DC510`](settings-launcher.md) | is called by | [`0x00193AD0`](../Graphics/render-command-list.md) (on render command list) |
-| [`0x002256A0`](settings-launcher.md) | is called by | [`0x00182E80`](../Graphics/render-command-list.md) (on render command list) |
-
-**Menus and HUD** (explained on [graphics settings](../Engine-Core/graphics-settings.md), [yebis ppfx post effects](../Third-Party-Libraries/yebis-ppfx-post-effects.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0018CD90`](../PhyreEngine/phyre-post-effect-classes.md) (on phyre post effect classes) | is called by | [`0x0018EEE0`](../Graphics/post-processing.md) (on post processing) |
-| [`0x001DC510`](settings-launcher.md) | calls | [`0x001DC3D0`](../Third-Party-Libraries/yebis-ppfx-post-effects.md) (on yebis ppfx post effects) |
-| [`0x002256A0`](settings-launcher.md) | is called by | [`0x001DC3D0`](../Third-Party-Libraries/yebis-ppfx-post-effects.md) (on yebis ppfx post effects) |
+- Audio: `0x002256A0` is called by `0x00221940`, `0x00221C70`, `0x00221E60`, `0x002238F0`, `0x00223F40`, `0x00223FA0`, `0x002240B0`,
+  `0x00224180`, `0x00224290`, `0x00224360`, `0x00224470`, `0x00224A30`; `0x00221940`, `0x00221C70`, `0x00221E60`, `0x002238F0`,
+  `0x00223F40`, `0x002240B0`, `0x00224290` and `0x00224470` are documented on [audio manager](../Sound-And-Music/audio-manager.md).
+- Presentation: `0x001DC510` is called by `0x00193AD0`; `0x002256A0` is called by `0x00182E80`; those functions are documented
+  on [render command list](../Graphics/render-command-list.md), [game
+  application](../Engine-Core/game-application.md).
+- UI: `0x0018CD90` is called by `0x0018EEE0`; `0x001DC510` calls `0x001DC3D0`; `0x002256A0` is called by `0x001DC3D0`; those
+  functions are documented on [graphics settings](../Engine-Core/graphics-settings.md),
+  [yebis ppfx post effects](../Third-Party-Libraries/yebis-ppfx-post-effects.md).
 
 </details>

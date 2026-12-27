@@ -272,6 +272,18 @@ Every bank class answers the same requests through its own methods:
 | `ShoutAudioBank` | language `0x00224C40`, keep one language's data `0x00224DC0`, play at a point `0x00224E40` (kind 9), play `0x00224F10` (kind 8), stop `0x00225000`, release `0x00225030` |
 | `StreamAudioBank` | open `0x002251B0`, play or resume `0x002252C0` (kind 6), pan `0x00225280`, is playing `0x002253D0`, volume `0x00225400` |
 
+`0x00224890(bank, handle, position)` takes a handle of 0 as a fault: it writes to address 0¹.
+`0x0021B720` hands it the handle for each bank until one answers 1, so with no bank it returns 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00224899`, `0x002248EC` |
+
+</details>
+
 `0x00224540` is a forwarder: it leaves its first four arguments in their registers, copies its fifth, a
 dword, into the fifth place, and adds a zero byte as the sixth argument and a null qword as the seventh
 before it calls `0x00224570`¹. It returns what `0x00224570` returns.
@@ -286,10 +298,8 @@ before it calls `0x00224570`¹. It returns what `0x00224570` returns.
 </details>
 
 The kind is stored at sound `+0x2C`¹. For a six-digit or block bank, `0x00222170` answers whether a handle,
-or with 0 any sound, still plays; `0x0021B2F0` asks it of every bank of one controller. A battle-voice bank holds both
-language copies, at `+0x50` (language 0) and `+0x48`, and `0x00224C40` loads the chosen one into its driver bank.
-`0x00225030(bank, language)` releases the driver bank and keeps fresh copies of the other language, or of both for
--1. A music bank's reader opens its file and keeps its name through `0x00225C40`.
+or with 0 any sound, still plays, that is whether its state is not 2²; `0x0021B2F0` asks it of
+every bank of one controller.
 
 <details>
 <summary>Where in the code</summary>
@@ -297,8 +307,27 @@ language copies, at `+0x50` (language 0) and `+0x48`, and `0x00224C40` loads the
 | | Code |
 |---|---|
 | ¹ | `0x002256E0` |
+| ² | `0x002221B4`-`0x002221BC` |
 
 </details>
+
+When the driver refuses to start a battle voice, `0x00224F10` only sets the sound's state to 2¹:
+the call still gives a handle, the sound counts as not playing, and the next sweep takes it off the list. The stop
+`0x00225000` answers 1 whenever it finds the sound, whatever the driver says².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00224FBC`-`0x00224FC8` |
+| ² | `0x0022501E`-`0x00225023` |
+
+</details>
+
+A battle-voice bank holds both language copies, at `+0x50` (language 0) and `+0x48`, and `0x00224C40` loads the chosen
+one into its driver bank. `0x00225030(bank, language)` releases the driver bank and keeps fresh copies of the other
+language, or of both for -1. A music bank's reader opens its file and keeps its name through `0x00225C40`.
 
 `0x002DF050(id)` releases a six-digit bank through `0x00219F40` of the controller at manager `+0x10` and ignores a
 negative id; `0x002DF060()` passes -1, which releases every bank¹. `0x00219F40` takes

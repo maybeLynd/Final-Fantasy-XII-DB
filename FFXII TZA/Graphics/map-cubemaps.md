@@ -486,18 +486,12 @@ Measured over the archive. [`map-cubemaps-rows.tsv`](map-cubemaps-rows.tsv) has 
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 4 calls with 1 other topic</summary>
+<summary>Show the list</summary>
 
-**Platform** (explained on [debug menu](../Engine-Core/debug-menu.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0016D6D0`](map-cubemaps.md) | is called by | [`0x0019CC50`](../Engine-Core/debug-menu.md) (on debug menu)<br>[`0x001B1960`](map-cubemaps.md) |
-| [`0x0016DA60`](map-cubemaps.md) | is called by | [`0x0019CC50`](../Engine-Core/debug-menu.md) (on debug menu)<br>[`0x001B1960`](map-cubemaps.md) |
+- Platform: `0x0016D6D0` is called by `0x0019CC50`, `0x001B1960`; `0x0016DA60` is called by `0x0019CC50`, `0x001B1960`; `0x0019CC50`
+  is documented on [debug menu](../Engine-Core/debug-menu.md).
 
 </details>

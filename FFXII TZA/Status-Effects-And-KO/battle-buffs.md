@@ -267,6 +267,18 @@ gambit sets, held between 0 and 12 (`0x003279B0`, `0x003279BB`-`0x00327A0B`;
 [Gambits](../Enemy-AI-And-Gambits/gambits.md)). Their augment text is "Adds an additional gambit slot.", and
 only the gear and license rebuild sets them, in `+0x78`.
 
+The count is cut at 0 and 12 on every single change, so a change at a limit is not undone by the opposite one: from
+12, one more and then one less gives 11¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003279E7`-`0x00327A01` |
+
+</details>
+
 `0x0030E130` calls `0x003279B0(stats, 2 * set - 1)`, 1 for a set (modes 2 and 3) and -1 for a clear¹. `0x003279B0` adds it to the count byte `+0x32` of the member's three banks
 `3 * type`, `3 * type + 1` and `3 * type + 2` at `[0x02EBF190] + 0x5B10 + 0x34 * bank`, with `type` the stats byte
 `+0x04`². A null stats record or an enemy's changes nothing³.

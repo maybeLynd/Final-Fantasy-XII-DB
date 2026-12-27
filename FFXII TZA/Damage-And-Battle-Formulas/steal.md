@@ -295,16 +295,18 @@ uncommon and 2 for the rare (the `test` and `cmp` after each draw). `0x0017D450`
 | 1 | sets the result kind `+0x04` to 6 when `0x02AEDFBC` is set, and for kind 6 clears bits `0x1`, `0x4` and `0x8` of `+0x18`; | `0x003866C1`-`0x003866CA`<br>`0x003866EB` |
 | 2 | copies `0x02AEE04C`, `0x02AEE04D` and `0x02AEE04E` into the result's `+0x32`, `+0x33` and `+0x34`. | `0x003867F1`-`0x0038680C` |
 
-For an enemy-side target, the applier `0x003112F0` adds one of each won item (its item word, when not
-`0xFFFF`) with `0x003008A0` and clears its availability bit¹
-([Action results](../Battle-Actions/action-results.md)).
+For an enemy-side target, the applier `0x003112F0` adds one of each won item (its item word, when not `0xFFFF`) with
+`0x003008A0`, clears its availability bit and counts the steal¹, without testing whether the inventory took
+the item²: with 99 already held the slot is used up all the same ([Action
+results](../Battle-Actions/action-results.md)).
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00311430`-`0x0031148B` |
+| ¹ | `0x00253770` |
+| ² | `0x00311430`-`0x0031148B` |
 
 </details>
 

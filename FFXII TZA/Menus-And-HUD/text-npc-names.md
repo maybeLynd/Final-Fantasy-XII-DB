@@ -187,7 +187,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x003EABE0`](../Characters-And-Objects/npc-names.md) (on npc names) | is called by | [`0x0034B9A0`](../Story-Events-And-Hunts/archades-scripts.md) (on archades scripts)<br>[`0x0034C170`](../Characters-And-Objects/npc-names.md) (on npc names) |
+| [`0x003EABE0`](../Characters-And-Objects/npc-names.md) (on npc names) | is called by | [`0x0034B9A0`](../Story-Events-And-Hunts/archades-scripts.md) (on archades scripts)<br>[`0x0034C170`](../Engine-Core/identifier-spaces.md) (on identifier spaces) |
 
 **Story, events and hunts** (explained on [identifier spaces](../Engine-Core/identifier-spaces.md))
 

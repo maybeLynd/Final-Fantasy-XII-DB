@@ -1553,7 +1553,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x001C3370`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x003522C0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x00353080`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x003541B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x00354B20`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x00354E80`](../EBP-Script-Files/ebp-script-container.md) (on ebp script container)<br>[`0x00355970`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x00355F60`](../Game-Files-And-Data-Tables/standard-file-formats.md) (on standard file formats) |
+| [`0x001C3370`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x003522C0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x00353080`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x003541B0`](../Story-Events-And-Hunts/opening-setup-scripts.md) (on opening setup scripts)<br>[`0x00354B20`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x00354E80`](../Story-Events-And-Hunts/tutorials-scenes.md) (on tutorials scenes)<br>[`0x00355970`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x00355F60`](../Game-Files-And-Data-Tables/standard-file-formats.md) (on standard file formats) |
 
 </details>
 

@@ -331,7 +331,7 @@ Calls between the functions this page cites and code in other parts of the progr
   [strong and weak mode](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md),
   [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md).
 - Script VM: `0x00264F10` is called by `0x0050CDE0`; `0x00264F40` is called by `0x0050CDE0`; `0x00264F90` is called by
-  `0x00357450`, `0x0050CDE0`; `0x0032A8A0` is called by `0x0034E0B0`; `0x0032E400` is called by `0x0050DF70`; those functions are
+  `0x00357450`, `0x0050CDE0`; `0x0032A8A0` is called by `0x0034E0B0`; `0x0032E400` is called by `0x0050DF70`; `0x0034E0B0` is
   documented on [archades scripts](../Story-Events-And-Hunts/archades-scripts.md).
 - `0x0050CDE0` pops two ints, a and then b, and hands `0x00264F10(a)`, `0x00264F40(a)` and
   `0x00264F90(a)`, each with b, to `0x0016D6A0`, which only returns; the verb

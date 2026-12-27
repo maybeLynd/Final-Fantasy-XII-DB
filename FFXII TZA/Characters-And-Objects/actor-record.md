@@ -77,8 +77,8 @@ count `+0x1D6` through `0x00358940`. A listed record's handle is
   `+0x18` is 1, then the others [target selection](../Battle-Actions/target-selection.md#actor-manager-lists) lists;
 - `0x0046BAC0(m, mode)`: with mode 1 it first lists the class-1 ordinals from `+0x1DA` for `+0x1D2` whose `+0x1C` bit
   `0x4`, `+0x0E` bits `0x40` and `0x80` and `+0x0C` bit `0x2` are set¹; on the class-3 range it
-  skips as `0x0046B690` does², then chooses between `0x00322480` and `0x00322490` by mode
- ³;
+  skips as `0x0046B690` does², then lists a record in range, with mode 1 only if `0x00317D80`
+  passes³;
 - `0x0046BD60(m)`: a record whose `+0x18` is 1, whose class nibble is 6 or whose `+0x0E` bit `0x20` is clear, then the
   others [map screens](../Menus-And-HUD/map-screens.md#minimap-markers) lists⁴;
 - `0x0046BE80(m)`: a record whose `+0x18` is 1, whose `+0xC0`⁵ is null or starts with -1, or whose `+0x09`
@@ -509,7 +509,7 @@ and on slot 0 state that belongs to the field. Among its calls, in order (rows a
 | `0x003E9970(slot)` | a bound slot | stops (`0x003E98B0(i)`) each of the 64 voice slots at `0x02B5D0B0` whose byte `+0x05` is the slot ([voices](../Sound-And-Music/voices.md)); before the test every voice slot takes its table for the language into `+0x30` (`+0x20` or `+0x28` by `0x002DEBB0`, `0x003E9990`-`0x003E999D`) |
 | `0x003B6C20` | a bound slot | the summon group's requested count `0x02EBCC60`, its 32 handles at `0x02EBCBE0`, the unique count `0x02EBCBC0`, the leader handle `0x02EBCC70`, the 32 bytes at `0x02EBCA80` and `0x02EBCA90` (two 16-byte zero stores, `0x003B6C58` and `0x003B6C60`; `0x003B6ED0` clears them too, `0x003B6F12` and `0x003B6F24`) and the dword `0x02EBCAA0` |
 | `0x003DEE10(slot)` | a bound slot, twice | the slot's eight event-sound entries at `0x02B59360 + (slot * 8 + i) * 0x38`, below |
-| `0x0036DE70(slot)` | a bound slot | each of the 32 script effect slots at `0x022D94B0` whose byte `+0x08` is the slot and whose word `+0x04` has a bit other than bit `0x4` gets word `+0x04` = 4 and, when `0x003B24C0` returns 0 for its handle `+0x00`, `0x003B18E0(handle)` ([native commands](../Scripts-And-Script-Commands/native-commands.md)) |
+| `0x0036DE70(slot)` | a bound slot | each of the 32 script effect slots at `0x022D94B0` whose signed byte `+0x08` is the slot and whose word `+0x04` has a bit other than bit `0x4` gets word `+0x04` = 4 and, when `0x003B24C0` returns 0 for its handle `+0x00`, `0x003B18E0(handle)` ([native commands](../Scripts-And-Script-Commands/native-commands.md)) |
 | `0x0036E080(slot)` | a bound slot | zeroes every dword of the three 64-dword tables `0x022D97B0`, `0x022D98B0` and `0x022D99B0` whose bits `0xF0000` are the slot |
 | `0x003E91D0` | a bound slot | when slot `+0xB8` is set: `0x002A7A40(slot +0xC0)` clears bit `0x1` of `0x0209C510 + i * 0x20` and runs `0x0024A680(qword 0x0209C518 + i * 0x20, 0)`; then `+0xB8` = 0 |
 | `0x002E2300(0)` | a bound slot | jumps to the `ret` stub `0x0016D6A0` |

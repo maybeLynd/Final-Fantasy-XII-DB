@@ -90,43 +90,20 @@ a record.
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 12 calls with 4 other topics</summary>
+<summary>Show the list</summary>
 
-**Movement and pathfinding** (explained on [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0046AB10`](../Battle-Actions/battle-log.md) (on battle log) | is called by | [`0x00469A50`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion) |
-
-**Random numbers** (explained on [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00386C70`](unit-stats-fields.md) Battle formula: advance status timers and build result | calls | [`0x00379CD0`](../World-Areas-And-Travel/treasure-chests.md) (on treasure chests) |
-
-**Saving, loading and settings** (explained on [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md), [global state accessors](../Engine-Core/global-state-accessors.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00234ED0`](../Enemy-AI-And-Gambits/gambits.md) (on gambits) | is called by | [`0x005844A0`](../Saving-Loading-And-Settings/save-data-fields.md) Save transition: prepare runtime image for capture (on save data fields) |
-| [`0x00235AF0`](../Enemy-AI-And-Gambits/gambits.md) (on gambits) | calls | [`0x002EF640`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) |
-
-**Scripts and script commands** (explained on [battle unit construction](../Characters-And-Objects/battle-unit-construction.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00320AB0`](../Engine-Core/subsystem-update-flags.md) (on subsystem update flags) | is called by | [`0x0050FD00`](stats.md) (on stats)<br>[`0x0050FD50`](stats.md) (on stats)<br>[`0x0050FDD0`](stats.md) (on stats)<br>[`0x0050FE20`](stats.md) (on stats)<br>[`0x0050FE80`](stats.md) (on stats)<br>[`0x0050FED0`](stats.md) (on stats)<br>[`0x0050FF20`](../Characters-And-Objects/battle-unit-construction.md) (on battle unit construction) |
-| [`0x00327930`](unit-stats-fields.md) Gambit config: adjust available entry count by stats index | is called by | [`0x00348B40`](unit-stats-fields.md) |
+- Movement: `0x0046AB10` is called by `0x00469A50`; those functions are documented on
+  [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md).
+- RNG random selection: `0x00386C70` calls `0x00379CD0`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Save load settings: `0x00234ED0` is called by `0x005844A0`; `0x00235AF0` calls `0x002EF640`; those functions are documented
+  on [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md),
+  [global state accessors](../Engine-Core/global-state-accessors.md).
+- Script VM: `0x00320AB0` is called by `0x0050FD00`, `0x0050FD50`, `0x0050FDD0`, `0x0050FE20`, `0x0050FE80`, `0x0050FED0`,
+  `0x0050FF20`; `0x00327930` is called by `0x00348B40`; `0x0050FF20` is documented on
+  [battle unit construction](../Characters-And-Objects/battle-unit-construction.md).
 
 </details>

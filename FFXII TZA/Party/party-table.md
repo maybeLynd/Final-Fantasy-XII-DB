@@ -270,7 +270,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) | calls | [`0x0017DE10`](../Controls-And-Input/escape.md) (on escape)<br>[`0x001E0D80`](../Controls-And-Input/on-screen-keyboard.md) (on on screen keyboard)<br>[`0x001E0F20`](../Menus-And-HUD/menu-lists.md) (on menu lists)<br>[`0x00250130`](../World-Areas-And-Travel/game-over.md) (on game over)<br>[`0x002501A0`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x00250200`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x00862CF0`](../Controls-And-Input/controllers.md) (on controllers) |
+| [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) | calls | [`0x0017DE10`](../Controls-And-Input/escape.md) (on escape)<br>[`0x001E0D80`](../Controls-And-Input/on-screen-keyboard.md) (on on screen keyboard)<br>[`0x001E0F20`](../Menus-And-HUD/menu-lists.md) (on menu lists)<br>[`0x00250130`](../World-Areas-And-Travel/game-over.md) (on game over)<br>[`0x002501A0`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x00250200`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x00862CF0`](../Controls-And-Input/escape.md) (on escape) |
 | [`0x00320040`](../Characters-And-Objects/party-member-status-record.md) (on party member status record) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
 
 **Story, events and hunts** (explained on [identifier spaces](../Engine-Core/identifier-spaces.md))

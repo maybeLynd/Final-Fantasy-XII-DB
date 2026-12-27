@@ -842,6 +842,9 @@ advanced².
 
 </details>
 
+`0x022CA624` is therefore the number of vertical syncs the last interval really took, not the number asked for. The play
+clock and the shared timers count with it, through `0x0035E790`.
+
 Between the fold and the reset (`0x022CA5C4` = 0) the pacer stores at `0x022CA5DC` the result of
 `0x0035E7A0`, which adds `0x022CA5D0` to `0x022CA5C4` once more and measures that sum a against a period
 L of 314, or 264 when `0x00290180()` is 2: it returns the distance from a up to the next multiple of
@@ -1068,9 +1071,10 @@ receives the step number.
 
 The byte is a bit set: `0x0026A5B0(slot, on, bit)` sets or clears one bit, the script-skip begin `0x00360710(bit, slot)`
 sets it for a non-zero slot¹ when the slot is live with bit `0x80` of its `+0x10` clear (`0x00267330`
-answers 0, `0x00360758`) and the skip entry is armed (`+0xC` non-zero, `0x00360768`), and the skip end `0x00360A50(bit,
-slot)` clears it² for an entry in state 1 or 2 (`0x00360A89`-`0x00360A96`; an entry in any other state is left
-as it is), and `0x00267310` returns the whole byte, so any pending skip opts the slot in.
+answers 0, `0x00360758`) and the skip entry is armed (`+0xC` non-zero, `0x00360768`), and the skip end
+`0x00360A50(bit, slot)` clears it² for an entry in state 1 or 2 (`0x00360A89`-`0x00360A96`; an entry in any
+other state is left as it is), and `0x00267310` returns the whole byte, so any skip that has executed opts the slot in;
+an armed one does not.
 
 <details>
 <summary>Where in the code</summary>
@@ -1233,6 +1237,32 @@ counter `+0x00` and the length `+0x04`³, the end routine `+0x08`⁴, the step r
 | ⁵ | `0x002F16FB` |
 | ⁶ | `0x002F1702` |
 | ⁷ | `0x002F16FF` |
+
+</details>
+
+`0x002F16B0` answers null when all 32 are taken. The music change, the fade end and the read-in tasks test the answer;
+the first crossfade¹, the message window hold² and the motion blur fades³ write through it at once.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F1AF9` |
+| ² | `0x002F1C79` |
+| ³ | `0x003DE278`, `0x003DE2DF` |
+
+</details>
+
+The runner reads the mask again after each step and each end routine¹. So a task taken by a
+routine runs in the same pass when its index is higher than the current one, and in the next pass when it is lower.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F1816`, `0x002F1842` |
 
 </details>
 

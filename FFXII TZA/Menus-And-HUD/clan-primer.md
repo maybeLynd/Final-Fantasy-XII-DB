@@ -988,7 +988,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00281AE0`](../Game-Files-And-Data-Tables/binmenu-images.md) (on binmenu images) | calls | [`0x00326BB0`](../Party/party-data.md) (on party data) |
+| [`0x00281AE0`](../Game-Files-And-Data-Tables/binmenu-images.md) (on binmenu images) | calls | [`0x00326BB0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
 | [`0x0042FB80`](../Graphics/character-render-records.md) (on character render records) | is called by | [`0x002E28E0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x002E3110`](../Characters-And-Objects/actor-model-rebuild.md) (on actor model rebuild) |
 
 **Saving, loading and settings** (explained on [mrp menu resource packages](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md))

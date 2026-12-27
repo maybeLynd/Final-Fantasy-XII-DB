@@ -2648,28 +2648,17 @@ attribute word `+0x20` is set: `0x008B1B40` the pointer the qword `0x02D3EB38` (
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 20 calls with 2 other topics</summary>
+<summary>Show the list</summary>
 
-**Sound and music** (explained on [media decoder libraries](../Third-Party-Libraries/media-decoder-libraries.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x007F9360`](phyre-reflection.md) | is called by | [`0x007F7680`](../Third-Party-Libraries/media-decoder-libraries.md) (on media decoder libraries)<br>[`0x007F79C0`](phyre-reflection.md)<br>[`0x007F7B70`](phyre-reflection.md)<br>[`0x007F7CC0`](phyre-reflection.md)<br>[`0x007F7FF0`](../Third-Party-Libraries/media-decoder-libraries.md) (on media decoder libraries)<br>[`0x007F8140`](phyre-reflection.md)<br>[`0x007F8FD0`](phyre-reflection.md)<br>[`0x007F91B0`](phyre-reflection.md)<br>[`0x007FAE00`](phyre-reflection.md)<br>[`0x007FB400`](phyre-reflection.md)<br>[`0x007FB7F0`](phyre-reflection.md)<br>[`0x007FBF00`](phyre-reflection.md) |
-| [`0x007F9360`](phyre-reflection.md) | is also called by | [`0x007FC620`](phyre-reflection.md)<br>[`0x007FCD80`](phyre-reflection.md)<br>[`0x007FDA10`](phyre-reflection.md) |
-
-**Platform** (explained on [game application](../Engine-Core/game-application.md), [graphics adapters and vendor libraries](../Steam-And-Achievements/graphics-adapters-and-vendor-libraries.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x005A08E0`](phyre-modules.md) (on phyre modules) | calls | [`0x005CC930`](phyre-modules.md) (on phyre modules) |
-| [`0x00608A40`](phyre-reflection.md) | calls | [`0x005CD0A0`](phyre-application.md) (on phyre application) |
-| [`0x0079F150`](phyre-application.md) (on phyre application) | calls | [`0x005CC930`](phyre-modules.md) (on phyre modules)<br>[`0x005CD0A0`](phyre-application.md) (on phyre application)<br>[`0x006253D0`](phyre-application.md) (on phyre application) |
+- Audio: `0x007F9360` is called by `0x007F7680`, `0x007F79C0`, `0x007F7B70`, `0x007F7CC0`, `0x007F7FF0`, `0x007F8140`, `0x007F8FD0`,
+  `0x007F91B0`, `0x007FAE00`, `0x007FB400`, `0x007FB7F0`, `0x007FBF00`; `0x007F9360` is also called by `0x007FC620`, `0x007FCD80`,
+  `0x007FDA10`; `0x007F7680`, `0x007F79C0`, `0x007F7B70` and `0x007F7FF0` are documented on
+  [media decoder libraries](../Third-Party-Libraries/media-decoder-libraries.md).
+- Platform: `0x005A08E0` calls `0x005CC930`; `0x00608A40` calls `0x005CD0A0`; `0x0079F150` calls `0x005CC930`, `0x005CD0A0`,
+  `0x006253D0`; those functions are documented on [game application](../Engine-Core/game-application.md),
+  [graphics adapters and vendor libraries](../Steam-And-Achievements/graphics-adapters-and-vendor-libraries.md).
 
 </details>

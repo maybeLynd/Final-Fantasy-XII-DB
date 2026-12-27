@@ -211,8 +211,7 @@ draw `0x003749F0` (`0x00374ACE` or `0x00374AD7`) and in `0x00376220`. After the 
 
 `0x0036F2C0` is nine instructions: load the word into `ecx`, load it into `eax`, compare, loop back
 while they differ¹, then `and dword [0x02EBA3F8], 0xFFFFFEF3`².
-The loop repeats only when a store lands between the two loads. A decompiler folds the two loads
-into one and shows only the `and`.
+The loop repeats only when a store lands between the two loads.
 
 <details>
 <summary>Where in the code</summary>
@@ -278,6 +277,18 @@ and clears `0x022CA5C8`².
 |---|---|
 | ¹ | `0x0035ECFE` |
 | ² | `0x0035ED12`-`0x0035ED20` |
+
+</details>
+
+The callback cell holds one function. It is zeroed after the call returns¹, so a callback that
+registers another one while it runs loses it.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0035ED1E`-`0x0035ED20` |
 
 </details>
 
@@ -771,7 +782,6 @@ creation) and the priority `+0x28`², which `0x00863430` turns into the thread p
 
 ## Modding notes
 
-- Read this code from disassembly: the decompiler removes all eleven settle-spins.
 - The publishers store `0x100` with a plain `mov`, so any bit a hook sets in the word is lost at
   the next publish.
 - A hook that blocks inside a settle-spin burns the core; the waits are loops, not sleeps.

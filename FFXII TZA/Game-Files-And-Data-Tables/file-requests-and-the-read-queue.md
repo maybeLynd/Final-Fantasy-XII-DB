@@ -590,7 +590,7 @@ and `+0x30` = 1 with `+0x31` = 1 in one 16-bit store². Its only caller is
 `0x003EB050` resets it at init (from `0x0032EA90`), and `0x003EB0D0` is the query (callers `0x0032E620`,
 `bgmstreamplaysync` `0x003550F0` and `getbgmstreamstatus` `0x00355FB0`).
 
-Of the 10,036 decompiled
+Of the 10,036
 scripts, only the two ATEL control scripts `ps2data_image_ff12_ch_bin_ctrl` and
 `ps2data_image_ff12_in_bin_ctrl` use the BGM stream verbs, so in normal play the reader is never
 armed, no request is chunked, and `0x003EADD0` never takes a pass. Kind `0x24` is also one of the
@@ -728,7 +728,7 @@ request wrappers whose callers pass both a constant kind and a constant id: each
 site (`via_caller_site`), 63 rows in all.
 
 199 rows carry a constant kind: 118 of kind 7, 34 of kind 9, 18 path requests (`0xFF`), 5 of kind 8, 1 of kind 5
-and 23 over eleven other kinds. No decompiled script in any locale calls
+and 23 over eleven other kinds. No script in any locale calls
 `debug_fileread`.
 
 </details>

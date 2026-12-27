@@ -56,19 +56,21 @@ held the old handle, stores the re-keyed unit's stats byte `+0x04` (or `0xFF`) a
 
 </details>
 
-A null actor gives 0 for both handles and a null focus record counts as handle 0, so with both null the store
-still runs¹. The re-keyed unit is the one `0x003588B0` resolves from the new
-handle, read through `0x00263E30` only while `0x02089340` bit `0x10` is set; without that bit, a unit or its stats
-record, the dword is `0xFF`². `0x003220E0` returns the new handle³.
+The function needs an actor. It has branches for a null one that give 0 for both handles¹, but
+between them it calls `0x002659D0`, which reads the actor's word `+0x16` with no test². A null focus record
+counts as handle 0³. The re-keyed unit is the one `0x003588B0` resolves from the new handle, read through
+`0x00263E30` only while `0x02089340` bit `0x10` is set; without that bit, a unit or its stats record, the dword is `0xFF`⁴. `0x003220E0` returns the new handle⁵.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x003220F9`, `0x00322111`, `0x0032212C` |
-| ² | `0x00322130`-`0x00322164` |
-| ³ | `0x00322183` |
+| ¹ | `0x003220F9`, `0x00322111` |
+| ² | `0x00322107` |
+| ³ | `0x0032212C` |
+| ⁴ | `0x00322130`-`0x00322164` |
+| ⁵ | `0x00322183` |
 
 </details>
 

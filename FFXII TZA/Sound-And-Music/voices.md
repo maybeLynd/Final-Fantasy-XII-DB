@@ -361,6 +361,36 @@ and the index below the count:
 `0x003E98B0(slot)` frees a slot: one still loading becomes state 4; a parked or ready one is passed to `0x003EA330`, which
 closes the lines of a ready one only, has both tables and the block at `+0x38` freed, and returns to state 0.
 
+`0x003E9970(manager)` runs that for each of the 64 slots whose byte `+0x05` is the manager¹, and
+gives every slot the table of the language in use again². The manager's unload and `skipexec`³ call it.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E99A1`-`0x003E99AA` |
+| ² | `0x003E9990`-`0x003E999D` |
+| ³ | `0x003607FE` |
+
+</details>
+
+A slot reads two tables, and each read ends in its own routine, `0x003E9D30` or `0x003E9E10`. In state 2 the first to end
+sets state 5 when the other table's file has a size above 0¹, and the second sets state 3,
+ready. Freeing a loading slot does not cancel the reads: the first routine then finds state 4, sets 3 and frees the
+slot with both tables², and the second, still to come, sets state 3 again on a slot whose table
+pointers are 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E9D74`-`0x003E9D83` |
+| ² | `0x003E9D94`-`0x003E9D9B` |
+
+</details>
+
 On every path it first stores the language's table, the pointer `+0x20 + 8 * 0x002DEBB0()` of the slot, at `+0x30`¹; the free path zeroes `+0x30` again². A slot in any state other than 1, 2 and 3 is
 left as it is³.
 
@@ -715,7 +745,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00267310`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x002E45E0`](../Movement-And-Pathfinding/facing-and-steering.md) Movement: update steering toward target (on facing and steering)<br>[`0x002E5750`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering) |
+| [`0x00267310`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x002E45E0`](../Scripts-And-Script-Commands/world-lock.md) Movement: update steering toward target (on world lock)<br>[`0x002E5750`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering) |
 
 **Menus and HUD** (explained on [clan primer](../Menus-And-HUD/clan-primer.md), [widget messages](../Menus-And-HUD/widget-messages.md), [map screens](../Menus-And-HUD/map-screens.md))
 

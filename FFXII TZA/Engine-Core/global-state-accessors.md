@@ -73,7 +73,7 @@ first storing 1.0 into it when it is 0 or below.
 | `global` | the address the instruction loads from or takes |
 | `width` | bytes read: 1, 2, 4 or 8; 0 for an address take (`lea`) |
 | `kind` | `read` or `address` |
-| `instruction` | the first instruction as disassembled |
+| `instruction` | the first instruction |
 | `follow_up` | the one instruction between the load and the `ret`, if any: a step on the loaded register, or a load through it |
 | `callers` | distinct functions that call the accessor or tail-jump to it, directly or through a jump thunk (a function whose whole body is one jump to it; the thunk's callers count) |
 | `address_refs` | places that hold the accessor's address instead of calling it: instructions that form it (`lea` from `rip`, a 64-bit immediate) and eight-byte data cells in the image |

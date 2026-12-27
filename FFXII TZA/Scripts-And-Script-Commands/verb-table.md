@@ -2,7 +2,7 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| Script verb table: every call id with its name, callbacks, shape, argument count, what it reaches and how often the US scripts use it | reference | Scripts and script commands | Script commands | The reference for the 1,960 native commands a zone script can call: call id, family and command, the authored name and where it comes from, the begin, poll and result callbacks read from the five command tables, the shape each record has, the stub and empty records, the measured argument count against the catalogue's, the handler's control-flow class, the engine subsystems its handlers reach, and the number of calls in the decompiled US script corpus. | 0x01EED700, 0x01F281B0, 0x01F29418, 0x01F29440, 0x01F26720, 0x0016D6A0, 0x005C5230, 0x00267E10, 0x00267DB0, 0x0026B4E0, 0x00263D00, 0x00355940, 0x00355E80, 0x0050C910 |
+| Script verb table: every call id with its name, callbacks, shape, argument count, what it reaches and how often the US scripts use it | reference | Scripts and script commands | Script commands | The reference for the 1,960 native commands a zone script can call: call id, family and command, the authored name and where it comes from, the begin, poll and result callbacks read from the five command tables, the shape each record has, the stub and empty records, the measured argument count against the catalogue's, the handler's control-flow class, the engine subsystems its handlers reach, and the number of calls in the US scripts. | 0x01EED700, 0x01F281B0, 0x01F29418, 0x01F29440, 0x01F26720, 0x0016D6A0, 0x005C5230, 0x00267E10, 0x00267DB0, 0x0026B4E0, 0x00263D00, 0x00355940, 0x00355E80, 0x0050C910 |
 
 ## What it lists
 
@@ -110,7 +110,7 @@ loaded. The logo then appears as one line of the staff roll, and a finishing tas
 | `arity`, `arity_status`, `net_or_sums` | the measured argument count; `CONFIRMED` equals the catalogue, `CONFLICT` differs from it, `DERIVED` has no catalogue value, `GUARDED` and `CONDITIONAL` take two values (`lo\|hi`) depending on the guard |
 | `result_body` | the result handler's control flow: `CONST`, `TAILJUMP`, `CALL1`, `LINEAR` (several calls, no branch) or `BRANCHING`; carried over from the earlier handler list, not read again for this table |
 | `reach` | the engine subsystems the callbacks call directly, with hit counts, ignoring helpers with more than twenty callers; carried over from the earlier call-graph map |
-| `us_calls` | calls of the verb in the 1,114 decompiled US scripts, under its name and under the `sys` spelling the listings give a special call form of the same command (`sysTurna(` is `turna`); a script function that shares a verb's name (`function mapjump(`) is not a call |
+| `us_calls` | calls of the verb in the 1,114 US scripts, under its name and under the `sys` spelling the listings give a special call form of the same command (`sysTurna(` is `turna`); a script function that shares a verb's name (`function mapjump(`) is not a call |
 
 ## Data
 
@@ -121,10 +121,10 @@ loaded. The logo then appears as one line of the staff roll, and a finishing tas
 | names | 1,270 from the catalogue (54 of them `unkCall` placeholders), 671 from other sources, 19 without a name (the 19 `DERIVED-UNNAMED` rows) |
 | argument count | 1,229 confirmed against the catalogue, 653 derived, 34 guarded, 24 conditional, 19 derived without a name, 1 conflict |
 | the conflict | `unkCall_5c7` (`0x05C7`): the catalogue declares two arguments, the result is the `ret` stub and pops no argument |
-| verbs called in the US corpus | 1,169 of 1,960; 1,850,846 calls in all |
+| verbs called in the US scripts | 1,169 of 1,960; 1,850,846 calls in all |
 | most called | `setmapidfloor` 84,066; `wait` 83,795; `setmapidwall` 76,134; `nowmap` 63,695 |
 | `setforcefightmode` (`0x0334`) | 177 calls in 83 scripts, every one `setforcefightmode(0)` |
-| the four empty records | `setnorecovertelepostatus` `0x0330`, `battlemembersync` `0x0356`, `restartbattle` `0x03B0`, `debug_meswin_3e` `0x203E`; no script in the corpus calls them |
+| the four empty records | `setnorecovertelepostatus` `0x0330`, `battlemembersync` `0x0356`, `restartbattle` `0x03B0`, `debug_meswin_3e` `0x203E`; no script calls them |
 
 The poll-only rows are the waits on something an earlier verb started: `movesync`, `turnsync`,
 `stdmotionreadsync`, `crossfadesync`, `gaugeshowsync`, `resumebehindcamerasync`,
@@ -149,7 +149,7 @@ poll, but a live result, so they are poll and result rows: `0x0034FB20` (calls `
 
 Two placeholder names have a known meaning: `unkCall_5be` (`0x05BE`, start `0x00355940`) returns the
 after-load flag `0x0209AC10` through `0x00286000`, and `unkCall_5bf` (`0x05BF`, start `0x00355E80`)
-clears it through `0x00287D00`; in the US corpus only the Trial Mode map scripts (`tri_a01` to `tri_b05`
+clears it through `0x00287D00`; in the US scripts only the Trial Mode map scripts (`tri_a01` to `tri_b05`
 and their siblings, 100 files) call them, 200 and 100 times. `debug_setfightstatusbyevent`
 (`0x206B`, `0x0050C910`) pops one int and stores it through `0x003BA300`, so its argument count is 1.
 

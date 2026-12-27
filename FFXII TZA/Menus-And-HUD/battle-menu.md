@@ -387,7 +387,7 @@ and every check that needs one¹.
 | `8` | Magicks & Technicks, menu kind 2 (`0x0027E0EE`), and `0x00273E30` (`0x0027438C`) | `0x00D10680` (`0x0031EBAF`) | 6 rows (`0x0031EBEC`) |
 | `9` | Mist, menu kind 3 (`0x0027E0CA`), and `0x00273E30` (`0x002742AC`) | `0x00D1065C` (`0x0031EB9B`) | 2 rows (`0x0031EBA2`) |
 | `0xA` | no call in the exe passes this code | no rows: `0x0031F70C` returns the empty list | - |
-| `0xB` | an action list: menu kinds 4-8, 10-15 and 20, and `0x00273E30` (`0x002744F3`) | the actions whose kind byte `+0x1E` is the block's `+0x14` and, for magicks, whose school `+0x2C & 7` is `+0x18` (`0x0031EF77`-`0x0031EF8D`), ids 0 to `0x115` (`0x0031EF63`); for items, technicks and magicks `0x00250270` then puts the rows in the order of inventory list 0, 8 or 9 ([Inventory](../Items-Equipment-Shops-And-Licenses/inventory.md); `0x0025029D`-`0x002502C2`) | 512 (`0x0031EE94`) |
+| `0xB` | an action list: menu kinds 4-8, 10-15 and 20, and `0x00273E30` (`0x002744F3`) | the actions whose kind byte `+0x1E` is the block's `+0x14` and, for magicks, whose school `+0x2C & 7` is `+0x18` (`0x0031EF77`-`0x0031EF8D`), ids 0 to `0x115` (`0x0031EF63`); for items, technicks and magicks `0x00250270` then puts the rows in the order of inventory list 0, 8 or 9 ([Inventory](../Items-Equipment-Shops-And-Licenses/inventory.md); `0x0025029D`-`0x002502C2`), but only when every row is found in that list; else the rows stay in id order (`0x002502D9`-`0x002502E1`, `0x0025048B`-`0x0025048F`) | 512 (`0x0031EE94`) |
 | `0xC` | a target list of allies and foes ([Target selection](../Battle-Actions/target-selection.md)); no call in the exe passes this code | the battle unit slots through `0x00322A80` | 512 (`0x0031F370`) |
 | `0xD` | the ally target list, menu kind 17, and the tab check at `0x0027C811` | the battle unit slots through `0x00322A80` | 512 (`0x0031F370`) |
 | `0xE` | the allies on screen; no call in the exe passes this code | the battle unit slots through `0x00322A80` | 512 (`0x0031F370`) |
@@ -875,8 +875,9 @@ a handle that gives no unit answers -1, in which every tested bit is set².
 
 `0x0027B5A0` makes the same two checks from a saved request when L1 or R1 is pressed¹, and `0x0027B6C0` only
 answers whether target list `0xF` has a row². `0x0027BB70` applies the checks to a page's rows in place,
-keeping the count at `+0x40`; its callers `0x0027D740` and `0x0027E050` take the filter from page bit `0x8000` and the
-mask from page bit `0x1000`, which picks bit `0x1` over bit `0x4`.
+keeping the count at `+0x40` and leaving the default row `+0x44` as it was, so after a cut it can name another unit's
+row or none; its callers `0x0027D740` and `0x0027E050` take the filter from page bit `0x8000` and the mask from page bit
+`0x1000`, which picks bit `0x1` over bit `0x4`.
 
 <details>
 <summary>Where in the code</summary>
@@ -904,17 +905,19 @@ kind)` marks the tab of list kind `0x10`-`0x13`: the other tabs draw one palette
 
 </details>
 
-1. the first row not greyed (flag bit `0x2`) whose unit is one of the four handles given;
-2. the first row with flag bit `0x1`;
-3. the row of the acting unit, page `+0x08`;
-4. the nearest row that is not greyed and not the actor and whose unit is on screen, else the nearest such row;
-5. the saved row `+0x44`, or the first row not greyed, or row 0.
+| Step | What happens | Where in the code |
+|---|---|---|
+| 1 | a row not greyed (flag bit `0x2`) that holds the first of the four handles given to have one: the handles are tried in order, and an earlier handle wins over an earlier row; | `0x0027BF14`-`0x0027BF4E` |
+| 2 | the first row with flag bit `0x1`, greyed or not; |   |
+| 3 | the row of the acting unit, page `+0x08`, greyed or not; |   |
+| 4 | the nearest row that is not greyed and not the actor and whose unit is on screen, else the nearest such row; |   |
+| 5 | the saved row `+0x44` when it is not negative, with no test against the count or the grey flag; else the first row not greyed, or row 0. | `0x0027C0D8`-`0x0027C103` |
 
 Distances are from the actor's position¹. A unit is on screen when its position
-projects in front of the camera `0x02AEDDB0`² inside the 1920 x 1080 frame³. `0x00272180(out,
-matrix, point)` projects a point and divides by its depth; `0x00272250` turns the result into frame coordinates,
-`(x - 0x8000) / 16 + 0x01E0C1D8 / 2` and the same for y, and `0x002722A0` does the same with the width divided by
-`0x00183280()`.
+projects in front of the camera `0x02AEDDB0`² inside the picture, whose width and height are `0x01E0C1D8` and
+`0x01E0C1DC`³. `0x00272180(out, matrix, point)` projects a point and divides by its depth; `0x00272250` turns
+the result into frame coordinates, `(x - 0x8000) / 16 + 0x01E0C1D8 / 2` and the same for y, and `0x002722A0` does the same
+with the width divided by `0x00183280()`.
 
 <details>
 <summary>Where in the code</summary>

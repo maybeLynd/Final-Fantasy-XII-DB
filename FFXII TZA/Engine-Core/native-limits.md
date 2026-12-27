@@ -55,7 +55,7 @@ sites, in 77 functions, that use the limit directly.
 |---|---|
 | `function`, `site` | the function that holds the instruction, and the instruction's address |
 | `kind` | what the instruction uses: the slot count `0x0208E6A0`, the pool `0x0208E688`, the per-slot table `0x02B59D80`, a call of an accessor, the stride `0xF50` (`imul`, `add` or `lea`), the size `0xF50` of a clear, the product `0xEA7900`, a compare with 32 or 31, a count of 32 before a `rep stos` or for a loop counted down, or a bit operation whose bit number is in a register |
-| `instruction` | the instruction as disassembled |
+| `instruction` | the instruction |
 | `pages` | the pages that cite the function; `-` for none |
 
 The pool is 32 records of `0xF50` bytes. The two keep banks allocated beside it hold 64 spawn records of `0x250`
@@ -285,182 +285,74 @@ In `route`, `arena ?` is a call whose arena number the table does not follow bac
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 69 calls with 24 other topics</summary>
+<summary>Show the list</summary>
 
-**Characters and objects** (explained on [frame update order](frame-update-order.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003247F0`](../Enemy-AI-And-Gambits/enemy-ai.md) Battle unit: rebuild perception candidate cache (on enemy ai) | calls | [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item)<br>[`0x00236850`](../Enemy-AI-And-Gambits/enemy-order-sets.md) (on enemy order sets)<br>[`0x00263E30`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor work: get battle unit raw (on character se tables chse)<br>[`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
-| [`0x003247F0`](../Enemy-AI-And-Gambits/enemy-ai.md) Battle unit: rebuild perception candidate cache (on enemy ai) | is called by | [`0x00233F70`](../Enemy-Spawning/enemy-respawning.md) Battle unit: update lifecycle and combat frame (on enemy respawning) |
-
-**Sound and music** (explained on [audio manager](../Sound-And-Music/audio-manager.md), [debug logging](debug-logging.md), [sound driver objects](../Sound-And-Music/sound-driver-objects.md), [sound streaming](../Sound-And-Music/sound-streaming.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00217FD0`](native-limits.md) | calls | [`0x00212710`](native-limits.md)<br>[`0x00217E10`](native-limits.md) |
-| [`0x00217FD0`](native-limits.md) | is called by | [`0x002105E0`](../Sound-And-Music/sound-banks.md) (on sound banks) |
-| [`0x00219400`](native-limits.md) | calls | [`0x00212710`](native-limits.md)<br>[`0x00219300`](../Sound-And-Music/audio-manager.md) (on audio manager) |
-| [`0x00219400`](native-limits.md) | is called by | [`0x002105E0`](../Sound-And-Music/sound-banks.md) (on sound banks) |
-| [`0x0021A9F0`](native-limits.md) | calls | [`0x00212710`](native-limits.md)<br>[`0x0021A820`](native-limits.md) |
-| [`0x0021A9F0`](native-limits.md) | is called by | [`0x002105E0`](../Sound-And-Music/sound-banks.md) (on sound banks) |
-| [`0x0021BDB0`](native-limits.md) | calls | [`0x00212710`](native-limits.md)<br>[`0x0021BCB0`](native-limits.md) |
-| [`0x0021BDB0`](native-limits.md) | is called by | [`0x002105E0`](../Sound-And-Music/sound-banks.md) (on sound banks) |
-| [`0x0021CC10`](native-limits.md) | calls | [`0x00212710`](native-limits.md)<br>[`0x0021CB10`](native-limits.md) |
-| [`0x0021CC10`](native-limits.md) | is called by | [`0x002105E0`](../Sound-And-Music/sound-banks.md) (on sound banks) |
-| [`0x007B1E10`](native-limits.md) | calls | [`0x007A5570`](../Sound-And-Music/sound-engine.md) (on sound engine)<br>[`0x007AF380`](../Sound-And-Music/sound-driver-objects.md) (on sound driver objects)<br>[`0x007B2880`](../Sound-And-Music/sound-driver-objects.md) (on sound driver objects)<br>[`0x007DF750`](../Sound-And-Music/sound-driver-objects.md) (on sound driver objects)<br>[`0x007DF8D0`](../Sound-And-Music/sound-driver-objects.md) (on sound driver objects)<br>[`0x007E2C50`](../Sound-And-Music/sound-streaming.md) (on sound streaming) |
-| [`0x007B1E10`](native-limits.md) | is called by | [`0x007A4B30`](../Sound-And-Music/sound-streaming.md) (on sound streaming) |
-| [`0x007E32E0`](native-limits.md) | calls | [`0x007A5570`](../Sound-And-Music/sound-engine.md) (on sound engine)<br>[`0x007AD460`](../Sound-And-Music/sound-engine-config.md) (on sound engine config)<br>[`0x007D09B0`](native-limits.md)<br>[`0x007E2BC0`](../Sound-And-Music/sound-streaming.md) (on sound streaming) |
-
-**Enemy AI and gambits** (explained on [enemy ai](../Enemy-AI-And-Gambits/enemy-ai.md), [mpk map pack](../World-Areas-And-Travel/mpk-map-pack.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00316CD0`](../Battle-Actions/area-of-effect.md) Battle target buffer: try append actor work (on area of effect) | is called by | [`0x0030F130`](../Party/party-slots.md) Ai order: build candidate target buffer from stored range and status (on party slots) |
-| [`0x003247F0`](../Enemy-AI-And-Gambits/enemy-ai.md) Battle unit: rebuild perception candidate cache (on enemy ai) | calls | [`0x00324F20`](../Enemy-AI-And-Gambits/enemy-ai.md) Battle perception: refresh candidate cache generation (on enemy ai)<br>[`0x0032A4D0`](../Enemy-AI-And-Gambits/enemy-ai.md) Battle perception: test cached spatial visibility pair (on enemy ai) |
-
-**Battle actions** (explained on [action definition row](../Battle-Actions/action-definition-row.md), [identifier spaces](identifier-spaces.md), [bestiary](../Enemy-Spawning/bestiary.md), [area of effect](../Battle-Actions/area-of-effect.md), [action range](../Battle-Actions/action-range.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00316CD0`](../Battle-Actions/area-of-effect.md) Battle target buffer: try append actor work (on area of effect) | is called by | [`0x0030D160`](../Battle-Actions/area-of-effect.md) Battle: build action target set (on area of effect)<br>[`0x0030F760`](identifier-spaces.md) Battle unit: commit action (on identifier spaces)<br>[`0x00313120`](../Battle-Actions/concurrence-list.md) (on concurrence list) |
-| [`0x003247F0`](../Enemy-AI-And-Gambits/enemy-ai.md) Battle unit: rebuild perception candidate cache (on enemy ai) | calls | [`0x002FFEF0`](../Battle-Actions/area-of-effect.md) (on area of effect)<br>[`0x0030BCB0`](../Battle-Actions/action-range.md) (on action range) |
-
-**Movement and pathfinding** (explained on [navigation mesh and pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md), [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md), [party control modes](party-control-modes.md), [frame update order](frame-update-order.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003247F0`](../Enemy-AI-And-Gambits/enemy-ai.md) Battle unit: rebuild perception candidate cache (on enemy ai) | calls | [`0x003919B0`](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md) (on navigation mesh and pathfinding)<br>[`0x00391D10`](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md) (on navigation mesh and pathfinding) |
-| [`0x00392200`](native-limits.md) | calls | [`0x004690B0`](native-limits.md) |
-| [`0x00392200`](native-limits.md) | is called by | [`0x00392170`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning)<br>[`0x00392740`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack) |
-
-**Platform** (explained on [game application](game-application.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00219400`](native-limits.md) | calls | [`0x005CD0A0`](../PhyreEngine/phyre-application.md) (on phyre application) |
-| [`0x0021A9F0`](native-limits.md) | calls | [`0x005CD0A0`](../PhyreEngine/phyre-application.md) (on phyre application) |
-
-**Graphics** (explained on [animation driven movement](../Movement-And-Pathfinding/animation-driven-movement.md), [resource ownership and disposal](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md), [bone trails](../Graphics/bone-trails.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00409210`](../Graphics/animation-playback.md) (on animation playback) | is called by | [`0x0041D220`](../Graphics/animation-playback.md) (on animation playback)<br>[`0x00424D80`](../Graphics/character-render-records.md) (on character render records) |
-| [`0x0051CC30`](../Graphics/bone-trails.md) (on bone trails) | is called by | [`0x003E6770`](../Graphics/bone-trails.md) (on bone trails) |
-
-**Game files and data tables** (explained on [resource ownership and disposal](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00409210`](../Graphics/animation-playback.md) (on animation playback) | is called by | [`0x00409780`](../Game-Files-And-Data-Tables/resource-sections.md) Resource entry: find section index and offset (on resource sections) |
-
-**Menus and HUD** (explained on [menu map files](../Game-Files-And-Data-Tables/menu-map-files.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003C1A20`](native-limits.md) | is called by | [`0x003BE3A0`](../Game-Files-And-Data-Tables/menu-map-files.md) (on menu map files) |
-
-**World, areas and travel** (explained on [frame update order](frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003247F0`](../Enemy-AI-And-Gambits/enemy-ai.md) Battle unit: rebuild perception candidate cache (on enemy ai) | calls | [`0x00313F60`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) |
-
-**Damage and battle formulas** (explained on [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula)<br>[`0x0031E800`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Battle stats: get owning actor handle (on enemy order sets) |
-
-**Gameplay** (explained on [enmity](../Enemy-AI-And-Gambits/enmity.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x0030C210`](../Enemy-AI-And-Gambits/enmity.md) Battle unit: has relationship class2 plus in slot mask (on enmity) |
-
-**Items, equipment, shops and licenses** (explained on [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x0031A300`](../Menus-And-HUD/status-and-equip-screen.md) Battle stats: clear all equipment slots by mapped id (on status and equip screen) |
-
-**Enemy spawning** (explained on [battle units](../Characters-And-Objects/battle-units.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x00308D90`](../Enemy-Spawning/enemy-spawning.md) Spawn: count active cap tracked actors (on enemy spawning) |
-
-**Random numbers** (explained on [force fight mode](force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002395A0`](native-limits.md) Spawn entry: reset from table | calls | [`0x00328370`](../Random-Numbers/random-number-generators.md) (on random number generators) |
-
-**Controls and input** (explained on [force fight mode](force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00320040`](../Characters-And-Objects/party-member-status-record.md) (on party member status record) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
-
-**Rewards: EXP, LP, gil and loot** (explained on [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [battle unit construction](../Characters-And-Objects/battle-unit-construction.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula) | is called by | [`0x002F8BB0`](../Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md) Reward: compute experience for recipient (on stat growth per level)<br>[`0x0030C650`](../Menus-And-HUD/hud.md) Battle stats: advance level to target and recompute growth (on hud) |
-| [`0x00329220`](../Party/party-table.md) (on party table) | calls | [`0x002F8F20`](../Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md) (on stat growth per level) |
-
-**Status effects and KO** (explained on [status timers](../Status-Effects-And-KO/status-timers.md), [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md), [force fight mode](force-fight-mode.md), [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00263E30`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor work: get battle unit raw (on character se tables chse) | is called by | [`0x00386860`](../Status-Effects-And-KO/statuses.md) Battle formula: build runtime counter periodic hp credit (on statuses) |
-| [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula) | is called by | [`0x002F9400`](../Status-Effects-And-KO/mp.md) Battle unit: resolve periodic primary resource recovery step (on mp)<br>[`0x0030E360`](../Status-Effects-And-KO/status-changes.md) Battle stats: change status and process side effects (on status changes)<br>[`0x0030F690`](../Damage-And-Battle-Formulas/augments.md) Battle stats: remove statuses from mask and recompute (on augments)<br>[`0x0030FED0`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle stats: recompute derived state and auto statuses (on equipping an item)<br>[`0x00386860`](../Status-Effects-And-KO/statuses.md) Battle formula: build runtime counter periodic hp credit (on statuses) |
-
-**Story, events and hunts** (explained on [identifier spaces](identifier-spaces.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00583D60`](../Saving-Loading-And-Settings/save-file-format.md) Save image: finalize header and checksum (on save file format) | calls | [`0x0032A8A0`](../World-Areas-And-Travel/zone-asset-list.md) Persistent flag: query primary or authored threshold gate (on zone asset list) |
+- Actor entity: `0x003247F0` calls `0x00236820`, `0x00236850`, `0x00263E30`, `0x003588B0`; `0x003247F0` is called by `0x00233F70`;
+  those functions are documented on [frame update order](frame-update-order.md).
+- Audio: `0x00217FD0` calls `0x00212710`, `0x00217E10`; `0x00217FD0` is called by `0x002105E0`; `0x00219400` calls `0x00212710`,
+  `0x00219300`; `0x00219400` is called by `0x002105E0`; `0x0021A9F0` calls `0x00212710`, `0x0021A820`; `0x0021A9F0` is called by
+  `0x002105E0`; `0x0021BDB0` calls `0x00212710`, `0x0021BCB0`; `0x0021BDB0` is called by `0x002105E0`; `0x0021CC10` calls
+  `0x00212710`, `0x0021CB10`; `0x0021CC10` is called by `0x002105E0`.
+- Audio: `0x007B1E10` calls `0x007A5570`, `0x007AF380`, `0x007B2880`, `0x007DF750`, `0x007DF8D0`, `0x007E2C50`; `0x007B1E10` is called
+  by `0x007A4B30`; `0x007E32E0` calls `0x007A5570`, `0x007AD460`, `0x007D09B0`, `0x007E2BC0`; `0x00212710`, `0x00217E10`, `0x002105E0`,
+  `0x00219300`, `0x0021A820`, `0x0021BCB0` and `0x0021CB10` are documented on [audio manager](../Sound-And-Music/audio-manager.md).
+- Audio: `0x007A5570` is documented on [debug logging](debug-logging.md); `0x007AF380`, `0x007B2880`, `0x007DF750`,
+  `0x007DF8D0`, `0x007A4B30` and `0x007AD460` are documented on [sound driver objects](../Sound-And-Music/sound-driver-objects.md);
+  `0x007E2C50` and `0x007E2BC0` are documented on [sound streaming](../Sound-And-Music/sound-streaming.md).
+- Combat AI: `0x00316CD0` is called by `0x0030F130`; `0x003247F0` calls `0x00324F20`, `0x0032A4D0`; those functions are
+  documented on [enemy ai](../Enemy-AI-And-Gambits/enemy-ai.md),
+  [mpk map pack](../World-Areas-And-Travel/mpk-map-pack.md).
+- Combat action: `0x00316CD0` is called by `0x0030D160`, `0x0030F760`, `0x00313120`; `0x003247F0` calls `0x002FFEF0`, `0x0030BCB0`.
+- Combat action: those functions are documented on
+  [action definition row](../Battle-Actions/action-definition-row.md), [identifier spaces](identifier-spaces.md),
+  [bestiary](../Enemy-Spawning/bestiary.md), [area of effect](../Battle-Actions/area-of-effect.md),
+  [action range](../Battle-Actions/action-range.md).
+- Movement: `0x003247F0` calls `0x003919B0`, `0x00391D10`; `0x00392200` calls `0x004690B0`; `0x00392200` is called by `0x00392170`,
+  `0x00392740`.
+- Movement: those functions are documented on
+  [navigation mesh and pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md),
+  [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md),
+  [party control modes](party-control-modes.md), [frame update order](frame-update-order.md).
+- Platform: `0x00219400` calls `0x005CD0A0`; `0x0021A9F0` calls `0x005CD0A0`; those functions are documented on
+  [game application](game-application.md).
+- Presentation: `0x00409210` is called by `0x0041D220`, `0x00424D80`; `0x0051CC30` is called by `0x003E6770`; those functions
+  are documented on [animation driven movement](../Movement-And-Pathfinding/animation-driven-movement.md),
+  [resource ownership and disposal](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md),
+  [bone trails](../Graphics/bone-trails.md).
+- Resource: `0x00409210` is called by `0x00409780`; those functions are documented on
+  [resource ownership and disposal](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md).
+- UI: `0x003C1A20` is called by `0x003BE3A0`; those functions are documented on
+  [menu map files](../Game-Files-And-Data-Tables/menu-map-files.md).
+- World area: `0x003247F0` calls `0x00313F60`; those functions are documented on
+  [frame update order](frame-update-order.md).
+- Combat formula: `0x00236820` is called by `0x0031B860`, `0x0031E800`; those functions are documented on
+  [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md), [loot
+  drops](../Rewards-EXP-Gil-And-Loot/loot-drops.md).
+- Gameplay: `0x00236820` is called by `0x0030C210`; those functions are documented on
+  [enmity](../Enemy-AI-And-Gambits/enmity.md).
+- Items equipment shops license: `0x00236820` is called by `0x0031A300`; those functions are documented on
+  [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md).
+- Spawn encounter lifecycle: `0x00236820` is called by `0x00308D90`; those functions are documented on
+  [battle units](../Characters-And-Objects/battle-units.md).
+- RNG random selection: `0x002395A0` calls `0x00328370`; those functions are documented on
+  [force fight mode](force-fight-mode.md).
+- Input: `0x00320040` is called by `0x00253C70`; those functions are documented on
+  [force fight mode](force-fight-mode.md).
+- Rewards progression economy: `0x0031B860` is called by `0x002F8BB0`, `0x0030C650`; `0x00329220` calls `0x002F8F20`; those
+  functions are documented on [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md),
+  [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md),
+  [battle unit construction](../Characters-And-Objects/battle-unit-construction.md).
+- Status periodic terminal: `0x00263E30` is called by `0x00386860`; `0x0031B860` is called by `0x002F9400`, `0x0030E360`,
+  `0x0030F690`, `0x0030FED0`, `0x00386860`.
+- Status periodic terminal: those functions are documented on
+  [status timers](../Status-Effects-And-KO/status-timers.md),
+  [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md), [force fight mode](force-fight-mode.md),
+  [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md); and on
+  [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md).
+- Story event quest hunt: `0x00583D60` calls `0x0032A8A0`; those functions are documented on
+  [identifier spaces](identifier-spaces.md).
 
 </details>

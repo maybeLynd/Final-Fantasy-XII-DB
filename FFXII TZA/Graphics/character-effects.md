@@ -492,129 +492,67 @@ The access tables beside this page list every instruction reaching a record of e
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 74 calls with 19 other topics</summary>
+<summary>Show the list</summary>
 
-**Characters and objects** (explained on [force fight mode](../Engine-Core/force-fight-mode.md), [debug menu](../Engine-Core/debug-menu.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [ko and game over](../Status-Effects-And-KO/ko-and-game-over.md), [frame update order](../Engine-Core/frame-update-order.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0024E910`](effect-lifecycle.md) (on effect lifecycle) | is called by | [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-| [`0x003B8670`](effect-file-loading.md) (on effect file loading) | calls | [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes)<br>[`0x0026A430`](effect-file-loading.md) (on effect file loading)<br>[`0x002EB740`](character-effects.md)<br>[`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
-
-**Sound and music** (explained on [animation sounds](../Sound-And-Music/animation-sounds.md), [force fight mode](../Engine-Core/force-fight-mode.md), [effect drawing](effect-drawing.md), [sound effects](../Sound-And-Music/sound-effects.md), [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md), [effect anchors and targets](effect-anchors-and-targets.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003326C0`](character-render-records.md) (on character render records) | is called by | [`0x00332C40`](../Sound-And-Music/spatial-sound.md) (on spatial sound) |
-| [`0x003B3E40`](character-effects.md) | calls | [`0x002DF0F0`](../Sound-And-Music/sound-effects.md) (on sound effects) |
-| [`0x003B3E40`](character-effects.md) | is called by | [`0x003B3D20`](effect-drawing.md) (on effect drawing) |
-| [`0x003B3EA0`](character-effects.md) | calls | [`0x002DF170`](../Sound-And-Music/sound-effects.md) (on sound effects) |
-| [`0x003B3EA0`](character-effects.md) | is called by | [`0x00332C40`](../Sound-And-Music/spatial-sound.md) (on spatial sound) |
-| [`0x003B8670`](effect-file-loading.md) (on effect file loading) | calls | [`0x002DF660`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x003B3EA0`](character-effects.md)<br>[`0x003B99D0`](effect-anchors-and-targets.md) (on effect anchors and targets) |
-
-**Battle actions** (explained on [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md), [battle orders](../Battle-Actions/battle-orders.md), [party control modes](../Engine-Core/party-control-modes.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0024F410`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) | is called by | [`0x002FC3C0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x002E73C0`](character-effects.md) | is called by | [`0x002FE8D0`](character-effects.md) |
-| [`0x00303D90`](character-effects.md) | is called by | [`0x00306760`](../Party/party-table.md) Battle action: update special presentation sequence (on party table) |
-
-**Engine core** (explained on [global state accessors](../Engine-Core/global-state-accessors.md), [game application](../Engine-Core/game-application.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x00259180`](../Engine-Core/startup-constants.md) (on startup constants) | is called by | [`0x0022A0B0`](../Saving-Loading-And-Settings/languages.md) (on languages) |
-| [`0x003B8670`](effect-file-loading.md) (on effect file loading) | calls | [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) |
-
-**Gameplay** (explained on [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00303F00`](character-effects.md) | calls | [`0x0030D9A0`](../Scripts-And-Script-Commands/party-during-scenes.md) Battle runtime: get mode0 to5 from flags and field bit15 (on party during scenes) |
-| [`0x00304440`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships) | calls | [`0x0030D9A0`](../Scripts-And-Script-Commands/party-during-scenes.md) Battle runtime: get mode0 to5 from flags and field bit15 (on party during scenes) |
-| [`0x00304680`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships) | is called by | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
-
-**Movement and pathfinding** (explained on [party control modes](../Engine-Core/party-control-modes.md), [heading speed to position delta](../Movement-And-Pathfinding/heading-speed-to-position-delta.md), [effect anchors and targets](effect-anchors-and-targets.md), [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md), [facing and steering](../Movement-And-Pathfinding/facing-and-steering.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00304440`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships) | calls | [`0x00311E20`](../Engine-Core/party-control-modes.md) (on party control modes) |
-| [`0x003B8670`](effect-file-loading.md) (on effect file loading) | calls | [`0x0024B6F0`](effect-file-loading.md) (on effect file loading)<br>[`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024C870`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024F9B0`](effect-file-loading.md) (on effect file loading)<br>[`0x00265200`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x0026AF80`](effect-file-loading.md) (on effect file loading)<br>[`0x0026B5A0`](effect-file-loading.md) (on effect file loading) |
-
-**Party** (explained on [party control modes](../Engine-Core/party-control-modes.md), [debug menu](../Engine-Core/debug-menu.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002E73C0`](character-effects.md) | is called by | [`0x00303F00`](character-effects.md) |
-| [`0x00303D90`](character-effects.md) | calls | [`0x0031ABF0`](../Engine-Core/debug-menu.md) (on debug menu) |
-| [`0x00303F00`](character-effects.md) | calls | [`0x0031ABF0`](../Engine-Core/debug-menu.md) (on debug menu) |
-| [`0x00304440`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships) | calls | [`0x00303CC0`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships)<br>[`0x0031ABF0`](../Engine-Core/debug-menu.md) (on debug menu) |
-| [`0x00304680`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships) | calls | [`0x0031ABF0`](../Engine-Core/debug-menu.md) (on debug menu) |
-
-**Game files and data tables** (explained on [resource lifecycle](../Game-Files-And-Data-Tables/resource-lifecycle.md), [resource ownership and disposal](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md), [resource sections](../Game-Files-And-Data-Tables/resource-sections.md), [identifier spaces](../Engine-Core/identifier-spaces.md), [character render records](character-render-records.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0024F410`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) | is called by | [`0x003B37E0`](character-effects.md) |
-| [`0x0024F4D0`](character-effects.md) | is called by | [`0x003B37E0`](character-effects.md) |
-| [`0x003B37E0`](character-effects.md) | is called by | [`0x00409CA0`](character-effects.md)<br>[`0x00409D60`](character-effects.md) |
-| [`0x003B38B0`](character-effects.md) | is called by | [`0x00409FE0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
-| [`0x003B39E0`](character-effects.md) | is called by | [`0x003B37E0`](character-effects.md) |
-| [`0x003B3B10`](character-effects.md) | is called by | [`0x00409FE0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
-| [`0x003B8260`](character-effects.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones) |
-| [`0x00409CA0`](character-effects.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x003B37E0`](character-effects.md)<br>[`0x00409730`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0051FCF0`](skeleton-entries-and-bones.md) (on skeleton entries and bones)<br>[`0x0051FE30`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
-| [`0x00409D60`](character-effects.md) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x003B37E0`](character-effects.md)<br>[`0x00409730`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0051FCF0`](skeleton-entries-and-bones.md) (on skeleton entries and bones)<br>[`0x0051FE30`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
-| [`0x00409FE0`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) | calls | [`0x001D6EC0`](effect-file-list.md) (on effect file list)<br>[`0x002DF960`](../Game-Files-And-Data-Tables/file-size-tables-fst.md) (on file size tables fst)<br>[`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409710`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x00409A30`](animation-playback.md) (on animation playback)<br>[`0x00409A60`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal)<br>[`0x0051FBB0`](character-render-records.md) (on character render records)<br>[`0x0051FE30`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) |
-| [`0x0041F340`](model-files-cm-ca.md) (on model files cm ca) | calls | [`0x002ED570`](skeleton-entries-and-bones.md) Resource table: resolve entry by index (on skeleton entries and bones)<br>[`0x00409660`](../Game-Files-And-Data-Tables/resource-sections.md) (on resource sections)<br>[`0x00409F50`](model-files-cm-ca.md) (on model files cm ca)<br>[`0x00409FA0`](model-files-cm-ca.md) (on model files cm ca) |
-
-**Scripts and script commands** (explained on [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md), [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002E73C0`](character-effects.md) | is called by | [`0x003401D0`](character-effects.md) |
-| [`0x00303F00`](character-effects.md) | is called by | [`0x0050F8A0`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships) |
-| [`0x003401D0`](character-effects.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-
-**Menus and HUD** (explained on [frame update order](../Engine-Core/frame-update-order.md), [small bin tables](../Game-Files-And-Data-Tables/small-bin-tables.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0024ED80`](effect-drawing.md) (on effect drawing) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x0024EE60`](effect-file-loading.md) (on effect file loading) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x00303F00`](character-effects.md) | is called by | [`0x003CAB00`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships) |
-| [`0x003A74F0`](effect-lifecycle.md) (on effect lifecycle) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
-
-**World, areas and travel** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00304440`](../World-Areas-And-Travel/chocobos-and-airships.md) (on chocobos and airships) | is called by | [`0x00234590`](../Battle-Actions/quickenings-and-summons.md) Battle system: run field frame orchestrator (on quickenings and summons) |
+- Actor entity: `0x0024E910` is called by `0x002628B0`; `0x003B8670` calls `0x00265020`, `0x0026A430`, `0x002EB740`, `0x003588B0`.
+- Actor entity: those functions are documented on [force fight mode](../Engine-Core/force-fight-mode.md),
+  [debug menu](../Engine-Core/debug-menu.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md),
+  [ko and game over](../Status-Effects-And-KO/ko-and-game-over.md); and on
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Audio: `0x003326C0` is called by `0x00332C40`; `0x003B3E40` calls `0x002DF0F0`; `0x003B3E40` is called by `0x003B3D20`;
+  `0x003B3EA0` calls `0x002DF170`; `0x003B3EA0` is called by `0x00332C40`; `0x003B8670` calls `0x002DF660`, `0x003B3EA0`,
+  `0x003B99D0`.
+- Audio: those functions are documented on [animation sounds](../Sound-And-Music/animation-sounds.md),
+  [force fight mode](../Engine-Core/force-fight-mode.md), [effect drawing](effect-drawing.md),
+  [sound effects](../Sound-And-Music/sound-effects.md).
+- Audio: and on
+  [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md),
+  [effect anchors and targets](effect-anchors-and-targets.md).
+- Combat action: `0x0024F410` is called by `0x002FC3C0`; `0x002E73C0` is called by `0x002FE8D0`; `0x00303D90` is called by
+  `0x00306760`; those functions are documented on
+  [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md),
+  [battle orders](../Battle-Actions/battle-orders.md),
+  [party control modes](../Engine-Core/party-control-modes.md).
+- Core runtime: `0x0024B9B0` calls `0x001EDDA0`; `0x00259180` is called by `0x0022A0B0`; `0x003B8670` calls `0x001EDDA0`; those
+  functions are documented on [global state accessors](../Engine-Core/global-state-accessors.md),
+  [game application](../Engine-Core/game-application.md).
+- Gameplay: `0x00303F00` calls `0x0030D9A0`; `0x00304440` calls `0x0030D9A0`; `0x00304680` is called by `0x00237DF0`; those
+  functions are documented on [frame update order](../Engine-Core/frame-update-order.md).
+- Movement: `0x00304440` calls `0x00311E20`; `0x003B8670` calls `0x0024B6F0`, `0x0024C6B0`, `0x0024C870`, `0x0024F9B0`, `0x00265200`,
+  `0x0026AF80`, `0x0026B5A0`.
+- Movement: those functions are documented on [party control modes](../Engine-Core/party-control-modes.md),
+  [heading speed to position delta](../Movement-And-Pathfinding/heading-speed-to-position-delta.md),
+  [effect anchors and targets](effect-anchors-and-targets.md).
+- Movement: and on [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md),
+  [facing and steering](../Movement-And-Pathfinding/facing-and-steering.md).
+- Party: `0x002E73C0` is called by `0x00303F00`; `0x00303D90` calls `0x0031ABF0`; `0x00303F00` calls `0x0031ABF0`; `0x00304440`
+  calls `0x00303CC0`, `0x0031ABF0`; `0x00304680` calls `0x0031ABF0`; those functions are documented on
+  [party control modes](../Engine-Core/party-control-modes.md),
+  [debug menu](../Engine-Core/debug-menu.md).
+- Resource: `0x0024F410` is called by `0x003B37E0`; `0x0024F4D0` is called by `0x003B37E0`; `0x003B37E0` is called by
+  `0x00409CA0`, `0x00409D60`; `0x003B38B0` is called by `0x00409FE0`; `0x003B39E0` is called by `0x003B37E0`; `0x003B3B10` is called
+  by `0x00409FE0`; `0x003B8260` calls `0x002ED570`; `0x00409CA0` calls `0x002ED570`, `0x003B37E0`, `0x00409730`, `0x0051FCF0`,
+  `0x0051FE30`.
+- Resource: `0x00409D60` calls `0x002ED570`, `0x003B37E0`, `0x00409730`, `0x0051FCF0`, `0x0051FE30`; `0x00409FE0` calls `0x001D6EC0`,
+  `0x002DF960`, `0x002ED570`, `0x00409710`, `0x00409A30`, `0x00409A60`, `0x0051FBB0`, `0x0051FE30`; `0x0041F340` calls `0x002ED570`,
+  `0x00409660`, `0x00409F50`, `0x00409FA0`.
+- Resource: those functions are documented on
+  [resource lifecycle](../Game-Files-And-Data-Tables/resource-lifecycle.md),
+  [resource ownership and disposal](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md),
+  [resource sections](../Game-Files-And-Data-Tables/resource-sections.md).
+- Resource: and on [identifier spaces](../Engine-Core/identifier-spaces.md),
+  [character render records](character-render-records.md).
+- Script VM: `0x002E73C0` is called by `0x003401D0`; `0x00303F00` is called by `0x0050F8A0`; `0x003401D0` calls `0x00267E10`;
+  `0x0050F8A0` is documented on [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md); `0x00267E10` is
+  documented on [force fight mode](../Engine-Core/force-fight-mode.md).
+- UI: `0x0024ED80` is called by `0x0024B9B0`; `0x0024EE60` is called by `0x0024B9B0`; `0x00303F00` is called by `0x003CAB00`;
+  `0x003A74F0` is called by `0x0024B9B0`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [small bin tables](../Game-Files-And-Data-Tables/small-bin-tables.md).
+- World area: `0x00304440` is called by `0x00234590`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
 
 </details>

@@ -1416,20 +1416,16 @@ pair and `0x00675440` destroys one.
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 25 calls with 2 other topics</summary>
+<summary>Show the list</summary>
 
-**Sound and music** (explained on [audio manager](../Sound-And-Music/audio-manager.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001BA860`](../Menus-And-HUD/fonts-expansion-lists.md) (on fonts expansion lists) | is called by | [`0x002120E0`](../Sound-And-Music/audio-manager.md) (on audio manager) |
-| [`0x002124C0`](phyre-asset-files.md) | is called by | [`0x00212050`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00212300`](../Sound-And-Music/audio-manager.md) (on audio manager) |
-| [`0x005CD4F0`](../Engine-Core/call-signatures.md) (on call signatures) | is called by | [`0x00212050`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x002120E0`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00212300`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00219C40`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x0021B290`](phyre-asset-files.md)<br>[`0x00220C70`](phyre-asset-files.md)<br>[`0x00220CE0`](phyre-asset-files.md)<br>[`0x00220D40`](phyre-asset-files.md)<br>[`0x00221140`](phyre-asset-files.md)<br>[`0x002211B0`](phyre-asset-files.md)<br>[`0x00221220`](phyre-asset-files.md) |
-| [`0x005CD820`](phyre-asset-files.md) | is called by | [`0x00212050`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x002120E0`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00212300`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00219C40`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x0021B290`](phyre-asset-files.md)<br>[`0x00220C70`](phyre-asset-files.md)<br>[`0x00220CE0`](phyre-asset-files.md)<br>[`0x00220D40`](phyre-asset-files.md)<br>[`0x00221140`](phyre-asset-files.md)<br>[`0x002211B0`](phyre-asset-files.md)<br>[`0x00221220`](phyre-asset-files.md) |
+- Audio: `0x001BA860` is called by `0x002120E0`; `0x002124C0` is called by `0x00212050`, `0x00212300`; `0x005CD4F0` is called by
+  `0x00212050`, `0x002120E0`, `0x00212300`, `0x00219C40`, `0x0021B290`, `0x00220C70`, `0x00220CE0`, `0x00220D40`, `0x00221140`,
+  `0x002211B0`, `0x00221220`.
+- Audio: `0x005CD820` is called by `0x00212050`, `0x002120E0`, `0x00212300`, `0x00219C40`, `0x0021B290`, `0x00220C70`, `0x00220CE0`,
+  `0x00220D40`, `0x00221140`, `0x002211B0`, `0x00221220`; `0x002120E0`, `0x00212050`, `0x00212300`, `0x00219C40`, `0x00220C70`,
+  `0x00220CE0` and `0x00220D40` are documented on [audio manager](../Sound-And-Music/audio-manager.md).
 
 </details>

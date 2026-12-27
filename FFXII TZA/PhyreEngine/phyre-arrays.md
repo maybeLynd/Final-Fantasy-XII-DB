@@ -549,25 +549,14 @@ PClassDataMemberArrayDynamic&lt;T&gt;, beyond the PClassDataMemberArray fields:
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 5 calls with 2 other topics</summary>
+<summary>Show the list</summary>
 
-**Game files and data tables** (explained on [file path resolution](../Game-Files-And-Data-Tables/file-path-resolution.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x001C26B0`](phyre-asset-files.md) (on phyre asset files) | is called by | [`0x00597970`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x00597A70`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x0059ED70`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x0059EE10`](phyre-arrays.md) |
-
-**Graphics** (explained on [phyre input semantics](../Controls-And-Input/phyre-input-semantics.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00639850`](phyre-arrays.md) | calls | [`0x00639A60`](../Controls-And-Input/phyre-input-semantics.md) (on phyre input semantics) |
+- Resource: `0x001C26B0` is called by `0x00597970`, `0x00597A70`, `0x0059ED70`, `0x0059EE10`; `0x00597970`, `0x00597A70` and
+  `0x0059ED70` are documented on [file path resolution](../Game-Files-And-Data-Tables/file-path-resolution.md).
+- Presentation: `0x00639850` calls `0x00639A60`; those functions are documented on
+  [phyre input semantics](../Controls-And-Input/phyre-input-semantics.md).
 
 </details>

@@ -894,7 +894,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x0022BC20`](graphics-thread-handshake.md) (on graphics thread handshake) | calls | [`0x0017DE60`](../Controls-And-Input/on-screen-keyboard.md) (on on screen keyboard)<br>[`0x002498B0`](../Controls-And-Input/controls.md) (on controls)<br>[`0x0035AE30`](../Controls-And-Input/vibration.md) (on vibration)<br>[`0x0035AF10`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x0035AF20`](../Controls-And-Input/vibration.md) (on vibration)<br>[`0x0035E9A0`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x0035FF90`](../Controls-And-Input/controls.md) (on controls)<br>[`0x0036FDF0`](../Controls-And-Input/controls.md) (on controls) |
 | [`0x005CD4F0`](../Engine-Core/call-signatures.md) (on call signatures) | is called by | [`0x0079C140`](../PhyreEngine/phyre-application.md) (on phyre application)<br>[`0x007A0340`](../PhyreEngine/phyre-application.md) (on phyre application) |
 | [`0x005CD820`](../PhyreEngine/phyre-asset-files.md) (on phyre asset files) | is called by | [`0x0079C140`](../PhyreEngine/phyre-application.md) (on phyre application)<br>[`0x007A0340`](../PhyreEngine/phyre-application.md) (on phyre application) |
-| [`0x0079F150`](../PhyreEngine/phyre-application.md) (on phyre application) | calls | [`0x00797910`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x0079D920`](../PhyreEngine/phyre-application.md) (on phyre application)<br>[`0x0079E3D0`](../Controls-And-Input/controllers.md) (on controllers) |
+| [`0x0079F150`](../PhyreEngine/phyre-application.md) (on phyre application) | calls | [`0x00797910`](../Controls-And-Input/controllers.md) (on controllers)<br>[`0x0079D920`](../PhyreEngine/phyre-modules.md) (on phyre modules)<br>[`0x0079E3D0`](../Controls-And-Input/controllers.md) (on controllers) |
 | [`0x0079F150`](../PhyreEngine/phyre-application.md) (on phyre application) | is called by | [`0x0079E520`](../PhyreEngine/phyre-application.md) (on phyre application) |
 
 **Movement and pathfinding** (explained on [the frame](../PhyreEngine/the-frame.md), [frame update order](../Engine-Core/frame-update-order.md))
@@ -904,7 +904,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x0022B0B0`](effect-drawing.md) (on effect drawing) | calls | [`0x00357780`](../Menus-And-HUD/hud.md) (on hud) |
-| [`0x0022B8C0`](graphics-thread-handshake.md) (on graphics thread handshake) | calls | [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x0037CF00`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
+| [`0x0022B8C0`](graphics-thread-handshake.md) (on graphics thread handshake) | calls | [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x0037CF00`](../Battle-Actions/weapon-motion-list.md) (on weapon motion list) |
 | [`0x0022BC20`](graphics-thread-handshake.md) (on graphics thread handshake) | calls | [`0x00263560`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) |
 
 **Party** (explained on [frame update order](../Engine-Core/frame-update-order.md))

@@ -256,7 +256,7 @@ The steps table [`tutorials-script-steps.tsv`](tutorials-script-steps.tsv) has o
 | `step` | the step's number in its function, from 1, in the order the function's bytes run |
 | `at` | where the step's instruction sits: its offset in section 0, the script image, of the shipped `plan_master/us` `.ebp`. For `case`, `default` and `label` it is where their code starts. For `shared template` and `same code` it is where the function or actor starts |
 | `line` | the step's line in the script listing, `-` for the `shared template` and `same code` rows |
-| `condition` | the tests the step runs under, outermost first, separated by `;`. A case is written `x = v` (the switch starts at the first case that matches, so a value an earlier case also matches starts at that earlier case), a default `x is none of ...`, an else part `not (test)` and a loop body `loop while test`. A case whose values meet an earlier case's is followed by `not (x = w)` for each such earlier case `w`, so the cell names only the values the case runs on: `x = lte(78); not (x = lt(78))` runs when x is 78. After the enclosing tests come, in listing order, the ways the function leaves before the step: a `return`, a `break` (it leaves its repeat or switch), a `continue` (it skips the rest of the pass) or a `goto` past the step that an earlier test sends the run to, and a repeat that never ends. Each is written as the test that keeps the run on its way to the step: `not (regI0 == 0)` after `if (regI0 == 0) { return; }`, or `not ((test) and (test))` when several tests together lead away. When such a way passes a case that an earlier case overlaps, the item counts only the values that case takes: after `case lt(0x0177)`, a `case lt(0x0182)` that returns gives the item `not (x = lt(0x0182)) or x = lt(0x0177)`, which holds unless 0x0177 <= x < 0x0182. A test inside a repeat counts for the pass the step runs in, and a test the run does not reach counts as one that does not hold. After a repeat that a `return` or a `goto` can also leave, a step reached only when the repeat ends by itself carries `the repeat at line N ended at its own test or a break` (`through a break` for an endless repeat), and a way out of it reads `the repeat at line N was left at line M`. When a `goto`, or a case that runs on into the next case, also leads to the step, only the enclosing tests that hold on every way to the step are written, followed by the same items for the ways that miss it. A function that a `goto` of another function enters at one of its labels runs either from its top or from that label: an item then names where the run came in, `the run began at the top of the function` or `the run entered at line N through a goto from another function`. A `case` or `default` step is a test of its switch, so it runs whenever the switch runs. `unreachable in the listing` marks a step that no path of the function in the decompiled listing reaches; it rests on the labels the listing prints for jump targets, and, for a case whose every value an earlier case already matches, on the case values |
+| `condition` | the tests the step runs under, outermost first, separated by `;`. A case is written `x = v` (the switch starts at the first case that matches, so a value an earlier case also matches starts at that earlier case), a default `x is none of ...`, an else part `not (test)` and a loop body `loop while test`. A case whose values meet an earlier case's is followed by `not (x = w)` for each such earlier case `w`, so the cell names only the values the case runs on: `x = lte(78); not (x = lt(78))` runs when x is 78. After the enclosing tests come, in listing order, the ways the function leaves before the step: a `return`, a `break` (it leaves its repeat or switch), a `continue` (it skips the rest of the pass) or a `goto` past the step that an earlier test sends the run to, and a repeat that never ends. Each is written as the test that keeps the run on its way to the step: `not (regI0 == 0)` after `if (regI0 == 0) { return; }`, or `not ((test) and (test))` when several tests together lead away. When such a way passes a case that an earlier case overlaps, the item counts only the values that case takes: after `case lt(0x0177)`, a `case lt(0x0182)` that returns gives the item `not (x = lt(0x0182)) or x = lt(0x0177)`, which holds unless 0x0177 <= x < 0x0182. A test inside a repeat counts for the pass the step runs in, and a test the run does not reach counts as one that does not hold. After a repeat that a `return` or a `goto` can also leave, a step reached only when the repeat ends by itself carries `the repeat at line N ended at its own test or a break` (`through a break` for an endless repeat), and a way out of it reads `the repeat at line N was left at line M`. When a `goto`, or a case that runs on into the next case, also leads to the step, only the enclosing tests that hold on every way to the step are written, followed by the same items for the ways that miss it. A function that a `goto` of another function enters at one of its labels runs either from its top or from that label: an item then names where the run came in, `the run began at the top of the function` or `the run entered at line N through a goto from another function`. A `case` or `default` step is a test of its switch, so it runs whenever the switch runs. `unreachable in the listing` marks a step that no path of the function in the listing reaches; it rests on the labels the listing prints for jump targets, and, for a case whose every value an earlier case already matches, on the case values |
 | `verb` | the verb the step calls, by its name in the [verb table](../Scripts-And-Script-Commands/verb-table.md), written `Actor.verb` for a call on another actor. Otherwise the kind of step: `if`, `else if`, `while`, `for`, `switch`, `case`, `default`, `break`, `goto`, `label`, `return`, `returnT`, `store`, `shared template` or `same code` |
 | `arguments` | the arguments as the script writes them; for `store` it is `variable = value`, and for a branch or loop it is the test. A number with a fraction is the listing's print of a 32-bit float to nine significant digits, here and in `condition`: 1.60000002 is the float nearest to 1.6, and 2.36000005e-06 is 2.36000005 times 10 to the power -6 |
 | `addresses` | what the arguments name in the game: the actor, model, animation and motion file, effect file, event sound, camera shot, message window, request slot or variable |
@@ -298,118 +298,72 @@ shared helper actors it carries).
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 77 calls with 19 other topics</summary>
+<summary>Show the list</summary>
 
-**Characters and objects** (explained on [frame update order](../Engine-Core/frame-update-order.md), [force fight mode](../Engine-Core/force-fight-mode.md), [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md), [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md), [debug menu](../Engine-Core/debug-menu.md), [event scenes](../Scripts-And-Script-Commands/event-scenes.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0032F6C0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x0025D9E0`](opening-setup-scripts.md) Actor manager: run field runtime pass (on opening setup scripts) |
-| [`0x0032F6E0`](tutorials-scenes.md) | is called by | [`0x0025D9E0`](opening-setup-scripts.md) Actor manager: run field runtime pass (on opening setup scripts) |
-| [`0x0032FC30`](tutorials-scenes.md) | calls | [`0x0032FCA0`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin manager resource set load (on ebp script container) |
-| [`0x0032FC30`](tutorials-scenes.md) | is called by | [`0x0025D9E0`](opening-setup-scripts.md) Actor manager: run field runtime pass (on opening setup scripts) |
-| [`0x0032FCA0`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin manager resource set load (on ebp script container) | calls | [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x0032ED80`](../EBP-Script-Files/ebp-camera-shake.md) (on ebp camera shake)<br>[`0x00330310`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin primary payload load (on ebp script container)<br>[`0x003306E0`](../EBP-Script-Files/atel-debug-companions.md) (on atel debug companions) |
-| [`0x00332130`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x00263FF0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x0032F1B0`](../Scripts-And-Script-Commands/event-scenes.md) Actor resource: finalize manager runtime after loads (on event scenes) |
-| [`0x00332190`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x00263FF0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) |
-| [`0x003C9FD0`](tutorials-scenes.md) | calls | [`0x00332130`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-
-**Sound and music** (explained on [menu screens](../Menus-And-HUD/menu-screens.md), [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0027FB70`](tutorials-scenes.md) | calls | [`0x002DE350`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x002DEE50`](../Menus-And-HUD/menu-screens.md) (on menu screens) |
-
-**Battle actions** (explained on [action phases](../Battle-Actions/action-phases.md), [battle units](../Characters-And-Objects/battle-units.md), [party control modes](../Engine-Core/party-control-modes.md), [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0027FB70`](tutorials-scenes.md) | calls | [`0x00300060`](../Battle-Actions/action-phases.md) (on action phases) |
-| [`0x0032ED70`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump) | is called by | [`0x00306BD0`](summons-scenes.md) Battle action: initialize global special sequence mode (on summons scenes) |
-| [`0x0032F6C0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x00306B10`](../Battle-Actions/quickenings-and-summons.md) (on quickenings and summons) |
-| [`0x0032F6E0`](tutorials-scenes.md) | is called by | [`0x00306BD0`](summons-scenes.md) Battle action: initialize global special sequence mode (on summons scenes) |
-| [`0x0032FC30`](tutorials-scenes.md) | is called by | [`0x00306BD0`](summons-scenes.md) Battle action: initialize global special sequence mode (on summons scenes) |
-| [`0x00332130`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x00306760`](../Party/party-table.md) Battle action: update special presentation sequence (on party table) |
-| [`0x00332190`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x00306570`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning)<br>[`0x003065D0`](../Damage-And-Battle-Formulas/hp-and-ko.md) (on hp and ko) |
-
-**Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00354D00`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump) | calls | [`0x00229EA0`](../Graphics/effect-drawing.md) (on effect drawing) |
-
-**Controls and input** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002E1B10`](../World-Areas-And-Travel/game-over.md) (on game over) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
-
-**Game files and data tables** (explained on [debug menu](../Engine-Core/debug-menu.md), [startup constants](../Engine-Core/startup-constants.md), [event scenes](../Scripts-And-Script-Commands/event-scenes.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0032FCA0`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin manager resource set load (on ebp script container) | calls | [`0x002DF980`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x0032E400`](../Graphics/effect-file-list.md) (on effect file list)<br>[`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) |
-| [`0x00351880`](mt-bur-omisace-scenes.md) (on mt bur omisace scenes) | calls | [`0x001D6A70`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-| [`0x003529E0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x001D6A70`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-
-**Scripts and script commands** (explained on [archades scenes](archades-scenes.md), [archades scripts](archades-scripts.md), [ebp text sections](../EBP-Script-Files/ebp-text-sections.md), [npc names](../Characters-And-Objects/npc-names.md), [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md), [menus](../Menus-And-HUD/menus.md), [event scenes](../Scripts-And-Script-Commands/event-scenes.md), [ebp script container](../EBP-Script-Files/ebp-script-container.md), [debug menu](../Engine-Core/debug-menu.md), [force fight mode](../Engine-Core/force-fight-mode.md), [native commands](../Scripts-And-Script-Commands/native-commands.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00264D60`](../Menus-And-HUD/aerodrome-airship-dialogue.md) (on aerodrome airship dialogue) | is called by | [`0x00348DF0`](archades-scripts.md) (on archades scripts)<br>[`0x0034ADA0`](nalbina-town-scripts.md) (on nalbina town scripts)<br>[`0x00352A50`](../EBP-Script-Files/ebp-text-sections.md) (on ebp text sections)<br>[`0x00352EC0`](../EBP-Script-Files/ebp-text-sections.md) (on ebp text sections)<br>[`0x003534F0`](../EBP-Script-Files/ebp-text-sections.md) (on ebp text sections)<br>[`0x003545B0`](../EBP-Script-Files/ebp-text-sections.md) (on ebp text sections)<br>[`0x00354F20`](../EBP-Script-Files/ebp-text-sections.md) (on ebp text sections)<br>[`0x003555F0`](../Engine-Core/identifier-spaces.md) (on identifier spaces)<br>[`0x00356B70`](../Characters-And-Objects/npc-names.md) (on npc names)<br>[`0x0050EAB0`](../EBP-Script-Files/ebp-text-sections.md) (on ebp text sections) |
-| [`0x002E1A60`](../Menus-And-HUD/menus.md) (on menus) | is called by | [`0x003462D0`](shared-zone-script-actors.md) (on shared zone script actors)<br>[`0x003470D0`](tutorials-scenes.md) |
-| [`0x002E1B10`](../World-Areas-And-Travel/game-over.md) (on game over) | is called by | [`0x0050DAB0`](../Menus-And-HUD/menus.md) (on menus) |
-| [`0x0032ED70`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump) | is called by | [`0x003522C0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x00353080`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x00353590`](../Engine-Core/frame-update-order.md) (on frame update order) |
-| [`0x0032F6C0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x003541B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-| [`0x0032FC30`](tutorials-scenes.md) | is called by | [`0x003522C0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x00353080`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x00353590`](../Engine-Core/frame-update-order.md) (on frame update order)<br>[`0x0050D0C0`](../Engine-Core/debug-menu.md) (on debug menu) |
-| [`0x00332130`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x00354B20`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x00354E80`](../EBP-Script-Files/ebp-script-container.md) (on ebp script container) |
-| [`0x00332190`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x00356D40`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-| [`0x00348DF0`](archades-scripts.md) (on archades scripts) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00348DF0`](archades-scripts.md) (on archades scripts) | is called by | [`0x00349800`](archades-scripts.md) (on archades scripts) |
-| [`0x00351880`](mt-bur-omisace-scenes.md) (on mt bur omisace scenes) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x003529E0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter)<br>[`0x00267F90`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00354D00`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-
-**Menus and HUD** (explained on [menu screens](../Menus-And-HUD/menu-screens.md), [hud](../Menus-And-HUD/hud.md), [game over](../World-Areas-And-Travel/game-over.md), [resource arena and relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md), [time stop and freeze](../Engine-Core/time-stop-and-freeze.md), [action availability](../Controls-And-Input/action-availability.md), [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0027FB70`](tutorials-scenes.md) | calls | [`0x00280D20`](../Menus-And-HUD/opening-the-main-menu.md) (on opening the main menu)<br>[`0x002909F0`](../Menus-And-HUD/hud.md) (on hud)<br>[`0x002D7070`](tutorials-scenes.md)<br>[`0x003EF750`](../World-Areas-And-Travel/game-over.md) (on game over) |
-| [`0x002D7070`](tutorials-scenes.md) | is called by | [`0x0027FB70`](tutorials-scenes.md) |
-| [`0x002E1B10`](../World-Areas-And-Travel/game-over.md) (on game over) | is called by | [`0x0035C7B0`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x0035D6B0`](../Menus-And-HUD/menu-screens.md) (on menu screens) |
-| [`0x003CA140`](tutorials-scenes.md) | is called by | [`0x002D70F0`](../Menus-And-HUD/menu-screens.md) (on menu screens) |
-| [`0x003CA1B0`](tutorials-scenes.md) | is called by | [`0x002D70F0`](../Menus-And-HUD/menu-screens.md) (on menu screens) |
-
-**World, areas and travel** (explained on [frame update order](../Engine-Core/frame-update-order.md), [debug logging](../Engine-Core/debug-logging.md), [debug menu](../Engine-Core/debug-menu.md), [doors gates and map changes](../World-Areas-And-Travel/doors-gates-and-map-changes.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0032FC30`](tutorials-scenes.md) | calls | [`0x0025D4D0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x003319D0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x003EA6E0`](opening-setup-scripts.md) (on opening setup scripts) |
-| [`0x0032FC30`](tutorials-scenes.md) | is called by | [`0x00314020`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) |
-| [`0x0032FCA0`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin manager resource set load (on ebp script container) | is called by | [`0x0032FC30`](tutorials-scenes.md) |
-| [`0x00332130`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x00378120`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack) |
-| [`0x003522C0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x0032FC30`](tutorials-scenes.md) |
-| [`0x00353080`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | calls | [`0x0032FC30`](tutorials-scenes.md) |
-| [`0x003C9FD0`](tutorials-scenes.md) | calls | [`0x0032FC30`](tutorials-scenes.md) |
+- Actor entity: `0x0032F6C0` is called by `0x0025D9E0`; `0x0032F6E0` is called by `0x0025D9E0`; `0x0032FC30` calls `0x0032FCA0`;
+  `0x0032FC30` is called by `0x0025D9E0`; `0x0032FCA0` calls `0x002628B0`, `0x0032ED80`, `0x00330310`, `0x003306E0`; `0x00332130`
+  calls `0x00263FF0`, `0x0032F1B0`; `0x00332190` calls `0x00263FF0`; `0x003C9FD0` calls `0x00332130`.
+- Actor entity: those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [force fight mode](../Engine-Core/force-fight-mode.md),
+  [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md).
+- Actor entity: and on [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md),
+  [debug menu](../Engine-Core/debug-menu.md),
+  [event scenes](../Scripts-And-Script-Commands/event-scenes.md).
+- Audio: `0x0027FB70` calls `0x002DE350`, `0x002DEE50`; those functions are documented on
+  [menu screens](../Menus-And-HUD/menu-screens.md),
+  [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md).
+- Combat action: `0x0027FB70` calls `0x00300060`; `0x0032ED70` is called by `0x00306BD0`; `0x0032F6C0` is called by `0x00306B10`;
+  `0x0032F6E0` is called by `0x00306BD0`; `0x0032FC30` is called by `0x00306BD0`; `0x00332130` is called by `0x00306760`;
+  `0x00332190` is called by `0x00306570`, `0x003065D0`.
+- Combat action: those functions are documented on [action phases](../Battle-Actions/action-phases.md),
+  [battle units](../Characters-And-Objects/battle-units.md),
+  [party control modes](../Engine-Core/party-control-modes.md),
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Core runtime: `0x00354D00` calls `0x00229EA0`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Input: `0x002E1B10` is called by `0x00253C70`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- Resource: `0x0032FCA0` calls `0x002DF980`, `0x0032E400`, `0x0032E620`; `0x00351880` calls `0x001D6A70`; `0x003529E0` calls
+  `0x001D6A70`; those functions are documented on [debug menu](../Engine-Core/debug-menu.md),
+  [startup constants](../Engine-Core/startup-constants.md),
+  [event scenes](../Scripts-And-Script-Commands/event-scenes.md).
+- Script VM: `0x00264D60` is called by `0x00348DF0`, `0x0034ADA0`, `0x00352A50`, `0x00352EC0`, `0x003534F0`, `0x003545B0`,
+  `0x00354F20`, `0x003555F0`, `0x00356B70`, `0x0050EAB0`; `0x002E1A60` is called by `0x003462D0`, `0x003470D0`; `0x002E1B10` is called
+  by `0x0050DAB0`; `0x0032ED70` is called by `0x003522C0`, `0x00353080`, `0x00353590`; `0x0032F6C0` is called by `0x003541B0`.
+- Script VM: `0x0032FC30` is called by `0x003522C0`, `0x00353080`, `0x00353590`, `0x0050D0C0`; `0x00332130` is called by
+  `0x00354B20`, `0x00354E80`; `0x00332190` is called by `0x00356D40`; `0x00348DF0` calls `0x00267E10`; `0x00348DF0` is called by
+  `0x00349800`; `0x00351880` calls `0x00267E10`; `0x003529E0` calls `0x00267E10`, `0x00267F90`; `0x00354D00` calls `0x00267E10`.
+- Script VM: `0x00348DF0`, `0x003522C0` and `0x00353080` are documented on [archades scenes](archades-scenes.md); `0x0034ADA0`
+  and `0x00349800` are documented on [archades scripts](archades-scripts.md); `0x00352A50`, `0x00352EC0`, `0x003534F0`,
+  `0x003545B0`, `0x00354F20`, `0x003555F0`, `0x00356B70`, `0x0050EAB0` and `0x00267E10` are documented on [ebp text
+  sections](../EBP-Script-Files/ebp-text-sections.md).
+- Script VM: `0x003462D0` is documented on [save and teleport
+  crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md); `0x0050DAB0` is documented on
+  [menus](../Menus-And-HUD/menus.md); `0x00353590` and `0x00354E80` are documented on [ebp script
+  container](../EBP-Script-Files/ebp-script-container.md).
+- Script VM: `0x003541B0`, `0x00354B20` and `0x00356D40` are documented on [event
+  scenes](../Scripts-And-Script-Commands/event-scenes.md); `0x0050D0C0` is documented on [debug
+  menu](../Engine-Core/debug-menu.md); `0x00267F90` is documented on [npc
+  names](../Characters-And-Objects/npc-names.md).
+- UI: `0x0027FB70` calls `0x00280D20`, `0x002909F0`, `0x002D7070`, `0x003EF750`; `0x002D7070` is called by `0x0027FB70`; `0x002E1B10`
+  is called by `0x0035C7B0`, `0x0035D6B0`; `0x003CA140` is called by `0x002D70F0`; `0x003CA1B0` is called by `0x002D70F0`.
+- UI: those functions are documented on [menu screens](../Menus-And-HUD/menu-screens.md), [hud](../Menus-And-HUD/hud.md),
+  [game over](../World-Areas-And-Travel/game-over.md),
+  [resource arena and relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md).
+- UI: and on [time stop and freeze](../Engine-Core/time-stop-and-freeze.md),
+  [action availability](../Controls-And-Input/action-availability.md),
+  [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md).
+- World area: `0x0032FC30` calls `0x0025D4D0`, `0x003319D0`, `0x003EA6E0`; `0x0032FC30` is called by `0x00314020`; `0x0032FCA0` is
+  called by `0x0032FC30`; `0x00332130` is called by `0x00378120`; `0x003522C0` calls `0x0032FC30`; `0x00353080` calls `0x0032FC30`;
+  `0x003C9FD0` calls `0x0032FC30`.
+- World area: those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [debug logging](../Engine-Core/debug-logging.md),
+  [debug menu](../Engine-Core/debug-menu.md),
+  [doors gates and map changes](../World-Areas-And-Travel/doors-gates-and-map-changes.md).
 
 </details>

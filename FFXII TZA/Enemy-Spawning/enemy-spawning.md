@@ -128,6 +128,34 @@ the handler of verb `0x3053` `btlAtelSetupActorStart`. Verb `0x300B` `btlAtelSet
 word has bit `0x200000`, the bit the bind sets; verb `0x3050` returns
 it and `0x304F` the cap byte.
 
+The cap stops only the automatic choice of a place, `0x00235720`. `0x304E` stores the low byte of its argument as it is¹, and `0x00235720` and `0x304F` read it with a sign, so 0 or a value from 128 to 255 lets no monster appear
+by that way. The bind `0x00239840` does not look at the cap², and each unit it marks counts, two
+units with the same record as two.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0051032C` |
+| ² | `0x00239867`-`0x002398E7` |
+
+</details>
+
+A unit leaves the count when its slot is released or taken again, both of which zero it, or when a defeated enemy is
+torn down¹. The unit reset `0x00236A60` keeps the bit², so an enemy that takes a new
+definition still counts.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00300F7A` |
+| ² | `0x00236A95`-`0x00236AB1` |
+
+</details>
+
 A zone that never runs the reset keeps the floats the last reset or override left. Only before the first reset since
 the game started are they 0: the candidate generator then refuses an empty band on its first test, and the mode-1
 retire fires for every monster on its first frame. The

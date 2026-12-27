@@ -27,9 +27,9 @@ gear and gambits from the preset rows with the same number, both in `battle_pack
 
 ### Applying a set
 
-`0x00239960` reads the number and, when it is not -1, copies it to the byte `0x0208D456`¹ and sets
-it back to -1, so a set is applied once². -2 resets
-the battle state instead³, and any other negative number does nothing⁴.
+`0x00239960` reads the number and, when it is not -1, copies it to the byte `0x0208D456`¹, also when the tests
+below refuse it, and sets it back to -1, so a set is applied once². -2 resets the battle state
+instead³, and any other negative number does nothing⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -93,7 +93,7 @@ column gives each set's callers. These counts cover the 1,114 `us` scripts with 
 | Field | Effect | Sites |
 |---|---|---|
 | level | the member's level, through the level writer `0x0030C470` | `0x00239BE3`-`0x00239BED` |
-| gambit preset | loaded into the member's gambits by `0x00327CB0` ([Gambits](../Enemy-AI-And-Gambits/gambits.md)) | `0x00239BF9`-`0x00239C00` |
+| gambit preset | loaded by `0x00327CB0` into the gambit block of the member's record, not into the three sets a player sees, which keep the party table's preset from step 1; the orders are built from those sets ([Gambits](../Enemy-AI-And-Gambits/gambits.md)) | `0x00239BF9`-`0x00239C00` |
 | MP bars | the record's byte `+0x20`, the MP bars source ([Unit stats fields](../Damage-And-Battle-Formulas/unit-stats-fields.md)) | `0x00239BF2`-`0x00239BF6` |
 | License Points | added (65,535 for `0xFFFF`) to the member's License Points `+0x190`, zeroed just before together with the 46 bytes of owned license squares `+0x194`-`+0x1C1` (`0x00239C05`-`0x00239C39`); for party rows 0-6 (the six main characters and Reks; `0x00239C49`) a value other than `0xFFFF` also learns every license square whose row byte `+7` has the member's bit, through `0x00323910` ([Licenses](../Items-Equipment-Shops-And-Licenses/licenses.md)) | `0x00239C05`-`0x00239D63` |
 | gear | the five equipment slots, each set with `0x0031A630` ([Equipment](../Items-Equipment-Shops-And-Licenses/equipment.md)) | `0x00239C62`-`0x00239CBF` |

@@ -152,9 +152,8 @@ installs, which clears bit `0x1` five times⁵.
 
 ### Battle selection
 
-`0x00313A00` rewrites row 2 every field frame¹. The bits under mask `0x1019FD` are set while a
-battle unit is selected². Bit `0x2` is set then, or while Escape Mode is on³. Bit `0x400`
-follows the area's bit `0x8000`⁴.
+`0x00313A00` writes thirteen bits of row 2, mask `0x101DFF`, every field frame and leaves the row's other bits alone¹. The bits under mask `0x1019FD` are set while a battle unit is selected². Bit
+`0x2` is set then, or while Escape Mode is on³. Bit `0x400` follows the area's bit `0x8000`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -258,6 +257,20 @@ walks the same three words, takes the lowest set bit of each and runs that skip 
 |---|---|
 | ¹ | `0x002288F6` |
 | ² | `0x002288F6`-`0x00228911` |
+
+</details>
+
+`0x003606B0` tests the whole 32-bit word, `0x00360880` only its low eight bits¹.
+`0x00360880` does not read the answer of `0x00360710`: a manager whose lowest entry refuses the skip gets no second try
+that press².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003606C0`, `0x003608A0`-`0x003608AA` |
+| ² | `0x003608AE`-`0x003608BE` |
 
 </details>
 

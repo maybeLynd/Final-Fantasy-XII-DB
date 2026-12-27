@@ -225,9 +225,9 @@ Each row is a function this page names (left), whether it calls the functions on
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x0023A3B0`](item-list.md) (on item list) | is called by | [`0x00510160`](item-list.md) (on item list) |
-| [`0x00344C60`](equipment-list.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
+| [`0x00344C60`](equipment-list.md) | calls | [`0x00267E10`](../Story-Events-And-Hunts/opening-setup-scripts.md) (on opening setup scripts) |
 | [`0x00473C90`](equipment-list.md) | is called by | [`0x00344C60`](equipment-list.md) |
-| [`0x00510160`](item-list.md) (on item list) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter)<br>[`0x0037CF50`](../Characters-And-Objects/actor-model-rebuild.md) (on actor model rebuild) |
+| [`0x00510160`](item-list.md) (on item list) | calls | [`0x00267E10`](../Story-Events-And-Hunts/opening-setup-scripts.md) (on opening setup scripts)<br>[`0x0037CF50`](../Characters-And-Objects/actor-model-rebuild.md) (on actor model rebuild) |
 
 **Enemy spawning** (explained on [battle units](../Characters-And-Objects/battle-units.md), [battle unit construction](../Characters-And-Objects/battle-unit-construction.md), [actor model rebuild](../Characters-And-Objects/actor-model-rebuild.md), [enemy respawning](../Enemy-Spawning/enemy-respawning.md), [frame update order](../Engine-Core/frame-update-order.md), [boss fights](../Battle-Actions/boss-fights.md))
 

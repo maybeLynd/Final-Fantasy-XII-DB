@@ -1413,6 +1413,26 @@ function	name	site	disp	kind	instruction	route	note
 0x00233550	SpawnKeep_RestorePersistenceBank	0x002335AB	0x2E4D0	r	movups xmm1, xmmword ptr [rdx - 0x10]	arg0+0x2E450<0x005843E0@0x0058445E	
 0x00233550	SpawnKeep_RestorePersistenceBank	0x002335B9	0x2E450	r	movzx eax, word ptr [rcx]	arg0+0x2E450<0x005843E0@0x0058445E	
 0x00233550	SpawnKeep_RestorePersistenceBank	0x002335C3	0x2E452	r	movzx eax, word ptr [rcx + 2]	arg0+0x2E450<0x005843E0@0x0058445E	
+0x00252610	FUN_00252610	0x00252681	0x8070	w	mov byte ptr [rax + r9 + 0x70], r8b	seed	idx
+0x00252610	FUN_00252610	0x00252691	0x8070	w	mov byte ptr [rax + r9 + 0x70], r8b	seed	idx
+0x002526F0	FUN_002526f0	0x00252763	0x8070	r	movzx eax, byte ptr [rax + rbp + 0x70]	seed	idx
+0x002526F0	FUN_002526f0	0x00252777	0x8070	r	movzx eax, byte ptr [rax + rbp + 0x70]	seed	idx
+0x002527B0	FUN_002527b0	0x002527F7	0x8070	w	mov byte ptr [rax + r9 + 0x70], r8b	seed	idx
+0x002527B0	FUN_002527b0	0x0025280A	0x8070	w	mov byte ptr [rax + r9 + 0x70], r8b	seed	idx
+0x00252E60	InventoryDerivedIndex_AddPresentItem	0x00252EC9	0xC7B8	r	mov edx, dword ptr [rdi + 0x47b8]	seed	idx
+0x00252E60	InventoryDerivedIndex_AddPresentItem	0x00252F07	0xC7B8	r	movsxd rcx, dword ptr [rdi + 0x47b8]	seed	idx
+0x00252E60	InventoryDerivedIndex_AddPresentItem	0x00252F12	0xC7B8	rw	inc dword ptr [rdi + 0x47b8]	seed	idx
+0x00252FF0	FUN_00252ff0	0x00253024	0xC7B8	r	cmp dword ptr [rsi + 0x47b8], ebx	seed	idx
+0x00252FF0	FUN_00252ff0	0x00253056	0xC7B8	r	mov eax, dword ptr [rsi + 0x47b8]	seed	idx
+0x00252FF0	FUN_00252ff0	0x0025307D	0xC7B8	r	mov r10d, dword ptr [rsi + 0x47b8]	seed	idx
+0x002530E0	FUN_002530e0	0x00253152	0xC7B8	r	movsxd r10, dword ptr [rdi + 0x47b8]	seed	idx
+0x00253240	SaveRuntime_InitializeImageBackedPointerDescriptor	0x002533F6	0xC7B8	w	mov dword ptr [r14 + 0x47b8], edi	seed	idx
+0x002534C0	InventoryDerivedIndex_CompactCategoryList	0x00253522	0xC7B8	r	cmp dword ptr [r14 + 0x47b8], edi	seed	idx
+0x002534C0	InventoryDerivedIndex_CompactCategoryList	0x0025355C	0xC7B8	r	mov ecx, dword ptr [r14 + 0x47b8]	seed	idx
+0x002534C0	InventoryDerivedIndex_CompactCategoryList	0x00253583	0xC7B8	r	cmp ebx, dword ptr [r14 + 0x47b8]	seed	idx
+0x002534C0	InventoryDerivedIndex_CompactCategoryList	0x00253594	0xC7B8	r	cmp edi, dword ptr [r14 + 0x47b8]	seed	idx
+0x002534C0	InventoryDerivedIndex_CompactCategoryList	0x0025359F	0xC7B8	w	mov dword ptr [r14 + 0x47b8], edi	seed	idx
+0x002535D0	InventoryDerivedIndex_RemoveAbsentItem	0x0025363E	0xC7B8	r	mov edx, dword ptr [r14 + 0x47b8]	seed	idx
 0x002EF3C0	SaveTransitionMetadata_CaptureToRecord	0x002EF3C9	0x4E464	w	mov dword ptr [rcx + 4], eax	arg0+0x4E460<0x00584580@0x005845B6	
 0x002EF3C0	SaveTransitionMetadata_CaptureToRecord	0x002EF3DA	0x4E468	w	movups xmmword ptr [rcx + 8], xmm0	arg0+0x4E460<0x00584580@0x005845B6	
 0x002EF3C0	SaveTransitionMetadata_CaptureToRecord	0x002EF3EC	0x4E478	w	movups xmmword ptr [rcx + 0x18], xmm0	arg0+0x4E460<0x00584580@0x005845B6	

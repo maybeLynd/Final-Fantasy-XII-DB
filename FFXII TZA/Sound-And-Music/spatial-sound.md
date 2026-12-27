@@ -1058,105 +1058,59 @@ same way, `0x02EADE8C`, `0x02EADE90` and `0x02EADE98` cleared, the base vtable `
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 62 calls with 17 other topics</summary>
+<summary>Show the list</summary>
 
-**Battle actions** (explained on [traps](../World-Areas-And-Travel/traps.md), [battle unit fields](../Characters-And-Objects/battle-unit-fields.md), [animation driven movement](../Movement-And-Pathfinding/animation-driven-movement.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x002F8060`](../World-Areas-And-Travel/traps.md) Battle unit: try trigger nearby authored field action (on traps)<br>[`0x00307300`](../Battle-Actions/area-of-effect.md) Battle: process action target (on area of effect)<br>[`0x00320E10`](../Battle-Actions/action-range.md) (on action range) |
-
-**Damage and battle formulas** (explained on [spawn record fields](../Enemy-Spawning/spawn-record-fields.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x00384F40`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula) |
-
-**Gameplay** (explained on [bestiary](../Enemy-Spawning/bestiary.md), [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x0031ADB0`](../Movement-And-Pathfinding/animation-driven-movement.md) (on animation driven movement)<br>[`0x00339630`](../Battle-Actions/action-phases.md) (on action phases) |
-
-**Controls and input** (explained on [startup constants](../Engine-Core/startup-constants.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003692D0`](../Engine-Core/startup-constants.md) (on startup constants) | calls | [`0x0035F260`](../Controls-And-Input/controls.md) (on controls) |
-
-**Movement and pathfinding** (explained on [mpk map pack](../World-Areas-And-Travel/mpk-map-pack.md), [bestiary](../Enemy-Spawning/bestiary.md), [heading speed to position delta](../Movement-And-Pathfinding/heading-speed-to-position-delta.md), [facing and steering](../Movement-And-Pathfinding/facing-and-steering.md), [world lock](../Scripts-And-Script-Commands/world-lock.md), [battle units](../Characters-And-Objects/battle-units.md), [navigation mesh and pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md), [party control modes](../Engine-Core/party-control-modes.md), [enemy spawning](../Enemy-Spawning/enemy-spawning.md), [party data](../Party/party-data.md), [force fight mode](../Engine-Core/force-fight-mode.md), [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md), [subsystem update flags](../Engine-Core/subsystem-update-flags.md), [party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00202C70`](../Graphics/skeleton-entries-and-bones.md) (on skeleton entries and bones) | is called by | [`0x00230790`](../Movement-And-Pathfinding/collision-mesh-movement.md) (on collision mesh movement)<br>[`0x00338490`](../Party/party-leader.md) Party follow: solve formation (on party leader) |
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x0024B6F0`](../Graphics/effect-file-loading.md) (on effect file loading)<br>[`0x002E45E0`](../Movement-And-Pathfinding/facing-and-steering.md) Movement: update steering toward target (on facing and steering)<br>[`0x002EBFA0`](../Scripts-And-Script-Commands/world-lock.md) (on world lock)<br>[`0x002EC2C0`](../Scripts-And-Script-Commands/world-lock.md) (on world lock)<br>[`0x00300310`](../Enemy-Spawning/spawn-record-fields.md) Battle unit: publish locomotion position (on spawn record fields)<br>[`0x00310920`](../Party/party-slots.md) (on party slots)<br>[`0x00311E20`](../Engine-Core/party-control-modes.md) (on party control modes)<br>[`0x00311F70`](../Enemy-Spawning/spawn-record-fields.md) (on spawn record fields)<br>[`0x00326BB0`](../Party/party-data.md) (on party data)<br>[`0x00336710`](../Movement-And-Pathfinding/battle-locomotion.md) Battle locomotion: build solver context (on battle locomotion)<br>[`0x00337C10`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion)<br>[`0x00337D90`](../Random-Numbers/which-roll-uses-which-generator.md) (on which roll uses which generator) |
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is also called by | [`0x0033CA00`](../Status-Effects-And-KO/ko-and-game-over.md) (on ko and game over)<br>[`0x003B7E20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x003B7F40`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x00505240`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
-
-**Rewards: EXP, LP, gil and loot** (explained on [loot drops](../Rewards-EXP-Gil-And-Loot/loot-drops.md), [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x002FB150`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) Loot: find overlapping pickup index (on loot pickups)<br>[`0x00312280`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) |
-
-**Saving, loading and settings** (explained on [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00265920`](../World-Areas-And-Travel/weather.md) (on weather) | calls | [`0x002EF2B0`](../Saving-Loading-And-Settings/save-data-fields.md) (on save data fields) |
-
-**Scripts and script commands** (explained on [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [facing and steering](../Movement-And-Pathfinding/facing-and-steering.md), [weather](../World-Areas-And-Travel/weather.md), [time stop and freeze](../Engine-Core/time-stop-and-freeze.md), [event scenes](../Scripts-And-Script-Commands/event-scenes.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x0033FD60`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x00344AF0`](../Battle-Actions/action-range.md) (on action range)<br>[`0x00345180`](../Battle-Actions/action-range.md) (on action range)<br>[`0x00345830`](../Battle-Actions/action-range.md) (on action range)<br>[`0x003461B0`](../Battle-Actions/action-range.md) (on action range)<br>[`0x00346710`](../Battle-Actions/action-range.md) (on action range)<br>[`0x00346D40`](../Battle-Actions/action-range.md) (on action range)<br>[`0x00347170`](../Battle-Actions/action-range.md) (on action range)<br>[`0x00347580`](../Battle-Actions/action-range.md) (on action range)<br>[`0x003478A0`](../Battle-Actions/action-range.md) (on action range)<br>[`0x00347AB0`](../Battle-Actions/action-range.md) (on action range)<br>[`0x00347FF0`](../Battle-Actions/action-range.md) (on action range) |
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is also called by | [`0x0034BE50`](../Battle-Actions/action-range.md) (on action range)<br>[`0x0034CC00`](../Battle-Actions/action-range.md) (on action range)<br>[`0x00350DD0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003516E0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x003562B0`](../Battle-Actions/action-range.md) (on action range)<br>[`0x00357DE0`](../Battle-Actions/action-range.md) (on action range)<br>[`0x0050E060`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets)<br>[`0x0050F6E0`](../Battle-Actions/action-range.md) (on action range)<br>[`0x00510040`](../Battle-Actions/action-range.md) (on action range)<br>[`0x00510080`](../Battle-Actions/action-range.md) (on action range)<br>[`0x005100C0`](../Battle-Actions/action-range.md) (on action range) |
-| [`0x00265920`](../World-Areas-And-Travel/weather.md) (on weather) | is called by | [`0x00356250`](spatial-sound.md)<br>[`0x0050D360`](spatial-sound.md) |
-| [`0x002DEBF0`](map-sounds.md) (on map sounds) | is called by | [`0x0050DA90`](spatial-sound.md) |
-| [`0x00360710`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x0034ECF0`](../Scripts-And-Script-Commands/native-commands.md) (on native commands) |
-| [`0x00360980`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x0034D3A0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-| [`0x00363B00`](../Scripts-And-Script-Commands/verb-table.md) (on verb table) | is called by | [`0x00340EF0`](spatial-sound.md) |
-
-**Enemy spawning** (explained on [enemy spawning](../Enemy-Spawning/enemy-spawning.md), [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x00234AF0`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning)<br>[`0x00234DA0`](../Party/party-slots.md) Spawn: validate candidate distance to players (on party slots)<br>[`0x002350C0`](../Enemy-Spawning/enemy-spawning.md) Spawn lifecycle: check and retire by native range (on enemy spawning) |
-
-**Enemy AI and gambits** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003E7DE0`](../Enemy-AI-And-Gambits/enemy-ai.md) (on enemy ai) | is called by | [`0x00308610`](../Movement-And-Pathfinding/heading-speed-to-position-delta.md) Battle unit: update combat frame (on heading speed to position delta) |
-
-**Sead** (explained on [sound driver objects](sound-driver-objects.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x007AD550`](sound-engine-config.md) (on sound engine config) | is called by | [`0x007A52E0`](sound-driver-objects.md) (on sound driver objects) |
+- Combat action: `0x00265020` is called by `0x002F8060`, `0x00307300`, `0x00320E10`; those functions are documented on
+  [traps](../World-Areas-And-Travel/traps.md), [battle unit fields](../Characters-And-Objects/battle-unit-fields.md),
+  [animation driven movement](../Movement-And-Pathfinding/animation-driven-movement.md).
+- Combat formula: `0x00265020` is called by `0x00384F40`; those functions are documented on
+  [spawn record fields](../Enemy-Spawning/spawn-record-fields.md).
+- Gameplay: `0x00265020` is called by `0x0031ADB0`, `0x00339630`; those functions are documented on
+  [bestiary](../Enemy-Spawning/bestiary.md),
+  [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md).
+- Input: `0x003692D0` calls `0x0035F260`; those functions are documented on
+  [startup constants](../Engine-Core/startup-constants.md).
+- Movement: `0x00202C70` is called by `0x00230790`, `0x00338490`; `0x00265020` is called by `0x0024B6F0`, `0x002E45E0`,
+  `0x002EBFA0`, `0x002EC2C0`, `0x00300310`, `0x00310920`, `0x00311E20`, `0x00311F70`, `0x00326BB0`, `0x00336710`, `0x00337C10`,
+  `0x00337D90`; `0x00265020` is also called by `0x0033CA00`, `0x003B7E20`, `0x003B7F40`, `0x00505240`.
+- Movement: those functions are documented on [mpk map pack](../World-Areas-And-Travel/mpk-map-pack.md),
+  [bestiary](../Enemy-Spawning/bestiary.md),
+  [heading speed to position delta](../Movement-And-Pathfinding/heading-speed-to-position-delta.md),
+  [facing and steering](../Movement-And-Pathfinding/facing-and-steering.md).
+- Movement: and on [world lock](../Scripts-And-Script-Commands/world-lock.md),
+  [battle units](../Characters-And-Objects/battle-units.md),
+  [navigation mesh and pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md),
+  [party control modes](../Engine-Core/party-control-modes.md).
+- Movement: and on [enemy spawning](../Enemy-Spawning/enemy-spawning.md),
+  [party data](../Party/party-data.md), [force fight mode](../Engine-Core/force-fight-mode.md),
+  [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md).
+- Movement: and on [subsystem update flags](../Engine-Core/subsystem-update-flags.md),
+  [party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md).
+- Rewards progression economy: `0x00265020` is called by `0x002FB150`, `0x00312280`; those functions are documented on
+  [loot drops](../Rewards-EXP-Gil-And-Loot/loot-drops.md),
+  [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md).
+- Save load settings: `0x00265920` calls `0x002EF2B0`; those functions are documented on
+  [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md).
+- Script VM: `0x00265020` is called by `0x0033FD60`, `0x00344AF0`, `0x00345180`, `0x00345830`, `0x003461B0`, `0x00346710`,
+  `0x00346D40`, `0x00347170`, `0x00347580`, `0x003478A0`, `0x00347AB0`, `0x00347FF0`; `0x00265020` is also called by `0x0034BE50`,
+  `0x0034CC00`, `0x00350DD0`, `0x003516E0`, `0x003562B0`, `0x00357DE0`, `0x0050E060`, `0x0050F6E0`, `0x00510040`, `0x00510080`,
+  `0x005100C0`; `0x00265920` is called by `0x00356250`, `0x0050D360`.
+- Script VM: `0x002DEBF0` is called by `0x0050DA90`; `0x00360710` is called by `0x0034ECF0`; `0x00360980` is called by
+  `0x0034D3A0`; `0x00363B00` is called by `0x00340EF0`; `0x0033FD60` is documented on [party
+  verbs](../Scripts-And-Script-Commands/party-verbs.md); `0x0050F6E0` is documented on [facing and
+  steering](../Movement-And-Pathfinding/facing-and-steering.md).
+- Script VM: `0x00356250` is documented on [weather](../World-Areas-And-Travel/weather.md); `0x0034ECF0` is documented on
+  [time stop and freeze](../Engine-Core/time-stop-and-freeze.md); `0x0034D3A0` is documented on
+  [event scenes](../Scripts-And-Script-Commands/event-scenes.md).
+- Spawn encounter lifecycle: `0x00265020` is called by `0x00234AF0`, `0x00234DA0`, `0x002350C0`; those functions are
+  documented on [enemy spawning](../Enemy-Spawning/enemy-spawning.md),
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Combat AI: `0x003E7DE0` is called by `0x00308610`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- Sead: `0x007AD550` is called by `0x007A52E0`; those functions are documented on
+  [sound driver objects](sound-driver-objects.md).
 
 </details>

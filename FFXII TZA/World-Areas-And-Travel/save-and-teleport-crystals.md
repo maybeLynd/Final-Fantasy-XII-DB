@@ -20,7 +20,7 @@ the list of destinations; Rabanastre's crystal joins it as soon as any zone with
 
 ### The crystal's script and its number
 
-Every crystal is the `system_crystal_actor` of its zone's field script. The `us` script corpus
+Every crystal is the `system_crystal_actor` of its zone's field script. The `us` tree
 holds the same actor in 81 zone scripts, `alc_c01` among them, and the code below quotes that one.
 Its `init` first makes sure the party owns key item `0x8040` (Rabanastre's crystal) and that the
 item is in the destination array `g_menu_telepo_dest` (31 entries), then asks the engine which
@@ -138,7 +138,7 @@ then zeroes the 16 pointers at `0x0209A210`⁴.
 | 2 | when the two differ and bit `0x20` is clear (`0x0026DBF4` tests `0x20`), it calls `0x003149E0`, which clears bit `0x4`; | `0x0026DBFD` |
 | 3 | it clears the group persistent bank `0x02099FF0` (`0x200` bytes) on a group change, and again whenever the transition mode `+0x1054` has bit `0x8` set, the bit a teleport arrival carries. | `0x003148D0` |
 
-The story also drives the bit directly. In the `us` corpus `setsaveramtelepostatus` is called only
+The story also drives the bit directly. In the `us` scripts `setsaveramtelepostatus` is called only
 by the opening event script `pre_z0000`, in one `switch` on the story counter that writes 0 or 1 by
 range (17 arms, listed under Shipped data); `setsaveramsavestatus` is called by no shipped script.
 
@@ -446,7 +446,7 @@ save_allowed     = (payload[0x1062] & 0x08) == 0
 
 ### Verb use in the field and event scripts
 
-Counts over the 1,114 `us` scripts of the decompiled corpus:
+Counts over the 1,114 `us` scripts:
 
 | Verb | Scripts | Calls |
 |---|---|---|

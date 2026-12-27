@@ -451,6 +451,19 @@ Each tick plays a copy of the staging block whose strength is
 every tick until the fade ends. The end clears `0x02B58C48` and, going out, tail-jumps to the clear.
 `moveblurfadesync` waits while `0x02B58C48` is non-zero (poll `0x00345100`, `0x003DE150`).
 
+The reset `0x003DE210` sets the count of a running fade to its length and forgets the task, but the task still runs once
+more, and its end routine clears `0x02B58C48` without a compare¹. A blur fade started before that
+pass loses its pointer, so `moveblurfadesync` does not wait for it.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003DE1F0`-`0x003DE1FF` |
+
+</details>
+
 ### Object motion blur
 
 The five `objmblur*` verbs keep a 0x18-byte block at `0x02B58C20` and never draw anything:
@@ -1359,6 +1372,19 @@ With no block filled by modes 2 to 5 nothing is submitted¹. Otherwise the depth
 
 </details>
 
+- The capture mode `0x0024F6C0(v)` returns when v already equals bit `0x40`. It sets the bit before it asks for the
+  target and does not look at the answer, so after a failed `0x00182B40` the bit is set with `0x020926D0` 0, and asking
+  for 1 again does nothing¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0024F6CA`-`0x0024F710` |
+
+</details>
+
 ### Crossfade
 
 `crossfade(flags, mode, frames)` (`0x016F`, `0x00353260`) dissolves a still of the picture into the
@@ -1372,7 +1398,9 @@ acts when `frames` is positive or flag bit `0x2` is set:
 - It then captures the picture: `0x00374D40(0, mode, 1)`, or, with flag bit `0x4`, `0x00374D40(0, mode, 2)`
   after a set of pass-mask calls (`0x003587B0(1)`, `0x00358720`, `0x00358640(1)` and others); `+0x30`
   records which.
-- With a crossfade already running, flag bit `0x1` replaces its flags and restarts the length.
+- With a crossfade already running, flag bit `0x1` replaces its flags and its length and sets the step to 1; the
+  elapsed count and the captured picture stay², so a new length below the elapsed count ends it
+  on the next pass.
 
 <details>
 <summary>Where in the code</summary>
@@ -1380,6 +1408,7 @@ acts when `frames` is positive or flag bit `0x2` is set:
 | | Code |
 |---|---|
 | ¹ | `0x002F16B0` |
+| ² | `0x002F1C10`-`0x002F1C3C` |
 
 </details>
 
@@ -1605,7 +1634,7 @@ The backdrop is the `0x140`-byte widget kept at `0x020927F0` with procedure `0x0
 <details>
 <summary>Show the shipped data</summary>
 
-Counted in the decompiled `us` scripts (1,114 files); the calls and scripts per verb are in
+Counted in the `us` scripts (1,114 files); the calls and scripts per verb are in
 [the table of calls](script-screen-effects-screen-effect-census.tsv), and the calls per argument list in
 [the arguments table](script-screen-effects-screen-effect-arguments.tsv):
 
@@ -1791,7 +1820,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002E1C20`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
-| [`0x002E1CA0`](../Controls-And-Input/action-availability.md) (on action availability) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
+| [`0x002E1C20`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x00313A00`](../Controls-And-Input/action-availability.md) (on action availability) |
+| [`0x002E1CA0`](../Controls-And-Input/action-availability.md) (on action availability) | is called by | [`0x00313A00`](../Controls-And-Input/action-availability.md) (on action availability) |
 
 </details>

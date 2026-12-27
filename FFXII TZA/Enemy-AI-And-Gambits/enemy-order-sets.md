@@ -148,8 +148,8 @@ below 0¹ ([Navigation](../Movement-And-Pathfinding/navigation-mesh-and-pathfind
 | 44, 45 | MP at least 75, 50, 25 or 10 % of max MP (`0x00D10370`); a unit with max MP 0, or with bit `0x80` in stats byte `+0x6C` or `+0x7C`, is kept by neither opcode (`0x00302F3E`-`0x00302F59`) | `0x00302F17` |
 | 46, 47 | `s` = 0: HP (`0x00308C20` with a last argument of 1) at least the cap: max HP `+0x24`, or `2 × +0x24` with status bit `0x10000000`, or with status bit `0x10000` the current HP `+0x48`, at least 1 (`0x00302FAF`-`0x00302FE2`). `s` = 1: MP at least max MP `+0x28`, or at least 0, which always holds, when byte `+0x6C` or `+0x7C` of the stats has bit `0x80` (`0x00302F8B`-`0x00302FA7`). Any other `s` keeps no unit (`0x00302F82`-`0x00302F85`) | `0x00302F7E` |
 | 48, 49 | the whole field, read at the first candidate: `s` = 0 the environment class (`0x00321490`) is `v`, 1 the MP regime (`0x00320160`) is `v`, 2 the MP regime is at least `v` | `0x00303027` |
-| 52, 53 | before any candidate: every active enemy whose spawn record tag `+0x15` is `v` (1-255) and that no unit is committed against (`+0xEA4` = 0) | `0x00301CFB`-`0x00301DAB` |
-| 54, 55 | before any candidate, for `s` = 0-2: a register (next tables) equal to `v`, at least `v`, or with bit value `1 << v` set; a pass keeps the deciding unit. `s` = 3 runs the candidates instead and tests bit value `1 << v` of each one's register `+0xB90` | `0x00301C2B`-`0x00301CF6`, `0x00303079` |
+| 52, 53 | before any candidate: every active enemy whose spawn record tag `+0x15` is `v` (1-255) and that no unit is committed against (`+0xEA4` = 0); 53 is not the opposite of 52, both do the same | `0x00301CFB`-`0x00301DAB` |
+| 54, 55 | before any candidate, for `s` = 0-2: a register (next tables) equal to `v`, at least `v`, or with bit `v mod 32` set; 54 keeps the deciding unit on a pass and 55 on a fail. A register of any other kind keeps no unit for either. `s` = 3 runs the candidates instead and tests bit `v mod 32` of each one's register `+0xB90` | `0x00301C2B`-`0x00301CF6`, `0x00303079` |
 | 56, 57 | `s` = 0: on screen (`0x00322360`), nearest for 56 and furthest for 57; 1: the target (`+0x750`) of the deciding unit's linked unit, the unit `0x0031B7E0` gives for its `+0x24`; with no linked unit, or with a linked unit other than the deciding unit whose action word `+0x714` is above `0x21E`, neither opcode keeps a unit (`0x00303141`-`0x00303180`); 2: carrying out a magick (its action word `+0x714` is at most `0x21E` and the action's kind `+0x1E` is 1, `0x003030C3`-`0x00303130`) | `0x003030A7` |
 | 58, 59 | at least `v` units that relation mode `s` admits (0 = every unit) in its own perception list `+0xBC4` | `0x003031C4` |
 | 60, 61 | team byte `+0x54` is `v` | `0x0030329B` |
@@ -470,6 +470,76 @@ writes it back with `0x00329E60`, whose answer it does not test, sets the phase 
 
 </details>
 
+### What an enemy reacts to: the action markers
+
+A hostile action leaves a mark on its target: `0x00312170` ORs a mask made from the action's row into the target's
+`+0xB90` ([The action definition row](../Battle-Actions/action-definition-row.md)). The enemy's own orders test
+those bits, answer, and most of them clear the bit again with `0x4123`:
+
+| Bit | Actions that set it | Tests | Enemies whose orders test it |
+|---|---|---:|---|
+| `0x1` | the 19 fire actions | 104 | Balloon, Bomb, Grenade, Mom Bomb, Purobolos, Water Elemental, Undin Entite, Dark and Holy Elemental, Diakon and Leamonde Entite, Luxollid, Vagrant Soul |
+| `0x2` | the 11 lightning actions | 117 | Apsara, Bull Danbania, Danbania, Ichthon, Piranha, Rain Dancer, Razorfin, Ice Elemental, Leshach Entite, Dark and Holy Elemental, Diakon and Leamonde Entite, Luxollid, Vagrant Soul |
+| `0x4` | the 10 ice actions | 73 | Focalor, Storm Elemental, Mardu Entite, Dark and Holy Elemental, Diakon and Leamonde Entite, Luxollid, Vagrant Soul |
+| `0x8` | the 8 earth actions | 6 | Air Elemental, Sylphi Entite |
+| `0x10` | the 13 water actions | 66 | Fire Elemental, Phoenix, Salamand Entite, Dark and Holy Elemental, Diakon and Leamonde Entite, Luxollid, Vagrant Soul |
+| `0x20` | the 13 wind actions | 60 | Earth Elemental, Gnoma Entite, Dark and Holy Elemental, Diakon and Leamonde Entite, Luxollid, Vagrant Soul |
+| `0x40` | the 9 holy actions | 30 | Dark Elemental, Leamonde Entite, Vagrant Soul |
+| `0x80` | the 13 dark actions | 31 | Holy Elemental, Diakon Entite, Luxollid, Trickster |
+| `0x100` | the 162 actions of the magick class | 331 | 39 kinds, among them Coeurl, Crystalbug, Dead Bones, Imperial Hoplite, Slaven Warder, Treant and Tiamat |
+| `0x200` | the 207 actions of the physical class | 49 | Doctor Cid, Magick Pot |
+| `0x400` | Eksir Berries | 6 | Garuda |
+| `0x800` | Steal | 20 | Abaddon, Bull Abaddon |
+| `0x1000` | Elixir, Megalixir | 57 | Magick Pot |
+| `0x2000` | Wither, Addle, Expose, Shear | 71 | Behemoth, High Reaver, Humbaba, Reaver, Werewolf, Yeti, Zaghnal |
+| `0x4000` | Dispel, Dispelga, Dispel Mote | 44 | Exodus, Humbaba, Humbaba Mistant, Zodiark |
+| `0x8000` | 49 rows: Balance, the Quickenings and Concurrences, and the Espers' great attacks | 4 | Zalera |
+| `0x10000` | Cure, Cura, Curaga, Curaja, Cura Mote, Potion, Hi-Potion, X-Potion | 2 | Zalera |
+
+No order sets one of these bits. The bits that orders set and clear themselves are `0x2000000`, `0x4000000`,
+`0x8000000`, `0x10000000` and `0x80000000`, and no action sets those; an enemy uses them as notes of its own.
+
+The answer to the Break technicks: the 71 tests of bit `0x2000` stand in 18 sets of the same build: two switches to
+phase 8, an action there, an order that clears the bit, and the way back to phase 3. The action is Smite of Rage
+(Werewolf, Yeti, Zaghnal), Sandstorm (Reaver), Ice Break (Behemoth), Water Spout (Humbaba) or Darkness (High Reaver in
+`tri_q`; in `rbl_g` it shares the Reaver's set and Sandstorm).
+
+The Werewolf of the Trial Mode (`tri_a`, set 13) is the exception: its clearing order has no test at all, so the
+evaluation finds no target for it and the bit stays set.
+
+### What a script tells an enemy
+
+The words of kinds 1 and 2 are the zone script's own variables, scratch 1 and scratch 2, so a script can steer an
+order set by writing one. Six such links:
+
+- **The Sephira, word 1, Bahamut's Central Shaft (`bhm_c01`).** While the story counter is from 6850 to 6949,
+  `btl_cheker.main` looks each frame at the HP of the five Sephira.
+- It adds 1 for each one that is at 0 for the first time, so the word counts the Sephira brought down and never goes
+  back. 60 tests of Vayne Novus (sets 6 to 10) and two of Gabranth (set 14) read it: from each count of 1 to 5 Vayne
+  Novus sets a bit of battle word 14 once, he uses Azure Vortice only while the count is below 5, and at 5 Gabranth
+  goes to phase 3.
+- **Firemane, word 1, Overflow Cloaca (`grm_d01`).** While the fight is on, `Mapdirector.main` asks `getmapid` for the
+  floor group under Firemane and writes 1 when it is 2, and 0 otherwise. Group 2 is two separate patches of 23
+  triangles each, at x 114.4 to 125.3 and x 134.7 to 145.6 (`grm0119`). At 1, phase 4 takes 5 off the stat adjustments
+  `+0x12` and `+0x10`; back at 0, phase 5 or 7 returns them, all by battle word 2.
+- **Rogue Tomato, word 16, The Stepping (`dst_a01`).** Eight phase switches of set 5 compare it with 0 or 1. The
+  script writes 1 for the scene in which the tomato appears and 0 after it, and 1 again once the tomato is beaten or
+  its save byte `+0x685` is 1.
+- **Slyt, word 1, Marsh of Profaning Wind (`rbl_f01`).** `Map_Director.main` asks for the floor group under Slyt and
+  writes 0 when it is 1, and 1 otherwise. While it is 1, set 1 can go to phase 3, where Slyt loses Accuracy Boost,
+  Evasion Boost, Stoneskin, Celerity and Regen and takes -10 on three stat adjustments (`+0x12`, `+0x14`, `+0x10`),
+  one after the other by battle word 12.
+- At 0 it goes to phase 4, gets the rest back and uses Enrage when it has no Celerity. Group 1 is a ring of 229
+  triangles (`rbl0302`); both the middle, group 2, and the outside, group 0, count as 1. The field points 1-4 of its
+  moves lie on the ring; points 7 and 10, which only serve distance tests, lie outside it.
+- **The alarm, word 1, Dreadnought Leviathan (`rsn_b`, `rsn_c`).** The start of the alarm writes 1, and a console's
+  reset or the alarm timer 0. 185 orders of the crew change phase while it is 1, and 28 change it at 0, when bit `0x1`
+  of battle word 15 is clear too.
+- **The Remora, word 17, Inner Ward (`naf_a02`).** Touching the Remora's rectangle writes 1, and the end of that fight
+  0: Basch (set 2) and two of the three Dalmascan Soldiers (sets 5 and 7) go to their list 1 while it is 1 and back to
+  list 0 when it is 0 again; the third soldier (set 8) has no such order. All four start on list 2, a wait of 3
+  seconds and then list 0.
+
 ## Columns
 
 [`enemy-order-sets.tsv`](enemy-order-sets.tsv), one row per set:
@@ -501,7 +571,9 @@ The `value` column reads the word `+0x02` by action:
   `value` is 0 or `0x00328370() % 100 < (s16)value`¹;
 - orders `0x4051`-`0x4121` except `0x4091`, and `0x414B`: the same percentage, checked by `0x00301830` with the
   same test, `value` 0 or `0x00328370() % 100 < (s16)value`²; 0 and 100 are `always`;
-- the wait `0x4021`: seconds, `never ends` for 0³;
+- the wait `0x4021`: seconds, `never ends` for 0³; the time-out `0x0030AF30` still cancels an order after 10
+  seconds unless its flags have bit `0x2000`. None of the 1,315 waits of 0 has the bit, and the two of 12 seconds, the
+  only ones above 10, both have it;
 - any other order: its parameter.
 
 <details>
@@ -522,7 +594,7 @@ Both percentages, and the weighted pick, take a draw of the shared gameplay LCG 
 |---|---|---|---|
 | `keep` | `0x8000` | the order in flight is not re-planned over, and its time-out is 60 times the time-out factor instead of 30 (10 for an action id above `0x21E`) ([Target selection](../Battle-Actions/target-selection.md)) | `0x0030873B`, `0x0030AF49` |
 | `guard` | `0x4000` | while it is in flight, a resumed walk tries only `resume` orders | `0x00305D7F` |
-| `sticky` | `0x1000` | when the deciding unit's `+0x744` is this action, the unit in its `+0x740` is taken as the only target | `0x00301B47`-`0x00301B72`, `0x00301E76`-`0x00301E88` |
+| `sticky` | `0x1000` | when the deciding unit's `+0x744` is this action, the unit in its `+0x740` is taken as the only target once it is reached in the candidate loop, before the `spread` test and the opcode's own test | `0x00301B47`-`0x00301B72`, `0x00301E76`-`0x00301E88` |
 | `no-repeat` | `0x800` | not tried while it is the unit's previous order `+0x738`; an action id outside the order band only when the previous command's `+0x730` has bit `0x1`, set when its state step finished with result 1 ([Enemy AI](enemy-ai.md), [Gambits](gambits.md)) | `0x003015A6`-`0x003015C9` |
 | `spread` | `0x400` | an enemy passes over a candidate three units are committed against (`+0xEA8`) | `0x00301B79`-`0x00301B9C`, `0x00301E8E`-`0x00301E9D` |
 | `skip-resume` | `0x80` | skipped by a resumed walk | `0x00305DBC` |
@@ -612,9 +684,9 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula)<br>[`0x0031E800`](enemy-order-sets.md) Battle stats: get owning actor handle |
 | [`0x00236850`](enemy-order-sets.md) | is called by | [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula)<br>[`0x0031E800`](enemy-order-sets.md) Battle stats: get owning actor handle<br>[`0x00384F40`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula) |
 | [`0x00308C20`](enemy-order-sets.md) Ai order: compute bounded selector scalar | calls | [`0x00308B90`](../Battle-Actions/action-results.md) (on action results) |
-| [`0x0030B9B0`](enemy-order-sets.md) | is called by | [`0x00300530`](../Characters-And-Objects/battle-unit-fields.md) Battle stats: modify hp and process lethal state (on battle unit fields)<br>[`0x003112F0`](../Rewards-EXP-Gil-And-Loot/gil.md) Battle formula: apply target result (on gil) |
+| [`0x0030B9B0`](enemy-order-sets.md) | is called by | [`0x00300530`](../Engine-Core/identifier-spaces.md) Battle stats: modify hp and process lethal state (on identifier spaces)<br>[`0x003112F0`](../Rewards-EXP-Gil-And-Loot/gil.md) Battle formula: apply target result (on gil) |
 | [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x002FEF30`](../Enemy-Spawning/bestiary.md) Battle stats: rebuild effective stats and affinity state (on bestiary) |
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00300530`](../Characters-And-Objects/battle-unit-fields.md) Battle stats: modify hp and process lethal state (on battle unit fields) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00300530`](../Engine-Core/identifier-spaces.md) Battle stats: modify hp and process lethal state (on identifier spaces) |
 
 **Input gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
 
@@ -622,7 +694,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00313A00`](../Controls-And-Input/action-availability.md) (on action availability) |
 
 **Rewards: EXP, LP, gil and loot** (explained on [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md))
 

@@ -237,8 +237,8 @@ reference = 0x0D000000 + row        the other 327 shake calls
 | `behindtoeventcamera` | 2 | shot | first of four | none |
 | `camerashakestart_1a3` | 328 | shake | second of two | first |
 
-The calls come from the instruction stream, and the argument text and the blocks come from the decompiled listing of
-the same file. In every function the two list the same verbs in the same order. A call's `conditions` are the blocks
+The calls come from the instruction stream, and the argument text and the blocks come from the script listing of the
+same file. Every function has the same verbs in both, in the same order. A call's `conditions` are the blocks
 around it in its function. A function runs when a request is filed for it
 ([script requests](../Scripts-And-Script-Commands/script-requests.md)): by a REQ-family verb in another function, by
 the engine through `0x003DBB60`, or from the start list¹.

@@ -319,7 +319,8 @@ calls `0x003A0E50` with the sound id and returns its result⁵.
 
 ### The play routine
 
-`0x0046CC70` refuses unless the emitter is enabled, byte `+0` = 1, and its owner is live. Then by mode:
+`0x0046CC70` refuses unless the emitter is enabled, byte `+0` = 1, its owner is live, and no unit is shown acting alone
+(`0x02089350` is null, `0x00237420`; `0x0046CCAE`-`0x0046CCB5`). Then by mode:
 
 | Mode | Does |
 |---:|---|

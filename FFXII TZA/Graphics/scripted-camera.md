@@ -878,7 +878,7 @@ Submission slot [8] at `0x02AED630`, stride `0xE0`:
 <details>
 <summary>Show the shipped data</summary>
 
-Counted in the decompiled `us` scripts (1,114 files):
+Counted in the `us` scripts (1,114 files):
 
 | Fact | Value |
 |---|---|

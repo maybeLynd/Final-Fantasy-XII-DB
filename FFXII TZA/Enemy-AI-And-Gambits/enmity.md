@@ -15,8 +15,8 @@ Every enemy remembers how much each party member has bothered it.
   or after every grudge has decayed to 1 - the next grudge that rises gets 10 extra. The first time a
   grudge starts from nothing, the enemy also starts holding a small grudge against every other party
   member.
-- **It decays.** While the enemy is not engaged, every grudge drops by 10 at a fixed interval, but never
-  below 1: an enemy never fully forgets someone it was angry at.
+- **It decays.** While the enemy is not engaged, every grudge drops by 10 at a fixed interval, but never below 1:
+  during a fight an enemy never fully forgets someone it was angry at.
 - **Enemies act on it.** Enemy AI orders can pick the party member the enemy hates most.
 
 How much an action changes enmity is set in that action's own definition row: one number for the target, one spread to
@@ -79,7 +79,8 @@ The row id is a party member's type byte (stats `+0x04`). An id counts only when
 | 5 | The value is stored, limited to 0-255. | `0x00321E40` |
 | 6 | When the entry went from 0 to above 0, every other zero entry with a valid id becomes 1. | `0x0032194B`-`0x003219A5` |
 
-So no write takes a held grudge back to 0, and the first grudge seeds a grudge of 1 against everyone else.
+So none of these writes takes a held grudge back to 0, and the first grudge seeds a grudge of 1 against everyone else.
+Only the start of an enemy's entry sets the bytes directly (below).
 
 ### What an action does
 
@@ -225,6 +226,21 @@ enemy-table unit with a table²:
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | If the enemy is engaged, the timer is reset to 0 and nothing decays. `0x00307CE0` answers "engaged" when `0x0030C210` or `0x0030BB30` does. | `0x00321576`-`0x0032157D` |
+
+   `0x0030C210` looks for a hostile unit among those committed against the enemy, its mask `+0xEA4`; it answers 0 while
+   the enemy has KO, Stone or X-Zone outside a town¹. `0x0030BB30` looks at the enemy's own
+   action and target `+0x710` and has no such test ([Action row](../Battle-Actions/action-definition-row.md)).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0030C22A`-`0x0030C29E` |
+
+</details>
+| Step | What happens | Where in the code |
+|---|---|---|
 | 2 | Otherwise the timer counts up; when it reaches `30 * [0x01DFE0B8]` steps, `0x00321D30(enemy, -10, 0)` lowers every entry by 10 and the timer restarts. | `0x0032157F`-`0x003215AC` |
 
 `0x01DFE0B8` is the frame base, 1.0 as shipped ([Action phases](../Battle-Actions/action-phases.md)).
@@ -245,11 +261,26 @@ without the field record's waiver². Each id goes as `0x00321850(enemy, id, valu
 
 ### Resets and orders
 
-Two more callers change the table:
+The other callers that change the table:
 
-- **A unit leaving the fight.** `0x00300FC0(unit, flag)` calls `0x003219D0(id, 0, null, 1)` for the unit's
-  type byte¹: every enemy holding a grudge against it is set to 1. Teardown calls
-  it with flag 1².
+- **The start of an entry.** The verb `btlAtelSetEntryFlag`¹ calls `0x00321810` while the spawn record's
+  bits `0x1` and `0x4` are both clear². That zeroes the decay timer and sets the byte of every
+  member to 1, or to 0 when the verb's argument has bit `0x8000`. An enemy that starts at 1 already holds a grudge
+  against everyone.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002392D0` |
+| ² | `0x00239346`-`0x00239358` |
+
+</details>
+
+- **A unit leaving the fight.** `0x00300FC0(unit, flag)` calls `0x003219D0(id, 0, null, 1)` for the unit's type byte
+ ¹: every enemy holding a grudge against it is set to 1, except one that has KO, Stone or
+  X-Zone itself outside a town. Teardown calls it with flag 1².
 - **KO, Stone and X-Zone.** The status write calls `0x00300FC0` with flag 0 when one of them is set: its
   side-effect switch (`0x0030E737`-`0x0030E759`, byte table `0x0030E8C4`) sends statuses 0, 1 and 31 to
   `0x0030E80A`, `0x0030E850` and `0x0030E85E`, which reach `0x0030E877` when the status is being set.
@@ -322,50 +353,26 @@ enemy is null or has no table², and when the list is empty³. The relation test
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 14 calls with 6 other topics</summary>
+<summary>Show the list</summary>
 
-**Controls and input** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
-
-**Input gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
-
-**Graphics** (explained on [force fight mode](../Engine-Core/force-fight-mode.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [battle units](../Characters-And-Objects/battle-units.md), [add motion tables](../Graphics/add-motion-tables.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0031B810`](enmity.md) Battle unit: find mapped definition selector by index | is called by | [`0x00307E70`](../Party/party-slots.md) Party combat: update stance state (on party slots)<br>[`0x00313B30`](../Party/party-slots.md) Battle unit: broadcast party combat target relation (on party slots) |
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00307E70`](../Party/party-slots.md) Party combat: update stance state (on party slots)<br>[`0x003125E0`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: compute presentation suppression mask (on ko and game over)<br>[`0x00313B30`](../Party/party-slots.md) Battle unit: broadcast party combat target relation (on party slots)<br>[`0x003714A0`](../Graphics/add-motion-tables.md) Add motion: apply bone pose (on add motion tables) |
-
-**Scripts and script commands** (explained on [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md), [script censuses](../Story-Events-And-Hunts/script-censuses.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00344740`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x00352FA0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x003537D0`](../Battle-Actions/weapon-motion-list.md) (on weapon motion list)<br>[`0x00355680`](../Story-Events-And-Hunts/script-censuses.md) (on script censuses) |
-
-**Enemy spawning** (explained on [enemy spawning](../Enemy-Spawning/enemy-spawning.md), [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0031B810`](enmity.md) Battle unit: find mapped definition selector by index | is called by | [`0x00234DA0`](../Party/party-slots.md) Spawn: validate candidate distance to players (on party slots)<br>[`0x002350C0`](../Enemy-Spawning/enemy-spawning.md) Spawn lifecycle: check and retire by native range (on enemy spawning) |
+- Input: `0x00377C20` is called by `0x00253C70`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- Input gameplay: `0x00377C20` is called by `0x00313A00`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- Presentation: `0x0031B810` is called by `0x00307E70`, `0x00313B30`; `0x00377C20` is called by `0x00307E70`, `0x003125E0`,
+  `0x00313B30`, `0x003714A0`.
+- Presentation: those functions are documented on [force fight mode](../Engine-Core/force-fight-mode.md),
+  [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [battle units](../Characters-And-Objects/battle-units.md),
+  [add motion tables](../Graphics/add-motion-tables.md).
+- Script VM: `0x00377C20` is called by `0x00344740`, `0x00352FA0`, `0x003537D0`, `0x00355680`; `0x00344740` is documented on
+  [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md); `0x00352FA0` is documented on [party during
+  scenes](../Scripts-And-Script-Commands/party-during-scenes.md); `0x00355680` is documented on
+  [script censuses](../Story-Events-And-Hunts/script-censuses.md).
+- Spawn encounter lifecycle: `0x0031B810` is called by `0x00234DA0`, `0x002350C0`; those functions are documented on
+  [enemy spawning](../Enemy-Spawning/enemy-spawning.md),
+  [frame update order](../Engine-Core/frame-update-order.md).
 
 </details>

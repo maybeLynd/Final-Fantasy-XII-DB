@@ -598,7 +598,7 @@ changes nothing.
   `0x002DF2B0` on channels 1, 2 and 3¹⁰.
 - `+0x0D` is the start value of the HDD-use flag `0x02B62DB1`, which the script verb `getusehdd` (`0x376`, `0x00341DD0`)
   returns unchanged. `setusehdd` (`0x375`, `0x00341980`) stores its argument != 0 and the `hddinstall` and
-  `networkhddinstall` result `0x003447F0` stores 1, both through `0x00408EC0`. None of the 1,114 decompiled US scripts
+  `networkhddinstall` result `0x003447F0` stores 1, both through `0x00408EC0`. None of the 1,114 US scripts
   calls these verbs ([Verb table](../Scripts-And-Script-Commands/verb-table.md)).
 - `+0x0A` (236, Throne Road) never picks a field. The start-up `0x003318C0` and the return to the title `0x00331920` use
   `0x02B62DB4` only while `0x02B62DAD` is 1, which needs `0x01E02804` not negative, and then that dword's low word has
@@ -848,42 +848,23 @@ The command table's columns:
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 14 calls with 5 other topics</summary>
+<summary>Show the list</summary>
 
-**Scripts and script commands** (explained on [controls](../Controls-And-Input/controls.md), [force fight mode](../Engine-Core/force-fight-mode.md), [native commands](../Scripts-And-Script-Commands/native-commands.md), [verb table](../Scripts-And-Script-Commands/verb-table.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00182D10`](game-settings.md) | is called by | [`0x00341030`](../Controls-And-Input/controls.md) (on controls) |
-| [`0x00182DA0`](game-settings.md) | is called by | [`0x003413E0`](game-settings.md) |
-| [`0x00341980`](game-settings.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
-| [`0x00341DD0`](game-settings.md) | calls | [`0x0026B4E0`](../Scripts-And-Script-Commands/verb-dispatch.md) (on verb dispatch) |
-| [`0x00408EC0`](game-settings.md) | is called by | [`0x00341980`](game-settings.md)<br>[`0x003447F0`](game-settings.md) |
-| [`0x0050DFC0`](game-settings.md) | calls | [`0x0026B4E0`](../Scripts-And-Script-Commands/verb-dispatch.md) (on verb dispatch) |
-
-**World, areas and travel** (explained on [debug menu](../Engine-Core/debug-menu.md), [frame update order](../Engine-Core/frame-update-order.md), [game over](../World-Areas-And-Travel/game-over.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003318C0`](game-settings.md) | calls | [`0x00314440`](../World-Areas-And-Travel/changing-areas.md) (on changing areas) |
-| [`0x00331920`](game-settings.md) | calls | [`0x00314440`](../World-Areas-And-Travel/changing-areas.md) (on changing areas) |
-| [`0x00408B10`](game-settings.md) | is called by | [`0x0032FC30`](../Story-Events-And-Hunts/tutorials-scenes.md) (on tutorials scenes) |
-| [`0x00408B20`](game-settings.md) | is called by | [`0x003318C0`](game-settings.md)<br>[`0x00331920`](game-settings.md) |
-| [`0x00408B30`](game-settings.md) | is called by | [`0x0032FC30`](../Story-Events-And-Hunts/tutorials-scenes.md) (on tutorials scenes) |
-
-**Gameplay** (explained on [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00229ED0`](game-settings.md) | is called by | [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
+- Script VM: `0x00182D10` is called by `0x00341030`; `0x00182DA0` is called by `0x003413E0`; `0x00341980` calls `0x00267E10`;
+  `0x00341DD0` calls `0x0026B4E0`; `0x00408EC0` is called by `0x00341980`, `0x003447F0`; `0x0050DFC0` calls `0x0026B4E0`; `0x00341030`
+  is documented on [controls](../Controls-And-Input/controls.md); `0x00267E10` is documented on [force fight
+  mode](../Engine-Core/force-fight-mode.md).
+- Script VM: `0x0026B4E0` is documented on [native commands](../Scripts-And-Script-Commands/native-commands.md);
+  `0x003447F0` is documented on [verb table](../Scripts-And-Script-Commands/verb-table.md).
+- World area: `0x003318C0` calls `0x00314440`; `0x00331920` calls `0x00314440`; `0x00408B10` is called by `0x0032FC30`; `0x00408B20`
+  is called by `0x003318C0`, `0x00331920`; `0x00408B30` is called by `0x0032FC30`.
+- World area: those functions are documented on [debug menu](../Engine-Core/debug-menu.md),
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [game over](../World-Areas-And-Travel/game-over.md).
+- Gameplay: `0x00229ED0` is called by `0x00237DF0`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
 
 </details>

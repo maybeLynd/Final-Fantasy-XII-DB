@@ -34,7 +34,8 @@
 `0x002964D0` first runs `0x002962D0` and `0x0035BC40`¹; with no member it answers 0 and builds
 nothing². It builds the widget with `0x00244F50(0xB68, 0x0029BE50, 0)`³, sets bit `0x8000` of its
 `+0x40` when `0x002544B0` answers 1⁴, the counterpart of the close's bit `0x10000`, opens it with
-`0x00246AC0`⁵ and answers it, 0 when the allocation fails⁶.
+`0x00246AC0`⁵ and answers it⁶; its test for a widget of 0⁷ never holds, as the
+factory does not answer 0.
 
 <details>
 <summary>Where in the code</summary>
@@ -46,7 +47,8 @@ nothing². It builds the widget with `0x00244F50(0xB68, 0x0029BE50, 0)`³, sets 
 | ³ | `0x00296502` |
 | ⁴ | `0x0029650F`-`0x00296519` |
 | ⁵ | `0x00296523` |
-| ⁶ | `0x0029650A`, `0x00296528` |
+| ⁶ | `0x00296528` |
+| ⁷ | `0x0029650A` |
 
 </details>
 

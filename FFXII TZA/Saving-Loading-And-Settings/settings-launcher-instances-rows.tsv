@@ -1,6 +1,6 @@
 kind	name	detail	value_or_text	read_or_created_by	written_or_handled_by	what_it_does	string_in_binary
 shipped	x64/SettingsLoc.xml	16744 bytes	B5F577C7BBCB0C8CD795DE554A7BFE53CFC25CB9A42C7601AEA92CA33E7D5413	-	-	the launcher's text file; read by LoadXmlFile	-
-shipped	x64/FFXII_TZA_GameSetting.exe	961520 bytes	E35CEC8ABE4A722A184C8323DD4CEFC10795E256B7F44BE4B832B4779ADF515B	-	-	the launcher (.NET); every other row is decompiled from it	-
+shipped	x64/FFXII_TZA_GameSetting.exe	961520 bytes	E35CEC8ABE4A722A184C8323DD4CEFC10795E256B7F44BE4B832B4779ADF515B	-	-	the launcher (.NET); every other row is a part of it	-
 ini	Language	""""", ""us"""	en, de, fr, it, kr, es, cn, ch or jp: the Steam game language when it is one of the nine, else the value read, else the one GetUserDefaultLangID gives	Program.LoadIniFile; Program.SaveIniFile	Program.LoadIniFile; Program.SetLanguageAccordingToSteam	picks the SettingsLoc.xml Lang element and its font; after a save the in-memory language is the key's value, default us; game: the game's Language setting	yes
 ini	DeviceID	""""""	the chosen adapter's DXGI device id, set in memory at every change of the adapter box and at save time	ConfigForm.GetGameSettingDisplayAdapterSelectedIndex; ConfigForm.comboBox_DisplayAdapter_SelectChanged; ConfigForm.comboBox_FrameLimit_SelectChanged; Program.InitGlobalConfig	ConfigForm.SaveGameSettingDisplayAdapter	with LUIDLow, LUIDHigh and Monitor picks the adapter box item by text comparison and, through Convert.ToInt32, the output whose modes are listed; a non-number takes the adapter with the most dedicated video memory (the FormatException is caught), a number outside 32 bits raises an OverflowException that is not caught; game: the game's DeviceID setting	yes
 ini	LUIDLow	""""""	the low 32 bits of the adapter's LUID, (int)(luid << 32 >> 32)	ConfigForm.GetGameSettingDisplayAdapterSelectedIndex; ConfigForm.comboBox_DisplayAdapter_SelectChanged; ConfigForm.comboBox_FrameLimit_SelectChanged; Program.InitGlobalConfig	ConfigForm.SaveGameSettingDisplayAdapter	as DeviceID; game: the game's LUIDLow setting	yes
@@ -80,25 +80,25 @@ pathconfig	LastMission	Hello.exe	embedded resource PathConfig	no code reads it	-
 pathconfig	LastMissionParam	(empty)	embedded resource PathConfig	no code reads it	-	read by nothing	yes
 pathconfig	Credit	Hello.exe	embedded resource PathConfig	no code reads it	-	read by nothing	yes
 pathconfig	CreditParam	(empty)	embedded resource PathConfig	no code reads it	-	read by nothing	yes
-unused	LoadVBFImage	method: reads a file into an Image	-	Program.cs line 285	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	RetriveMonitorResolutions	method: EnumDisplayDevices walk	-	Program.cs line 696	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	Pause	method: runs cmd /C pause	-	Program.cs line 768	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	AllocConsole	Kernel32 import	-	Program.cs line 752	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	ToSBC	method: half-width to full-width text	-	ConfigForm.cs line 353	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	ToDBC	method: full-width to half-width text	-	ConfigForm.cs line 370	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	LanguagePath	property: language folder name	-	Program.cs line 194	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	LangAndSizePath	property: language and 360p folder name	-	Program.cs line 180	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	MainFormHandle	property: reads and writes a window handle through mSharedMemoryObject, which nothing creates	-	Program.cs line 146	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	FocusMessage	property	-	Program.cs line 144	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	GetXmlSelectorNodeByLanguage	method: the XPath condition for a given language	-	Program.cs line 317	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	stopTimer	method: stops the gamepad timer	-	ConfigForm.cs line 951	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	MaxScreenWidth	property: the widest listed mode	-	Program.cs line 219	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	MaxScreenHeight	property: the tallest listed mode	-	Program.cs line 217	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	ResetButton	property	-	ConfigForm.cs line 113	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	DefaultButton	property	-	ConfigForm.cs line 115	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	ApplyButton	property	-	ConfigForm.cs line 119	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	VersionNumber	property	-	Program.cs line 241	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	SetLanguageComboBox	method with an empty body	-	ConfigForm.cs line 349	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
-unused	pictureBox2_Click	handler: toggles mute and calls OnVolumeChanged; no control has it as a handler	-	ConfigForm.cs line 879	no code writes or handles it	declared and never used: its name occurs once in the decompiled source, at the declaration	-
+unused	LoadVBFImage	method: reads a file into an Image	-	Program.cs line 285	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	RetriveMonitorResolutions	method: EnumDisplayDevices walk	-	Program.cs line 696	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	Pause	method: runs cmd /C pause	-	Program.cs line 768	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	AllocConsole	Kernel32 import	-	Program.cs line 752	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	ToSBC	method: half-width to full-width text	-	ConfigForm.cs line 353	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	ToDBC	method: full-width to half-width text	-	ConfigForm.cs line 370	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	LanguagePath	property: language folder name	-	Program.cs line 194	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	LangAndSizePath	property: language and 360p folder name	-	Program.cs line 180	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	MainFormHandle	property: reads and writes a window handle through mSharedMemoryObject, which nothing creates	-	Program.cs line 146	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	FocusMessage	property	-	Program.cs line 144	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	GetXmlSelectorNodeByLanguage	method: the XPath condition for a given language	-	Program.cs line 317	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	stopTimer	method: stops the gamepad timer	-	ConfigForm.cs line 951	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	MaxScreenWidth	property: the widest listed mode	-	Program.cs line 219	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	MaxScreenHeight	property: the tallest listed mode	-	Program.cs line 217	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	ResetButton	property	-	ConfigForm.cs line 113	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	DefaultButton	property	-	ConfigForm.cs line 115	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	ApplyButton	property	-	ConfigForm.cs line 119	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	VersionNumber	property	-	Program.cs line 241	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	SetLanguageComboBox	method with an empty body	-	ConfigForm.cs line 349	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
+unused	pictureBox2_Click	handler: toggles mute and calls OnVolumeChanged; no control has it as a handler	-	ConfigForm.cs line 879	no code writes or handles it	declared and never used: its name occurs only at its declaration	-
 unused	OnVolumeChanged	static Action<int> field	-	Program	no code writes or handles it	never assigned (no = or += on it), so the Volume key test in SetIniString and pictureBox2_Click call nothing	-
 unused	mSharedMemoryObject	static IntPtr field	-	Program	no code writes or handles it	never assigned, so MainFormHandle's MapViewOfFile paths are skipped (it stays IntPtr.Zero)	-

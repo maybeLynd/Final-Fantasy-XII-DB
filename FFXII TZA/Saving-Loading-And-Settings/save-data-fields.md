@@ -97,7 +97,7 @@ The companion table has one row per access site:
 | `function` | the function containing the instruction |
 | `site` | the instruction's address |
 | `kind` | `r` read, `w` write, `rw` read-modify-write, `addr` the address is formed (`lea`) and passed on, `set` a clear over the span the instruction cell gives, `copy` a block move whose length and other end the instruction cell gives, `range` a span whose own table the instruction cell names |
-| `instruction` | the instruction text, as disassembled from the executable |
+| `instruction` | the instruction's text |
 | `via` | empty when the function computes the address from the buffer getter `0x002EF640` or `0x002EF2B0` itself; `argN from F at S` when the pointer came in as argument N (0 = `rcx`, 1 = `rdx`, 2 = `r8`, 3 = `r9`) from the caller F at the call site S, `argN+0xK` when it came in offset by K; `0x02EBF190` or `0x020927C0` when the function loads that block pointer; `0x02164280` for a direct reference to the buffer; `file kind 8` and `file kind 9` for the slot file's write and read |
 | `note` | what the access does, where the instruction alone does not show it (a bulk copy or clear and its size) |
 
@@ -212,7 +212,18 @@ so `0x020927C0` holds `0x0216C480` and the block's `+8` is `0x0216C488`; and `0x
 | 3 | it runs `0x00253240(i, 1)` for the twelve classes, `i` from 0 to 11, keeps only bit `0x1` of byte `+0x3244` and clears bit `0x1` of byte `+0x3245`, and installs the in-game options defaults with `0x002DDE60` (`0x00253B2A`, [Game settings](game-settings.md)); | `0x00253B02`-`0x00253B13`<br>`0x00253B1C`, `0x00253B23` |
 | 4 | it zeroes `+0x30` for 500 bytes, `+0x3244` for `0x80`, `+0x32C4` for 8 and `+0x224` for `0x3020`. It calls the empty `0x0016D6A0` before the last, which is a tail jump to `memset`. | `0x00253B36`-`0x00253B84` |
 
-Offsets in this table are block offsets; add `0x8000` for the payload offset.
+Offsets in this table are block offsets; add `0x8000` for the payload offset. The typed store's reader
+`0x002526F0(class, index, force)` answers 0 when `force` is 0 and `0x002DDD50`, the Cursor Position option, is 0¹; it gives a class 6 entry with its sign². The writer `0x002527B0` tests neither.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00252712`-`0x0025272E` |
+| ² | `0x00252793` |
+
+</details>
 
 | Block offset | Size | Content | Written by | Read by |
 |---|---|---|---|---|
@@ -233,7 +244,7 @@ Offsets in this table are block offsets; add `0x8000` for the payload offset.
 | `+0x3844` | 4 | tab 7 family A, 30 bits: the achievements already fired ([achievement page](../Steam-And-Achievements/achievements.md)) | `0x00315910`, `0x00315E90` (`0x00316069`), `0x00316A50` (`0x00316ADB`, `0x00316B38`) | `0x003154B0`, `0x00315E90`, `0x00316A50` |
 | `+0x3848` | 4 | tab 7 family B, 30 bits | `0x00315B50` | `0x003156E0`, `0x00315B50` |
 | `+0x3868` | 4 | the points `0x00315390` ranks 1-12 against the rank table below | `0x00316BF0`, the counter store, for counter kind 17 (`0x384C` plus the kind's row offset, `0x00316C04`) | `0x00315390`, whose rank `0x00583D60` writes to the header's `+0x44` |
-| `+0x47B8` | 48 | `i32[12]`: the entry count of each class's derived inventory list | `0x00252E60` | none: `0x00252F70` only answers its address |
+| `+0x47B8` | 48 | `i32[12]`: the entry count of each class's derived inventory list | `0x00252E60` (`0x00252F12`), `0x002534C0` (`0x0025359F`), `0x00253240` (`0x002533F6`, 0) | `0x00252FA0` (`0x00252FD7`), `0x00250270`, `0x00252E60`, `0x00252FF0`, `0x002530E0`, `0x002534C0`, `0x002535D0`; `0x00252F70` answers its address |
 | `+0x47E8` | 8 | the play clock's block copy: `0x00254CC0` adds each frame's delta and resets it to 0 past `0xFFFFFFFF80BEFBFF`; `0x002542B0` reads it back as hours modulo 9999, minutes and seconds | `0x00254CC0`, `0x00255040` | `0x002542B0` |
 
 `0x00252F70(list)` answers the address of a list's count, the dword `+0x47B8` + 4 x list of the block `[0x020927C0]`. A
@@ -436,18 +447,18 @@ the save layer itself does to it:
 - [Story flags](../Story-Events-And-Hunts/story-flags.md): the flag banks and their accessors.
 - [The party block field map](../Party/party-data.md).
 - [Steam integration and achievement catalogue](../Steam-And-Achievements/achievements.md).
-- [`image-backed-state-block-accesses.tsv`](image-backed-state-block-accesses.tsv): every access to the
-  image-backed state block through its pointer `[0x020927C0]`, one row per instruction (32 rows).
-- [`save-payload-accesses.tsv`](save-payload-accesses.tsv): accesses to the payload, one row per
-  instruction, offset and way the payload's address reached it (1,531 rows).
+- [`image-backed-state-block-accesses.tsv`](image-backed-state-block-accesses.tsv): every access to the image-backed
+  state block through its pointer `[0x020927C0]`, one row per instruction (52 rows).
+- [`save-payload-accesses.tsv`](save-payload-accesses.tsv): accesses to the payload, one row per instruction, offset
+  and way the payload's address reached it (1,551 rows).
 - [`spawn-keep-image-accesses.tsv`](spawn-keep-image-accesses.tsv): every access to the spawn-keep image at
   payload `+0xE240`, by its offset in the image (37 rows).
 
 [`save-payload-accesses.tsv`](save-payload-accesses.tsv) and [`save-data-fields.tsv`](save-data-fields.tsv) overlap:
-409 rows of each are the same accesses (site, offset, kind and instruction). The access table's other 1,122 rows
-reach the party block (`+0x4E48C` to `+0x5589B`, 1,117 sites), which the companion table gives as one `range` row.
-The companion table's other 15 rows are ten block moves (six at the buffer `0x02164280`, four through the slot file)
-and five reads at `0x02164280`, which the access table does not follow.
+429 rows of each are the same accesses (site, offset, kind and instruction). The access table's other 1,122 rows reach
+the party block (`+0x4E48C` to `+0x5589B`, 1,117 sites), which the companion table gives as one `range` row. The
+companion table's other 15 rows are ten block moves (six at the buffer `0x02164280`, four through the slot file) and
+five reads at `0x02164280`, which the access table does not follow.
 
 In these access tables, `function`, `name` and `site` give the function, its name and the instruction's address,
 `disp` the offset the instruction reaches from the start of the block, the payload or the spawn-keep image, `kind` a

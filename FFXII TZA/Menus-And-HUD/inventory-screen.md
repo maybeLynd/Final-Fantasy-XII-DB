@@ -637,7 +637,7 @@ The functions on this page call, or are called by, functions that belong to othe
 <details>
 <summary>Show the 6 calls with 1 other topic</summary>
 
-**Items, equipment, shops and licenses** (explained on [license board screen](license-board-screen.md), [equipment](../Items-Equipment-Shops-And-Licenses/equipment.md), [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md))
+**Items, equipment, shops and licenses** (explained on [license board screen](license-board-screen.md), [equipment](../Items-Equipment-Shops-And-Licenses/equipment.md), [status and equip screen](status-and-equip-screen.md))
 
 Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
 

@@ -159,9 +159,9 @@ The options record is `*0x0215E6E0`, inside the save image. The labels are
 2191 and 2190 through `0x002F9860`); the help lines are `help_menu.bin` (117, 396 and 397 for the title rows).
 
 `0x0023EFC0(screen)`, run by `0x0023FBE0`¹, sets up Config's list widget. The row count comes from list
-`0x01E0BF60[origin]` (`+0xC2` 0-2, any other as 0), the row painter `0x0023F8B0` goes to list `+0x120`²,
-and the cursor starts on the row saved as cursor kind 6³. When that row's command names a kind-`0x0B`
-list, the cursor goes to the first row whose command does not, or to row 0.
+`0x01E0BF60[origin]` (`+0xC2` 0-2, any other as 0), the row painter `0x0023F8B0` goes to list `+0x120`², and
+the cursor starts on the row saved as cursor kind 6³. When that is no row of the list, or its command
+names a kind-`0x0B` list, the cursor goes to the first row whose command does not, or to row 0⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -171,6 +171,7 @@ list, the cursor goes to the first row whose command does not, or to row 0.
 | ¹ | `0x0023FCB6` |
 | ² | `0x0023F06E` |
 | ³ | `0x002526F0` |
+| ⁴ | `0x0023F0B3`-`0x0023F160` |
 
 </details>
 
@@ -203,8 +204,11 @@ The painter `0x0023F8B0(screen, row widget, -, row)` reads the layout kind of th
  ². Yes sets 99,999 LP in each party record³ or 99,999,999 gil⁴.
 - On the Parameter Settings screen `0x00240AD0` each of the two rows is painted by `0x00240A60`: its label from the
   `{label, help}` pairs at `0x00914C60` (Max. LP `0x53B`, Max. Gil `0x53C`) and the option Acquire (`0x53D`).
-- Rows 4, 5, 6, 8, 9 and 10 can be locked by flags `0x1E`, `0x1F`, `0x23`, `0x22`, `0x20` and `0x21` of the byte array at `[0x020927C0] + 0x32C4` (`0x002405F0`, read by `0x00254DD0`; flag n is bit `1 << (n & 7)` of byte `n >> 3`): a locked row
-  is greyed and plays sound 5⁵.
+- Rows 4, 5, 6, 8, 9 and 10 can be locked by flags `0x1E`, `0x1F`, `0x23`, `0x22`, `0x20` and `0x21` of the byte array
+  at `[0x020927C0] + 0x32C4` (`0x002405F0`, read by `0x00254DD0`; flag n is bit `1 << (n & 7)` of byte `n >> 3`): a locked
+  row is greyed, the cursor can stand on it, and its value does not change⁵.
+- The refusal sound 5⁶ stands in the arm for confirming Restore Defaults alone, which has no lock, so it
+  never plays⁷.
 - Only row 4's flag `0x1E` has a setter:
   - `0x00253A80` zeroes the array, and a save load copies it back with the rest of the block
     ([Save data](../Saving-Loading-And-Settings/save-data-fields.md)).
@@ -223,7 +227,9 @@ The painter `0x0023F8B0(screen, row widget, -, row)` reads the layout kind of th
 | ² | `0x0023DFC0` |
 | ³ | `0x00305A00` |
 | ⁴ | `0x003058B0`, `0x00254EE0` |
-| ⁵ | `0x002400AC` |
+| ⁵ | `0x0023FE90`-`0x0023FE97` |
+| ⁶ | `0x002400AC` |
+| ⁷ | `0x00240061`-`0x002400AA` |
 
 </details>
 
@@ -411,7 +417,7 @@ that same `+0x60`, so the row does what its label says. Type A makes Cross confi
 | Row widget | Rows | Steps on |
 |---|---|---|
 | `0x0023EBE0` | the three volumes | every frame while a direction is held (`0x02F97368`, `0x0023EC24`) |
-| `0x0023E770` | Config choice and On/Off rows, Camera Auto-Rotation, Confirm Button | each repeat (`0x02F9736C`), clamped; Confirm steps to the next option and wraps |
+| `0x0023E770`, with one part for each option: 2, or the count of the row's list, and room for three at `+0xD8`, `+0xE0` and `+0xE8` (`0x0023E8F1`-`0x0023E9B9`) | Config choice and On/Off rows, Camera Auto-Rotation, Confirm Button | each repeat (`0x02F9736C`), clamped; Confirm steps to the next option and wraps |
 | `0x0023D6B0`, `0x0023DB40` | Battle Speed, mouse sensitivity | each repeat |
 | `0x0023B330` | Brightness | each repeat |
 | `0x0023B6F0` | the other Graphics rows | each new press (`0x02F9736A`) |
@@ -420,7 +426,8 @@ that same `+0x60`, so the row does what its label says. Type A makes Cross confi
 
 Config moves its list cursor with `0x0023F240`¹, and Graphics Settings and Controls with
 `0x00240DE0(list, skip, hold)`², each with the wheel added the way
-[Controls](../Controls-And-Input/controls.md) describes:
+[Controls](../Controls-And-Input/controls.md) describes, but `0x0023F240` takes three notches or more as one step for a list of
+any length³:
 
 <details>
 <summary>Where in the code</summary>
@@ -429,6 +436,7 @@ Config moves its list cursor with `0x0023F240`¹, and Graphics Settings and Cont
 |---|---|
 | ¹ | `0x0023FE31` |
 | ² | `0x0023C27F`, `0x0023D2B2` |
+| ³ | `0x0023F374`-`0x0023F385` |
 
 </details>
 
@@ -639,26 +647,14 @@ No other instruction reaches these three.
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 3 calls with 2 other topics</summary>
+<summary>Show the list</summary>
 
-**Input gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002E1CA0`](../Controls-And-Input/action-availability.md) (on action availability) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
-
-**Scripts and script commands** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002E23E0`](config-screen.md) | is called by | [`0x00342590`](config-screen.md) |
-| [`0x00342590`](config-screen.md) | calls | [`0x00267E10`](../Scripts-And-Script-Commands/script-interpreter.md) (on script interpreter) |
+- Input gameplay: `0x002E1CA0` is called by `0x00313A00`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- Script VM: `0x002E23E0` is called by `0x00342590`; `0x00342590` calls `0x00267E10`; `0x00267E10` is documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
 
 </details>

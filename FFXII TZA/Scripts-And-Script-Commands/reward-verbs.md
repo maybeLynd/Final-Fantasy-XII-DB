@@ -768,7 +768,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00377C20`](party-during-scenes.md) (on party during scenes) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
+| [`0x00377C20`](party-during-scenes.md) (on party during scenes) | is called by | [`0x00313A00`](../Controls-And-Input/action-availability.md) (on action availability) |
 
 **Combat** (explained on [battle units](../Characters-And-Objects/battle-units.md))
 

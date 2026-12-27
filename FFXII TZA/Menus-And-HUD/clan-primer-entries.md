@@ -342,7 +342,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00306F00`](../Enemy-Spawning/enemy-respawning.md) Spawn group: record member death and handle completion (on enemy respawning) | is called by | [`0x00300530`](../Characters-And-Objects/battle-unit-fields.md) Battle stats: modify hp and process lethal state (on battle unit fields) |
+| [`0x00306F00`](../Enemy-Spawning/enemy-respawning.md) Spawn group: record member death and handle completion (on enemy respawning) | is called by | [`0x00300530`](../Engine-Core/identifier-spaces.md) Battle stats: modify hp and process lethal state (on identifier spaces) |
 
 **Engine core** (explained on [startup constants](../Engine-Core/startup-constants.md), [frame update order](../Engine-Core/frame-update-order.md))
 
@@ -394,7 +394,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00315D50`](../Rewards-EXP-Gil-And-Loot/kill-rewards.md) (on kill rewards) | is called by | [`0x00315820`](../Enemy-Spawning/bestiary.md) (on bestiary) |
 | [`0x00315DC0`](clan-primer-entries.md) | is called by | [`0x00316930`](../Steam-And-Achievements/achievements.md) (on achievements) |
 | [`0x00316930`](../Steam-And-Achievements/achievements.md) (on achievements) | calls | [`0x00315E90`](../Steam-And-Achievements/achievements.md) (on achievements)<br>[`0x003162E0`](../Steam-And-Achievements/achievements.md) (on achievements) |
-| [`0x00316930`](../Steam-And-Achievements/achievements.md) (on achievements) | is called by | [`0x00316670`](../Steam-And-Achievements/achievements.md) (on achievements) |
+| [`0x00316930`](../Steam-And-Achievements/achievements.md) (on achievements) | is called by | [`0x00316670`](../Saving-Loading-And-Settings/loading-a-save.md) (on loading a save) |
 | [`0x003779F0`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata) | is called by | [`0x003160C0`](../Steam-And-Achievements/achievements.md) (on achievements) |
 | [`0x0046B180`](clan-primer-entries.md) | is called by | [`0x00316480`](../Items-Equipment-Shops-And-Licenses/shops.md) (on shops) |
 | [`0x0046B1A0`](clan-primer-entries.md) | is called by | [`0x00316480`](../Items-Equipment-Shops-And-Licenses/shops.md) (on shops) |
@@ -470,7 +470,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00265270`](clan-primer-entries.md) Field data: get variable0 | is called by | [`0x00377970`](../Story-Events-And-Hunts/story-flags.md) (on story flags) |
 | [`0x00575E80`](clan-primer-entries.md) | calls | [`0x0032A8A0`](../World-Areas-And-Travel/zone-asset-list.md) Persistent flag: query primary or authored threshold gate (on zone asset list) |
 
-**World, areas and travel** (explained on [handbook files](../Game-Files-And-Data-Tables/handbook-files.md), [changing areas](../World-Areas-And-Travel/changing-areas.md), [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md), [menu map files](../Game-Files-And-Data-Tables/menu-map-files.md), [force fight mode](../Engine-Core/force-fight-mode.md), [debug menu](../Engine-Core/debug-menu.md), [party control modes](../Engine-Core/party-control-modes.md))
+**World, areas and travel** (explained on [handbook files](../Game-Files-And-Data-Tables/handbook-files.md), [model effects and motion commands](../Graphics/model-effects-and-motion-commands.md), [changing areas](../World-Areas-And-Travel/changing-areas.md), [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md), [menu map files](../Game-Files-And-Data-Tables/menu-map-files.md))
 
 Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
 

@@ -121,8 +121,8 @@ in play: a script that supplies too few arguments runs on zeros.
 
 ### Argument order
 
-Handlers pop in stack order, so the first value popped is the last the script pushed, and the
-decompiler's parameter list is the pop order. `getmapjumpposbyindex` (`0x0211`, `0x003538F0`)
+Handlers pop in stack order, so the first value popped is the last the script pushed. `getmapjumpposbyindex`
+(`0x0211`, `0x003538F0`)
 pops four references, resolving each through `0x002650B0`, then pops the index, calls
 `0x00377AB0(index, out)` and stores `out[0]` through the last reference popped, `out[3]` through
 the first.
@@ -264,7 +264,7 @@ The value stack `0x02099AC0`, the family array `0x02B57EF0`, and the issuer's wa
 
 - A verb id is `family << 12 | command`; families 1, 2, 4, 6 and 8 to 15 all read the 212-entry
   debug table, so `0x2xxx` and `0x4xxx` are the same verbs.
-- Arguments are popped last-pushed first; a handler's decompiled parameter order is the pop order.
+- Arguments are popped last-pushed first.
 - Too few arguments give zeros, too many leave values on the stack, and the 64th push is lost:
   none of it is reported.
 - A reference argument must come from `PUSHP`; the handler writes a raw dword to the resolved

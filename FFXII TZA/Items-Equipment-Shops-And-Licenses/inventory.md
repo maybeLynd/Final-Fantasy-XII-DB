@@ -252,7 +252,7 @@ These are every call of `0x003008A0` and its wrappers in the image; the one indi
 `0x00300B80` or `0x00300490`.
 
 The shop purchase `0x002FEEB0` and sale `0x00310870` change the item count through `0x003008A0` and then gil through the
-setter `0x00254EE0`, with no branch before either call¹.
+setter `0x00254EE0`, with no branch before either call and no test of the item change's answer¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -303,7 +303,8 @@ The table `0x02092760` holds 8 bytes per list:
 </details>
 
 `0x00253240(list, clear)` writes both for one list, through the jump table at `0x0025344C`¹. When
-`clear` is not 0, it also sets the count to 0 and every entry to `0xFFFF`².
+`clear` is not 0, it also sets the count to 0 and every entry to `0xFFFF`². A list number above
+11 changes nothing³.
 
 <details>
 <summary>Where in the code</summary>
@@ -312,6 +313,7 @@ The table `0x02092760` holds 8 bytes per list:
 |---|---|
 | ¹ | `0x002532CC`-`0x002533E7` |
 | ² | `0x002533EE`-`0x0025341F` |
+| ³ | `0x002532B6`-`0x002532B9` |
 
 </details>
 
@@ -501,7 +503,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x0031BAC0`](../Party/party-slots.md) (on party slots)<br>[`0x00326BB0`](../Party/party-data.md) (on party data) |
+| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x0031BAC0`](../Party/party-slots.md) (on party slots)<br>[`0x00326BB0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
 
 **Party** (explained on [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [party data](../Party/party-data.md), [party control modes](../Engine-Core/party-control-modes.md))
 
@@ -541,7 +543,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00313A00`](../Controls-And-Input/action-availability.md) (on action availability) |
 
 **Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md))
 

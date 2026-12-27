@@ -36,6 +36,19 @@ the loop form of `0x00327DE0` (`0x00233CAD`; [Gambits](../Enemy-AI-And-Gambits/g
 
 </details>
 
+The reset calls `0x0023AC80` for the forty members and does not read its answers, and it returns 1¹. With the battle system down each record is left cleared, with its empty-slot
+marks and no definition².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00237E00`-`0x00237E30`, `0x00237E88` |
+| ² | `0x0023ACBD`-`0x0023ACEE` |
+
+</details>
+
 On that path `0x00233C10` also, in this order:
 
 - before the rebuild, sets bit `0x1000` of the flag dword `+0x04` when bit `0x1` of the battle flags `0x02089344` is
@@ -199,58 +212,29 @@ the roster array `0x022C1740`, the inventory descriptors `0x01EEBCC0` and the sa
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 21 calls with 6 other topics</summary>
+<summary>Show the list</summary>
 
-**Movement and pathfinding** (explained on [frame update order](../Engine-Core/frame-update-order.md), [party control modes](../Engine-Core/party-control-modes.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0031AC00`](party-data.md) | is called by | [`0x0031BD60`](party-slots.md) (on party slots) |
-| [`0x00326500`](party-leader.md) Party focus: select and request default actor (on party leader) | calls | [`0x00311E20`](../Engine-Core/party-control-modes.md) (on party control modes) |
-| [`0x003266C0`](party-slots.md) Battle group: refresh four actor definitions (on party slots) | calls | [`0x00311E20`](../Engine-Core/party-control-modes.md) (on party control modes) |
-| [`0x00326BB0`](party-data.md) | calls | [`0x00265200`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
-
-**Game files and data tables** (explained on [startup constants](../Engine-Core/startup-constants.md), [battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002EF300`](../Saving-Loading-And-Settings/save-file-format.md) (on save file format) | calls | [`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) |
-| [`0x005691E0`](../Menus-And-HUD/menu-screens.md) (on menu screens) | calls | [`0x00249580`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages) |
-
-**Scripts and script commands** (explained on [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [battle unit construction](../Characters-And-Objects/battle-unit-construction.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002EF300`](../Saving-Loading-And-Settings/save-file-format.md) (on save file format) | is called by | [`0x0050D9A0`](../Saving-Loading-And-Settings/save-file-format.md) (on save file format) |
-| [`0x003170E0`](party-members.md) Party configuration: add selector07 to25 to available primary index (on party members) | is called by | [`0x00352190`](../Story-Events-And-Hunts/mt-bur-omisace-scripts.md) (on mt bur omisace scripts) |
-| [`0x0031B510`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs) | is called by | [`0x0034F5A0`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x003509E0`](../Battle-Actions/weapon-motion-list.md) (on weapon motion list) |
-| [`0x00320800`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs) | is called by | [`0x0034B4B0`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs) |
-| [`0x00320AB0`](../Engine-Core/subsystem-update-flags.md) (on subsystem update flags) | is called by | [`0x0050FD00`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FD50`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FDD0`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FE20`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FE80`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FED0`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FF20`](../Characters-And-Objects/battle-unit-construction.md) (on battle unit construction) |
-| [`0x00327930`](../Damage-And-Battle-Formulas/unit-stats-fields.md) Gambit config: adjust available entry count by stats index (on unit stats fields) | is called by | [`0x00348B40`](../Damage-And-Battle-Formulas/unit-stats-fields.md) (on unit stats fields) |
-
-**Enemy spawning** (explained on [enemy respawning](../Enemy-Spawning/enemy-respawning.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00229B40`](../Saving-Loading-And-Settings/save-data-fields.md) World transition snapshot: capture runtime state (on save data fields) | calls | [`0x00233440`](../Saving-Loading-And-Settings/save-data-fields.md) Spawn keep: serialize persistence banks (on save data fields) |
-
-**Status effects and KO** (explained on [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00320AB0`](../Engine-Core/subsystem-update-flags.md) (on subsystem update flags) | is called by | [`0x00310DB0`](../Battle-Actions/action-results.md) Battle unit: run periodic combat maintenance (on action results) |
+- Movement: `0x0031AC00` is called by `0x0031BD60`; `0x00326500` calls `0x00311E20`; `0x003266C0` calls `0x00311E20`; `0x00326BB0`
+  calls `0x00265200`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [party control modes](../Engine-Core/party-control-modes.md).
+- Resource: `0x002EF300` calls `0x0032E620`; `0x005691E0` calls `0x00249580`; those functions are documented on
+  [startup constants](../Engine-Core/startup-constants.md),
+  [battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md).
+- Script VM: `0x002EF300` is called by `0x0050D9A0`; `0x003170E0` is called by `0x00352190`; `0x0031B510` is called by
+  `0x0034F5A0`, `0x003509E0`; `0x00320800` is called by `0x0034B4B0`; `0x00320AB0` is called by `0x0050FD00`, `0x0050FD50`,
+  `0x0050FDD0`, `0x0050FE20`, `0x0050FE80`, `0x0050FED0`, `0x0050FF20`; `0x00327930` is called by `0x00348B40`.
+- Script VM: `0x0050D9A0` is documented on [file requests and the read
+  queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md); `0x00352190`, `0x0034F5A0` and `0x0034B4B0`
+  are documented on [party verbs](../Scripts-And-Script-Commands/party-verbs.md); `0x003509E0` is documented on [model
+  effects and motion commands](../Graphics/model-effects-and-motion-commands.md).
+- Script VM: `0x0050FF20` is documented on [battle unit construction](../Characters-And-Objects/battle-unit-construction.md).
+- Spawn encounter lifecycle: `0x00229B40` calls `0x00233440`; those functions are documented on
+  [enemy respawning](../Enemy-Spawning/enemy-respawning.md).
+- Status periodic terminal: `0x00320AB0` is called by `0x00310DB0`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
 
 </details>

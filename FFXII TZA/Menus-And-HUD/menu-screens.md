@@ -1830,7 +1830,7 @@ menu screens share.
 | `+0x948` | `u8[192]` | record7 | party record 7, for roster slot 7 |
 | `+0xA08` | `u8[192]` | record8 | party record 8, for roster slot 8; the loop ends at 9 (`0x00283433`) |
 | `+0xAC8` | `void*[9]` | memberSlots | the nine records in menu order: for each member id of the 16-entry order table `0x00915CE0` (0, 3, 2, 4, 1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 0) `0x00283270` points the next slot at the first unused record with that id (`0x00283473`-`0x002834D2`), then appends the unused records in record order (`0x002834D4`-`0x002835E5`); `0x00282EA0`(slot) gives a slot's record index, and the member steps walk the slots from currentMember |
-| `+0xB10` | `u8[26]` | activeMember | one byte per member id (record `+0x60`): 1 when the member's record is one of the first four (the active party), 0 for the reserve; written by `0x00283270` when its argument is non-zero (`0x0028337D`-`0x00283393`) and by `0x00284C90` (`0x00284E43`); read by `0x002858A0`, `0x002C1FF0` and `0x0035CA70` (`0x00285963`, `0x002C2124`, `0x0035CD9C`) (Chocobos and airships) |
+| `+0xB10` | `u8[26]` | activeMember | one byte per member id (record `+0x60`): 1 when the member's record is one of the first four (the active party), 0 for the reserve; a member with no record keeps the old byte; written by `0x00283270` when its argument is non-zero (`0x0028337D`-`0x00283393`) and by `0x00284C90` (`0x00284E43`); read by `0x002858A0`, `0x002C1FF0` and `0x0035CA70` (`0x00285963`, `0x002C2124`, `0x0035CD9C`) (Chocobos and airships) |
 | `+0xB2A` | `u8` | activeCount | the number of records 0-3 with a member (`+0x60` not negative): cleared and counted by `0x00283270` (`0x002832B9`, `0x002833A7`); read by `0x002CC2A0`, `0x005691E0` and `0x0056AB00` (`0x002CC307`, `0x005694B0`, `0x0056AC13`) |
 | `+0xB2B` | `u8` | reserveCount | the number of records 4-8 with a member: cleared and counted by `0x00283270` (`0x002832AB`, `0x002833AF`); read with activeCount (`0x002CC30F`, `0x005694A9`, `0x0056AC0B`) |
 | `+0xB2C` | `u8` | mainCount | the number of members with an id of 5 or less and record flag bit `0x2` clear, the six main characters: cleared and counted by `0x00283270` (`0x0028329D`, `0x002833C5`-`0x002833D2`); read by `0x002CC2A0`, `0x002CDAE0`, `0x003FD6B0`, `0x003FD860`, `0x0055F780`, `0x0055F830`, `0x005636F0` and `0x00563B10` |
@@ -2442,77 +2442,43 @@ and has `0x00577BD0` send message 16 to the Clan Primer widget at `[0x02CA9730]`
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 79 calls with 11 other topics</summary>
+<summary>Show the list</summary>
 
-**Enemy AI and gambits** (explained on [gambits](../Enemy-AI-And-Gambits/gambits.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00283270`](menu-screens.md) | calls | [`0x00327BE0`](menu-screens.md) Gambit config: copy base pair set for stats index |
-
-**Steam and achievements** (explained on [achievements](../Steam-And-Achievements/achievements.md), [gil](../Rewards-EXP-Gil-And-Loot/gil.md), [frame update order](../Engine-Core/frame-update-order.md), [debug menu](../Engine-Core/debug-menu.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00282FA0`](menu-screens.md) | is called by | [`0x003162E0`](../Steam-And-Achievements/achievements.md) (on achievements)<br>[`0x00316760`](../Steam-And-Achievements/achievements.md) (on achievements) |
-| [`0x00283270`](menu-screens.md) | is called by | [`0x00316930`](../Steam-And-Achievements/achievements.md) (on achievements) |
-| [`0x00305A00`](dialogs.md) (on dialogs) | calls | [`0x00316C60`](dialogs.md) (on dialogs) |
-| [`0x0056D370`](shop-screens.md) (on shop screens) | calls | [`0x00316A50`](../Steam-And-Achievements/achievements.md) (on achievements) |
-
-**Rewards: EXP, LP, gil and loot** (explained on [item and ability ids](../Engine-Core/item-and-ability-ids.md), [debug menu](../Engine-Core/debug-menu.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002A1FB0`](message-windows.md) (on message windows) | calls | [`0x00253690`](party-list.md) Game state: get gil (on party list) |
-| [`0x002CE7A0`](menu-screens.md) | calls | [`0x00253690`](party-list.md) Game state: get gil (on party list) |
-| [`0x003058B0`](menu-screens.md) | calls | [`0x00254EE0`](../Engine-Core/debug-menu.md) Game state: set gil (on debug menu) |
-| [`0x0056D370`](shop-screens.md) (on shop screens) | calls | [`0x00253690`](party-list.md) Game state: get gil (on party list) |
-
-**Scripts and script commands** (explained on [gambit screen](gambit-screen.md), [generated function families](../Compiler-And-C-Runtime/generated-function-families.md), [license board screen](license-board-screen.md), [music table](../Sound-And-Music/music-table.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [starting inventory](../Party/starting-inventory.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00280120`](menu-screens.md) | is called by | [`0x00510950`](menu-screens.md)<br>[`0x00510990`](menu-screens.md)<br>[`0x005109B0`](menu-screens.md)<br>[`0x00510A40`](menu-screens.md)<br>[`0x00510AA0`](menu-screens.md)<br>[`0x00510AE0`](menu-screens.md)<br>[`0x00510B40`](menu-screens.md)<br>[`0x00510B80`](gambit-screen.md) (on gambit screen)<br>[`0x00510C80`](menu-screens.md)<br>[`0x00510E40`](menu-screens.md)<br>[`0x00510F30`](menu-screens.md)<br>[`0x00511010`](menu-screens.md) |
-| [`0x00280120`](menu-screens.md) | is also called by | [`0x00511200`](menu-screens.md)<br>[`0x00511360`](menu-screens.md)<br>[`0x005113A0`](../Compiler-And-C-Runtime/generated-function-families.md) (on generated function families)<br>[`0x005113D0`](menu-screens.md)<br>[`0x00511400`](menu-screens.md)<br>[`0x00511430`](menu-screens.md)<br>[`0x00511460`](menu-screens.md)<br>[`0x00511490`](menu-screens.md)<br>[`0x005114C0`](menu-screens.md)<br>[`0x00511510`](../Compiler-And-C-Runtime/generated-function-families.md) (on generated function families)<br>[`0x00511550`](menu-screens.md)<br>[`0x005115B0`](menu-screens.md) |
-| [`0x00280120`](menu-screens.md) | is also called by | [`0x005115E0`](menu-screens.md)<br>[`0x00511660`](menu-screens.md)<br>[`0x005116E0`](menu-screens.md)<br>[`0x00511730`](menu-screens.md)<br>[`0x005117B0`](menu-screens.md)<br>[`0x00511850`](menu-screens.md)<br>[`0x005118D0`](menu-screens.md)<br>[`0x00511920`](menu-screens.md)<br>[`0x005119C0`](menu-screens.md)<br>[`0x00511A10`](menu-screens.md)<br>[`0x00511AA0`](menu-screens.md)<br>[`0x00511B00`](menu-screens.md) |
-| [`0x00280120`](menu-screens.md) | is also called by | [`0x00511B70`](gambit-screen.md) (on gambit screen)<br>[`0x00511C30`](menu-screens.md)<br>[`0x00511C80`](menu-screens.md)<br>[`0x00511CD0`](menu-screens.md)<br>[`0x00511D30`](menu-screens.md)<br>[`0x00511D60`](menu-screens.md)<br>[`0x00511DA0`](menu-screens.md)<br>[`0x00511E60`](menu-screens.md)<br>[`0x00511EE0`](menu-screens.md)<br>[`0x00511F50`](license-board-screen.md) (on license board screen)<br>[`0x00511FE0`](license-board-screen.md) (on license board screen)<br>[`0x00512030`](menu-screens.md) |
-| [`0x00280120`](menu-screens.md) | is also called by | [`0x00512080`](menu-screens.md)<br>[`0x005120C0`](menu-screens.md)<br>[`0x00512100`](menu-screens.md)<br>[`0x00512140`](menu-screens.md)<br>[`0x00512180`](menu-screens.md) |
-| [`0x002D7710`](menu-screens.md) | is called by | [`0x00511200`](menu-screens.md) |
-| [`0x002D7800`](menu-screens.md) | is called by | [`0x00510AA0`](menu-screens.md)<br>[`0x00510B40`](menu-screens.md) |
-| [`0x002D7840`](menu-screens.md) | is called by | [`0x005120C0`](menu-screens.md) |
-| [`0x002D78B0`](menu-screens.md) | is called by | [`0x005109B0`](menu-screens.md) |
-| [`0x002D7B40`](menu-screens.md) | is called by | [`0x005117B0`](menu-screens.md)<br>[`0x00511920`](menu-screens.md) |
-| [`0x002D7CB0`](menu-screens.md) | is called by | [`0x00510A40`](menu-screens.md)<br>[`0x00510AE0`](menu-screens.md) |
-| [`0x002DEE50`](menu-screens.md) | is called by | [`0x00340260`](../Sound-And-Music/music-table.md) (on music table)<br>[`0x00345B60`](../Sound-And-Music/music-table.md) (on music table) |
-| [`0x0037CB50`](menu-screens.md) | is called by | [`0x0034E3E0`](../Characters-And-Objects/actor-model-rebuild.md) (on actor model rebuild) |
-| [`0x00394460`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) | is called by | [`0x00511EA0`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) (on strong and weak mode) |
-
-**World, areas and travel** (explained on [mpk map pack](../World-Areas-And-Travel/mpk-map-pack.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0035D530`](menu-screens.md) | is called by | [`0x003C63A0`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack) |
-
-**Input gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x002E1C20`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
-| [`0x002E1CA0`](../Controls-And-Input/action-availability.md) (on action availability) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
+- Combat AI: `0x00283270` calls `0x00327BE0`; those functions are documented on
+  [gambits](../Enemy-AI-And-Gambits/gambits.md).
+- Platform online achievements: `0x00282FA0` is called by `0x003162E0`, `0x00316760`; `0x00283270` is called by `0x00316930`;
+  `0x00305A00` calls `0x00316C60`; `0x0056D370` calls `0x00316A50`; `0x003162E0`, `0x00316760`, `0x00316930` and `0x00316A50` are
+  documented on [achievements](../Steam-And-Achievements/achievements.md).
+- Rewards progression economy: `0x002A1FB0` calls `0x00253690`; `0x002CE7A0` calls `0x00253690`; `0x003058B0` calls `0x00254EE0`;
+  `0x0056D370` calls `0x00253690`; those functions are documented on
+  [item and ability ids](../Engine-Core/item-and-ability-ids.md),
+  [debug menu](../Engine-Core/debug-menu.md).
+- Script VM: `0x00280120` is called by `0x00510950`, `0x00510990`, `0x005109B0`, `0x00510A40`, `0x00510AA0`, `0x00510AE0`,
+  `0x00510B40`, `0x00510B80`, `0x00510C80`, `0x00510E40`, `0x00510F30`, `0x00511010`; `0x00280120` is also called by `0x00511200`,
+  `0x00511360`, `0x005113A0`, `0x005113D0`, `0x00511400`, `0x00511430`, `0x00511460`, `0x00511490`, `0x005114C0`, `0x00511510`,
+  `0x00511550`, `0x005115B0`.
+- Script VM: `0x00280120` is also called by `0x005115E0`, `0x00511660`, `0x005116E0`, `0x00511730`, `0x005117B0`, `0x00511850`,
+  `0x005118D0`, `0x00511920`, `0x005119C0`, `0x00511A10`, `0x00511AA0`, `0x00511B00`; `0x00280120` is also called by `0x00511B70`,
+  `0x00511C30`, `0x00511C80`, `0x00511CD0`, `0x00511D30`, `0x00511D60`, `0x00511DA0`, `0x00511E60`, `0x00511EE0`, `0x00511F50`,
+  `0x00511FE0`, `0x00512030`.
+- Script VM: `0x00280120` is also called by `0x00512080`, `0x005120C0`, `0x00512100`, `0x00512140`, `0x00512180`; `0x002D7710` is
+  called by `0x00511200`; `0x002D7800` is called by `0x00510AA0`, `0x00510B40`; `0x002D7840` is called by `0x005120C0`; `0x002D78B0`
+  is called by `0x005109B0`; `0x002D7B40` is called by `0x005117B0`, `0x00511920`; `0x002D7CB0` is called by `0x00510A40`,
+  `0x00510AE0`.
+- Script VM: `0x002DEE50` is called by `0x00340260`, `0x00345B60`; `0x0037CB50` is called by `0x0034E3E0`; `0x00394460` is called
+  by `0x00511EA0`; `0x00510B80`, `0x00511AA0` and `0x00511B70` are documented on [gambit screen](gambit-screen.md); `0x005113A0`
+  and `0x00511510` are documented on [generated function
+  families](../Compiler-And-C-Runtime/generated-function-families.md).
+- Script VM: `0x00511F50` and `0x00511FE0` are documented on [license board screen](license-board-screen.md); `0x00340260`
+  and `0x00345B60` are documented on [music table](../Sound-And-Music/music-table.md); `0x0034E3E0` is documented on [party
+  verbs](../Scripts-And-Script-Commands/party-verbs.md); `0x00511EA0` is documented on
+  [starting inventory](../Party/starting-inventory.md).
+- World area: `0x0035D530` is called by `0x003C63A0`; those functions are documented on
+  [mpk map pack](../World-Areas-And-Travel/mpk-map-pack.md).
+- Input gameplay: `0x002E1C20` is called by `0x00313A00`; `0x002E1CA0` is called by `0x00313A00`; those functions are
+  documented on [force fight mode](../Engine-Core/force-fight-mode.md).
 
 </details>

@@ -9,8 +9,8 @@
 A save is one file per slot, FFXII_000 and up, in the game's folder under Documents. It is small on
 disk because the game compresses and encrypts a much larger image before writing it.
 
-- The image carries what the slot list shows (the party, their levels and jobs, the leader, the
-  play time, the gil and the area) and everything else that persists.
+- The image carries what the slot list shows (the party, their levels and Mist, the leader, the play time, the gil and
+  the area) and everything else that persists.
 - The game keeps that image in memory while you play and copies it when you save.
 - Loading checks a few stamps. An image whose battle-state stamp does not match is not partly
   accepted but rebuilt from scratch. A block that passes is read at this build's layout, and only
@@ -214,7 +214,7 @@ the name from `0x00584610` at `+0x00` and the write buffer at `+0x28`³.
 | `+0x1A` | `u8` | minutes | (ticks / 3600) mod 60, by `0x00254CC0` |
 | `+0x1B` | `u8` | seconds | (ticks / 60) mod 60, by `0x00254CC0` |
 | `+0x1C` | `u8[4]` | pad | not written by the enumerated writers |
-| `+0x20` | `u8[28]` | roster | seven 4-byte entries, `0x00583D60`: character id, level, jobs (high and low nibble), flags; unused entries start with `0xFF` |
+| `+0x20` | `u8[28]` | roster | seven 4-byte entries, `0x00583D60`: character id, level, Mist (charges in the high nibble, bars in the low), flags; unused entries start with `0xFF` |
 | `+0x3C` | `u32` | esper | the summoned Esper's character row: `0x003200A0` sets its flag bit `0x1` when summon mode is on (block `+0x5B04` bit `0x1`, `0x003135E0`) and copies the row byte block `+0x5AD4` (`0x003137E0`); `0x00583D60` stores it, else `0xFF` (`0x00583F08`-`0x00583F0D`); the slot pane's ESPER row shows its name when it is not `0xFF` (`0x0057EFE0`, `0x0057F0CC`) |
 | `+0x40` | `u32` | counter | counter kind `0x11` (`0x003166F0`) when story flag `0x400B` is set, else untouched |
 | `+0x44` | `u32` | clanrank | `0x00315390`() when story flag `0x400B` is set, else 0 |

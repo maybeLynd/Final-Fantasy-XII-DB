@@ -667,66 +667,41 @@ arming call and on every unlatched call, also for a record without bit `0x800000
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 38 calls with 10 other topics</summary>
+<summary>Show the list</summary>
 
-**Saving, loading and settings** (explained on [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) | calls | [`0x002EF2B0`](../Saving-Loading-And-Settings/save-data-fields.md) (on save data fields) |
-
-**Story, events and hunts** (explained on [actor managers](../Characters-And-Objects/actor-managers.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) | calls | [`0x00377440`](../Story-Events-And-Hunts/event-memory.md) (on event memory) |
-
-**World, areas and travel** (explained on [party verbs](../Scripts-And-Script-Commands/party-verbs.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) | calls | [`0x0026DB30`](../World-Areas-And-Travel/save-and-teleport-crystals.md) World persistence: reset banks for field transition (on save and teleport crystals) |
-
-**Enemy AI and gambits** (explained on [battle unit construction](../Characters-And-Objects/battle-unit-construction.md), [spawn record fields](../Enemy-Spawning/spawn-record-fields.md), [glossary](../Engine-Core/glossary.md), [area of effect](../Battle-Actions/area-of-effect.md), [enemy ai](../Enemy-AI-And-Gambits/enemy-ai.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0031B760`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning) | is called by | [`0x00239040`](../Party/party-table.md) Battle unit: select ai order set variant from authored unit (on party table)<br>[`0x003014C0`](../Enemy-AI-And-Gambits/gambits.md) Ai order: evaluate and resolve action target (on gambits)<br>[`0x00301AD0`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Ai order: evaluate target selector (on enemy order sets)<br>[`0x003087E0`](../Battle-Actions/area-of-effect.md) Ai order: select final target from candidates (on area of effect)<br>[`0x0030F130`](../Party/party-slots.md) Ai order: build candidate target buffer from stored range and status (on party slots) |
-
-**Battle actions** (explained on [action phases](../Battle-Actions/action-phases.md), [action results](../Battle-Actions/action-results.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0031B760`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning) | is called by | [`0x00303830`](../Battle-Actions/action-results.md) Battle action: evaluate target previews (on action results)<br>[`0x00306010`](../Enemy-Spawning/bestiary.md) (on bestiary)<br>[`0x0030EC00`](../Battle-Actions/action-results.md) Battle action: resolve special sequence targets (on action results) |
-
-**Gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md), [battle units](../Characters-And-Objects/battle-units.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0031B760`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning) | is called by | [`0x0030B050`](../Scripts-And-Script-Commands/battle-verbs.md) Battle unit: has relationship class2 plus in tracked actor list (on battle verbs)<br>[`0x0030BA30`](../Characters-And-Objects/battle-units.md) World actor: has active battle action or unit flag14 (on battle units)<br>[`0x0030BFB0`](../Scripts-And-Script-Commands/battle-verbs.md) World actor: query combat stance state (on battle verbs) |
-
-**Enemy spawning** (explained on [frame update order](../Engine-Core/frame-update-order.md), [native limits](../Engine-Core/native-limits.md), [battle units](../Characters-And-Objects/battle-units.md), [battle unit construction](../Characters-And-Objects/battle-unit-construction.md), [enemy respawning](../Enemy-Spawning/enemy-respawning.md), [spawn record fields](../Enemy-Spawning/spawn-record-fields.md), [enemy spawning](../Enemy-Spawning/enemy-spawning.md), [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md), [actor model rebuild](../Characters-And-Objects/actor-model-rebuild.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0031B760`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning) | is called by | [`0x002350C0`](../Enemy-Spawning/enemy-spawning.md) Spawn lifecycle: check and retire by native range (on enemy spawning)<br>[`0x00235360`](../Enemy-Spawning/spawn-record-fields.md) Spawn: select continuous entry (on spawn record fields)<br>[`0x002354F0`](../Enemy-Spawning/enemy-spawning.md) Spawn: select previous map entry (on enemy spawning)<br>[`0x002355A0`](../Enemy-Spawning/enemy-spawning.md) Spawn: prepare random candidate for current entry (on enemy spawning)<br>[`0x00235720`](../Enemy-Spawning/enemy-spawning.md) Spawn: select and prepare automatic entry (on enemy spawning)<br>[`0x00235EF0`](../Enemy-Spawning/enemy-respawning.md) Spawn entry: get death limit (on enemy respawning)<br>[`0x00235F50`](../Enemy-Spawning/enemy-respawning.md) Spawn entry: get death count (on enemy respawning)<br>[`0x00235FB0`](../Enemy-Spawning/enemy-respawning.md) Spawn entry: get elapsed ticks since last death (on enemy respawning)<br>[`0x00236030`](../Engine-Core/call-signatures.md) Spawn entry: get candidate unit id (on call signatures)<br>[`0x00236140`](../Enemy-Spawning/spawn-record-fields.md) Spawn entry: get script selection (on spawn record fields)<br>[`0x00236670`](../Enemy-Spawning/enemy-respawning.md) Spawn entry: query range reentry pending (on enemy respawning)<br>[`0x002366E0`](../Enemy-Spawning/enemy-respawning.md) Spawn entry: get respawn cooldown ticks (on enemy respawning) |
-| [`0x0031B760`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning) | is also called by | [`0x00236860`](../Enemy-Spawning/spawn-record-fields.md) Spawn entry: reset transient state (on spawn record fields)<br>[`0x00238FC0`](../Enemy-Spawning/enemy-spawning.md) Battle unit: set native lifecycle mode (on enemy spawning)<br>[`0x002391C0`](../Enemy-Spawning/spawn-record-fields.md) Spawn entry: set range retire inhibit tag (on spawn record fields)<br>[`0x002393E0`](../Characters-And-Objects/battle-units.md) Spawn unit: set lane candidate table (on battle units)<br>[`0x00239410`](../Enemy-Spawning/enemy-spawning.md) Spawn entry: set current candidate state (on enemy spawning)<br>[`0x00239710`](../Enemy-Spawning/enemy-respawning.md) Spawn group: configure unit membership and mode (on enemy respawning)<br>[`0x00239840`](../Enemy-Spawning/enemy-spawning.md) Spawn unit: bind entry and mark cap tracked (on enemy spawning)<br>[`0x002398F0`](../Scripts-And-Script-Commands/reward-verbs.md) (on reward verbs)<br>[`0x0023A200`](../Enemy-Spawning/spawn-record-fields.md) Spawn entry: configure fresh lifecycle float mode (on spawn record fields)<br>[`0x0023A2E0`](../Enemy-Spawning/enemy-spawning.md) Spawn unit: set entry map and reset transient entries (on enemy spawning)<br>[`0x0023A3B0`](../Items-Equipment-Shops-And-Licenses/item-list.md) (on item list)<br>[`0x0023A410`](../Enemy-Spawning/spawn-record-fields.md) Spawn unit: finalize spawn entry activation (on spawn record fields) |
+- Save load settings: `0x0026C8C0` calls `0x002EF2B0`; those functions are documented on
+  [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md).
+- Story event quest hunt: `0x0026C8C0` calls `0x00377440`; those functions are documented on
+  [actor managers](../Characters-And-Objects/actor-managers.md).
+- World area: `0x0026C8C0` calls `0x0026DB30`; those functions are documented on
+  [party verbs](../Scripts-And-Script-Commands/party-verbs.md).
+- Combat AI: `0x0031B760` is called by `0x00239040`, `0x003014C0`, `0x00301AD0`, `0x003087E0`, `0x0030F130`; those functions are
+  documented on [battle unit construction](../Characters-And-Objects/battle-unit-construction.md),
+  [spawn record fields](../Enemy-Spawning/spawn-record-fields.md),
+  [glossary](../Engine-Core/glossary.md), [area of effect](../Battle-Actions/area-of-effect.md).
+- Combat AI: and on [enemy ai](../Enemy-AI-And-Gambits/enemy-ai.md).
+- Combat action: `0x0031B760` is called by `0x00303830`, `0x00306010`, `0x0030EC00`; those functions are documented on
+  [action phases](../Battle-Actions/action-phases.md), [action results](../Battle-Actions/action-results.md).
+- Gameplay: `0x0031B760` is called by `0x0030B050`, `0x0030BA30`, `0x0030BFB0`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md),
+  [battle units](../Characters-And-Objects/battle-units.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md).
+- Spawn encounter lifecycle: `0x0031B760` is called by `0x002350C0`, `0x00235360`, `0x002354F0`, `0x002355A0`, `0x00235720`,
+  `0x00235EF0`, `0x00235F50`, `0x00235FB0`, `0x00236030`, `0x00236140`, `0x00236670`, `0x002366E0`; `0x0031B760` is also called by
+  `0x00236860`, `0x00238FC0`, `0x002391C0`, `0x002393E0`, `0x00239410`, `0x00239710`, `0x00239840`, `0x002398F0`, `0x0023A200`,
+  `0x0023A2E0`, `0x0023A3B0`, `0x0023A410`.
+- Spawn encounter lifecycle: `0x002350C0` is documented on [frame update
+  order](../Engine-Core/frame-update-order.md); `0x00235360` is documented on [native
+  limits](../Engine-Core/native-limits.md); `0x002354F0`, `0x002355A0`, `0x00235720`, `0x002393E0`, `0x00239410` and
+  `0x00239840` are documented on [battle units](../Characters-And-Objects/battle-units.md).
+- Spawn encounter lifecycle: `0x00235EF0`, `0x00235F50`, `0x00235FB0`, `0x00236670`, `0x002366E0`, `0x00236860` and `0x00239710` are
+  documented on [enemy respawning](../Enemy-Spawning/enemy-respawning.md); `0x00236140`, `0x002391C0`,
+  `0x0023A200` and `0x0023A2E0` are documented on [spawn record
+  fields](../Enemy-Spawning/spawn-record-fields.md).
+- Spawn encounter lifecycle: `0x00238FC0` is documented on [enemy
+  spawning](../Enemy-Spawning/enemy-spawning.md); `0x002398F0`, `0x0023A3B0` and `0x0023A410` are documented
+  on [battle unit construction](../Characters-And-Objects/battle-unit-construction.md).
 
 </details>

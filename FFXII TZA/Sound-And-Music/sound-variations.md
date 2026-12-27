@@ -262,8 +262,9 @@ trigger `0x007BD240(sound, sequence)` for each candidate it chooses:
 | 5 | It arms the sequence with a start offset and a start delay, which sets its state to 2 and plays nothing. The offset is `+0x500` while the sound's state is 1 or 2 and 0 otherwise; the delay is `+0x51C`. `0x007E7300` returns -1 without arming a sequence that is not in state 1, and the trigger does not test that result. | `0x007E7300`, `0x007BD311`-`0x007BD333`<br>`0x007BD311`-`0x007BD32B`<br>`0x007BD317`<br>`0x007E7307`, `0x007E7309` |
 | 6 | On every exit it sets its sequence argument's vtable word to `0x01CB4D48`; after a bind it returns the bind's result. | `0x007BD342`-`0x007BD34C`, `0x007BD35B` |
 
-The sequence's own update `0x007E7540` counts the delay down and then starts it¹. The delay is
-0, so a sound starts on its sequence's next update.
+The sequence's own update `0x007E7540` counts the delay down and then starts it¹: the update in
+which a delay runs out does not start it yet, the next one does. The delay is 0, so a sound starts on its sequence's
+next update.
 
 <details>
 <summary>Where in the code</summary>
@@ -375,14 +376,16 @@ stop it, all in six-digit banks:
 
 The five takers store a value and set a changed mark: `0x007E8B30` the float `+0x30` and the byte `+0x1ED`, `0x007E8B20`
 the float `+0x68` and `+0x1EE`, `0x007E8AF0` three floats `+0xA0`, `+0xA4` and `+0xA8` and `+0x1EF`, `0x007E8AA0` the byte
-`+0x1AC` and `+0x1F1`, `0x007E8AB0` the float `+0x1A8` and `+0x1F2`, each answering 0¹.
+`+0x1AC` and `+0x1F1`, `0x007E8AB0` the float `+0x1A8` and `+0x1F2`, which the track's update `0x007E8BB0` reads and
+clears¹, each answering 0².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x007E8B30`-`0x007E8B37`, `0x007E8B20`-`0x007E8B27`, `0x007E8AF0`-`0x007E8B0A`, `0x007E8AA0`-`0x007E8AA8`, `0x007E8AB0`-`0x007E8ABA` |
+| ¹ | `0x007E8BF3`-`0x007E8BFA` |
+| ² | `0x007E8B30`-`0x007E8B37`, `0x007E8B20`-`0x007E8B27`, `0x007E8AF0`-`0x007E8B0A`, `0x007E8AA0`-`0x007E8AA8`, `0x007E8AB0`-`0x007E8ABA` |
 
 </details>
 

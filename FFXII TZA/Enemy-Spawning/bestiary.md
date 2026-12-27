@@ -833,7 +833,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002E6090`](bestiary.md) | is called by | [`0x00265B60`](../Characters-And-Objects/actor-record.md) (on actor record) |
+| [`0x002E6090`](bestiary.md) | is called by | [`0x00265B60`](../Party/party-members.md) (on party members) |
 
 **Combat** (explained on [battle units](../Characters-And-Objects/battle-units.md))
 

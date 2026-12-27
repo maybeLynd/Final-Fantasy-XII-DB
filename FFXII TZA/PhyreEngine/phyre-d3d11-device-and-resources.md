@@ -1611,47 +1611,24 @@ is the one after it, and `0x0062D6D0` stores 0 in the `+0x08` of the object it r
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 15 calls with 6 other topics</summary>
+<summary>Show the list</summary>
 
-**Application** (explained on [phyre application](phyre-application.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x005CC930`](phyre-modules.md) (on phyre modules) | is called by | [`0x00799980`](phyre-application.md) (on phyre application) |
-
-**Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md), [startup constants](../Engine-Core/startup-constants.md), [game application](../Engine-Core/game-application.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00181DD0`](../Graphics/effect-drawing.md) (on effect drawing) | is called by | [`0x0022B8C0`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake) |
-| [`0x00184960`](phyre-d3d11-device-and-resources.md) | calls | [`0x001EDE70`](../Menus-And-HUD/map-screens.md) (on map screens)<br>[`0x001EDEF0`](../Engine-Core/startup-constants.md) (on startup constants)<br>[`0x00229EA0`](../Graphics/effect-drawing.md) (on effect drawing) |
-| [`0x00184960`](phyre-d3d11-device-and-resources.md) | is called by | [`0x0022A0B0`](../Saving-Loading-And-Settings/languages.md) (on languages)<br>[`0x0022B7E0`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake) |
-| [`0x005CC930`](phyre-modules.md) (on phyre modules) | is called by | [`0x001E03F0`](../Engine-Core/game-application.md) (on game application) |
-
-**Controls and input** (explained on [phyre application](phyre-application.md), [screen mode and aspect](../Graphics/screen-mode-and-aspect.md), [game application](../Engine-Core/game-application.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x005CC930`](phyre-modules.md) (on phyre modules) | is called by | [`0x00196480`](../Engine-Core/identifier-spaces.md) (on identifier spaces)<br>[`0x0079D920`](phyre-application.md) (on phyre application) |
-| [`0x00615BC0`](phyre-d3d11-device-and-resources.md) | is called by | [`0x0079C140`](phyre-application.md) (on phyre application)<br>[`0x007A05D0`](phyre-d3d11-device-and-resources.md) |
-| [`0x006278B0`](phyre-d3d11-device-and-resources.md) | is called by | [`0x007A05D0`](phyre-d3d11-device-and-resources.md) |
-| [`0x0062AAB0`](phyre-d3d11-device-and-resources.md) | is called by | [`0x0079C140`](phyre-application.md) (on phyre application) |
-
-**Menus and HUD** (explained on [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00181DD0`](../Graphics/effect-drawing.md) (on effect drawing) | is called by | [`0x0024B9B0`](../Graphics/effect-element-runtime.md) (on effect element runtime) |
+- Application: `0x005CC930` is called by `0x00799980`; those functions are documented on
+  [phyre application](phyre-application.md).
+- Core runtime: `0x00181DD0` is called by `0x0022B8C0`; `0x00184960` calls `0x001EDE70`, `0x001EDEF0`, `0x00229EA0`; `0x00184960` is
+  called by `0x0022A0B0`, `0x0022B7E0`; `0x005CC930` is called by `0x001E03F0`.
+- Core runtime: those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [startup constants](../Engine-Core/startup-constants.md),
+  [game application](../Engine-Core/game-application.md).
+- Input: `0x005CC930` is called by `0x00196480`, `0x0079D920`; `0x00615BC0` is called by `0x0079C140`, `0x007A05D0`; `0x006278B0` is
+  called by `0x007A05D0`; `0x0062AAB0` is called by `0x0079C140`; `0x0079D920` and `0x0079C140` are documented on [phyre
+  application](phyre-application.md); `0x007A05D0` is documented on
+  [game application](../Engine-Core/game-application.md).
+- UI: `0x00181DD0` is called by `0x0024B9B0`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
 
 </details>

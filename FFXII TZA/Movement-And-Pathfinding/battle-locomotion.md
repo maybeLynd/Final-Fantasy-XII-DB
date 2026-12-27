@@ -996,19 +996,19 @@ Then:
 - neither: the randomised manoeuvre `0x003343D0`, then `0x0033BAA0` when it starts;
 - with neither bit and no countdown: speed 0, the limiter, and `0x0033BC80`.
 
-`0x0033D660(ctx, a, b)` is the pair clearance: with both radii from `0x00265090` it takes
-`a.+0x1A8 - (ra + rb)`, halved for a party unit `a` and divided by 3 otherwise, and returns 1 when the
-distance to `b` is below `a.+0x1A8` and either unit's definition byte `+0x12` is negative, or
-`0x00334C90` is at most that margin, and the raised segment between them¹ returns 0 or 1, an unsigned test,
-so that its -1 fails².
+`0x0033D660(ctx, a, b)` is the pair clearance: with both radii from `0x00265090` it takes `a.+0x1A8 - (ra + rb)`, halved
+for a party unit `a` and divided by 3 otherwise, and returns 1 when the distance to `b` is below `a.+0x1A8` and either
+unit is an enemy (stats byte `+0x05` 1) whose definition `+0xE68` has bit `0x80` of byte `+0x12` set¹, or `0x00334C90` is at most that margin, and the raised segment between them²
+returns 0 or 1, an unsigned test, so that its -1 fails³.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00318CA0` |
-| ² | `0x0033D843`-`0x0033D846` |
+| ¹ | `0x0033D776`-`0x0033D7D9` |
+| ² | `0x00318CA0` |
+| ³ | `0x0033D843`-`0x0033D846` |
 
 </details>
 
@@ -1937,6 +1937,22 @@ at the unit's larger radius for its mover class `+0x1F4`, `0x00336390`) or, with
 | ¹ | `0x00312E40`-`0x00312E47` |
 | ² | `0x00312E9F` |
 | ³ | `0x00312EBC` |
+
+</details>
+
+`0x003377C0(unit, point)` first looks for other bodies within the unit's first radius of the point, at most 32 of them¹. One of them refuses the point, unless it is the unit itself,
+`0x00314EB0` says the two do not collide, or the unit's mode is 4 and the other's is 1². With
+none left it runs `0x00337700`³. A unit whose body does not pass `0x002EA7F0` skips the search⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0033789D`-`0x003378B2`, `0x003378C5`-`0x003378E6` |
+| ² | `0x00337915`-`0x0033795D` |
+| ³ | `0x0033799E`-`0x003379A4` |
+| ⁴ | `0x00337858`-`0x0033785F` |
 
 </details>
 

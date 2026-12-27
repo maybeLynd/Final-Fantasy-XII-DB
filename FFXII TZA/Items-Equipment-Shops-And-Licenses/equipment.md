@@ -393,9 +393,9 @@ party rows 7-25¹:
 | 2 | It removes all gear with `0x0031A300(seat, 1)`. A seat with no record is skipped. After the nine seats it calls `0x00324380` once. | `0x0030FC2F`<br>`0x0030FC02`<br>`0x0030FC3B` |
 | 3 | It backs up the counts of items `0x0000`-`0x003F` and equipment `0x1000`-`0x11A3` and sets them to 0 ([Inventory](inventory.md); `0x0030FC47`-`0x0030FCEF`); the placeholder rows above `0x11A3` are left alone. The call for `0x1000`, which `0x003008A0` refuses, copies that count but leaves it in place. It returns 1. | `0x003008DD`<br>`0x0030FCE2`<br>`0x0030FCFB` |
 
-`giveback_item_and_equip` `0x387`, through `0x0030FAA0`, adds the counts back, re-equips the five stashed words
-through `0x0031A710`, which tests each again, and clears the count backup¹. It does not clear
-`+0x5A`-`+0x63`.
+`giveback_item_and_equip` `0x387`, through `0x0030FAA0`, adds the counts back, re-equips the five stashed words through
+`0x0031A710`, which tests each again, and clears the count backup¹. No answer is tested, so a
+word that may no longer be worn just stays in the inventory. It does not clear `+0x5A`-`+0x63`.
 
 <details>
 <summary>Where in the code</summary>
@@ -527,70 +527,45 @@ The starting gear of party rows 0-6, set by the record set-up from the party row
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 38 calls with 12 other topics</summary>
+<summary>Show the list</summary>
 
-**Enemy AI and gambits** (explained on [glossary](../Engine-Core/glossary.md), [spawn record fields](../Enemy-Spawning/spawn-record-fields.md), [battle units](../Characters-And-Objects/battle-units.md), [frame update order](../Engine-Core/frame-update-order.md), [enmity](../Enemy-AI-And-Gambits/enmity.md), [gambit screen](../Menus-And-HUD/gambit-screen.md), [item and ability ids](../Engine-Core/item-and-ability-ids.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x00301AD0`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Ai order: evaluate target selector (on enemy order sets)<br>[`0x003215C0`](../Enemy-AI-And-Gambits/enmity.md) Battle enmity: read for combatant id (on enmity)<br>[`0x00321630`](../Enemy-AI-And-Gambits/enmity.md) Battle enmity: get highest relevant (on enmity)<br>[`0x00321770`](../Enemy-AI-And-Gambits/enmity.md) Battle enmity: any above threshold (on enmity)<br>[`0x00321850`](../Enemy-AI-And-Gambits/enmity.md) Battle enmity: write for combatant id (on enmity)<br>[`0x003219D0`](../Enemy-AI-And-Gambits/enmity.md) Battle enmity: propagate to perceiving foes (on enmity)<br>[`0x00321B00`](../Enemy-AI-And-Gambits/enmity.md) Battle enmity: adjust other relevant combatants (on enmity)<br>[`0x00321E40`](../Battle-Actions/weapon-motion-list.md) Battle enmity: clamp and store (on weapon motion list)<br>[`0x00327A10`](../Menus-And-HUD/widgets.md) Gambit config: classify action target pair compatibility (on widgets)<br>[`0x00327CB0`](../Enemy-AI-And-Gambits/gambits.md) Gambit config: load authored preset and rebuild runtime orders (on gambits) |
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x003014C0`](../Enemy-AI-And-Gambits/gambits.md) Ai order: evaluate and resolve action target (on gambits)<br>[`0x00301AD0`](../Enemy-AI-And-Gambits/enemy-order-sets.md) Ai order: evaluate target selector (on enemy order sets)<br>[`0x00305AB0`](../Enemy-AI-And-Gambits/gambits.md) Battle unit: select and commit next action (on gambits) |
-
-**Controls and input** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) |
-
-**Input gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
-
-**Movement and pathfinding** (explained on [status timers](../Status-Effects-And-KO/status-timers.md), [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md), [game over](../World-Areas-And-Travel/game-over.md), [party data](../Party/party-data.md), [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md), [time stop and freeze](../Engine-Core/time-stop-and-freeze.md), [script binding lifecycle](../Scripts-And-Script-Commands/script-binding-lifecycle.md), [navigation mesh and pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0031B860`](../Damage-And-Battle-Formulas/damage-formula.md) Battle stats: find owning battle unit (on damage formula) | is called by | [`0x0033CB10`](../Status-Effects-And-KO/ko-and-game-over.md) (on ko and game over)<br>[`0x0033D890`](../Movement-And-Pathfinding/battle-locomotion.md) (on battle locomotion) |
-| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x0031BAC0`](../Party/party-slots.md) (on party slots)<br>[`0x00326BB0`](../Party/party-data.md) (on party data) |
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x0025B470`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x0026C3E0`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze)<br>[`0x002E28E0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x00310920`](../Party/party-slots.md) (on party slots)<br>[`0x00313670`](../Party/party-slots.md) (on party slots) |
-
-**Scripts and script commands** (explained on [battle unit construction](../Characters-And-Objects/battle-unit-construction.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md), [party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md), [script censuses](../Story-Events-And-Hunts/script-censuses.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00320AB0`](../Engine-Core/subsystem-update-flags.md) (on subsystem update flags) | is called by | [`0x0050FD00`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FD50`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FDD0`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FE20`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FE80`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FED0`](../Damage-And-Battle-Formulas/stats.md) (on stats)<br>[`0x0050FF20`](../Characters-And-Objects/battle-unit-construction.md) (on battle unit construction) |
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00344740`](../Scripts-And-Script-Commands/battle-verbs.md) (on battle verbs)<br>[`0x00352FA0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x003537D0`](../Battle-Actions/weapon-motion-list.md) (on weapon motion list)<br>[`0x00355680`](../Story-Events-And-Hunts/script-censuses.md) (on script censuses) |
-
-**Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md), [enemy respawning](../Enemy-Spawning/enemy-respawning.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) | calls | [`0x00229ED0`](../Saving-Loading-And-Settings/game-settings.md) (on game settings)<br>[`0x0032A160`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) |
-
-**Saving, loading and settings** (explained on [item and ability ids](../Engine-Core/item-and-ability-ids.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00237DF0`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) | is called by | [`0x00238A80`](bazaar.md) (on bazaar) |
+- Combat AI: `0x00322C50` is called by `0x00301AD0`, `0x003215C0`, `0x00321630`, `0x00321770`, `0x00321850`, `0x003219D0`,
+  `0x00321B00`, `0x00321E40`, `0x00327A10`, `0x00327CB0`; `0x00377C20` is called by `0x003014C0`, `0x00301AD0`, `0x00305AB0`.
+- Combat AI: those functions are documented on [glossary](../Engine-Core/glossary.md),
+  [spawn record fields](../Enemy-Spawning/spawn-record-fields.md),
+  [battle units](../Characters-And-Objects/battle-units.md),
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [enmity](../Enemy-AI-And-Gambits/enmity.md).
+- Combat AI: and on [gambit screen](../Menus-And-HUD/gambit-screen.md),
+  [item and ability ids](../Engine-Core/item-and-ability-ids.md),
+  [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md).
+- Input: `0x00377C20` is called by `0x00253C70`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- Input gameplay: `0x00377C20` is called by `0x00313A00`; those functions are documented on
+  [force fight mode](../Engine-Core/force-fight-mode.md).
+- Movement: `0x0031B860` is called by `0x0033CB10`, `0x0033D890`; `0x00322C50` is called by `0x0031BAC0`, `0x00326BB0`; `0x00377C20`
+  is called by `0x0025B470`, `0x0026C3E0`, `0x002E28E0`, `0x00310920`, `0x00313670`.
+- Movement: those functions are documented on [status timers](../Status-Effects-And-KO/status-timers.md),
+  [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md),
+  [game over](../World-Areas-And-Travel/game-over.md), [party data](../Party/party-data.md).
+- Movement: and on [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md),
+  [time stop and freeze](../Engine-Core/time-stop-and-freeze.md),
+  [script binding lifecycle](../Scripts-And-Script-Commands/script-binding-lifecycle.md); and on
+  [navigation mesh and pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md).
+- Script VM: `0x00320AB0` is called by `0x0050FD00`, `0x0050FD50`, `0x0050FDD0`, `0x0050FE20`, `0x0050FE80`, `0x0050FED0`,
+  `0x0050FF20`; `0x00377C20` is called by `0x00344740`, `0x00352FA0`, `0x003537D0`, `0x00355680`; `0x0050FF20` is documented on
+  [battle unit construction](../Characters-And-Objects/battle-unit-construction.md); `0x00344740` is documented on [battle
+  verbs](../Scripts-And-Script-Commands/battle-verbs.md).
+- Script VM: `0x00352FA0` is documented on [party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md);
+  `0x00355680` is documented on [script censuses](../Story-Events-And-Hunts/script-censuses.md).
+- Core runtime: `0x00237DF0` calls `0x00229ED0`, `0x0032A160`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [enemy respawning](../Enemy-Spawning/enemy-respawning.md).
+- Save load settings: `0x00237DF0` is called by `0x00238A80`; those functions are documented on
+  [item and ability ids](../Engine-Core/item-and-ability-ids.md).
 
 </details>
 

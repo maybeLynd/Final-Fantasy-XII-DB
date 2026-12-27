@@ -27,7 +27,7 @@ nothing; the items a new party holds come from the first-join lists of the
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | it resets the party block with `0x002370C0` ([Party data](party-data.md)); |   |
-| 2 | for each row, while the row number is below the table's count, it calls `0x00300BA0(+0x00, +0x02, 0)`, which is `0x003008A0(id, count, 1, 1, 0)`, the inventory change of [Inventory](../Items-Equipment-Shops-And-Licenses/inventory.md); |   |
+| 2 | for each row, while the row number is below the table's count, it calls `0x00300BA0(+0x00, +0x02, 0)`, which is `0x003008A0(id, count, 1, 1, 0)`, the inventory change of [Inventory](../Items-Equipment-Shops-And-Licenses/inventory.md), with `absolute` 1: the count is set, not added to, so of two rows with the same id the later one holds. The answer is not tested; | `0x0023AFFF`-`0x0023B006` |
 | 3 | `0x003008A0` returns -1 at once for id `0xFFFF`; | `0x003008C0`-`0x003008C5` |
 | 4 | row `i` is at `0x0020E600(table +0x0C) + i × table +0x08`; with no table bound at `0x02EBF048` the loop ends at once and nothing is added. The reader returns 1. | `0x0023AF89`-`0x0023AFB3`<br>`0x0023AF77`-`0x0023AF83`<br>`0x0023B00B` |
 
@@ -52,7 +52,7 @@ The rows are the `st2e` table at `battle_pack.bin` entry `+0xAC`: 32 rows of 4 b
 | Offset | Type | Field | Read by | Meaning |
 |---|---|---|---|---|
 | `+0x00` | `u16` | id | `0x0023AF50` | an inventory id; `0xFFFF` on every row |
-| `+0x02` | `u16` | count | `0x0023AF50` | the count to add; 0 on every row |
+| `+0x02` | `u16` | count | `0x0023AF50` | the count to set; 0 on every row |
 
 The table is loaded only by `0x0023AF50` and the loader `0x00236C30`¹.
 
@@ -77,7 +77,7 @@ The table is loaded only by `0x0023AF50` and the loader `0x00236C30`¹.
 | `row` | the row |
 | `id`, `count` | `+0x00` and `+0x02` |
 | `name` | the id's shipped name; empty for `0xFFFF` |
-| `explanation` | what the row adds |
+| `explanation` | what the row gives |
 
 ## Related
 

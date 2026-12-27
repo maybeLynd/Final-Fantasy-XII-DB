@@ -98,8 +98,8 @@ reference = 0x3000000 + entry        the argument 0x002E9A60 receives
 ```
 
 All 25,316 model arguments in the `us` scripts have this form, and each entry is below its table's count. The calls
-come from the instruction stream. The argument text and the blocks come from the decompiled listing of the same file.
-In every function the two list the same verbs and the same constants of `0x1000000` and above, in the same order.
+come from the instruction stream. The argument text and the blocks come from the script listing of the same file.
+Every function has the same verbs in both, and the same constants of `0x1000000` and above, in the same order.
 
 | Verb | Calls | Model argument | Resolved at |
 |---|---|---|---|

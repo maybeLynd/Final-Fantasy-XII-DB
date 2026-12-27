@@ -248,6 +248,20 @@ enemy side or the new order repeats them ([Action commit](action-commit.md)). Ph
 progress `+0x768` to `+0x770` under the same condition and zeroes `+0x770`, so the kept charge is used
 once.
 
+Phase 4 tests the charge before it adds the frame's step, so the call that fills the charge still waits¹. The counter `+0x75C` that times orders and actions out is stepped
+after the phase, on the new charge², so it starts on that call. It goes on counting while a
+charged unit is out of reach.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00304CDD`-`0x00304D12`, `0x00304D2E`-`0x00304D54` |
+| ² | `0x00307C17`-`0x00307C35` |
+
+</details>
+
 ### Showing one action at a time
 
 `0x00313DB0`, run every frame from `0x00234520`, keeps one shown unit at `0x02089350`. With no unit shown, it pops ids from

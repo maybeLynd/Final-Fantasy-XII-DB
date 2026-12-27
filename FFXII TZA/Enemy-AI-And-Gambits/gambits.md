@@ -380,6 +380,19 @@ the stats byte `+0x04`².
 
 </details>
 
+The loop goes over all twelve lines and does not read the set's own slot count `+0x32`¹. When
+a slot is lost, `0x003279B0` lowers only that count, so a line that was on and filled there stays in the set and is
+still built into an order. The gambit menu does not show it, and `0x00569F90` writes back only the shown lines.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00327E1A`, `0x00327F47` |
+
+</details>
+
 ### The three sets and the presets
 
 `0x00326030(state, k)` resets member `k`'s selected set to 0 and copies the 52-byte gambit block at stats

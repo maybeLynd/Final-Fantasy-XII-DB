@@ -238,8 +238,8 @@ signed byte `+0x57`¹:
 | `0x00236670()` | `0x0050FC90` | flag bit `0x1` of the unit's own entry (retired, awaiting re-entry) when bit `0x2` is set and bit `0x4` clear, else -1 |
 
 The elapsed seconds come back as a signed int, so the script's own test is signed. The shipped zone
-scripts compare the two verbs with a strict greater-than (every `btlAtelGetRespawnTime` call in the
-corpus is `btlAtelGetElapseTime(i) > btlAtelGetRespawnTime(i)`), so a cooldown of N seconds
+scripts compare the two verbs with a strict greater-than (every `btlAtelGetRespawnTime` call in them is
+`btlAtelGetElapseTime(i) > btlAtelGetRespawnTime(i)`), so a cooldown of N seconds
 passes at the first second where `floor(counter / fps) - stamp > N`, one second later than N.
 
 The automatic spawn selector `0x00235720` ([enemy spawning](enemy-spawning.md)) reads the fields

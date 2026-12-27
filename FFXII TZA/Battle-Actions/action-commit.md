@@ -68,7 +68,7 @@ call sites in four functions: action selection `0x00305AB0`¹, the AI order step
 | 5 | `+0x770` is kept when the unit is on the enemy side (stats `+0x05` = 1), or on the party side with an id equal to `+0x744` and a handle equal to `+0x740`; otherwise it is zeroed. | `0x0030F832`-`0x0030F85F` |
 | 6 | When bit `0x2` of the command word `+0x6B0` is set it is cleared, and the stats-record list gets one entry: `+0x6B9` = the byte at `0x022C1DB8 + 12 * [unit+0xEA9]`, `+0x6B6` = 1. | `0x0030F865`-`0x0030F894` |
 | 7 | `+0x24` holds the handle of the unit's group leader (see [the battle unit field map](../Characters-And-Objects/battle-unit-fields.md)); a unit is its group's leader when its own id `+0x08` equals it, and a group is the units sharing that handle. When the unit is not its group's leader, `+0x750` is zeroed. | `0x0030F89B`-`0x0030F8A3` |
-| 8 | For a resolved target and an id up to `0x21E`:<br>• **Hostile target** (`0x0030AB40(unit, target, 0)` above 1, see [Area of effect](area-of-effect.md)): `+0x754` = the handle. If the unit is its group's leader, every slot unit that has a stats record, is not KO, Stone or X-Zone (unless `0x00377C20()` is non-zero) and has the same group-leader handle `+0x24` gets `+0x754` = the handle, and the leader's `+0x750` = the handle.<br>• **Any target**, unless unit bit `0x400000` is set: with `bit = 1 << [unit+0xEA9]`, if the target's mask `+0xEA4` does not have it, the target's count `+0xEA8` goes up by 1, the bit is set, and `0x00313B30(unit, target, 1)` reports it. | `0x0030F8A9`-`0x0030F8B6`<br>`0x0030F8BC`-`0x0030F931`<br>`0x0030F937`-`0x0030F975` |
+| 8 | For a resolved target and an id up to `0x21E`:<br>• **Hostile target** (`0x0030AB40(unit, target, 0)` above 1, see [Area of effect](area-of-effect.md)): `+0x754` = the handle. If the unit is its group's leader, every slot unit, in play or not, that has a stats record, is not KO, Stone or X-Zone (unless `0x00377C20()` is non-zero) and has the same group-leader handle `+0x24` gets `+0x754` = the handle, and the leader's `+0x750` = the handle.<br>• **Any target**, unless unit bit `0x400000` is set: with `bit = 1 << [unit+0xEA9]`, if the target's mask `+0xEA4` does not have it, the target's count `+0xEA8` goes up by 1, the bit is set, and `0x00313B30(unit, target, 1)` reports it. | `0x0030F8A9`-`0x0030F8B6`<br>`0x0030F8BC`-`0x0030F931`<br>`0x0030F937`-`0x0030F975` |
 | 9 | It returns 1. | `0x0030F97A` |
 
 ### Release
@@ -90,6 +90,20 @@ fields are zeroed when a unit is reset for reuse⁵ and by `0x00322050` and `0x0
 | ³ | `0x0031079F`-`0x003107FE` |
 | ⁴ | `0x0030100D` |
 | ⁵ | `0x00236AD8`-`0x00236ADF` |
+
+</details>
+
+With bit `0x400000` set, during the automatic engage attack, the unit's bit and the count stay on the earlier target.
+The commit of that attack did not count the unit on the new target either, and `0x00308270` gives the saved action back
+only after the release has passed¹, so when `0x003105D0` ends such an attack it also ends the
+saved action and the earlier target still counts the unit.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003107BC`-`0x00310806` |
 
 </details>
 

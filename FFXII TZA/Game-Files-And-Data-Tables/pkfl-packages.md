@@ -545,52 +545,33 @@ verbs with the same arguments. The four directory tables are reached only by the
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 21 calls with 8 other topics</summary>
+<summary>Show the list</summary>
 
-**Sound and music** (explained on [actor record](../Characters-And-Objects/actor-record.md), [file requests and the read queue](file-requests-and-the-read-queue.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003DEC90`](../Characters-And-Objects/actor-record.md) (on actor record) | calls | [`0x002DEB40`](../Sound-And-Music/map-sounds.md) (on map sounds)<br>[`0x002DF050`](../Sound-And-Music/map-sounds.md) (on map sounds) |
-| [`0x003E9C10`](../Sound-And-Music/voices.md) (on voices) | calls | [`0x002DF660`](../Sound-And-Music/audio-manager.md) (on audio manager) |
-
-**Controls and input** (explained on [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00267310`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x002E09A0`](../Menus-And-HUD/menus.md) (on menus) |
-
-**Movement and pathfinding** (explained on [battle units](../Characters-And-Objects/battle-units.md), [spawn record fields](../Enemy-Spawning/spawn-record-fields.md), [navigation mesh and pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md), [enemy spawning](../Enemy-Spawning/enemy-spawning.md), [movement bodies and separation](../Movement-And-Pathfinding/movement-bodies-and-separation.md), [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md), [party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md), [facing and steering](../Movement-And-Pathfinding/facing-and-steering.md), [time stop and freeze](../Engine-Core/time-stop-and-freeze.md), [script binding lifecycle](../Scripts-And-Script-Commands/script-binding-lifecycle.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00263F40`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00300310`](../Enemy-Spawning/spawn-record-fields.md) Battle unit: publish locomotion position (on spawn record fields)<br>[`0x003003F0`](../Enemy-Spawning/spawn-record-fields.md) Battle unit: publish locomotion position and facing (on spawn record fields)<br>[`0x00310920`](../Party/party-slots.md) (on party slots)<br>[`0x00311F70`](../Enemy-Spawning/spawn-record-fields.md) (on spawn record fields)<br>[`0x0033FFC0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x00345430`](../Scripts-And-Script-Commands/verb-table.md) (on verb table)<br>[`0x00349680`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x0037D000`](../Party/party-slots.md) (on party slots)<br>[`0x003B7B00`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x003B7D80`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x003B7F40`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x00505240`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
-| [`0x00267310`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x002E45E0`](../Movement-And-Pathfinding/facing-and-steering.md) Movement: update steering toward target (on facing and steering)<br>[`0x002E5750`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering) |
-| [`0x002EB0D0`](../Damage-And-Battle-Formulas/hp-and-ko.md) (on hp and ko) | is called by | [`0x002E28E0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation) |
-
-**Party** (explained on [party control modes](../Engine-Core/party-control-modes.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00263F40`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00304180`](../Engine-Core/party-control-modes.md) (on party control modes) |
-
-**Saving, loading and settings** (explained on [file requests and the read queue](file-requests-and-the-read-queue.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x002EF300`](../Saving-Loading-And-Settings/save-file-format.md) (on save file format) |
+- Audio: `0x003DEC90` calls `0x002DEB40`, `0x002DF050`; `0x003E9C10` calls `0x002DF660`; those functions are documented on
+  [actor record](../Characters-And-Objects/actor-record.md),
+  [file requests and the read queue](file-requests-and-the-read-queue.md).
+- Input: `0x00267310` is called by `0x002E09A0`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Movement: `0x00263F40` is called by `0x00300310`, `0x003003F0`, `0x00310920`, `0x00311F70`, `0x0033FFC0`, `0x00345430`,
+  `0x00349680`, `0x0037D000`, `0x003B7B00`, `0x003B7D80`, `0x003B7F40`, `0x00505240`; `0x00267310` is called by `0x002E45E0`,
+  `0x002E5750`; `0x002EB0D0` is called by `0x002E28E0`; `0x00300310` and `0x00311F70` are documented on [battle
+  units](../Characters-And-Objects/battle-units.md).
+- Movement: `0x003003F0` is documented on [spawn record fields](../Enemy-Spawning/spawn-record-fields.md);
+  `0x00310920` and `0x0037D000` are documented on [navigation mesh and
+  pathfinding](../Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md); `0x00345430` is documented on [verb
+  table](../Scripts-And-Script-Commands/verb-table.md).
+- Movement: `0x00349680` and `0x002E28E0` are documented on [movement bodies and
+  separation](../Movement-And-Pathfinding/movement-bodies-and-separation.md); `0x003B7B00`, `0x003B7D80`, `0x003B7F40` and
+  `0x00505240` are documented on
+  [party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md).
+- Movement: `0x002E45E0` and `0x002E5750` are documented on [facing and
+  steering](../Movement-And-Pathfinding/facing-and-steering.md).
+- Party: `0x00263F40` is called by `0x00304180`; those functions are documented on
+  [party control modes](../Engine-Core/party-control-modes.md).
+- Save load settings: `0x0032E620` is called by `0x002EF300`; those functions are documented on
+  [file requests and the read queue](file-requests-and-the-read-queue.md).
 
 </details>

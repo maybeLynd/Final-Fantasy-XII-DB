@@ -205,6 +205,21 @@ file request, `+0x1C` state, `+0x20` flags, `+0x28` buffer. Only one load runs a
 
 </details>
 
+`0x003B2510(id)` turns an entry's state into the file status that `0x0024DE70` answers for these ids: 0 for no entry or
+state 0, 1 for states 1 to 4, 2 for state 5 and 5 for state 7¹. For state 6 it looks at the
+instance `+0x10`: 0 when there is none, 1 while bit `0x100` of its `+0x378` is clear, and otherwise by its byte
+`+0x370`: 4 for 0, 4, 5 and 6, 3 for 1, 2 and 7, 5 for 3, and 1 above 7².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B2520`-`0x003B255A` |
+| ² | `0x003B2560`-`0x003B2594` |
+
+</details>
+
 `0x003B2830(id, n)`, for `n` of 1 to 10, calls `0x0024FE70(instance, n)` for the entry's instance and, when that answers
 non-zero, puts `n` in the low nibble of its word `+0x378`. `0x003B27A0(id, n)`, for `n` of 0 to 10, makes the instance
 current and passes its `+0x130` block to `0x003339C0` with `n`.
@@ -247,6 +262,20 @@ the context, the state, the buffer and flag bits `0x1` and `0x2`. When another e
 state 5 or 6, the new entry takes that entry's context and starts in state 5;
 otherwise `0x003B2310` starts the read, and a refused read clears the entry and returns 0.
 
+The search for another entry compares the number as it was asked for with the number the entry holds now, and state 1
+has already mapped that one. So `0x1005` does not share with an entry whose number has become `0x205`, and the same
+file is loaded twice. A release looks for another owner in the same way, by number and state 5 or 6 and never by the
+context's address¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B2721`-`0x003B2748` |
+
+</details>
+
 `0x003B1BA0(owner, targets, count, id, n)` plays an entry. With `n` 0 it needs state 5: it makes a
 kind-7 instance on the entry's context¹, records it at `+0x10`, sets state 6 and copies
 flag bit `0x2` into the instance's hold bit `0x40` of `+0x368`. With `n` non-zero it needs state 5 or
@@ -267,8 +296,8 @@ later and only passes `n` to `0x0024FE70` for the existing instance, putting `n`
 | State | Release |
 |---:|---|
 | 1 | the id and state are cleared and the entry removed |
-| 2 | the read is cancelled (`0x0032E590`) and the entry goes to state 4 while the request is still queued (`0x0032E4D0`) or `0x0032E520(1)` holds; otherwise as state 3 |
-| 3 | `0x003B21E0` clears the entry, the load-running flag `0x02EBEBE4` drops, and the entry is removed |
+| 2 | the read is cancelled (`0x0032E590`) and the entry goes to state 4 when the request is still queued (`0x0032E4D0`) or `0x0032E520(1)` holds (`0x003B1972`-`0x003B19A2`); otherwise as state 3 |
+| 3 | `0x003B21E0` clears the entry's id and state unless its request is still active; whatever it answers, the load-running flag `0x02EBEBE4` drops and the entry is removed (`0x003B198A`-`0x003B19D6`) |
 | 5 | the context is freed (`0x0024F410`) unless another entry for the file in state 5 or 6 holds it (`0x003B2710`); then as state 1 |
 | 6 | the instance goes to the free list and the entry to state 7 |
 | 4, 7 | nothing |
@@ -457,231 +486,147 @@ names them. The addresses taken in the block that holds `0x020968C8` (`0x0209681
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 201 calls with 41 other topics</summary>
+<summary>Show the list</summary>
 
-**Characters and objects** (explained on [debug menu](../Engine-Core/debug-menu.md), [frame update order](../Engine-Core/frame-update-order.md), [battle unit construction](../Characters-And-Objects/battle-unit-construction.md), [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [force fight mode](../Engine-Core/force-fight-mode.md), [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md), [party control modes](../Engine-Core/party-control-modes.md), [native commands](../Scripts-And-Script-Commands/native-commands.md), [ko and game over](../Status-Effects-And-KO/ko-and-game-over.md), [battle units](../Characters-And-Objects/battle-units.md), [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md), [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0024B6F0`](effect-file-loading.md) | calls | [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes)<br>[`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
-| [`0x0024C870`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x0026A3A0`](../Characters-And-Objects/battle-units.md) (on battle units)<br>[`0x0026A430`](effect-file-loading.md)<br>[`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
-| [`0x0024D9C0`](effect-file-loading.md) | is called by | [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-| [`0x0024E910`](effect-lifecycle.md) (on effect lifecycle) | is called by | [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-| [`0x0024F9B0`](effect-file-loading.md) | calls | [`0x0026A430`](effect-file-loading.md)<br>[`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
-| [`0x0026A430`](effect-file-loading.md) | is called by | [`0x00238BF0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) Battle unit: refresh actor runtime from definition (on movement bodies and separation) |
-| [`0x0026AF80`](effect-file-loading.md) | is called by | [`0x0037B4D0`](../Characters-And-Objects/actor-record-fields.md) (on actor record fields) |
-| [`0x00300E40`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle unit: teardown and despawn (on equipping an item) | calls | [`0x0023A570`](../Characters-And-Objects/battle-unit-construction.md) Battle unit: apply unit definition (on battle unit construction)<br>[`0x0025AB30`](../Characters-And-Objects/actor-model-rebuild.md) (on actor model rebuild)<br>[`0x002697E0`](effect-file-loading.md)<br>[`0x00300FC0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) (on movement bodies and separation)<br>[`0x00322050`](../Characters-And-Objects/battle-unit-construction.md) (on battle unit construction) |
-| [`0x00300E40`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle unit: teardown and despawn (on equipping an item) | is called by | [`0x00233EA0`](../World-Areas-And-Travel/game-over.md) (on game over)<br>[`0x00233F70`](../Enemy-Spawning/enemy-respawning.md) Battle unit: update lifecycle and combat frame (on enemy respawning)<br>[`0x002348E0`](../Enemy-AI-And-Gambits/enmity.md) (on enmity)<br>[`0x003266C0`](../Party/party-slots.md) Battle group: refresh four actor definitions (on party slots) |
-| [`0x00301140`](effect-file-loading.md) Battle unit: recover from terminal status set if clear | calls | [`0x00238BF0`](../Movement-And-Pathfinding/movement-bodies-and-separation.md) Battle unit: refresh actor runtime from definition (on movement bodies and separation) |
-| [`0x0030CA50`](effect-file-loading.md) | is called by | [`0x00233F70`](../Enemy-Spawning/enemy-respawning.md) Battle unit: update lifecycle and combat frame (on enemy respawning) |
-| [`0x00319E30`](effect-file-loading.md) | is called by | [`0x00300E40`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle unit: teardown and despawn (on equipping an item) |
-| [`0x00319E40`](effect-file-loading.md) | calls | [`0x00263E30`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor work: get battle unit raw (on character se tables chse) |
-| [`0x0032E400`](effect-file-list.md) (on effect file list) | is called by | [`0x0032FCA0`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin manager resource set load (on ebp script container)<br>[`0x00330310`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin primary payload load (on ebp script container)<br>[`0x003306E0`](../EBP-Script-Files/atel-debug-companions.md) (on atel debug companions) |
-| [`0x0032E520`](effect-file-loading.md) | is called by | [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-| [`0x0032E620`](effect-file-list.md) (on effect file list) | is called by | [`0x0032FCA0`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin manager resource set load (on ebp script container)<br>[`0x00330310`](../EBP-Script-Files/ebp-script-container.md) Actor resource: begin primary payload load (on ebp script container) |
-| [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x00263FF0`](effect-anchors-and-targets.md) (on effect anchors and targets) |
-| [`0x0036DF30`](effect-file-loading.md) | is called by | [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-| [`0x003ACA90`](effect-drawing.md) (on effect drawing) | is called by | [`0x002628B0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) |
-| [`0x003B8670`](effect-file-loading.md) | calls | [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes)<br>[`0x0026A430`](effect-file-loading.md)<br>[`0x002EB740`](character-effects.md) (on character effects)<br>[`0x003588B0`](../Characters-And-Objects/actor-record.md) Actor handle: resolve registry entry by packed id (on actor record) |
-
-**Sound and music** (explained on [effect element runtime](effect-element-runtime.md), [voices](../Sound-And-Music/voices.md), [game over](../World-Areas-And-Travel/game-over.md), [force fight mode](../Engine-Core/force-fight-mode.md), [time stop and freeze](../Engine-Core/time-stop-and-freeze.md), [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md), [frame update order](../Engine-Core/frame-update-order.md), [effect anchors and targets](effect-anchors-and-targets.md), [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md), [character effects](character-effects.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00258D70`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x003D7DC0`](../Sound-And-Music/sound-banks.md) (on sound banks) |
-| [`0x002DEBB0`](effect-file-list.md) (on effect file list) | is called by | [`0x003E9B10`](../Sound-And-Music/voices.md) (on voices)<br>[`0x003E9C10`](../Sound-And-Music/voices.md) (on voices)<br>[`0x003EA430`](effect-file-list.md) (on effect file list)<br>[`0x003EA540`](effect-file-list.md) (on effect file list) |
-| [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x002DF060`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x002DF0F0`](../Sound-And-Music/sound-effects.md) (on sound effects)<br>[`0x002DF370`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00360D70`](../Sound-And-Music/music-table.md) (on music table)<br>[`0x00362850`](../Sound-And-Music/spatial-sound.md) (on spatial sound)<br>[`0x003633B0`](effect-file-loading.md)<br>[`0x003636A0`](../Sound-And-Music/map-sounds.md) (on map sounds)<br>[`0x00363750`](../Sound-And-Music/map-sounds.md) (on map sounds)<br>[`0x00363E40`](../Sound-And-Music/map-sounds.md) (on map sounds) |
-| [`0x003A6D90`](effect-file-loading.md) | is called by | [`0x003B99D0`](effect-anchors-and-targets.md) (on effect anchors and targets) |
-| [`0x003B8670`](effect-file-loading.md) | calls | [`0x002DF660`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x003B3EA0`](character-effects.md) (on character effects)<br>[`0x003B99D0`](effect-anchors-and-targets.md) (on effect anchors and targets) |
-
-**Battle actions** (explained on [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md), [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md), [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0024F410`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) | is called by | [`0x002FC3C0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x0026A430`](effect-file-loading.md) | is called by | [`0x00325260`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle action timeline event (on ko and game over) |
-| [`0x00300E40`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle unit: teardown and despawn (on equipping an item) | calls | [`0x003105D0`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle unit: cancel and reset current action (on equipping an item) |
-| [`0x00301140`](effect-file-loading.md) Battle unit: recover from terminal status set if clear | calls | [`0x003105D0`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle unit: cancel and reset current action (on equipping an item) |
-| [`0x0030CA50`](effect-file-loading.md) | is called by | [`0x00325260`](../Status-Effects-And-KO/ko-and-game-over.md) Battle unit: handle action timeline event (on ko and game over) |
-| [`0x00319E40`](effect-file-loading.md) | calls | [`0x0030CA50`](effect-file-loading.md) |
-| [`0x0032E4D0`](effect-file-loading.md) | is called by | [`0x002FC3C0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x0032E520`](effect-file-loading.md) | is called by | [`0x002FC3C0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x0032E590`](effect-file-loading.md) | is called by | [`0x002FC3C0`](effect-element-runtime.md) (on effect element runtime) |
-
-**Engine core** (explained on [frame update order](../Engine-Core/frame-update-order.md), [force fight mode](../Engine-Core/force-fight-mode.md), [game over](../World-Areas-And-Travel/game-over.md), [startup constants](../Engine-Core/startup-constants.md), [global state accessors](../Engine-Core/global-state-accessors.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00258D70`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x00229EA0`](effect-drawing.md) (on effect drawing) |
-| [`0x00258D70`](effect-element-runtime.md) (on effect element runtime) | is called by | [`0x0022A770`](../Engine-Core/frame-update-order.md) (on frame update order) |
-| [`0x00301140`](effect-file-loading.md) Battle unit: recover from terminal status set if clear | calls | [`0x0032A150`](../Battle-Actions/battle-message-list.md) (on battle message list) |
-| [`0x0032E520`](effect-file-loading.md) | is called by | [`0x0022B6E0`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar)<br>[`0x0022B7E0`](graphics-thread-handshake.md) (on graphics thread handshake) |
-| [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x00229EE0`](effect-lifecycle.md) (on effect lifecycle)<br>[`0x00229EF0`](effect-file-loading.md) |
-| [`0x003B1BA0`](effect-file-loading.md) | calls | [`0x00229E40`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences) |
-| [`0x003B8670`](effect-file-loading.md) | calls | [`0x001EDDA0`](effect-element-runtime.md) (on effect element runtime) |
-
-**Gameplay** (explained on [enemy spawning](../Enemy-Spawning/enemy-spawning.md))
-
-Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00301140`](effect-file-loading.md) Battle unit: recover from terminal status set if clear | calls | [`0x003299B0`](../Damage-And-Battle-Formulas/hp-and-ko.md) Battle unit: dispatch actor presentation event (on hp and ko) |
-
-**Controls and input** (explained on [as7 menu graphics](../Game-Files-And-Data-Tables/as7-menu-graphics.md), [startup constants](../Engine-Core/startup-constants.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0032E4D0`](effect-file-loading.md) | is called by | [`0x00291D90`](../Game-Files-And-Data-Tables/as7-menu-graphics.md) (on as7 menu graphics) |
-| [`0x0032E620`](effect-file-list.md) (on effect file list) | is called by | [`0x00291C80`](effect-file-list.md) (on effect file list) |
-
-**Movement and pathfinding** (explained on [party control modes](../Engine-Core/party-control-modes.md), [heading speed to position delta](../Movement-And-Pathfinding/heading-speed-to-position-delta.md), [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md), [facing and steering](../Movement-And-Pathfinding/facing-and-steering.md), [effect anchors and targets](effect-anchors-and-targets.md), [actor record fields](../Characters-And-Objects/actor-record-fields.md), [ebp position entries](../EBP-Script-Files/ebp-position-entries.md), [verb table](../Scripts-And-Script-Commands/verb-table.md), [animation driven movement](../Movement-And-Pathfinding/animation-driven-movement.md), [frame update order](../Engine-Core/frame-update-order.md), [time stop and freeze](../Engine-Core/time-stop-and-freeze.md), [enemy spawning](../Enemy-Spawning/enemy-spawning.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0024B6F0`](effect-file-loading.md) | calls | [`0x00265200`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) |
-| [`0x0024C870`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0026AF80`](effect-file-loading.md)<br>[`0x0026B5A0`](effect-file-loading.md) |
-| [`0x0024C870`](effect-element-runtime.md) (on effect element runtime) | is called by | [`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x0024F9B0`](effect-file-loading.md) | calls | [`0x0026AF80`](effect-file-loading.md)<br>[`0x0026B5A0`](effect-file-loading.md) |
-| [`0x0026A430`](effect-file-loading.md) | is called by | [`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024C870`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024F9B0`](effect-file-loading.md) |
-| [`0x0026AF80`](effect-file-loading.md) | calls | [`0x0026AFE0`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering)<br>[`0x002E4A10`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering) |
-| [`0x0026AF80`](effect-file-loading.md) | is called by | [`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024C870`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024F9B0`](effect-file-loading.md)<br>[`0x0034A940`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x0034EBC0`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x00350510`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x00377560`](../Scripts-And-Script-Commands/verb-table.md) (on verb table) |
-| [`0x0026B5A0`](effect-file-loading.md) | calls | [`0x0026B6A0`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering) |
-| [`0x0026B5A0`](effect-file-loading.md) | is called by | [`0x0023A070`](../Movement-And-Pathfinding/heading-speed-to-position-delta.md) Battle unit: apply movement intent to world actor (on heading speed to position delta)<br>[`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024C870`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024F9B0`](effect-file-loading.md)<br>[`0x002E5750`](../Movement-And-Pathfinding/facing-and-steering.md) (on facing and steering)<br>[`0x0050DF00`](effect-file-loading.md) |
-| [`0x00301140`](effect-file-loading.md) Battle unit: recover from terminal status set if clear | calls | [`0x00311F70`](../Enemy-Spawning/spawn-record-fields.md) (on spawn record fields) |
-| [`0x003A6D90`](effect-file-loading.md) | is called by | [`0x0024B6F0`](effect-file-loading.md)<br>[`0x0024C870`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024F9B0`](effect-file-loading.md) |
-| [`0x003B8670`](effect-file-loading.md) | calls | [`0x0024B6F0`](effect-file-loading.md)<br>[`0x0024C6B0`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024C870`](effect-element-runtime.md) (on effect element runtime)<br>[`0x0024F9B0`](effect-file-loading.md)<br>[`0x00265200`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes)<br>[`0x0026AF80`](effect-file-loading.md)<br>[`0x0026B5A0`](effect-file-loading.md) |
-
-**Party** (explained on [movement bodies and separation](../Movement-And-Pathfinding/movement-bodies-and-separation.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0026B5A0`](effect-file-loading.md) | is called by | [`0x00358CB0`](../Movement-And-Pathfinding/player-movement.md) (on player movement) |
-
-**Game files and data tables** (explained on [resource lifecycle](../Game-Files-And-Data-Tables/resource-lifecycle.md), [debug menu](../Engine-Core/debug-menu.md), [startup constants](../Engine-Core/startup-constants.md), [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md), [battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md), [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md), [authored data tables](../Game-Files-And-Data-Tables/authored-data-tables.md), [frame update order](../Engine-Core/frame-update-order.md), [ard area battle data](../Game-Files-And-Data-Tables/ard-area-battle-data.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0024F410`](../Game-Files-And-Data-Tables/resource-ownership-and-disposal.md) (on resource ownership and disposal) | is called by | [`0x003B37E0`](character-effects.md) (on character effects) |
-| [`0x002FC4A0`](effect-file-loading.md) | calls | [`0x002DF980`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
-| [`0x002FC860`](effect-file-list.md) (on effect file list) | calls | [`0x0032E400`](effect-file-list.md) (on effect file list)<br>[`0x0032E620`](effect-file-list.md) (on effect file list) |
-| [`0x002FCF00`](effect-file-loading.md) | calls | [`0x0032E4D0`](effect-file-loading.md) |
-| [`0x002FCFF0`](effect-file-list.md) (on effect file list) | calls | [`0x0032E400`](effect-file-list.md) (on effect file list) |
-| [`0x0032E400`](effect-file-list.md) (on effect file list) | is called by | [`0x00249210`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages)<br>[`0x0024AC30`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue)<br>[`0x00259DF0`](field-camera.md) (on field camera)<br>[`0x00379E90`](../Game-Files-And-Data-Tables/small-bin-tables.md) (on small bin tables)<br>[`0x00384420`](../Game-Files-And-Data-Tables/authored-data-tables.md) (on authored data tables)<br>[`0x0039C3F0`](effect-file-list.md) (on effect file list)<br>[`0x003EADE0`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue)<br>[`0x0051ED10`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
-| [`0x0032E4D0`](effect-file-loading.md) | is called by | [`0x003EADE0`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
-| [`0x0032E520`](effect-file-loading.md) | calls | [`0x0032E070`](../Saving-Loading-And-Settings/saving-and-loading-transaction.md) (on saving and loading transaction)<br>[`0x0046DFE0`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
-| [`0x0032E520`](effect-file-loading.md) | is called by | [`0x0024AC30`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
-| [`0x0032E590`](effect-file-loading.md) | calls | [`0x0032EC40`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
-| [`0x0032E620`](effect-file-list.md) (on effect file list) | calls | [`0x0032E870`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
-| [`0x0032E620`](effect-file-list.md) (on effect file list) | is called by | [`0x00249210`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages)<br>[`0x0024AC30`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue)<br>[`0x00259DF0`](field-camera.md) (on field camera)<br>[`0x00324510`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue)<br>[`0x0032EB40`](../Game-Files-And-Data-Tables/file-size-tables-fst.md) (on file size tables fst)<br>[`0x00379E90`](../Game-Files-And-Data-Tables/small-bin-tables.md) (on small bin tables)<br>[`0x00384420`](../Game-Files-And-Data-Tables/authored-data-tables.md) (on authored data tables)<br>[`0x0039C3F0`](effect-file-list.md) (on effect file list)<br>[`0x0051ED10`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
-| [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x0032E520`](effect-file-loading.md) |
-| [`0x003B1710`](effect-file-loading.md) | calls | [`0x0032E4D0`](effect-file-loading.md)<br>[`0x0032E520`](effect-file-loading.md)<br>[`0x0032E590`](effect-file-loading.md) |
-| [`0x003B18E0`](effect-file-loading.md) | calls | [`0x0032E4D0`](effect-file-loading.md)<br>[`0x0032E520`](effect-file-loading.md)<br>[`0x0032E590`](effect-file-loading.md) |
-| [`0x003B21E0`](effect-file-loading.md) | calls | [`0x0032E4D0`](effect-file-loading.md) |
-| [`0x003B2310`](effect-file-list.md) (on effect file list) | calls | [`0x0032E400`](effect-file-list.md) (on effect file list)<br>[`0x0032E620`](effect-file-list.md) (on effect file list) |
-| [`0x003B25D0`](effect-file-loading.md) | calls | [`0x0032E4D0`](effect-file-loading.md) |
-
-**Saving, loading and settings** (explained on [resource arena and relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md), [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md), [game over](../World-Areas-And-Travel/game-over.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0032E4D0`](effect-file-loading.md) | is called by | [`0x00280140`](../Items-Equipment-Shops-And-Licenses/bazaar.md) (on bazaar) |
-| [`0x0032E620`](effect-file-list.md) (on effect file list) | is called by | [`0x002EF300`](../Saving-Loading-And-Settings/save-file-format.md) (on save file format) |
-| [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x002EF5F0`](../Rewards-EXP-Gil-And-Loot/gil.md) (on gil) |
-
-**Scripts and script commands** (explained on [party verbs](../Scripts-And-Script-Commands/party-verbs.md), [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md), [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md), [frame update order](../Engine-Core/frame-update-order.md), [debug menu](../Engine-Core/debug-menu.md), [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0026A430`](effect-file-loading.md) | is called by | [`0x00340700`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x0034D120`](effect-file-loading.md) |
-| [`0x0026AF80`](effect-file-loading.md) | is called by | [`0x00355210`](../World-Areas-And-Travel/treasure-chests.md) (on treasure chests)<br>[`0x003562B0`](../Battle-Actions/action-range.md) (on action range)<br>[`0x00356830`](effect-file-loading.md)<br>[`0x00356E10`](effect-file-loading.md)<br>[`0x0050E250`](effect-file-loading.md) |
-| [`0x002DEBB0`](effect-file-list.md) (on effect file list) | is called by | [`0x0034B650`](effect-file-list.md) (on effect file list) |
-| [`0x0032E400`](effect-file-list.md) (on effect file list) | is called by | [`0x0050DF70`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) |
-| [`0x0032E520`](effect-file-loading.md) | is called by | [`0x0034DB30`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes)<br>[`0x0050D0C0`](../Engine-Core/debug-menu.md) (on debug menu)<br>[`0x0050D9A0`](../Saving-Loading-And-Settings/save-file-format.md) (on save file format)<br>[`0x0050E1E0`](effect-file-list.md) (on effect file list) |
-| [`0x0032E620`](effect-file-list.md) (on effect file list) | is called by | [`0x0050DFE0`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
-| [`0x0036E9B0`](effect-file-loading.md) | is called by | [`0x0033FC20`](effect-file-loading.md) |
-
-**Enemy spawning** (explained on [enemy respawning](../Enemy-Spawning/enemy-respawning.md), [frame update order](../Engine-Core/frame-update-order.md), [boss fights](../Battle-Actions/boss-fights.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00300E40`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle unit: teardown and despawn (on equipping an item) | calls | [`0x00237080`](../Enemy-Spawning/spawn-record-fields.md) Spawn entry: clear selection transient state for teardown (on spawn record fields) |
-| [`0x00300E40`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle unit: teardown and despawn (on equipping an item) | is called by | [`0x00234880`](../Battle-Actions/boss-fights.md) Spawn group: teardown all grouped spawn units (on boss fights)<br>[`0x00234990`](../Enemy-Spawning/enemy-respawning.md) Spawn group: teardown units by group mask (on enemy respawning)<br>[`0x002350C0`](../Enemy-Spawning/enemy-spawning.md) Spawn lifecycle: check and retire by native range (on enemy spawning)<br>[`0x00237690`](../Battle-Actions/boss-fights.md) Spawn group: teardown all ungrouped spawn units (on boss fights) |
-
-**Status effects and KO** (explained on [force fight mode](../Engine-Core/force-fight-mode.md), [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00301140`](effect-file-loading.md) Battle unit: recover from terminal status set if clear | is called by | [`0x0030E360`](../Status-Effects-And-KO/status-changes.md) Battle stats: change status and process side effects (on status changes) |
-| [`0x00319E30`](effect-file-loading.md) | is called by | [`0x00301140`](effect-file-loading.md) Battle unit: recover from terminal status set if clear |
-
-**Menus and HUD** (explained on [frame update order](../Engine-Core/frame-update-order.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0024C060`](effect-element-types.md) (on effect element types) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x0024EE60`](effect-file-loading.md) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x00258D70`](effect-element-runtime.md) (on effect element runtime) | calls | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x003B0220`](effects-on-actors-and-scripts.md) (on effects on actors and scripts) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
-| [`0x003B15C0`](effect-file-loading.md) | is called by | [`0x0024B9B0`](effect-element-runtime.md) (on effect element runtime) |
-
-**World, areas and travel** (explained on [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md), [frame update order](../Engine-Core/frame-update-order.md), [resource arena and relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md), [standard file formats](../Game-Files-And-Data-Tables/standard-file-formats.md), [item and ability ids](../Engine-Core/item-and-ability-ids.md), [changing areas](../World-Areas-And-Travel/changing-areas.md), [game over](../World-Areas-And-Travel/game-over.md), [doors gates and map changes](../World-Areas-And-Travel/doors-gates-and-map-changes.md))
-
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0032E400`](effect-file-list.md) (on effect file list) | is called by | [`0x00378540`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata) |
-| [`0x0032E620`](effect-file-list.md) (on effect file list) | is called by | [`0x00378540`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata) |
-| [`0x0032E400`](effect-file-list.md) (on effect file list) | is called by | [`0x00268750`](../World-Areas-And-Travel/weather.md) Map ref: begin load resources (on weather)<br>[`0x003319D0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x00379A10`](../World-Areas-And-Travel/zone-asset-list.md) (on zone asset list)<br>[`0x003EA820`](../Game-Files-And-Data-Tables/ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
-| [`0x0032E520`](effect-file-loading.md) | is called by | [`0x003145E0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) World transition: stage field transition (on zone changes and mapjump) |
-| [`0x0032E620`](effect-file-list.md) (on effect file list) | is called by | [`0x00268750`](../World-Areas-And-Travel/weather.md) Map ref: begin load resources (on weather)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x003EA820`](../Game-Files-And-Data-Tables/ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
-| [`0x003601D0`](../World-Areas-And-Travel/game-over.md) (on game over) | calls | [`0x00331920`](../Saving-Loading-And-Settings/game-settings.md) (on game settings) |
-| [`0x003ABCA0`](character-lighting-and-shadows.md) (on character lighting and shadows) | is called by | [`0x00378230`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack) |
-
-**Damage and battle formulas** (explained on [spawn record fields](../Enemy-Spawning/spawn-record-fields.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x00384F40`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula) |
-
-**Rewards: EXP, LP, gil and loot** (explained on [loot drops](../Rewards-EXP-Gil-And-Loot/loot-drops.md), [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x002FB150`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) Loot: find overlapping pickup index (on loot pickups)<br>[`0x00312280`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) |
+- Actor entity: `0x0024B6F0` calls `0x00265020`, `0x003588B0`; `0x0024C870` calls `0x0026A3A0`, `0x0026A430`, `0x003588B0`;
+  `0x0024D9C0` is called by `0x002628B0`; `0x0024E910` is called by `0x002628B0`; `0x0024F9B0` calls `0x0026A430`, `0x003588B0`;
+  `0x0026A430` is called by `0x00238BF0`; `0x0026AF80` is called by `0x0037B4D0`; `0x00300E40` calls `0x0023A570`, `0x0025AB30`,
+  `0x002697E0`, `0x00300FC0`, `0x00322050`.
+- Actor entity: `0x00300E40` is called by `0x00233EA0`, `0x00233F70`, `0x002348E0`, `0x003266C0`; `0x00301140` calls `0x00238BF0`;
+  `0x0030CA50` is called by `0x00233F70`; `0x00319E30` is called by `0x00300E40`; `0x00319E40` calls `0x00263E30`; `0x0032E400` is
+  called by `0x0032FCA0`, `0x00330310`, `0x003306E0`; `0x0032E520` is called by `0x002628B0`; `0x0032E620` is called by
+  `0x0032FCA0`, `0x00330310`; `0x003601D0` calls `0x00263FF0`.
+- Actor entity: `0x0036DF30` is called by `0x002628B0`; `0x003ACA90` is called by `0x002628B0`, `0x0026C8C0`; `0x003B8670` calls
+  `0x00265020`, `0x0026A430`, `0x002EB740`, `0x003588B0`.
+- Actor entity: those functions are documented on [debug menu](../Engine-Core/debug-menu.md),
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [battle unit construction](../Characters-And-Objects/battle-unit-construction.md),
+  [party verbs](../Scripts-And-Script-Commands/party-verbs.md).
+- Actor entity: and on [force fight mode](../Engine-Core/force-fight-mode.md),
+  [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md),
+  [party control modes](../Engine-Core/party-control-modes.md),
+  [native commands](../Scripts-And-Script-Commands/native-commands.md).
+- Actor entity: and on [ko and game over](../Status-Effects-And-KO/ko-and-game-over.md),
+  [battle units](../Characters-And-Objects/battle-units.md),
+  [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md),
+  [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md).
+- Audio: `0x00258D70` calls `0x003D7DC0`; `0x002DEBB0` is called by `0x003E9B10`, `0x003E9C10`, `0x003EA430`, `0x003EA540`;
+  `0x003601D0` calls `0x002DF060`, `0x002DF0F0`, `0x002DF370`, `0x00360D70`, `0x00362850`, `0x003633B0`, `0x003636A0`, `0x00363750`,
+  `0x00363E40`; `0x003A6D90` is called by `0x003B99D0`; `0x003B8670` calls `0x002DF660`, `0x003B3EA0`, `0x003B99D0`.
+- Audio: those functions are documented on [effect element runtime](effect-element-runtime.md),
+  [voices](../Sound-And-Music/voices.md), [game over](../World-Areas-And-Travel/game-over.md),
+  [force fight mode](../Engine-Core/force-fight-mode.md),
+  [time stop and freeze](../Engine-Core/time-stop-and-freeze.md).
+- Audio: and on [chocobos and airships](../World-Areas-And-Travel/chocobos-and-airships.md),
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [effect anchors and targets](effect-anchors-and-targets.md); and on
+  [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md),
+  [character effects](character-effects.md).
+- Combat action: `0x0024F410` is called by `0x002FC3C0`; `0x0026A430` is called by `0x00325260`; `0x00300E40` calls `0x003105D0`;
+  `0x00301140` calls `0x003105D0`; `0x0030CA50` is called by `0x00325260`; `0x00319E40` calls `0x0030CA50`; `0x0032E4D0` is called
+  by `0x002FC3C0`; `0x0032E520` is called by `0x002FC3C0`; `0x0032E590` is called by `0x002FC3C0`.
+- Combat action: those functions are documented on
+  [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md),
+  [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md),
+  [frame update order](../Engine-Core/frame-update-order.md).
+- Core runtime: `0x00258D70` calls `0x00229EA0`; `0x00258D70` is called by `0x0022A770`; `0x00301140` calls `0x0032A150`;
+  `0x0032E520` is called by `0x0022B6E0`, `0x0022B7E0`; `0x003601D0` calls `0x00229EE0`, `0x00229EF0`; `0x003B1BA0` calls
+  `0x00229E40`; `0x003B8670` calls `0x001EDDA0`.
+- Core runtime: those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [force fight mode](../Engine-Core/force-fight-mode.md), [game over](../World-Areas-And-Travel/game-over.md),
+  [startup constants](../Engine-Core/startup-constants.md); and on
+  [global state accessors](../Engine-Core/global-state-accessors.md).
+- Gameplay: `0x00301140` calls `0x003299B0`; those functions are documented on
+  [enemy spawning](../Enemy-Spawning/enemy-spawning.md).
+- Input: `0x0032E4D0` is called by `0x00291D90`; `0x0032E620` is called by `0x00291C80`; those functions are documented on
+  [as7 menu graphics](../Game-Files-And-Data-Tables/as7-menu-graphics.md),
+  [startup constants](../Engine-Core/startup-constants.md).
+- Movement: `0x0024B6F0` calls `0x00265200`; `0x0024C870` calls `0x0024C6B0`, `0x0026AF80`, `0x0026B5A0`; `0x0024C870` is called by
+  `0x0024C6B0`; `0x0024F9B0` calls `0x0026AF80`, `0x0026B5A0`; `0x0026A430` is called by `0x0024C6B0`, `0x0024C870`, `0x0024F9B0`;
+  `0x0026AF80` calls `0x0026AFE0`, `0x002E4A10`; `0x0026AF80` is called by `0x0024C6B0`, `0x0024C870`, `0x0024F9B0`, `0x0034A940`,
+  `0x0034EBC0`, `0x00350510`, `0x00377560`.
+- Movement: `0x0026B5A0` calls `0x0026B6A0`; `0x0026B5A0` is called by `0x0023A070`, `0x0024C6B0`, `0x0024C870`, `0x0024F9B0`,
+  `0x002E5750`, `0x0050DF00`; `0x00301140` calls `0x00311F70`; `0x003A6D90` is called by `0x0024B6F0`, `0x0024C870`, `0x0024F9B0`;
+  `0x003B8670` calls `0x0024B6F0`, `0x0024C6B0`, `0x0024C870`, `0x0024F9B0`, `0x00265200`, `0x0026AF80`, `0x0026B5A0`.
+- Movement: `0x00265200` is documented on [party control modes](../Engine-Core/party-control-modes.md);
+  `0x0024C6B0`, `0x0026B5A0`, `0x0024C870`, `0x0023A070` and `0x0024B6F0` are documented on [heading speed to position
+  delta](../Movement-And-Pathfinding/heading-speed-to-position-delta.md); `0x0026AF80` is documented on [script name
+  bindings](../Scripts-And-Script-Commands/script-name-bindings.md).
+- Movement: `0x0024F9B0` is documented on [effect anchors and targets](effect-anchors-and-targets.md); `0x0026AFE0`,
+  `0x002E4A10`, `0x0026B6A0` and `0x002E5750` are documented on [facing and
+  steering](../Movement-And-Pathfinding/facing-and-steering.md); `0x00350510` is documented on
+  [ebp position entries](../EBP-Script-Files/ebp-position-entries.md).
+- Movement: `0x00377560` is documented on [verb table](../Scripts-And-Script-Commands/verb-table.md); `0x00311F70` is
+  documented on [enemy spawning](../Enemy-Spawning/enemy-spawning.md).
+- Party: `0x0026B5A0` is called by `0x00358CB0`; those functions are documented on
+  [movement bodies and separation](../Movement-And-Pathfinding/movement-bodies-and-separation.md).
+- Resource: `0x0024F410` is called by `0x003B37E0`; `0x002FC4A0` calls `0x002DF980`; `0x002FC860` calls `0x0032E400`, `0x0032E620`;
+  `0x002FCF00` calls `0x0032E4D0`; `0x002FCFF0` calls `0x0032E400`; `0x0032E400` is called by `0x00249210`, `0x0024AC30`,
+  `0x00259DF0`, `0x00379E90`, `0x00384420`, `0x0039C3F0`, `0x003EADE0`, `0x0051ED10`; `0x0032E4D0` is called by `0x003EADE0`;
+  `0x0032E520` calls `0x0032E070`, `0x0046DFE0`.
+- Resource: `0x0032E520` is called by `0x0024AC30`; `0x0032E590` calls `0x0032EC40`; `0x0032E620` calls `0x0032E870`; `0x0032E620`
+  is called by `0x00249210`, `0x0024AC30`, `0x00259DF0`, `0x00324510`, `0x0032EB40`, `0x00379E90`, `0x00384420`, `0x0039C3F0`,
+  `0x0051ED10`; `0x003601D0` calls `0x0032E520`; `0x003B1710` calls `0x0032E4D0`, `0x0032E520`, `0x0032E590`; `0x003B18E0` calls
+  `0x0032E4D0`, `0x0032E520`, `0x0032E590`.
+- Resource: `0x003B21E0` calls `0x0032E4D0`; `0x003B2310` calls `0x0032E400`, `0x0032E620`; `0x003B25D0` calls `0x0032E4D0`.
+- Resource: those functions are documented on
+  [resource lifecycle](../Game-Files-And-Data-Tables/resource-lifecycle.md),
+  [debug menu](../Engine-Core/debug-menu.md),
+  [startup constants](../Engine-Core/startup-constants.md),
+  [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md).
+- Resource: and on [battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md),
+  [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md),
+  [authored data tables](../Game-Files-And-Data-Tables/authored-data-tables.md).
+- Resource: and on [frame update order](../Engine-Core/frame-update-order.md),
+  [ard area battle data](../Game-Files-And-Data-Tables/ard-area-battle-data.md).
+- Save load settings: `0x0032E4D0` is called by `0x00280140`; those functions are documented on
+  [resource arena and relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md).
+- Save load settings: `0x0032E620` is called by `0x002EF300`; `0x003601D0` calls `0x002EF5F0`; those functions are documented
+  on [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md),
+  [game over](../World-Areas-And-Travel/game-over.md).
+- Script VM: `0x0026A430` is called by `0x00340700`, `0x0034D120`; `0x0026AF80` is called by `0x00355210`, `0x003562B0`,
+  `0x00356830`, `0x00356E10`, `0x0050E250`; `0x002DEBB0` is called by `0x0034B650`; `0x0032E400` is called by `0x0050DF70`;
+  `0x0032E520` is called by `0x0034DB30`, `0x0050D0C0`, `0x0050D9A0`, `0x0050E1E0`; `0x0032E620` is called by `0x0050DFE0`;
+  `0x0036E9B0` is called by `0x0033FC20`.
+- Script VM: `0x00340700` is documented on [party verbs](../Scripts-And-Script-Commands/party-verbs.md); `0x00355210` is
+  documented on [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md); `0x00356E10` and
+  `0x0033FC20` are documented on [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md);
+  `0x0034B650` is documented on [movies](movies.md).
+- Script VM: `0x0034DB30` and `0x0050D0C0` are documented on [frame update
+  order](../Engine-Core/frame-update-order.md); `0x0050D9A0` and `0x0050DFE0` are documented on
+  [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md).
+- Spawn encounter lifecycle: `0x00300E40` calls `0x00237080`; `0x00300E40` is called by `0x00234880`, `0x00234990`, `0x002350C0`,
+  `0x00237690`; those functions are documented on
+  [enemy respawning](../Enemy-Spawning/enemy-respawning.md),
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [boss fights](../Battle-Actions/boss-fights.md).
+- Status periodic terminal: `0x00301140` is called by `0x0030E360`; `0x00319E30` is called by `0x00301140`; those functions
+  are documented on [force fight mode](../Engine-Core/force-fight-mode.md),
+  [battle verbs](../Scripts-And-Script-Commands/battle-verbs.md).
+- UI: `0x0024C060` is called by `0x0024B9B0`; `0x0024EE60` is called by `0x0024B9B0`; `0x00258D70` calls `0x0024B9B0`; `0x003B0220`
+  is called by `0x0024B9B0`; `0x003B15C0` is called by `0x0024B9B0`; those functions are documented on
+  [frame update order](../Engine-Core/frame-update-order.md).
+- World area: `0x0032E400` is called by `0x00378540`; `0x0032E620` is called by `0x00378540`; those functions are documented
+  on [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md).
+- World area: `0x0032E400` is called by `0x00268750`, `0x003319D0`, `0x00378030`, `0x00379A10`, `0x003EA820`; `0x0032E520` is called
+  by `0x003145E0`; `0x0032E620` is called by `0x00268750`, `0x00378030`, `0x003EA820`; `0x003601D0` calls `0x00331920`; `0x003ABCA0`
+  is called by `0x00378230`.
+- World area: those functions are documented on
+  [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md),
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [resource arena and relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md).
+- World area: and on [standard file formats](../Game-Files-And-Data-Tables/standard-file-formats.md),
+  [item and ability ids](../Engine-Core/item-and-ability-ids.md),
+  [changing areas](../World-Areas-And-Travel/changing-areas.md), [game over](../World-Areas-And-Travel/game-over.md); and on
+  [doors gates and map changes](../World-Areas-And-Travel/doors-gates-and-map-changes.md).
+- Combat formula: `0x00265020` is called by `0x00384F40`; those functions are documented on
+  [spawn record fields](../Enemy-Spawning/spawn-record-fields.md).
+- Rewards progression economy: `0x00265020` is called by `0x002FB150`, `0x00312280`; those functions are documented on
+  [loot drops](../Rewards-EXP-Gil-And-Loot/loot-drops.md),
+  [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md).
 
 </details>

@@ -1275,6 +1275,18 @@ clears `0x02B5F1F8`³.
 
 </details>
 
+The second list, `0x003F4060`, takes the low byte of the reward record's count `+0x0A` and copies that many item words
+from the record's `+0x1C`¹, while `0x003F4690` opens it for any count that is not 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003F4139`-`0x003F4181` |
+
+</details>
+
 ### Row painters and the list state
 
 `0x0056D370` installs one of four row painters¹, each with its own label layout:
@@ -1323,6 +1335,18 @@ quantity¹. `0x0056D9D0(list, quantity)` stores the quantity at `+0xDC`, sets `+
 </details>
 
 `0x0056D370` answers four messages and hands every other one to `0x005C5230`:
+
+With the quantity window open (`+0xE4` bit `0x2`), the confirm trades the chosen quantity at once: it does not ask
+`0x0056E700` again or test bit `0x4`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0056D43F`-`0x0056D49A` |
+
+</details>
 
 - 1: builds the list, below.
 - 2: the step after a trade, under After the trade above.
@@ -1729,7 +1753,7 @@ Each row is a function this page names (left) and the functions from this topic 
 |---|---|---|
 | [`0x002465F0`](widgets.md) (on widgets) | calls | [`0x001EDDA0`](../Graphics/effect-element-runtime.md) (on effect element runtime) |
 | [`0x00254A10`](text-string-tables.md) (on text string tables) | calls | [`0x00229E40`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences) |
-| [`0x003F4060`](widgets.md) (on widgets) | calls | [`0x001EDEC0`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen) |
+| [`0x003F4060`](shop-screens.md) | calls | [`0x001EDEC0`](../Saving-Loading-And-Settings/saving-and-loading-screen.md) (on saving and loading screen) |
 
 **Controls and input** (explained on [controls](../Controls-And-Input/controls.md))
 

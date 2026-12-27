@@ -1433,6 +1433,7 @@ and the record joins a list (head `0x02B47778`, tail `0x02B47780`, count byte `0
 | `+0x04` | `u8` | paletteSlot | palette slot |
 | `+0x08` | `u16` | length | length in steps (0 = no end) |
 | `+0x0A` | `i16` | delay | start delay |
+| `+0x0E` | `u16` | stepTime | phase that makes one step of the kinds below (0 = 1) |
 | `+0x10` | `u16` | period | 0 = no period |
 | `+0x15` | `u8` | mode | 0 wrap, 1 back and forth |
 | `+0x20` | `u32` | secondPalette | second palette handle (kinds 4 and 8) |
@@ -1460,9 +1461,23 @@ destination². An operation past its length is removed.
 
 </details>
 
-The kinds call `0x0050AC20`,
-`0x00506B40`, `0x005080A0`, `0x0050A100` (with the second palette), `0x00509BB0`, `0x00507490`, `0x00508C90` and
-`0x00507120` (with the second palette).
+With `n` the operation's phase divided by its word `+0x0E`, in whole steps (the phase itself when that word is 0), `c`
+a channel from 0 to 255, and `m` the word `+0x24` for kinds 3, 4 and 6 and `+0x20` for kind 5, kinds 1 to 8 are:
+
+| Kind | Body | Result for each entry |
+|---:|---|---|
+| 1 | `0x0050AC20` | the entries scroll by `n * speed`: around, filled with the end colour, or back and forth mirrored |
+| 2 | `0x00506B40` | `c + min(n, 255) * step`, or `c + n * c * share / 128` |
+| 3 | `0x005080A0` | toward a colour: by at most `n` a channel, or `c + (colour - c) * n / m` |
+| 4 | `0x0050A100` | the same toward the entry of the second palette |
+| 5 | `0x00509BB0` | toward grey, `(77 r + 150 g + 29 b) / 256`, by `n / m` |
+| 6 | `0x00507490` | toward `c + (colour - c) * s / 128`, by `n / m` |
+| 7 | `0x00508C90` | a colour sweeps in from one end, `n * speed` entries far, with a soft edge of `k` entries |
+| 8 | `0x00507120` | `c + (second - c) * track(n)`, from the second palette |
+
+The low four bits of the operation's byte `+0x03` pick the channels that change, one each for r, g, b and a. An
+operation covers the entries from byte `+0x14`, as many as the word `+0x12` says. The shares are whole steps of 1/256,
+and from `n = m` on the full target is taken. Kind 2 first holds `n` to the word `+0x28` when that word is not 0.
 
 `0x003CD2C0(handle)`, from the draw builder `0x0053AB50`, does the same once into `0x02B4A7A0` without
 moving time. `0x003CD6C0(handle)` returns the record; `0x003CD7C0` and `0x003CD7F0` set its bits `0x40` and `0x80`;
@@ -1541,8 +1556,8 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x003204E0`](model-files-cm-ca.md) | is called by | [`0x00320D70`](../Battle-Actions/action-range.md) Battle action: get authored range band component (on action range) |
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x002FFA60`](../Battle-Actions/target-selection.md) Battle action: is target eligible for current action (on target selection)<br>[`0x002FFCF0`](../Engine-Core/force-fight-mode.md) Battle action: check action availability reason (on force fight mode)<br>[`0x002FFF50`](../Battle-Actions/area-of-effect.md) Battle target: compute eligibility block mask (on area of effect)<br>[`0x00305110`](../Battle-Actions/action-phases.md) (on action phases)<br>[`0x00305230`](../Battle-Actions/action-phases.md) (on action phases)<br>[`0x00305430`](../Battle-Actions/action-phases.md) (on action phases)<br>[`0x00307300`](../Battle-Actions/area-of-effect.md) Battle: process action target (on area of effect)<br>[`0x0030C010`](../Battle-Actions/combos.md) (on combos)<br>[`0x0030D160`](../Battle-Actions/area-of-effect.md) Battle: build action target set (on area of effect)<br>[`0x0030D600`](../Battle-Actions/quickenings-and-summons.md) (on quickenings and summons)<br>[`0x0030DA30`](../Movement-And-Pathfinding/heading-speed-to-position-delta.md) (on heading speed to position delta)<br>[`0x0030F760`](../Engine-Core/identifier-spaces.md) Battle unit: commit action (on identifier spaces) |
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is also called by | [`0x00311B20`](../Menus-And-HUD/battle-menu.md) Battle unit: issue command by focus handles with optional party fanout (on battle menu)<br>[`0x00311CF0`](../Scripts-And-Script-Commands/battle-verbs.md) Battle unit: issue command (on battle verbs)<br>[`0x00312FA0`](../Scripts-And-Script-Commands/battle-verbs.md) Battle unit: try commit engage auto attack (on battle verbs)<br>[`0x00313CD0`](../Battle-Actions/action-commit.md) Battle unit: process pending action selection queue (on action commit)<br>[`0x00313DB0`](../Battle-Actions/action-phases.md) (on action phases) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x002FFA60`](../Battle-Actions/target-selection.md) Battle action: is target eligible for current action (on target selection)<br>[`0x002FFCF0`](../Engine-Core/force-fight-mode.md) Battle action: check action availability reason (on force fight mode)<br>[`0x002FFF50`](../Battle-Actions/area-of-effect.md) Battle target: compute eligibility block mask (on area of effect)<br>[`0x00305110`](../Battle-Actions/action-phases.md) (on action phases)<br>[`0x00305230`](../Engine-Core/identifier-spaces.md) (on identifier spaces)<br>[`0x00305430`](../Engine-Core/identifier-spaces.md) (on identifier spaces)<br>[`0x00307300`](../Battle-Actions/area-of-effect.md) Battle: process action target (on area of effect)<br>[`0x0030C010`](../Battle-Actions/combos.md) (on combos)<br>[`0x0030D160`](../Battle-Actions/area-of-effect.md) Battle: build action target set (on area of effect)<br>[`0x0030D600`](../Battle-Actions/quickenings-and-summons.md) (on quickenings and summons)<br>[`0x0030DA30`](../Movement-And-Pathfinding/heading-speed-to-position-delta.md) (on heading speed to position delta)<br>[`0x0030F760`](../Engine-Core/identifier-spaces.md) Battle unit: commit action (on identifier spaces) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is also called by | [`0x00311B20`](../Menus-And-HUD/battle-menu.md) Battle unit: issue command by focus handles with optional party fanout (on battle menu)<br>[`0x00311CF0`](../Scripts-And-Script-Commands/battle-verbs.md) Battle unit: issue command (on battle verbs)<br>[`0x00312FA0`](../Scripts-And-Script-Commands/battle-verbs.md) Battle unit: try commit engage auto attack (on battle verbs)<br>[`0x00313CD0`](../Battle-Actions/action-commit.md) Battle unit: process pending action selection queue (on action commit)<br>[`0x00313DB0`](../Engine-Core/identifier-spaces.md) (on identifier spaces) |
 
 **Gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md), [enmity](../Enemy-AI-And-Gambits/enmity.md), [frame update order](../Engine-Core/frame-update-order.md))
 
@@ -1566,7 +1581,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
+| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00313A00`](../Controls-And-Input/action-availability.md) (on action availability) |
 
 **Items, equipment, shops and licenses** (explained on [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md))
 

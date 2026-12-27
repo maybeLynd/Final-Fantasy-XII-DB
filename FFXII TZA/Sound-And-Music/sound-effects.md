@@ -25,7 +25,7 @@ The play calls sit in `0x002DEE80`-`0x002DF530` and reach the audio manager thro
 | `0x002DEE80` | handle | answers whether the sound with that handle still plays |
 | `0x002DF0F0` | handle, id | stops the sound with that handle on either side, or every block-bank sound for id -1 |
 | `0x002DF170`, `0x002DF190` | handle or id, frames | stops with a fade of `frames / 60` seconds; 0 frames is passed on as 1 (`0x00210DBD`, `0x00210DCD`) |
-| `0x002DF150`, `0x002DF1A0` | handle, volume (, frames) | sets the volume, at once or over frames |
+| `0x002DF150(handle, volume)`, `0x002DF1A0(handle, frames, volume)` | handle, volume, frames | sets the volume, at once or over frames; 0 frames is at once (`0x002DF1A4`-`0x002DF1CE`) |
 | `0x002DEF20` | handle, pan | sets the pan |
 | `0x002DF280` | id, position, record | `0x002DEFA0` with bit `0x80000000` set: a block-bank sound placed at the position; 0 for id -1 |
 | `0x002DF120` | handle, position | moves a playing placed sound, except while `0x003603C0` answers non-zero |
@@ -136,7 +136,7 @@ and null, and `0x00223EB0` passes 1 and its own fourth argument, with pan 0 and 
 
 | Flag bit | Effect |
 |---|---|
-| `0x08` | not started while slot 7 of the same bank plays, unless this is slot 7 (`0x00224657`-`0x0022467E`); of the 4,404 slot entries of the 248 shipped block files only `se000`'s slot 7 has the bit, which that exception covers, so no shipped slot byte brings the wait into play ([`sound-block-index-files.tsv`](sound-block-index-files.tsv)) |
+| `0x08` | not started while the bank's list holds a sound of its slot 7, finished ones included, as the finished are swept only later (`0x002246B2`), unless this is slot 7 (`0x00224657`-`0x0022467E`); of the 4,404 slot entries of the 248 shipped block files only `se000`'s slot 7 has the bit, which that exception covers, so no shipped slot byte brings the wait into play ([`sound-block-index-files.tsv`](sound-block-index-files.tsv)) |
 | `0x20` | before starting, the playing six-digit sounds whose own slot flags have bit `0x40` are checked, and, only when no six-digit bank reports one, the playing block sounds whose entry byte `+9` has bit `0x40` (`0x002239A7`), the copy `0x00224570` stored when the sound started (`0x00224766`-`0x0022477C`) (`0x00210710`, `0x0021072E`-`0x00210741`; [Audio manager](audio-manager.md)): one with the same id fades to the new volume over 4.8 s and the new sound is not started; any other fades out over 4.8 s (`0x0022468A`-`0x002246A4`, `0x00210710`, `0x002238F0`) |
 | `0x80` | a voice already playing this slot is reused when the driver's block of the voice (`0x007A6DB0`) has a byte `+0x110` that is not 0 (`0x002246CB`-`0x00224756`): it is resumed with `0x007A7A20(sound, 0.0, -1)` when `0x007A7010` answers 3 (`0x002246ED`-`0x00224702`), slot, id and handle are stored again (`0x0022470C`-`0x00224722`), and the new pan and volume are set only when the sixth argument is 0 (`0x00224727`-`0x00224751`) |
 

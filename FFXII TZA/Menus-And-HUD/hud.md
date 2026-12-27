@@ -1666,15 +1666,15 @@ walker's exits are listed in [Widgets](widgets.md). `0x002BDC00` opens the pane 
 
 `0x0028E110` posts a line through `0x002BDB00` ([Battle log](../Battle-Actions/battle-log.md)), and `0x002BE8D0` files it
 as a `0x198`-byte record: the text, `0x180` bytes copied by `0x00254F30`, its colour at `+0x180`, the hold time at
-`+0x184`, an in-use bit at `+0x186` and half its width at `+0x187`¹. Records move between three lists
-linked through `+0x188` and `+0x190`:
+`+0x184`, an in-use bit at `+0x186` and half its height at `+0x187`¹. Records move
+between three lists linked through `+0x188` and `+0x190`:
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0029CD00` |
+| ¹ | `0x0029CD00`; `0x002BE995`-`0x002BE9B4` |
 
 </details>
 
@@ -1692,6 +1692,39 @@ Each tick `0x002BEAC0` steps the log, with the frame base `0x01DFE0B4` as the un
 | 2 | A line slides in by `32 / [0x01DFE0B4]` a tick over `0x100` (`+0x40B8`); when it is in, `0x002BF010` retires the line it replaced. |   |
 | 3 | Once the log is fully faded in and no time stop restricts anything, the timer `+0x40BA` counts up to 150 x `[0x01DFE0B4]`. A queued line replaces the shown one when the timer reaches the shown line's hold time. | `0x00226BA0` |
 | 4 | With nothing queued, the log fades out once the timer is full, and `0x002BEE00` retires every shown line when the fade reaches 0. |   |
+
+With no spent and no queued record a post is dropped¹. `0x002BF230` draws the log. It reads the
+three keys at `0x00916C30` ([Keyframe tracks](#keyframe-tracks)), with t half of `+0x40B8` for the newest line and 128
+more for the line it replaces²:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BE94D`-`0x002BE966` |
+| ² | `0x002BF285`-`0x002BF2FF` |
+
+</details>
+
+| x | y | time | a | b | curve |
+|---:|---:|---:|---:|---:|---:|
+| -20 | 0 | 0 | 0 | 128 | 0 |
+| 0 | 0 | 128 | 128 | 128 | 1 |
+| 0 | 20 | 256 | 0 | 128 | 0 |
+
+So a new line comes in from 20 units to the left while it fades in, and the old one drops 20 units while it fades out.
+The value a scales the line's `+0x58` and b its `+0x5A`¹, and y gets 2 more².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BF304`-`0x002BF366` |
+| ² | `0x002BF31E` |
+
+</details>
 
 Message 15 stops the steps (bit `0x1` of `+0x40B6`), and the pane set-up `0x002BEF70` installs the layout record and the
 descriptor `0x002735E0(1)` for the log and its pane `0x002C0BE0`.
@@ -1881,7 +1914,7 @@ that word¹.
 | `0x003F8490(widget)` | finds a free slot among the eight `0xE8`-byte child slots from `+0x000`: it steps the index `+0x750`, wrapping from 7 to 0, and returns the first slot for which `0x00273A20` answers 0, or 0 after eight; `0x003F8640` takes its slot this way (`0x003F8688`) |
 | `0x003F8140(widget)` | run by `0x003F8250` on each message 2 (`0x003F83B0`): while `+0x100` is below 1.0 it adds 1/6 (to at most 1.0) and moves the four `i16` at `+0xE8`-`+0xEE` from `+0xF8`-`+0xFE` towards `+0xF0`-`+0xF6` by that fraction |
 | `0x002509A0` | `0x0035C880(0xC, 1)`, which clears bits `0x4` and `0x8` of the battle mode register `0x022C83EC` and sets bit `0x1` (`0x002509B6`), then `0x0028E5F0`; run by `0x002678C0` and `0x0026E0D0` while `0x02099DA7` is 0, which then set it to 1 |
-| `0x0028E5F0` | sets or clears the battle mode register's bit `0x2` from the Escape Mode arming (`0x003669D0`), stops the arming sound (`0x00366990`: only while bit `0x10` of the word `0x022CBE1A` is set; it stops the handle `0x022CBE1C` with `0x002DF0F0(handle, 0)` when `0x002DEE80(handle)` answers non-zero, and clears the bit, `0x00366994`-`0x003669BE`) and closes the widget at `[0x0209C300]` (`0x002970C0`) |
+| `0x0028E5F0` | sets the battle mode register's bit `0x2` when Escape Mode is armed or is counting up to it (`0x003669D0` answers 2 or 1), and clears it otherwise (`0x0028E5F4`-`0x0028E618`), so a count that was not finished comes back armed; it stops the arming sound (`0x00366990`: only while bit `0x10` of the word `0x022CBE1A` is set; it stops the handle `0x022CBE1C` with `0x002DF0F0(handle, 0)` when `0x002DEE80(handle)` answers non-zero, and clears the bit, `0x00366994`-`0x003669BE`) and closes the widget at `[0x0209C300]` (`0x002970C0`) |
 | `0x0028E110(text, kind, colour, arg)` | posts a help message: colour `0x80808080` when no colour is given, two times from `0x002BDB20` (kinds 1-5 from the bytes at `0x0209E610`, else 30 x `0x01DFE0B4`; and 150 x `0x01DFE0B4`), through `0x002BDB00`; called by `0x0035B990` |
 | `0x0028E580` | run by `0x00250960(a, b)`, which first calls `0x0035C880(1, 0)` and, when the battle mode register has bit `0x2`, `0x0035C880(0, 4)`, and then jumps here with its two arguments (`0x0025096E`-`0x0025099B`): builds the status display orders once (`0x0035D5C0`, which runs `0x00273BA0` and sets bit `0x200` of `0x022C83E8`), arms Escape Mode at once when the battle mode register (`0x0035C6F0`) has bit `0x2` and bit `0x400` of the script hold mask (`0x002E0FA0`) is clear (`0x00366960`), runs `0x00366950`, and resets the four member cells: `0x00296540(cell, i)` clears `0x20` bytes and sets byte 0 to i, byte 1 and `+0x13` to `0xFF` and the word `+0x04` to `0xFFFF` |
 | `0x0028E900` | resets the help block (`0x002BE050`: `0x002BEED0`, then `0x00290990`, `0x0035C070(0)`, `0x003C53E0(0)` and a jump to `0x0028E240`) |

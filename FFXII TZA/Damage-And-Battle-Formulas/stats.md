@@ -455,17 +455,12 @@ and calls `0x00307D10`¹.
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 7 calls with 1 other topic</summary>
+<summary>Show the list</summary>
 
-**Scripts and script commands** (explained on [battle unit construction](../Characters-And-Objects/battle-unit-construction.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00320AB0`](../Engine-Core/subsystem-update-flags.md) (on subsystem update flags) | is called by | [`0x0050FD00`](stats.md)<br>[`0x0050FD50`](stats.md)<br>[`0x0050FDD0`](stats.md)<br>[`0x0050FE20`](stats.md)<br>[`0x0050FE80`](stats.md)<br>[`0x0050FED0`](stats.md)<br>[`0x0050FF20`](../Characters-And-Objects/battle-unit-construction.md) (on battle unit construction) |
+- Script VM: `0x00320AB0` is called by `0x0050FD00`, `0x0050FD50`, `0x0050FDD0`, `0x0050FE20`, `0x0050FE80`, `0x0050FED0`,
+  `0x0050FF20`; `0x0050FF20` is documented on [battle unit construction](../Characters-And-Objects/battle-unit-construction.md).
 
 </details>

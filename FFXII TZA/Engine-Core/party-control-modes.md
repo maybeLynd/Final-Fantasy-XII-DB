@@ -573,7 +573,18 @@ leader; the two source bytes.
   or through the pointer `[0x0209AC30]` with a fixed displacement, each at its loop's first pass (1,027 rows).
 
   Not listed: the accesses that add an index register (the pointers from `+0xAC8`, the bytes from `+0xB2E`, the slots
-  at `+0x170`, `+0x290`, `+0x2B8` and `+0x2C8`), the clear at `0x002800FA` and later loop passes.
+  at `+0x170`, `+0x290`, `+0x2B8` and `+0x2C8`), the clear at `0x002800FA`, later loop passes, and the area controller's
+  through its own copy of the address, kept at its `+0xC0`¹: it writes `+0x400` that way, as at
+  `0x0028045E`-`0x0028049B`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028043F`-`0x0028044C` |
+
+</details>
 - [`party-control-modes-manager-sub-0209ac60-02f8-accesses.tsv`](party-control-modes-manager-sub-0209ac60-02f8-accesses.tsv):
   every access to the description window that the block's `+0x2F8` points to (83 rows).
 - [`party-control-modes-manager-sub-0209ac60-02f8-00c0-accesses.tsv`](party-control-modes-manager-sub-0209ac60-02f8-00c0-accesses.tsv):

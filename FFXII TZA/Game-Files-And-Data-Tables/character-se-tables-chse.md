@@ -468,7 +468,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00263E30`](character-se-tables-chse.md) Actor work: get battle unit raw | is called by | [`0x003176E0`](../Battle-Actions/area-of-effect.md) Battle: emit reaction presentation for slot (on area of effect)<br>[`0x0031ADB0`](../Movement-And-Pathfinding/animation-driven-movement.md) (on animation driven movement)<br>[`0x00321380`](../Characters-And-Objects/actor-model-rebuild.md) Actor handle: get primary formula resource byte26 (on actor model rebuild) |
+| [`0x00263E30`](character-se-tables-chse.md) Actor work: get battle unit raw | is called by | [`0x003176E0`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle: emit reaction presentation for slot (on equipping an item)<br>[`0x0031ADB0`](../Movement-And-Pathfinding/animation-driven-movement.md) (on animation driven movement)<br>[`0x00321380`](../Characters-And-Objects/actor-model-rebuild.md) Actor handle: get primary formula resource byte26 (on actor model rebuild) |
 
 **Saving, loading and settings** (explained on [resource arena and relocation](resource-arena-and-relocation.md))
 

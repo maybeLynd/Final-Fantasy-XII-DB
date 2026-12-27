@@ -153,8 +153,8 @@ address	form	callee	callee_explanation	owning-page	transform
 0x002D1AC0	NativeAdapter.BoundedDirectCall.Single.AcyclicConditional	0x00247510	A	../Engine-Core/party-control-modes.md|../Menus-And-HUD/widget-messages.md	shifted
 0x002D4570	NativeAdapter.BoundedDirectCall.Single.AcyclicConditional	0x00368250	B	../Engine-Core/jump-thunks.md|thunks-and-import-stubs.md	shifted
 0x002D7D50	NativeAdapter.BoundedDirectCall.Single.Linear	0x002D7E30	A	-	constant-inserted
-0x002D8650	NativeAdapter.BoundedDirectCall.Single.Linear	0x002D8690	A	-	no register changes
-0x002D8670	NativeAdapter.BoundedDirectCall.Single.Linear	0x002D87D0	A	-	no register changes
+0x002D8650	NativeAdapter.BoundedDirectCall.Single.Linear	0x002D8690	A	-	xmm1 = (float)edx, xmm2 = (float)r8d, signed
+0x002D8670	NativeAdapter.BoundedDirectCall.Single.Linear	0x002D87D0	A	-	xmm1 = (float)edx, xmm2 = (float)r8d, signed
 0x002D8CB0	NativeAdapter.BoundedDirectCall.Single.Linear	0x002DB080	A	../Engine-Core/ps2-cpu-emulation.md|../Menus-And-HUD/menu-sprites.md|../PhyreEngine/the-frame.md	shifted
 0x002D8D10	NativeAdapter.BoundedDirectCall.Single.Linear	0x002DB080	A	../Engine-Core/ps2-cpu-emulation.md|../Menus-And-HUD/menu-sprites.md|../PhyreEngine/the-frame.md	no register changes
 0x002DD860	NativeAdapter.BoundedDirectCall.Single.Linear	0x00202B70	A	../Engine-Core/jump-thunks.md|../Engine-Core/ps2-vif1-vu1-emulation.md|../Engine-Core/subsystem-update-flags.md|../Game-Files-And-Data-Tables/world-map-mesh-mg.md|../Movement-And-Pathfinding/geometry-primitives.md|../Graphics/effect-element-types.md|../Graphics/sprite-batcher.md	shifted

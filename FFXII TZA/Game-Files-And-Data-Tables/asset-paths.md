@@ -332,8 +332,8 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002ED6F0`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings) | is called by | [`0x003580C0`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs) |
-| [`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x0050DFE0`](file-requests-and-the-read-queue.md) (on file requests and the read queue) |
+| [`0x002ED6F0`](../Scripts-And-Script-Commands/script-name-bindings.md) (on script name bindings) | is called by | [`0x003580C0`](../Graphics/model-asset-list.md) (on model asset list) |
+| [`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x0050DFE0`](resource-lifecycle.md) (on resource lifecycle) |
 
 **World, areas and travel** (explained on [force fight mode](../Engine-Core/force-fight-mode.md), [ps2data bin families](ps2data-bin-families.md), [async load manager](async-load-manager.md), [standard file formats](standard-file-formats.md), [resource arena and relocation](resource-arena-and-relocation.md), [item and ability ids](../Engine-Core/item-and-ability-ids.md))
 

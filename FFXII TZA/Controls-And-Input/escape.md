@@ -69,6 +69,19 @@ nothing else touches them¹:
 | 4 | The latch is cleared on release only while the override is 0. | `0x00254241`-`0x00254249` |
 | 5 | The toggle is passed to the applier `0x00252B60`. | `0x00254250`-`0x00254258` |
 
+`0x00862CF0` reads the pad's buttons with the XInput function of ordinal 100. It answers 1 when button bit `0x400`, the
+Guide button, is down, and else the button word itself¹, so 1 also when D-pad up, `0x0001`, is
+the only button down.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00862D09`-`0x00862D33` |
+
+</details>
+
 So one press of the bound keyboard key flips the toggle once. With R2 on a pad, step 2 holds the toggle at 1 while
 R2 is held, and step 3 clears it on release. After step 2 the latch is still set, so the next press clears the
 override but does not flip the toggle.
@@ -174,9 +187,19 @@ of frames. Until it is reached `0x003669F0` answers 0, the applier passes 0, and
 
 </details>
 
-Two setters skip the count. `0x00366960(on)`, run by `0x0028E580`, writes the count word `0x022CBE18` with the full
-delay and the arming word `0x022CBE1A` with `0x25` (bits `0x1`, `0x4` and `0x20`: armed at once), or clears both for 0.
-`0x003667B0(on)`, run by `0x00280140`, sets or clears bit `0x80` of the arming word.
+Two setters skip the count. `0x00366960(on)`, run by `0x0028E580`, writes the count word `0x022CBE18` with the full delay
+and the arming word `0x022CBE1A` with `0x25` (bits `0x1`, `0x4` and `0x20`: armed at once), or clears both and the sound
+handle `0x022CBE1C` for 0¹, without stopping a sound. `0x003667B0(on)`, run by `0x00280140`, sets or clears bit
+`0x80` of the arming word.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036697F` |
+
+</details>
 
 The escape widget `0x00366B80`, built by `0x00366740` from `0x00253A30`, draws its parts with two helpers: `0x00367110(points,
 node, x)` writes five points through `0x00862980`: (0, 0), (x - w, top / 2), (left - w / 2, top + h / 2),
@@ -416,6 +439,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00796E20`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x008655A0`](../Steam-And-Achievements/steam-integration.md) (on steam integration) |
+| [`0x00796E20`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) | is called by | [`0x008655A0`](../Scripts-And-Script-Commands/event-scenes.md) (on event scenes) |
 
 </details>

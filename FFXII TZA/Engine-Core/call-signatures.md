@@ -309,88 +309,62 @@ the ExFont drawer `0x003649A0`, `0x003656A0`, `0x00366110`, `0x002847C0`, `0x002
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 68 calls with 17 other topics</summary>
+<summary>Show the list</summary>
 
-**Sound and music** (explained on [media decoder libraries](../Third-Party-Libraries/media-decoder-libraries.md), [audio effects](../Sound-And-Music/audio-effects.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00121000`](call-signatures.md) | calls | [`0x00121DB0`](../Third-Party-Libraries/media-decoder-libraries.md) (on media decoder libraries)<br>[`0x00124350`](../Third-Party-Libraries/media-decoder-libraries.md) (on media decoder libraries) |
-| [`0x00121000`](call-signatures.md) | is called by | [`0x007AC4F0`](../Sound-And-Music/sound-engine-config.md) (on sound engine config) |
-
-**Platform** (explained on [debug menu](debug-menu.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x005CD4F0`](call-signatures.md) | is called by | [`0x0019CC50`](debug-menu.md) (on debug menu) |
-
-**Game files and data tables** (explained on [battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md), [standard file formats](../Game-Files-And-Data-Tables/standard-file-formats.md), [as7 menu graphics](../Game-Files-And-Data-Tables/as7-menu-graphics.md), [startup constants](startup-constants.md), [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md), [authored data tables](../Game-Files-And-Data-Tables/authored-data-tables.md), [prefetch manifests](../Game-Files-And-Data-Tables/prefetch-manifests.md), [async load manager](../Game-Files-And-Data-Tables/async-load-manager.md), [file path resolution](../Game-Files-And-Data-Tables/file-path-resolution.md), [audio manager](../Sound-And-Music/audio-manager.md), [memory and allocation](../Compiler-And-C-Runtime/memory-and-allocation.md), [phyre asset files](../PhyreEngine/phyre-asset-files.md), [phyre reflection](../PhyreEngine/phyre-reflection.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0036A100`](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md) (on resource arena and relocation) | is called by | [`0x00249210`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages)<br>[`0x0024EF90`](../Game-Files-And-Data-Tables/standard-file-formats.md) (on standard file formats)<br>[`0x0024F240`](../Game-Files-And-Data-Tables/standard-file-formats.md) (on standard file formats) |
-| [`0x0036A190`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00249210`](../Game-Files-And-Data-Tables/mrp-menu-resource-packages.md) (on mrp menu resource packages)<br>[`0x0024A1D0`](../Game-Files-And-Data-Tables/cl2-menu-colour-tables.md) (on cl2 menu colour tables)<br>[`0x00259DF0`](../Graphics/field-camera.md) (on field camera)<br>[`0x0032E7C0`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue)<br>[`0x00379E90`](../Game-Files-And-Data-Tables/small-bin-tables.md) (on small bin tables)<br>[`0x00384420`](../Game-Files-And-Data-Tables/authored-data-tables.md) (on authored data tables)<br>[`0x0051ED10`](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md) (on file requests and the read queue) |
-| [`0x005CD1E0`](../Compiler-And-C-Runtime/runtime-services.md) (on runtime services) | is called by | [`0x001DAAC0`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests) |
-| [`0x005CD4F0`](call-signatures.md) | is called by | [`0x001A0A90`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A0BB0`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A0C50`](../Game-Files-And-Data-Tables/async-load-manager.md) (on async load manager)<br>[`0x001A1240`](call-signatures.md)<br>[`0x001D9DA0`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests)<br>[`0x001D9FD0`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests)<br>[`0x001DA220`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests)<br>[`0x001DA970`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests)<br>[`0x001DADC0`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests)<br>[`0x0020B680`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x0020B9A0`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x0020BE50`](call-signatures.md) |
-| [`0x005CD4F0`](call-signatures.md) | is also called by | [`0x0020BFA0`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x0020C1B0`](../Game-Files-And-Data-Tables/file-path-resolution.md) (on file path resolution)<br>[`0x002121C0`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00212600`](../Sound-And-Music/audio-manager.md) (on audio manager)<br>[`0x00675460`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation)<br>[`0x00676450`](../PhyreEngine/phyre-asset-files.md) (on phyre asset files)<br>[`0x00676A70`](../Compiler-And-C-Runtime/memory-and-allocation.md) (on memory and allocation)<br>[`0x00676BD0`](../PhyreEngine/phyre-asset-files.md) (on phyre asset files)<br>[`0x00677BA0`](../PhyreEngine/phyre-asset-files.md) (on phyre asset files) |
-
-**World, areas and travel** (explained on [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0036A190`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00378540`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata) |
-
-**Damage and battle formulas** (explained on [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00300530`](../Characters-And-Objects/battle-unit-fields.md) Battle stats: modify hp and process lethal state (on battle unit fields) |
-
-**Input gameplay** (explained on [force fight mode](force-fight-mode.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00313A00`](../Battle-Actions/action-phases.md) (on action phases) |
-
-**Rewards: EXP, LP, gil and loot** (explained on [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x00312280`](../Rewards-EXP-Gil-And-Loot/exp-lp-and-level-ups.md) Battle unit: process defeat rewards and loot (on exp lp and level ups) |
-
-**Enemy spawning** (explained on [enemy respawning](../Enemy-Spawning/enemy-respawning.md), [frame update order](frame-update-order.md), [native limits](native-limits.md), [battle units](../Characters-And-Objects/battle-units.md), [party control modes](party-control-modes.md), [spawn record fields](../Enemy-Spawning/spawn-record-fields.md), [enemy spawning](../Enemy-Spawning/enemy-spawning.md), [reward verbs](../Scripts-And-Script-Commands/reward-verbs.md), [battle unit construction](../Characters-And-Objects/battle-unit-construction.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x003148F0`](../World-Areas-And-Travel/treasure-chests.md) World transition: get active or pending field id (on treasure chests) | is called by | [`0x00233780`](../Enemy-Spawning/enemy-respawning.md) Spawn: swap or push banks (on enemy respawning) |
-| [`0x0031B760`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning) | is called by | [`0x002350C0`](../Enemy-Spawning/enemy-spawning.md) Spawn lifecycle: check and retire by native range (on enemy spawning)<br>[`0x00235360`](../Enemy-Spawning/spawn-record-fields.md) Spawn: select continuous entry (on spawn record fields)<br>[`0x002354F0`](../Enemy-Spawning/enemy-spawning.md) Spawn: select previous map entry (on enemy spawning)<br>[`0x002355A0`](../Enemy-Spawning/enemy-spawning.md) Spawn: prepare random candidate for current entry (on enemy spawning)<br>[`0x00235720`](../Enemy-Spawning/enemy-spawning.md) Spawn: select and prepare automatic entry (on enemy spawning)<br>[`0x00235EF0`](../Enemy-Spawning/enemy-respawning.md) Spawn entry: get death limit (on enemy respawning)<br>[`0x00235F50`](../Enemy-Spawning/enemy-respawning.md) Spawn entry: get death count (on enemy respawning)<br>[`0x00235FB0`](../Enemy-Spawning/enemy-respawning.md) Spawn entry: get elapsed ticks since last death (on enemy respawning)<br>[`0x00236030`](call-signatures.md) Spawn entry: get candidate unit id<br>[`0x00236140`](../Enemy-Spawning/spawn-record-fields.md) Spawn entry: get script selection (on spawn record fields)<br>[`0x00236670`](../Enemy-Spawning/enemy-respawning.md) Spawn entry: query range reentry pending (on enemy respawning)<br>[`0x002366E0`](../Enemy-Spawning/enemy-respawning.md) Spawn entry: get respawn cooldown ticks (on enemy respawning) |
-| [`0x0031B760`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning) | is also called by | [`0x00236860`](../Enemy-Spawning/spawn-record-fields.md) Spawn entry: reset transient state (on spawn record fields)<br>[`0x00238FC0`](../Enemy-Spawning/enemy-spawning.md) Battle unit: set native lifecycle mode (on enemy spawning)<br>[`0x002391C0`](../Enemy-Spawning/spawn-record-fields.md) Spawn entry: set range retire inhibit tag (on spawn record fields)<br>[`0x002393E0`](../Characters-And-Objects/battle-units.md) Spawn unit: set lane candidate table (on battle units)<br>[`0x00239410`](../Enemy-Spawning/enemy-spawning.md) Spawn entry: set current candidate state (on enemy spawning)<br>[`0x00239710`](../Enemy-Spawning/enemy-respawning.md) Spawn group: configure unit membership and mode (on enemy respawning)<br>[`0x00239840`](../Enemy-Spawning/enemy-spawning.md) Spawn unit: bind entry and mark cap tracked (on enemy spawning)<br>[`0x002398F0`](../Scripts-And-Script-Commands/reward-verbs.md) (on reward verbs)<br>[`0x0023A200`](../Enemy-Spawning/spawn-record-fields.md) Spawn entry: configure fresh lifecycle float mode (on spawn record fields)<br>[`0x0023A2E0`](../Enemy-Spawning/enemy-spawning.md) Spawn unit: set entry map and reset transient entries (on enemy spawning)<br>[`0x0023A3B0`](../Items-Equipment-Shops-And-Licenses/item-list.md) (on item list)<br>[`0x0023A410`](../Enemy-Spawning/spawn-record-fields.md) Spawn unit: finalize spawn entry activation (on spawn record fields) |
-
-**Status effects and KO** (explained on [force fight mode](force-fight-mode.md), [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md), [frame update order](frame-update-order.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00377C20`](../Scripts-And-Script-Commands/party-during-scenes.md) (on party during scenes) | is called by | [`0x0030E360`](../Status-Effects-And-KO/status-changes.md) Battle stats: change status and process side effects (on status changes)<br>[`0x0030F690`](../Damage-And-Battle-Formulas/augments.md) Battle stats: remove statuses from mask and recompute (on augments)<br>[`0x00310DB0`](../Battle-Actions/action-results.md) Battle unit: run periodic combat maintenance (on action results) |
+- Audio: `0x00121000` calls `0x00121DB0`, `0x00124350`; `0x00121000` is called by `0x007AC4F0`; those functions are documented
+  on [media decoder libraries](../Third-Party-Libraries/media-decoder-libraries.md),
+  [audio effects](../Sound-And-Music/audio-effects.md).
+- Platform: `0x005CD4F0` is called by `0x0019CC50`; those functions are documented on [debug menu](debug-menu.md).
+- Resource: `0x0036A100` is called by `0x00249210`, `0x0024EF90`, `0x0024F240`; `0x0036A190` is called by `0x00249210`,
+  `0x0024A1D0`, `0x00259DF0`, `0x0032E7C0`, `0x00379E90`, `0x00384420`, `0x0051ED10`; `0x005CD1E0` is called by `0x001DAAC0`;
+  `0x005CD4F0` is called by `0x001A0A90`, `0x001A0BB0`, `0x001A0C50`, `0x001A1240`, `0x001D9DA0`, `0x001D9FD0`, `0x001DA220`,
+  `0x001DA970`, `0x001DADC0`, `0x0020B680`, `0x0020B9A0`, `0x0020BE50`.
+- Resource: `0x005CD4F0` is also called by `0x0020BFA0`, `0x0020C1B0`, `0x002121C0`, `0x00212600`, `0x00675460`, `0x00676450`,
+  `0x00676A70`, `0x00676BD0`, `0x00677BA0`.
+- Resource: those functions are documented on
+  [battle text tables](../Game-Files-And-Data-Tables/battle-text-tables.md),
+  [standard file formats](../Game-Files-And-Data-Tables/standard-file-formats.md),
+  [as7 menu graphics](../Game-Files-And-Data-Tables/as7-menu-graphics.md),
+  [startup constants](startup-constants.md).
+- Resource: and on
+  [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md),
+  [authored data tables](../Game-Files-And-Data-Tables/authored-data-tables.md),
+  [prefetch manifests](../Game-Files-And-Data-Tables/prefetch-manifests.md).
+- Resource: and on [async load manager](../Game-Files-And-Data-Tables/async-load-manager.md),
+  [file path resolution](../Game-Files-And-Data-Tables/file-path-resolution.md),
+  [audio manager](../Sound-And-Music/audio-manager.md),
+  [memory and allocation](../Compiler-And-C-Runtime/memory-and-allocation.md).
+- Resource: and on [phyre asset files](../PhyreEngine/phyre-asset-files.md),
+  [phyre reflection](../PhyreEngine/phyre-reflection.md).
+- World area: `0x0036A190` is called by `0x00378540`; those functions are documented on
+  [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md).
+- Combat formula: `0x00377C20` is called by `0x00300530`; those functions are documented on
+  [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md).
+- Input gameplay: `0x00377C20` is called by `0x00313A00`; those functions are documented on
+  [force fight mode](force-fight-mode.md).
+- Rewards progression economy: `0x00377C20` is called by `0x00312280`; those functions are documented on
+  [area flags navimapdata](../World-Areas-And-Travel/area-flags-navimapdata.md).
+- Spawn encounter lifecycle: `0x003148F0` is called by `0x00233780`; `0x0031B760` is called by `0x002350C0`, `0x00235360`,
+  `0x002354F0`, `0x002355A0`, `0x00235720`, `0x00235EF0`, `0x00235F50`, `0x00235FB0`, `0x00236030`, `0x00236140`, `0x00236670`,
+  `0x002366E0`.
+- Spawn encounter lifecycle: `0x0031B760` is also called by `0x00236860`, `0x00238FC0`, `0x002391C0`, `0x002393E0`, `0x00239410`,
+  `0x00239710`, `0x00239840`, `0x002398F0`, `0x0023A200`, `0x0023A2E0`, `0x0023A3B0`, `0x0023A410`.
+- Spawn encounter lifecycle: `0x00233780`, `0x002350C0`, `0x00235720`, `0x00235EF0`, `0x00235F50`, `0x00235FB0`, `0x00236670`,
+  `0x002366E0`, `0x00236860` and `0x00239710` are documented on [enemy
+  respawning](../Enemy-Spawning/enemy-respawning.md); `0x00235360` is documented on [native
+  limits](native-limits.md).
+- Spawn encounter lifecycle: `0x002354F0`, `0x002355A0`, `0x002393E0`, `0x00239410` and `0x00239840` are documented on [battle
+  units](../Characters-And-Objects/battle-units.md); `0x00236140`, `0x002391C0`, `0x002398F0`, `0x0023A200`, `0x0023A2E0` and
+  `0x0023A410` are documented on [spawn record fields](../Enemy-Spawning/spawn-record-fields.md).
+- Spawn encounter lifecycle: `0x00238FC0` is documented on [enemy
+  spawning](../Enemy-Spawning/enemy-spawning.md); `0x0023A3B0` is documented on [party control
+  modes](party-control-modes.md).
+- Status periodic terminal: `0x00377C20` is called by `0x0030E360`, `0x0030F690`, `0x00310DB0`; those functions are documented
+  on [force fight mode](force-fight-mode.md),
+  [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md),
+  [frame update order](frame-update-order.md).
 
 </details>

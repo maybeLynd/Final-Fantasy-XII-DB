@@ -650,6 +650,18 @@ at `+0x30`, with result 1¹; any other request without an anchor starts from the
 
 </details>
 
+The compare is with the leader of the moment, not with the actor of the recording¹. A change of leader
+does not touch the recording, so until `0x0033CA00` runs again the new leader gets the place recorded for the old one.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x022C7D18` |
+
+</details>
+
 `0x0033CA00` records the anchor from the controlled character: its position, facing, actor¹ and a copy of
 its placement (`0x022C7D20`, 0xB0 bytes).
 

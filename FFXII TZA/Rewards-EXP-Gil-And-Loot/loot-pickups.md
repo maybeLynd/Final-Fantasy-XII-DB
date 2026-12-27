@@ -301,11 +301,10 @@ collecting unit's handle, clears the presence record and zeroes state, stamp, li
 
 ### The nearest pickup
 
-`0x00319850(unit, &out)` walks the live list and, through `0x002FB310(slot, &pos)`, takes the present
-position with the smallest squared XZ distance¹ from the unit's position `+0xE0`; the
-ceiling starts at `0x02F973B8`, which `0x002368D0` sets to +inf². It returns
-the slot, or -1 when no pickup is present. Its one caller is the movement goal decoder `0x00312730`³: goal `0x4165` becomes the nearest pickup's position with a stop distance of
-`(max(r1, r2) + 1.0) - 0.1`, computed in that order.
+`0x00319850(unit, &out)` walks the live list and, through `0x002FB310(slot, &pos)`, takes the present position with the
+smallest squared XZ distance¹ from the unit's position `+0xE0`; the ceiling starts at `0x02F973B8`, which
+`0x002368D0` sets to +inf². It returns the slot, or -1 when no pickup is present, and then
+writes no position; of two at the same distance the first in the list stays³.
 
 <details>
 <summary>Where in the code</summary>
@@ -314,7 +313,19 @@ the slot, or -1 when no pickup is present. Its one caller is the movement goal d
 |---|---|
 | ¹ | `0x003A1960` |
 | ² | `0x00914700`, `0x002368F0` |
-| ³ | `0x003129AF` |
+| ³ | `0x003198D5`-`0x003198E6` |
+
+</details>
+
+Its one caller is the movement goal decoder `0x00312730`¹: goal `0x4165` becomes the nearest pickup's
+position with a stop distance of `(max(r1, r2) + 1.0) - 0.1`, computed in that order.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003129AF` |
 
 </details>
 

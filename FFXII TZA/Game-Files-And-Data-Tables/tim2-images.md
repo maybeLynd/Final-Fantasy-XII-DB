@@ -708,53 +708,26 @@ with `0x003EFDF0(target, pixels, 1, 0, 0, 0, width, height)`¹.
 
 ### Calls to and from other topics
 
-The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
-
 <details>
-<summary>Show the 18 calls with 7 other topics</summary>
+<summary>Show the list</summary>
 
-**Controls and input** (explained on [startup constants](../Engine-Core/startup-constants.md))
+Calls between the functions this page cites and code in other parts of the program, from the program's call graph:
 
-Each row is a function this page names (left), whether it calls the functions on the right or is called by them, and those functions from this topic. Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0022A4B0`](tim2-images.md) | calls | [`0x00291C80`](../Graphics/effect-file-list.md) (on effect file list) |
-| [`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x00291C80`](../Graphics/effect-file-list.md) (on effect file list) |
-
-**Scripts and script commands** (explained on [file requests and the read queue](file-requests-and-the-read-queue.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0032E400`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x0050DF70`](resource-lifecycle.md) (on resource lifecycle) |
-| [`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x0050DFE0`](file-requests-and-the-read-queue.md) (on file requests and the read queue) |
-
-**World, areas and travel** (explained on [ps2data bin families](ps2data-bin-families.md), [frame update order](../Engine-Core/frame-update-order.md), [resource arena and relocation](resource-arena-and-relocation.md), [standard file formats](standard-file-formats.md), [item and ability ids](../Engine-Core/item-and-ability-ids.md), [async load manager](async-load-manager.md), [graphics settings](../Engine-Core/graphics-settings.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x0032E400`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x00268750`](../World-Areas-And-Travel/weather.md) Map ref: begin load resources (on weather)<br>[`0x003319D0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) (on zone changes and mapjump)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x00379A10`](../World-Areas-And-Travel/zone-asset-list.md) (on zone asset list)<br>[`0x003EA820`](ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
-| [`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x00268750`](../World-Areas-And-Travel/weather.md) Map ref: begin load resources (on weather)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x003EA820`](ard-area-battle-data.md) Area ard: load or unload field resource (on ard area battle data) |
-| [`0x0036A190`](resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00268750`](../World-Areas-And-Travel/weather.md) Map ref: begin load resources (on weather)<br>[`0x00377DC0`](../Graphics/effect-files-efx-efb.md) (on effect files efx efb)<br>[`0x00378030`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack)<br>[`0x00378BC0`](../World-Areas-And-Travel/mpk-map-pack.md) (on mpk map pack) |
-
-**Sound and music** (explained on [mpk map pack](../World-Areas-And-Travel/mpk-map-pack.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00229EA0`](../Graphics/effect-drawing.md) (on effect drawing) | is called by | [`0x003638B0`](../Sound-And-Music/map-sounds.md) (on map sounds) |
-
-**Rewards: EXP, LP, gil and loot** (explained on [bestiary](../Enemy-Spawning/bestiary.md))
-
-Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
-
-| Function named on this page | | Functions from this topic |
-|---|---|---|
-| [`0x00229E40`](../Story-Events-And-Hunts/script-language-differences.md) (on script language differences) | is called by | [`0x00317ED0`](../Rewards-EXP-Gil-And-Loot/kill-chain.md) Enemy chain: update on defeat (on kill chain) |
+- Input: `0x0022A4B0` calls `0x00291C80`; `0x0032E620` is called by `0x00291C80`; those functions are documented on
+  [startup constants](../Engine-Core/startup-constants.md).
+- Script VM: `0x0032E400` is called by `0x0050DF70`; `0x0032E620` is called by `0x0050DFE0`; `0x0050DFE0` is documented on
+  [file requests and the read queue](file-requests-and-the-read-queue.md).
+- World area: `0x0032E400` is called by `0x00268750`, `0x003319D0`, `0x00378030`, `0x00379A10`, `0x003EA820`; `0x0032E620` is called
+  by `0x00268750`, `0x00378030`, `0x003EA820`; `0x0036A190` is called by `0x00268750`, `0x00377DC0`, `0x00378030`, `0x00378BC0`.
+- World area: those functions are documented on [ps2data bin families](ps2data-bin-families.md),
+  [frame update order](../Engine-Core/frame-update-order.md),
+  [resource arena and relocation](resource-arena-and-relocation.md),
+  [standard file formats](standard-file-formats.md).
+- World area: and on [item and ability ids](../Engine-Core/item-and-ability-ids.md),
+  [async load manager](async-load-manager.md), [graphics settings](../Engine-Core/graphics-settings.md).
+- Audio: `0x00229EA0` is called by `0x003638B0`; those functions are documented on
+  [mpk map pack](../World-Areas-And-Travel/mpk-map-pack.md).
+- Rewards progression economy: `0x00229E40` is called by `0x00317ED0`; those functions are documented on
+  [bestiary](../Enemy-Spawning/bestiary.md).
 
 </details>

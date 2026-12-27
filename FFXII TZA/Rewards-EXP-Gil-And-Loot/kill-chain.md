@@ -15,10 +15,10 @@ one after another, which modding tools call the **reverse chain** - and while th
 it picks the drop-chance table by a weighted roll instead of by chain level. Any kill that continues a
 chain sets the count back to zero.
 
-On every kill that continues a chain the game also flips a **coin**, and the odds depend on how the
-previous flip landed: 5 % after a failure, 60 % after a success. A long run of failures stays at 5 %;
-one success moves it to 60 % until the next failure. The coin is independent of chain length. While it
-is up, the chain number on screen pulses grey.
+On every kill that continues a chain the game also flips a **coin**, and the odds depend on how the previous flip
+landed: 5 % after a failure, 60 % after a success. A long run of failures stays at 5 %; one success moves it to 60 %
+until the next failure. The odds do not depend on the chain length. While it is up, the chain number on screen pulses
+grey.
 
 The chain number shown stops at 999 in every language: the stored length stops at 998 and the display
 adds 1.
@@ -105,6 +105,20 @@ When the class matches, the chain continues¹:
 | 3 | The quantity-group run `0x022C3160`: if the `u16` at `[actor+0xE68]+0x40` (the class row's quantity group, `model_family` in the [bestiary](../Enemy-Spawning/bestiary.md)) equals the previous one at `0x022C316C`, `run = min(run + 1, 999)`; otherwise it resets to 0 and stores the new group. This run chooses the loot quantity table.<br>• The group is not the model: the bound model id is the class row's `+0x00`. Coeurl and Grimalkin are both model `m1014` and class 5, with groups `0x0226` and `0x139A`, so after a run of Coeurl kills a party kill of a Grimalkin continues the chain but resets this run to 0.<br>• Only this step stores a group: `0x00317FB6` is the one RIP-relative write to `0x022C316C`, beside the reset's -1 through `0x022C3168`. The first-kill path and the break path leave it.<br>• After a reset (`0x022C316C` = -1, `0x003183BE`) the first kill stores only the class, the second stores the group and leaves the run at 0, and each further kill of the same class and group adds 1, so kill *n* of such a run leaves it at *n* - 2, up to the cap of 999. | `0x00317F70`-`0x00317FB6`<br>`0x006D0014`<br>`0x003183BE`<br>`0x003180BB`-`0x003180D0`<br>`0x0031806C`-`0x003180B5` |
 | 4 | `EnemyChain_TryAdvanceRank` (`0x003183D0`, 315 bytes) tries to raise the chain level; see below. | `0x00317FBC` |
 | 5 | The coin: three LCG steps on the shared gameplay generator `0x022C256C` (multiplier `0x41C64E6D`, increment `0x3039`) give `r` in 0-99. If coin bit `0x1` of `0x022C3178` is set, success is `r >= 40` (60 %); otherwise success is `r < 5` (5 %). | `0x00317FC1`-`0x00318032`<br>`0x00318034`-`0x00318048` |
+
+   The level roll of step 4 comes first on the same generator, so when it is made the coin uses the next three steps;
+   at level 3, or when the level rises outright, it is not made¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003183ED`, `0x00318417` |
+
+</details>
+| Step | What happens | Where in the code |
+|---|---|---|
 | 6 | `0x0028EF70(length, coin, level)` posts the update to the chain display, adding 1 to the length passed when `0x00229E40()` is non-zero, which it always is, so the display shows the stored length plus one. | `0x0031804B`-`0x00318065` |
 | 7 | The coin result becomes the new bit `0x1` of `0x022C3178`, and the class is stored. | `0x003180BB`-`0x003180C6` |
 

@@ -58,8 +58,9 @@ bits¹, or 0 when the block is null or the word is 0².
 - On: when the record's first trail handle `+0x438` is `0xFFFF`, `0x003E6770` creates one entry per descriptor
  ⁵ and stores the handles at `+0x438`-`+0x444`. Otherwise it creates nothing.
 - Before each create it writes the record's index word, sign-extended, into the descriptor's `+4` in the model block
- ⁶. It stores what `0x0051CC30` returns, 0 when the pool is full⁷; handle slots
-  past the count keep their values.
+ ⁶. It stores what `0x0051CC30` returns, 0 when the pool is full⁷; handle slots past
+  the count keep their values. A 0 stored at `+0x438` is not `0xFFFF`, so a later on-command creates nothing until an
+  immediate release has reset the slots.
 - Both paths need the trail section: with no model block or an offset word `+8` of 0, `0x003E6770` creates and
   switches off nothing⁸.
 - With a value of 0 it first clears bit `0x1000000` of `+0x294` when that bit is set and byte `+0x3D0` is non-zero

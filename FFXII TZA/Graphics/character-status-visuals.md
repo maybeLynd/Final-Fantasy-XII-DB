@@ -883,7 +883,7 @@ Each row is a function this page names (left) and the functions from this topic 
 |---|---|---|
 | [`0x00236820`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) (on equipping an item) | is called by | [`0x00306760`](../Party/party-table.md) Battle action: update special presentation sequence (on party table)<br>[`0x003083B0`](../Enemy-AI-And-Gambits/gambit-conditions.md) Battle action: check target eligibility (on gambit conditions)<br>[`0x0030F760`](../Engine-Core/identifier-spaces.md) Battle unit: commit action (on identifier spaces)<br>[`0x003105D0`](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md) Battle unit: cancel and reset current action (on equipping an item) |
 
-**Damage and battle formulas** (explained on [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md))
+**Damage and battle formulas** (explained on [save and teleport crystals](../World-Areas-And-Travel/save-and-teleport-crystals.md), [loot drops](../Rewards-EXP-Gil-And-Loot/loot-drops.md))
 
 Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
 
