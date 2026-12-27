@@ -28,6 +28,37 @@ which copy each locale id takes. The magic effects are chosen by the voice langu
 kind-11 array names `us` copies for 43 ids (the 18 Quickening cinematics 120-137 among them) and `uk`
 copies for 8, while kind 38 names `jp` copies for those 43 and keeps the same `uk` and `in` copies.
 
+### The Esper and victory titles
+
+The words of these event effects are pictures inside the files, one copy per language. `q0030`-`q0042` show the
+Esper's name (texture slot 2) with a common line (slot 1), "You obtained the Esper" in English; German has a second
+common picture, slot 3.
+
+| File | Id | Name shown (English copy) |
+|---|---:|---|
+| `q0030` | 606 | Belias, the Gigas |
+| `q0031` | 607 | Ultima, the High Seraph |
+| `q0032` | 608 | Zeromus, the Condemner |
+| `q0033` | 609 | Chaos, Walker of the Wheel |
+| `q0034` | 610 | Hashmal, Bringer of Order |
+| `q0035` | 611 | Cúchulainn, the Impure |
+| `q0036` | 612 | Zalera, the Death Seraph |
+| `q0037` | 613 | Mateus, the Corrupt |
+| `q0038` | 614 | Famfrit, the Darkening Cloud |
+| `q0039` | 615 | Adrammelech, the Wroth |
+| `q0040` | 616 | Shemhazai, the Whisperer |
+| `q0041` | 617 | Exodus, the Judge-Sal |
+| `q0042` | 618 | Zodiark, Keeper of Precepts |
+
+`q0043` (id 619) shows CONGRATULATIONS; the German, Spanish, French and Italian copies read GROßARTIG!,
+¡FELICIDADES!, VICTOIRE ! and COMPLIMENTI!. `q0044` (id 620) has no picture.
+
+A name picture is 1,024 x 256 RGBA pixels with no palette, the last 1,048,576 bytes of its `0xB00` chunk of kind
+`0x52`. A picture of `q0043` is 1,024 x 128 pixels of one byte each, after a 256-colour palette at chunk `+0x20`. For
+`q0030`-`q0042` signal 1 brings the common line in with sound 101149, signal 2 brings the name, and signal 3 fades
+both out over 60 frames. For `q0043` signal 1 brings the word in with sound 101148 and signal 2 takes it away over 120
+frames.
+
 ### Where the values come from
 
 The columns come from the path arrays, the US size table, the archive index and the files:

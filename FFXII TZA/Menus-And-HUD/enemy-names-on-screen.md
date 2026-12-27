@@ -28,6 +28,18 @@ box and the target list show it from there, and the battle log reads the same wo
 | 9 | **The log's name.** For a party member (stats byte `+0x05` = 0) it is word `+0x30` of its party table row, whatever its actor holds. For any other unit whose actor has a name id of 0 or more, the name is that pair's second name; for any other unit, the definition row's word `+0x08`, rendered through the word banks ([NPC names](../Characters-And-Objects/npc-names.md#names-in-battle-messages)). | `0x00536345`-`0x00536388` |
 | 10 | **Names inside message text.** The escape `0F 8` inserts the name for a 16-bit id and `0F >` the speaking character's name ([text codes](text-codes.md)). | `0x002639E0`<br>`0x00263990` |
 
+The writer returns 0 and writes nothing when it is given less than 8 bytes of room¹. `0x00272CE0`
+gives it 32 and adds the text up to the first zero byte.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002B5939`-`0x002B5940` |
+
+</details>
+
 ## Outcomes
 
 - **An enemy row whose byte `+0x02` is `0xFF`** gets ordinal 0, so its name box shows no letter

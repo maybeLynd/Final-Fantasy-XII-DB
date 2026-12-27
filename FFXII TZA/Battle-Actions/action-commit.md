@@ -93,6 +93,27 @@ fields are zeroed when a unit is reset for reuse⁵ and by `0x00322050` and `0x0
 
 </details>
 
+`0x002FEAD0(unit)` works out the unit's flag bit `0x100000` of dword `+0x04` (`0x0030C2C0` reads it, [Party member status
+record](../Characters-And-Objects/party-member-status-record.md)). It changes nothing for a unit with no stats record, or
+with KO, Stone or X-Zone outside a town¹. Otherwise the bit is set when one of these holds, and
+cleared when none does²:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002FEAE8`-`0x002FEB01` |
+| ² | `0x002FEB03`-`0x002FEB5E` |
+
+</details>
+
+- `0x0030C0E0()` answers 1: some active unit that is not down, with byte `+0x6B6` at 0, has a party member as its target
+  `+0x710` and an action with an area, one whose row has a radius byte `+0x06` other than 0. This looks at all units
+  and does not ask whether the target is this unit, so one such action sets the bit for every unit tested;
+- the mask `+0xEA4` holds the bit of another unit;
+- the mask holds the unit's own bit and its byte `+0x6B6` is 0.
+
 With bit `0x400000` set, during the automatic engage attack, the unit's bit and the count stay on the earlier target.
 The commit of that attack did not count the unit on the new target either, and `0x00308270` gives the saved action back
 only after the release has passed¹, so when `0x003105D0` ends such an attack it also ends the

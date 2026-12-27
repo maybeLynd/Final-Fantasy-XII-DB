@@ -22,8 +22,9 @@ Config screen edits. The Config screen rebuilds the panels after each change, so
 
 ### Opening and closing
 
-`0x0017DE60` answers whether F9 was pressed: it reads and clears the latch of code 73 (`Key_F9`) on keyboard 0¹, and on a press it also clears the input manager's last-device flag `+0x38` through `0x001E1100(0)`.
-Three frame handlers call it while the keyboard is closed and call `0x0027E9E0` on a press: the field frame², the full menu frame³ and the capture-backed frame⁴. Each first asks `0x002878A0`, which returns the open flag `0x0209AC50`.
+`0x0017DE60` answers whether F9 was pressed: it reads and clears the latch of code 73 (`Key_F9`) on keyboard 0¹, and on a press it also clears the input manager's last-device flag `+0x38`
+through `0x001E1100(0)`. Holding F9 does not toggle again: the latch is set only when the key's state changes
+([Controls](controls.md)).
 
 <details>
 <summary>Where in the code</summary>
@@ -31,9 +32,19 @@ Three frame handlers call it while the keyboard is closed and call `0x0027E9E0` 
 | | Code |
 |---|---|
 | ¹ | `0x0079AE90`, `0x0017DE69`-`0x0017DE77` |
-| ² | `0x0022AB51`-`0x0022AB5A` |
-| ³ | `0x0022B984`-`0x0022B98D` |
-| ⁴ | `0x0022BCFA`-`0x0022BD03` |
+
+</details>
+
+Three frame handlers call it while the keyboard is closed and call `0x0027E9E0` on a press: the field frame¹, the full menu frame² and the capture-backed frame³. Each first asks `0x002878A0`, which returns the open flag `0x0209AC50`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022AB51`-`0x0022AB5A` |
+| ² | `0x0022B984`-`0x0022B98D` |
+| ³ | `0x0022BCFA`-`0x0022BD03` |
 
 </details>
 

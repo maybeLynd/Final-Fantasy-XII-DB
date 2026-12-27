@@ -295,7 +295,8 @@ the actor and returns. Otherwise:
 | 2 | for an enemy (stats kind 1) with flag bit `0x10` set, unless a terminal status is present outside a town, and with a spawn record at `+0x6A0`, it copies the unit's position `+0xE0`-`+0xEF` into the spawn record's `+0x60` and the yaw `+0x160` into `+0x74`, and sets the spawn record's flag bit `0x4` ([spawn placement](../Enemy-Spawning/enemy-spawning.md)); | `0x00377C20`<br>`0x00234288` |
 | 3 | it zeroes the whole slot and clears bit `0x1`; the test before the clear (`unit >= base`, else `unit < base + 32 * 0xEA7900`, and `0xEA7900` is `0xF50 * 0xF50`) cannot fail for any pointer. |   |
 
-The town test of step 2 is `0x00313F60`, a jump to `0x00377C20`¹, and a null stats record skips the step².
+The town test of step 2 is `0x00313F60`, a jump to `0x00377C20`¹, and a null stats record skips the step². The release does not clear the actor's own link to the slot, `+0x30`; the caller has to let the actor
+go.
 
 <details>
 <summary>Where in the code</summary>
@@ -434,6 +435,18 @@ stats record, or for a stats kind other than 0 and 1¹.
 | ¹² | `0x00238D98` |
 | ¹³ | `0x00238ED4`-`0x00238F38` |
 | ¹⁴ | `0x00238F3D`-`0x00238F4D` |
+
+</details>
+
+`0x002361B0(unit)` answers 1 for a party member. For any other unit it reads byte `+0x18` of the class row
+`[unit + 0xE68]`: bit `0x10` gives 8, otherwise bit `0x20` gives 2, otherwise 1, and bit `0x40` adds 4¹. The routine here does not test the 4.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002361B0`-`0x00236208` |
 
 </details>
 

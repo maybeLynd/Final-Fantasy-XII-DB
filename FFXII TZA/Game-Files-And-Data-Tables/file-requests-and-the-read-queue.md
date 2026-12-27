@@ -202,6 +202,19 @@ so a BGM stream reader request goes to the head of the pending list. `0x0032E870
 
 </details>
 
+An id can therefore come back after 16,777,215 further requests, if it falls on the same slot. The test of an id,
+`0x0032E4D0`, compares the whole word and asks that the slot is in use, its byte `+0x20` not 0; it compares nothing else
+of the request¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032E4ED`-`0x0032E4F8` |
+
+</details>
+
 It returns the id. A null descriptor gives offset 0, callback word 0 and no callbacks¹.
 
 <details>

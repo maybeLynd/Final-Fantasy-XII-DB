@@ -50,6 +50,19 @@ answers 1 when it is set and 0 otherwise¹; the three ranges are tested unsigned
 
 </details>
 
+Two bytes serve two ids each: `0x1A4` equipment `0x11A4` and technick `0x4000`, and `0x1BC` technick `0x4018` and
+magick `0x3000`. The game's own files have no technick row past `0x4017`. The answer is for a member number 0 to 7;
+the marks belong to the numbers 0 to 5¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00282FA0`-`0x00282FB7` |
+
+</details>
+
 ### Building it
 
 `0x002826F0` rebuilds the bits of every member and `0x00282A40(member)` those of one member. The Party Menu runs
@@ -197,7 +210,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00282FA0`](menu-screens.md) (on menu screens) | is called by | [`0x003162E0`](../Steam-And-Achievements/achievements.md) (on achievements)<br>[`0x00316760`](../Steam-And-Achievements/achievements.md) (on achievements) |
+| [`0x00282FA0`](party-marks.md) | is called by | [`0x003162E0`](../Steam-And-Achievements/achievements.md) (on achievements)<br>[`0x00316760`](../Steam-And-Achievements/achievements.md) (on achievements) |
 
 **Graphics** (explained on [augments](../Damage-And-Battle-Formulas/augments.md), [battle numbers](battle-numbers.md))
 

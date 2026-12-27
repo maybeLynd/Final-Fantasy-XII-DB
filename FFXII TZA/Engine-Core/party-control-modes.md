@@ -58,7 +58,7 @@ Four predicates compare the level: `0x003135C0` (= 1, thunk `0x0037C8F0`), `0x00
 
 | Bit | Getter | Setter | What the setter does when the bit changes |
 |---|---|---|---|
-| `0x1` | `0x003135E0` (thunk `0x0037C900`) | `0x00313550(on)` | writes the bit, then `0x0035C620` (`0x00273E30` on `0x022CA408`, the width cache) |
+| `0x1` | `0x003135E0` (thunk `0x0037C900`) | `0x00313550(on)` | writes the bit, then `0x0035C620` (`0x00273E30` on `0x022CA408`, the width cache); nothing when the bit already has the value |
 | `0x2` | `0x00303EE0` (thunk `0x0037C870`) | `0x00303D90(on)` | on: the bit, the charge bits `0xC` set in `+0x5AE0` (three turbo charges), `+0x5AE4` = 180.0 (the ride time). Off: the bit cleared, the roster entry-3 actor's render record gets presentation request 3 (`0x002E73C0`), `+0x5AEC` = 0, and when `+0x5AE0` bit `0x2` (the turbo) was on, event `0x2001` to that actor (`0x002EB030`) and that bit cleared (a toggle guarded on the bit being set, so it never sets it) |
 | `0x4` | `0x003072E0` (thunk `0x0037C8B0`) | `0x00307240(on)` | the bit only |
 | `0x8` | `0x003072A0` (thunk `0x0037C890`) | `0x00307200(on)` | the bit only |

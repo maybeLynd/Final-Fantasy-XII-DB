@@ -22,7 +22,7 @@ The play calls sit in `0x002DEE80`-`0x002DF530` and reach the audio manager thro
 | `0x002DF220` | id, pan, volume | plays from a block bank; answers 0 for id -1 (`0x002DF236`-`0x002DF244`), else a play handle |
 | `0x002DEF40` | id, pan, volume | answers 0 without playing while `0x022CB726` is set (`0x003603C0`, `0x002DEF56`; [Game over](../World-Areas-And-Travel/game-over.md)); otherwise plays through `0x001DBDB0` from a block bank when id bit `0x80000000` is set and from a six-digit bank when it is clear (`0x002DEF77`-`0x002DEF83`) |
 | `0x002DF010` | id | as `0x002DEF40` with pan `0x40` and volume `0x7F` (`0x002DF02B`) |
-| `0x002DEE80` | handle | answers whether the sound with that handle still plays |
+| `0x002DEE80` | handle | answers whether the sound with that handle still plays, for a sound of a six-digit or a block bank; 0 for a battle voice, a spoken line or music (`0x00210A90`) |
 | `0x002DF0F0` | handle, id | stops the sound with that handle on either side, or every block-bank sound for id -1 |
 | `0x002DF170`, `0x002DF190` | handle or id, frames | stops with a fade of `frames / 60` seconds; 0 frames is passed on as 1 (`0x00210DBD`, `0x00210DCD`) |
 | `0x002DF150(handle, volume)`, `0x002DF1A0(handle, frames, volume)` | handle, volume, frames | sets the volume, at once or over frames; 0 frames is at once (`0x002DF1A4`-`0x002DF1CE`) |

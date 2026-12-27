@@ -183,11 +183,9 @@ the byte `+0x1C`³.
 
 ### The memo record
 
-Each user has a 64-byte record that carries the first list's outcome to the committed resolve: for a party
-record `0x0208D480 + type * 0x40`, otherwise `0x0208DE80 + unit[+0xEA9] * 0x40`¹. The
-target's index is its unit's `+0xEA9`, or its type byte without a unit. A first-list run that ends failed
-or immune sets the target's bit in the record's `+0x04` or `+0x08`², so the committed resolve gives that
-target kind 6 or 10 without running a slot; the combo count lives in the high nibble of `+0x12` (slot 10).
+Each user has a 64-byte record that carries the first list's outcome to the committed resolve: for a party record
+`0x0208D480 + type * 0x40`, otherwise `0x0208DE80 + unit[+0xEA9] * 0x40`¹. The target's index is
+its unit's `+0xEA9`, or its type byte without a unit.
 
 <details>
 <summary>Where in the code</summary>
@@ -195,14 +193,25 @@ target kind 6 or 10 without running a slot; the combo count lives in the high ni
 | | Code |
 |---|---|
 | ¹ | `0x00385FA0`-`0x00385FDE` |
-| ² | `0x00385A7F`, `0x00385AC0` |
 
 </details>
 
-Bit `0x1` of `+0x12` is the stored-preview flag. When the first list resolves the user's current target (its
-`+0x710` target, or the `+0x6B9` slot when `+0x6B6` is set), it clears the record's first `0x14` bytes, keeping
-the word `+0x10` and, with unit `+0x6B7` set, the high nibble of `+0x12`, and sets bit `0x1`¹. The committed resolve clears it²; Numerology, Traveler, Dark Matter and
-Gil Toss read it ([Weapon formulas](weapon-formulas.md)).
+A first-list run that ends failed or immune sets the target's bit in the record's `+0x04` or `+0x08`¹, so the committed resolve gives that target kind 6 or 10 without running a slot, and 10 when both bits are
+set²; the combo count lives in the high nibble of `+0x12` (slot 10).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00385A7F`, `0x00385AC0` |
+| ² | `0x003862FE`-`0x00386342` |
+
+</details>
+
+Bit `0x1` of `+0x12` is the stored-preview flag. When the first list resolves the user's current target (its `+0x710`
+target, or the `+0x6B9` slot when `+0x6B6` is set), it clears the record's first `0x14` bytes, keeping the word
+`+0x10` and, with unit `+0x6B7` set, the high nibble of `+0x12`, and sets bit `0x1`¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -210,7 +219,21 @@ Gil Toss read it ([Weapon formulas](weapon-formulas.md)).
 | | Code |
 |---|---|
 | ¹ | `0x00385733`-`0x003857E1` |
-| ² | `0x00386402` |
+
+</details>
+
+The committed resolve clears it at its end¹, but not when an enemy target already has KO, Stone or X-Zone:
+that gives kind 6 at once². The other early ends skip the clear too³. Numerology, Traveler and Dark Matter read the
+bit ([Weapon formulas](weapon-formulas.md)).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00386402` |
+| ² | `0x00386091`-`0x003860AD` |
+| ³ | `0x00386082`-`0x00386087`, `0x00386133`-`0x00386138`, `0x00386212`-`0x00386215`, `0x00386242`-`0x00386247` |
 
 </details>
 

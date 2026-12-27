@@ -261,7 +261,7 @@ saved bits under the same mask². Two x87 helpers at `0x00125743` (`fldcw`) and 
 
 ### What each maths-heavy function computes
 
-The table [`maths-library-formulas.tsv`](maths-library-formulas.tsv) gives one formula for each of 620 functions: the
+The table [`maths-library-formulas.tsv`](maths-library-formulas.tsv) gives one formula for each of 621 functions: the
 game's own geometry, camera, effect and picture maths, the drawing programs of the old graphics unit, the sound
 driver's mixing and filters, and the maths of the libraries built in (PhyreEngine, Bullet, Ogg Vorbis, libvpx, YEBIS).
 For library code it names the routine the code belongs to.

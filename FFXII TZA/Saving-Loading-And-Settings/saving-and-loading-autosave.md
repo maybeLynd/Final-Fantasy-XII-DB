@@ -66,6 +66,20 @@ only while it is below `0xFFFFFFFF`³. The descriptor it hands over is the 56 by
 
 </details>
 
+`0x0057E310` does not test the answer of `0x003BB9B0`, which is 0 without a copy of the descriptor while a storage command
+runs¹; it sets `0x02CA99E8` either way². The descriptor holds the address of the write buffer,
+not a copy of the image.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003BB9B4` |
+| ² | `0x0057E495` |
+
+</details>
+
 It also builds `FFXII_000` with `0x003935C0` and `sprintf("%s%03d")` on its stack¹, calls
 `0x0036FD80(1)`², and then calls `0x003BB9B0` with that text, the descriptor and a count of 1³.
 

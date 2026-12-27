@@ -47,7 +47,7 @@ ten test the pointer for null and the other six are in the table.
 | `+0xBA0` | 2 | the issued command's action id | [party member status record](party-member-status-record.md) |
 | `+0xBC4`, `+0xBC8` | 4 + `0x200` | the perception candidate cache: count, then 16-byte entries | [enmity](../Enemy-AI-And-Gambits/enmity.md) |
 | `+0xDC8` | 2 | the reserved consumed item, `0xFFFF` when no item is reserved | [command availability](../Battle-Actions/command-availability.md) |
-| `+0xE54`, `+0xE58` | 8 | the gil the preview computed and the reserved gil cost | [command availability](../Battle-Actions/command-availability.md) |
+| `+0xE54`, `+0xE58` | 8 | the gil the preview computed, which stays after the payment until the next preview or the unit's reset, and the reserved gil cost | [command availability](../Battle-Actions/command-availability.md) |
 | `+0xE60` | 8 | the definition row | [steal](../Damage-And-Battle-Formulas/steal.md) |
 | `+0xE68` | 8 | the class row the status record reads `+0x52` and `+0x12` bit `0x80` from | [party member status record](party-member-status-record.md) |
 | `+0xE80` | 16 | the innate augment source | [augments](../Damage-And-Battle-Formulas/augments.md) |

@@ -243,12 +243,27 @@ byte `+8` bit `0x4`¹.
 
 </details>
 
-| Step | What happens | Where in the code |
-|---|---|---|
-| 1 | It takes the distance from `+0x70` and compares it with the unit's last stored value, the 32-bit value at `+0x18` of its 64-byte record. When the two are equal it stores the value back and gives nothing. A unit that is inactive or has KO, Stone or X-Zone without the field's bit `0x8000` gets 0 and loses its progress. A null unit also gets 0, with nothing written. | `0x00320450`-`0x00320492`<br>`0x00320461`-`0x00320464` |
-| 2 | It picks the first of rows 20-24 whose MP limit `+0x04` is at least current MP, or row 24. |   |
-| 3 | The row's distance `+0x00`, divided by 3 in a rich area, is the walk for one point. A longer distance gives 1 MP and starts again from 0. |   |
-| 4 | The remaining distance goes back into `+0x70`. |   |
+1. It takes the distance from `+0x70` and compares it with the unit's last stored value, the 32-bit value at `+0x18`
+   of its 64-byte record. When the two are equal it stores the value back and gives nothing.
+
+   A unit that is inactive or has KO, Stone or X-Zone without the field's bit `0x8000` gets 0 and loses its progress
+  ¹. `0x002F9400` needs a unit: it reads the unit's `+0x698` with no test², though
+   `0x00320450` itself answers 0 for a null one³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00320450`-`0x00320492` |
+| ² | `0x002F941E` |
+| ³ | `0x00320461`-`0x00320464` |
+
+</details>
+2. It picks the first of rows 20-24 whose MP limit `+0x04` is at least current MP, or row 24.
+3. The row's distance `+0x00`, divided by 3 in a rich area, is the walk for one point. A longer distance gives
+   1 MP and starts again from 0.
+4. The remaining distance goes back into `+0x70`.
 
 The 64-byte record is `0x0208D480 + 64 * type` for a party record (stats `+0x04`), else `0x0208DE80 + 64 *` byte
 `+0xEA9` of the unit `0x0031B860` gives, which is kept in `0x02EBF188`¹. Current MP is a signed

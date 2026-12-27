@@ -404,7 +404,9 @@ the clear ([Damage formula](../Damage-And-Battle-Formulas/damage-formula.md)); `
 
 </details>
 
-`0x00386C10` clears the first `0x20` bytes¹ when a unit is placed by `btlAtelSetUnitFinish`² and from `0x00233AD0`³.
+`0x00386C10` clears the first `0x20` bytes of the record, chosen as above¹, and nothing when a
+stats record of another kind has no unit, when a unit is placed by `btlAtelSetUnitFinish`² and from
+`0x00233AD0`³.
 
 <details>
 <summary>Where in the code</summary>

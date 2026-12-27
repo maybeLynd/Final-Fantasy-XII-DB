@@ -278,6 +278,46 @@ callback; otherwise it empties the queue (`+0x398` = 0). It also clears bits `0x
 widget `0x02CA99D8`. The slot screen calls it when a slot is picked (sub-command `0x8001`) and on
 sub-commands `0x8100`-`0x8102`; `0x00580A80` and the load lifecycle `0x00582860` call it too.
 
+It acts only while bit `0x2` of the poll widget's `+0xC0` is set¹, and it does not look at the
+kind of the front packet. A started front packet stays as the only one, since the count `+0x398` becomes 1²: whatever waited behind it is dropped.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0057ED40`-`0x0057ED53` |
+| ² | `0x0057ED7E` |
+
+</details>
+
+A pick from the slot list, sub-command `0x8001`, reads the slot number from the byte array at `+0xEF`, one byte for
+each row, stores it at the controller's `+0x598` and at `+0xEB`, and clears bits `0x2` and `0x4` of `+0xE0`, all
+before it looks at the mode or the slot's status¹. In load mode a slot of status 2 then asks
+for state 1, and any other for state `0xE` with popup `0xA`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00580508`-`0x00580548` |
+| ² | `0x0058059F`-`0x005805D7` |
+
+</details>
+
+The list gets its input turn, `0x002D3900([+0x1B8])` on message 10, only while `[0x02CA99E0]` is null, the state `+0xE9`
+is 0 and the list exists¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005803C7`-`0x005803F2` |
+
+</details>
+
 `0x00580A80(screen, message)` acts only while the state `+0xE9` is not `0xD` and the message's dword `+0x08` is not 0¹. It first disarms the poll with `0x0057ED40`; then for states 2, 3, 5, 6, 7, `0xA`, `0xC` and
 `0xE` (the jump table at `0x00580B0C`) it closes the popup `+0xD8` with `0x00244F00(popup)`, sets `+0xCC` of `[0x02CA99E0]`
 to 4 when that exists, and zeroes `+0xD8`². For every state it ends in a jump to
@@ -694,6 +734,19 @@ with popup 4, "Failed to format memory card (PS2)." (`0x814`).
 | | Code |
 |---|---|
 | ¹ | `0x00580A1F`-`0x00580A45` |
+
+</details>
+
+Result 0 does not say that the whole image was read: a short read also ends with it ([the storage
+worker](saving-and-loading-transaction.md)), and the rest of the image then stays as it was. For result 8 the slot
+marked is the one in `+0xEB` when the callback runs¹, not the name kept in the packet.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0058092E`, `0x00580956` |
 
 </details>
 

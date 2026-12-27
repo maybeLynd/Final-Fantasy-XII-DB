@@ -500,6 +500,18 @@ through `0x0032E620`¹. Both requests carry the handle
 
 </details>
 
+The state 3 that lets a voice play is set when both languages have answered, or as soon as one of them fails: a load
+whose registration returns 0 frees its own buffer and sets 3 without waiting for the other¹. So state 3 says that the pool is done with the bank, not that both languages are there.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036EA74`-`0x0036EA96`, `0x0036EB34`-`0x0036EB56` |
+
+</details>
+
 The two completions are the same code. Each locks the language's buffer with `0x0036A0B0`, sizes it with `0x0036C100` and
 calls `0x002DF450(slot, bank, data, size, language)`: the slot is the record's signed byte `+0x01`, raised by 2 when
 byte `+0x02` is not 0, and the bank is the `i16` at `+0x14`¹. The answer
@@ -855,6 +867,9 @@ code, a number and an event: 198 `at` (attack), 198 `dm` (damage), 130 `crt` (cr
 In five of them, `shout18` (Famfrit), `shout22` (Zodiark), `shout24` (Hashmal), `shout25` (Zalera) and `shout28`
 (Mateus), that line is sound 0 and the ten battle lines are sounds 1-10; in the other four and in every `jp` bank
 the battle lines are sounds 0-9.
+
+In 18 of the 66 banks the ten battle lines are the same recordings in both languages, byte for byte: `shout09`,
+`shout18`-`shout30`, `shout47`, `shout48`, `shout61` and `shout62`. In the other 48 no recording is shared.
 
 A voice id carries the animation variant, 0-9, as its sound number¹. So in English those five summons say the `vefah_01` line where the Japanese voice says the first
 attack line, each later variant plays the line before its Japanese counterpart, and no animation sound reaches

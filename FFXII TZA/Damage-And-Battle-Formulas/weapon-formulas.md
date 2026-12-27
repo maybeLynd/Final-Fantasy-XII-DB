@@ -387,7 +387,7 @@ its committed list:
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | For the user's current target (`+0x710`), slot 18 sums the current HP of the four party slots that are not KO, Stone or X-Zone, up to 10,000. | `0x00388DEE`-`0x00388E21` |
+| 1 | For the user's current target (`+0x710`, compared at `0x00388DE4`; the stored-preview flag plays no part), slot 18 sums the current HP of the four party slots that are not KO, Stone or X-Zone, up to 10,000. | `0x00388DEE`-`0x00388E21` |
 | 2 | When that is more than the party's gil, the action fails and sets result `+0x140` bit `0x800`; otherwise the sum goes into the user's record and result `+0x08`, the gil cost. For every other target slot 18 copies the stored sum into result `+0x08`. | `0x00388E24`-`0x00388E45`<br>`0x00388E51`-`0x00388E57`<br>`0x00388E5C`-`0x00388E62` |
 | 3 | Slot 147 deals the record's value divided by the user's target count `+0x77C`, and fails when there are no targets or the share is 0. A user without a battle unit fails too; failing sets `0x02AEDFBC` and writes no HP loss, and the share goes to the HP loss `0x02AEE004`.<br>• Every call, failing or not, stores the user's battle unit from `0x0031B860`, or 0, at `0x02EBF188` (`0x0038EDA8`, before the failure tests; also `0x0038ED7A` and `0x0038EDC4`). | `0x0038EDB4`-`0x0038EDFF`<br>`0x0038EDB2`<br>`0x0038EDFF`<br>`0x0038EDDF` |
 

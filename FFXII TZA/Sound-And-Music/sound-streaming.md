@@ -98,6 +98,18 @@ of a bank that has been set up (below).
 
 </details>
 
+The set-up step holds the stream's lock from `0x007E36D0`. A material whose codec is none of 1, 2, 3 and 7 is logged and
+leaves by `0x007E3A53`, past the release at `0x007E3979`, so the lock stays held¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E39F6`-`0x007E3A53` |
+
+</details>
+
 ### Requesting and claiming
 
 - `0x007E4310(stream, material, seconds)` requests a material. When the stream already holds that material and is idle
@@ -193,12 +205,12 @@ The voice feed reads from the ring buffer through:
 | Function | Does |
 |---|---|
 | `0x007E2F40` | the address of the read position: base `+0x40` plus `+0x5C` modulo the ring size `+0x58` |
-| `0x007E31B0` | the bytes readable in one piece from there, stopping at the loop mark `+0x60`, the end mark `+0x64` and the ring's end |
+| `0x007E31B0` | the bytes readable in one piece from there, stopping at the end mark `+0x60`, the loop mark `+0x64` and the ring's end |
 | `0x007E4680(stream, n)` | moves the read position on by up to that many bytes |
 | `0x007E4860(stream, n)` | lowers the buffered count `+0x4C` by `n`, never below 0, and drops a pending skip `+0x7C` once its countdown `+0x80` runs out; that subtraction of the skip can leave `+0x4C` below 0 (`0x007E48A4`) |
-| `0x007E4210`, `0x007E42A0` | whether the read position has reached the loop mark or the end mark |
-| `0x007E4E20`, `0x007E4E40` | set the loop flag `+0x84` while no end mark is set, and at the end mark wrap back into the material's loop region |
-| `0x007E4500` | for an Ogg Vorbis material (codec byte `+0x05` = 3), sets the end mark from its extra data once that much is buffered |
+| `0x007E4210`, `0x007E42A0` | whether the read position has reached the end mark (`0x007E4210`) or the loop mark (`0x007E42A0`) |
+| `0x007E4E20`, `0x007E4E40` | set the loop flag `+0x84` while no loop mark is set, and at the loop mark wrap back into the material's loop region |
+| `0x007E4500` | for an Ogg Vorbis material (codec byte `+0x05` = 3), sets the loop mark from its extra data once that much is buffered |
 | `0x007E2F90` | the share of the ring that is filled: 0 below state 7, and 1.0 once a material has been read to its end, by the two tests below |
 | `0x007E3150` | the stream's material header |
 
@@ -335,8 +347,8 @@ The read stream, `StreamingBank::AudioStream`, `0xA0` bytes, built by `0x007E2BC
 | `+0x4C` | `i32` | buffered | bytes waiting to be read |
 | `+0x58` | `i32` | ringSize | the ring's size in bytes |
 | `+0x5C` | `i32` | readPos | the read position, counted from the material's data start |
-| `+0x60` | `i32` | loopMark | -1 for no loop mark |
-| `+0x64` | `i32` | endMark | -1 for no end mark |
+| `+0x60` | `i32` | endMark | the write position at which the material's data ended (`0x007E3C1E`); -1 at first, and any value below 0 means not yet, as each wrap of the ring takes its size off (`0x007E3C36`) |
+| `+0x64` | `i32` | loopMark | the write position at which the loop's end was reached and the file position went back to the loop's start (`0x007E3BE4`-`0x007E3BF6`); below 0 means not yet, as for `endMark` (`0x007E3C42`) |
 | `+0x68` | `i32` | writePos | the write position |
 | `+0x84` | `u8` | loop | 1 from `0x007E2BC0`; set by `0x007E4E20` |
 | `+0x88` | `f64` | startTime | seconds to seek to once ready |

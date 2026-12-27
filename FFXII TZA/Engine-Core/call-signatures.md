@@ -74,9 +74,9 @@ and cannot be read from these counts.
 functions, measured along each function's control flow. A value is followed from an argument, a call's result or a
 constant to where it is used.
 
-[`call-signatures-contracts.tsv`](call-signatures-contracts.tsv) has 120 functions: what each takes, returns and
-keeps, what it reads and writes, what happens when it fails, its locks and recursion, and where the evidence for it
-stops.
+[`call-signatures-contracts.tsv`](call-signatures-contracts.tsv) has 276 functions, among them every function of the
+lock table below: what each takes, returns and keeps, what it reads and writes, what happens when it fails, its locks
+and recursion, and where the evidence for it stops.
 
 Along each function's control flow the flow table counts 1,831,216 instructions; the `instructions` column of the
 evidence table sums to 1,831,107 over the same 39,115 functions. The two are measured separately, and in some
@@ -116,6 +116,44 @@ for that thread².
 |---|---|
 | ¹ | `0x005CD473`, `0x005CD482` |
 | ² | `0x005CD3BE`, `0x005CD435` |
+
+</details>
+
+The contract table says for each of the 201 functions which lock it takes, over which instructions, and what runs
+outside it. Some hold a lock across a wait: `0x00604750`, `0x00684860` and `0x006B6510` sleep 1 ms at a time with it held
+until a block of their buffer is free¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00604950`, `0x00684944`, `0x006B65D8` |
+
+</details>
+
+Two paths never let their lock go: `0x007E3450` for a sound codec that is none of 1, 2, 3 and 7¹,
+and `0x0080C51C` when it raises its exception².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007E39F6`-`0x007E3A53` |
+| ² | `0x0080C582`-`0x0080C591` |
+
+</details>
+
+`0x007AB460` and `0x007BAD60` also return with their lock held when they succeed. The caller fills in the action, and
+`0x007AB550` and `0x007BAE50` let the lock go¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AB5AF` |
 
 </details>
 

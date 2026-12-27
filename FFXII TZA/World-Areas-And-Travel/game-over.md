@@ -747,13 +747,26 @@ The same task's skip path, its state 4, waits for `0x002CCC70(2)` to answer non-
 (`0x0022917A`, the one direct call of `0x00285EA0`), which sets bit `0x2000` of `+0x400` ([the native command
 lifecycle](../Scripts-And-Script-Commands/native-commands.md)).
 
-The consumer is the area controller `0x00280140`, in its message `0x12` arm (`0x00280248` to
-`0x0028027C`): with bit `0x100` set it clears the bit and tests `+0x3FC` against `0x0C`. For `0x0C` it
-calls `0x003603E0`, which sets the byte `0x022CB72B = 1`; for any other field it runs `0x002CFD10(-1)`
-and `0x00314440(+0x3FC, 0, 0, 0)`, a real field transition
-([zone changes](zone-changes-and-mapjump.md)). Then `0x00251E80`, `0x00252D90`,
-`[0x0209AC30] + 0xDEF = 0` and `+0xC0 = 0`. So the title map, field `0x0C` (`ttl_a01`), is never
-requested as a zone change after a game over; a title-return byte is set instead.
+The consumer is the area controller `0x00280140`, in its message `0x12` arm (`0x00280248` to `0x0028027C`): with bit `0x100`
+set it clears the bit and tests `+0x3FC` against `0x0C`. For `0x0C` it calls `0x003603E0`, which sets the byte
+`0x022CB72B = 1`; for any other field it runs `0x002CFD10(-1)` and `0x00314440(+0x3FC, 0, 0, 0)`, a request for a field
+transition, which `0x00314440` drops when one is already pending ([zone changes](zone-changes-and-mapjump.md)).
+
+Bit `0x200`, a restore, comes first: bit `0x100` is looked at only when it is clear. Then `0x00251E80`, `0x00252D90`,
+`[0x0209AC30] + 0xDEF = 0` and `+0xC0 = 0`. So the title map, field `0x0C` (`ttl_a01`), is never requested as a zone
+change after a game over; a title-return byte is set instead.
+
+The controller closes itself in state 2 of its message 2, once `0x00251D50()` and `0x003CA0F0()` are both non-zero,
+`[0x0209AC30] + 0x300` and `+0x308` are 0, and the roots at `0x0208EA30` and `0x0208EA20` have 0 at `+0x18`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002802D1`-`0x00280335` |
+
+</details>
 
 ### The main loop tears the field down
 

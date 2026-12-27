@@ -23,8 +23,9 @@ Every row's `+0x02` is its action row, rows 0-80 of the action table, and each o
 to the magick id. By school there are 25 White, 25 Black, 20 Time, 6 Green and 5 Arcane magicks.
 
 A magick row holds only its shop price, name, icon and sort order; what the spell does, its MP cost and its school
-come from the action row it points to. A member can use the magick only when it is owned and the member holds a
-licence square that grants it.
+come from the action row it points to. A main party member can use the magick only when it is owned and the member
+holds a licence square that grants it; an action row that needs no licence skips the second test, and only main party
+members take it ([Command availability](../Battle-Actions/command-availability.md)).
 
 ### Where the values come from
 

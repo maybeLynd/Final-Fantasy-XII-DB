@@ -31,7 +31,7 @@ colour; direction 1 fades in, back to the scene.
 | 1 | It keeps the old descriptor's colour and bytes `+1` and `+3`, then clears the descriptor. |   |
 | 2 | A running or finished record releases its old effect through `0x0024CFF0` and is freed. |   |
 | 3 | It picks the colour (next section), stores the direction in record `+0x05`, and builds the descriptor: kind 1, stage `0x022BDEB4` in the low nibble of `+1`, blend `0x022BDD5D` in the high nibble, class 1 in `+2`, priority `0x022BDEB0` in `+3`, bit `0x1` of `+0x1C` set for a fade-in, and the duration `2 × frames` at `+0x24`. | `0x002EFAF3` |
-| 4 | `0x00375900` files the descriptor and returns its handle; `0x003B0F80(handle, 1)` registers it, and a non-zero handle marks the record running. | `0x002EFCE7` |
+| 4 | `0x00375900` files the descriptor and returns its handle, 0 when no record is free; `0x003B0F80(handle, 1)` sets bit `0x1` of byte `+0x13` of the handle's record in the 36 at `0x02EBEC00`, and a non-zero handle marks the record running. | `0x002EFCE7` |
 | 5 | It resets the three selectors: blend 3, priority 0, stage 6. | `0x002EFCF4`-`0x002EFD05` |
 
 `0x002EFE40(stage)`, `0x002EFE50(priority)` and `0x002EFE60(blend)` set the selectors for the next start

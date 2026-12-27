@@ -536,9 +536,10 @@ stores 1 in the dword `0x020927C8`, calls `0x0035FF60(0, 6)` and ends in `0x002D
 (`0x00254A00` returns 0.75, and its `0x002DDC50` test always holds), node 5 by 2 more, and moves nodes 1 and 2 left by
 the width the nodes before them gave up.
 
-`0x002C98F0(i, frames)` closes slot i's two widgets (`+0x2C8`, `+0x2B8`), first giving them a closing run of
-`frames` when that is above 0, and also the widget `[0x0209C318]`; `0x002C98C0(frames)` runs it for slot 0 and
-closes `+0x280`. `0x0027F1A0(row, id)` fills a 32-byte slot row for an equipment id: the name¹, the
+`0x002C98F0(i, frames)` does nothing when slot i has no bottom band (`+0x2C8`). Otherwise it closes that and the top
+band (`+0x2B8`), first giving both a closing run of the low 10 bits of `frames` when `frames` is above 0, and then the
+side mask `[0x0209C318]`¹; `0x002C98C0(frames)` runs it for slot 0 and closes `+0x280` whether or
+not there was a band. `0x0027F1A0(row, id)` fills a 32-byte slot row for an equipment id: the name², the
 icon byte `+0x2C` and the class `+0x38`, all zero for `0xFFFF`; the equipment pane's `0x003FEE40` uses it.
 
 <details>
@@ -546,7 +547,8 @@ icon byte `+0x2C` and the class `+0x38`, all zero for `0xFFFF`; the equipment pa
 
 | | Code |
 |---|---|
-| ¹ | `0x002B58B0` |
+| ¹ | `0x002C98FF`-`0x002C998F` |
+| ² | `0x002B58B0` |
 
 </details>
 

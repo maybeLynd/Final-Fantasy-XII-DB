@@ -31,9 +31,20 @@ The machine `0x0037B4D0(record)` (thunk `0x0037B4C0`) works on a 12-byte record:
 | `+0x0A` | `u8` |  | pass counter for states 13-15 |
 | `+0x0B` | `u8` |  | saved value of `0x002DEBD0`(), restored by `0x002DEB90` at the end |
 
-Every transition keeps bit `0x80` and writes the new state. A call runs states until one has to wait
-(return 0) or state 23 is reached (return 1). An actor that no longer resolves returns 1 at once,
-and nothing runs while `0x00377DB0()` (the dword `0x02ADD0D8`) is 0.
+Every transition keeps bit `0x80` and writes the new state. A call runs states until one has to wait (return 0) or
+state 23 is reached (return 1). A null actor reference returns 1 at once¹; the reference is an
+address, so a record that was given to another actor is not noticed. Nothing runs, and the answer is 0, while
+`0x00377DB0()` (the dword `0x02ADD0D8`) is 0 or for a state above 23².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037B4FC`-`0x0037B506` |
+| ² | `0x0037B50B`-`0x0037B536` |
+
+</details>
 
 ### The states
 
@@ -97,6 +108,18 @@ record is gone (the entry's `+0x1E` is negative, `0x002E4C37`) or its stamp `+0x
 
 </details>
 
+A handle that still resolves is used as it is. When the definition changes during the wait, the entry asked for before
+is bound all the same. The repeated request does not test the id again: a part id of 0 or less is passed on as -1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037BE73`-`0x0037BEAB` |
+
+</details>
+
 | State | What it does | Next |
 |---|---|---|
 | 0 | hides the actor (`0x002EBB80(actor, 0)`) | 1 |
@@ -112,7 +135,7 @@ record is gone (the entry's `+0x1E` is negative, `0x002E4C37`) or its stamp `+0x
 | 13-15 | the same for part 8, entry n, in the slot at `+0xC0 + n × 0x30` (bit `0x8` for n 0 and `0x10` for n 1, `0x0037BB65`-`0x0037BB74`; `0x002EBC90(actor, n + 4, 0)`, `0x002E3110(actor, 3, n, …)`), run for n = 0 and 1 with the counter `+0x0A` | 16 |
 | 16 | the motion lane: `0x00320170(0x003589B0(actor), &lane)` gives the lane the definition calls for (`0x0037BC1E`-`0x0037BC29`), and a non-zero answer, a negative lane or one `0x002EB9D0` does not give back goes to 18 (`0x0037BC30`-`0x0037BC4F`); when it is valid, claimable (`0x002EB9D0`) and differs from context `+0x12`, it calls `0x002E6BB0(actor, 1)`, stores it in context `+0x12` (`0x002EC6B0`), which also points the render record's `+0x42C` at the lane's motion resource and `+0x430` at lane 0's, both from the model's entry in `0x02161DA0` (`0x002EDD20`, `0x002EDE20`; the handle of 0 for a negative lane), and clears bit `0x40000` of render record `+0x284` for a negative lane or one of 16 or more, and requests it (`0x002EB490`) | 17; 18 otherwise |
 | 17 | waits until the lane is loaded: `0x002E4C30(entry, lane)` for the main entry `[context + 8]` and the lane at context `+0x12` (`0x0037BCE0`-`0x0037BCFD`) answers 1 once bit `1 << lane` of the lane record's loaded mask `+0x24` is set, 0 while it is clear, and 1 at once for a negative lane (`0x002E4C54`-`0x002E4C65`) | 18 |
-| 18 | `0x002EAC90`, `0x002E8450(actor, 0x00321380(0x003589B0(actor)) or 0)` (`0x0037BD2C`-`0x0037BD55`), and `0x002699D0` in read-in mode | 19 |
+| 18 | `0x002EAC90`, `0x002E8450(actor, 0x00321380(0x003589B0(actor)) or 0)` (`0x0037BD2C`-`0x0037BD55`), and `0x002699D0` in read-in mode: `0x002ECA00(actor, 1)`, `0x002E8060(actor)` and `0x002EB430`, the last one for the actor `0x003587C0` finds when the actor's byte `+0x18` is 1 (`0x002699D6`-`0x00269A0D`) | 19 |
 | 19 | the body replacement: `0x0037CB90(id, 0x002657E0(actor), 0x00263FC0(actor))`; a replacement is found or created with `0x002EB540(id, 0)` | 20; 22 when there is no replacement |
 | 20 | waits, then `0x002EBC90(actor, 3, 1)`, `0x002E3110(actor, 4, 0, entry)`, `0x002EAC90` | 21 |
 | 21 | — | 22 |
@@ -128,6 +151,22 @@ context¹.
 | | Code |
 |---|---|
 | ¹ | `0x002E96B0`-`0x002E96C5` |
+
+</details>
+
+The show of state 22 is not the last word: `0x00233AD0`, called right after it, calls `0x00312700(unit)`, which shows the
+unit's actor when `0x003125E0(unit)` answers 0 and hides it otherwise¹. It does not get there for
+an actor with no unit², nor for a unit whose bits `0x4` and `0x8` are both set when `0x0037C8C0(actor)`
+answers 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00312709`-`0x0031271E` |
+| ² | `0x00233AE8` |
+| ³ | `0x00233B31`-`0x00233B3D` |
 
 </details>
 

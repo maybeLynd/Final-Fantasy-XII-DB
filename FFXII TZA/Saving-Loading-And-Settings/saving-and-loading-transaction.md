@@ -241,12 +241,70 @@ run no handler³. Kinds 3 to `0xC` return 0, the packet still running.
 
 </details>
 
-`0x003BB920` and `0x003BB9B0` refuse while the machine is busy (`0x02B40E10` = 1), copy the name to
-`0x02B40EC8`, set command 2 at `0x02B40E1C` and start the worker `0x003BAEB0`. The delete command runs
-`0x00862130`: `_wfopen_s(path, "rb")`, and when that succeeds `fclose` then `_wremove`. `0x00862130(device, name)`
-never reads its first argument. It builds the path in a zeroed `0x200`-byte buffer as the save directory
-`0x02EAF6E0` followed by the name, with `"%s%S"` through `0x008629C0`¹, and returns 0 on
-both paths².
+The dispatcher ignores a starter's own answer. The read starter `0x003BB440` answers 0 and changes nothing when the
+machine is busy or the size is 0¹, and the packet still counts as running: when the
+machine is idle, the queue then ends it with the result the last command left.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003BB440`-`0x003BB44E`, `0x003BB44F` |
+
+</details>
+
+The dequeue `0x00582240` moves the later packets down one place and calls the callback with the ended packet's kind and
+a result¹. The result is 0 for kinds 1 and 2 and `0x003BB420()` for the
+others². The dword `0x0017E470()` answers can replace it³:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00582290`-`0x005822CC`, `0x00582373`-`0x0058238E` |
+| ² | `0x005822F6`-`0x0058230C` |
+| ³ | `0x0058230E`-`0x00582343` |
+
+</details>
+
+- 1 gives result 9 for kinds 7 and 9;
+- 2 gives result 3 for every kind but 4;
+- 3 gives result 8 for kinds 7 and 9.
+
+A packet marked to skip its callback skips this too¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005822ED`-`0x005822F0` |
+
+</details>
+
+A kind-8 packet's descriptors are copied into the queue's ring from the byte `+0x39B` on. When its count would take
+that byte past 16 it starts again at 0¹, without a test for a waiting packet that still points
+at those descriptors.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005825D2`-`0x005825E4` |
+
+</details>
+
+`0x003BB920` and `0x003BB9B0` refuse while the machine is busy (`0x02B40E10` is not 0), set command 2 at `0x02B40E1C` and
+start the worker `0x003BAEB0`; `0x003BB920` copies its name to `0x02B40EC8`, and `0x003BB9B0` takes the names from its
+descriptors. The delete command runs `0x00862130`: `_wfopen_s(path, "rb")`, and when that succeeds `fclose` then
+`_wremove`.
+
+`0x00862130(device, name)` never reads its first argument. It builds the path in a zeroed `0x200`-byte buffer as the
+save directory `0x02EAF6E0` followed by the name, with `"%s%S"` through `0x008629C0`¹, and returns
+0 on both paths².
 
 <details>
 <summary>Where in the code</summary>
@@ -433,7 +491,8 @@ The handlers keep their own words beside the command:
 - A file is described by `0x38`-byte descriptors from `0x02B40EC8`: the name at `+0x00`, the buffer at `+0x28`, the size
   at `+0x30` and a start offset at `+0x34`. A positive offset is passed to `0x008625D0` before the read or write
  ².
-- `0x003BB9B0` copies up to 5 descriptors; the worker walks them with an index against a count³.
+- `0x003BB9B0` copies up to 5 descriptors; the worker walks them with an index against a count³;
+  it closes each file before it opens the next, so an error in a later file leaves the earlier ones written.
 - The write waits before it closes the file: `t = t + max(0.001, (f32)0x0017D270())` adds the frame time, at least
   0.001, to the time t at `0x02B4112C`⁴, until 1.0 has passed while `0x00583920`
   reports a save write, or 0.1 otherwise: it waits while `t < (0x00583920() ? 1.0 : 0.1)`⁵.
@@ -450,6 +509,32 @@ The handlers keep their own words beside the command:
 | ⁴ | `0x0017D270`, `0x003BB097`-`0x003BB0BB` |
 | ⁵ | `0x003BB0C7`-`0x003BB0E9` |
 | ⁶ | `0x003BADA0`-`0x003BADBC` |
+
+</details>
+
+The worker compares the index with the count only after it has handled a descriptor¹, so a
+count of 0 or less still handles the descriptor left at `0x02B40EC8`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003BB166`-`0x003BB177` |
+
+</details>
+
+The read worker `0x003BA7B0` does not compare the bytes read with the size asked for. A short read reports 0, any status
+of 0 or more goes on to the close¹, and a good close ends the command with result 0². The slot scan does compare them³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003BA8C2`-`0x003BA8DF` |
+| ² | `0x003BA90C`-`0x003BA937` |
+| ³ | `0x003BABC2` |
 
 </details>
 
@@ -754,6 +839,19 @@ the object at `0x02EAF8E8`. The opener `0x008624D0` first closes a file still op
 
 </details>
 
+The close `0x008620E0` always returns 0 and puts its result in the status `0x02EAF8E0`: 0 when `0x00866200` answers 0, -3
+when it answers -1, and -4 for another handle or with no file open¹. As `0x00866200` also answers
+0 when the compression fails, a save can end with result 0 and an unchanged slot file.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008620F4`-`0x00862118` |
+
+</details>
+
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
 | `0x02EAF8E8` | `void*` | 0 (zero-filled tail of `.data`) | the open file's byte-vector object from `0x008666B0` | `0x008624D0`, 0 after closing the old file (`0x0086250D`) and the new object (`0x00862548`); the closer `0x008620E0`, 0 (`0x008620FB`) | `0x008624D0` (`0x008624F4`); `0x008620E0` (`0x008620E8`), which passes it to `0x00866200`; the read `0x00862590` (`0x0086259D`), the seek `0x008625D0` (`0x008625D8`) and the write `0x00862620` (`0x0086262D`) |
@@ -845,8 +943,9 @@ The queue is the `0x720`-byte widget kept at `0x02CA99C0` with procedure `0x0058
 - [Save and load screen: the screen's states and popups, the slot list and its status pane, what follows a save or a load, and the screen's widgets](saving-and-loading-screen.md)
 - [Area-change autosave: when it runs, which area changes skip it, the shipped list of those area changes, and what a load runs](saving-and-loading-autosave.md)
 - [Save file format: the SAFH container, its zlib and RC4 layers, the save image and its header fields, the four in-memory copies and the format stamps](save-file-format.md)
-- [`storage-byte-stream-vector-01f44d40-accesses.tsv`](storage-byte-stream-vector-01f44d40-accesses.tsv): every
-  access to the file worker's byte vector `0x01F44D40` (its begin, end and capacity pointers) (23 rows).
+- [`storage-byte-stream-vector-01f44d40-accesses.tsv`](storage-byte-stream-vector-01f44d40-accesses.tsv): every access
+  to the file worker's byte vector `0x01F44D40` (its begin, end and capacity pointers): the 46 instructions that name it
+  and the 23 of the two helpers that get its address (69 rows).
 
 ### Calls to and from other topics
 

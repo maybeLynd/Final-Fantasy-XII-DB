@@ -701,8 +701,10 @@ answer 0¹.
 ### The command queue
 
 Game calls do not touch voices directly; they post actions. A poster takes an action from the free list `0x02EAD028`
-(`0x007AB460`; when no action is left it prints "Action exhausted!!") and appends it with `0x007AB550`. `0x007AB550(action)`
-answers `0xFF000001` and queues nothing when there is no free cell at `0x02EAD050`. Otherwise the action goes to the
+(`0x007AB460`; when no action is left it prints "Action exhausted!!") and appends it with `0x007AB550`.
+
+`0x007AB550(action)` answers `0xFF000001` and queues nothing when there is no free cell at `0x02EAD050`; both queues have
+1,024 cells, as many as there are actions, so an action that was taken finds a cell. Otherwise the action goes to the
 cell's `+0x08`, the cell becomes the first queued one `0x02EAD058` when the queue is empty and follows the last one
 `0x02EAD060` when it is not, the count `0x02EAD06C` is raised and the answer is 0.
 

@@ -58,8 +58,18 @@ with a `PUSHI` argument read through the script section's int pool (`+0x20`,
 | `+0x00` | `u32` | price | gil, or a number of sales for `0xB054`-`0xB072` (What it lists); `0x0031C5D0`'s class-16 arm copies it to the query record's price `+0x28` (`0x0031D7B0`-`0x0031D7F4`) |
 
 `getprice(id)` (verb `0x2F0`, `0x0034B000`) pops the id and returns `0x0032A880(id)`: `0x0030A0F0` fills a class-1 query
-record for the id and returns its `+0x28`, and `0x0032A880` turns a failed fill (-1) into 0. The table is read only
-by that arm, the validator `0x00322C50` and the loader `0x00236C30`.
+record for the id and returns its `+0x28`, and `0x0032A880` turns a failed fill (-1), or any other result below 0 as a
+signed number, into 0¹, so a price of 2,147,483,648 or more reads as 0 in a script. The table
+is read only by that arm, the validator `0x00322C50` and the loader `0x00236C30`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032A88D`-`0x0032A88F` |
+
+</details>
 
 The query record lives on `0x0030A0F0`'s stack: it writes the class 1 at `+0x00` and the id word at `+0x06`¹, and the class-1 arm of `0x0031C5D0` replaces the class with the id's own class from
 `0x00309440` and dispatches again². `0x0030A0F0` returns -1 whenever `0x0031C5D0` returns a

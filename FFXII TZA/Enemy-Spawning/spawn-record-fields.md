@@ -71,10 +71,19 @@ Every way to a record was followed: `[0x0208E690]` is loaded by 20 functions and
 | `+0x080` | `u8[456]` | the stats record, initialised in place by `0x0023AC80` and grown by `0x0030C470` ([unit stats fields](../Damage-And-Battle-Formulas/unit-stats-fields.md)) | the `arg0+0x80` rows of the table | the same |
 | `+0x248` | `u8[8]` | read and written by no instruction; the bank copies move it with the record | | |
 
-`0x00234200`, the slot release, writes `+0x60`, `+0x74` and flag bit `0x4` only for a kind-1 unit whose
-byte `+0` has bit `0x10`, with a non-null back-pointer, and, when its status words carry `0x80000003`,
-only when `0x00377C20()` waives them. The script accessors return -1 for an unmapped lane, except
-`0x00236140`, which returns -2 because -1 is a legal selection value.
+`0x00234200`, the slot release, writes `+0x60`, `+0x74` and flag bit `0x4` only for a kind-1 unit whose byte `+0` has
+bit `0x10`, with a non-null back-pointer, and, when its status words carry `0x80000003`, only when `0x00377C20()` waives
+them. The script accessors return -1 for an unmapped lane, except `0x00236140`, which returns -2 because -1 is a legal
+selection value: it reads the byte `+0x16` as signed, so `0xFF`, nothing selected, comes back as -1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0023618A` |
+
+</details>
 
 ### The flag bits
 

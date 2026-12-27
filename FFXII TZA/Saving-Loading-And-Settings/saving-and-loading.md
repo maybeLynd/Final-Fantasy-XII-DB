@@ -98,8 +98,9 @@ unsigned compare, it writes nothing and returns the empty string at `0x01CEB638`
 - [Save file format: the SAFH container, its zlib and RC4 layers, the save image and its header fields, the four in-memory copies and the format stamps](save-file-format.md)
 - [Languages: the Language setting, the nine language codes, the locale id each maps to, the data folder it selects, the Windows-locale default, and the confirm and cancel buttons](languages.md)
 - [Zone changes: mapjump and the other jump verbs, the loading flags, the moment the new zone is ready and what names a map](../World-Areas-And-Travel/zone-changes-and-mapjump.md)
-- [`storage-byte-stream-vector-01f44d40-accesses.tsv`](storage-byte-stream-vector-01f44d40-accesses.tsv): every
-  access to the file worker's byte vector `0x01F44D40` (its begin, end and capacity pointers) (23 rows).
+- [`storage-byte-stream-vector-01f44d40-accesses.tsv`](storage-byte-stream-vector-01f44d40-accesses.tsv): every access
+  to the file worker's byte vector `0x01F44D40` (its begin, end and capacity pointers): the 46 instructions that name it
+  and the 23 of the two helpers that get its address (69 rows).
 
 ---
 

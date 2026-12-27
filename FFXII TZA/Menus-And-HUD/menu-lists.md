@@ -344,6 +344,38 @@ After a move the cursor is pulled back onto the last item, and the direction bit
 
 </details>
 
+### Confirming an item
+
+The step `0x002D3BA0` sends sub-command `0x8001` with the item to the widget at `+0xC8`¹ when all
+of this holds:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D40F3`-`0x002D4107` |
+
+</details>
+
+- `+0xE0` bit `0x200000` is set and bit `0x800000` is clear¹;
+- `+0xE4` bits `0x4` and `0x20` are clear²;
+- the pressed buttons hold every bit of the live confirm mask `0x01E0C2A0`; the copy at `+0x110` is not used here
+ ³;
+- the item is below the count `+0xE8`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D4063`, `0x002D4090` |
+| ² | `0x002D4074`, `0x002D40AE` |
+| ³ | `0x002D409A`-`0x002D40A8` |
+| ⁴ | `0x002D40B8`-`0x002D40ED` |
+
+</details>
+
 ### Other switches
 
 - `0x002D45C0(list, on)` writes `on` to `+0xE0` bit `0x10000` and, when the focus widget is the list or one of its

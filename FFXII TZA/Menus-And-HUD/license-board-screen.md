@@ -460,6 +460,20 @@ state shown, and starts the new effect in phase 3, or goes back to phase 0 when 
 
 </details>
 
+The switch between a member's two boards is `0x003242F0(row)`. It makes the second board `+0x1C4` the shown one,
+`+0x1C5`, when the member has one and the shown board is the first, `+0x1C3`; in every other case it shows the first¹. It does nothing for a row above `0x27`, a record whose byte `+0x05` is not 0 (not a party
+member's), or one whose number, byte `+0x04`, is above 6².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032431B`-`0x0032434B` |
+| ² | `0x003242F0`-`0x00324319` |
+
+</details>
+
 ### Chooser helpers
 
 - `0x00556380(slot, board1, board2, current)` builds the line of one or two board names (`menu_command.bin` `0x3ED` +

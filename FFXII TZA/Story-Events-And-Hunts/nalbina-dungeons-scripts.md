@@ -48,7 +48,9 @@ Dungeons scenes](nalbina-dungeons-scenes.md).
 - The Black Watch: on entry while the counter is below 312, `常駐ディレクター.init` loads scenes `nal_c0101` and
   `nal_c0100` and writes 312; touching `アンロック` while the counter is 312 writes 315 and removes the foes of
   group 0.
-- The Confiscatory: touching `装備変更` writes 310, and scene `nal_c0200` gives the party's items and equipment back.
+- The Confiscatory: while the counter is below 310, `Map_Director.init` closes floor group 31 to the movement kinds 0,
+  1, 2, 3 and 7; touching `装備変更` opens it again (`resetmapidfloor(31)`), writes 310, and scene `nal_c0200`
+  gives the party's items and equipment back.
 - Oubliette: while the counter is at most 315, `常駐監督.main` plays scene `nal_d0100`, writes 316 and jumps to The
   Lightworks (Barheim Passage), field `53`.
 - Balthier joins in scene `nal_b0100` and Fran in scene `nal_b0101`.

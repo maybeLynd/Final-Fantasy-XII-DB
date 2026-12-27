@@ -642,6 +642,17 @@ Links inside headers and many other stored references are 32-bit values. `0x0020
 `0x01F83530`. That cell lies in the zero-filled tail of `.data`, so the base is 0 at load and every
 encoded block must sit below 4 GB.
 
+No code enforces that limit. The arena blocks come from `malloc` with a size and nothing else (`0x0036D240`, called at
+`0x0022A1F2` and nine more places), and `0x00369D30` keeps their full 64-bit address. The executable is
+large-address-aware (file characteristics `0x0022`), so Windows may answer an address above 4 GB; the game relies on
+getting lower ones.
+
+The start-up tables show the effect. `0x00378540` puts only the low 32 bits of each block's address in its load request
+(`0x003787D3` is one), and each table's completion widens the delivered dword with zeros and stores it as a pointer:
+`0x00378B80` in `0x02ADD100`, `0x00378B90` in `0x02ADD0D0`, `0x00378BA0` in `0x02ADD0C8`, `0x00378BB0` in `0x02ADD0F8`, `0x00378F70` in
+`0x02ADD0B0`, `0x00378F80` in `0x02ADD0C0` and `0x00378A50` in `0x02ADD0A8`. For a block above 4 GB the stored pointer would
+name another address, and no reader could tell.
+
 ### Handles
 
 A handle is the address of a 16-byte slot in an arena's slot table with tag bits in its low two bits:

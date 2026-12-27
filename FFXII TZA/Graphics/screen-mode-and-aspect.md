@@ -151,9 +151,8 @@ mode and the fitted size:
 
 </details>
 
-A sweep of every function that reaches the object through the getter or `0x01F82D18` directly,
-and of every function the object is passed to, finds no read of `+0x04`, `+0x08` or `+0x0C`
-outside the fit and the constructor.
+No function that reaches the object through the getter or `0x01F82D18` directly, and none the object is passed to, reads
+`+0x04`, `+0x08` or `+0x0C`, apart from the fit and the constructor.
 
 ### What the aspect drives
 

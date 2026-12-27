@@ -107,6 +107,9 @@ no node table bound at `0x02EBF038` it clears 0 bytes, walks no node and returns
 
 </details>
 
+In the shipped table no id stands on two squares of the same kind: the 361 nodes hold 562 ids, each once. The empty
+places of a node hold `0xFFFF`, which the builder does not skip; the two tests refuse that id before they ask.
+
 The two sides size the mask differently:
 
 - `0x00323BB0` holds the mask in 46 bytes on its stack, zeroed at `0x00323BD4`-`0x00323BF5`, and compares 46 bytes
@@ -205,6 +208,9 @@ to `0xE1`⁴. An Esper square in step 5 is a node from `0x12` to `0x1E`⁵.
 | ⁵ | `0x00323B12`-`0x00323B18` |
 
 </details>
+
+Clearing a square (`set` 0) gives no LP back, takes back no Quickening and leaves the MP bars as they are; it only
+clears the bit and runs step 6. The board reset does the refund itself (below).
 
 Setting or clearing node 229, Brawler, also refreshes the unit's held model and cancels its current action¹. `0x00324470` removes the unit with `0x00300E40(unit, 0)` when it has no stats
 record `+0x698`, or when its status words `+0x3C | +0x64` hold any bit of `0x80000003` outside a town (`0x00313F60`
@@ -355,6 +361,20 @@ Script verb `0x5D6` `resetJobs(member)` calls `0x00328BD0` for main characters 0
 | `+0x06` | `u8` | rule | 0 ordinary, 2 Quickening, 3 Esper; picks the refusal rule (`0x00323DF0`) |
 | `+0x07` | `u8` | startMask | bit value `1 << n`: party row n starts owning it (`0x0023AE68`, `0x0031E0E9`) |
 | `+0x08` | `u16[8]` | ids | the ids the square grants, at most four on a shipped node, `0xFFFF` for no id (`0x002F9060`) |
+
+A new member's record asks for each of its starting squares with `0x00323910(record, node, 1, 1)`, one node after the
+other from 0, and does not look at the answer¹. 18 squares have a starting member, 39 grants in
+all. They license 22 of the 26 pieces of starting gear of the seven records; Fran's Onion Arrows, Balthier's Onion
+Shot, Basch's Mythril Blade and Reks's Mythril Sword are on no square and need none.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0023AE20`-`0x0023AE8A` |
+
+</details>
 
 </details>
 

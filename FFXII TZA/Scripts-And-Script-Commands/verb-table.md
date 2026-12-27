@@ -2,7 +2,7 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| Script verb table: every call id with its name, callbacks, shape, argument count, what it reaches and how often the US scripts use it | reference | Scripts and script commands | Script commands | The reference for the 1,960 native commands a zone script can call: call id, family and command, the authored name and where it comes from, the begin, poll and result callbacks read from the five command tables, the shape each record has, the stub and empty records, the measured argument count against the catalogue's, the handler's control-flow class, the engine subsystems its handlers reach, and the number of calls in the US scripts. | 0x01EED700, 0x01F281B0, 0x01F29418, 0x01F29440, 0x01F26720, 0x0016D6A0, 0x005C5230, 0x00267E10, 0x00267DB0, 0x0026B4E0, 0x00263D00, 0x00355940, 0x00355E80, 0x0050C910 |
+| Script verb table: every call id with its name, callbacks, shape, argument count, what it reaches and how often the US scripts use it | reference | Scripts and script commands | Script commands | The reference for the 1,960 native commands a zone script can call: call id, family and command, the authored name and where it comes from, the begin, poll and result callbacks read from the five command tables, the shape each record has, the stub and empty records, the number of arguments the handler pops beside the catalogue's, the handler's control-flow class, the engine subsystems its handlers reach, and the number of calls in the US scripts. | 0x01EED700, 0x01F281B0, 0x01F29418, 0x01F29440, 0x01F26720, 0x0016D6A0, 0x005C5230, 0x00267E10, 0x00267DB0, 0x0026B4E0, 0x00263D00, 0x00355940, 0x00355E80, 0x0050C910 |
 
 ## What it lists
 
@@ -107,9 +107,9 @@ loaded. The logo then appears as one line of the staff roll, and a finishing tas
 | `arg_callback` | the callback that pops the arguments (`begin` or `result`); blank when that callback is the stub or the record is empty |
 | `pops_int`, `pops_float`, `pushes`, `result_writes` | counted direct calls of `0x00267E10`, `0x00267DB0`, the two push helpers and the two result writers in that callback, a tail jump to a pop helper counting as a call (`0x00267DB0` in the four callbacks of `009A`, `0168`, `205C` and `2068`, at `0x00345514`, `0x0034F86B`, `0x0050EE21`, `0x0050C853`; `0x00267E10` at `0x0050C7F3` and `0x0050E999`); a handler that pushes constants and delegates to a shared body pops there, so these are not the argument count, which `arity` carries |
 | `guard` | the predicate that makes a pop conditional, where one exists (`0x00263D00` for the class-3 forms: 1 for a kind-`0x60` actor (byte `+3` & `0xE0` is `0x60`) whose byte `+0x62` of `[[+0xB8] + 0xF0]` is `0x80` or more, else 0, `0x00263D00`-`0x00263D23`) |
-| `arity`, `arity_status`, `net_or_sums` | the measured argument count; `CONFIRMED` equals the catalogue, `CONFLICT` differs from it, `DERIVED` has no catalogue value, `GUARDED` and `CONDITIONAL` take two values (`lo\|hi`) depending on the guard |
-| `result_body` | the result handler's control flow: `CONST`, `TAILJUMP`, `CALL1`, `LINEAR` (several calls, no branch) or `BRANCHING`; carried over from the earlier handler list, not read again for this table |
-| `reach` | the engine subsystems the callbacks call directly, with hit counts, ignoring helpers with more than twenty callers; carried over from the earlier call-graph map |
+| `arity`, `arity_status`, `net_or_sums` | the number of arguments the handler pops; `CONFIRMED` equals the catalogue, `CONFLICT` differs from it, `DERIVED` has no catalogue value, `GUARDED` and `CONDITIONAL` take two values (`lo\|hi`) depending on the guard |
+| `result_body` | the result handler's control flow: `CONST`, `TAILJUMP`, `CALL1`, `LINEAR` (several calls, no branch) or `BRANCHING` |
+| `reach` | the engine subsystems the callbacks call directly, with hit counts, ignoring helpers with more than twenty callers |
 | `us_calls` | calls of the verb in the 1,114 US scripts, under its name and under the `sys` spelling the listings give a special call form of the same command (`sysTurna(` is `turna`); a script function that shares a verb's name (`function mapjump(`) is not a call |
 
 ## Data
@@ -119,7 +119,7 @@ loaded. The logo then appears as one line of the staff roll, and a finishing tas
 | rows | 1,960 |
 | shapes | result only 1,571; begin and poll 202; begin only 76; all three 48; poll only 28; poll and result 6; begin and result 1; stub 24; empty 4 |
 | names | 1,270 from the catalogue (54 of them `unkCall` placeholders), 671 from other sources, 19 without a name (the 19 `DERIVED-UNNAMED` rows) |
-| argument count | 1,229 confirmed against the catalogue, 653 derived, 34 guarded, 24 conditional, 19 derived without a name, 1 conflict |
+| argument count | 1,229 the same as the catalogue's, 653 derived, 34 guarded, 24 conditional, 19 derived without a name, 1 conflict |
 | the conflict | `unkCall_5c7` (`0x05C7`): the catalogue declares two arguments, the result is the `ret` stub and pops no argument |
 | verbs called in the US scripts | 1,169 of 1,960; 1,850,846 calls in all |
 | most called | `setmapidfloor` 84,066; `wait` 83,795; `setmapidwall` 76,134; `nowmap` 63,695 |

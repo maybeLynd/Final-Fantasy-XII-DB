@@ -317,6 +317,14 @@ calls `0x003A0E50` with the sound id and returns its result⁵.
 
 </details>
 
+Of the 111 blocks in the `own_block` rows, 44 are silent in the variants 0-9: each of the ten is a recording of two or
+three empty frames. They are `se314`-`se317`, `se328`, `se329`, `se331`, `se332`, `se334`-`se338`, `se390`-`se394`,
+`se396`-`se398`, `se402`-`se405`, `se408`-`se412` and `se416`-`se429`, the blocks of 62 models. In the other 67 none
+of the ten is empty.
+
+A character with a silent block and no battle-voice bank makes no sound of its own for its attack, damage and death
+types. The sounds count as playable, because the files are there.
+
 ### The play routine
 
 `0x0046CC70` refuses unless the emitter is enabled, byte `+0` = 1, its owner is live, and no unit is shown acting alone
@@ -324,7 +332,7 @@ calls `0x003A0E50` with the sound id and returns its result⁵.
 
 | Mode | Does |
 |---:|---|
-| `0` | the chain above. Footsteps are dropped while a record test with `0x1A` holds; types 11 and 12 play only for the party's focus character; type 7 not while the last voice still plays. A new voice of types 4-7 stops the playing one, kept at `+0x18` with its type at `+0x1C` |
+| `0` | the chain above. Footsteps are dropped while a record test with `0x1A` holds; types 11 and 12 play only for the party's focus character; type 7 not while the last voice, from a block bank, still plays. A new voice of types 4-7 stops such a playing one, kept at `+0x18` with its type at `+0x1C` |
 | `1`, `2`, `3` | a direct sound id from one of three bank getters, centred, at `volume * 64 / 128`; a volume of 0 counts as 128, a result of 0 or less plays nothing, and 127 is the most (`0x0046CFED`-`0x0046D03B`). Mode 1 is authored once, in `t0006.cm`; modes 2 and 3 are in no `.ca` or `.cm` file |
 | `4` | an explicit sound number at the character, bit `0x80000000` added below `0x100` |
 | `5` | with type 1, stores `0xC00` in emitter word `+5`, group 0 and variant `0x0C`; then plays the group and variant in that word as mode 0 does, without its tests and its pick (`0x0046CDBE`-`0x0046CDD9`) |
@@ -344,6 +352,18 @@ kind from emitter byte `+0x07`: kind 0 through the battle-voice stop⁴, kind 1 
 | ² | `0x002DF280` |
 | ³ | `0x0046CE04`-`0x0046CE1F` |
 | ⁴ | `0x001DC330` |
+
+</details>
+
+Whether it still plays is asked with `0x002DEE80(handle)`, which looks in the six-digit and the block banks only¹. A battle-voice line is never found there, so one that is still playing is not stopped by the
+next voice and does not hold back a type 7.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00210A9F`-`0x00210AB6` |
 
 </details>
 

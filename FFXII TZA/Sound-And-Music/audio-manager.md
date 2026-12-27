@@ -329,6 +329,20 @@ A battle-voice bank holds both language copies, at `+0x50` (language 0) and `+0x
 one into its driver bank. `0x00225030(bank, language)` releases the driver bank and keeps fresh copies of the other
 language, or of both for -1. A music bank's reader opens its file and keeps its name through `0x00225C40`.
 
+`0x00224C40` loads a copy when none is loaded yet or when the language differs from the last one asked, kept at bank
+`+0x60`¹. For a new language it first posts a stop of the old bank's sounds². It
+does not look at the load's answer, so a failed load is not tried again until the language changes.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00224C7F`-`0x00224CDD` |
+| ² | `0x007A8FE0` |
+
+</details>
+
 `0x002DF050(id)` releases a six-digit bank through `0x00219F40` of the controller at manager `+0x10` and ignores a
 negative id; `0x002DF060()` passes -1, which releases every bank¹. `0x00219F40` takes
 the first bank whose dword `+0x38` is the id, calls the controller's slot `+0x18`, `0x00219C40`, and removes the list
@@ -414,6 +428,30 @@ fetches the manager with `0x00210B30` and calls one method:
 | `0x001DBB00` | `0x002112D0` | category volume | sets a category to 1.0 or 0 at once (action 3) | `0x001D1660` |
 | `0x001DBE60` | `0x00210C40` | six-digit `0x0021A040` | loads a six-digit bank | `0x002DF070` |
 | `0x001DBE90` | `0x00210C50` | with a handle, every block and six-digit bank (`0x00212B80`); by id, block `0x0021B640` or six-digit `0x0021A100` | stops | `0x002DF0F0`, `0x002DEE70` |
+
+A spoken line has four banks. When all four are taken, `0x0021D4E0` stops the one that was opened first and gives it to
+the new line, whatever it is playing; no priority is compared¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0021D3EE`-`0x0021D400`, `0x0021D50B`-`0x0021D556` |
+
+</details>
+
+`0x0021D700(id)` answers from the game's own list: 1 when a bank with that id, or any bank for the id 0, has a sound in
+slot 0 whose state is not 2¹. It does not ask the driver.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0021D724`-`0x0021D757`, `0x002253D0`-`0x002253F2` |
+
+</details>
 
 A request that two families can own asks the block controller first and the six-digit one only when no block bank
 takes it¹. The six-digit stop `0x0021A100` stops every sound of
@@ -582,6 +620,20 @@ In the callback `0x00222200(bank, record)` the manager given to `0x00212300` is 
 | ¹ | `0x00222235`-`0x0022224E` |
 | ² | `0x00222251` |
 | ³ | `0x00222267`-`0x00222277` |
+
+</details>
+
+`0x00212300` unlinks each of the bank's other requests, but gives back the wrong record: it has already stepped to the
+next node¹ when it reads the record to return². The removed request's record stays marked as
+in use, and the next request's record counts as free while it is still queued.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00212353` |
+| ² | `0x0021237F` |
 
 </details>
 

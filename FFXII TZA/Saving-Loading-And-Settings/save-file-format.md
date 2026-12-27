@@ -463,12 +463,14 @@ callers pass²:
   test at `0x008664AE`-`0x008664B3` falls through, `sav_tmp` is closed by `fclose`⁶ with only its
   12-byte header written by `fwrite`⁷, and `edi` becomes 0⁸. The slot
   file is not written, and the 0 is the same answer as a save that succeeds.
-- -1 when the body's `fwrite`⁹ writes fewer bytes than the encrypted length (`0x00866547`-`0x00866555`,
-  `0x0086656A`, to `0x00866619`): nothing is copied and the slot file keeps the previous save. The header's `fwrite` has
-  no test of its result.
-- -1 when the backup `CopyFileW`¹⁰ to `sav_org` fails (`0x008665C7`-`0x008665D7`, to `0x00866617`; on success the
+- The same 0 for an image that zlib cannot shorten: `compress2` may write at most as many bytes as the image has, the
+  size of its buffer⁹, so it fails.
+- -1 when the body's `fwrite`¹⁰ writes fewer bytes than the encrypted length (`0x00866547`-`0x00866555`,
+  `0x0086656A`, to `0x00866619`): nothing is copied and the slot file keeps the previous save. The header's `fwrite` and
+  the `fclose`¹¹ have no test of their results.
+- -1 when the backup `CopyFileW`¹² to `sav_org` fails (`0x008665C7`-`0x008665D7`, to `0x00866617`; on success the
   test at `0x008665D3`-`0x008665D5` goes on to the copy over the slot): the slot file keeps the previous save.
-- -1 after a failed `CopyFileW`¹¹ over the slot (`0x008665E9`-`0x008665F1`, then `0x00866617`), and 0 when that
+- -1 after a failed `CopyFileW`¹³ over the slot (`0x008665E9`-`0x008665F1`, then `0x00866617`), and 0 when that
   copy succeeds.
 
 <details>
@@ -484,9 +486,11 @@ callers pass²:
 | ⁶ | `0x008C2F00`, `0x008664C2` |
 | ⁷ | `0x008C2F40`, `0x008663FB` |
 | ⁸ | `0x008664D0`-`0x008664D2` |
-| ⁹ | `0x008C2F40` |
-| ¹⁰ | `0x008C23E8` |
-| ¹¹ | `0x008C23E8` |
+| ⁹ | `0x00866401`-`0x0086645D` |
+| ¹⁰ | `0x008C2F40` |
+| ¹¹ | `0x00866562` |
+| ¹² | `0x008C23E8` |
+| ¹³ | `0x008C23E8` |
 
 </details>
 

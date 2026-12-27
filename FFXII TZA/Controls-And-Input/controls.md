@@ -96,8 +96,17 @@ for each profile's four left-stick keys, in the order LY_N, LX_P, LY_P, LX_N, re
 
 </details>
 
-`0x007A0B50` takes a key code from 28 to 283 and, in each of the mapper's keyboards (seven places from `+0x118`), copies
-the key's byte from `+0x130` to `+0x30`. It reads no device.
+`0x007A0B50` copies the key's last polled state `+0x130 + (key - 28)` back to its latch `+0x30 + (key - 28)`, on each of
+the mapper's seven keyboards `+0x118` to `+0x148`, for keys 28 to 283¹. It reads no device.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A0B53`-`0x007A0B75` |
+
+</details>
 
 ### Control codes
 
@@ -520,8 +529,11 @@ from 1 to 5, and stores nothing for any other n².
 The input manager's byte `+0x38` records whether the pad was used last:
 
 - `0x0079D010`, the device poll, compares every key, pad button and mouse button with its previous state, and on a
-  change calls application slot 25 with 0 for a key, 1 for a pad button and 0 for a mouse button¹. Slot 25 is `0x0017D1E0`, which stores the byte through `0x00198E70`.
-- The translator sets it to 1 when a pad stick axis reads non-zero², and F9 clears it³.
+  change calls application slot 25 with 0 for a key, 1 for a pad button and 0 for a mouse button¹.
+- Slot 25 is `0x0017D1E0`, which stores the byte through `0x00198E70`. A key's new state goes to the latch
+  `+0x30 + (code - 28)` of its keyboard only on a change, and to `+0x130 + (code - 28)` on every poll
+ ², so a latch that was read and cleared stays 0 while the key is held.
+- The translator sets it to 1 when a pad stick axis reads non-zero³, and F9 clears it⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -529,8 +541,9 @@ The input manager's byte `+0x38` records whether the pad was used last:
 | | Code |
 |---|---|
 | ¹ | `0x0079D087`, `0x0079D107`, `0x0079D181` |
-| ² | `0x0019744B` |
-| ³ | `0x0017DE60` |
+| ² | `0x0079D06F`-`0x0079D08E` |
+| ³ | `0x0019744B` |
+| ⁴ | `0x0017DE60` |
 
 </details>
 
@@ -902,9 +915,11 @@ Two functions read the codes, one of them through a lookup:
   32-bit compare at `0x0019724A`). The poll passes it each record of `0x01F80550` while mode bit `0x2` is set
  ¹ and each record of `0x01F80970` while bit `0x1` or `0x4` is².
 - `0x00197870(manager, record, 0, button)` answers one code: from `0x01F80970` when mode bit `0x1` is set, else from
-  `0x01F80550` when bit `0x2` is, else from `0x01F80970` when bit `0x4` is, else 0³. The button must be
-  below 16, an unsigned 32-bit compare⁴.
-- `0x001E0DC0` reaches `0x00197870`⁵. Its two callers ask record 0 for buttons 7, 5, 4 and 6 (`0x002B5B60` at
+  `0x01F80550` when bit `0x2` is, else from `0x01F80970` when bit `0x4` is, else 0³.
+- The button must be below 16, an unsigned 32-bit compare⁴. With 1 as the third argument it
+  answers a stick key of the same block instead, for the slots 0 to 7: the dword `+0x48` for slot 0, else
+  `+0x4C + 0x10 * (slot / 2)`⁵.
+- `0x001E0DC0` reaches `0x00197870`⁶. Its two callers ask record 0 for buttons 7, 5, 4 and 6 (`0x002B5B60` at
   `0x002B5C3B`, the table `0x00916780`) and 4, 6, 7 and 5 (`0x00289830` at `0x00289889`, the table `0x00915DA0` of `0x002891A0`).
   Of the globals below, only `0x01F80560` and `0x01F80980` are read through it.
 
@@ -917,7 +932,8 @@ Two functions read the codes, one of them through a lookup:
 | ² | `0x001970F8`-`0x0019711B` |
 | ³ | `0x00197870`-`0x00197902` |
 | ⁴ | `0x001978E5`, `0x0019790F` |
-| ⁵ | `0x001E0DF9` |
+| ⁵ | `0x0019788A`-`0x001978BB` |
+| ⁶ | `0x001E0DF9` |
 
 </details>
 

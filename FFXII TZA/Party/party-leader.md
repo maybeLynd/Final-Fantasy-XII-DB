@@ -112,7 +112,7 @@ Three functions call `0x003594B0`:
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | `0x00326500` picks the default controlled member and requests it. The party refreshes call it. | `0x003265F6`<br>`0x00326620`, `0x003266C0`, `0x00327850`, `0x00327870`, `0x00329CC0` |
-| 2 | `0x00269C70` requests the actor it installs in a roster slot when no leader is set. | `0x00269D34` |
+| 2 | `0x00269C70` requests the actor it installs in a roster slot when the slot is 0 to 3 and no leader is set. | `0x00269D1C`-`0x00269D34` |
 | 3 | The developer verb `0x2021` `debug_setpc` installs an actor in a roster slot. For slots 0-3 it requests the actor, commits at once through `0x00358BB0`, re-seats the camera with `0x0025A690` and sends the animation mode through `0x002681D0`. | `0x0050C610`<br>`0x0050C62C`-`0x0050C65D` |
 
 `0x00237F40`, run by `0x0025C830`¹ and `0x0026C3E0`², replaces a fallen leader through the
@@ -253,6 +253,20 @@ the row of the first unit `0x0030A880(list, 3)` returns and runs `0x00326500` ag
 | ² | `0x00326626`-`0x003266A9` |
 | ³ | `0x003265FE`-`0x0032660B` |
 | ⁴ | `0x003265DB` |
+
+</details>
+
+The pick needs a battle unit with a stats record, not a standing one, and a pick from the seats does not change the
+selector. After the inner run the outer one goes on and makes its own request. The handle requested is the unit's
+stored `+0x08`¹, or for roster slot 0 the actor's present one².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003265FB` |
+| ² | `0x003265D4` |
 
 </details>
 

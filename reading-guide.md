@@ -39,7 +39,7 @@ Many tables list the instructions that read or write one object, one row per ins
 - `kind`: `r` a read, `w` a write, `rw` both (for example `add [rcx+8], eax`), `addr` (or `a`) the address is
   computed and nothing is read or written (`lea`). Values such as `set` and `copy` are explained on the pages that
   use them.
-- `instruction`: the instruction as disassembled.
+- `instruction`: the text of the instruction at that address.
 - `route`: how the object reached the register the instruction addresses through (below).
 - `note`: a remark on the row, where it has one; in a route-seeded row, the host the access descends from
   (below).

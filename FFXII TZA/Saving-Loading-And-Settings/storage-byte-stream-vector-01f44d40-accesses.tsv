@@ -22,3 +22,49 @@ function	name	site	disp	kind	instruction	route	note
 0x00866150	FUN_00866150	0x0086615A	0x10	r	mov eax, dword ptr [rcx + 0x10]	route-seeded STATIC 0x01F44D40 base+0x0	host 0x008666B0
 0x00866150	FUN_00866150	0x008661C1	0x10	r	mov r8d, dword ptr [rbx + 0x10]	route-seeded STATIC 0x01F44D40 base+0x0	host 0x008666B0
 0x00866150	FUN_00866150	0x008661ED	0x10	w	mov qword ptr [rbx + 0x10], rax	route-seeded STATIC 0x01F44D40 base+0x0	host 0x008666B0
+0x00866200	FUN_00866200	0x008663AD	0x8	r	mov eax, dword ptr [rip + 0x16de995]	direct	operand 0x01F44D48
+0x00866200	FUN_00866200	0x008663B3	0x0	r	sub eax, dword ptr [rip + 0x16de987]	direct	operand 0x01F44D40
+0x00866200	FUN_00866200	0x00866401	0x8	r	mov ecx, dword ptr [rip + 0x16de941]	direct	operand 0x01F44D48
+0x00866200	FUN_00866200	0x0086640A	0x0	r	sub ecx, dword ptr [rip + 0x16de930]	direct	operand 0x01F44D40
+0x00866200	FUN_00866200	0x0086641C	0x0	r	mov rbx, qword ptr [rip + 0x16de91d]	direct	operand 0x01F44D40
+0x00866200	FUN_00866200	0x0086642E	0x8	r	mov eax, dword ptr [rip + 0x16de914]	direct	operand 0x01F44D48
+0x00866200	FUN_00866200	0x008664D8	0x0	r	mov rax, qword ptr [rip + 0x16de861]	direct	operand 0x01F44D40
+0x00866200	FUN_00866200	0x008664DF	0x8	w	mov qword ptr [rip + 0x16de862], rax	direct	operand 0x01F44D48
+0x00866200	FUN_00866200	0x0086666B	0x0	r	mov rcx, qword ptr [rip + 0x16de6ce]	direct	operand 0x01F44D40
+0x00866200	FUN_00866200	0x00866674	0x8	w	mov qword ptr [rip + 0x16de6cd], rcx	direct	operand 0x01F44D48
+0x008666B0	FUN_008666B0	0x008666B9	0x0	r	mov rax, qword ptr [rip + 0x16de680]	direct	operand 0x01F44D40
+0x008666B0	FUN_008666B0	0x008666C9	0x8	w	mov qword ptr [rip + 0x16de678], rax	direct	operand 0x01F44D48
+0x008666B0	FUN_008666B0	0x008667EF	0x0	r	mov rax, qword ptr [rip + 0x16de54a]	direct	operand 0x01F44D40
+0x008666B0	FUN_008666B0	0x008667F6	0x8	w	mov qword ptr [rip + 0x16de54b], rax	direct	operand 0x01F44D48
+0x008666B0	FUN_008666B0	0x00866823	0x0	addr	lea rcx, [rip + 0x16de516]	direct	operand 0x01F44D40
+0x008666B0	FUN_008666B0	0x00866872	0x8	r	mov rdx, qword ptr [rip + 0x16de4ce]	direct	operand 0x01F44D48
+0x008666B0	FUN_008666B0	0x00866880	0x10	r	cmp rdx, qword ptr [rip + 0x16de4c9]	direct	operand 0x01F44D50
+0x008666B0	FUN_008666B0	0x0086688F	0x8	w	mov qword ptr [rip + 0x16de4b2], rdx	direct	operand 0x01F44D48
+0x008666B0	FUN_008666B0	0x008668A5	0x0	addr	lea rcx, [rip + 0x16de494]	direct	operand 0x01F44D40
+0x008666B0	FUN_008666B0	0x008668B1	0x8	r	mov rdx, qword ptr [rip + 0x16de490]	direct	operand 0x01F44D48
+0x008666B0	FUN_008666B0	0x008668CF	0x10	r	mov eax, dword ptr [rip + 0x16de47b]	direct	operand 0x01F44D50
+0x008666B0	FUN_008666B0	0x008668DA	0x0	r	mov r15, qword ptr [rip + 0x16de45f]	direct	operand 0x01F44D40
+0x008666B0	FUN_008666B0	0x008668F1	0x8	r	mov r12, qword ptr [rip + 0x16de450]	direct	operand 0x01F44D48
+0x008666B0	FUN_008666B0	0x00866928	0x0	r	mov rdx, qword ptr [rip + 0x16de411]	direct	operand 0x01F44D40
+0x008666B0	FUN_008666B0	0x00866939	0x10	r	mov r8d, dword ptr [rip + 0x16de410]	direct	operand 0x01F44D50
+0x008666B0	FUN_008666B0	0x00866954	0x0	r	mov rdx, qword ptr [rip + 0x16de3e5]	direct	operand 0x01F44D40
+0x008666B0	FUN_008666B0	0x0086695B	0x8	r	mov rax, qword ptr [rip + 0x16de3e6]	direct	operand 0x01F44D48
+0x008666B0	FUN_008666B0	0x00866965	0x0	w	mov qword ptr [rip + 0x16de3d4], rdi	direct	operand 0x01F44D40
+0x008666B0	FUN_008666B0	0x00866974	0x8	w	mov qword ptr [rip + 0x16de3cd], rdx	direct	operand 0x01F44D48
+0x008666B0	FUN_008666B0	0x0086697B	0x10	w	mov qword ptr [rip + 0x16de3ce], rax	direct	operand 0x01F44D50
+0x008666B0	FUN_008666B0	0x00866984	0x8	r	mov rdx, qword ptr [rip + 0x16de3bd]	direct	operand 0x01F44D48
+0x008666B0	FUN_008666B0	0x00866997	0x10	r	cmp rdx, qword ptr [rip + 0x16de3b2]	direct	operand 0x01F44D50
+0x008666B0	FUN_008666B0	0x008669A6	0x8	w	mov qword ptr [rip + 0x16de39b], rdx	direct	operand 0x01F44D48
+0x008666B0	FUN_008666B0	0x008669BC	0x0	addr	lea rcx, [rip + 0x16de37d]	direct	operand 0x01F44D40
+0x008666B0	FUN_008666B0	0x008669C8	0x8	r	mov rdx, qword ptr [rip + 0x16de379]	direct	operand 0x01F44D48
+0x00866A00	FUN_00866A00	0x00866A30	0x8	r	mov eax, dword ptr [rip + 0x16de312]	direct	operand 0x01F44D48
+0x00866A00	FUN_00866A00	0x00866A36	0x0	r	mov rdx, qword ptr [rip + 0x16de303]	direct	operand 0x01F44D40
+0x00866A80	FUN_00866A80	0x00866A83	0x8	r	mov rax, qword ptr [rip + 0x16de2be]	direct	operand 0x01F44D48
+0x00866A80	FUN_00866A80	0x00866A8A	0x0	r	mov r10, qword ptr [rip + 0x16de2af]	direct	operand 0x01F44D40
+0x00866AD0	FUN_00866AD0	0x00866B00	0x8	r	mov rdx, qword ptr [rip + 0x16de241]	direct	operand 0x01F44D48
+0x00866AD0	FUN_00866AD0	0x00866B07	0x0	r	mov r8, qword ptr [rip + 0x16de232]	direct	operand 0x01F44D40
+0x00866AD0	FUN_00866AD0	0x00866B22	0x10	r	cmp rdx, qword ptr [rip + 0x16de227]	direct	operand 0x01F44D50
+0x00866AD0	FUN_00866AD0	0x00866B31	0x8	w	mov qword ptr [rip + 0x16de210], rdx	direct	operand 0x01F44D48
+0x00866AD0	FUN_00866AD0	0x00866B47	0x0	addr	lea rcx, [rip + 0x16de1f2]	direct	operand 0x01F44D40
+0x008B91A0	FUN_008B91A0	0x008B91AD	0x0	r	mov rdx, qword ptr [rip + 0x168bb8c]	direct	operand 0x01F44D40
+0x008B91A0	FUN_008B91A0	0x008B91B9	0x10	r	mov r8, qword ptr [rip + 0x168bb90]	direct	operand 0x01F44D50

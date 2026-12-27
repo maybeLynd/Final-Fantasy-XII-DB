@@ -32,12 +32,10 @@ The area table is the shipped file `navimapdata.bin`: a 4-byte tag `NAV` 0x02, a
 and one 3-byte record per [field id](zone-changes-and-mapjump.md#what-names-a-map), the number that names a map. The shipped file has 1,154 records and is 3,470 bytes, exactly
 8 + 3 × 1,154. Three byte-identical copies ship, in the `ch`, `cn` and `in` image folders.
 
-The World/Area/Field start-up routine `0x00378540` requests it as resource (9, 8) under the key
-`"MapInfo"` (string at `0x00D11148`) through the resource loader `0x0032E620`, with `0x00378B80` as the
-delivery callback. That callback is ten bytes: it zero-extends the delivered 32-bit address and stores
-it at `0x02ADD100`¹. `0x00378540` clears `0x02ADD100` first, so the cell is null until the file
-arrives. No other function writes `0x02ADD100` (its references are the seven reads in the accessors
-below, one in each, and the two writes in `0x00378540` and `0x00378B80`).
+The World/Area/Field start-up routine `0x00378540` requests it as resource (9, 8) under the key `"MapInfo"` (string at
+`0x00D11148`) through the resource loader `0x0032E620`, with `0x00378B80` as the delivery callback. That callback is ten
+bytes: it zero-extends the delivered 32-bit address and stores it at `0x02ADD100`¹, which is right only for
+[a block below 4 GB](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md#the-32-bit-address-encoding).
 
 <details>
 <summary>Where in the code</summary>
@@ -47,6 +45,10 @@ below, one in each, and the two writes in `0x00378540` and `0x00378B80`).
 | ¹ | `0x00378B82` |
 
 </details>
+
+`0x00378540` clears `0x02ADD100` first, so the cell is null until the file arrives. No other function writes `0x02ADD100`
+(its references are the seven reads in the accessors below, one in each, and the two writes in `0x00378540` and
+`0x00378B80`).
 
 `0x00378540` sizes the file with `0x0032E400`¹ and allocates that many bytes in arena 3
 (`0x0036C1D0(3, 5)` at `0x0037860D`, `0x0036A190` at `0x00378614`; [resource
@@ -271,8 +273,9 @@ that word⁵; otherwise it prints text `0x3EC`.
 
 </details>
 
-The same name table (`MapName`, `planmapname.bin`, at `0x02ADD0F8`) also names the regions. Each entry of the offset
-table `+0x10` is a `u16` offset from the start of the file. Three readers return a name:
+The same name table (`MapName`, `planmapname.bin`, stored at `0x02ADD0F8` by `0x00378BB0` in the same 32-bit way) also
+names the regions. Each entry of the offset table `+0x10` is a `u16` offset from the start of the file. Three readers
+return a name:
 
 | Reader | Entry | Bound | Callers |
 |---|---|---|---|

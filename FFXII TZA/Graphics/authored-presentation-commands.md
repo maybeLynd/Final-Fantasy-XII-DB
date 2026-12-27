@@ -455,10 +455,11 @@ denormal, so the quotient overflows and the step and, after the first step, the 
 
 </details>
 
-The builder's weight `0x0046FAE0(+0x98, 1, 2)` reads entry `(int)(value x (count - 1))` of its curve, clamped to
-the curve¹. For +infinity the conversion gives `0x80000000`,
-which the clamp `i < 0 ? 0 : i > count - 1 ? count - 1 : i` turns into entry 0 (`cmovs eax, r9d` at `0x0046FB1F`),
-0.1746 at `0x01F21418`; the 60 fps resampling `0x0033E5E0` keeps entry 0 as it is².
+The builder's weight `0x0046FAE0(+0x98, 1, 2)` reads entry `(int)(value x (count - 1))` of its curve, clamped to the
+curve¹. For +infinity the conversion gives `0x80000000`, which the clamp
+`i < 0 ? 0 : i > count - 1 ? count - 1 : i` turns into entry 0 (`cmovs eax, r9d` at `0x0046FB1F`). The arguments 1 and 2
+pick curve `1 x 3 + 2`, the sixth of the nine from `0x01F20E60`, so that entry is 0.04565 at `0x01F217C0`; the 60 fps
+resampling `0x0033E5E0` keeps entry 0 as it is².
 
 <details>
 <summary>Where in the code</summary>
@@ -470,15 +471,15 @@ which the clamp `i < 0 ? 0 : i > count - 1 ? count - 1 : i` turns into entry 0 (
 
 </details>
 
-So while the counter is non-zero, `n - 1` passes, each blended value is a fixed mix of 0.1746 of the new values
-and 0.8254 of the previous ones¹, and then it shows the new values.
+So while the counter is non-zero, `n - 1` passes, each blended value is a fixed mix of 0.0457 of the new values and
+0.9543 of the previous ones¹, and then it shows the new values.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x003B6546`-`0x003B65EC` |
+| ¹ | `0x003B6539`-`0x003B65EC` |
 
 </details>
 

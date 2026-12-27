@@ -1,4 +1,4 @@
-container	path	package_slot	name	sha256_16	copies	relation	owner	selector	evidence
+container	path	package_slot	name	sha1_16	copies	relation	owner	selector	evidence
 1	ps2data/obj_finish/in/chara/c10/c1004/c1004_00.ca	-	c1004_00	352E6CE6A0C26F0B	1	model lane	0x00630000	lane 0	-
 2	ps2data/obj_finish/in/chara/c10/c1004/c1004_10.ca	-	c1004_10	AB5DF38F3C4A5D97	1	model lane	0x00630000	lane 1	-
 3	ps2data/obj_finish/in/chara/c10/c1004/c1004_10_3000.ca	-	c1004_10_3000	69BC769AB1B3DDF1	1	action motion	0x00630000	id 9	records 1 0 0

@@ -364,10 +364,10 @@ cleared by `0x0023A390`); `0x00229B40` takes the bit as its argument from its on
 | set | bank B at `+0x2E250`, image B at `+0x2E450`, then `0x002EF510` on the record (`0x00584580`); `0x00229B40` runs `0x002EF540` on the record on this path too, as on the clear path (`0x00229CF7`-`0x00229CFE`) | bank B and image B when the load mode `0x00394450()` is not 3 or the header's `+0x57` bit `0x1` is set; then bit `0x2` of the block's `+0x5B04` is cleared |
 
 `0x00584580` captures into the staging buffer `0x002EF620()`¹ and on both paths stores `0x0208D455`,
-sign-extended, as the record's `+0x00`². With bit `0x1000` set it
-also runs `0x002EF7C0` and `0x002EF740`³, which copy the active buffer's bank A (`0x200`
-bytes, payload `+0xE040`) and the `0x20010` bytes of its image A (payload `+0xE240`) to `0x021C8B80` and
-`0x021C8D80`.
+sign-extended, as the record's `+0x00`². With bit `0x1000` set it also
+runs `0x002EF7C0` and `0x002EF740`³, which copy the active buffer's bank A (`0x200` bytes, payload
+`+0xE040`) and the `0x20010` bytes of its image A (payload `+0xE240`) to `0x021C8B80` and `0x021C8D80`, which are bank A
+and image A of the staging buffer.
 
 <details>
 <summary>Where in the code</summary>

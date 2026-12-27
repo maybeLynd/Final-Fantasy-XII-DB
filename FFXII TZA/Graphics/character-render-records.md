@@ -753,6 +753,18 @@ source is skipped when its `+0x284` bit `0x4000000` is clear and its word `+0x2F
 itself is kept, a record whose name `+0x3C` starts with `h` is kept only when its next five characters equal the
 source's first five, and any other record is skipped when the source's name starts with `b`.
 
+A refused record is skipped alone. Its children and siblings are still visited, since `0x0042EF90` calls the body and
+then goes on to the child `+0x08` and the sibling `+0x0A` whatever the body did¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0042EFC8`-`0x0042EFE7` |
+
+</details>
+
 | Body | Broadcast | What the body does to each record |
 |---|---|---|
 | `0x0042BDD0` | `0x00425E70` | `0x003E6770(record, arg +0x38)` |

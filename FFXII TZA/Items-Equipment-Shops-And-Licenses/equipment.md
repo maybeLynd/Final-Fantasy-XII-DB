@@ -110,6 +110,10 @@ only when their own `flags` bit `0x1` is clear and at least one slot was set⁴.
 
 </details>
 
+The five-slot setter `0x0031A710` tries the slots 0 to 4 in order and keeps what succeeds: a refused piece is passed
+over and the earlier ones stay. It answers 0 when at least one of the five calls succeeded and -1 when all failed, so
+a 0 does not say that the whole set is on.
+
 All four of their call sites set that bit¹; the takeaway and giveback
 verbs call `0x00324380` themselves after their loops².
 

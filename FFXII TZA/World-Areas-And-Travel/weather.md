@@ -279,10 +279,11 @@ index against the count¹.
 
 ### The MWeather table
 
-The resource `MWeather` is bound by `0x00378540` (kind 9, id `0x27`) and its completion `0x00378F70`
-stores the image at `0x02ADD0B0`. The image is `GRMI01` plus a `u16` selector count at `+6` (776 in the
-shipped file) and packed bits from `+8`: nine bits per (selector, slot) pair. `0x003777C0(selector,
-slot, bitOffset, width)` extracts a field:
+The resource `MWeather` is bound by `0x00378540` (kind 9, id `0x27`) and its completion `0x00378F70` stores the image's
+address at `0x02ADD0B0`, cut to 32 bits ([what that
+needs](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md#the-32-bit-address-encoding)). The image is
+`GRMI01` plus a `u16` selector count at `+6` (776 in the shipped file) and packed bits from `+8`: nine bits per
+(selector, slot) pair. `0x003777C0(selector, slot, bitOffset, width)` extracts a field:
 
 ```c
 if (record == 0 || selector >= u16(record[+6])) return 0;    // 0x003777D3; no test on the slot

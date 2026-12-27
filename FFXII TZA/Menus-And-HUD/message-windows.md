@@ -595,7 +595,7 @@ When the list starts¹, the start row is option `+0xA4` and the cancel row `+0xA
 
 The window answers the list's messages¹: `0x8000` keeps the option under the cursor at
 `+0x124`, `0x8001` sets pager state 6 with that option, and `0x8002` gives the list its cancel mode in `+0xFE` (`0xFF`
-without bit `0x40000`, `0x8` with a cancel row, after moving the list there with `0x002D4840`, and 5 without one).
+without bit `0x40000`, 3 with a cancel row, after moving the list there with `0x002D4840`, and 5 without one).
 
 <details>
 <summary>Where in the code</summary>
@@ -603,6 +603,20 @@ without bit `0x40000`, `0x8` with a cancel row, after moving the list there with
 | | Code |
 |---|---|
 | ¹ | `0x002A66E7`-`0x002A6801` |
+
+</details>
+
+The three `askpos` values are kept as `i32` in the message record, but `0x002A3210` stores the two rows as signed bytes
+and takes only the lowest bit of the switch¹. A cancel row whose low byte is `0x80` or above
+counts as no cancel row².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002A3210`-`0x002A323B` |
+| ² | `0x002A6728` |
 
 </details>
 

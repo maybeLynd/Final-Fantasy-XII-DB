@@ -387,7 +387,7 @@ Two menu tasks load a scene into manager 3 while they are open. A small state ma
 | `0x003CA0C0()` | true in state 2 with nothing pending: the scene is loaded and held |
 | `0x003CA1B0(s)` | stores state `s`; the menus call it with 3 to start the held scene |
 | `0x003CA0A0()` | while in use, sets state 4 to dispose the scene |
-| `0x003CA0F0()` | true when idle: state 0 not in use, or state 5 once `0x022C6D20[3]` is clear |
+| `0x003CA0F0()` | true when idle: the in-use dword `0x02B47750` is 0 and the state `0x02B47748` is 0, or 5 once `0x022C6D20[3]` is clear |
 
 The menu task `0x002D70F0` starts it with n = 0 for its mode `0x40` and 1 for `0x41`¹; `0x0027F5D0` with
 n = 2 for its entry `0x42`². Each waits in its state 8 for `0x003CA0C0` and then calls `0x003CA1B0(3)` in its

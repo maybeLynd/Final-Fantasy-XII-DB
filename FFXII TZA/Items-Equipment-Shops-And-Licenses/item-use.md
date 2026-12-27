@@ -123,9 +123,10 @@ The effect applier's call never runs: `0x00307300` has one caller, which passes 
 
 ### Giving it back
 
-`0x00300280(unit)` is called when an action is cancelled, by `BattleUnit_CancelAndResetCurrentAction`¹. For a party unit² it adds the reserved item back,
-`0x003008A0(item, +1, 0, 1, 0)`, and empties the reservation³. It then adds the reserved gil
-back through the same `0x00253690` and `0x00254EE0` and clears it⁴.
+`0x00300280(unit)` is called when an action is cancelled, by `BattleUnit_CancelAndResetCurrentAction`¹. For
+a party unit² it adds the reserved item back, `0x003008A0(item, +1, 0, 1, 0)`, and empties the
+reservation³. The answer of the add is not looked at, so with 99 of the item already held the
+reserved copy is lost. It then adds the reserved gil back through the same `0x00253690` and `0x00254EE0` and clears it⁴.
 
 <details>
 <summary>Where in the code</summary>

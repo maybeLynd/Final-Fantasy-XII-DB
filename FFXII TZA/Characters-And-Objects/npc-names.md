@@ -22,6 +22,20 @@ block at `0x02B5E0D8`. Kind 9 index `0x1F` is the language's `bin/npcdic.bin` (s
 [languages page](../Saving-Loading-And-Settings/languages.md) for the language folder). The callback runs
 once the block is in memory:
 
+The block is kept at `0x02B5E0D8` as soon as the request is made, before the file is read. The callback works on the
+block that pointer names, not on the one the request filled, and does not look at the success flag it is given. The
+word at `+0x04` is written and never tested, so the file must be relocated once and only once¹.
+The loader asks once, at boot, so this holds.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003EAC70`-`0x003EAC8F` |
+
+</details>
+
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | when `count` is positive, for each of the `count` entries at `+0x0C` it adds the low 32 bits of the block's address to the stored `i32` offset; the accessors sign-extend the entry into a pointer, so the dictionary works because the block lives in the low 2 GB; | `0x003EAC7E`-`0x003EAC8D` |

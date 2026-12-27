@@ -1,4 +1,4 @@
-container	path	package_slot	offset	bytes	sha256_16	version	columns	rows	slots	name	fmc	fmn	fmw	frm
+container	path	package_slot	offset	bytes	sha1_16	version	columns	rows	slots	name	fmc	fmn	fmw	frm
 1	ps2data/obj_finish/in/chara/c10/c1004/c1004_00.ca	-	0x0	565248	352E6CE6A0C26F0B	1	80	1	129	c1004_00	27	24	24	1
 2	ps2data/obj_finish/in/chara/c10/c1004/c1004_10.ca	-	0x0	1064960	AB5DF38F3C4A5D97	1	80	1	151	c1004_10	43	35	35	1
 3	ps2data/obj_finish/in/chara/c10/c1004/c1004_10_3000.ca	-	0x0	31632	69BC769AB1B3DDF1	0	-	-	4	c1004_10_3000	1	1	1	1

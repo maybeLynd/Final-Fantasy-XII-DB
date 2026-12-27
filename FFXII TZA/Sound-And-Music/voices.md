@@ -195,6 +195,20 @@ ready cue then gets the volume in bits `0x7F000000` of `+0x08` and the pan in by
 
 </details>
 
+`0x0021D770` stores the stream id at `+0x10` before it asks for the load handle¹. With all 128
+load entries taken it opens no stream and returns 0, and the cue keeps the stream id, so a later play of the same cue
+opens nothing either until the slot is swept².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0021D7B6`-`0x0021D7C9` |
+| ² | `0x0021D7CE`-`0x0021D7EC` |
+
+</details>
+
 | Cue entry field | Holds |
 |---|---|
 | `+0x08` bits under mask `0xFFFFFF` | the bank's offset |
@@ -360,6 +374,18 @@ and the index below the count:
 
 `0x003E98B0(slot)` frees a slot: one still loading becomes state 4; a parked or ready one is passed to `0x003EA330`, which
 closes the lines of a ready one only, has both tables and the block at `+0x38` freed, and returns to state 0.
+
+The sweep picks the table by the voice language of that moment¹. Lines opened
+under the other language are not in it, so they are not stopped by the sweep.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002DEBB0`, `0x003EA347`, `0x003EA380` |
+
+</details>
 
 `0x003E9970(manager)` runs that for each of the 64 slots whose byte `+0x05` is the manager¹, and
 gives every slot the table of the language in use again². The manager's unload and `skipexec`³ call it.

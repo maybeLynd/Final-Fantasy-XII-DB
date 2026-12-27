@@ -216,9 +216,18 @@ A unit that holds no member goes straight to `0x0023A570(unit, new id)`¹. A uni
 
 </details>
 
-The call at `0x00326B0A` is the one call found that can pass a party id to the installer
-([Battle unit construction](../Characters-And-Objects/battle-unit-construction.md)); it passes the seat's word for
-the unit of the roster actor with the seat's index.
+The call at `0x00326B0A` is the one call found that can pass a party id to the installer ([Battle unit
+construction](../Characters-And-Objects/battle-unit-construction.md)); it passes the seat's word for the unit of the roster
+actor with the seat's index. The installer's answer is ignored, and the loop goes on with the next seat¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00326B0F`-`0x00326B18` |
+
+</details>
 
 At the end `0x00326500` picks the controlled member, and `0x022C2670` counts the seats 0 to 3 that
 `0x00322C50(0x17, seat, 0)` accepts, whose member byte is `0x27` or less and whose party record has none of the bits

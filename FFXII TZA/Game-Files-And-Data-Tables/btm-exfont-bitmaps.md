@@ -270,9 +270,19 @@ local of 16 zero bytes followed by the address of the `0x18`-byte entry `0x02EBE
 
 ### The glyph tables
 
-`0x00365DD0()`, run by `0x00364950`, allocates the glyph cache: `0xA00` bytes, 64 entries of `0x28` bytes linked
-both ways, each with `0xFF0000` at `+0x10`, kept at `+0x220`, with the first entry at `+0x228` and the last at
-`+0x230`.
+`0x00365DD0()`, run by `0x00364950`, allocates the glyph cache: `0xA00` bytes, 64 entries of `0x28` bytes linked both
+ways, each with `0xFF0000` at `+0x10`, kept at `+0x220`, with the first entry at `+0x228` and the last at `+0x230`;
+`0x003644B0` puts the same entries back in this order and empties them; the area controller runs it, through `0x00365980`,
+when it closes¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002801AF` |
+
+</details>
 
 `0x00364950` points `0x022CBE00` at the state block and calls `0x003658F0`, which requests `fontpack_fs.bin` with the
 completion `0x003643A0`. That completion stores the font block pointer and calls `0x00366080`, which stores each
@@ -551,6 +561,19 @@ that is 0) + +0x50`, times `+0x08`, it saw. At the end, with `+0x62` set, it add
 |---|---|
 | ¹ | `0x0017F8E0` |
 | ² | `0x0017F9C0` |
+
+</details>
+
+The two spaces take the width of the renderer's current font, which `0x00364530` changes only at a drawn code and at
+code `0x0001`¹. A space before the first of these is measured with the font set
+last before the call.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0017FD00`, `0x00364699`, `0x003645E0` |
 
 </details>
 

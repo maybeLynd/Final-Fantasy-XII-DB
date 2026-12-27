@@ -158,8 +158,9 @@ record it then copies the row's starting values:
 </details>
 - raw HP from `row.u16[+0x16]` and raw MP from `row.u16[+0x1A]`¹;
 - the four stats from the base bytes `+0x1E`, `+0x21`, `+0x24`, `+0x27`²;
-- byte `+0x20` from `row.b[+0x46]`, or from `0x00324100(record)`, the largest licence-granted value, when
-  that is larger.
+- byte `+0x20` from `row.b[+0x46]`, or from `0x00324100(record)` when that is larger: the number of Quickening squares
+  owned or the largest Mist cost of an owned Esper's summon, whichever is greater³. No starting
+  square is one of these, so a new member starts with 0 from both.
 
 <details>
 <summary>Where in the code</summary>
@@ -168,6 +169,7 @@ record it then copies the row's starting values:
 |---|---|
 | ¹ | `0x0030C4F9`-`0x0030C507` |
 | ² | `0x0030C50B`-`0x0030C546` |
+| ³ | `0x0032412A`-`0x00324190` |
 
 </details>
 
@@ -239,6 +241,9 @@ first activation (see [Gil](gil.md)).
 | `0x003112F0` | `0x003113DF` | result byte `+0x11C` (the target's new level, `0xFF` = no level change) | 0 |
 | `0x003112F0` | `0x003113FD` | result byte `+0x11D` (the source's new level) | 0 |
 | `0x00305960` | `0x003059CB` | 99, for every record of party map 3 | 0 |
+
+The walk does not write the EXP total `+0x18C`. The kill reward and the initializer set it by their own rules; a level
+given by an action or by `0x00305960` leaves it as it was.
 
 ## Layouts
 

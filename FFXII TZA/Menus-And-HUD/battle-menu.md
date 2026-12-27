@@ -2066,6 +2066,33 @@ The label widths come from a pre-pass, `0x00273E30`, which scene and action code
 
 </details>
 
+`0x00273E30` first zeroes its 16 words, one for each menu kind¹. It measures every label a menu
+can hold with `0x0029CD00` and keeps the widest: a word is raised to a label's width plus the margin `0x01E0C360`, and in
+the action menus plus `0x01E0C35C` and the number's or the Mist icon's room, `0x01E0C354` or `0x01E0C358`². Row `0xD` of the top menus gets the wider of two sprites of `battle_4_c` as well³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00273E9E`-`0x00273EB5` |
+| ² | `0x00274548`-`0x00274582` |
+| ³ | `0x00244170`, `0x00274305`-`0x00274315` |
+
+</details>
+
+An entry with flag bit `0x4` in the last pass also stores a word for its own menu kind, without a comparison and
+without `0x01E0C360`: its width, plus `0x10`, plus the widest of the four labels `0x4A38`-`0x4A3B`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002743B0`-`0x0027440A` |
+
+</details>
+
 ## Layouts
 
 <details>
@@ -2362,6 +2389,18 @@ plus 1, or 0, and only an answer other than 0 stores the table's address at `out
 | ¹ | `0x0031B6B5` |
 | ² | `0x0031B6C0`-`0x0031B6DF`, `0x0031B714` |
 | ³ | `0x0031B6E4`, `0x0031B722`-`0x0031B735` |
+
+</details>
+
+A class of 0 does not take an entry away: `0x00328FF0` stores nothing for class 0 with a slot of 0 or more¹. The entry goes when its unit's slot is empty, when a later boss takes its place, or at the
+area change. The entry holds the slot number only, so a new unit in the same slot would be shown in the gauge.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00328FFE`-`0x00329005` |
 
 </details>
 

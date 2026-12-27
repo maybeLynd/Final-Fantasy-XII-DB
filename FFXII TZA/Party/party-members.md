@@ -430,7 +430,7 @@ If the leader's selector is not among the three, the first one given becomes the
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | The actor's old slot, record byte `+0x12`, is emptied, and its record is reset to `+0x12 = 0xFF`, `+0xF = 3`. | `0x00269CB7`-`0x00269CD9` |
+| 1 | The actor's old slot, record byte `+0x12`, is emptied when it is 0 to 3, and the actor the slot pointed to is reset to `+0x12 = 0xFF`, `+0xF = 3`. That is the same actor as long as its `+0x12` is right; the two are not compared. | `0x00269CB7`-`0x00269CD9` |
 | 2 | The actor is stored in the slot, `+0x12` becomes the slot and `+0xF` becomes 2, or 3 for a slot outside 0-3. A slot of `-1` stores nothing and writes `0xFF`, the same as the reset, so it removes the actor cleanly; a slot above 3 is stored without a bounds check. | `0x00269CDD`-`0x00269CF3`<br>`0x00269CE1` |
 | 3 | When no leader is set, the actor is requested as leader. | `0x00269D21`-`0x00269D34` |
 
