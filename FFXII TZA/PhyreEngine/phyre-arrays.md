@@ -250,8 +250,6 @@ element is a pointer, and `0x006C7A40` that of the 6 pointer `PSharray` vtables.
 
 `0x006C7A40(array, count)` does nothing when the count equals the dword `+0x00`¹. The old elements are the
 pointer `+0x08` for an old count above 1, the inline slot `+0x08` itself for 1 and null for 0².
-`0x006C7450`, given the array, the new count, the old elements and the smaller of the two counts, answers the new
-elements; a null answer for a count that is not 0 returns `0xD`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -260,7 +258,20 @@ elements; a null answer for a count that is not 0 returns `0xD`³.
 |---|---|
 | ¹ | `0x006C7A67` |
 | ² | `0x006C7A6F`-`0x006C7A82` |
-| ³ | `0x006C7A86`-`0x006C7AA5` |
+
+</details>
+
+`0x006C7450`, given the array, the new count, the old elements and the smaller of the two counts, answers the new
+elements: null for a count of 0, the inline slot for 1, or else a new block. That many old pointers are copied into it
+and the rest is zeroed¹. A null answer for a count that is not 0 returns `0xD`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006C7467`-`0x006C74D8` |
+| ² | `0x006C7A86`-`0x006C7AA5` |
 
 </details>
 
@@ -353,7 +364,7 @@ allocates the new block (alignment 8) and copies the kept elements, and a failed
 The resize `0x006726A0` of the index block's buffer records (`0x48` bytes each) keeps none. For the count it has
 already, bit `0x80000000` included, it returns 0 at once. Otherwise `0x0066F680` builds new records, in the inline slot
 for one and in a block for more, with `+0x00` to `+0x23` zero and `0x00D68DE0` at `+0x28`; the other bytes stay as they
-were¹. It frees an old block it owns, and answers `0xD` when the allocation fails².
+were¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -361,6 +372,19 @@ were¹. It frees an old block it owns, and answers `0xD` when the allocation fai
 | | Code |
 |---|---|
 | ¹ | `0x0066F6D9`-`0x0066F6EB` |
+
+</details>
+
+For a count of 0 `0x0066F680` builds none, and the pointer becomes null¹.
+`0x006726A0` then frees an old block the array owns, stores the new count and, unless the new record lies in the inline
+slot, the new pointer, and answers 0. When the allocation fails it answers `0xD` and leaves the array as it was².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0066F68C`-`0x0066F697`, `0x006726EA`-`0x00672723` |
 | ² | `0x006726E2`-`0x0067272F` |
 
 </details>

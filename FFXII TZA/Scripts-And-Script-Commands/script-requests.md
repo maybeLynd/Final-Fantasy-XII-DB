@@ -592,22 +592,37 @@ and otherwise from that entry of the footer when the footer's count word is abov
 
 </details>
 
-`0x0025AD10(manager, actor, mode, group)` puts an actor on another entry group. It stores the group at `+0xF6`, asks
-`0x00263D40` for that group's function and files it in the cache of slot 0, 7, 10 or 14 for mode 0, 1, 2 or 4¹. A group with no function leaves the slot as it was. `0x00263D40` skips mode + 1 counted lists
-from the actor's footer and answers -1 for a group at or past the list's count, or a script image of version 3 or less².
+`0x0025AD10(manager, actor, mode, group)` puts an actor on another entry group. It does nothing for a mode above 4, and
+for mode 3 it only stores the group¹. For the other modes it stores the
+group at `+0xF6`, asks `0x00263D40` for that group's function and files it in the cache of slot 0, 7, 10 or 14 for mode
+0, 1, 2 or 4².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0025AD34`-`0x0025AD7E` |
-| ² | `0x00263D60`-`0x00263DAF` |
+| ¹ | `0x0025AD10`-`0x0025AD14`, `0x0025AD5D`-`0x0025AD60` |
+| ² | `0x0025AD34`-`0x0025AD7E` |
 
 </details>
 
-After mode 2 it sets bit `0x400` of `+0x1C` and clears bit `0x4` when slot 10 names a function, and clears bit `0x400`
-when it does not¹.
+A group with no function leaves the slot as it was. `0x00263D40` skips mode + 1 counted lists from the actor's footer
+and answers -1 for a group at or past the list's count, when the manager has no script image (a null pointer), or for
+a script image of version 3 or less¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00263D60`-`0x00263DAF` |
+
+</details>
+
+After mode 2 `0x0025AD10` looks at slot 10, the cache word or else the footer entry. When that names a function, it sets
+bit `0x400` of `+0x1C`, runs `0x00268EA0` on the actor if bit `0x8` of the actor's byte `+0x0B` is set, and clears bit
+`0x4` of `+0x1C`. When it names none, it clears bit `0x400`¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -1454,7 +1469,7 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x00253C70`](../Menus-And-HUD/map-screens.md) (on map screens) | calls | [`0x00254B50`](../World-Areas-And-Travel/game-over.md) (on game over)<br>[`0x0028F970`](../World-Areas-And-Travel/game-over.md) (on game over)<br>[`0x003669D0`](../Controls-And-Input/controls.md) (on controls)<br>[`0x003C87B0`](../Controls-And-Input/controls.md) (on controls)<br>[`0x003C8990`](../Controls-And-Input/controls.md) (on controls) |
 | [`0x00263990`](../Menus-And-HUD/enemy-names-on-screen.md) (on enemy names on screen) | is called by | [`0x002AC5F0`](../Menus-And-HUD/text-codes.md) (on text codes) |
 | [`0x00265680`](../Story-Events-And-Hunts/script-censuses.md) (on script censuses) | is called by | [`0x00279E20`](../Game-Files-And-Data-Tables/prefetch-manifests.md) (on prefetch manifests) |
-| [`0x002678C0`](../Engine-Core/time-stop-and-freeze.md) (on time stop and freeze) | calls | [`0x002509A0`](../Menus-And-HUD/hud.md) (on hud) |
+| [`0x002678C0`](../Engine-Core/frame-update-order.md) (on frame update order) | calls | [`0x002509A0`](../Menus-And-HUD/hud.md) (on hud) |
 | [`0x0026CE60`](../Characters-And-Objects/actor-managers.md) Actor system: initialize manager runtime (on actor managers) | calls | [`0x00253A30`](../Menus-And-HUD/map-screens.md) (on map screens) |
 | [`0x003590D0`](../Graphics/effect-anchors-and-targets.md) (on effect anchors and targets) | is called by | [`0x00299BD0`](../Menus-And-HUD/party-list.md) (on party list)<br>[`0x002C7660`](../Engine-Core/glossary.md) (on glossary) |
 

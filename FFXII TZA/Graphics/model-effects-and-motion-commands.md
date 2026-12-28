@@ -761,6 +761,24 @@ and the function answers `(int)` of it, or -1 when no state gave one⁴.
 
 </details>
 
+`0x003AFB30(handle)` steps the running changes of a slot of the second [shadow pool](character-lighting-and-shadows.md),
+as `0x003B5C00` does for the first ([its channels](authored-presentation-commands.md)). It takes entry `handle & 0xFF`
+of the `0x70`-byte entries at `0x02B3F570` and does nothing unless the entry's dword `+0x04` is the handle.
+
+It then moves five floats one step: each has a byte counting the steps left, and while that is not 0 it goes down by 1
+and the float gets its step added¹. The floats are `+0x24`, `+0x28`, `+0x34`, `+0x3C` and
+`+0x44`, their steps `+0x2C`, `+0x30`, `+0x38`, `+0x48` and `+0x4C` and their counters `+0x1C`, `+0x1D`, `+0x1E`,
+`+0x54` and `+0x55`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003AFB30`-`0x003AFBDA` |
+
+</details>
+
 On a non-zero frame¹ `0x00418880` can adjust the frame in two steps, both only in 60 fps mode². `name` is the model name at `+0x3C` of the render record the stream's `+0x2E0` points to, and
 `motion` is the stream's section name `+0x2EC`.
 

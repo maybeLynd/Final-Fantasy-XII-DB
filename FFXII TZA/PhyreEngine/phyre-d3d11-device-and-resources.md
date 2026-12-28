@@ -82,8 +82,23 @@ element constructor `0x005DC1B0`³ and runs `0x005DC190(context + 0x630, 0, 0)`�
 
 </details>
 
-It then zeroes the qwords `+0x688` and `+0x6D0`, the dwords `+0x6F0` and `+0x6F8` and the qwords `+0x700` to `+0x7B8`¹; stores 1.0 in the dword `+0x7D0` and 0 in `+0x7D4`²; zeroes the dword `+0x7E0`
-and the qwords `+0x7E8` to `+0x828`; runs `0x00615ED0` on `+0x830` and `+0x9C0`, zeroing the qword `+0x7D8` between them³; and runs `0x00615720` on `+0xB50`⁴.
+`0x005DC0E0(context)` zeroes the word `+0x00` and the dword `+0x04`, builds eight `0x18`-byte records from `+0x08` with
+`0x005DC1B0`, zeroes the qwords `+0xC8` and `+0xD0`, the dword `+0xD8`, the word `+0xE0` and the bytes `+0xE8` to
+`+0xFB`, and stores `0x400000` in the dword `+0xFC` and `0x100000` in the dword `+0x100`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005DC0F1`-`0x005DC176` |
+
+</details>
+
+`0x00615840` then zeroes the qwords `+0x688` and `+0x6D0`, the dwords `+0x6F0` and `+0x6F8` and the qwords `+0x700` to
+`+0x7B8`¹; stores 1.0 in the dword `+0x7D0` and 0 in `+0x7D4`²; zeroes the dword
+`+0x7E0` and the qwords `+0x7E8` to `+0x828`; runs `0x00615ED0` on `+0x830` and `+0x9C0`, zeroing the qword `+0x7D8`
+between them³; and runs `0x00615720` on `+0xB50`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -97,10 +112,23 @@ and the qwords `+0x7E8` to `+0x828`; runs `0x00615ED0` on `+0x830` and `+0x9C0`,
 
 </details>
 
-The default sampler at `+0x1820` gets `0x005DC400` and a null `+0x20`¹. The tail stores 0 in the
-word `+0x1848` and 1 in the dword `+0x184C`, zeroes `+0x1850` to `+0x186F`, the dword `+0x1870`, the qwords `+0x1878`,
-`+0x1890` and `+0x1898` and the dword `+0x18A0`, stores `0x3C` in the dword `+0x18A4` and 0 in `+0x18A8`, and zeroes
-the qword `+0x18AC`².
+`0x00615720(block)` zeroes the ten qwords from `+0x00` to `+0x48` and builds eight `0x190`-byte `PShaderPassStateD3D11`
+states from `+0x50` with `0x00615ED0`, which stores their [start
+values](../Graphics/gi-render-commands.md)¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00615736`-`0x0061577A` |
+
+</details>
+
+The context's default sampler at `+0x1820` gets `0x005DC400` and a null `+0x20`¹. The tail of
+`0x00615840` stores 0 in the word `+0x1848` and 1 in the dword `+0x184C`, zeroes `+0x1850` to `+0x186F`, the dword
+`+0x1870`, the qwords `+0x1878`, `+0x1890` and `+0x1898` and the dword `+0x18A0`, stores `0x3C` in the dword `+0x18A4`
+and 0 in `+0x18A8`, and zeroes the qword `+0x18AC`².
 
 <details>
 <summary>Where in the code</summary>

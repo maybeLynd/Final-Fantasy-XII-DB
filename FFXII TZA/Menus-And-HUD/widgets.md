@@ -501,17 +501,21 @@ passes, up to the first with bit `0x200` or to the root, must have bits `0x1` an
 | `0x0208EBC8` | the count |
 | `0x0208EBC0` | the widget with the focus |
 
-- `0x002470D0(widget)` takes the focus: it pushes the widget¹ and switches to it².
-- A full stack drops its oldest entry³.
+- `0x002470D0(widget)` takes the focus. It does nothing for a null widget¹.
+- While the inactive-window task exists² and the qword `[0x0209AC30] + 0x308` is 0, `0x002470D0` only hands
+  the widget to `0x002286B0`, which keeps it for later (`0x002470DD`-`0x002470FF`, [Pause screen](pause-screen.md)).
+- Otherwise `0x002470D0` pushes the widget³ and switches to it⁴, unless it has the focus already
+ ⁵.
+- A full stack drops its oldest entry⁶.
 - `0x00244830(old, new, back)` clears the old widget's bit `0x10` and sends it message 9, then sets the new widget's
-  bit `0x10` and sends it message 8, with `a` = 1 when `back` is non-zero and 0 otherwise⁴.
+  bit `0x10` and sends it message 8, with `a` = 1 when `back` is non-zero and 0 otherwise⁷.
 - In `0x00244830` a null widget is skipped, and a widget without a procedure gets its bit changed but no message. The
-  new widget, null included, is stored in `0x0208EBC0`⁵. `0x002470D0` passes `back` = 0⁶ and
-  `0x002448D0` passes 1⁷.
+  new widget, null included, is stored in `0x0208EBC0`⁸. `0x002470D0` passes `back` = 0⁹ and
+  `0x002448D0` passes 1¹⁰.
 - `0x002448D0(widget)` gives the focus up. When the widget holds the focus (it is compared with `0x0208EBC0` only, not
   with the stack's top), the top entry is cleared and popped and the new top, if any, takes the focus
- ⁸; otherwise its topmost copy is taken out of the stack (`0x00244700(widget, 0)`). It then does
-  the same for each child⁹.
+ ¹¹; otherwise its topmost copy is taken out of the stack (`0x00244700(widget, 0)`). It then does
+  the same for each child¹².
 - `0x00244700(widget, all)` takes a widget out of the stack wherever it sits, every copy when `all` is set and the
   topmost one otherwise, then drops entries equal to their neighbour. `0x002446E0(widget)` gives the focus up and
   removes every copy.
@@ -521,15 +525,18 @@ passes, up to the first with bit `0x200` or to the root, must have bits `0x1` an
 
 | | Code |
 |---|---|
-| ¹ | `0x00244640` |
-| ² | `0x00244830` |
-| ³ | `0x00244650`-`0x002446C2` |
-| ⁴ | `0x00244865`-`0x002448AD` |
-| ⁵ | `0x002448AF` |
-| ⁶ | `0x0024711C` |
-| ⁷ | `0x00244920` |
-| ⁸ | `0x002448E6`-`0x00244929` |
-| ⁹ | `0x00244937`-`0x0024494F` |
+| ¹ | `0x002470D0`-`0x002470D3` |
+| ² | `0x00228480` |
+| ³ | `0x00244640` |
+| ⁴ | `0x00244830` |
+| ⁵ | `0x00247104`-`0x00247122` |
+| ⁶ | `0x00244650`-`0x002446C2` |
+| ⁷ | `0x00244865`-`0x002448AD` |
+| ⁸ | `0x002448AF` |
+| ⁹ | `0x0024711C` |
+| ¹⁰ | `0x00244920` |
+| ¹¹ | `0x002448E6`-`0x00244929` |
+| ¹² | `0x00244937`-`0x0024494F` |
 
 </details>
 

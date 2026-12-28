@@ -37,8 +37,8 @@ The object holds two texture registries, 64 vertex batches at `+0x2328` (`0x58` 
 `0x001ADD30` builds the other members too¹: an empty vector at `+0x00`; five empty trees, at
 `+0x20`, `+0x2200`, `+0x2278`, `+0x22B8` and `+0x22F0`; `0x00633040` on `+0x60`; an empty string at `+0x2118`, whose
 first two pointers are the shared empty buffer `0x02EBA2E0` and whose third is `0x02EBA2E1`;
-`0x001ADBA0(+0x2140, 0x100, 0)`; and `0x001FB360` on `+0x2238`. It zeroes `+0x58`, `+0x2108`, `+0x2110`, `+0x2138`,
-`+0x22B0` and the 20 bytes from `+0x3AE8`.
+`0x001ADBA0(+0x2140, 0x100, 0)`; and `0x001FB360` on `+0x2238`. It stores -1 at `+0x3928` and the float 1.6 at `+0x3AFC`², and zeroes `+0x58`, `+0x2108`, `+0x2110`, `+0x2138`, `+0x22B0` and the 20 bytes from
+`+0x3AE8`.
 
 <details>
 <summary>Where in the code</summary>
@@ -46,10 +46,40 @@ first two pointers are the shared empty buffer `0x02EBA2E0` and whose third is `
 | | Code |
 |---|---|
 | ¹ | `0x001ADD4B`-`0x001ADFF6` |
+| ² | `0x001ADFD2`-`0x001ADFDC` |
 
 </details>
 
-The batches come from `0x00808FE4(+0x2328, 0x58, 64, 0x001AE010, 0x001AE450)`¹. It answers the object².
+`0x00633040` makes an empty `0xA0`-byte PhyreEngine cluster ([PhyreEngine asset
+files](../PhyreEngine/phyre-asset-files.md)). `0x001ADBA0` makes a vector of 256 empty records of `0x40`
+bytes at `+0x2140`, a tree with the address of each at `+0x2160`, an empty tree at `+0x2198` and a lock at `+0x21D0`.
+It keeps its third argument in the byte `+0x21F8` and creates the lock only when that is not 0, so not here¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001ADC53`-`0x001ADD02` |
+
+</details>
+
+`0x001FB360(object)` stores 0 in the object's first qword and makes an empty EASTL map at `+0x08`: both links of the
+anchor `+0x10` point at the anchor, the root `+0x20`, the byte `+0x28` and the count `+0x30` are 0, and the allocator
+at `+0x38` gets its vtable `0x00902720`¹. It answers the object.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001FB37D`-`0x001FB3CF` |
+
+</details>
+
+The batches come from `0x00808FE4(+0x2328, 0x58, 64, 0x001AE010, 0x001AE450)`¹, which runs the
+constructor `0x001AE010` on each of the 64. `0x001AE450` is a batch's destructor: it frees the buffer of the vector at
+`+0x38` when there is one². `0x001ADD30` answers the object³.
 
 <details>
 <summary>Where in the code</summary>
@@ -57,7 +87,8 @@ The batches come from `0x00808FE4(+0x2328, 0x58, 64, 0x001AE010, 0x001AE450)`¹.
 | | Code |
 |---|---|
 | ¹ | `0x001ADFAC`-`0x001ADFCD` |
-| ² | `0x001ADFFC` |
+| ² | `0x001AE460`-`0x001AE49D` |
+| ³ | `0x001ADFFC` |
 
 </details>
 
@@ -623,6 +654,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00633040`](movies.md) (on movies) | is called by | [`0x001A98B0`](../World-Areas-And-Travel/map-art.md) (on map art) |
+| [`0x00633040`](sprite-batcher.md) | is called by | [`0x001A98B0`](../World-Areas-And-Travel/map-art.md) (on map art) |
 
 </details>

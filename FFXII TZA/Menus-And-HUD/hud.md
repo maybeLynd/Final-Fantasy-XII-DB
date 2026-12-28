@@ -334,6 +334,18 @@ It stores the current field² at `0x02B476B8`, loads its explored mask³, clears
 
 </details>
 
+`0x0028FF00` starts the overhead display `+0x10F80` of the object `[0x0209BE80]` afresh through `0x002C63D0`¹, which clears it, links its entries again and puts its two fade distances back to 5.0 and 17.0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028FF00`-`0x0028FF16` |
+| ² | `0x002C63D6`-`0x002C6439` |
+
+</details>
+
 The teardown `0x003C5E50` first runs the menu reset `0x0028F970`. While bit `0x1` of `0x02B45A00` is set it copies the 32
 bytes at `0x02B45978` back into the Map record of the field `0x02B476B8`, when `0x003779F0` answers non-zero for the field
 and `0x002551B0(0, field)` gives a record; the bit is then cleared¹. It runs `0x0035BB70`,
@@ -958,11 +970,42 @@ keeps it in 0 to 2 pi, adding 2 pi below 0 and taking 2 pi off at 2 pi or above�
 
 </details>
 
-The first call, while bit `0x1` of the marker's `+0x28` is clear, zeroes its first `0x30` bytes, keeps the unit
-at `+0x24`, takes the position from `0x002E7F70`, copies it to `+0x10`¹, and sets bit `0x1`, `+0x20` =
-1.0 and `+0x2B` = `0x80`². A request for the unit at `+0x24` only clears bit `0x2` of
-`+0x28` and of the open slot marking that unit, so a fade out stops³. Another unit first
-runs `0x0028DFD0`⁴.
+`0x0028CD80` does nothing while bit `0x1` of the marker's word `+0x28` is clear¹. Otherwise, while bit `0x2`
+is clear, it sets that bit when the unit `+0x24` no longer resolves²; when it does, it sets bit `0x4` when
+the unit's actor class, the low four bits of its byte `+0x0E`³, is 1 or 2 and clears it otherwise⁴, and takes its position again into `+0x10`⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028CD8D` |
+| ² | `0x00273780` |
+| ³ | `0x00263C20` |
+| ⁴ | `0x00273750` |
+| ⁵ | `0x0028CD95`-`0x0028CDEF` |
+
+</details>
+
+It then moves the fade byte `+0x2A` by 32 / `0x01DFE0B4`: up to `0x80`, or with bit `0x2` set down, and below 0 it
+clears bit `0x1` and stops there¹. It adds `0.125 * [0x01DFE0BC]` to the float `+0x20` up to 1.0
+and `0x10` to the dword `+0x2C` up to `0x100`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028CDFA`-`0x0028CE3B` |
+| ² | `0x0028CE3E`-`0x0028CE86` |
+
+</details>
+
+The first call of `0x0028CA40`, while bit `0x1` of the marker's `+0x28` is clear, zeroes its first `0x30` bytes, keeps
+the unit at `+0x24`, takes the position from `0x002E7F70`, copies it to `+0x10`¹, and sets bit `0x1`,
+`+0x20` = 1.0 and `+0x2B` = `0x80`². A request for the unit at `+0x24` only clears bit `0x2` of
+`+0x28` and of the open slot marking that unit, so a fade out stops³. Another unit first runs
+`0x0028DFD0`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -1278,10 +1321,10 @@ The `+0x10F30` marks join two units, a at `+0x2D0` and b at `+0x2D4`:
 ### The overhead display
 
 The part at `+0x10F80`, `0x1D90` bytes, draws marks over units: a status mark for each unit it lists, a box at
-`+0x1B80` and two name boxes. `0x002C63D0`, run by `0x0028FF80` and `0x00290060`, clears it, links its 96 `0x40`-byte unit
-entries, headed by the one at `+0`, into the free list `+0x1D60` and sets the fade distances `+0x1D7C` = 5.0 and
-`+0x1D80` = 17.0. After it, `0x00290060` sets the part's word `+0x1D78` to `0x80` and bit `0x4` of its word
-`+0x1D7A` when `0x002544B0` answers 1¹.
+`+0x1B80` and two name boxes. `0x002C63D0`, run by `0x0028FF00`, `0x0028FF80` and `0x00290060`, clears it, links its 96
+`0x40`-byte unit entries, headed by the one at `+0`, into the free list `+0x1D60` and sets the fade distances
+`+0x1D7C` = 5.0 and `+0x1D80` = 17.0. After it, `0x00290060` sets the part's word `+0x1D78` to `0x80` and bit `0x4` of
+its word `+0x1D7A` when `0x002544B0` answers 1¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -1763,6 +1806,18 @@ float 5.0, `0x00290280(1, 1)`, `0x003C9F80` and `0x003BBFA0(2)`¹. The hide arm 
 
 </details>
 
+`0x00290030` stores its float at `+0x1D7C`, a fade distance of the overhead display the object `[0x0209BE80]` keeps at
+`+0x10F80`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00290030`-`0x00290048` |
+
+</details>
+
 The switch¹, `0x00255330`² and `0x00254AC0`³ also close the widget at `[0x02B47740]`
 with `0x003C9900`: when it exists, its `+0x40` bit `0x10000` is set to whether `0x002544B0()` answers 1, then `0x00244DD0` runs.
 The switch opens it with `0x003C9F80`⁴: with the widget present it sets `+0x40` bit `0x8000` to whether
@@ -1925,6 +1980,32 @@ that word¹.
 | `0x002E1BB0(v)` | the verb `setgaugehidestatus` (`0x3D4`): `0x004087E0` sets bit `0x100000` of `+0x40` of the gauge window `[0x02B62D80] + 0xC0` for v = 2 and clears it for 0 and 1, unless bit `0x2` of the gauge's `+0xC8` is set; it is the bit `setmeswinhidestatus` sets on a message window |
 | `0x00473B30(actor)` | `0x00290840` of the actor's handle (`0x003589B0`): with the manager present and `+0x10F68` bit `0x20` clear, copies bit `0x100` of `+0x842` of the line that starts at the handle into bit `0x20`, and returns bit `0x20` (1 without a manager); the poll `0x00352350` of `tutorial_sync_targetinfolinearrive` (`0x3A3`, `0x3A4`) is true while it returns 0 |
 | `0x00290190` | forwards to the return stub `0x0016D6A0` and does nothing; the HUD switch calls it with 0 (`0x00251F8A`) |
+
+`0x0028E240` does nothing without the object `[0x0209BE80]` or while bit `0x40` of its byte `+0x10F68` is set. Otherwise
+it ends in `0x002BDC00` on the object's `+0x8FA0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0028E244`-`0x0028E279` |
+
+</details>
+
+`0x002BDC00(block)` shows the battle log's two panes again, the block's qwords `+0x1080` and `+0x1078`, and does nothing
+while `+0x1080` is null. It gives them the draw priorities `0xBE` and `0xBD`, sets bit `0x8000` of each pane's `+0x40`
+when `0x002544B0()` answers 1, clears bit `0x1` of the log's `+0x40B6` so that its steps run again, and opens both panes
+with `0x00246AC0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BDC09`-`0x002BDC94` |
+
+</details>
 
 The Escape Mode register and arming are on [Escape](../Controls-And-Input/escape.md).
 

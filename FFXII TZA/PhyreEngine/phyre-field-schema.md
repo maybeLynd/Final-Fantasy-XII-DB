@@ -657,7 +657,7 @@ pointer at `+0x78` and `+0x68` together¹ and on the repeat path returns 0 and s
 
 `0x0069F770` first runs `0x00831D90` on the block¹. Each half extent `+0x70`, `+0x74` and `+0x78` becomes
 `extent * shape float - [shape + 0x40]`, with the shape's floats `+0x20`, `+0x24` and `+0x28`, and the three are
-stored with a fourth float 0 at shape `+0x30`². `0x006A0280` first runs `0x00831990` on the block³.
+stored with a fourth float 0 at shape `+0x30`². `0x006A0280` first runs `0x00831990` on the block³. `0x00831990` sets the scale `+0x20` to `+0x28` to 1.0 and the margin `+0x40` to 0.04⁴, and `0x00831D90` runs it and then stores the vtable `0x01CCD540`⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -667,6 +667,8 @@ stored with a fourth float 0 at shape `+0x30`². `0x006A0280` first runs `0x0083
 | ¹ | `0x0069F7D2` |
 | ² | `0x0069F7E8`-`0x0069F82B` |
 | ³ | `0x006A02C5` |
+| ⁴ | `0x008319AB`-`0x008319C1` |
+| ⁵ | `0x00831D99`-`0x00831DA5` |
 
 </details>
 
@@ -687,6 +689,26 @@ null³. Otherwise it calls slot `+0x28` of the shape at `+0x80` with `m_scale`, 
 | ⁴ | `0x006A0575`-`0x006A05AE` |
 | ⁵ | `0x006A05B1`-`0x006A05BA` |
 | ⁶ | `0x006A05D0` |
+
+</details>
+
+`0x006A2600(out, matrix)` builds the shape's turn and place. The matrix keeps its x axis in the floats `+0x0C`, `+0x1C`
+and `+0x2C`, its y axis at `+0x00` to `+0x08`, its z axis at `+0x10` to `+0x18` and its place at `+0x20` to `+0x28`.
+
+`0x00691570` makes a quaternion from the three axes. It works from the sum of the axis matrix's diagonal when that sum
+is 0 or above, and else from the largest of the three diagonal values¹. `0x006A57C0` turns the
+quaternion into a rotation matrix at `out`, three rows of four floats. The rows hold the x, the y and the z parts of
+the three axes, and the fourth float of each is 0². The place goes to `out + 0x30` with a
+fourth float 0, and the function returns `out`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006915C0`-`0x006916E0` |
+| ² | `0x006A57DD`-`0x006A5935` |
+| ³ | `0x006A2613`-`0x006A2721` |
 
 </details>
 
@@ -727,14 +749,17 @@ motion type `+0xE8` is 1³.
 </details>
 
 Slot `+0x18` of each physics shape class's vtable is its deleting destructor: the 20 functions `0x006930D0` to
-`0x00693920` in the table below (`0x00693390`, between them, belongs to `PPhysicsCharacterCamera`), and `0x0068B400`,
-`0x006883D0` and `0x0068EC80`. Each takes the object and a flag byte, stores the vtables of the classes it takes apart,
-releases what those classes own, stores the base vtable `0x00D79790` (`PPhysicsShapeBase`) and returns the object
-(`0x006932B9`-`0x00693316` in `0x006932A0`).
+`0x00693920` in the table below (`0x00693390`, between them, is the deleting destructor of `PPhysicsCharacterCamera`,
+which stores that class's vtable `0x00D79AE8` and treats the flag byte in the same way, `0x006933A2`-`0x006933C3`), and
+`0x0068B400`, `0x006883D0` and `0x0068EC80`.
+
+Each takes the object and a flag byte, stores the vtables of the classes it takes apart, releases what those classes
+own, stores the base vtable `0x00D79790` (`PPhysicsShapeBase`) and returns the object (`0x006932B9`-`0x00693316` in
+`0x006932A0`).
 
 With the flag's mask `0x1` clear nothing more is done. With `0x1` and `0x4` both set the empty
-`0x0016D6A0(object, size)`, slot `+0x10`, is called; with `0x1` set and `0x4` clear the object is released with
-`0x00584730` (`0x006932F1`-`0x00693310` in `0x006932A0`).
+`0x0016D6A0(object, size)` is called directly, so nothing is released; with `0x1` set and `0x4` clear the object is
+released with `0x00584730` (`0x006932F1`-`0x00693310` in `0x006932A0`).
 
 | Function | Class | Vtables stored before `0x00D79790` | Owned objects | Size |
 |---|---|---|---|---|
@@ -774,6 +799,18 @@ destructors call `0x006A28C0(object)` instead².
 |---|---|
 | ¹ | `0x006936F3`-`0x00693714`, `0x0068B423`-`0x0068B444` |
 | ² | `0x00693573`, `0x00693633` |
+
+</details>
+
+`0x006A28C0(mesh)` destroys the objects `+0x78`, `+0x80` and `+0x88` through slot `+0x00` with the argument 1, each when
+it is not null, and zeroes the three pointers and the qword `+0x68`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006A28C9`-`0x006A291C` |
 
 </details>
 

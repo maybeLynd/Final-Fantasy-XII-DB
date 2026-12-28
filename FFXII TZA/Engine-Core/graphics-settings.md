@@ -181,15 +181,20 @@ becomes an absent entry of the map.
 
 `0x002001F0(value)` switches on the value's kind dword `+0` and returns for a kind above 5 (`0x002001FF`-`0x00200205`, table
 `0x002002C0`). It frees the payload `+8` through `0x00809950`: kind 0 a string object of `0x20` bytes after its own
-buffer, kind 1 four bytes, kind 2 eight bytes, kind 3 a map of `0x38` bytes after `0x00200140`, kind 4 `0x20` bytes
-after `0x001C36F0`, kind 5 one byte. A null payload of kind 0, 3 or 4 frees nothing¹.
+buffer, kind 1 four bytes, kind 2 eight bytes, kind 3 a map of `0x38` bytes after `0x00200140`, kind 4 a vector of
+`0x20` bytes after `0x001C36F0`, kind 5 one byte.
+
+`0x001C36F0` runs `0x002001F0` on each of the vector's `0x10`-byte values and then frees its buffer, when there is one,
+through slot `+0x18` of the allocator at `+0x18`¹. A null payload of kind 0, 3 or 4 frees
+nothing².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0020021F`, `0x0020026B`, `0x0020028B`, `0x002002AB` |
+| ¹ | `0x001C3709`-`0x001C3744` |
+| ² | `0x0020021F`, `0x0020026B`, `0x0020028B`, `0x002002AB` |
 
 </details>
 
@@ -1431,8 +1436,8 @@ begin⁴.
 | `0x01F81414` | `u8` | 0 | the swap byte: set by a mode-0 call that finds the countdown `0x01F81284` at 1, as it steps it to 0 (`0x001C3CB4`-`0x001C3CD9`); cleared when the last pending swap is taken (`0x001C3D26`) | `0x001C3C30` (`0x001C3CD9`, `0x001C3D26`); `0x001C7290` (`0x001C72F1` 0) | `0x001C3C30` (`0x001C3CC8`, `0x001C3CE1`); `0x001C5930` (`0x001C5EBD`); `0x001C6E20` (`0x001C71DC`) |
 
 Only a mode-0 call runs the opening steps. While byte `0x01F81280` is set and byte `0x01F81281` is clear it runs
-`0x001FEC30(0x01F812D0, 0x01F813A8 + [0x01F813F8] * 0x10)` and copies the name with
-`0x001A5760(0x01F812E0, [0x01F81338], [0x01F81340])`¹.
+`0x001FEC30(0x01F812D0, 0x01F813A8 + [0x01F813F8] * 0x10)`, which replaces the JSON value at `0x01F812D0` with a copy of that
+slot's cutscene document, and copies the name with `0x001A5760(0x01F812E0, [0x01F81338], [0x01F81340])`¹.
 
 <details>
 <summary>Where in the code</summary>

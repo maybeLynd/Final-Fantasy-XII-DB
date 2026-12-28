@@ -272,15 +272,19 @@ local of 16 zero bytes followed by the address of the `0x18`-byte entry `0x02EBE
 
 `0x00365DD0()`, run by `0x00364950`, allocates the glyph cache: `0xA00` bytes, 64 entries of `0x28` bytes linked both
 ways, each with `0xFF0000` at `+0x10`, kept at `+0x220`, with the first entry at `+0x228` and the last at `+0x230`;
-`0x003644B0` puts the same entries back in this order and empties them; the area controller runs it, through `0x00365980`,
-when it closes¹.
+`0x003644B0` links the same entries in this order again, the one before at `+0x00` and the next at `+0x08`, and empties
+them: the key `+0x10` becomes `0xFF0000`, and the texel pointer `+0x18` and the record pointer `+0x20` become 0.
+
+`0x003644B0` does nothing without the state block `[0x022CBE00]` or without the cache¹; the area
+controller runs it, through `0x00365980`, when it closes².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002801AF` |
+| ¹ | `0x003644B0`-`0x00364521` |
+| ² | `0x002801AF` |
 
 </details>
 

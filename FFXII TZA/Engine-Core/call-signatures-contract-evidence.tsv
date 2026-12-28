@@ -22,9 +22,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001221E0	2	eax:2	4	eax:4	0	-	-	0	0	18
 0x00122230	1	eax:1	1	eax:1	0	rcx:1	-	0	0	101
 0x00122390	2	eax:2	6	eax:6	0	-	-	0	0	16
-0x001223D0	1	eax:1	1	eax:1	0	-	-	0	0	700
+0x001223D0	1	eax:1	1	eax:1	0	rcx:2	-	0	0	700
 0x00122E90	1	eax:1	1	-	0	r9:1	-	0	0	129
-0x00123050	1	eax:1	1	-	0	r8:2 r9:1	-	0	0	63
+0x00123050	1	eax:1	1	-	0	r8:4 r9:1	-	0	0	63
 0x00123140	1	eax:1	1	-	0	-	-	0	0	75
 0x00123250	1	eax:1	1	-	0	-	-	0	0	127
 0x001234A0	1	eax:1	1	-	0	-	-	0	0	167
@@ -42,53 +42,53 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00124380	1	rax:1	2	rax:2	0	-	-	0	0	11
 0x001243B0	1	none:1	76	eax:3	0	-	-	0	0	1
 0x001243C0	0	tail:1	3	-	0	-	-	0	0	3
-0x001243D0	1	xmm0:1	2	-	0	rcx:1	-	0	0	237
+0x001243D0	1	xmm0:1	2	-	0	rcx:16	-	0	0	237
 0x001248B0	1	eax:1	4	ax:4	0	-	-	0	0	17
 0x001248F0	1	rax:1	2	rax:2	0	-	-	0	0	12
 0x00124920	8	eax:8	1	eax:1	0	-	-	0	0	63
 0x001249D0	1	after a call:1 tail:1	1	-	0	-	-	0	0	132
 0x00124C20	6	eax:6	2	eax:2	0	r8:22	rcx:record	0	0	345
-0x001250C0	1	xmm0:1	1	-	0	r9:1	-	0	0	64
+0x001250C0	1	xmm0:1	1	-	0	r9:8	-	0	0	64
 0x00125250	1	eax:1	1	-	0	-	-	0	1	3
-0x00125260	1	rax:1	1	-	0	rdx:1 r8:1 r9:1	rcx:record rdx:record	0	0	107
-0x00125420	1	eax:1	0	-	0	rdx:1 r8:1	-	0	0	180
+0x00125260	1	rax:1	1	-	0	rdx:5 r8:1 r9:1	rcx:record rdx:record	0	0	107
+0x00125420	1	eax:1	0	-	0	rdx:5 r8:8	-	0	0	180
 0x00125710	0	tail:1	1	-	0	-	-	0	0	12
 0x00125740	1	none:1	6	eax:1	0	-	-	0	0	2
 0x00125743	1	none:1	0	-	0	-	-	0	0	5
 0x00125753	1	rax:1	0	-	0	-	-	0	0	6
-0x00125770	1	xmm0:1	0	-	0	-	-	0	0	57
-0x00125850	1	xmm0:1	2	-	0	-	-	0	0	66
-0x0012595A	1	xmm0:1	1	-	0	-	-	0	0	101
-0x00125B02	1	xmm0:1	2	-	0	-	-	0	0	54
-0x00125BD1	1	xmm0:1	1	-	0	-	-	0	0	73
-0x00125D01	1	xmm0:1	2	-	0	-	-	0	0	65
-0x00125E07	1	xmm0:1	1	-	0	-	-	0	0	99
-0x00125FA7	1	xmm0:1	2	-	0	-	-	0	0	58
-0x0012608C	1	xmm0:1	1	-	0	-	-	0	0	29
+0x00125770	1	xmm0:1	0	-	0	r8:2	-	0	0	57
+0x00125850	1	xmm0:1	2	-	0	rdx:1	-	0	0	66
+0x0012595A	1	xmm0:1	1	-	0	rdx:2	-	0	0	101
+0x00125B02	1	xmm0:1	2	-	0	rdx:1	-	0	0	54
+0x00125BD1	1	xmm0:1	1	-	0	rdx:1	-	0	0	73
+0x00125D01	1	xmm0:1	2	-	0	r8:1	-	0	0	65
+0x00125E07	1	xmm0:1	1	-	0	r8:2	-	0	0	99
+0x00125FA7	1	xmm0:1	2	-	0	r8:1	-	0	0	58
+0x0012608C	1	xmm0:1	1	-	0	rdx:2	-	0	0	29
 0x001260E7	1	xmm0:1	0	-	0	-	-	0	0	170
 0x001263AD	1	xmm0:1	0	-	0	-	-	0	0	98
 0x00126550	2	xmm0:2	4	-	0	-	-	0	0	90
-0x001266C9	1	xmm0:1	2	-	0	-	-	0	0	68
-0x001267FA	2	rax:1 xmm0:1	2	-	0	-	-	0	0	87
-0x0012696A	2	rax:2	2	-	0	-	-	0	0	126
-0x00126B8B	2	rax:2	4	-	0	-	-	0	0	92
-0x00126CF9	2	rax:2	2	-	0	-	-	0	0	83
+0x001266C9	1	xmm0:1	2	-	0	r8:1	-	0	0	68
+0x001267FA	2	rax:1 xmm0:1	2	-	0	r8:1	-	0	0	87
+0x0012696A	2	rax:2	2	-	0	r8:2	-	0	0	126
+0x00126B8B	2	rax:2	4	-	0	r8:1	-	0	0	92
+0x00126CF9	2	rax:2	2	-	0	r8:1	-	0	0	83
 0x00126E10	1	rax:1	0	-	0	-	-	0	0	165
 0x00127104	1	xmm0:1	0	-	0	-	-	0	0	205
 0x001274D0	1	xmm0:1	0	-	0	r8:2	-	0	0	40
 0x001275A0	1	xmm0:1	2	-	0	-	-	0	0	177
-0x00127887	1	xmm0:1	2	-	0	-	-	0	0	193
+0x00127887	1	xmm0:1	2	-	0	rcx:1	-	0	0	193
 0x00127BB3	1	xmm0:1	2	-	0	-	-	0	0	217
-0x00127F4D	1	xmm0:1	2	-	0	-	-	0	0	255
+0x00127F4D	1	xmm0:1	2	-	0	rcx:1	-	0	0	255
 0x001283A6	1	xmm0:1	2	-	0	-	-	0	0	314
-0x00128905	1	xmm0:1	2	-	0	-	-	0	0	315
-0x00128E6B	1	xmm0:1	8	-	0	-	-	0	0	76
+0x00128905	1	xmm0:1	2	-	0	rcx:1	-	0	0	315
+0x00128E6B	1	xmm0:1	8	-	0	rcx:1	-	0	0	76
 0x00128FB3	1	xmm0:1	8	-	0	-	-	0	0	183
-0x001292C0	1	rax:1	2	-	0	-	-	0	0	27
-0x00129312	1	rax:1	2	-	0	-	-	0	0	127
-0x001294D0	1	eax:1	2	-	0	-	-	0	0	82
-0x00129640	1	rax:1	0	-	0	-	-	0	0	122
-0x001297DE	1	rax:1	2	-	0	-	-	0	0	41
+0x001292C0	1	rax:1	2	-	0	rdx:4	-	0	0	27
+0x00129312	1	rax:1	2	-	0	rcx:4 r8:1	-	0	0	127
+0x001294D0	1	eax:1	2	-	0	rdx:16	-	0	0	82
+0x00129640	1	rax:1	0	-	0	r9:1	-	0	0	122
+0x001297DE	1	rax:1	2	-	0	r9:1	-	0	0	41
 0x00129870	1	xmm0:1	0	-	0	-	-	0	0	191
 0x00129BE5	1	xmm0:1	0	-	0	-	-	0	0	103
 0x00129DC2	1	none:1	0	-	0	-	-	0	0	182
@@ -164,15 +164,15 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001477E0	1	xmm0:1	0	-	0	-	-	0	0	118
 0x001479E0	1	xmm0:1	0	-	0	-	-	0	0	63
 0x00147B00	1	xmm0:1	0	-	0	rdx:8	-	0	0	349
-0x001481D0	1	rax:1	9	-	0	-	-	0	0	39
-0x0014824F	1	rax:1	3	-	0	-	-	0	0	27
-0x001482A2	1	rax:1	0	-	0	-	-	0	0	101
-0x00148420	1	rax:1	1	-	0	-	-	0	0	59
-0x001484DB	1	rax:1	1	-	0	-	-	0	0	54
+0x001481D0	1	rax:1	9	-	0	r8:1	-	0	0	39
+0x0014824F	1	rax:1	3	-	0	r8:1	-	0	0	27
+0x001482A2	1	rax:1	0	-	0	r8:2	-	0	0	101
+0x00148420	1	rax:1	1	-	0	rdx:1	-	0	0	59
+0x001484DB	1	rax:1	1	-	0	rdx:1	-	0	0	54
 0x00148584	1	rax:1	0	-	0	-	-	0	0	90
 0x001486BC	1	rax:1	0	-	0	-	-	0	0	90
 0x001487F4	1	rax:1	0	-	0	-	-	0	0	65
-0x001488D0	1	xmm0:1	4	-	0	-	-	0	0	67
+0x001488D0	1	xmm0:1	4	-	0	r8:1	-	0	0	67
 0x001489E0	1	xmm0:1	0	-	0	rcx:1	-	0	0	24
 0x00148A50	1	xmm0:1	0	-	0	rcx:1	-	0	0	35
 0x00148AF0	1	xmm0:1	0	-	0	rcx:1	-	0	0	28
@@ -199,34 +199,34 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001493E0	1	xmm0:1	0	-	0	rcx:1	-	0	0	26
 0x00149450	1	xmm0:1	0	-	0	rcx:1	-	0	0	43
 0x00149510	1	xmm0:1	0	-	0	rcx:2	-	0	0	58
-0x00149610	1	rax:1	1	-	0	-	-	0	0	41
-0x001496A0	1	eax:1	3	-	0	-	-	0	0	190
+0x00149610	1	rax:1	1	-	0	rcx:1	-	0	0	41
+0x001496A0	1	eax:1	3	-	0	rdx:1	-	0	0	190
 0x00149983	1	rax:1	1	-	0	-	-	0	0	145
-0x00149BCE	1	rax:1	1	-	0	-	-	0	0	125
+0x00149BCE	1	rax:1	1	-	0	rcx:2	-	0	0	125
 0x00149DC0	1	xmm0:1	2	-	0	rcx:1	-	0	0	341
 0x0014A48A	1	xmm0:1	2	-	0	rcx:1	-	0	0	606
-0x0014B1D0	1	rax:1	0	-	0	-	-	0	0	162
+0x0014B1D0	1	rax:1	0	-	0	rcx:1	-	0	0	162
 0x0014B407	1	rax:1	0	-	0	-	-	0	0	226
-0x0014B721	1	rax:1	0	-	0	-	-	0	0	206
+0x0014B721	1	rax:1	0	-	0	rcx:1	-	0	0	206
 0x0014BA20	1	rax:1	0	-	0	-	-	0	0	299
-0x0014BE5D	1	rax:1	0	-	0	-	-	0	0	80
+0x0014BE5D	1	rax:1	0	-	0	rcx:1	-	0	0	80
 0x0014BF7F	1	rax:1	0	-	0	-	-	0	0	134
-0x0014C160	1	rax:1	6	-	0	-	-	0	0	47
-0x0014C221	1	xmm0:1	6	-	0	-	-	0	0	164
-0x0014C4E6	1	xmm0:1	0	-	0	-	-	0	0	42
-0x0014C588	1	xmm0:1	0	-	0	-	-	0	0	167
-0x0014C870	1	xmm0:1	0	-	0	-	-	0	0	38
-0x0014C8F8	1	xmm0:1	0	-	0	-	-	0	0	45
-0x0014C9A2	1	xmm0:1	0	-	0	-	-	0	0	50
-0x0014CA62	1	xmm0:1	0	-	0	-	-	0	0	40
-0x0014CAF2	1	xmm0:1	0	-	0	-	-	0	0	47
-0x0014CBA4	1	xmm0:1	0	-	0	-	-	0	0	52
-0x0014CC6C	1	xmm0:1	0	-	0	-	-	0	0	39
-0x0014CCF8	1	xmm0:1	0	-	0	-	-	0	0	46
-0x0014CDA6	1	xmm0:1	0	-	0	-	-	0	0	50
-0x0014CE66	1	xmm0:1	0	-	0	-	-	0	0	41
-0x0014CEFA	1	xmm0:1	0	-	0	-	-	0	0	48
-0x0014CFB0	1	xmm0:1	0	-	0	-	-	0	0	52
+0x0014C160	1	rax:1	6	-	0	rcx:2 r8:1	-	0	0	47
+0x0014C221	1	xmm0:1	6	-	0	rcx:4 r8:1	-	0	0	164
+0x0014C4E6	1	xmm0:1	0	-	0	r8:1	-	0	0	42
+0x0014C588	1	xmm0:1	0	-	0	rcx:4 r8:1	-	0	0	167
+0x0014C870	1	xmm0:1	0	-	0	r8:1	-	0	0	38
+0x0014C8F8	1	xmm0:1	0	-	0	r8:1	-	0	0	45
+0x0014C9A2	1	xmm0:1	0	-	0	r8:1	-	0	0	50
+0x0014CA62	1	xmm0:1	0	-	0	r8:1	-	0	0	40
+0x0014CAF2	1	xmm0:1	0	-	0	r8:1	-	0	0	47
+0x0014CBA4	1	xmm0:1	0	-	0	r8:1	-	0	0	52
+0x0014CC6C	1	xmm0:1	0	-	0	r8:1	-	0	0	39
+0x0014CCF8	1	xmm0:1	0	-	0	r8:1	-	0	0	46
+0x0014CDA6	1	xmm0:1	0	-	0	r8:1	-	0	0	50
+0x0014CE66	1	xmm0:1	0	-	0	r8:1	-	0	0	41
+0x0014CEFA	1	xmm0:1	0	-	0	r8:1	-	0	0	48
+0x0014CFB0	1	xmm0:1	0	-	0	r8:1	-	0	0	52
 0x0014D080	1	xmm0:1	0	-	0	r8:1	-	0	0	87
 0x0014D260	1	xmm0:1	0	-	0	r8:1	-	0	0	89
 0x0014D450	1	xmm0:1	0	-	0	r8:1	-	0	0	121
@@ -239,30 +239,30 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0014E3E0	1	xmm0:1	0	-	0	r8:1	-	0	0	124
 0x0014E650	1	xmm0:1	0	-	0	r8:1	-	0	0	119
 0x0014E8B0	1	xmm0:1	0	-	0	r8:1	-	0	0	123
-0x0014EB20	1	xmm0:1	0	-	0	-	-	0	0	97
-0x0014ECBD	1	xmm0:1	0	-	0	-	-	0	0	105
-0x0014EEB5	1	xmm0:1	0	-	0	-	-	0	0	142
-0x0014F18C	1	xmm0:1	0	-	0	-	-	0	0	99
-0x0014F331	1	xmm0:1	0	-	0	-	-	0	0	107
-0x0014F531	1	xmm0:1	0	-	0	-	-	0	0	146
-0x0014F819	1	xmm0:1	0	-	0	-	-	0	0	101
-0x0014F9CD	1	xmm0:1	0	-	0	-	-	0	0	109
-0x0014FBDC	1	xmm0:1	0	-	0	-	-	0	0	151
-0x0014FED9	1	xmm0:1	0	-	0	-	-	0	0	103
-0x00150095	1	xmm0:1	0	-	0	-	-	0	0	111
-0x001502AC	1	xmm0:1	0	-	0	-	-	0	0	155
-0x001505C0	1	xmm0:1	0	-	0	-	-	0	0	44
-0x00150661	1	xmm0:1	0	-	0	-	-	0	0	49
-0x0015071A	1	xmm0:1	0	-	0	-	-	0	0	58
-0x001507F8	1	xmm0:1	0	-	0	-	-	0	0	46
-0x001508A1	1	xmm0:1	0	-	0	-	-	0	0	51
-0x00150962	1	xmm0:1	0	-	0	-	-	0	0	60
-0x00150A48	1	xmm0:1	0	-	0	-	-	0	0	45
-0x00150AED	1	xmm0:1	0	-	0	-	-	0	0	50
-0x00150BAA	1	xmm0:1	0	-	0	-	-	0	0	58
-0x00150C88	1	xmm0:1	0	-	0	-	-	0	0	47
-0x00150D35	1	xmm0:1	0	-	0	-	-	0	0	52
-0x00150DFA	1	xmm0:1	0	-	0	-	-	0	0	60
+0x0014EB20	1	xmm0:1	0	-	0	r8:1	-	0	0	97
+0x0014ECBD	1	xmm0:1	0	-	0	r8:1	-	0	0	105
+0x0014EEB5	1	xmm0:1	0	-	0	r8:2	-	0	0	142
+0x0014F18C	1	xmm0:1	0	-	0	r8:1	-	0	0	99
+0x0014F331	1	xmm0:1	0	-	0	r8:1	-	0	0	107
+0x0014F531	1	xmm0:1	0	-	0	r8:2	-	0	0	146
+0x0014F819	1	xmm0:1	0	-	0	r8:1	-	0	0	101
+0x0014F9CD	1	xmm0:1	0	-	0	r8:1	-	0	0	109
+0x0014FBDC	1	xmm0:1	0	-	0	r8:2	-	0	0	151
+0x0014FED9	1	xmm0:1	0	-	0	r8:1	-	0	0	103
+0x00150095	1	xmm0:1	0	-	0	r8:1	-	0	0	111
+0x001502AC	1	xmm0:1	0	-	0	r8:2	-	0	0	155
+0x001505C0	1	xmm0:1	0	-	0	r8:1	-	0	0	44
+0x00150661	1	xmm0:1	0	-	0	r8:1	-	0	0	49
+0x0015071A	1	xmm0:1	0	-	0	r8:1	-	0	0	58
+0x001507F8	1	xmm0:1	0	-	0	r8:1	-	0	0	46
+0x001508A1	1	xmm0:1	0	-	0	r8:1	-	0	0	51
+0x00150962	1	xmm0:1	0	-	0	r8:1	-	0	0	60
+0x00150A48	1	xmm0:1	0	-	0	r8:1	-	0	0	45
+0x00150AED	1	xmm0:1	0	-	0	r8:1	-	0	0	50
+0x00150BAA	1	xmm0:1	0	-	0	r8:1	-	0	0	58
+0x00150C88	1	xmm0:1	0	-	0	r8:1	-	0	0	47
+0x00150D35	1	xmm0:1	0	-	0	r8:1	-	0	0	52
+0x00150DFA	1	xmm0:1	0	-	0	r8:1	-	0	0	60
 0x00150EE0	9	eax:9	0	-	0	-	-	0	0	551
 0x001518B0	9	eax:9	0	-	0	-	-	0	0	607
 0x00152350	9	eax:9	0	-	0	-	-	0	0	625
@@ -275,8 +275,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00156C40	9	eax:9	0	-	0	-	-	0	0	588
 0x00157650	9	eax:9	0	-	0	-	-	0	0	626
 0x001580E0	9	eax:9	0	-	0	-	-	0	0	619
-0x00158B40	1	rax:1	1	-	0	-	-	0	0	52
-0x00158C09	1	rax:1	3	-	0	-	-	0	0	39
+0x00158B40	1	rax:1	1	-	0	r8:1	-	0	0	52
+0x00158C09	1	rax:1	3	-	0	r8:1	-	0	0	39
 0x00158C97	1	rax:1	0	-	0	-	-	0	0	65
 0x00158DA0	1	rax:1	0	-	0	rcx:1	-	0	0	18
 0x00158DE0	3	eax:3	1	eax:1	0	-	-	0	8	53
@@ -291,9 +291,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00159520	2	eax:2	2	eax:2	0	-	-	0	0	31
 0x00159580	2	eax:1 rax:1	1	rax:1	0	-	-	0	0	35
 0x001595F0	2	eax:2	4	eax:4	0	-	-	0	0	114
-0x00159760	2	eax:2	2	eax:1	0	rcx:1	-	0	0	37
-0x001597E0	2	eax:2	2	eax:2	0	rcx:1	-	0	0	38
-0x00159870	3	eax:3	1	eax:1	0	rcx:1	-	0	0	42
+0x00159760	2	eax:2	2	eax:1	0	rcx:2	-	0	0	37
+0x001597E0	2	eax:2	2	eax:2	0	rcx:2	-	0	0	38
+0x00159870	3	eax:3	1	eax:1	0	rcx:2	-	0	0	42
 0x00159900	1	eax:1	2	-	0	-	-	0	0	63
 0x001599D0	1	eax:1	3	eax:3	0	-	-	0	0	63
 0x00159AA0	1	rax:1	1	rax:1	0	-	-	0	0	29
@@ -1512,7 +1512,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0016E380	1	after a call:1	0	-	0	-	-	0	0	6
 0x0016E3A0	1	eax:1	0	-	0	rdx:1	-	0	0	5
 0x0016E3C0	1	eax:1	1	eax:1	0	rcx:3 r9:1	rdx:record	0	0	54
-0x0016E4A0	1	eax:1	0	-	0	rcx:4	-	0	0	288
+0x0016E4A0	1	eax:1	0	-	0	rcx:7	r9:record	0	0	288
 0x0016EA80	2	eax:1 rax:1	0	-	0	rcx:22 rdx:1	rcx:record	0	0	83
 0x0016EC20	2	after a call:1 eax:1	0	-	0	-	-	0	0	43
 0x0016ECE0	2	eax:2	0	-	0	-	-	0	0	81
@@ -1531,9 +1531,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0016F590	2	eax:2	1	eax:1	0	rcx:5	-	0	0	104
 0x0016F770	2	eax:2	1	eax:1	0	rcx:4	-	0	0	40
 0x0016F840	1	eax:1	1	eax:1	0	rcx:13	r9:record	0	0	106
-0x0016FA40	1	rax:1	2	-	0	rcx:6	rcx:record	0	0	70
+0x0016FA40	1	rax:1	2	-	0	rcx:11	rcx:record	0	0	70
 0x0016FB80	1	eax:1	2	-	0	rcx:9	-	0	0	29
-0x0016FC10	1	eax:1	1	-	0	r8:4	rcx:record	0	0	103
+0x0016FC10	1	eax:1	1	-	0	r8:40	rcx:record	0	0	103
 0x0016FE80	1	after a call:1	1	-	0	rdx:5	-	0	0	268
 0x00170370	1	after a call:1	2	-	0	rdx:25	-	0	0	846
 0x00171370	1	after a call:1	0	-	0	-	-	0	0	71
@@ -1556,9 +1556,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00173270	1	after a call:1	0	-	0	-	-	0	0	55
 0x00173360	1	after a call:1	0	-	0	-	-	0	0	55
 0x00173450	1	after a call:1	0	-	0	-	-	0	0	98
-0x001735C0	1	rax:1	1	rax:1	0	rcx:4	-	0	0	30
+0x001735C0	1	rax:1	1	rax:1	0	rcx:5	-	0	0	30
 0x00173640	1	after a call:1	2	-	0	-	-	0	0	61
-0x00173710	1	eax:1	2	-	0	rcx:5	-	0	0	112
+0x00173710	1	eax:1	2	-	0	rcx:6	-	0	0	112
 0x001738B0	1	eax:1	2	-	0	-	-	0	0	165
 0x00173B80	1	after a call:1	2	-	0	-	-	0	0	114
 0x00173D40	1	after a call:1	3	-	0	-	-	0	0	109
@@ -1569,8 +1569,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001742D0	1	after a call:1	2	-	0	-	-	0	0	99
 0x00174470	1	eax:1	38	rax:5 eax:26 al:6	0	rcx:3	-	0	0	40
 0x001744F0	1	after a call:1	5	eax:1	0	-	-	0	0	22
-0x00174540	1	eax:1	2	-	0	rcx:4	-	0	0	90
-0x001746B0	1	rax:1	3	-	0	rdx:7	-	0	0	44
+0x00174540	1	eax:1	2	-	0	rcx:6	-	0	0	90
+0x001746B0	1	rax:1	3	-	0	rdx:8	-	0	0	44
 0x00174790	1	after a call:1	1	-	0	rdx:5	-	0	0	235
 0x00174BF0	1	eax:1	5	eax:5	0	rcx:3 r8:1	-	0	0	78
 0x00174D10	1	after a call:1	1	-	0	-	-	0	0	76
@@ -1579,18 +1579,18 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00175070	1	after a call:1	1	-	0	rcx:24	-	0	0	460
 0x001758F0	1	eax:1	1	eax:1	0	-	-	0	0	74
 0x00175A00	1	after a call:1	1	-	0	rcx:15	-	0	0	168
-0x00175CA0	1	eax:1	1	-	0	rcx:30	rcx:record	0	0	101
-0x00175EF0	1	after a call:1	1	eax:1	0	rcx:78	rcx:record	0	0	1487
+0x00175CA0	1	eax:1	1	-	0	rcx:38	rcx:record	0	0	101
+0x00175EF0	1	after a call:1	1	eax:1	0	rcx:94	rcx:record	0	0	1487
 0x00177540	1	after a call:1	2	-	0	-	-	0	0	50
 0x001775E0	2	after a call:2	4	-	0	-	-	0	0	152
-0x00177850	1	after a call:1	1	-	0	rcx:5	-	0	0	122
+0x00177850	1	after a call:1	1	-	0	rcx:6	-	0	0	122
 0x00177A70	2	eax:2	1	eax:1	0	rcx:3 rdx:11	-	0	0	234
 0x00177E80	0	tail:1	4	rax:1	0	-	-	0	0	40
 0x00177F20	0	tail:1	1	-	0	-	-	0	0	40
 0x00177FC0	2	after a call:1 eax:1	6	-	0	rdx:4	-	0	0	80
 0x001780E0	2	ax:2	6	-	0	rcx:2	-	0	0	33
 0x00178170	1	after a call:1	2	-	0	-	-	0	0	155
-0x001783D0	1	after a call:1	2	-	0	rcx:6	-	0	0	263
+0x001783D0	1	after a call:1	2	-	0	rcx:5	-	0	0	263
 0x00178810	1	eax:1	2	-	0	rcx:3	-	0	0	100
 0x001789B0	2	after a call:1 eax:1	3	eax:3	0	rcx:3	-	0	0	205
 0x00178C70	1	eax:1	2	eax:2	0	rdx:3	-	0	0	137
@@ -1617,7 +1617,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0017A0B0	1	eax:1	1	al:1	0	rcx:3	-	0	0	60
 0x0017A180	1	eax:1	1	al:1	0	rcx:3	-	0	0	56
 0x0017A250	1	eax:1	2	al:2	0	rcx:3	-	0	0	60
-0x0017A320	1	after a call:1	1	-	0	rdx:4	-	0	0	108
+0x0017A320	1	after a call:1	1	-	0	rdx:5	-	0	0	108
 0x0017A490	1	eax:1	4	eax:1 ax:3	0	rcx:3	-	0	0	168
 0x0017A6D0	1	rax:1	1	-	0	rcx:3	-	0	0	120
 0x0017A850	1	after a call:1	1	-	0	rcx:8	-	0	0	293
@@ -2253,7 +2253,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0018D850	1	eax:1	1	-	0	rcx:39	-	0	0	861
 0x0018E470	1	al:1	2	al:2	0	-	-	0	0	10
 0x0018E4A0	1	eax:1	1	-	0	rdx:1	-	0	0	660
-0x0018EE20	1	rax:1	2	-	0	rcx:4	rcx:record	0	0	52
+0x0018EE20	1	rax:1	2	-	0	rcx:5	rcx:record	0	0	52
 0x0018EEE0	1	after a call:1	1	-	0	rcx:9	-	0	1	318
 0x0018F510	1	eax:1	1	-	0	rcx:2	-	0	0	97
 0x0018F6B0	1	eax:1	1	-	0	rcx:1 rdx:1	-	0	0	147
@@ -2492,17 +2492,17 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0019CE20	1	rax:1	17	rax:17	0	-	-	0	0	2
 0x0019CE30	1	rax:1	1	-	0	r8:4	-	0	0	43
 0x0019CEF0	1	rax:1	1	rax:1	0	r8:4	-	0	0	39
-0x0019CFA0	1	rax:1	1	-	0	r8:2	-	0	0	39
-0x0019D050	1	rax:1	1	rax:1	0	r8:2	-	0	0	39
+0x0019CFA0	1	rax:1	1	-	0	r8:10	-	0	0	39
+0x0019D050	1	rax:1	1	rax:1	0	r8:10	-	0	0	39
 0x0019D100	1	rax:1	1	-	0	rcx:4	-	0	0	47
 0x0019D1D0	1	rax:1	4	-	0	rcx:1 rdx:3	r9:record	0	0	92
 0x0019D350	1	rax:1	4	-	0	rcx:1	r9:record	0	0	47
 0x0019D420	1	eax:1	2	-	0	rcx:10	-	0	0	54
-0x0019D510	1	xmm0:1	1	-	0	rcx:2	-	0	0	38
+0x0019D510	1	xmm0:1	1	-	0	rcx:10	-	0	0	38
 0x0019D5B0	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	99
 0x0019D740	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	99
 0x0019D8D0	1	rax:1	8	-	0	rcx:3	-	0	0	44
-0x0019D970	1	rax:1	1	-	0	rcx:3	-	0	0	41
+0x0019D970	1	rax:1	1	-	0	rcx:10	-	0	0	41
 0x0019DA30	1	rax:1	1	rax:1	0	rcx:1	-	0	0	21
 0x0019DA80	0	tail:1	0	-	0	-	-	0	0	19
 0x0019DAD0	1	after a call:1	1	-	0	-	-	0	0	35
@@ -2518,7 +2518,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0019DF00	1	rax:1	0	-	0	rcx:1	-	0	0	38
 0x0019DF90	1	after a call:1	3	rax:1	0	-	-	0	0	32
 0x0019E010	1	after a call:1	1	-	0	rcx:3	-	0	0	183
-0x0019E2C0	1	eax:1	1	-	0	rcx:3 rdx:2	-	0	0	280
+0x0019E2C0	1	eax:1	1	-	0	rcx:3 rdx:10	-	0	0	280
 0x0019E740	1	after a call:1	0	-	0	-	-	0	0	28
 0x0019E7B0	1	after a call:1	0	-	0	rdx:3	rdx:record	0	0	135
 0x0019EA20	1	rax:1	1	-	0	rcx:1	-	0	0	30
@@ -2534,11 +2534,11 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0019EF80	1	rax:1	13	rax:13	0	-	-	0	0	2
 0x0019EF90	0	tail:1	1	-	0	rdx:2	-	0	0	47
 0x0019F060	1	xmm0:1	1	rax:1	0	-	-	0	0	35
-0x0019F0D0	1	rax:1	1	-	0	r8:4	-	0	0	43
-0x0019F190	1	rax:1	1	rax:1	0	r8:4	-	0	0	42
-0x0019F250	1	xmm0:1	2	-	0	rcx:4	-	0	0	40
+0x0019F0D0	1	rax:1	1	-	0	r8:12	-	0	0	43
+0x0019F190	1	rax:1	1	rax:1	0	r8:12	-	0	0	42
+0x0019F250	1	xmm0:1	2	-	0	rcx:12	-	0	0	40
 0x0019F300	1	rax:1	4	-	0	rcx:1	r9:record	0	0	52
-0x0019F3E0	1	xmm0:1	1	-	0	rcx:4	-	0	0	42
+0x0019F3E0	1	xmm0:1	1	-	0	rcx:12	-	0	0	42
 0x0019F490	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	99
 0x0019F620	1	rax:1	1	rax:1	0	rcx:7	rcx:record	0	0	50
 0x0019F6F0	1	after a call:1	1	-	0	-	-	0	0	36
@@ -2586,13 +2586,13 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001A1850	1	after a call:1	0	-	0	-	-	0	0	56
 0x001A1920	1	rax:1	1	-	0	rcx:3	-	0	0	27
 0x001A1990	2	eax:2	11	al:11	0	-	-	0	0	37
-0x001A1A00	1	rax:1	1	-	0	r8:1	-	0	0	101
-0x001A1B70	1	rax:1	1	rax:1	0	r8:2	-	0	0	101
+0x001A1A00	1	rax:1	1	-	0	r8:3	-	0	0	101
+0x001A1B70	1	rax:1	1	rax:1	0	r8:3	-	0	0	101
 0x001A1CE0	1	rax:1	1	-	0	rcx:3	-	0	0	96
 0x001A1E40	1	eax:1	18	-	0	-	-	0	0	26
 0x001A1EA0	1	eax:1	1	-	0	-	-	0	0	26
 0x001A1F00	1	rax:1	4	-	0	rcx:1 rdx:3	r9:record	0	0	56
-0x001A1FC0	1	rax:1	2	-	0	rcx:2	-	0	0	59
+0x001A1FC0	1	rax:1	2	-	0	rcx:3	-	0	0	59
 0x001A20A0	1	rax:1	2	-	0	rcx:7	rdx:record	0	0	40
 0x001A2130	1	rax:1	1	rax:1	0	rcx:123	rcx:record	0	1	299
 0x001A2750	1	rax:1	6	-	0	rcx:14	-	0	0	45
@@ -2726,7 +2726,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001AA2C0	1	xmm0:1	0	-	0	rcx:2	-	0	0	43
 0x001AA3B0	0	tail:1	1	-	0	-	-	0	0	9
 0x001AA3D0	1	after a call:1	3	-	0	-	-	2	0	82
-0x001AA4F0	1	rax:1	1	-	0	-	-	0	0	37
+0x001AA4F0	1	rax:1	1	-	0	r8:7	-	0	0	37
 0x001AA570	1	rax:1	2	-	0	rcx:1 rdx:3	r9:record	0	0	52
 0x001AA630	1	rax:1	2	-	0	rcx:1	r9:record	0	0	40
 0x001AA6C0	1	rax:1	2	rax:2	0	-	-	0	1	66
@@ -2749,8 +2749,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001AB350	1	after a call:1	2	-	0	-	-	0	0	32
 0x001AB3D0	1	rax:1	1	-	0	rcx:1 rdx:2	-	0	0	128
 0x001AB570	2	eax:1 rax:1	53	-	0	rcx:3 rdx:1	-	0	0	98
-0x001AB6B0	1	rax:1	2	-	0	rcx:3	-	0	0	142
-0x001AB8A0	1	eax:1	2	-	0	rcx:3	-	0	0	136
+0x001AB6B0	1	rax:1	2	-	0	rcx:3	rcx:record	0	0	142
+0x001AB8A0	1	eax:1	2	-	0	rcx:5	rcx:record	0	0	136
 0x001ABA90	1	after a call:1	2	-	0	-	-	1	0	42
 0x001ABB30	1	after a call:1	2	-	0	rcx:1	-	0	0	94
 0x001ABC80	1	rax:1	1	-	0	-	-	0	0	25
@@ -2788,7 +2788,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001AD850	0	tail:1	1	-	0	-	-	0	0	1
 0x001AD860	1	xmm0:1	1	rax:1	0	-	-	0	0	39
 0x001AD8E0	1	rax:1	1	rax:1	0	r8:1	-	0	0	34
-0x001AD960	1	rax:1	1	-	0	r8:4	r8:record	0	0	87
+0x001AD960	1	rax:1	1	-	0	r8:6	r8:record	0	0	87
 0x001ADAB0	1	rax:1	4	-	0	rcx:1	r9:record	0	0	33
 0x001ADB30	1	after a call:1	1	-	0	rcx:1	-	0	0	30
 0x001ADBA0	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	99
@@ -2881,7 +2881,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001B2680	1	xmm0:1	1	-	0	rcx:1	-	0	0	15
 0x001B26D0	0	tail:1	0	-	0	rcx:1	-	0	0	5
 0x001B26F0	1	xmm0:1	1	-	0	-	-	0	0	57
-0x001B27E0	1	xmm0:1	0	-	0	rdx:14	-	0	0	119
+0x001B27E0	1	xmm0:1	0	-	0	rdx:15	-	0	0	119
 0x001B29F0	1	after a call:1	1	-	0	-	-	0	1	15
 0x001B2A30	1	after a call:1	0	-	0	-	-	0	0	426
 0x001B31D0	1	rax:1	8	rax:8	0	-	-	0	0	2
@@ -2889,12 +2889,12 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001B3290	1	rax:1	1	-	0	r8:3	-	0	0	36
 0x001B3320	1	rax:1	1	rax:1	0	r8:3	-	0	0	34
 0x001B33A0	1	rax:1	4	-	0	rcx:1 rdx:3	r9:record	0	0	59
-0x001B3480	1	eax:1	2	-	0	rcx:5	-	0	0	45
+0x001B3480	1	eax:1	2	-	0	rcx:6	-	0	0	45
 0x001B3540	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	99
 0x001B36D0	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	99
 0x001B3860	1	rax:1	6	rax:5	0	rcx:3	-	0	0	21
 0x001B38B0	1	rax:1	3	-	0	rcx:3	-	0	0	37
-0x001B3940	1	rax:1	1	rax:1	0	rcx:23	rcx:record	0	0	109
+0x001B3940	1	rax:1	1	rax:1	0	rcx:24	rcx:record	0	0	109
 0x001B3AF0	1	after a call:1	0	-	0	-	-	0	0	28
 0x001B3B50	0	tail:1	0	-	0	-	-	0	0	19
 0x001B3BA0	0	tail:1	0	-	0	-	-	0	0	1
@@ -2965,8 +2965,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001B7070	1	eax:1	0	-	0	rcx:2	-	0	0	20
 0x001B70B0	1	after a call:1	0	-	0	-	-	0	0	13
 0x001B70E0	1	after a call:1	7	-	0	rcx:2	-	0	0	40
-0x001B7170	1	after a call:1	11	-	0	rcx:1	-	0	0	41
-0x001B7210	1	after a call:1	5	-	0	rcx:2	-	0	0	42
+0x001B7170	1	after a call:1	11	-	0	rcx:2	-	0	0	41
+0x001B7210	1	after a call:1	5	-	0	rcx:10	-	0	0	42
 0x001B72B0	1	after a call:1	1	rax:1	0	-	-	0	0	270
 0x001B7690	0	tail:1	2	-	0	rcx:5	-	0	0	17
 0x001B76E0	1	after a call:1	1	-	0	rcx:1 rdx:1	-	0	0	49
@@ -2987,14 +2987,14 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001B82F0	0	tail:1	0	-	0	rcx:6	rcx:record	0	0	44
 0x001B83B0	2	eax:1 xmm0:1	0	-	0	rcx:4	-	0	0	20
 0x001B8400	2	after a call:2 tail:2	1	-	0	rcx:7	-	0	0	122
-0x001B8600	1	rax:1	1	-	0	r8:15	r8:record	0	0	129
+0x001B8600	1	rax:1	1	-	0	r8:17	r8:record	0	0	129
 0x001B8810	1	rax:1	1	rax:1	0	r8:12	-	0	0	69
 0x001B8950	1	rax:1	1	-	0	rcx:12	-	0	0	86
 0x001B8AD0	1	rax:1	4	-	0	rcx:1	r9:record	0	0	108
 0x001B8CC0	1	rax:1	2	-	0	rcx:27	-	0	0	99
 0x001B8E90	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	99
 0x001B9020	1	rax:1	3	-	0	rcx:5	rcx:record	0	0	56
-0x001B90F0	1	rax:1	1	-	0	rcx:13	-	0	0	83
+0x001B90F0	1	rax:1	1	-	0	rcx:27	-	0	0	83
 0x001B9260	1	rax:1	1	rax:1	0	rcx:19	rcx:record	0	0	63
 0x001B9370	1	rax:1	1	rax:1	0	rcx:23	rcx:record	0	0	108
 0x001B9520	0	tail:1	0	-	0	-	-	0	0	19
@@ -3058,7 +3058,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001BD3F0	1	after a call:1	2	-	0	-	-	1	0	45
 0x001BD4A0	1	rax:1	1	rax:1	0	rcx:3	-	0	0	107
 0x001BD620	1	al:1	1	al:1	0	-	-	0	0	4
-0x001BD630	1	rax:1	1	-	0	-	-	0	0	103
+0x001BD630	1	rax:1	1	-	0	r9:1	-	0	0	103
 0x001BD7D0	1	eax:1	1	-	0	rcx:1	-	0	0	3
 0x001BD7E0	1	after a call:1	1	-	0	-	-	0	0	24
 0x001BD840	0	tail:1	0	-	0	rcx:1	-	0	0	68
@@ -3070,7 +3070,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001BDC40	1	rax:1	1	rax:1	0	rcx:4	-	0	0	23
 0x001BDCA0	1	after a call:1	0	-	0	-	-	0	0	15
 0x001BDCE0	1	after a call:1	0	-	0	-	-	0	0	15
-0x001BDD20	1	after a call:1	1	-	0	-	-	0	0	298
+0x001BDD20	1	after a call:1	1	-	0	rcx:1	-	0	0	298
 0x001BE1A0	1	rax:1	2	rax:2	0	-	-	0	0	154
 0x001BE3E0	1	after a call:1	1	-	0	-	-	0	1	15
 0x001BE420	1	rax:1	9	rax:9	0	-	-	0	0	2
@@ -3090,7 +3090,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001BEB20	1	rax:1	2	rax:2	0	-	-	0	0	37
 0x001BEBB0	1	rax:1	1	-	0	rcx:1 rdx:2	-	0	0	128
 0x001BED50	1	rax:1	1	-	0	rcx:1 rdx:2	-	0	0	128
-0x001BEEF0	1	rax:1	1	-	0	rcx:3 rdx:1	-	0	0	146
+0x001BEEF0	1	rax:1	1	-	0	rcx:3 rdx:1	rcx:record	0	0	146
 0x001BF0F0	1	after a call:1	2	-	0	-	-	1	0	42
 0x001BF190	1	after a call:1	3	-	0	-	-	1	0	42
 0x001BF230	1	rax:1	1	-	0	rcx:6	rcx:record	0	0	42
@@ -3115,7 +3115,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001C0DA0	1	rax:1	13	rax:13	0	-	-	0	0	2
 0x001C0DB0	1	none:1	0	-	0	-	-	0	0	4
 0x001C0DD0	1	after a call:1	1	-	0	rcx:1	-	0	0	22
-0x001C0E20	1	rax:1	1	rax:1	0	rcx:13	-	0	0	33
+0x001C0E20	1	rax:1	1	rax:1	0	rcx:15	-	0	0	33
 0x001C0EB0	1	rax:1	0	-	0	rcx:1	-	0	0	29
 0x001C0F20	1	after a call:1	0	-	0	rcx:2	-	0	0	505
 0x001C1710	0	tail:1	1	-	0	rcx:1	-	0	0	3
@@ -3131,7 +3131,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001C1A60	1	rax:1	1	-	0	r8:4	-	0	0	40
 0x001C1B00	1	rax:1	2	-	0	rcx:1	r9:record	0	0	56
 0x001C1C00	1	rax:1	1	-	0	rcx:2	-	0	0	37
-0x001C1C80	1	rax:1	3	-	0	rcx:3	-	0	0	37
+0x001C1C80	1	rax:1	3	-	0	rcx:10	-	0	0	37
 0x001C1D20	1	rax:1	0	-	0	-	-	0	0	9
 0x001C1D40	1	rax:1	1	rax:1	0	rcx:15	-	0	0	69
 0x001C1E70	1	rax:1	2	-	0	rcx:29	-	0	0	81
@@ -3140,11 +3140,11 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001C2110	0	tail:1	0	-	0	-	-	0	0	2
 0x001C2120	1	after a call:1	1	-	0	rcx:1	-	0	0	66
 0x001C2230	1	rax:1	1	-	0	rcx:4	-	0	0	27
-0x001C22A0	1	rax:1	2	-	0	rcx:59	-	0	0	227
+0x001C22A0	1	rax:1	2	-	0	rcx:60	-	0	0	227
 0x001C2670	1	rax:1	0	-	0	-	-	0	0	16
 0x001C26B0	2	eax:1 rax:1	19	rax:19	0	-	-	0	0	34
 0x001C2720	1	after a call:1	17	-	0	-	-	0	0	32
-0x001C2790	1	eax:1	0	-	0	rcx:3	-	0	0	128
+0x001C2790	1	eax:1	0	-	0	rcx:3	rcx:record	0	0	128
 0x001C2980	1	after a call:1	2	-	0	rcx:2	-	0	0	199
 0x001C2D10	1	xmm0:1	1	-	0	rdx:1 r8:1	-	0	0	13
 0x001C2D50	1	after a call:1 tail:1	1	-	0	rcx:1	-	0	0	22
@@ -3194,7 +3194,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001CC920	1	after a call:1 tail:1	3	-	0	-	-	0	0	30
 0x001CC9A0	1	after a call:1	3	rax:3	0	rcx:3	-	0	0	75
 0x001CCAC0	1	eax:1	7	eax:4	0	-	-	0	0	29
-0x001CCB20	1	rax:1	2	rax:2	0	rcx:123	-	0	0	182
+0x001CCB20	1	rax:1	2	rax:2	0	rcx:124	-	0	0	182
 0x001CCFE0	1	eax:1	0	-	0	rcx:3	-	0	0	24
 0x001CD040	0	tail:1	1	-	0	-	-	0	0	4
 0x001CD050	0	tail:1	9	-	0	-	-	0	0	27
@@ -3202,7 +3202,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001CD0E0	1	after a call:1	7	rax:2	0	-	r8:record rcx:record	0	0	2251
 0x001D0190	4	al:4	1	al:1	0	-	-	0	0	72
 0x001D0390	1	after a call:1	1	-	0	rcx:316	-	0	0	719
-0x001D1660	1	al:1	0	-	0	rcx:82	-	0	196	2862
+0x001D1660	1	al:1	0	-	0	rcx:81	-	0	196	2862
 0x001D5090	1	after a call:1	1	-	0	-	-	0	1	15
 0x001D50D0	1	after a call:1	78	rax:77	0	-	-	0	1	16
 0x001D5120	1	after a call:1	2	-	0	-	-	0	0	61
@@ -3213,12 +3213,12 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001D5620	1	none:1 tail:1	16	-	0	-	-	0	0	5
 0x001D5630	1	rax:1 tail:1	21	-	0	-	-	0	0	7
 0x001D5650	1	eax:1	1	-	0	rcx:2	-	0	2	135
-0x001D58F0	1	after a call:1	1	-	0	rcx:2	-	0	0	30
+0x001D58F0	1	after a call:1	1	-	0	rcx:3	-	0	0	30
 0x001D5970	1	after a call:1	1	-	0	rcx:16	-	0	2	351
 0x001D5FD0	0	tail:1	0	-	0	-	-	0	0	12
 0x001D6000	0	tail:1	0	-	0	-	-	0	0	15
 0x001D6040	1	after a call:1	1	-	0	rcx:3	-	0	1	64
-0x001D6170	1	after a call:1	1	-	0	rcx:6	-	0	0	50
+0x001D6170	1	after a call:1	1	-	0	rcx:7	-	0	0	50
 0x001D6250	1	rax:1	0	-	0	rcx:1	-	0	0	26
 0x001D62D0	2	after a call:1 rax:1	1	-	0	-	-	0	2	34
 0x001D6370	1	rax:1	6	-	0	-	-	0	0	47
@@ -3268,7 +3268,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001D8150	2	after a call:1 rax:1	1	-	0	-	-	0	2	43
 0x001D8210	1	rax:1	10	rax:10	0	-	-	0	0	8
 0x001D8240	2	xmm0:2	2	-	0	rcx:2	-	0	0	30
-0x001D82D0	1	rax:1	1	-	0	rdx:2	-	0	0	137
+0x001D82D0	1	rax:1	1	-	0	rdx:4	-	0	0	137
 0x001D8520	2	xmm0:2	1	-	0	rcx:2	-	0	0	30
 0x001D85A0	1	none:1	0	-	0	rcx:2	-	0	0	3
 0x001D85C0	2	rax:2	0	-	0	rcx:5	-	0	0	14
@@ -3277,7 +3277,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001D8690	2	al:1 eax:1	1	-	1	rcx:2	-	0	0	26
 0x001D8700	2	xmm0:2	1	-	0	rcx:4	-	0	0	28
 0x001D8770	2	eax:2	0	-	0	rcx:4	-	0	0	10
-0x001D8790	1	rax:1	1	-	0	r8:2	-	0	0	130
+0x001D8790	1	rax:1	1	-	0	r8:4	-	0	0	130
 0x001D89D0	2	after a call:1 rax:1	1	-	0	-	-	0	2	36
 0x001D8A60	1	rax:1	5	rax:5	0	-	-	0	0	8
 0x001D8A90	1	xmm0:1	0	-	0	rcx:2	-	0	0	8
@@ -3330,14 +3330,14 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001DB1E0	1	after a call:1	0	-	0	-	-	0	1	8
 0x001DB210	1	rax:1	1	rax:1	0	-	-	0	0	2
 0x001DB220	1	rax:1	2	rax:1	0	rcx:10	-	0	0	55
-0x001DB340	1	xmm0:1	2	-	0	rcx:2	-	0	0	36
-0x001DB3D0	0	-	0	-	0	rcx:2	-	0	0	69
+0x001DB340	1	xmm0:1	2	-	0	rcx:1	-	0	0	36
+0x001DB3D0	0	-	0	-	0	-	-	0	0	69
 0x001DB500	1	after a call:1	1	-	0	-	-	0	1	16
-0x001DB550	1	after a call:1	0	-	0	rcx:4	-	0	0	47
+0x001DB550	1	after a call:1	0	-	0	rcx:3	-	0	0	47
 0x001DB600	1	none:1	1	-	0	-	-	0	0	4
 0x001DB620	1	none:1	1	-	0	-	-	0	0	4
 0x001DB640	0	tail:1	0	-	0	-	-	0	0	6
-0x001DB660	1	rax:1	0	-	0	rcx:4	-	0	0	76
+0x001DB660	1	rax:1	0	-	0	rcx:2	-	0	0	76
 0x001DB7D0	0	tail:1	4	-	0	-	-	0	0	1
 0x001DB7E0	2	after a call:2	2	rax:2	0	rcx:1	-	0	0	24
 0x001DB840	1	after a call:1	4	-	0	rcx:1	r9:global	0	3	119
@@ -3400,7 +3400,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001DC7A0	1	after a call:1 tail:1	2	-	0	rcx:1	-	0	0	39
 0x001DC830	1	xmm0:1	0	-	0	rcx:2	-	0	0	65
 0x001DC920	2	rax:2	0	-	0	rcx:2	-	0	0	11
-0x001DC940	6	eax:6	2	-	0	rcx:3	-	0	0	44
+0x001DC940	6	eax:6	2	-	0	rcx:2	-	0	0	44
 0x001DC9C0	1	rax:1	1	rax:1	0	-	-	0	0	5
 0x001DC9D0	1	after a call:1	0	-	0	-	-	0	0	100
 0x001DCB90	1	after a call:1	1	rax:1	0	-	-	0	0	90
@@ -3448,7 +3448,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001DED50	1	after a call:1	1	eax:1	0	rcx:2	-	0	0	67
 0x001DEE70	1	none:1	0	-	0	rcx:3	-	0	0	4
 0x001DEE90	1	after a call:1	2	eax:1	0	rdx:1	-	0	0	227
-0x001DF240	1	eax:1	1	-	0	rcx:3	-	0	0	22
+0x001DF240	1	eax:1	1	-	0	rcx:4	-	0	0	22
 0x001DF2B0	1	eax:1	0	-	0	rcx:1	-	0	0	4
 0x001DF2C0	1	eax:1	1	eax:1	0	-	-	0	0	35
 0x001DF340	1	eax:1	34	-	0	rcx:1	-	0	0	4
@@ -3515,13 +3515,13 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001E1120	0	tail:1	0	-	0	-	-	0	0	32
 0x001E1190	1	rax:1	0	-	0	-	-	0	0	16
 0x001E11D0	1	rax:1	0	-	0	-	-	0	0	16
-0x001E1210	1	rax:1	1	-	0	r8:2	-	0	0	39
-0x001E12C0	1	rax:1	1	rax:1	0	r8:2	-	0	0	38
+0x001E1210	1	rax:1	1	-	0	r8:10	-	0	0	39
+0x001E12C0	1	rax:1	1	rax:1	0	r8:10	-	0	0	38
 0x001E1370	1	rax:1	4	-	0	rcx:1	r9:record	0	0	47
 0x001E1440	1	rax:1	2	-	0	r8:1	-	0	0	23
-0x001E1490	1	xmm0:1	1	-	0	rcx:2	-	0	0	38
+0x001E1490	1	xmm0:1	1	-	0	rcx:10	-	0	0	38
 0x001E1520	1	rax:1	1	-	0	rcx:13	rcx:record	0	0	86
-0x001E1670	1	rax:1	1	rax:1	0	rcx:56 rdx:1	rcx:record rdx:record	0	1	205
+0x001E1670	1	rax:1	1	rax:1	0	rcx:57 rdx:1	rcx:record rdx:record	0	1	205
 0x001E1A50	1	after a call:1	2	-	0	-	-	0	0	31
 0x001E1AD0	0	tail:1	0	-	0	-	-	0	0	1
 0x001E1AE0	1	after a call:1	0	-	0	-	-	0	0	15
@@ -3531,10 +3531,10 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001E1C60	1	after a call:1	0	-	0	-	-	0	0	14
 0x001E1C90	0	tail:1	1	-	0	rcx:1	-	0	0	69
 0x001E1D90	1	rax:1	0	-	0	-	-	0	0	16
-0x001E1DD0	1	eax:1	1	-	0	rcx:3 rdx:2	-	0	0	280
-0x001E2250	1	rax:1	1	-	0	rcx:3 rdx:1	-	0	0	256
+0x001E1DD0	1	eax:1	1	-	0	rcx:3 rdx:10	-	0	0	280
+0x001E2250	1	rax:1	1	-	0	rcx:3 rdx:2	-	0	0	256
 0x001E25F0	1	eax:1	1	eax:1	0	-	-	0	0	349
-0x001E2AF0	1	after a call:1	0	-	0	rcx:1	rcx:record rdx:record	0	0	1091
+0x001E2AF0	1	after a call:1	0	-	0	rcx:10 rdx:1	rcx:record rdx:record	0	0	1091
 0x001E3D80	1	rax:1	2	-	0	rcx:1 rdx:2	-	0	0	53
 0x001E3E50	2	eax:1 rax:1	0	-	0	rdx:1	-	0	0	14
 0x001E3E80	1	eax:1	1	al:1	0	-	-	0	0	2
@@ -3571,7 +3571,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001E6E70	1	after a call:1	0	-	0	rcx:4	-	0	0	55
 0x001E6F50	1	xmm0:1	1	rax:1	0	-	-	0	0	39
 0x001E6FD0	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	122
-0x001E71B0	1	rax:1	1	rax:1	0	rcx:50	rcx:record	0	0	141
+0x001E71B0	1	rax:1	1	rax:1	0	rcx:52	rcx:record	0	0	141
 0x001E7480	1	rax:1	0	-	0	rcx:6	-	0	0	28
 0x001E74F0	1	after a call:1	0	-	0	-	-	0	0	28
 0x001E7550	0	tail:1	0	-	0	-	-	0	0	1
@@ -3588,7 +3588,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001E7D30	3	rax:3	3	-	0	rcx:3 rdx:1	-	0	0	194
 0x001E7F90	1	rax:1	4	-	0	-	-	0	0	57
 0x001E8070	1	rax:1	1	-	0	rcx:2	-	0	0	279
-0x001E8580	1	rax:1	1	-	0	rcx:4	-	0	0	744
+0x001E8580	1	rax:1	1	-	0	rcx:9	-	0	0	744
 0x001E9380	1	after a call:1	0	-	0	-	-	0	0	14
 0x001E93C0	2	tail:1 xmm0:2	0	-	0	-	-	0	0	37
 0x001E9450	2	tail:1 xmm0:2	0	-	0	-	-	0	0	37
@@ -3601,7 +3601,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001E9840	1	eax:1 tail:1	0	-	0	-	-	0	0	8
 0x001E9860	1	eax:1 tail:1	0	-	0	-	-	0	0	18
 0x001E98A0	1	after a call:1	0	-	0	rcx:1	-	0	0	33
-0x001E9920	1	rax:1	0	-	0	rcx:17	r8:record rdx:record	0	0	52
+0x001E9920	1	rax:1	0	-	0	rcx:22	r8:record rdx:record	0	0	52
 0x001E9A20	1	eax:1	1	al:1	0	-	-	0	0	2
 0x001E9A30	1	after a call:1	2	-	0	rcx:1	-	0	0	45
 0x001E9AE0	1	rax:1	1	-	0	rcx:3	-	0	0	64
@@ -3654,7 +3654,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001EBAE0	1	after a call:1	0	-	0	-	-	0	0	18
 0x001EBB30	1	rax:1	0	-	0	-	-	0	0	9
 0x001EBB60	1	none:1	1	-	0	rcx:1	-	0	0	2
-0x001EBB70	1	xmm0:1	1	-	0	rcx:7	-	0	0	29
+0x001EBB70	1	xmm0:1	1	-	0	rcx:13	-	0	0	29
 0x001EBBF0	1	eax:1	2	-	0	rcx:2	-	0	0	8
 0x001EBC20	1	eax:1	1	-	0	rcx:2	-	0	0	13
 0x001EBC50	1	none:1	1	-	0	rcx:1	-	0	0	2
@@ -3867,7 +3867,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001F3ED0	1	after a call:1	4	rax:4	0	-	-	0	0	31
 0x001F3F70	1	after a call:1	1	-	0	-	-	0	0	25
 0x001F3FD0	2	eax:1 rax:1	1	rax:1	0	rdx:3	rcx:record rdx:record	0	0	48
-0x001F4060	1	rax:1	1	rax:1	0	rcx:10	rcx:record	0	0	35
+0x001F4060	1	rax:1	1	rax:1	0	rcx:11	rcx:record	0	0	35
 0x001F40F0	1	after a call:1	0	-	0	-	-	0	0	12
 0x001F4120	1	after a call:1	1	-	0	-	-	0	0	38
 0x001F41A0	1	after a call:1	1	-	0	rcx:4	-	0	0	43
@@ -3883,11 +3883,11 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001F49F0	0	tail:1	0	-	0	-	-	0	0	5
 0x001F4A10	1	after a call:1	0	-	0	-	-	0	0	16
 0x001F4A40	1	rax:1	0	-	0	-	-	0	0	16
-0x001F4A80	1	rax:1	1	-	0	r8:2	-	0	0	39
+0x001F4A80	1	rax:1	1	-	0	r8:10	-	0	0	39
 0x001F4B30	1	rax:1	2	-	0	rcx:1	r9:record	0	0	47
 0x001F4C00	1	rax:1	2	-	0	r8:1	-	0	0	23
 0x001F4C50	1	rax:1	1	-	0	rcx:13	rcx:record	0	0	86
-0x001F4DA0	1	rax:1	1	rax:1	0	rcx:37	-	0	0	112
+0x001F4DA0	1	rax:1	1	rax:1	0	rcx:38	-	0	0	112
 0x001F4FB0	1	after a call:1	2	-	0	-	-	0	0	31
 0x001F5030	0	tail:1	0	-	0	-	-	0	0	1
 0x001F5040	1	after a call:1	0	-	0	-	-	0	0	15
@@ -3896,9 +3896,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001F5140	1	after a call:1	0	-	0	-	-	0	0	42
 0x001F51E0	0	tail:1	1	-	0	rcx:2	-	0	0	70
 0x001F52F0	1	rax:1	0	-	0	-	-	0	0	16
-0x001F5330	2	eax:1 rax:1	1	-	0	rcx:3 rdx:2	-	0	0	184
+0x001F5330	2	eax:1 rax:1	1	-	0	rcx:3 rdx:10	-	0	0	184
 0x001F55F0	2	eax:1 rax:1	1	-	0	rcx:3 rdx:3	-	0	0	154
-0x001F57E0	1	rax:1	1	-	0	rcx:3 rdx:1	-	0	0	256
+0x001F57E0	1	rax:1	1	-	0	rcx:3 rdx:2	-	0	0	256
 0x001F5B80	2	eax:1 rax:1	1	rax:1	0	rcx:1	-	0	0	36
 0x001F5C10	1	rax:1	0	-	0	rcx:1	-	0	0	3
 0x001F5C20	1	after a call:1	0	-	0	-	-	0	0	76
@@ -3909,7 +3909,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x001F6E50	1	rax:1	0	-	0	-	-	0	0	4
 0x001F6E60	1	rax:1	1	rax:1	0	-	-	0	0	3
 0x001F6E70	1	after a call:1	0	-	0	rcx:10	r8:record rcx:record	0	0	578
-0x001F7790	1	after a call:1	2	-	0	r9:95	rcx:record	0	0	875
+0x001F7790	1	after a call:1	2	-	0	r9:96	rcx:record	0	0	875
 0x001F86D0	1	eax:1	0	-	0	-	-	0	0	2
 0x001F86E0	1	eax:1	0	-	0	-	-	0	0	2
 0x001F86F0	1	rax:1	1	-	0	rcx:2	-	0	0	45
@@ -4274,14 +4274,14 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0020C1A0	1	al:1	1	-	0	rcx:2	-	0	0	4
 0x0020C1B0	1	after a call:1	1	-	0	r9:1	-	0	0	89
 0x0020C300	1	eax:1	2	rax:2	0	rcx:1	-	0	0	88
-0x0020C440	1	after a call:1	2	-	0	r8:1	-	0	0	80
+0x0020C440	1	after a call:1	2	-	0	r8:2	-	0	0	80
 0x0020C560	2	after a call:1 rax:1	1	-	0	rcx:1	-	0	0	47
 0x0020C610	1	after a call:1	1	-	0	-	-	0	4	33
 0x0020C6B0	1	after a call:1	1	-	0	-	-	0	1	16
 0x0020C700	1	rax:1	12	rax:12	0	-	-	0	0	2
 0x0020C710	1	eax:1	1	al:1	0	-	-	0	0	2
 0x0020C720	1	eax:1	1	al:1	0	-	-	0	0	2
-0x0020C730	1	rax:1	1	rax:1	0	rcx:16	rcx:record rdx:record	0	0	65
+0x0020C730	1	rax:1	1	rax:1	0	rcx:20	rcx:record rdx:record	0	0	65
 0x0020C840	1	rax:1	0	-	0	rcx:1	-	0	0	6
 0x0020C860	1	rax:1	0	-	0	rcx:1	-	0	0	6
 0x0020C880	1	rax:1	0	-	0	rcx:1	-	0	0	6
@@ -4411,10 +4411,10 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002112C0	0	tail:1	0	-	0	-	-	0	0	3
 0x002112D0	1	after a call:1	0	-	0	-	-	0	0	28
 0x00211340	1	after a call:1	0	-	0	-	-	0	0	32
-0x002113D0	1	rax:1	1	-	0	r8:3	-	0	0	41
-0x00211480	1	rax:1	1	rax:1	0	r8:3	-	0	0	41
+0x002113D0	1	rax:1	1	-	0	r8:11	-	0	0	41
+0x00211480	1	rax:1	1	rax:1	0	r8:11	-	0	0	41
 0x00211530	1	rax:1	4	-	0	rcx:1	r9:record	0	0	49
-0x00211600	1	xmm0:1	1	-	0	rcx:3	-	0	0	40
+0x00211600	1	xmm0:1	1	-	0	rcx:11	-	0	0	40
 0x002116B0	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	99
 0x00211840	1	rax:1	1	rax:1	0	rcx:4	rcx:record	0	0	38
 0x002118E0	1	after a call:1	1	-	0	-	-	0	0	35
@@ -4424,7 +4424,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00211A60	1	after a call:1	0	-	0	-	-	0	0	22
 0x00211AC0	1	after a call:1	1	-	0	rcx:2	-	0	0	44
 0x00211B60	1	rax:1	0	-	0	-	-	0	0	25
-0x00211BC0	1	eax:1	1	-	0	rcx:3 rdx:3	-	0	0	287
+0x00211BC0	1	eax:1	1	-	0	rcx:3 rdx:11	-	0	0	287
 0x00212050	1	after a call:1	2	-	0	-	-	0	0	39
 0x002120E0	1	rax:1	2	rax:2	0	-	-	0	0	21
 0x00212130	1	after a call:1	1	-	0	rcx:2	-	0	0	28
@@ -4614,9 +4614,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00218E80	1	after a call:1	1	-	0	-	-	0	0	52
 0x00218F40	1	rax:1	1	-	0	r8:14	-	0	0	53
 0x00219000	1	rax:1	1	rax:1	0	r8:14	-	0	0	51
-0x002190B0	1	rax:1	1	-	0	rcx:2	-	0	0	52
+0x002190B0	1	rax:1	1	-	0	rcx:14	-	0	0	52
 0x00219170	1	rax:1	4	-	0	rcx:1	r9:record	0	0	56
-0x00219240	1	rax:1	2	-	0	rcx:9	-	0	0	51
+0x00219240	1	rax:1	2	-	0	rcx:10	-	0	0	51
 0x00219300	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	71
 0x00219400	1	rax:1	1	rax:1	0	rcx:1	-	0	0	24
 0x00219470	0	tail:1	0	-	0	-	-	0	0	11
@@ -4643,11 +4643,11 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0021A1E0	1	al:1	2	-	0	-	-	0	0	33
 0x0021A250	1	al:1	1	-	0	-	-	0	0	33
 0x0021A2C0	1	al:1	1	-	0	-	-	0	0	37
-0x0021A340	1	rax:1	1	-	0	r8:6	r8:record	0	0	109
+0x0021A340	1	rax:1	1	-	0	r8:16	r8:record	0	0	109
 0x0021A4E0	1	rax:1	1	rax:1	0	r8:11	-	0	0	48
 0x0021A5A0	1	rax:1	1	-	0	rcx:11	-	0	0	51
 0x0021A670	1	rax:1	4	-	0	rcx:1	r9:record	0	0	55
-0x0021A750	1	rax:1	2	-	0	rcx:6	-	0	0	49
+0x0021A750	1	rax:1	2	-	0	rcx:7	-	0	0	49
 0x0021A820	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	71
 0x0021A920	1	rax:1	7	-	0	rcx:5	rcx:record	0	0	56
 0x0021A9F0	1	rax:1	1	rax:1	0	rcx:1	-	0	0	24
@@ -4677,9 +4677,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0021B870	1	al:1	1	al:1	0	-	-	0	0	37
 0x0021B8F0	1	rax:1	1	-	0	r8:14	-	0	0	53
 0x0021B9B0	1	rax:1	1	rax:1	0	r8:14	-	0	0	51
-0x0021BA60	1	rax:1	1	-	0	rcx:2	-	0	0	52
+0x0021BA60	1	rax:1	1	-	0	rcx:14	-	0	0	52
 0x0021BB20	1	rax:1	4	-	0	rcx:1	r9:record	0	0	56
-0x0021BBF0	1	eax:1	2	-	0	rcx:9	-	0	0	51
+0x0021BBF0	1	eax:1	2	-	0	rcx:10	-	0	0	51
 0x0021BCB0	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	71
 0x0021BDB0	1	rax:1	1	rax:1	0	rcx:1	-	0	0	17
 0x0021BDF0	1	after a call:1	2	-	0	-	-	0	0	31
@@ -4735,9 +4735,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0021DD40	1	rax:1	4	rax:2	0	r8:1	-	0	0	38
 0x0021DDD0	1	rax:1	4	rax:2	0	r8:1	-	0	0	43
 0x0021DE80	1	rax:1	2	-	0	r8:1	-	0	0	24
-0x0021DEE0	1	eax:1	1	-	0	rcx:8	-	0	0	38
-0x0021DF70	1	rax:1	1	-	0	rcx:4	-	0	0	40
-0x0021E020	1	rax:1	1	-	0	rcx:6	-	0	0	29
+0x0021DEE0	1	eax:1	1	-	0	rcx:10	-	0	0	38
+0x0021DF70	1	rax:1	1	-	0	rcx:11	-	0	0	40
+0x0021E020	1	rax:1	1	-	0	rcx:7	-	0	0	29
 0x0021E090	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	71
 0x0021E190	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	64
 0x0021E280	1	rax:1	1	-	0	rcx:14	rcx:record	0	0	64
@@ -4774,10 +4774,10 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0021F0B0	1	rax:1	0	-	0	-	-	0	0	16
 0x0021F0F0	1	rax:1	0	-	0	-	-	0	0	16
 0x0021F130	1	rax:1	1	-	0	rcx:3 rdx:2	-	0	0	227
-0x0021F440	1	after a call:1	1	-	0	rcx:3 rdx:2	-	0	0	240
-0x0021F790	1	after a call:1	1	-	0	rcx:3 rdx:2	-	0	0	263
-0x0021FB20	1	rax:1	1	-	0	rcx:3 rdx:3	-	0	0	269
-0x0021FEF0	1	after a call:1	1	-	0	rcx:3 rdx:3	-	0	0	291
+0x0021F440	1	after a call:1	1	-	0	rcx:3 rdx:6	-	0	0	240
+0x0021F790	1	after a call:1	1	-	0	rcx:3 rdx:9	-	0	0	263
+0x0021FB20	1	rax:1	1	-	0	rcx:3 rdx:4	-	0	0	269
+0x0021FEF0	1	after a call:1	1	-	0	rcx:3 rdx:4	-	0	0	291
 0x00220390	1	after a call:1	40	-	0	-	-	1	0	28
 0x002203F0	3	eax:1 rax:2	0	-	0	rcx:1	-	0	0	46
 0x002204A0	1	eax:1	1	rax:1	0	rcx:1	-	0	0	42
@@ -5050,7 +5050,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0022A040	1	eax:1	1	eax:1	0	-	-	0	0	21
 0x0022A080	1	eax:1	1	eax:1	0	-	-	0	0	2
 0x0022A090	0	tail:1	1	-	0	-	-	0	0	4
-0x0022A0B0	1	after a call:1	1	-	0	-	-	0	28	189
+0x0022A0B0	1	after a call:1	1	-	0	-	-	0	27	189
 0x0022A490	1	after a call:1	1	eax:1	0	-	-	0	2	8
 0x0022A4B0	0	tail:1	1	-	0	-	-	0	0	12
 0x0022A4F0	1	ax:1	1	-	0	-	-	0	3	16
@@ -5129,7 +5129,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002330D0	1	ax:1	1	ax:1	0	-	-	0	0	18
 0x00233110	1	after a call:1	3	-	0	rdx:1	-	0	0	70
 0x00233230	1	after a call:1	1	-	0	rcx:4	-	0	0	127
-0x00233440	1	eax:1	3	-	0	rcx:4	-	0	0	64
+0x00233440	1	eax:1	3	-	0	rcx:18	-	0	0	64
 0x00233550	1	eax:1	2	-	0	-	-	0	2	30
 0x002335D0	3	eax:3	1	eax:1	0	-	-	0	0	40
 0x00233640	3	after a call:3	0	-	0	-	-	0	6	46
@@ -5312,12 +5312,12 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0023B6F0	1	after a call:1	0	-	0	rcx:9	rcx:record	0	0	231
 0x0023BB20	2	eax:2	0	-	0	-	-	0	0	108
 0x0023BCC0	1	after a call:1	3	-	0	-	-	0	1	29
-0x0023BD40	1	after a call:1	0	-	0	rcx:12	rcx:record	0	1	457
+0x0023BD40	1	after a call:1	0	-	0	rcx:13	rcx:record	0	1	457
 0x0023C5C0	14	eax:14 tail:1	0	-	0	rcx:15	rcx:record	0	0	305
 0x0023CAF0	1	eax:1	0	-	0	-	-	0	0	101
 0x0023CC90	1	after a call:1	3	-	0	-	-	0	1	29
 0x0023CD20	1	eax:1	0	-	0	-	-	0	0	61
-0x0023CE10	1	after a call:1	0	-	0	rcx:15	rcx:record	0	1	362
+0x0023CE10	1	after a call:1	0	-	0	rcx:16	rcx:record	0	1	362
 0x0023D4F0	0	tail:1	8	-	0	rcx:9	-	0	0	62
 0x0023D610	0	tail:1	1	-	0	rcx:5	-	0	0	39
 0x0023D6B0	1	eax:1	0	-	0	rcx:3	-	0	0	117
@@ -5333,7 +5333,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0023EA10	3	eax:3 tail:1	0	-	0	rcx:8	-	0	0	114
 0x0023EBE0	2	eax:2 tail:1	0	-	0	rcx:3	-	0	0	74
 0x0023ED10	1	eax:1 tail:2	4	-	0	-	-	0	0	31
-0x0023ED80	1	after a call:1	1	-	0	rcx:1	-	0	0	123
+0x0023ED80	1	after a call:1	1	-	0	rcx:3	-	0	0	123
 0x0023EF80	2	eax:1 rax:1	4	rax:4	0	-	-	0	0	17
 0x0023EFC0	1	after a call:1	1	-	0	rcx:1	rcx:record	0	0	121
 0x0023F190	2	al:1 eax:1	7	eax:7	0	-	-	0	0	46
@@ -5476,7 +5476,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002486B0	2	eax:2	2	rax:2	0	-	rcx:record	0	0	20
 0x00248700	2	eax:2 tail:1	0	-	0	rcx:3	-	0	0	44
 0x002487A0	1	eax:1	1	-	0	rcx:4	-	0	52	131
-0x00248A90	1	eax:1	1	-	0	rdx:2	-	0	52	160
+0x00248A90	1	eax:1	1	-	0	rdx:4	-	0	52	160
 0x00248E10	1	after a call:1	4	-	0	-	-	0	0	39
 0x00248EB0	1	rax:1	13	eax:1	0	rcx:3	-	0	0	10
 0x00248EE0	0	tail:1	3	eax:3	0	-	-	0	0	1
@@ -5485,8 +5485,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00248F10	0	tail:1	3	eax:3	0	-	-	0	0	1
 0x00248F20	1	eax:1	5	eax:5	0	-	-	0	0	8
 0x00248F40	6	after a call:1 xmm0:5	34	-	33	-	-	0	0	70
-0x00249080	1	eax:1	1	-	0	rcx:1	-	0	0	38
-0x00249110	1	eax:1	4	-	0	rcx:1	-	0	0	32
+0x00249080	1	eax:1	1	-	0	rcx:2	-	0	0	38
+0x00249110	1	eax:1	4	-	0	rcx:2	-	0	0	32
 0x00249180	1	rax:1	11	rax:10	0	-	-	0	0	9
 0x002491B0	1	after a call:1	24	-	0	rcx:1	-	0	0	22
 0x00249210	1	rax:1	25	rax:25	0	rcx:1	rcx:record	0	0	76
@@ -5649,10 +5649,10 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002501A0	2	eax:2	1	eax:1	0	-	-	0	0	19
 0x002501E0	1	none:1	1	-	0	-	-	0	2	3
 0x00250200	2	eax:2	2	eax:2	0	-	-	0	0	34
-0x00250270	1	after a call:1	3	-	0	-	-	0	0	160
+0x00250270	1	after a call:1	3	-	0	rcx:13	-	0	0	160
 0x00250540	0	tail:3	2	-	0	-	-	0	3	88
 0x002506D0	0	tail:1	1	-	0	-	-	0	1	16
-0x00250730	0	tail:1	1	-	0	-	-	0	2	31
+0x00250730	0	tail:1	1	-	0	-	-	0	1	31
 0x002507C0	1	after a call:1 tail:1	3	-	0	-	-	0	3	61
 0x002508E0	0	tail:1	0	-	0	-	-	0	0	24
 0x00250960	0	tail:1	2	-	0	-	-	0	0	20
@@ -5686,8 +5686,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002528A0	0	tail:2	2	-	0	-	-	0	1	48
 0x00252990	0	tail:1	2	-	0	-	-	0	0	17
 0x002529F0	0	tail:1	3	-	0	-	-	0	0	8
-0x00252A20	0	tail:1	1	rax:1	0	-	-	0	2	14
-0x00252A70	0	tail:1	2	rax:1	0	-	-	0	2	39
+0x00252A20	0	tail:1	1	rax:1	0	-	-	0	1	14
+0x00252A70	0	tail:1	2	rax:1	0	-	-	0	1	39
 0x00252B40	0	tail:1	11	-	0	-	-	0	3	5
 0x00252B60	1	after a call:1	1	-	0	-	-	0	0	85
 0x00252C80	1	eax:1	1	-	0	-	-	0	2	43
@@ -5790,7 +5790,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00255330	1	after a call:1 tail:1	0	-	0	-	-	0	3	28
 0x002553C0	1	after a call:1 tail:1	1	-	0	-	-	0	1	17
 0x00255410	1	xmm0:1	1	-	0	rdx:2	-	0	0	53
-0x002554E0	1	after a call:1	1	-	0	rdx:2	-	0	0	51
+0x002554E0	1	after a call:1	1	-	0	rdx:3	-	0	0	51
 0x002555A0	1	after a call:1	1	-	0	-	-	0	0	9
 0x002555D0	0	tail:1	1	-	0	-	-	0	0	69
 0x002556F0	1	after a call:1	1	-	0	-	-	0	9	53
@@ -5799,7 +5799,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00255C20	2	eax:2	1	eax:1	0	-	-	0	0	12
 0x00255C50	1	rax:1	0	-	0	-	-	0	8	17
 0x00255CB0	1	tail:1 xmm0:1	1	-	0	-	-	0	1	12
-0x00255CF0	1	after a call:1	2	rax:1	0	r8:3 r9:1	-	0	0	88
+0x00255CF0	1	after a call:1	2	rax:1	0	r8:3 r9:2	-	0	0	88
 0x00255E80	1	after a call:1 tail:2	2	-	0	-	-	0	0	91
 0x00255FF0	1	eax:1	1	eax:1	0	-	-	0	0	113
 0x002561A0	1	rax:1	1	rax:1	0	-	-	0	0	7
@@ -5841,7 +5841,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00258B50	2	xmm0:2	1	-	1	-	-	0	0	12
 0x00258B90	2	rax:1 xmm0:1	3	-	0	-	-	0	5	119
 0x00258D70	1	after a call:1	1	-	0	-	-	0	1	54
-0x00258E40	1	after a call:1 tail:1	1	-	0	-	-	0	2	24
+0x00258E40	1	after a call:1 tail:1	1	-	0	-	-	0	1	24
 0x00258EB0	0	tail:1	1	-	0	-	-	0	0	9
 0x00258EE0	0	tail:3	13	-	0	-	-	0	0	78
 0x00259030	0	tail:1	3	-	0	-	-	0	0	46
@@ -5942,7 +5942,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0025D650	1	xmm0:1	2	-	0	-	-	0	5	7
 0x0025D690	1	rax:1	1	-	0	-	-	0	0	53
 0x0025D740	2	eax:2	6	eax:6	0	rcx:1	-	0	0	126
-0x0025D8E0	1	xmm0:1	4	-	0	rcx:1	-	0	0	24
+0x0025D8E0	1	xmm0:1	4	-	0	rcx:8	-	0	0	24
 0x0025D950	0	tail:1	1	-	0	-	-	0	3	24
 0x0025D9C0	0	tail:1	0	-	0	-	-	0	0	4
 0x0025D9E0	3	eax:3	2	-	0	-	-	0	4	364
@@ -6203,7 +6203,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002690D0	1	after a call:1	3	-	0	-	-	0	0	175
 0x002693D0	1	after a call:1	7	-	0	rcx:1	-	1	0	88
 0x00269530	1	after a call:1	0	-	0	-	-	0	0	31
-0x002695A0	1	eax:1	1	-	0	-	-	0	3	39
+0x002695A0	1	eax:1	1	-	0	-	-	0	2	39
 0x00269640	2	eax:2	1	eax:1	0	-	-	0	0	94
 0x002697A0	0	tail:1	0	-	0	-	-	0	0	14
 0x002697E0	0	tail:1	1	-	0	-	-	0	0	2
@@ -6380,7 +6380,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0026D8F0	1	after a call:1	1	-	0	-	-	0	0	5
 0x0026D910	0	tail:1	3	-	0	-	-	0	6	111
 0x0026DAC0	1	xmm0:1	6	-	0	-	-	0	0	17
-0x0026DB10	0	tail:1	0	-	0	-	-	0	1	8
+0x0026DB10	0	tail:1	0	-	0	-	-	0	0	8
 0x0026DB30	1	after a call:1	2	-	0	-	-	0	3	68
 0x0026DC40	0	tail:1	8	-	0	-	-	0	0	1
 0x0026DC50	0	tail:1	0	-	0	-	-	0	0	1
@@ -6512,12 +6512,12 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00272710	2	eax:2	3	eax:2 ax:1	0	rcx:1	-	0	0	10
 0x00272730	1	eax:1	1	-	0	rcx:6	-	0	0	40
 0x002727C0	1	eax:1	3	-	0	rcx:1	-	0	0	12
-0x002727F0	1	after a call:1	1	-	0	-	-	0	0	110
-0x002729A0	1	after a call:1	1	-	0	-	-	0	0	90
+0x002727F0	1	after a call:1	1	-	0	rcx:7	-	0	0	110
+0x002729A0	1	after a call:1	1	-	0	rcx:2	-	0	0	90
 0x00272B40	1	after a call:1	1	-	0	rcx:2	-	0	0	74
 0x00272C80	2	eax:2	1	eax:1	0	-	-	0	0	12
 0x00272CB0	1	rax:1 tail:1	3	rax:3	0	-	-	0	0	12
-0x00272CE0	1	after a call:1	3	-	0	rcx:2	-	0	0	74
+0x00272CE0	1	after a call:1	3	-	0	rcx:1	-	0	0	74
 0x00272DE0	1	tail:1 xmm0:1	4	-	3	-	-	0	0	10
 0x00272E10	3	after a call:1 eax:2	2	eax:2	0	r8:1	-	0	0	31
 0x00272E70	2	eax:2	1	-	0	-	-	0	0	31
@@ -6553,8 +6553,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00273A20	1	al:1	81	eax:79	0	-	-	0	0	4
 0x00273A30	4	eax:2 rax:2	5	rax:5	0	rdx:2	-	0	0	84
 0x00273B40	1	eax:1	5	-	0	rcx:2 rdx:2	-	0	0	27
-0x00273BA0	1	after a call:1	2	-	0	rcx:5	-	0	0	139
-0x00273E30	1	after a call:1	0	-	0	-	-	0	0	529
+0x00273BA0	1	after a call:1	2	-	0	rcx:19	-	0	0	139
+0x00273E30	1	after a call:1	0	-	0	rcx:11	-	0	0	529
 0x00274780	1	rax:1	3	rax:3	0	-	-	0	0	4
 0x00274790	1	eax:1	1	-	0	rcx:4	-	0	0	13
 0x002747B0	2	after a call:2	4	rax:4	0	-	-	0	0	33
@@ -6626,7 +6626,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0027D480	1	eax:1	2	-	0	-	-	0	0	59
 0x0027D5C0	1	after a call:1 tail:1	0	-	0	rcx:1 rdx:4	-	0	0	59
 0x0027D700	0	tail:1	0	-	0	-	-	0	0	15
-0x0027D740	1	after a call:1	3	-	0	-	-	0	0	282
+0x0027D740	1	after a call:1	3	-	0	rcx:6	-	0	0	282
 0x0027DC10	1	after a call:1	1	-	0	-	-	0	0	46
 0x0027DCA0	1	eax:1	1	-	0	rcx:1	-	0	0	112
 0x0027DE30	1	after a call:1	1	eax:1	0	-	-	0	0	46
@@ -6773,9 +6773,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00289F50	1	after a call:1	0	-	0	rcx:1	-	0	0	78
 0x0028A080	0	tail:1	1	-	0	-	-	0	0	3
 0x0028A090	1	after a call:1	1	eax:1	0	rcx:3 r8:15	-	0	0	170
-0x0028A350	1	after a call:1	1	-	0	rcx:1	-	0	1	121
-0x0028A550	1	rax:1	1	-	0	rcx:1	-	0	1	53
-0x0028A620	1	after a call:1	0	-	0	rcx:1	-	0	1	85
+0x0028A350	1	after a call:1	1	-	0	rcx:1	-	0	0	121
+0x0028A550	1	rax:1	1	-	0	rcx:1	-	0	0	53
+0x0028A620	1	after a call:1	0	-	0	rcx:1	-	0	0	85
 0x0028A790	1	after a call:1	1	-	0	-	-	0	0	191
 0x0028AAA0	1	after a call:1	1	-	0	-	rdx:record	0	0	422
 0x0028B140	1	after a call:1	2	-	0	-	-	0	1	350
@@ -6789,7 +6789,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0028C590	1	after a call:1	1	-	0	-	-	0	0	32
 0x0028C620	0	tail:1	1	-	0	rcx:14	-	0	0	104
 0x0028C850	1	eax:1	1	eax:1	0	-	-	0	0	9
-0x0028C870	1	after a call:1	0	-	0	rcx:2	-	0	1	50
+0x0028C870	1	after a call:1	0	-	0	rcx:2	-	0	0	50
 0x0028C940	1	ax:1	1	-	0	rcx:2	-	0	0	16
 0x0028C970	1	after a call:1	1	-	0	-	-	0	0	32
 0x0028C9F0	0	tail:1	1	-	0	-	-	0	0	16
@@ -6797,8 +6797,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0028CA40	2	after a call:1 eax:1	0	-	0	rcx:10	-	0	0	100
 0x0028CB90	1	after a call:1	2	-	0	rcx:3	-	0	0	102
 0x0028CD10	2	eax:2	2	eax:2	0	-	-	0	0	24
-0x0028CD80	2	eax:2	1	rax:1	0	rcx:4	-	0	1	76
-0x0028CE90	2	ax:1 eax:1	1	-	0	rcx:4	-	0	1	67
+0x0028CD80	2	eax:2	1	rax:1	0	rcx:4	-	0	0	76
+0x0028CE90	2	ax:1 eax:1	1	-	0	rcx:4	-	0	0	67
 0x0028CF80	0	tail:2	2	-	0	-	-	0	0	39
 0x0028D030	1	after a call:1	1	-	0	-	-	0	0	86
 0x0028D1C0	1	rax:1	0	-	0	rcx:3	-	0	0	36
@@ -6964,7 +6964,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00291D50	1	rax:1	2	-	0	-	-	0	0	5
 0x00291D70	0	tail:1	19	-	0	-	-	0	0	5
 0x00291D80	0	tail:1	35	-	0	-	-	0	0	2
-0x00291D90	1	eax:1	0	-	0	rcx:4	rcx:record	0	0	148
+0x00291D90	1	eax:1	0	-	0	rcx:5	rcx:record	0	0	148
 0x00292010	1	rax:1	3	-	0	-	-	0	0	10
 0x00292050	2	eax:1 rax:1	2	rax:2	0	-	-	0	0	16
 0x00292090	2	eax:2	1	eax:1	0	-	-	0	0	9
@@ -7030,7 +7030,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00296600	1	eax:1 tail:3	2	rax:2	0	-	-	0	0	29
 0x00296670	1	after a call:1	2	-	0	rcx:3	-	0	0	27
 0x002966E0	1	rax:1	1	-	0	rcx:4	-	0	0	85
-0x00296860	1	after a call:1	1	-	0	rcx:1	-	0	0	54
+0x00296860	1	after a call:1	1	-	0	rcx:3	-	0	0	54
 0x00296940	0	tail:1	1	-	0	-	-	0	0	4
 0x00296960	1	rax:1	1	-	0	rcx:1	-	0	0	27
 0x002969D0	1	none:1	0	-	0	rcx:1	-	0	0	4
@@ -7128,7 +7128,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0029D4D0	0	tail:1	1	-	0	-	-	0	0	20
 0x0029D550	7	eax:7 tail:1	0	-	0	rcx:9	-	0	0	251
 0x0029D9D0	2	eax:2	1	-	0	r8:2	-	0	0	43
-0x0029DA70	1	eax:1	12	-	0	rcx:5	-	0	0	108
+0x0029DA70	1	eax:1	12	-	0	rcx:7	-	0	0	108
 0x0029DBE0	5	eax:5	13	eax:13	0	-	-	0	0	62
 0x0029DC90	1	after a call:1	1	-	0	-	-	0	0	12
 0x0029DCD0	1	rax:1	0	-	0	-	-	0	1	3
@@ -7163,7 +7163,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0029F4C0	1	eax:1	1	-	0	rcx:11	-	0	0	50
 0x0029F580	1	rax:1	3	-	0	rcx:2	rdx:record	0	0	17
 0x0029F5D0	1	after a call:1	10	-	0	rdx:1	-	0	0	62
-0x0029F6E0	1	after a call:1	29	rax:1	0	rcx:8	-	0	0	169
+0x0029F6E0	1	after a call:1	29	rax:1	0	rcx:10	-	0	0	169
 0x0029F930	1	after a call:1	1	-	0	rcx:1	-	0	0	60
 0x0029FA40	1	al:1	6	-	0	rcx:2	-	0	0	39
 0x0029FAD0	1	eax:1	2	-	0	rcx:3	-	0	0	30
@@ -7251,7 +7251,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002A7A60	1	eax:1	3	-	0	rcx:5	-	0	0	26
 0x002A7AD0	1	eax:1	1	eax:1	0	rcx:12	-	0	0	114
 0x002A7C70	1	eax:1	0	-	0	rcx:10	-	0	0	52
-0x002A7D30	1	rax:1	1	-	0	rcx:2	-	0	0	63
+0x002A7D30	1	rax:1	1	-	0	rcx:8	-	0	0	63
 0x002A7E20	1	after a call:1	0	-	0	-	-	0	0	24
 0x002A7EA0	1	eax:1	0	-	0	-	-	0	0	6
 0x002A7EC0	0	tail:1	0	-	0	-	-	0	0	2
@@ -7264,7 +7264,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002A84F0	1	after a call:1	1	-	0	-	-	0	0	21
 0x002A8550	1	after a call:1	2	eax:2	0	-	-	0	0	68
 0x002A86A0	1	after a call:1	0	-	0	rcx:7	-	0	0	299
-0x002A8C50	1	after a call:1	0	-	0	rcx:33	-	0	0	761
+0x002A8C50	1	after a call:1	0	-	0	rcx:34	-	0	0	761
 0x002A9980	2	eax:2	0	-	0	rcx:10	-	0	2	356
 0x002A9F00	1	after a call:1	8	-	0	rcx:1 r8:1	-	0	5	511
 0x002AA800	1	after a call:1	0	-	0	r8:3	-	0	5	329
@@ -7414,7 +7414,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002BC3E0	1	after a call:1	3	-	0	rcx:7	-	0	0	392
 0x002BC9C0	2	eax:2 tail:1	0	-	0	rcx:4	-	0	0	44
 0x002BCA70	2	eax:2 tail:1	0	-	0	rcx:3	-	0	0	33
-0x002BCB00	1	after a call:1	1	-	0	r8:9	-	0	1	613
+0x002BCB00	1	after a call:1	1	-	0	r8:9	-	0	0	613
 0x002BD590	1	after a call:1	1	-	0	-	-	0	0	54
 0x002BD680	8	after a call:8	0	-	0	-	-	0	0	132
 0x002BD8C0	1	eax:1	0	-	0	r8:1	-	0	0	117
@@ -7442,7 +7442,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002BE4F0	6	eax:6 tail:1	0	-	0	rcx:2	-	0	0	206
 0x002BE8D0	1	eax:1	0	-	0	rcx:2	-	0	0	78
 0x002BEA40	1	rax:1	3	rax:1	0	rcx:1	-	0	0	33
-0x002BEAC0	1	ax:1	1	-	0	rcx:6	-	0	1	123
+0x002BEAC0	1	ax:1	1	-	0	rcx:6	-	0	0	123
 0x002BED00	2	eax:2	1	eax:1	0	-	-	0	0	17
 0x002BED30	1	rax:1	0	-	0	rcx:7	rcx:record	0	0	45
 0x002BEE00	2	rax:2	1	-	0	rcx:2	-	0	0	41
@@ -7516,16 +7516,16 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002C59D0	1	after a call:1	0	-	0	rcx:6	rcx:record	0	0	295
 0x002C5EC0	1	eax:1	4	eax:4	0	-	-	0	0	63
 0x002C5F90	2	eax:2	2	eax:2	0	-	-	0	0	118
-0x002C6180	1	eax:1	1	-	0	rcx:5	-	0	2	69
+0x002C6180	1	eax:1	1	-	0	rcx:5	-	0	0	69
 0x002C62B0	1	after a call:1	1	-	0	rcx:1	-	0	0	74
 0x002C63D0	1	eax:1	2	-	0	rcx:5	rcx:record	0	0	31
 0x002C6450	2	al:2	0	-	0	-	-	0	0	30
 0x002C64C0	1	after a call:1	1	-	0	rcx:12	-	0	0	299
 0x002C69A0	1	after a call:1	3	-	0	rdx:19	-	0	0	93
-0x002C6B50	1	eax:1	1	-	0	rcx:1	-	0	2	38
-0x002C6BE0	3	eax:3	1	-	0	rdx:6	-	0	6	105
+0x002C6B50	1	eax:1	1	-	0	rcx:2	-	0	0	38
+0x002C6BE0	3	eax:3	1	-	0	rdx:6	-	0	0	105
 0x002C6DC0	1	after a call:1	4	-	0	rcx:4	-	0	0	113
-0x002C6F70	1	after a call:1	1	eax:1	0	rcx:2	-	0	8	460
+0x002C6F70	1	after a call:1	1	eax:1	0	rcx:2	-	0	0	460
 0x002C7620	1	rax:1	1	rax:1	0	rdx:2	-	0	0	19
 0x002C7660	1	after a call:1	1	-	0	-	-	0	0	299
 0x002C7B10	1	after a call:1	1	-	0	-	-	0	0	245
@@ -7596,7 +7596,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002CBDA0	1	after a call:1	1	-	0	-	-	0	0	34
 0x002CBE40	1	after a call:1	1	-	0	-	-	0	0	29
 0x002CBED0	1	after a call:1	1	-	0	-	-	0	0	39
-0x002CBF80	1	after a call:1	0	-	0	rcx:13	-	0	0	177
+0x002CBF80	1	after a call:1	0	-	0	rcx:14	-	0	0	177
 0x002CC2A0	1	rax:1 tail:1	8	-	0	-	-	0	0	130
 0x002CC4F0	2	eax:2	3	-	0	-	-	0	0	58
 0x002CC5F0	1	rax:1	1	-	0	-	-	0	0	11
@@ -7688,7 +7688,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002D0270	1	eax:1	0	-	0	-	-	0	0	4
 0x002D0280	1	eax:1	3	-	0	rcx:1	-	0	0	9
 0x002D02A0	2	eax:2	6	eax:6	0	-	-	0	0	12
-0x002D02C0	2	eax:2	7	eax:2	0	rcx:1	-	0	0	73
+0x002D02C0	2	eax:2	7	eax:2	0	rcx:3	-	0	0	73
 0x002D03B0	1	after a call:1	6	rax:2	0	-	-	0	0	16
 0x002D0410	2	al:2	8	-	0	rcx:3	-	0	0	48
 0x002D04F0	1	eax:1	11	-	0	rcx:5	-	0	0	29
@@ -7747,7 +7747,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002D5C30	0	tail:1	1	-	0	-	-	0	0	19
 0x002D5C80	3	eax:3 tail:1	0	-	0	rcx:7	-	0	0	93
 0x002D5E00	1	eax:1 tail:1	0	-	0	rcx:4	-	0	0	41
-0x002D5EB0	1	after a call:1	0	-	0	rcx:15	-	0	0	403
+0x002D5EB0	1	after a call:1	0	-	0	rcx:14	-	0	0	403
 0x002D6620	1	none:1	4	-	0	-	-	0	2	3
 0x002D6640	1	eax:1	1	-	0	-	-	0	6	13
 0x002D6680	1	eax:1	2	al:2	0	-	-	0	0	6
@@ -7756,7 +7756,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002D66D0	6	eax:6 tail:1	0	-	0	-	-	0	0	141
 0x002D6990	1	after a call:1	2	-	0	rcx:2	-	0	0	181
 0x002D6CA0	4	eax:4 tail:1	0	-	0	rcx:4	rcx:record	0	0	85
-0x002D6DE0	1	eax:1	1	-	0	rcx:1	-	0	0	67
+0x002D6DE0	1	eax:1	1	-	0	rcx:5	-	0	0	67
 0x002D6EE0	3	eax:3 tail:1	0	-	0	-	rcx:record	0	0	44
 0x002D6F90	0	tail:1	2	-	0	-	-	0	0	20
 0x002D7000	1	rax:1	0	-	0	-	-	0	0	6
@@ -8241,7 +8241,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x002E8FD0	1	eax:1	9	-	0	-	-	0	0	213
 0x002E92F0	1	rax:1 tail:1	2	-	0	-	-	0	0	29
 0x002E9360	1	rax:1	2	-	0	rcx:7	rcx:global rcx:record	0	2	74
-0x002E9470	1	rax:1	2	-	0	rcx:4	rcx:global rcx:record	0	4	62
+0x002E9470	1	rax:1	2	-	0	rcx:6	rcx:global rcx:record	0	4	62
 0x002E9560	2	tail:1 xmm0:2	4	-	4	-	-	0	0	21
 0x002E95B0	2	tail:1 xmm0:2	2	-	2	-	-	0	0	18
 0x002E9600	2	eax:2	9	eax:9	0	-	-	0	0	13
@@ -8850,7 +8850,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00309B60	3	al:1 eax:2	1	eax:1	0	-	-	0	0	43
 0x00309BF0	0	tail:1	2	eax:2	0	-	-	0	0	1
 0x00309C00	2	eax:2	2	eax:1	0	rcx:1 rdx:1	-	0	1	15
-0x00309C40	1	after a call:1	2	-	0	rcx:1	-	0	2	138
+0x00309C40	1	after a call:1	2	-	0	rcx:6	-	0	2	138
 0x00309E40	1	after a call:1	1	-	1	-	-	0	1	8
 0x00309E70	2	after a call:1 rax:1	1	rax:1	0	-	-	0	0	17
 0x00309EC0	2	eax:2	21	eax:20 ax:1	0	-	-	0	0	31
@@ -8888,7 +8888,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0030B510	2	eax:2	1	eax:1	0	-	-	0	0	28
 0x0030B570	1	rax:1	0	-	0	-	-	0	0	50
 0x0030B630	1	rax:1	2	-	0	-	-	0	0	28
-0x0030B6A0	1	rax:1	2	-	0	rcx:5	-	0	0	50
+0x0030B6A0	1	rax:1	2	-	0	rcx:9	-	0	0	50
 0x0030B770	1	eax:1	7	eax:7	0	-	-	0	0	32
 0x0030B7F0	1	eax:1	7	-	0	-	-	0	0	62
 0x0030B8E0	2	eax:2	2	eax:2	0	-	-	0	0	35
@@ -8962,11 +8962,11 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0030EAE0	1	after a call:1	1	-	0	-	-	0	0	9
 0x0030EB10	1	after a call:1	1	-	0	-	-	0	0	52
 0x0030EC00	1	after a call:1	2	-	0	-	-	0	1	91
-0x0030EDA0	2	eax:2	1	rax:1	0	rcx:7	-	0	0	66
+0x0030EDA0	2	eax:2	1	rax:1	0	rcx:15	-	0	0	66
 0x0030EEA0	3	eax:3	1	-	0	-	-	0	1	33
 0x0030EF20	1	after a call:1	2	rax:1	0	rcx:2	-	0	0	60
 0x0030EFF0	3	after a call:1 eax:2	1	eax:1	0	rcx:2	-	0	0	75
-0x0030F130	1	rax:1	1	rax:1	0	r8:1	-	0	0	108
+0x0030F130	1	rax:1	1	rax:1	0	r8:9	-	0	0	108
 0x0030F2D0	1	rax:1	3	-	0	-	-	0	2	24
 0x0030F340	1	after a call:1	3	-	0	-	-	0	0	57
 0x0030F3F0	1	after a call:1	1	-	0	-	-	0	0	58
@@ -9260,7 +9260,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0031C4C0	2	eax:2	16	eax:11 al:5	0	-	-	0	0	19
 0x0031C500	2	eax:2	5	eax:5	0	-	-	0	0	19
 0x0031C540	3	eax:3	1	eax:1	0	rdx:1 r8:1	-	0	0	43
-0x0031C5D0	1	eax:1	17	eax:13	0	rcx:35	-	0	0	1968
+0x0031C5D0	1	eax:1	17	eax:13	0	rcx:48	-	0	0	1968
 0x0031E620	0	tail:1	5	-	5	-	-	0	0	1
 0x0031E630	2	after a call:2	1	-	1	-	-	0	0	47
 0x0031E6F0	1	xmm0:1	7	-	4	-	-	0	0	27
@@ -9268,7 +9268,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0031E7B0	2	after a call:1 eax:1	2	eax:2	0	-	-	0	0	24
 0x0031E800	2	eax:2	1	eax:1	0	-	-	0	0	31
 0x0031E860	1	after a call:1 tail:1	1	eax:1	0	-	-	0	0	9
-0x0031E880	1	after a call:1	1	eax:1	0	-	-	0	0	76
+0x0031E880	1	after a call:1	1	eax:1	0	rcx:1	-	0	0	76
 0x0031E9A0	4	eax:4	3	eax:3	0	-	-	0	0	23
 0x0031E9F0	10	eax:10	2	eax:2	0	-	-	0	0	29
 0x0031EA90	1	eax:1 tail:2	7	eax:7	0	-	-	0	0	34
@@ -11524,7 +11524,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0035DEB0	1	rax:1	1	-	0	rcx:2	-	0	0	33
 0x0035DF20	2	eax:2	1	eax:1	0	-	-	0	0	11
 0x0035DF40	2	after a call:2	1	-	0	-	-	0	0	80
-0x0035E070	1	after a call:1	0	-	0	rcx:5	rcx:global	0	4	264
+0x0035E070	1	after a call:1	0	-	0	rcx:6	rcx:global	0	4	264
 0x0035E500	2	rax:2	7	-	0	rcx:4	-	0	0	20
 0x0035E550	1	rax:1	2	rax:2	0	-	-	0	0	2
 0x0035E560	1	eax:1	2	-	0	rcx:5	-	0	0	9
@@ -11708,7 +11708,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003659F0	1	after a call:1	4	-	0	rcx:11	r8:record	0	0	69
 0x00365B20	1	none:1	2	-	0	rcx:1	-	0	0	2
 0x00365B30	1	after a call:1	9	-	0	-	-	0	0	7
-0x00365B50	1	after a call:1	1	-	0	rdx:2	-	0	0	167
+0x00365B50	1	after a call:1	1	-	0	rdx:3	-	0	0	167
 0x00365DD0	1	rax:1	0	-	0	-	-	0	0	25
 0x00365E50	1	eax:1	1	-	0	rcx:1	-	0	0	121
 0x00365FD0	2	rax:2	1	rax:1	0	-	-	0	0	44
@@ -11728,7 +11728,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003669F0	1	eax:1	3	eax:1	0	-	-	0	0	4
 0x00366A00	1	after a call:1	1	-	0	-	-	0	1	8
 0x00366A30	1	after a call:1	2	-	0	rcx:1	-	0	0	79
-0x00366B80	1	after a call:1	0	-	0	rcx:11	-	0	7	320
+0x00366B80	1	after a call:1	0	-	0	rcx:11	-	0	4	320
 0x00367110	1	after a call:1	1	-	0	-	-	0	0	73
 0x00367200	1	eax:1	1	-	0	-	-	0	47	239
 0x003676B0	0	tail:1	0	-	0	-	-	0	1	3
@@ -11793,7 +11793,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003697C0	2	rax:2	2	-	0	-	-	0	0	14
 0x003697F0	1	none:1 tail:1	254	rax:1	0	-	-	0	0	5
 0x00369800	1	after a call:1 tail:1	18	-	0	-	-	0	0	25
-0x00369860	1	after a call:1	5	-	0	-	-	0	2	244
+0x00369860	1	after a call:1	5	-	0	rcx:7	-	0	2	244
 0x00369C60	2	eax:2	5	eax:1	0	-	-	0	0	43
 0x00369CF0	3	eax:3	1	eax:1	0	-	-	0	0	16
 0x00369D30	1	after a call:1	11	-	0	rdx:8	rdx:record	0	9	189
@@ -11848,7 +11848,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0036C5A0	2	eax:1 rax:1	2	-	0	-	rdx:record	0	0	10
 0x0036C5D0	1	eax:1	4	-	0	-	-	0	0	25
 0x0036C620	1	eax:1	1	-	0	rcx:2	-	0	0	17
-0x0036C660	1	rax:1	63	rax:21 eax:4	0	rcx:1	-	0	0	24
+0x0036C660	1	rax:1	63	rax:21 eax:4	0	rcx:3	-	0	0	24
 0x0036C6C0	1	eax:1	1	-	0	-	-	0	0	39
 0x0036C750	2	rax:2	25	rax:25	0	-	-	0	0	21
 0x0036C790	1	after a call:1	4	-	0	rcx:1	-	0	0	100
@@ -11874,7 +11874,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0036D890	0	tail:1	7	-	0	-	-	0	0	5
 0x0036D8B0	0	tail:1	1	-	0	-	-	0	0	11
 0x0036D8E0	1	xmm0:1	5	-	0	-	-	0	1	16
-0x0036D930	1	xmm0:1	9	-	0	-	-	0	1	22
+0x0036D930	1	xmm0:1	9	-	0	-	rdx:record	0	1	22
 0x0036D990	0	tail:1	1	-	0	-	-	0	3	11
 0x0036D9E0	1	xmm0:1	2	-	0	-	-	0	83	85
 0x0036DD80	1	xmm0:1	90	-	0	-	-	0	1	3
@@ -12398,7 +12398,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00387CB0	1	rax:1	0	-	0	-	-	0	4	176
 0x00387F40	1	none:1	0	-	0	-	-	0	2	7
 0x00387F70	2	eax:2	0	-	0	-	-	0	4	28
-0x00387FD0	1	rax:1	0	-	0	-	-	0	11	154
+0x00387FD0	1	rax:1	0	-	0	-	-	0	10	154
 0x00388250	1	after a call:1	0	-	0	-	-	0	2	48
 0x00388320	1	after a call:1	0	-	0	-	-	0	2	11
 0x00388350	1	eax:1	0	-	0	-	-	0	1	67
@@ -12431,9 +12431,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00389610	1	eax:1	0	-	0	-	-	0	1	13
 0x00389650	1	eax:1	0	-	0	-	-	0	1	6
 0x00389670	1	eax:1	0	-	0	-	-	0	2	14
-0x003896B0	4	eax:1 rax:3	0	-	0	-	-	0	6	95
-0x00389820	2	rax:2	0	-	0	-	-	0	4	79
-0x00389950	2	rax:2	0	-	0	-	-	0	4	66
+0x003896B0	4	eax:1 rax:3	0	-	0	-	-	0	5	95
+0x00389820	2	rax:2	0	-	0	-	-	0	3	79
+0x00389950	2	rax:2	0	-	0	-	-	0	3	66
 0x00389A50	2	eax:1 rax:1	0	-	0	-	-	0	2	24
 0x00389AB0	1	eax:1	0	-	0	-	-	0	4	73
 0x00389BE0	1	eax:1	0	-	0	-	-	0	3	31
@@ -12502,7 +12502,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0038E8B0	2	eax:2	0	-	0	-	-	0	2	12
 0x0038E8F0	2	eax:2	0	-	0	-	-	0	2	12
 0x0038E920	2	eax:2	0	-	0	-	-	0	2	12
-0x0038E950	3	after a call:1 eax:2	0	-	0	rcx:1	-	0	5	32
+0x0038E950	3	after a call:1 eax:2	0	-	0	-	-	0	5	32
 0x0038E9D0	1	eax:1	0	-	0	-	-	0	1	35
 0x0038EA60	3	eax:3	0	-	0	-	-	0	4	24
 0x0038EAB0	1	rax:1	0	-	0	-	-	0	1	16
@@ -12573,7 +12573,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00393190	1	eax:1	2	-	0	-	-	0	0	18
 0x003931E0	1	rax:1	3	rax:3	0	-	-	0	0	21
 0x00393220	2	eax:2	4	eax:4	0	-	-	0	0	11
-0x00393240	2	after a call:2	4	-	0	rcx:7	-	0	0	89
+0x00393240	2	after a call:2	4	-	0	rcx:8	-	0	0	89
 0x003933B0	2	eax:2	2	eax:2	0	-	-	0	0	8
 0x003933D0	1	eax:1	1	eax:1	0	-	-	0	0	8
 0x003933F0	1	after a call:1	5	-	0	rdx:1	-	0	0	29
@@ -12623,7 +12623,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003948B0	1	after a call:1	6	rax:2	0	-	-	0	0	73
 0x003949B0	1	after a call:1	6	rax:3	0	-	-	0	0	60
 0x00394A90	1	after a call:1	1	rax:1	0	-	-	0	0	60
-0x00394B70	1	xmm0:1	3	-	0	r8:6	-	0	0	128
+0x00394B70	1	xmm0:1	3	-	0	r8:8	-	0	0	128
 0x00394DA0	1	xmm0:1	7	-	0	r8:4	-	0	0	37
 0x00394E50	1	rax:1	5	-	0	rdx:1	-	0	18	91
 0x00395050	1	xmm0:1	5	-	0	rdx:1	-	0	25	113
@@ -12639,8 +12639,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003970A0	1	xmm0:1	29	-	0	rcx:4	-	0	0	9
 0x003970D0	0	tail:1	1	-	0	-	-	0	0	4
 0x003970F0	1	xmm0:1	32	-	0	rcx:4	-	0	50	336
-0x003977B0	1	after a call:1	14	-	0	rcx:2	-	0	0	81
-0x00397910	1	after a call:1	129	rax:1	0	r8:2	-	0	0	119
+0x003977B0	1	after a call:1	14	-	0	rcx:4	-	0	0	81
+0x00397910	1	after a call:1	129	rax:1	0	r8:4	-	0	0	119
 0x00397B50	1	xmm0:1	1	-	0	r8:4	-	0	26	174
 0x00397ED0	1	after a call:1	42	-	0	-	-	0	0	80
 0x00398030	1	xmm0:1	48	-	0	rdx:3	-	0	25	170
@@ -12704,7 +12704,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0039CCB0	1	after a call:1	2	-	0	-	-	0	0	40
 0x0039CD50	1	eax:1	1	-	0	-	-	0	4	20
 0x0039CDC0	1	xmm0:1	26	-	0	rdx:4	-	0	0	73
-0x0039CF10	1	xmm0:1	2	-	0	rdx:1	-	0	0	50
+0x0039CF10	1	xmm0:1	2	-	0	rdx:4	-	0	0	50
 0x0039CFF0	1	after a call:1	2	-	0	-	-	0	0	54
 0x0039D0C0	1	after a call:1	4	-	0	-	-	0	0	75
 0x0039D1D0	1	rax:1	1	rax:1	0	-	-	0	0	2
@@ -12867,7 +12867,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003A8240	1	eax:1	20	rax:20	0	-	-	0	0	19
 0x003A8290	1	after a call:1	1	-	0	-	-	0	0	37
 0x003A8340	2	rax:2	1	-	0	-	-	0	0	25
-0x003A8390	1	after a call:1	1	-	0	-	-	0	2	99
+0x003A8390	1	after a call:1	1	-	0	-	-	0	1	99
 0x003A8510	1	after a call:1	3	-	0	-	-	0	0	88
 0x003A8660	1	after a call:1	3	-	0	-	-	0	0	88
 0x003A87B0	1	after a call:1	1	-	0	-	-	0	0	87
@@ -12946,13 +12946,13 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003ACA80	1	none:1	5	-	0	-	-	0	1	2
 0x003ACA90	1	none:1	10	-	0	-	-	0	1	3
 0x003ACAA0	1	xmm0:1	3	-	3	rdx:4	-	0	0	78
-0x003ACC10	1	eax:1	1	eax:1	0	rcx:5 rdx:1	rcx:record	0	2	507
+0x003ACC10	1	eax:1	1	eax:1	0	rcx:5 rdx:1 r9:4	rcx:record	0	2	507
 0x003AD540	1	xmm0:1	2	-	0	rdx:9	-	0	18	137
 0x003AD830	2	xmm0:2	2	-	0	rdx:8	-	0	15	201
 0x003ADC40	1	xmm0:1	2	-	0	rdx:8	-	0	15	230
 0x003AE0E0	2	xmm0:2	2	-	0	rcx:3 rdx:8	-	0	15	189
-0x003AE4C0	1	after a call:1	2	-	0	rdx:7	-	0	15	247
-0x003AE9C0	1	xmm0:1	3	-	0	rcx:2	-	1	0	134
+0x003AE4C0	1	after a call:1	2	-	0	rdx:8	-	0	15	247
+0x003AE9C0	1	xmm0:1	3	-	0	rcx:5	-	1	0	134
 0x003AEBC0	1	eax:1	3	-	0	rcx:1	-	1	0	104
 0x003AED20	2	eax:2	1	-	0	-	-	0	0	12
 0x003AED50	1	eax:1	1	-	0	rcx:5	-	0	0	7
@@ -13245,14 +13245,14 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003BDFF0	1	eax:1	2	eax:2	0	-	-	0	0	145
 0x003BE1E0	3	eax:1 rax:2	5	rax:5	0	r8:1	-	0	0	69
 0x003BE2D0	1	eax:1	8	rax:8	0	-	-	0	0	60
-0x003BE3A0	1	after a call:1	2	eax:2	0	rcx:8	-	0	0	166
+0x003BE3A0	1	after a call:1	2	eax:2	0	rcx:9	-	0	0	166
 0x003BE680	2	eax:2	3	ax:3	0	rdx:1 r8:1	-	0	0	40
 0x003BE700	3	eax:3	1	eax:1	0	-	-	0	0	80
 0x003BE810	1	after a call:1	1	eax:1	0	r9:1	-	0	0	94
 0x003BE950	1	after a call:1	1	al:1	0	-	-	0	0	199
 0x003BEC50	1	rax:1	9	rax:9	0	-	-	0	0	18
 0x003BECA0	1	eax:1	3	rax:3	0	-	-	0	0	60
-0x003BED70	1	after a call:1	3	eax:2	0	-	-	0	0	425
+0x003BED70	1	after a call:1	3	eax:2	0	rcx:4	-	0	0	425
 0x003BF430	3	eax:1 rax:2	25	rax:16	0	r8:1	-	0	0	66
 0x003BF520	1	eax:1	2	rax:2	0	-	-	0	0	59
 0x003BF5E0	1	eax:1	10	rax:5	0	-	-	0	0	66
@@ -13274,7 +13274,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003C02B0	1	eax:1	7	eax:2	0	rdx:4	-	0	0	37
 0x003C0340	2	eax:2	14	eax:14	0	-	-	0	0	17
 0x003C0380	1	eax:1	19	eax:18	0	-	-	0	0	68
-0x003C0450	1	eax:1	3	eax:1 ax:2	0	rcx:2	-	0	0	124
+0x003C0450	1	eax:1	3	eax:1 ax:2	0	rcx:4	-	0	0	124
 0x003C05F0	1	eax:1	4	rax:2 eax:2	0	-	-	0	0	72
 0x003C06E0	3	eax:3	3	al:3	0	-	-	0	0	33
 0x003C0740	2	eax:2	0	-	0	-	-	0	0	98
@@ -13299,7 +13299,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003C17E0	4	al:2 eax:2	2	eax:2	0	-	-	0	0	60
 0x003C18A0	1	eax:1	7	eax:7	0	-	-	0	0	66
 0x003C1980	1	eax:1	1	eax:1	0	r8:1	-	0	0	46
-0x003C1A20	1	eax:1	2	eax:2	0	-	-	0	0	203
+0x003C1A20	1	eax:1	2	eax:2	0	rcx:3 r9:1	-	0	0	203
 0x003C1D70	2	after a call:1 eax:1	1	rax:1	0	-	-	0	0	36
 0x003C1DF0	2	eax:2	3	-	0	-	-	0	0	68
 0x003C1F00	1	eax:1	0	-	0	rcx:3	-	0	0	124
@@ -13416,7 +13416,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003CAED0	1	after a call:1	1	-	0	rcx:2	-	0	0	124
 0x003CB0C0	1	after a call:1	1	-	0	-	-	0	0	34
 0x003CB150	6	after a call:6	0	-	0	rcx:1	-	0	0	99
-0x003CB320	1	after a call:1	1	-	0	rcx:2	-	0	0	46
+0x003CB320	1	after a call:1	1	-	0	rcx:3	-	0	0	46
 0x003CB3D0	1	al:1	1	eax:1	0	-	-	0	0	4
 0x003CB3E0	2	eax:2	2	eax:2	0	-	-	0	0	11
 0x003CB410	1	after a call:1	3	-	0	-	-	0	1	8
@@ -13459,7 +13459,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003CD7C0	1	none:1	1	-	0	-	-	0	0	10
 0x003CD7F0	1	none:1	1	-	0	-	-	0	0	9
 0x003CD820	1	none:1	1	-	0	-	-	0	0	7
-0x003CD840	4	eax:3 xmm0:1	7	-	0	rdx:8	rcx:global rdx:global	0	1235	4128
+0x003CD840	4	eax:3 xmm0:1	7	-	0	rdx:16	rcx:global rdx:global	0	1235	4128
 0x003D2B60	4	eax:4	2	-	0	rdx:16	rcx:global rdx:global	0	963	3795
 0x003D7C50	3	eax:1 rax:2	1	-	0	-	-	0	0	42
 0x003D7CE0	3	eax:3	2	eax:1	0	-	-	0	0	62
@@ -13496,7 +13496,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003D9FE0	1	eax:1	3	eax:3	0	-	-	0	0	2
 0x003D9FF0	1	eax:1	1	eax:1	0	-	-	0	0	2
 0x003DA000	1	eax:1	0	-	0	rcx:10	-	0	0	13
-0x003DA050	1	after a call:1	1	-	0	rcx:2	-	0	0	80
+0x003DA050	1	after a call:1	1	-	0	rcx:3	-	0	0	80
 0x003DA180	1	none:1	1	-	0	rcx:1	-	0	0	2
 0x003DA190	1	eax:1	9	eax:9	0	-	-	0	0	2
 0x003DA1A0	2	al:1 eax:1	1	eax:1	0	-	-	0	0	20
@@ -13544,7 +13544,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003DB2A0	2	eax:2	7	eax:2	0	rcx:6	-	0	0	105
 0x003DB420	2	eax:2	7	eax:2	0	-	-	0	0	85
 0x003DB550	2	eax:1 rax:1	4	rax:4	0	-	-	0	0	11
-0x003DB580	1	rax:1	1	-	0	rcx:7	-	0	0	44
+0x003DB580	1	rax:1	1	-	0	rcx:8	-	0	0	44
 0x003DB640	1	al:1	11	eax:11	0	-	-	0	0	5
 0x003DB650	1	eax:1	2	-	0	-	-	0	0	38
 0x003DB6E0	2	after a call:2	9	-	0	rcx:3	-	0	0	45
@@ -14101,7 +14101,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003EE260	3	after a call:3	0	-	0	rcx:1	-	0	0	27
 0x003EE2D0	1	after a call:1 tail:3	1	-	0	-	-	0	7	55
 0x003EE3B0	3	after a call:3	0	-	0	rcx:2	-	0	0	28
-0x003EE420	3	eax:3 tail:1	1	-	0	rcx:7	-	0	0	273
+0x003EE420	3	eax:3 tail:1	1	-	0	rcx:9	-	0	0	273
 0x003EE8C0	0	tail:1	2	-	0	rcx:1	-	0	0	64
 0x003EEA00	1	eax:1	1	-	0	-	rdx:record	0	0	25
 0x003EEA80	1	eax:1	2	-	0	r9:2	-	0	0	86
@@ -14142,8 +14142,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003F2580	2	rax:2	1	rax:1	0	rdx:1	rdx:record	0	0	17
 0x003F25D0	1	rax:1	1	-	0	rcx:1	-	0	0	10
 0x003F2600	1	xmm0:1	1	-	0	rcx:10	-	0	0	42
-0x003F26F0	1	after a call:1	1	-	0	rcx:16 rdx:1	-	0	0	175
-0x003F2A70	1	after a call:1	2	-	0	rcx:10 rdx:1	-	0	0	125
+0x003F26F0	1	after a call:1	1	-	0	rcx:17 rdx:1	-	0	0	175
+0x003F2A70	1	after a call:1	2	-	0	rcx:12 rdx:1	-	0	0	125
 0x003F2CF0	1	after a call:1	1	-	0	-	-	0	1	107
 0x003F2F20	1	xmm0:1	6	-	0	rcx:19	-	0	0	33
 0x003F3010	0	tail:1	6	-	0	-	-	0	0	11
@@ -14247,7 +14247,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003F9720	1	after a call:1	2	-	0	rcx:2	-	0	0	416
 0x003F9E50	2	eax:2	1	eax:1	0	rcx:2	-	0	0	62
 0x003F9F40	2	after a call:2	1	-	0	rcx:4	-	0	0	124
-0x003FA160	1	after a call:1	0	-	0	rcx:18	rcx:record	0	0	197
+0x003FA160	1	after a call:1	0	-	0	rcx:21	rcx:record	0	0	197
 0x003FA4E0	2	eax:1 rax:1	2	-	0	rcx:1 rdx:4	-	0	0	31
 0x003FA570	1	after a call:1	1	-	0	-	-	0	0	33
 0x003FA600	1	after a call:1	1	-	0	-	-	0	0	56
@@ -14261,7 +14261,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x003FAAF0	1	rax:1	1	-	0	-	-	0	0	32
 0x003FAB60	1	rax:1	1	-	0	-	r8:record	0	0	85
 0x003FACF0	5	eax:5 tail:1	0	-	0	rcx:6	-	0	0	145
-0x003FAF10	5	eax:5 tail:1	0	-	0	rcx:7	-	0	1	305
+0x003FAF10	5	eax:5 tail:1	0	-	0	rcx:7	-	0	0	305
 0x003FB3E0	1	after a call:1	1	-	0	-	rdx:record	0	0	272
 0x003FB8F0	1	after a call:1	2	-	0	rcx:3	-	0	0	107
 0x003FBA80	1	after a call:1	1	-	0	-	rdx:record	0	0	233
@@ -14356,7 +14356,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x004026D0	1	eax:1	2	-	0	rcx:8	-	0	0	21
 0x00402730	2	ax:1 eax:1	2	-	0	-	rcx:record	0	0	35
 0x004027D0	1	after a call:1	1	-	0	rcx:3	-	0	0	157
-0x00402A40	1	after a call:1	3	rax:3	0	-	-	0	0	113
+0x00402A40	1	after a call:1	3	rax:3	0	rcx:2	rcx:record	0	0	113
 0x00402BF0	1	eax:1	1	-	0	rcx:3	-	0	0	15
 0x00402C30	2	eax:2	1	-	0	rcx:14	-	0	0	60
 0x00402D20	1	rax:1	1	rax:1	0	rcx:1	rcx:record	0	0	40
@@ -14368,9 +14368,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00403380	3	eax:3 tail:1	0	-	0	rcx:6	-	0	1	108
 0x00403550	1	ax:1	1	-	0	rcx:4	-	0	0	45
 0x00403600	1	eax:1	2	-	0	rcx:3	-	0	0	13
-0x00403640	1	after a call:1	1	-	0	-	-	0	0	153
+0x00403640	1	after a call:1	1	-	0	rcx:2	-	0	0	153
 0x00403970	1	after a call:1	2	-	0	-	-	0	0	122
-0x00403BC0	1	after a call:1	2	-	0	-	-	0	0	171
+0x00403BC0	1	after a call:1	2	-	0	rcx:2	-	0	0	171
 0x00403F00	1	after a call:1	1	-	0	rcx:1	-	0	0	34
 0x00403F90	1	eax:1	1	-	0	rdx:8	rcx:record	0	0	57
 0x00404060	1	after a call:1	2	-	0	rdx:4	-	0	0	40
@@ -14416,7 +14416,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00407590	5	eax:5 tail:1	0	-	0	rcx:3	-	0	0	80
 0x004076B0	3	eax:3	3	eax:2	0	rcx:4	-	0	0	32
 0x00407720	1	eax:1	6	-	0	-	rcx:record	0	0	167
-0x004079A0	6	eax:6 tail:1	0	-	0	rcx:8	-	0	1	121
+0x004079A0	6	eax:6 tail:1	0	-	0	rcx:8	-	0	0	121
 0x00407B70	1	after a call:1	2	-	0	-	-	0	0	71
 0x00407C90	1	rax:1	2	rax:2	0	rcx:2	-	1	0	36
 0x00407D10	1	after a call:1	2	-	0	rcx:5	-	0	0	166
@@ -14479,7 +14479,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00409270	2	eax:2	10	rax:9	0	-	-	0	0	13
 0x004092A0	2	xmm0:2	1	-	1	-	-	0	0	26
 0x00409300	1	after a call:1	5	-	0	r8:4	-	0	0	109
-0x004094D0	1	eax:1 tail:1	1	-	0	r8:1	-	0	0	49
+0x004094D0	1	eax:1 tail:1	1	-	0	r8:8	-	0	0	49
 0x004095A0	1	rax:1	1	rax:1	0	-	-	0	0	3
 0x004095B0	3	eax:3	0	-	0	-	-	0	0	29
 0x00409600	3	after a call:1 eax:1 rax:1 tail:1	4	rax:2 eax:2	0	rcx:1	-	0	0	30
@@ -14589,7 +14589,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x004186A0	1	after a call:1	3	-	0	rcx:1	-	0	0	21
 0x00418700	1	after a call:1	3	-	0	rcx:1	-	0	0	19
 0x00418750	4	eax:4	1	-	0	rdx:1 r8:4	-	0	0	65
-0x00418880	1	after a call:1	1	-	0	rdx:2 r8:5	-	0	0	1471
+0x00418880	1	after a call:1	1	-	0	rcx:4 rdx:2 r8:5	-	0	0	1471
 0x0041A470	1	xmm0:1	11	-	10	rcx:4	-	0	0	249
 0x0041A7F0	1	eax:1	9	-	9	rcx:1	-	0	0	66
 0x0041A8E0	1	xmm0:1	9	-	9	rcx:12	-	0	0	333
@@ -14597,7 +14597,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0041B3A0	2	xmm0:2	4	-	4	-	-	0	0	52
 0x0041B460	2	eax:2	3	eax:1 ax:2	0	-	-	0	0	38
 0x0041B4E0	1	after a call:1	1	-	0	rcx:2	-	0	0	28
-0x0041B550	1	ax:1	1	-	0	rcx:4	-	0	0	66
+0x0041B550	1	ax:1	1	-	0	rcx:5	-	0	0	66
 0x0041B650	1	xmm0:1	2	eax:1	0	rcx:9	-	0	0	197
 0x0041B920	3	eax:3	3	-	0	r8:4	-	0	0	70
 0x0041BA10	3	eax:3	3	-	0	r8:4	-	0	0	67
@@ -14615,7 +14615,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0041C720	2	eax:2	1	eax:1	0	-	-	0	0	19
 0x0041C760	1	eax:1	5	eax:5	0	-	-	0	0	4
 0x0041C770	2	xmm0:2	0	-	0	-	-	0	0	22
-0x0041C7C0	1	eax:1	5	-	0	rcx:3	-	0	0	35
+0x0041C7C0	1	eax:1	5	-	0	rcx:4	-	0	0	35
 0x0041C850	1	eax:1	1	-	0	-	-	0	0	73
 0x0041C970	1	eax:1	1	rax:1	0	-	-	0	0	13
 0x0041C9A0	2	eax:1 rax:1	2	rax:2	0	rcx:16	-	0	0	54
@@ -14625,11 +14625,11 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0041CD30	2	eax:2	2	-	0	rcx:2 rdx:21	rdx:record	0	0	84
 0x0041CEA0	2	none:2	1	-	0	rcx:1	-	0	0	8
 0x0041CEC0	2	after a call:2	3	-	0	rcx:1	-	0	0	17
-0x0041CF00	0	tail:1	2	-	0	rcx:14	-	0	0	45
-0x0041CFC0	1	eax:1	6	-	0	rcx:7	-	0	0	61
+0x0041CF00	0	tail:1	2	-	0	rcx:16	-	0	0	45
+0x0041CFC0	1	eax:1	6	-	0	rcx:21	-	0	0	61
 0x0041D110	1	after a call:1	3	-	0	rcx:3	-	0	0	23
 0x0041D180	1	xmm0:1	7	-	0	rcx:12	-	0	0	25
-0x0041D220	1	eax:1	1	eax:1	0	rcx:33	-	0	0	153
+0x0041D220	1	eax:1	1	eax:1	0	rcx:35	-	0	0	153
 0x0041D4D0	2	eax:2	1	-	0	rcx:3	-	0	0	31
 0x0041D560	1	after a call:1	1	-	0	rcx:3 rdx:1	-	0	0	80
 0x0041D6C0	1	rax:1	33	-	0	-	rdx:record	0	0	4
@@ -15038,30 +15038,30 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x004434D0	1	after a call:1	3	-	0	-	-	0	2	786
 0x00444340	1	after a call:1	3	-	0	-	-	0	2	847
 0x004452D0	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
-0x00445310	2	after a call:1 eax:1	1	eax:1	0	rcx:1	-	0	0	49
+0x00445310	2	after a call:1 eax:1	1	eax:1	0	rcx:2	-	0	0	49
 0x004453D0	1	after a call:1	1	-	0	-	-	0	15	417
-0x00445B50	1	after a call:1	2	-	0	rcx:17	-	0	18	267
+0x00445B50	1	after a call:1	2	-	0	rcx:18	-	0	18	267
 0x00446050	1	xmm0:1	2	-	0	rcx:1	-	0	194	738
 0x00446F20	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
-0x00446F60	2	after a call:1 eax:1	1	eax:1	0	rcx:1	-	0	0	49
+0x00446F60	2	after a call:1 eax:1	1	eax:1	0	rcx:2	-	0	0	49
 0x00447020	1	after a call:1	1	-	0	-	-	0	17	416
-0x00447830	1	after a call:1	2	-	0	rcx:23	-	0	18	297
+0x00447830	1	after a call:1	2	-	0	rcx:24	-	0	18	297
 0x00447DD0	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
-0x00447E10	2	after a call:1 eax:1	1	eax:1	0	rcx:1	-	0	0	49
+0x00447E10	2	after a call:1 eax:1	1	eax:1	0	rcx:2	-	0	0	49
 0x00447ED0	1	after a call:1	1	-	0	-	-	0	17	466
-0x00448800	1	after a call:1	2	-	0	rcx:21	-	0	18	291
+0x00448800	1	after a call:1	2	-	0	rcx:23	-	0	18	291
 0x00448D70	2	after a call:1 eax:1	0	-	0	rcx:1	-	0	0	29
 0x00448DE0	3	after a call:1 eax:2	1	eax:1	0	rcx:9 rdx:1	-	0	0	192
 0x004490D0	1	after a call:1	1	-	0	rcx:2	rcx:record	0	9	273
 0x00449560	0	tail:2	2	-	0	rcx:11	-	0	18	196
 0x00449930	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
-0x00449970	2	after a call:1 eax:1	1	eax:1	0	rcx:2	-	0	0	80
+0x00449970	2	after a call:1 eax:1	1	eax:1	0	rcx:3	-	0	0	80
 0x00449AB0	1	after a call:1	1	-	0	rcx:1	-	0	2	370
 0x0044A180	1	after a call:1	2	rax:1	0	rcx:13	-	0	18	223
 0x0044A5B0	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
 0x0044A5F0	2	after a call:1 eax:1	1	eax:1	0	-	-	0	0	15
 0x0044A620	1	after a call:1	1	-	0	-	rdx:record	0	34	718
-0x0044B3C0	1	after a call:1	2	-	0	rcx:20	-	0	18	254
+0x0044B3C0	1	after a call:1	2	-	0	rcx:21	-	0	18	254
 0x0044B8C0	1	xmm0:1	1	-	0	rcx:1	-	0	7	31
 0x0044B960	2	eax:2	48	eax:48	0	-	-	0	3	57
 0x0044BA40	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
@@ -15131,7 +15131,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00456F30	1	after a call:1	1	-	0	-	-	0	32	270
 0x004574B0	1	after a call:1	1	-	0	-	-	0	28	237
 0x00457980	1	after a call:1	2	-	0	rcx:15	-	0	18	240
-0x00457E10	2	after a call:1 eax:1	2	eax:2	0	rcx:4	-	0	0	111
+0x00457E10	2	after a call:1 eax:1	2	eax:2	0	rcx:5	-	0	0	111
 0x00457FE0	1	rax:1 tail:1	1	-	0	-	-	0	0	9
 0x00458010	1	after a call:1	0	-	0	-	-	0	29	251
 0x004584E0	1	after a call:1	0	-	0	-	-	0	60	399
@@ -15192,11 +15192,11 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00462160	1	after a call:1	2	-	0	rcx:2	-	0	6	50
 0x00462260	0	tail:1	110	-	0	rdx:1	-	0	25	94
 0x00462440	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
-0x00462480	2	after a call:1 eax:1	1	eax:1	0	rcx:1	-	0	0	49
+0x00462480	2	after a call:1 eax:1	1	eax:1	0	rcx:2	-	0	0	49
 0x00462540	1	after a call:1	1	-	0	-	-	0	0	565
 0x004630D0	2	xmm0:2	2	-	0	rcx:1	rcx:global	0	25	116
 0x00463360	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
-0x004633A0	2	after a call:1 eax:1	1	eax:1	0	rcx:1	-	0	0	49
+0x004633A0	2	after a call:1 eax:1	1	eax:1	0	rcx:2	-	0	0	49
 0x00463460	1	after a call:1	1	-	0	-	-	0	0	454
 0x00463D20	2	xmm0:2	2	-	0	rcx:1	rcx:global	0	25	116
 0x00463FB0	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
@@ -15460,7 +15460,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00472810	1	none:1	1	-	0	rcx:1	-	0	0	2
 0x00472820	1	xmm0:1	3	-	0	rcx:11	-	0	12	54
 0x00472950	1	al:1	1	-	0	rcx:2	-	0	0	7
-0x00472970	2	after a call:2	1	-	0	rcx:7	-	0	0	202
+0x00472970	2	after a call:2	1	-	0	rcx:8	-	0	0	202
 0x00472CD0	1	xmm0:1	1	-	0	-	-	0	26	263
 0x00473210	0	tail:1	0	-	0	-	-	0	16	101
 0x00473470	1	none:1	0	-	0	-	-	0	1	2
@@ -15512,7 +15512,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00474040	1	after a call:1	0	-	0	-	-	0	1	8
 0x00474070	1	after a call:1	1	-	0	-	-	0	3	26
 0x00474100	3	eax:3 tail:1	0	-	0	rcx:5	-	0	0	114
-0x004742A0	1	xmm0:1	1	-	0	rcx:5 rdx:4	-	0	0	171
+0x004742A0	1	xmm0:1	1	-	0	rcx:7 rdx:4	-	0	0	171
 0x004745B0	1	none:1	1	-	0	rcx:3	-	0	0	4
 0x004745D0	1	rax:1	2	rax:2	0	-	-	0	0	14
 0x00474600	1	after a call:1	1	-	0	-	-	0	0	16
@@ -15525,7 +15525,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00475390	1	none:1 tail:1	0	-	0	-	-	0	0	7
 0x004753B0	1	xmm0:1	2	-	0	-	-	0	40	207
 0x004758E0	1	after a call:1	0	-	0	-	-	0	138	1042
-0x00476C80	1	rax:1	1	-	0	rcx:55	-	0	0	75
+0x00476C80	1	rax:1	1	-	0	rcx:56	-	0	0	75
 0x00476E70	2	xmm0:2	0	-	0	rcx:4	-	0	0	48
 0x00476F40	1	xmm0:1	4	-	0	rcx:4	-	0	0	114
 0x00477130	1	xmm0:1	5	-	0	rcx:14	-	0	0	95
@@ -15581,7 +15581,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00487D60	1	eax:1	1	-	0	-	-	0	16	117
 0x00487F90	1	xmm0:1	1	-	0	-	-	0	27	183
 0x00488340	1	after a call:1	0	-	0	-	-	0	263	2015
-0x0048AB40	1	rax:1	1	-	0	rcx:103	-	0	0	138
+0x0048AB40	1	rax:1	1	-	0	rcx:104	-	0	0	138
 0x0048AF70	1	after a call:1	0	-	0	-	-	0	195	1747
 0x0048CE70	1	after a call:1	1	-	0	rcx:93	-	0	0	145
 0x0048D240	3	eax:3	1	-	0	-	-	0	20	127
@@ -15625,7 +15625,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x004B0CF0	3	eax:3	1	-	0	-	-	0	20	127
 0x004B0F60	3	ax:1 eax:2	1	-	0	-	-	0	19	110
 0x004B1190	1	ax:1	0	-	0	-	-	0	784	6492
-0x004B8F20	1	rax:1	1	-	0	rcx:212	-	0	0	317
+0x004B8F20	1	rax:1	1	-	0	rcx:213	-	0	0	317
 0x004B97F0	2	xmm0:2	6	-	2	-	-	0	1	17
 0x004B9840	1	xmm0:1	8	-	0	rcx:3	-	0	0	10
 0x004B9870	2	xmm0:2	4	-	0	rcx:1	-	0	0	10
@@ -15678,7 +15678,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x004C7CF0	1	xmm0:1	1	-	0	rcx:58	-	0	0	74
 0x004C7F00	1	eax:1	11	-	0	-	-	0	6	47
 0x004C7FE0	1	eax:1	1	-	0	rcx:18	-	0	0	31
-0x004C8080	1	rax:1	1	-	0	rcx:51	-	0	0	78
+0x004C8080	1	rax:1	1	-	0	rcx:52	-	0	0	78
 0x004C8280	1	eax:1	1	-	0	rcx:20	-	0	0	29
 0x004C8320	1	after a call:1	0	-	0	-	-	0	895	5382
 0x004CF230	2	xmm0:2	10	-	0	rcx:4	-	0	0	22
@@ -15688,7 +15688,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x004CF490	1	after a call:1	0	-	0	-	-	0	137	1057
 0x004D0880	1	xmm0:1	1	-	0	rcx:56	-	0	0	103
 0x004D0B50	1	rax:1	1	-	0	rcx:39	-	0	0	54
-0x004D0CB0	1	rax:1	1	-	0	rcx:46	-	0	0	67
+0x004D0CB0	1	rax:1	1	-	0	rcx:48	-	0	0	67
 0x004D0E80	1	eax:1	1	-	0	rcx:32	-	0	0	41
 0x004D0FA0	1	xmm0:1	0	-	0	-	-	0	387	2112
 0x004D3D60	1	xmm0:1	1	-	0	rcx:22	-	0	0	33
@@ -15738,10 +15738,10 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x004EDB50	0	tail:1	2	-	0	-	-	0	254	1465
 0x004EF860	1	eax:1	0	-	0	-	-	0	6	47
 0x004EF940	1	after a call:1	0	-	0	-	-	0	640	4342
-0x004F4F80	1	rax:1	1	-	0	rcx:103	-	0	0	128
+0x004F4F80	1	rax:1	1	-	0	rcx:105	-	0	0	128
 0x004F5360	0	tail:1	2	-	0	-	-	0	254	1465
 0x004F7070	1	after a call:1	0	-	0	-	-	0	701	4912
-0x004FD060	1	rax:1	1	-	0	rcx:112	-	0	0	138
+0x004FD060	1	rax:1	1	-	0	rcx:114	-	0	0	138
 0x004FD4B0	1	after a call:1	1	-	0	-	-	0	11	479
 0x004FDD90	0	tail:1	1	-	0	-	-	0	0	2
 0x004FDDA0	1	after a call:1	0	-	0	-	-	0	10	231
@@ -15776,7 +15776,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00500AA0	1	eax:1	1	-	0	rcx:10	-	0	0	49
 0x00500B70	0	tail:1	2	-	0	rcx:12	-	0	0	33
 0x00500BF0	0	tail:1	1	-	0	-	-	0	0	1
-0x00500C00	1	rax:1	2	rax:2	0	rcx:15	rdx:record	0	0	282
+0x00500C00	1	rax:1	2	rax:2	0	rcx:16	rdx:record	0	0	282
 0x00501190	1	eax:1	5	eax:5	0	-	-	0	0	2
 0x005011A0	1	eax:1	5	eax:5	0	-	-	0	0	2
 0x005011B0	2	eax:2	1	eax:1	0	rcx:2	-	0	0	140
@@ -16509,11 +16509,11 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00524A50	1	after a call:1	0	-	0	-	-	0	1	99
 0x00524C20	1	after a call:1	2	-	0	rcx:4	-	0	0	55
 0x00524D30	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
-0x00524D70	2	after a call:1 eax:1	0	-	0	rcx:1	-	0	0	49
+0x00524D70	2	after a call:1 eax:1	0	-	0	rcx:2	-	0	0	49
 0x00524E30	1	after a call:1	0	-	0	-	-	0	1	587
 0x005259E0	2	xmm0:2	2	-	0	rcx:1	rcx:global	0	32	146
 0x00525D10	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
-0x00525D50	2	after a call:1 eax:1	0	-	0	rcx:22	-	0	0	168
+0x00525D50	2	after a call:1 eax:1	0	-	0	rcx:23	-	0	0	168
 0x00526040	1	after a call:1 tail:1	0	-	0	-	-	0	0	16
 0x00526080	1	after a call:1	0	-	0	-	-	0	1	180
 0x005263F0	1	after a call:1	3	-	0	rcx:12	-	0	0	302
@@ -16522,11 +16522,11 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00526A10	1	after a call:1	0	-	0	-	-	0	18	168
 0x00526D80	1	after a call:1	2	-	0	rcx:4	-	0	25	161
 0x005270D0	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
-0x00527110	2	after a call:1 eax:1	0	-	0	rcx:1	-	0	0	49
+0x00527110	2	after a call:1 eax:1	0	-	0	rcx:2	-	0	0	49
 0x005271D0	1	after a call:1	0	-	0	-	-	0	1	598
 0x00527DC0	2	xmm0:2	2	-	0	rcx:1	rcx:global	0	25	116
 0x00528050	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
-0x00528090	2	after a call:1 eax:1	0	-	0	rcx:1	-	0	0	49
+0x00528090	2	after a call:1 eax:1	0	-	0	rcx:2	-	0	0	49
 0x00528150	1	after a call:1	0	-	0	-	-	0	1	371
 0x00528820	2	xmm0:2	2	-	0	rcx:1	rcx:global	0	25	116
 0x00528AB0	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
@@ -16553,7 +16553,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0052B5E0	1	after a call:1	2	-	0	rcx:32	-	0	18	298
 0x0052BBD0	1	after a call:1	1	-	0	rcx:11	-	0	18	176
 0x0052BF70	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
-0x0052BFB0	2	after a call:1 eax:1	0	-	0	rcx:1	-	0	0	49
+0x0052BFB0	2	after a call:1 eax:1	0	-	0	rcx:2	-	0	0	49
 0x0052C070	1	after a call:1	0	-	0	-	rcx:global	0	50	655
 0x0052CF60	1	xmm0:1	2	-	0	rcx:4	rcx:global	0	31	187
 0x0052D370	2	after a call:1 eax:1	0	-	0	-	-	0	0	19
@@ -16582,10 +16582,10 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00532440	1	rax:1	0	-	0	-	-	0	0	29
 0x005324C0	1	rax:1	0	-	0	-	-	0	0	23
 0x00532520	1	rax:1	0	-	0	rcx:1	-	0	0	44
-0x005325D0	1	rax:1	1	rax:1	0	rcx:1 r8:1	-	0	32	428
+0x005325D0	1	rax:1	1	rax:1	0	rcx:1 r8:1 r9:1	-	0	32	428
 0x00532E80	1	eax:1	2	eax:2	0	-	-	0	0	28
 0x00532EF0	1	eax:1	2	-	0	-	-	0	0	162
-0x00533250	1	rax:1	1	rax:1	0	rcx:1 r8:1	-	0	32	434
+0x00533250	1	rax:1	1	rax:1	0	rcx:1 r8:1 r9:1	-	0	32	434
 0x00533B20	1	after a call:1	7	-	0	rcx:1	-	0	209	1653
 0x00536060	2	eax:1 rax:1	1	rax:1	0	-	-	0	0	10
 0x00536080	2	eax:1 rax:1	2	rax:2	0	-	-	0	0	19
@@ -16601,7 +16601,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00536F30	2	eax:2 tail:2	0	-	0	-	-	0	2	73
 0x00537030	1	eax:1	0	-	0	-	-	0	3	82
 0x00537170	0	tail:1	3	rax:3	0	-	-	0	0	1
-0x00537180	1	after a call:1	3	eax:2	0	rcx:1	-	0	0	9
+0x00537180	1	after a call:1	3	eax:2	0	-	-	0	0	9
 0x005371A0	1	eax:1	0	-	0	rcx:1	-	0	0	9
 0x005371C0	1	after a call:1	1	-	0	-	-	0	0	41
 0x00537260	0	tail:1	1	-	0	-	-	0	0	2
@@ -16675,7 +16675,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0053AA30	1	rax:1	0	-	0	-	-	0	0	32
 0x0053AAC0	1	rax:1	0	-	0	-	-	0	0	20
 0x0053AB10	1	rax:1	0	-	0	-	-	0	0	14
-0x0053AB50	1	after a call:1	2	-	0	-	-	0	0	2214
+0x0053AB50	1	after a call:1	2	-	0	rcx:1 rdx:1	-	0	0	2214
 0x0053D140	1	rax:1	2	-	0	rcx:1 rdx:1	-	0	0	224
 0x0053D4B0	1	rax:1	2	-	0	rcx:1 rdx:1	-	0	0	184
 0x0053D780	1	after a call:1	1	-	0	-	-	0	0	207
@@ -16714,11 +16714,11 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00542740	1	after a call:1	1	-	0	rcx:116	-	0	95	734
 0x00543940	1	eax:1	1	eax:1	0	-	-	0	0	18
 0x005439A0	1	eax:1	1	-	0	rcx:3	-	0	0	11
-0x005439D0	1	rax:1	1	rax:1	0	rcx:6	-	0	0	268
+0x005439D0	1	rax:1	1	rax:1	0	rcx:6 r8:1	-	0	0	268
 0x00543E80	1	xmm0:1	1	-	0	-	-	0	64	323
 0x00544590	1	eax:1	1	eax:1	0	-	-	0	0	23
 0x005445E0	1	xmm0:1	1	-	0	-	-	0	32	205
-0x00544A50	1	rax:1	1	rax:1	0	rcx:7 r8:1 r9:1	-	0	0	157
+0x00544A50	1	rax:1	1	rax:1	0	rcx:15 r8:1 r9:1	-	0	0	157
 0x00544CE0	1	eax:1	1	eax:1	0	-	-	0	0	19
 0x00544D30	1	rax:1	1	rax:1	0	rcx:2 r8:1	-	0	0	215
 0x005450E0	1	rax:1	1	-	0	-	-	0	0	19
@@ -16728,16 +16728,16 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00545650	1	rax:1	1	-	0	-	-	0	103	388
 0x00545EF0	1	eax:1	1	eax:1	0	-	-	0	0	62
 0x00545FB0	1	after a call:1	1	-	0	-	-	0	0	373
-0x005466E0	1	rax:1	1	rax:1	0	rcx:1 rdx:4	-	0	0	397
+0x005466E0	1	rax:1	1	rax:1	0	rcx:1 rdx:4 r8:1 r9:1	-	0	0	397
 0x00546DB0	1	after a call:1	3	-	0	-	-	0	0	159
 0x00547060	1	after a call:1	3	-	0	-	-	0	0	174
 0x00547350	1	eax:1	1	eax:1	0	-	-	0	0	20
-0x005473A0	1	rax:1	1	rax:1	0	rcx:2	-	0	0	335
+0x005473A0	1	rax:1	1	rax:1	0	rcx:2 r8:1	-	0	0	335
 0x005479B0	1	eax:1	1	eax:1	0	-	-	0	0	20
 0x00547A00	1	rax:1	1	rax:1	0	rcx:2 r8:1	-	0	0	222
 0x00547D80	1	eax:1	1	eax:1	0	-	-	0	0	25
 0x00547DD0	1	eax:1	1	-	0	rcx:1	-	0	0	148
-0x005480E0	1	rax:1	1	rax:1	0	rcx:7 r8:1 r9:1	-	0	73	422
+0x005480E0	1	rax:1	1	rax:1	0	rcx:9 r8:1 r9:1	-	0	73	422
 0x00548A00	1	after a call:1	2	-	0	rcx:2	-	0	209	1190
 0x0054A690	1	eax:1	1	-	0	rdx:4	-	0	0	154
 0x0054A980	1	eax:1	1	eax:1	0	-	-	0	0	14
@@ -16781,7 +16781,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00550820	1	after a call:1	1	-	0	-	-	0	0	117
 0x00550A00	1	after a call:1	1	-	0	-	-	0	0	95
 0x00550BD0	1	eax:1	1	-	0	-	-	0	0	250
-0x00550FB0	1	after a call:1	1	-	0	rcx:2	-	0	0	80
+0x00550FB0	1	after a call:1	1	-	0	rcx:3	-	0	0	80
 0x00551130	2	eax:1 rax:1	2	rax:2	0	rcx:1 rdx:1	-	0	0	66
 0x005511F0	1	eax:1	0	-	0	-	-	0	0	12
 0x00551230	2	after a call:2	7	eax:7	0	-	-	0	0	30
@@ -16801,13 +16801,13 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x005520F0	1	after a call:1	3	-	0	-	-	0	0	69
 0x00552230	0	tail:1	0	-	0	-	-	0	1	3
 0x00552250	1	after a call:1	0	-	0	rcx:12	rcx:record	0	0	329
-0x005528C0	1	after a call:1	0	-	0	rcx:23	-	0	0	1042
+0x005528C0	1	after a call:1	0	-	0	rcx:29	-	0	0	1042
 0x00553AE0	2	eax:2 tail:1	0	-	0	rcx:2	-	0	0	52
 0x00553BB0	1	after a call:1	1	-	0	-	-	0	0	66
 0x00553CB0	1	after a call:1	1	-	0	rcx:1	-	0	0	75
-0x00553DD0	0	tail:1	1	-	0	rcx:2	rcx:record	0	0	86
+0x00553DD0	0	tail:1	1	-	0	rcx:8	rcx:record	0	0	86
 0x00553F40	1	after a call:1	1	-	0	rcx:7	-	0	0	194
-0x005542D0	1	after a call:1	0	-	0	rcx:19	rcx:record	0	0	439
+0x005542D0	1	after a call:1	0	-	0	rcx:21	rcx:record	0	0	439
 0x00554A60	1	after a call:1	1	-	0	rcx:2	-	0	0	90
 0x00554BD0	2	eax:1 rax:1	1	rax:1	0	rdx:4	rdx:record	0	0	176
 0x00554EA0	1	rax:1	1	-	0	rcx:2 rdx:3	-	0	0	193
@@ -16850,7 +16850,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00557A90	1	eax:1	1	eax:1	0	-	-	0	0	21
 0x00557AE0	1	after a call:1	1	-	0	rcx:1	-	0	0	35
 0x00557B90	1	after a call:1	1	-	0	rcx:2	-	0	0	129
-0x00557DB0	17	eax:17 tail:1	0	-	0	rcx:32	-	0	1	576
+0x00557DB0	17	eax:17 tail:1	0	-	0	rcx:31	-	0	1	576
 0x00558760	1	eax:1	2	-	0	rcx:2	-	0	0	28
 0x005587E0	1	rax:1	2	-	0	rcx:1	-	0	0	60
 0x005588C0	1	after a call:1	3	-	0	rcx:1	-	0	0	34
@@ -16871,7 +16871,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00559860	1	after a call:1	3	-	0	rcx:1	-	0	0	45
 0x00559910	1	eax:1	0	-	0	-	-	0	0	48
 0x005599D0	7	eax:7 tail:1	0	-	0	-	-	0	0	262
-0x00559E30	1	after a call:1	3	-	0	rcx:5	-	0	0	212
+0x00559E30	1	after a call:1	3	-	0	rcx:9	-	0	0	212
 0x0055A180	1	after a call:1 tail:1	2	-	0	-	rdx:record	0	0	27
 0x0055A1F0	1	after a call:1	4	-	0	-	-	0	0	85
 0x0055A340	4	eax:4 tail:1	0	-	0	rcx:8	-	0	0	246
@@ -16928,7 +16928,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00560F20	2	rax:2	2	-	0	-	-	0	0	26
 0x00560FA0	2	rax:2	2	-	0	-	-	0	0	26
 0x00561020	1	after a call:1	2	-	0	rcx:7	-	0	0	49
-0x00561100	1	eax:1	2	eax:1	0	rcx:2	-	0	0	41
+0x00561100	1	eax:1	2	eax:1	0	rcx:3	-	0	0	41
 0x005611A0	2	eax:2	2	eax:2	0	-	-	0	0	46
 0x00561260	1	rax:1	1	-	0	-	-	0	0	6
 0x00561280	2	after a call:2 tail:1	1	-	0	-	-	0	0	32
@@ -17022,7 +17022,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00567990	1	eax:1	1	eax:1	0	-	-	0	0	17
 0x005679D0	2	eax:2	1	-	0	-	-	0	0	55
 0x00567AE0	1	after a call:1	1	-	0	-	-	0	0	23
-0x00567B60	0	tail:1	1	-	0	rcx:9	-	0	0	124
+0x00567B60	0	tail:1	1	-	0	rcx:11	-	0	0	124
 0x00567D80	1	after a call:1	1	-	0	rcx:3	-	0	0	124
 0x00567F90	0	tail:1	1	-	0	rcx:3	-	0	0	77
 0x005680E0	1	after a call:1	2	-	0	rcx:3	-	0	0	66
@@ -17042,25 +17042,25 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00568B30	1	after a call:1	2	-	0	-	-	0	0	26
 0x00568BB0	1	eax:1	0	-	0	-	-	0	0	257
 0x00568FE0	2	eax:2	1	-	0	-	-	0	0	132
-0x005691E0	1	after a call:1	0	-	0	rcx:22	rcx:global rcx:record	0	8	702
+0x005691E0	1	after a call:1	0	-	0	rcx:23	rcx:global rcx:record	0	8	702
 0x00569F90	0	tail:1	4	-	0	rcx:3	-	0	0	26
 0x0056A010	0	tail:1	4	-	0	rcx:8	-	0	0	58
 0x0056A140	1	after a call:1	1	-	0	-	-	0	0	28
 0x0056A1D0	1	eax:1	2	eax:1	0	rcx:2	-	0	0	127
 0x0056A3D0	10	after a call:2 al:1 eax:7 tail:3	1	-	0	rcx:2	-	0	0	198
 0x0056A780	1	eax:1	0	-	0	-	-	0	0	69
-0x0056A890	1	after a call:1	2	-	0	-	-	0	0	121
+0x0056A890	1	after a call:1	2	-	0	rcx:8	-	0	0	121
 0x0056AAC0	1	eax:1	2	-	0	rcx:2	-	0	0	11
 0x0056AB00	1	after a call:1	1	-	0	-	-	0	0	64
 0x0056AC50	2	after a call:1 eax:1	1	eax:1	0	rcx:1	-	0	0	70
 0x0056AD50	1	eax:1	1	-	0	rcx:2	-	0	0	14
 0x0056ADA0	1	after a call:1	1	-	0	rcx:1	-	0	0	49
-0x0056AE80	1	after a call:1	2	eax:1	0	-	-	0	0	133
-0x0056B100	1	after a call:1	2	eax:1	0	-	-	0	0	125
+0x0056AE80	1	after a call:1	2	eax:1	0	rcx:10	-	0	0	133
+0x0056B100	1	after a call:1	2	eax:1	0	rcx:10	-	0	0	125
 0x0056B350	1	after a call:1	2	-	0	rcx:9 rdx:1	-	0	0	75
 0x0056B4D0	1	after a call:1	0	-	0	rcx:28	rcx:record	0	0	378
 0x0056BBD0	1	eax:1	0	-	0	-	-	0	0	42
-0x0056BC70	1	after a call:1	2	-	0	-	-	0	0	98
+0x0056BC70	1	after a call:1	2	-	0	rcx:6	-	0	0	98
 0x0056BE40	1	al:1 tail:1	1	-	0	rcx:4	-	0	0	106
 0x0056C060	2	eax:2 tail:1	0	-	0	rcx:7	-	0	0	64
 0x0056C170	2	after a call:2	0	-	0	rcx:9	-	0	0	114
@@ -17267,15 +17267,15 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0057CD40	1	after a call:1	2	-	0	rcx:1	-	0	0	32
 0x0057CDD0	1	rax:1	4	rax:4	0	-	-	0	0	18
 0x0057CE10	18	eax:1 rax:17	2	rax:2	0	-	-	0	0	44
-0x0057CF20	1	rax:1	2	rax:2	0	-	-	0	0	387
+0x0057CF20	1	rax:1	2	rax:2	0	r8:1	-	0	0	387
 0x0057D5E0	2	eax:2	5	al:5	0	-	-	0	0	8
 0x0057D600	1	eax:1	1	al:1	0	-	-	0	0	5
 0x0057D610	0	tail:1	4	eax:4	0	-	-	0	0	2
 0x0057D620	1	eax:1	0	-	0	-	-	0	0	275
 0x0057DAD0	1	eax:1	6	eax:6	0	rcx:6	-	0	0	95
-0x0057DC30	1	eax:1	1	eax:1	0	rcx:5	-	0	0	81
-0x0057DD60	1	eax:1	8	rax:1 eax:7	0	rcx:2	-	0	0	105
-0x0057DED0	1	eax:1	5	rax:1 eax:4	0	rcx:2	-	0	0	97
+0x0057DC30	1	eax:1	1	eax:1	0	rcx:6	-	0	0	81
+0x0057DD60	1	eax:1	8	rax:1 eax:7	0	rcx:6	-	0	0	105
+0x0057DED0	1	eax:1	5	rax:1 eax:4	0	rcx:7	-	0	0	97
 0x0057E030	2	none:1 rax:1	1	-	0	rcx:1 rdx:1	rdx:record	0	0	16
 0x0057E070	1	eax:1	1	-	0	rcx:5	-	0	0	7
 0x0057E090	1	eax:1	1	-	0	rdx:2	-	0	0	83
@@ -17303,7 +17303,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0057F8C0	2	eax:2	0	-	0	-	-	0	0	91
 0x0057FA30	1	after a call:1	1	-	0	-	-	0	0	53
 0x0057FB00	1	after a call:1	1	-	0	-	-	0	0	222
-0x0057FE80	22	eax:22 tail:1	0	-	0	rcx:18	rcx:record	0	2	614
+0x0057FE80	22	eax:22 tail:1	0	-	0	rcx:19	rcx:record	0	2	614
 0x00580840	1	after a call:1 tail:2	0	-	0	r8:2	-	0	0	139
 0x00580A80	1	rax:1 tail:1	1	-	0	rcx:1	-	0	0	34
 0x00580B40	0	tail:8	1	-	0	rcx:1	-	0	0	106
@@ -17332,7 +17332,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00582FC0	1	after a call:1	1	-	0	rcx:2	-	0	0	24
 0x00583040	1	after a call:1	1	-	0	rcx:4	-	0	0	132
 0x00583260	1	after a call:1	1	-	0	-	-	0	0	16
-0x005832B0	1	after a call:1	1	-	0	rcx:17	-	0	0	279
+0x005832B0	1	after a call:1	1	-	0	rcx:16	-	0	0	279
 0x00583700	1	after a call:1	1	-	0	-	-	0	0	49
 0x005837F0	1	after a call:1	10	rax:8	0	-	-	0	0	69
 0x00583920	1	eax:1	4	eax:4	0	-	-	0	0	2
@@ -17604,11 +17604,11 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00595C70	1	xmm0:1	0	-	0	-	-	0	0	71
 0x00595D70	1	xmm0:1	0	-	0	-	-	0	0	71
 0x00595E70	1	rax:1	0	-	0	-	-	0	0	32
-0x00595EF0	1	after a call:1	2	-	0	rcx:1 rdx:4	-	0	0	741
-0x00596890	1	after a call:1	1	-	0	rcx:1 rdx:4	rdx:record	0	0	498
+0x00595EF0	1	after a call:1	2	-	0	rcx:1 rdx:21	-	0	0	741
+0x00596890	1	after a call:1	1	-	0	rcx:1 rdx:12	rdx:record	0	0	498
 0x00596FC0	1	eax:1	1	eax:1	0	rcx:1	-	0	0	52
-0x00597070	1	eax:1	1	eax:1	0	rcx:1 r8:1	-	0	0	60
-0x00597130	1	eax:1	1	eax:1	0	rcx:1 r8:1	-	0	0	57
+0x00597070	1	eax:1	1	eax:1	0	rcx:1 r8:4	-	0	0	60
+0x00597130	1	eax:1	1	eax:1	0	rcx:1 r8:3	-	0	0	57
 0x005971F0	1	none:1	0	-	0	rcx:1	-	0	0	2
 0x00597200	0	tail:1	0	-	0	rcx:1	-	0	0	5
 0x00597220	2	eax:1 rax:1	4	rax:4	0	-	-	0	0	49
@@ -17622,7 +17622,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00597930	1	rax:1	2	rax:2	0	rcx:6	-	0	0	17
 0x00597970	1	rax:1	18	-	0	rcx:11	-	0	0	41
 0x00597A20	1	rax:1	1	rax:1	0	rcx:11	-	0	0	15
-0x00597A70	1	rax:1	2	-	0	rcx:6	-	0	0	33
+0x00597A70	1	rax:1	2	-	0	rcx:10	-	0	0	33
 0x00597B00	1	eax:1	0	-	0	rcx:2	-	0	0	24
 0x00597B50	1	eax:1	0	-	0	rcx:2	-	0	0	24
 0x00597BA0	1	eax:1	0	-	0	rcx:2	-	0	0	24
@@ -17675,7 +17675,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0059A600	2	eax:2	5	eax:5	0	rcx:1	-	0	0	75
 0x0059A6F0	1	eax:1	2	eax:2	0	rcx:1	-	0	0	38
 0x0059A770	1	none:1	1	-	0	-	rcx:global	0	1	2
-0x0059A780	1	rax:1	1	-	0	rdx:1	-	0	0	84
+0x0059A780	1	rax:1	1	-	0	rdx:9	-	0	0	84
 0x0059A8B0	1	eax:1	0	-	0	rdx:3	-	0	0	61
 0x0059A9B0	2	rax:2	1	-	0	rcx:4	-	0	0	81
 0x0059AAE0	1	eax:1	1	-	0	rcx:2	-	0	0	80
@@ -18082,12 +18082,12 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x005A5A80	0	tail:2	0	-	0	-	-	0	0	17
 0x005A5AC0	1	rax:1	0	-	0	rcx:1	-	0	0	27
 0x005A5B20	1	al:1	0	-	0	rdx:4	-	0	0	10
-0x005A5B40	1	eax:1	3	-	0	rcx:2	-	0	0	48
+0x005A5B40	1	eax:1	3	-	0	rcx:5	-	0	0	48
 0x005A5BD0	1	eax:1	2	-	0	rcx:7	-	0	0	68
 0x005A5CC0	1	xmm0:1	3	-	0	rcx:10	-	0	0	74
 0x005A5DC0	1	xmm0:1	3	-	0	rcx:10	-	0	0	32
 0x005A5E50	1	after a call:1	2	-	0	rcx:2	-	0	0	58
-0x005A5F10	1	rax:1	2	-	0	rcx:53	-	0	0	386
+0x005A5F10	1	rax:1	2	-	0	rcx:95	-	0	0	386
 0x005A65B0	1	rax:1	4	rax:4	0	-	-	0	1	37
 0x005A6670	1	rax:1	14	rax:14	0	-	-	0	11	35
 0x005A6740	2	eax:1 rax:1	1	-	0	-	rdx:record	0	0	134
@@ -18097,7 +18097,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x005A6D40	1	xmm0:1	3	-	0	rcx:2 rdx:2 r8:2	-	0	0	77
 0x005A6E40	1	rax:1	1	-	0	rcx:2	-	0	0	299
 0x005A7220	1	rax:1	1	-	0	rcx:2	-	0	0	108
-0x005A73B0	1	rax:1	1	-	0	-	-	0	0	61
+0x005A73B0	1	rax:1	1	-	0	rdx:2	-	0	0	61
 0x005A74A0	1	after a call:1	3	rax:2	0	-	-	2	0	102
 0x005A7620	2	eax:2	2	eax:2	0	-	-	0	0	70
 0x005A7720	2	eax:1 rax:1	2	rax:2	0	-	-	0	0	92
@@ -18506,10 +18506,10 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x005BEAD0	4	eax:3 rax:1	1	rax:1	0	-	-	0	6	75
 0x005BEC00	4	eax:3 rax:1	1	rax:1	0	-	-	0	6	75
 0x005BED30	1	xmm0:1	0	-	0	-	-	0	0	2
-0x005BED40	1	after a call:1	1	-	0	rcx:6	-	0	0	40
-0x005BEDC0	1	after a call:1	2	-	0	rcx:10	-	0	0	43
-0x005BEE50	1	eax:1	1	-	0	rcx:4	-	0	0	28
-0x005BEEC0	1	rax:1	1	-	0	rcx:13	-	0	0	39
+0x005BED40	1	after a call:1	1	-	0	rcx:7	-	0	0	40
+0x005BEDC0	1	after a call:1	2	-	0	rcx:11	-	0	0	43
+0x005BEE50	1	eax:1	1	-	0	rcx:5	-	0	0	28
+0x005BEEC0	1	rax:1	1	-	0	rcx:17	-	0	0	39
 0x005BEF70	1	eax:1	0	-	0	-	-	0	1	25
 0x005BEFE0	3	eax:3	15	eax:15	0	rcx:1	rcx:global	0	1	40
 0x005BF070	1	eax:1	0	-	0	rcx:1	-	0	0	33
@@ -18526,10 +18526,10 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x005C0320	4	eax:4	0	-	0	-	rdx:record	0	0	53
 0x005C03D0	4	eax:4	5	eax:1	0	rcx:1	-	0	0	60
 0x005C04B0	1	eax:1	2	eax:1	0	rcx:5	rdx:record	0	0	231
-0x005C0820	1	eax:1	0	-	0	-	-	0	0	241
+0x005C0820	1	eax:1	0	-	0	rdx:3	-	0	0	241
 0x005C0B60	2	eax:2	0	-	0	rdx:2	-	0	0	84
 0x005C0C90	2	eax:2	0	-	0	rdx:3	-	0	0	97
-0x005C0E00	1	after a call:1	0	-	0	rdx:1	-	0	0	136
+0x005C0E00	1	after a call:1	0	-	0	rdx:3	-	0	0	136
 0x005C1000	2	eax:2	0	-	0	rdx:3	-	0	0	98
 0x005C1160	2	eax:2	0	-	0	rdx:3	-	0	0	100
 0x005C12D0	2	al:2	0	-	0	-	-	0	0	36
@@ -18728,8 +18728,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x005C6D90	1	eax:1	0	-	0	r8:10	-	0	0	44
 0x005C6E40	2	eax:2	0	-	0	r9:3	rdx:record	0	0	38
 0x005C6ED0	1	eax:1	0	-	0	r8:3	-	0	0	21
-0x005C6F20	1	eax:1	0	-	0	r8:6	-	0	0	66
-0x005C7020	1	eax:1	0	-	0	r8:3	-	0	0	67
+0x005C6F20	1	eax:1	0	-	0	r8:7	-	0	0	66
+0x005C7020	1	eax:1	0	-	0	r8:6	-	0	0	67
 0x005C7130	3	eax:3	5	eax:5	0	rcx:1	-	0	0	104
 0x005C72A0	2	eax:2	0	-	0	-	-	0	0	336
 0x005C7930	2	after a call:2	0	-	0	rcx:1	-	0	0	19
@@ -18821,7 +18821,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x005CA3B0	0	tail:1	0	-	0	-	-	0	0	9
 0x005CA3E0	2	eax:2	0	-	0	-	-	0	0	19
 0x005CA420	2	eax:2	0	-	0	-	-	0	0	20
-0x005CA460	1	after a call:1	1	eax:1	0	-	-	0	0	417
+0x005CA460	1	after a call:1	1	eax:1	0	rcx:2	-	0	0	417
 0x005CAA30	1	after a call:1	1	-	0	rcx:2	-	0	0	23
 0x005CAA80	1	rax:1	1	rax:1	0	rcx:4	-	0	0	102
 0x005CAC80	1	none:1	0	-	0	rcx:1	-	0	0	2
@@ -18849,7 +18849,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x005CB720	2	after a call:1 al:1	0	-	0	-	-	0	0	29
 0x005CB780	2	al:2	0	-	0	-	-	0	0	39
 0x005CB800	1	eax:1	1	-	0	rcx:13	-	0	0	69
-0x005CB8D0	1	after a call:1	1	eax:1	0	-	-	0	0	289
+0x005CB8D0	1	after a call:1	1	eax:1	0	rcx:2 r8:1	-	0	0	289
 0x005CBCC0	2	eax:2	0	-	0	r9:2	-	0	0	27
 0x005CBD20	3	eax:3	0	-	0	r9:2	-	0	0	38
 0x005CBDA0	3	eax:3	0	-	0	r9:2	-	0	0	43
@@ -19756,7 +19756,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x005DC720	1	rax:1	1	-	0	rcx:31	-	0	0	62
 0x005DC890	1	rax:1	0	-	0	rcx:3	-	0	0	6
 0x005DC8B0	1	rax:1	1	-	0	rcx:6	-	0	0	9
-0x005DC8D0	1	rax:1	1	-	0	rcx:38	-	0	0	183
+0x005DC8D0	1	rax:1	1	-	0	rcx:39	-	0	0	183
 0x005DCBD0	1	rax:1	2	-	0	rcx:3	-	0	0	6
 0x005DCBE0	1	rax:1	1	-	0	rcx:7	-	0	0	11
 0x005DCC10	1	rax:1	2	-	0	rcx:8	-	0	0	12
@@ -19910,9 +19910,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x005DEA00	1	rax:1	0	-	0	rcx:12	-	0	0	128
 0x005DEBA0	1	rax:1	0	-	0	rcx:4	-	0	0	46
 0x005DEC50	1	rax:1	2	-	0	rcx:176	-	0	0	354
-0x005DF3E0	1	rax:1	1	-	0	rcx:91	-	0	0	226
+0x005DF3E0	1	rax:1	1	-	0	rcx:104	-	0	0	226
 0x005DF810	1	rax:1	1	-	0	rcx:6	-	0	0	38
-0x005DF890	1	rax:1	0	-	0	rcx:25	-	0	0	209
+0x005DF890	1	rax:1	0	-	0	rcx:33	-	0	0	209
 0x005DFC20	1	rax:1	0	-	0	rcx:4	-	0	0	52
 0x005DFCD0	1	xmm0:1	1	rax:1	0	rdx:3	-	0	0	60
 0x005DFDE0	1	xmm0:1	2	rax:2	0	rdx:4	-	0	0	70
@@ -20154,7 +20154,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x005F05F0	1	rax:1	1	rax:1	0	-	-	0	2	75
 0x005F0720	1	eax:1	0	-	0	-	-	0	1	90
 0x005F0870	1	eax:1	0	-	0	-	-	0	0	32
-0x005F08E0	1	rax:1	3	rax:3	0	-	-	0	0	185
+0x005F08E0	1	rax:1	3	rax:3	0	r8:1	-	0	0	185
 0x005F0C70	2	rax:2	1	rax:1	0	-	-	0	6	65
 0x005F0D80	2	rax:2	1	rax:1	0	-	-	0	6	65
 0x005F0E90	2	rax:2	1	rax:1	0	-	-	0	6	65
@@ -20334,12 +20334,12 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x005FD050	1	rax:1	85	rax:64	0	-	-	0	0	28
 0x005FD0E0	1	rax:1	5	rax:5	0	-	-	0	0	28
 0x005FD170	1	rax:1	1	-	0	rcx:9	-	0	0	25
-0x005FD1D0	1	rax:1	1	-	0	rcx:7	-	0	0	27
+0x005FD1D0	1	rax:1	1	-	0	rcx:10	-	0	0	27
 0x005FD240	1	rax:1	1	-	0	rcx:4	-	0	0	24
 0x005FD2A0	1	eax:1	1	eax:1	0	-	-	0	8	184
 0x005FD560	2	eax:2	0	-	0	-	-	0	1	33
 0x005FD5F0	2	eax:2	5	eax:5	0	-	-	0	0	14
-0x005FD700	1	eax:1	1	-	0	rdx:1 r9:1	-	0	0	77
+0x005FD700	1	eax:1	1	-	0	rdx:2 r9:1	-	0	0	77
 0x005FD810	1	xmm0:1	1	-	0	r8:3 r9:3	-	0	0	229
 0x005FDCB0	3	eax:3	58	-	0	rcx:1	rcx:global	0	1	40
 0x005FDD40	0	tail:1	1	-	0	-	-	0	0	45
@@ -20363,8 +20363,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x005FEF00	2	eax:1 rax:1	1	rax:1	0	-	-	0	0	41
 0x005FEF80	1	al:1 tail:1	1	-	0	rcx:1	-	0	0	21
 0x005FEFD0	3	eax:3	77	eax:42	0	rcx:4	-	0	0	55
-0x005FF090	0	tail:1	1	-	0	rdx:1	-	0	0	83
-0x005FF200	2	eax:2	0	-	0	rdx:20	-	0	0	266
+0x005FF090	0	tail:1	1	-	0	rdx:16	-	0	0	83
+0x005FF200	2	eax:2	0	-	0	rdx:64	-	0	0	266
 0x005FF5A0	1	rax:1	2	-	0	rcx:1 rdx:1 r8:1 r9:1	-	0	0	69
 0x005FF6D0	1	eax:1	0	-	0	-	-	0	0	33
 0x005FF750	1	eax:1	0	-	0	-	-	0	0	33
@@ -20537,7 +20537,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00607E20	1	after a call:1	1	eax:1	0	rcx:3	rcx:record	0	0	56
 0x00607F00	1	eax:1	1	eax:1	0	rcx:11	r8:record rdx:record	0	0	44
 0x00607FA0	1	after a call:1	1	-	0	rcx:35	-	0	0	380
-0x006084B0	1	eax:1	1	-	0	rcx:93	-	0	0	303
+0x006084B0	1	eax:1	1	-	0	rcx:100	-	0	0	303
 0x00608A40	1	after a call:1 tail:1	0	-	0	-	-	0	2	174
 0x00608DD0	1	after a call:1	4	-	0	rcx:4	rdx:record	0	0	94
 0x00608F20	1	after a call:1	2	-	0	rcx:4	r9:record rdx:record	0	1	109
@@ -20550,7 +20550,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00609A30	2	eax:2	0	-	0	rcx:3	-	0	0	40
 0x00609AC0	1	eax:1	0	-	0	rcx:4	-	0	0	85
 0x00609BF0	1	after a call:1	1	eax:1	0	rcx:1	-	0	0	115
-0x00609D80	1	after a call:1	1	eax:1	0	-	-	0	0	168
+0x00609D80	1	after a call:1	1	eax:1	0	r9:1	-	0	0	168
 0x0060A010	1	eax:1	1	eax:1	0	-	-	0	0	249
 0x0060A3D0	1	after a call:1	0	-	0	-	-	0	0	15
 0x0060A410	1	after a call:1	1	-	0	rcx:2	-	0	0	431
@@ -20795,7 +20795,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006113C0	1	rax:1	0	-	0	rcx:1	-	0	0	27
 0x00611420	1	al:1	0	-	0	-	-	0	0	8
 0x00611440	0	tail:1	0	-	0	-	-	0	0	5
-0x00611460	1	xmm0:1	0	-	0	r8:1	-	0	0	31
+0x00611460	1	xmm0:1	0	-	0	r8:9	-	0	0	31
 0x006114E0	1	rax:1	0	-	0	rcx:1	-	0	0	27
 0x00611540	1	rax:1	0	-	0	rcx:1	-	0	0	27
 0x006115A0	1	rax:1	0	-	0	rcx:1	-	0	0	27
@@ -20978,7 +20978,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00615ED0	1	rax:1	8	-	0	rcx:35	-	0	0	49
 0x00616000	1	rax:1	1	-	0	rcx:19	-	0	0	23
 0x00616060	1	rax:1	5	-	0	rcx:5	-	0	0	20
-0x006160B0	1	rax:1	20	-	0	rcx:15	-	0	0	33
+0x006160B0	1	rax:1	20	-	0	rcx:16	-	0	0	33
 0x00616140	1	rax:1	2	-	0	rcx:6	-	0	0	21
 0x006161A0	1	rax:1	3	-	0	rcx:7	-	0	0	22
 0x00616210	1	rax:1	35	-	0	rcx:5	-	0	0	18
@@ -21091,7 +21091,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006188E0	2	after a call:1 al:1	0	-	0	rcx:19	-	0	0	37
 0x00618970	1	rax:1	21	rax:12	0	-	-	0	13	159
 0x00618CA0	1	rax:1	9	rax:6	0	-	-	0	13	158
-0x00618FD0	1	after a call:1	4	-	0	rcx:2	-	0	0	43
+0x00618FD0	1	after a call:1	4	-	0	rcx:3	-	0	0	43
 0x00619070	1	after a call:1	7	-	0	-	-	0	0	32
 0x006190E0	2	rax:2	1	rax:1	0	-	-	0	6	65
 0x006191F0	2	rax:2	1	rax:1	0	-	-	0	6	65
@@ -21139,7 +21139,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0061C080	5	eax:5	1	eax:1	0	-	-	0	0	52
 0x0061C150	8	eax:8	12	eax:12	0	-	-	0	0	24
 0x0061C1C0	5	eax:5	7	eax:7	0	-	-	0	1	30
-0x0061C250	1	rax:1	1	-	0	rcx:8	-	0	0	26
+0x0061C250	1	rax:1	1	-	0	rcx:9	-	0	0	26
 0x0061C2B0	1	after a call:1	1	-	0	-	-	0	10	147
 0x0061C540	1	none:1	2	-	0	-	rcx:global rdx:global	0	2	3
 0x0061C550	1	after a call:1	24	-	0	-	-	0	0	91
@@ -21196,7 +21196,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00620CB0	1	eax:1	1	eax:1	0	-	-	0	0	94
 0x00620E10	1	eax:1	1	eax:1	0	-	-	0	0	93
 0x00620F60	1	eax:1	9	eax:7	0	rcx:4	-	0	0	432
-0x006215A0	1	eax:1	2	-	0	rcx:9	-	0	0	416
+0x006215A0	1	eax:1	2	-	0	rcx:17	-	0	0	416
 0x00621C00	1	after a call:1	1	eax:1	0	rcx:4	-	0	0	154
 0x00621F00	1	al:1	0	-	0	rdx:2	-	0	0	20
 0x00621F40	1	al:1	0	-	0	rdx:2	-	0	0	20
@@ -21262,15 +21262,15 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00624730	3	eax:1 rax:2	4	rax:4	0	-	-	0	0	24
 0x00624780	1	after a call:1	0	-	0	r8:2	-	0	0	31
 0x006247F0	0	tail:1	0	-	0	-	-	0	0	10
-0x00624820	1	xmm0:1	0	-	0	r8:1	-	0	0	31
+0x00624820	1	xmm0:1	0	-	0	r8:9	-	0	0	31
 0x006248A0	1	eax:1	0	-	0	r8:4	-	0	0	16
 0x006248E0	1	xmm0:1	0	-	0	r8:3	-	0	0	14
 0x00624910	1	xmm0:1	0	-	0	r8:1	-	0	0	10
 0x00624930	1	xmm0:1	0	-	0	r8:2	-	0	0	12
 0x00624960	1	eax:1	4	eax:1	0	rdx:1 r8:1 r9:1	-	0	0	9
 0x00624980	1	after a call:1	1	eax:1	0	rcx:1	-	0	0	157
-0x00624C30	1	after a call:1	1	eax:1	0	rcx:13	-	0	0	193
-0x00624F70	1	after a call:1	1	eax:1	0	rcx:3	-	0	0	96
+0x00624C30	1	after a call:1	1	eax:1	0	rcx:14	-	0	0	193
+0x00624F70	1	after a call:1	1	eax:1	0	rcx:4	-	0	0	96
 0x006250C0	1	after a call:1	1	eax:1	0	rcx:2	-	0	0	91
 0x00625210	1	after a call:1	1	eax:1	0	-	-	0	0	116
 0x006253D0	1	after a call:1	2	eax:2	0	rcx:9	-	0	4	244
@@ -21285,7 +21285,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00626010	1	eax:1	1	rax:1	0	-	-	0	0	20
 0x00626060	3	eax:3	3	eax:3	0	r8:1	-	0	0	54
 0x00626120	1	eax:1	1	eax:1	0	r8:3	-	0	0	276
-0x006264F0	1	eax:1	1	eax:1	0	r8:3	-	0	0	329
+0x006264F0	1	eax:1	1	eax:1	0	r8:4	-	0	0	329
 0x00626990	3	eax:3	1	eax:1	0	r8:3	-	0	0	197
 0x00626C30	1	eax:1	2	-	0	-	-	0	0	54
 0x00626CE0	1	eax:1	1	-	0	-	-	0	0	54
@@ -21344,7 +21344,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00628B40	3	al:3	4	-	0	-	-	0	0	487
 0x00629540	1	eax:1	1	-	0	rcx:2	-	0	0	8
 0x00629560	1	eax:1	0	-	0	rcx:2	-	0	0	8
-0x00629580	0	tail:1	1	eax:1	0	rcx:4	-	0	0	40
+0x00629580	0	tail:1	1	eax:1	0	rcx:11	-	0	0	40
 0x00629620	1	after a call:1	2	-	0	-	-	0	0	22
 0x00629680	1	eax:1	1	-	0	rcx:2	-	0	0	5
 0x00629690	1	after a call:1	1	al:1	0	rcx:2	-	0	0	187
@@ -21378,8 +21378,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0062B1E0	1	eax:1	3	-	0	-	-	0	0	36
 0x0062B250	2	al:2	1	al:1	0	-	-	0	0	16
 0x0062B290	1	eax:1	1	-	0	rcx:7	-	0	0	54
-0x0062B340	1	eax:1	1	-	0	rcx:6	-	0	0	70
-0x0062B430	1	after a call:1	1	-	0	rcx:3	-	0	0	48
+0x0062B340	1	eax:1	1	-	0	rcx:7	-	0	0	70
+0x0062B430	1	after a call:1	1	-	0	rcx:4	-	0	0	48
 0x0062B4E0	1	after a call:1	1	-	0	rcx:4	-	0	0	55
 0x0062B5A0	1	after a call:1	1	-	0	rcx:10	-	0	0	120
 0x0062B7B0	1	eax:1	9	-	0	rcx:2	-	0	0	55
@@ -21393,9 +21393,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0062BF40	1	eax:1	8	-	0	rcx:1	-	0	0	132
 0x0062C100	1	eax:1	8	-	0	rcx:1	-	0	0	148
 0x0062C300	3	eax:3	3	eax:3	0	-	-	0	0	27
-0x0062C360	1	eax:1	16	eax:16	0	rcx:12	rcx:record	0	0	134
+0x0062C360	1	eax:1	16	eax:16	0	rcx:13	rcx:record	0	0	134
 0x0062C570	1	eax:1	1	eax:1	0	-	-	0	0	212
-0x0062C820	1	eax:1	1	eax:1	0	rcx:10	rcx:record	0	0	102
+0x0062C820	1	eax:1	1	eax:1	0	rcx:11	rcx:record	0	0	102
 0x0062C9A0	1	after a call:1	1	-	0	-	-	0	0	59
 0x0062CA70	1	after a call:1	1	-	0	-	-	0	0	59
 0x0062CB40	1	after a call:1	1	-	0	-	-	0	0	59
@@ -21767,7 +21767,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0063D330	1	after a call:1	0	-	0	-	-	0	0	44
 0x0063D3C0	0	tail:2	0	-	0	-	-	0	0	20
 0x0063D410	3	eax:3	1	-	0	rcx:6 rdx:1	rcx:record	0	0	94
-0x0063D550	0	tail:1	2	-	0	rcx:8	rcx:record	0	0	62
+0x0063D550	0	tail:1	2	-	0	rcx:18	rcx:record	0	0	62
 0x0063D640	1	rax:1	1	-	0	rcx:2 rdx:2	rcx:record rdx:record	0	0	33
 0x0063D6B0	1	rax:1	1	-	0	rdx:3	rdx:record	0	0	62
 0x0063D790	1	eax:1	0	-	0	rcx:5 rdx:2	rdx:record	0	0	79
@@ -22211,7 +22211,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00645520	1	rax:1	3	-	0	rcx:86	-	0	0	96
 0x006457E0	1	rax:1	3	-	0	rcx:18	-	0	0	28
 0x00645880	1	rax:1	0	-	0	-	-	0	0	8
-0x006458A0	1	rax:1	2	-	0	rcx:79	-	0	0	137
+0x006458A0	1	rax:1	2	-	0	rcx:82	-	0	0	137
 0x00645BC0	1	rax:1	2	-	0	rcx:44	-	0	0	54
 0x00645D20	1	rax:1	2	-	0	rcx:18	-	0	0	28
 0x00645DB0	1	rax:1	1	-	0	rcx:6	-	0	0	17
@@ -22219,7 +22219,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00645E50	1	rax:1	4	-	0	rcx:13	-	0	0	23
 0x00645EC0	1	rax:1	3	-	0	rcx:13	-	0	0	23
 0x00645F30	1	rax:1	1	-	0	rcx:24	-	0	0	34
-0x00646000	1	rax:1	3	-	0	rcx:39	-	0	0	69
+0x00646000	1	rax:1	3	-	0	rcx:52	-	0	0	69
 0x006461B0	1	rax:1	20	-	0	rcx:10	-	0	0	47
 0x00646250	1	rax:1	3	-	0	rcx:14	-	0	0	24
 0x006462C0	0	tail:1	0	-	0	rcx:1	-	0	0	3
@@ -22416,10 +22416,10 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00650D40	1	eax:1	2	eax:1	0	rcx:2	-	0	0	226
 0x006510B0	1	eax:1	1	-	0	rcx:9	-	0	0	293
 0x00651580	1	al:1	0	-	0	rdx:2	-	0	0	20
-0x006515C0	1	after a call:1	1	-	0	-	rdx:record	0	0	870
+0x006515C0	1	after a call:1	1	-	0	rdx:1	rdx:record	0	0	870
 0x006525F0	1	after a call:1	1	-	0	rcx:1 rdx:1	-	0	0	212
 0x00652940	1	eax:1	1	eax:1	0	rdx:1	-	0	0	86
-0x00652A90	1	eax:1	1	-	0	rcx:10	-	0	0	702
+0x00652A90	1	eax:1	1	-	0	rcx:32	-	0	0	702
 0x00653950	1	rax:1	0	-	0	-	-	0	3	24
 0x006539E0	1	rax:1	0	-	0	-	-	0	3	24
 0x00653A70	1	rax:1	0	-	0	-	-	0	3	24
@@ -22437,7 +22437,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00653CE0	2	eax:2	1	-	0	rdx:1	-	0	0	100
 0x00653E80	2	eax:2	1	eax:1	0	rcx:4	-	0	0	205
 0x00654160	0	tail:1	1	-	0	-	-	0	0	1
-0x00654170	1	eax:1	1	eax:1	0	rcx:1	-	0	0	203
+0x00654170	1	eax:1	1	eax:1	0	rcx:3	-	0	0	203
 0x00654470	2	eax:2	1	eax:1	0	rcx:2	-	0	0	114
 0x00654610	1	eax:1	1	eax:1	0	rcx:3	-	0	0	153
 0x00654830	1	eax:1	0	-	0	-	-	0	0	122
@@ -22785,9 +22785,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006627E0	1	rax:1	1	-	0	rcx:2	-	0	0	36
 0x00662890	1	rax:1	1	-	0	rcx:2	-	0	0	57
 0x00662940	1	rax:1	1	-	0	rcx:2	-	0	0	57
-0x006629F0	1	rax:1	6	-	0	rcx:8	-	0	0	24
+0x006629F0	1	rax:1	6	-	0	rcx:9	-	0	0	24
 0x00662A50	1	rax:1	2	-	0	rcx:7	-	0	0	11
-0x00662A80	1	rax:1	4	-	0	rcx:8	-	0	0	22
+0x00662A80	1	rax:1	4	-	0	rcx:9	-	0	0	22
 0x00662AD0	1	rax:1	1	-	0	rcx:9	-	0	0	39
 0x00662B60	1	rax:1	2	-	0	rcx:19	-	0	0	38
 0x00662C00	1	rax:1	28	-	0	rcx:3	rdx:record	0	0	5
@@ -22926,7 +22926,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00667700	0	tail:1	1	-	0	-	-	0	2	105
 0x00667920	0	tail:1	1	-	0	-	-	0	0	61
 0x00667A60	0	tail:1	1	-	0	-	-	0	0	105
-0x00667C80	1	rax:1	1	-	0	rcx:12	-	0	0	966
+0x00667C80	1	rax:1	1	-	0	rcx:38	-	0	0	966
 0x00668AE0	1	rax:1	11	rax:7	0	-	-	0	13	159
 0x00668E10	1	rax:1	17	rax:10	0	-	-	0	13	159
 0x00669140	1	rax:1	9	rax:6	0	-	-	0	13	158
@@ -22999,7 +22999,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0066EEF0	4	eax:3 rax:1	1	rax:1	0	-	-	0	6	75
 0x0066F020	4	eax:3 rax:1	1	rax:1	0	-	-	0	6	75
 0x0066F150	4	eax:3 rax:1	1	rax:1	0	-	-	0	6	75
-0x0066F280	1	rax:1	1	-	0	rcx:8	-	0	0	40
+0x0066F280	1	rax:1	1	-	0	rcx:15	-	0	0	40
 0x0066F330	1	after a call:1	1	-	0	rcx:1	-	0	0	64
 0x0066F410	1	after a call:1	1	-	0	rcx:1	-	0	0	64
 0x0066F4F0	3	eax:3	27	-	0	rcx:1	rcx:global	0	1	40
@@ -23086,7 +23086,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00671670	1	al:1	1	al:1	0	-	-	0	0	8
 0x00671690	1	after a call:1	12	eax:2	0	rcx:2	-	0	0	17
 0x006716D0	1	eax:1	0	-	0	-	-	0	0	85
-0x006718B0	1	eax:1	1	-	0	r9:10	-	0	0	164
+0x006718B0	1	eax:1	1	-	0	r9:15	-	0	0	164
 0x00671B10	1	eax:1	26	al:26	0	-	-	0	0	3
 0x00671B20	1	eax:1	7	al:7	0	-	-	0	0	3
 0x00671B30	1	after a call:1	9	eax:9	0	r8:2	-	0	0	162
@@ -23135,8 +23135,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00672E80	0	tail:1	0	-	0	-	-	0	0	7
 0x00672EA0	0	tail:1	0	-	0	-	-	0	0	7
 0x00672EC0	2	eax:2	1	-	0	rcx:2	rdx:record	0	0	35
-0x00672F30	2	eax:2	1	-	0	rcx:9	rcx:record	0	0	76
-0x00673030	2	eax:2	1	-	0	rcx:9	rcx:record	0	0	76
+0x00672F30	2	eax:2	1	-	0	rcx:10	rcx:record	0	0	76
+0x00673030	2	eax:2	1	-	0	rcx:10	rcx:record	0	0	76
 0x00673130	1	eax:1	0	-	0	rcx:2	rdx:record	0	0	29
 0x00673190	1	eax:1	0	-	0	-	-	0	0	8
 0x006731B0	1	eax:1	0	-	0	-	-	0	0	5
@@ -23160,7 +23160,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00673730	2	al:2	0	-	0	-	-	0	0	24
 0x00673780	1	eax:1	4	-	0	-	-	0	0	31
 0x006737F0	1	eax:1	6	-	0	-	-	0	0	31
-0x00673860	1	after a call:1	5	-	0	rcx:11	-	0	0	107
+0x00673860	1	after a call:1	5	-	0	rcx:12	-	0	0	107
 0x006739A0	2	eax:2	0	-	0	-	-	0	0	602
 0x00674230	2	eax:2	18	-	0	rcx:1	-	0	0	144
 0x00674420	2	eax:2	9	-	0	rcx:1	-	0	0	144
@@ -23523,7 +23523,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00682A10	2	eax:1 rax:1	2	rax:2	0	-	-	0	0	42
 0x00682AA0	4	eax:4	2	-	0	-	-	0	0	171
 0x00682D20	0	tail:1	5	-	0	-	r8:record rdx:record	0	0	28
-0x00682D90	1	after a call:1	3	-	0	rcx:2	-	0	0	47
+0x00682D90	1	after a call:1	3	-	0	rcx:4	-	0	0	47
 0x00682E30	1	eax:1	0	-	0	-	-	0	0	79
 0x00682F40	2	rax:2	1	rax:1	0	-	-	0	6	55
 0x00683040	2	rax:2	1	rax:1	0	-	-	0	6	62
@@ -24138,14 +24138,14 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00691F80	1	after a call:1	0	-	0	-	-	0	0	6
 0x00691FA0	1	after a call:1	0	-	0	-	-	0	0	6
 0x00691FC0	1	rax:1	0	-	0	rcx:26	-	0	0	54
-0x00692080	1	rax:1	0	-	0	rcx:46	-	0	0	142
-0x00692290	1	rax:1	1	-	0	rcx:62	-	0	0	149
+0x00692080	1	rax:1	0	-	0	rcx:63	-	0	0	142
+0x00692290	1	rax:1	1	-	0	rcx:64	-	0	0	149
 0x00692540	1	rax:1	0	-	0	rcx:20	-	0	0	51
 0x00692660	1	xmm0:1	0	-	0	rcx:14	-	0	0	57
 0x00692740	1	rax:1	0	-	0	rcx:25	-	0	0	52
 0x00692800	1	rax:1	0	-	0	rcx:26	-	0	0	54
-0x006928B0	1	rax:1	2	-	0	rcx:46	-	0	0	121
-0x00692AC0	1	rax:1	0	-	0	rcx:31	-	0	0	249
+0x006928B0	1	rax:1	2	-	0	rcx:48	-	0	0	121
+0x00692AC0	1	rax:1	0	-	0	rcx:32	-	0	0	249
 0x00692E60	1	rax:1	0	-	0	-	-	0	0	25
 0x00692EC0	1	rax:1	0	-	0	-	-	0	0	25
 0x00692F20	1	rax:1	0	-	0	rcx:1	-	0	0	27
@@ -24322,7 +24322,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006A0A50	1	after a call:1	0	-	0	-	-	0	0	44
 0x006A0B50	0	tail:1	0	-	0	-	-	0	0	1
 0x006A0B60	1	tail:1 xmm0:1	0	-	0	-	-	0	0	25
-0x006A0BF0	1	xmm0:1	0	-	0	rdx:3	-	0	0	130
+0x006A0BF0	1	xmm0:1	0	-	0	rdx:7	-	0	0	130
 0x006A0E00	1	eax:1	0	-	0	-	-	0	0	2
 0x006A0E10	1	rax:1	3	rax:3	0	rdx:16	-	0	0	61
 0x006A0EE0	2	eax:2	0	-	0	-	-	0	0	24
@@ -24624,7 +24624,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006AB600	1	after a call:1	1	rax:1	0	-	-	0	0	33
 0x006AB680	1	rax:1	1	-	0	rcx:2	-	0	0	36
 0x006AB730	0	tail:1	0	-	0	rcx:1	-	0	0	3
-0x006AB740	1	rax:1	1	-	0	rcx:5	rcx:record	0	0	47
+0x006AB740	1	rax:1	1	-	0	rcx:6	rcx:record	0	0	47
 0x006AB7E0	0	tail:1	1	-	0	-	-	0	42	330
 0x006ABEC0	1	eax:1 tail:1	0	-	0	-	-	0	0	38
 0x006ABF40	2	rax:2	0	-	0	-	-	0	0	26
@@ -25025,7 +25025,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006BAA40	1	rax:1	0	-	0	rcx:1	-	0	0	36
 0x006BAAD0	1	after a call:1	0	-	0	rcx:1 rdx:1	rdx:record	0	0	28
 0x006BAB40	1	after a call:1	0	-	0	rcx:9	-	0	0	160
-0x006BADF0	1	after a call:1	0	-	0	rcx:5	-	0	0	51
+0x006BADF0	1	after a call:1	0	-	0	rcx:4	-	0	0	51
 0x006BAED0	1	after a call:1	2	-	0	rcx:7	-	0	0	76
 0x006BB000	2	eax:2	0	-	0	rcx:1 rdx:1	rdx:record	0	0	30
 0x006BB070	0	tail:1	0	-	0	-	-	0	0	15
@@ -25225,7 +25225,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006C20A0	4	eax:3 rax:1	1	rax:1	0	-	-	0	6	75
 0x006C21D0	4	eax:3 rax:1	1	rax:1	0	-	-	0	6	75
 0x006C2300	2	eax:1 rax:1	1	rax:1	0	-	-	0	0	8
-0x006C2320	1	rax:1	1	-	0	rcx:2	-	0	0	21
+0x006C2320	1	rax:1	1	-	0	rcx:5	-	0	0	21
 0x006C2380	3	eax:3	4	eax:4	0	rcx:1	rcx:global	0	1	40
 0x006C2410	1	eax:1	0	-	0	rcx:1	-	0	0	33
 0x006C2480	1	al:1	0	-	0	rdx:2	-	0	0	20
@@ -25314,7 +25314,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006C49D0	0	tail:1	0	-	0	-	-	0	0	2
 0x006C49E0	0	tail:1	0	-	0	-	-	0	0	5
 0x006C4A00	1	rax:1	0	-	0	rcx:1	-	0	0	27
-0x006C4A60	1	al:1	0	-	0	rdx:6	-	0	0	20
+0x006C4A60	1	al:1	0	-	0	rdx:8	-	0	0	20
 0x006C4AC0	0	tail:1	0	-	0	r8:3	-	0	0	22
 0x006C4B10	1	rax:1	0	-	0	rcx:1	-	0	0	27
 0x006C4B70	1	al:1	0	-	0	rdx:2	-	0	0	27
@@ -25334,7 +25334,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006C4F70	1	rax:1	1	-	0	rcx:2	-	0	0	36
 0x006C5020	1	rax:1	2	-	0	rcx:2	-	0	0	55
 0x006C50D0	1	rax:1	1	-	0	rcx:2	-	0	0	57
-0x006C5180	1	rax:1	1	-	0	rcx:14	-	0	0	24
+0x006C5180	1	rax:1	1	-	0	rcx:15	-	0	0	24
 0x006C5200	1	eax:1	2	-	0	rcx:2	-	0	0	43
 0x006C5290	0	tail:1	0	-	0	rcx:1	-	0	0	3
 0x006C52A0	0	tail:1	0	-	0	rcx:1	-	0	0	3
@@ -25371,7 +25371,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006C6FA0	4	eax:3 rax:1	1	rax:1	0	-	-	0	6	80
 0x006C70E0	4	eax:3 rax:1	3	rax:3	0	-	-	0	6	75
 0x006C7210	4	eax:3 rax:1	1	rax:1	0	-	-	0	6	75
-0x006C7340	1	rax:1	1	-	0	rcx:3	-	0	0	30
+0x006C7340	1	rax:1	1	-	0	rcx:8	-	0	0	30
 0x006C73C0	2	eax:1 rax:1	2	rax:2	0	-	-	0	0	43
 0x006C7450	2	eax:1 rax:1	1	rax:1	0	-	-	0	0	53
 0x006C7500	3	eax:3	0	-	0	-	-	0	0	35
@@ -25398,7 +25398,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006C7B90	2	after a call:1 rax:1	0	-	0	rcx:1	-	0	0	59
 0x006C7C60	2	after a call:2	4	-	0	rcx:2	rdx:record	0	0	52
 0x006C7D00	2	eax:2	2	-	0	rcx:2	rcx:record	0	0	60
-0x006C7DC0	2	eax:2	1	-	0	rcx:2	rcx:record	0	0	62
+0x006C7DC0	2	eax:2	1	-	0	rcx:3	rcx:record	0	0	62
 0x006C7E80	1	eax:1	0	-	0	-	-	0	0	8
 0x006C7EA0	1	eax:1	0	-	0	-	-	0	0	34
 0x006C7F20	2	eax:2	0	-	0	-	-	0	0	19
@@ -25454,7 +25454,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006CAC30	1	none:1	0	-	0	rcx:2	-	0	0	3
 0x006CAC40	1	eax:1	0	-	0	rcx:2	-	0	0	18
 0x006CAC90	0	tail:1	0	-	0	-	-	0	0	2
-0x006CACA0	1	xmm0:1	1	-	0	rcx:1	-	0	0	34
+0x006CACA0	1	xmm0:1	1	-	0	rcx:9	-	0	0	34
 0x006CAD30	1	eax:1	0	-	0	rcx:2	r8:record rdx:record	0	0	4
 0x006CAD50	1	al:1	0	-	0	rcx:6	-	0	0	12
 0x006CAD90	1	eax:1	0	-	0	rcx:2	-	0	0	4
@@ -25573,7 +25573,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006CDFF0	1	rax:1	1	-	0	rcx:2	-	0	0	33
 0x006CE090	0	tail:1	0	-	0	rcx:1	-	0	0	3
 0x006CE0A0	1	after a call:1	0	-	0	-	-	0	0	13
-0x006CE0D0	1	rax:1	0	-	0	rcx:5	-	0	0	52
+0x006CE0D0	1	rax:1	0	-	0	rcx:9	-	0	0	52
 0x006CE190	0	tail:1	0	-	0	-	-	0	0	80
 0x006CE340	2	rax:2	1	rax:1	0	-	-	0	6	55
 0x006CE440	4	eax:3 rax:1	1	rax:1	0	-	-	0	6	75
@@ -25792,8 +25792,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006D5A50	0	tail:1	13	eax:13	0	-	-	0	0	1
 0x006D5A60	3	eax:3	0	-	0	rcx:1	rcx:global	0	1	40
 0x006D5AF0	1	eax:1	0	-	0	rcx:1	-	0	0	33
-0x006D5B60	2	eax:2	0	-	0	rcx:1	-	0	0	98
-0x006D5CC0	2	eax:2	0	-	0	rcx:1	-	0	0	87
+0x006D5B60	2	eax:2	0	-	0	rcx:16	-	0	0	98
+0x006D5CC0	2	eax:2	0	-	0	rcx:16	-	0	0	87
 0x006D5DF0	1	xmm0:1	0	-	0	-	-	0	0	327
 0x006D63D0	1	xmm0:1	0	-	0	-	-	0	0	380
 0x006D6AC0	1	xmm0:1	0	-	0	-	-	0	0	271
@@ -25824,7 +25824,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006D8EF0	0	tail:1	1	-	0	-	-	0	2	41
 0x006D8FD0	2	rax:2	1	rax:1	0	-	-	0	6	55
 0x006D90D0	4	eax:3 rax:1	1	rax:1	0	-	-	0	6	75
-0x006D9200	3	eax:3	0	-	0	rcx:3	-	0	0	207
+0x006D9200	3	eax:3	0	-	0	rcx:4	-	0	0	207
 0x006D94E0	1	rax:1	2	rax:2	0	-	-	0	1	37
 0x006D95A0	1	rax:1	0	-	0	-	-	0	0	25
 0x006D9600	1	rax:1	0	-	0	rcx:1	-	0	0	36
@@ -26437,7 +26437,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006E5700	1	rax:1	7	-	0	rcx:12	-	0	0	50
 0x006E57D0	1	after a call:1	1	-	0	-	-	0	0	56
 0x006E58E0	1	rax:1	0	-	0	rcx:2	-	0	0	76
-0x006E5A20	1	after a call:1	2	-	1	rcx:1	r8:record r9:record rdx:record	0	0	3655
+0x006E5A20	1	after a call:1	2	-	1	rcx:8 r8:1 r9:1	r8:record r9:record rdx:record	0	0	3655
 0x006E9850	1	after a call:1	0	-	0	-	-	0	0	137
 0x006E9A90	1	xmm0:1	2	-	0	r8:1	-	0	0	94
 0x006E9C20	1	after a call:1	3	eax:2	0	-	-	0	0	243
@@ -26446,7 +26446,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006EA3D0	1	xmm0:1	2	-	0	r8:1	-	0	0	95
 0x006EA580	1	rax:1	4	-	0	-	-	0	0	127
 0x006EA760	1	rax:1	1	-	0	-	-	0	0	20
-0x006EA7B0	1	xmm0:1	2	-	0	r9:9	-	0	0	140
+0x006EA7B0	1	xmm0:1	2	-	0	r9:14	-	0	0	140
 0x006EA9F0	1	xmm0:1	1	-	0	r8:9 r9:9	-	0	0	112
 0x006EAC30	1	rax:1	1	-	0	r8:25 r9:25	-	0	0	250
 0x006EB1D0	1	xmm0:1	1	-	0	r8:28 r9:28	-	0	0	409
@@ -26466,13 +26466,13 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006ECFA0	1	xmm0:1	4	-	0	rdx:2 r8:2	-	0	0	98
 0x006ED170	1	after a call:1	4	-	0	rdx:4 r8:4	-	0	0	173
 0x006ED4A0	1	xmm0:1	4	-	0	rdx:6 r8:6	-	0	0	217
-0x006ED8B0	1	after a call:1	4	-	0	rdx:4	-	0	0	305
-0x006EDDB0	1	after a call:1	2	-	0	rdx:7	-	0	0	371
+0x006ED8B0	1	after a call:1	4	-	0	rdx:5	-	0	0	305
+0x006EDDB0	1	after a call:1	2	-	0	rdx:8	-	0	0	371
 0x006EE370	1	after a call:1	0	-	0	rdx:9 r8:9	-	0	0	189
 0x006EE6E0	1	xmm0:1	4	-	0	rdx:3 r8:3	-	0	0	88
 0x006EE880	1	after a call:1	4	-	0	rdx:7 r8:7	-	0	0	154
-0x006EEB50	1	after a call:1	4	-	0	rdx:7	-	0	0	327
-0x006EF030	1	after a call:1	4	-	0	rdx:4	-	0	0	269
+0x006EEB50	1	after a call:1	4	-	0	rdx:8	-	0	0	327
+0x006EF030	1	after a call:1	4	-	0	rdx:5	-	0	0	269
 0x006EF480	1	eax:1	4	eax:3	0	rdx:1	-	0	0	105
 0x006EF670	1	xmm0:1	0	-	0	-	-	0	0	7
 0x006EF6A0	4	eax:3 xmm0:1	1	-	0	r9:17	-	0	0	192
@@ -26480,7 +26480,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006F0070	1	after a call:1	2	rax:2	0	rcx:4	-	0	0	161
 0x006F0310	1	after a call:1	2	-	0	rcx:5	-	0	0	90
 0x006F04D0	1	rax:1	2	rax:1	0	rcx:2	-	0	0	178
-0x006F0800	1	after a call:1	29	rax:1	0	-	-	0	0	331
+0x006F0800	1	after a call:1	29	rax:1	0	rcx:16	-	0	0	331
 0x006F0D60	1	xmm0:1	11	-	0	rcx:14	-	0	0	92
 0x006F0EF0	1	rax:1	46	-	0	rcx:3	-	0	0	48
 0x006F0FA0	1	xmm0:1	1	-	0	rcx:4	-	0	0	55
@@ -26559,7 +26559,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006FC160	1	eax:1	1	-	0	rcx:4	-	0	1	38
 0x006FC200	1	eax:1	1	eax:1	0	rcx:1	-	0	0	30
 0x006FC280	1	after a call:1	1	eax:1	0	-	-	0	0	58
-0x006FC370	3	eax:3	1	-	0	rcx:3	-	0	0	219
+0x006FC370	3	eax:3	1	-	0	rcx:14	-	0	0	219
 0x006FC760	1	xmm0:1	46	-	0	rcx:12	-	0	4	503
 0x006FD070	4	eax:4	2	eax:2	0	rcx:1	-	0	0	45
 0x006FD110	1	eax:1	6	eax:2	0	rcx:1	-	0	0	198
@@ -26592,7 +26592,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006FE5E0	1	al:1 tail:1	0	-	0	-	-	0	0	9
 0x006FE620	1	xmm0:1	2	-	0	rdx:2	-	0	0	77
 0x006FE7A0	2	xmm0:2	1	-	1	-	-	0	0	19
-0x006FE7F0	1	eax:1	4	-	0	r9:1	-	0	8	250
+0x006FE7F0	1	eax:1	4	-	0	rdx:1 r8:1 r9:1	-	0	8	250
 0x006FECC0	1	xmm0:1	1	-	1	-	-	0	0	88
 0x006FEE80	1	xmm0:1	0	-	0	-	-	0	0	10
 0x006FEEC0	1	xmm0:1	0	-	0	-	-	0	0	8
@@ -26606,7 +26606,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x006FF050	1	after a call:1	1	-	0	-	-	0	1	299
 0x006FF5D0	1	rax:1	3	rax:3	0	rcx:66	-	0	0	113
 0x006FF840	0	tail:1	3	-	0	-	-	0	0	40
-0x006FF900	1	after a call:1	2	eax:2	0	rcx:241	-	0	6	5030
+0x006FF900	1	after a call:1	2	eax:2	0	rcx:243	-	0	6	5030
 0x00705520	1	eax:1	10	eax:3	0	rcx:44	-	0	26	1118
 0x00706640	0	tail:1	1	eax:1	0	-	-	0	0	2
 0x00706650	1	al:1	1	al:1	0	-	-	0	0	3
@@ -26641,7 +26641,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00707560	2	eax:2	2	-	0	rcx:4	-	0	0	30
 0x00707600	1	eax:1	0	-	0	rcx:1	-	0	0	3
 0x00707610	2	eax:1 xmm0:1	0	-	0	rcx:6	-	0	0	17
-0x00707670	2	eax:1 rax:1	0	-	0	-	-	0	0	53
+0x00707670	2	eax:1 rax:1	0	-	0	rdx:18	-	0	0	53
 0x00707740	1	rax:1	0	-	0	rdx:18	-	0	0	41
 0x007077D0	3	eax:3	0	-	0	rcx:1	-	0	0	15
 0x00707810	2	eax:2	0	-	0	rcx:1	-	0	0	9
@@ -26896,7 +26896,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0070FCA0	1	eax:1	2	-	0	rcx:1	-	0	0	62
 0x0070FE00	1	after a call:1	0	-	0	-	-	0	0	11
 0x0070FE50	1	eax:1	0	-	0	rcx:1	-	0	0	39
-0x0070FF10	2	eax:2	1	-	0	rcx:3	-	0	0	42
+0x0070FF10	2	eax:2	1	-	0	rcx:11	-	0	0	42
 0x00710000	1	eax:1	0	-	0	-	-	0	0	14
 0x00710050	1	eax:1	0	-	0	r8:4	-	0	0	12
 0x007100A0	1	rax:1	1	-	0	rdx:4	-	0	0	12
@@ -27007,7 +27007,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007124B0	2	al:2	7	al:7	0	-	-	0	0	70
 0x007125B0	1	rax:1	2	-	0	rcx:4	-	0	4	193
 0x00712910	2	rax:1 xmm0:1	1	rax:1	0	rcx:3	-	0	1	129
-0x00712B40	1	rax:1	3	rax:3	0	rcx:7	-	0	0	162
+0x00712B40	1	rax:1	3	rax:3	0	rcx:8	-	0	0	162
 0x00712E60	1	after a call:1	1	rax:1	0	-	-	0	0	17
 0x00712EA0	1	after a call:1	1	rax:1	0	-	-	0	0	17
 0x00712EE0	1	after a call:1	1	rax:1	0	-	-	0	0	17
@@ -27046,7 +27046,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007144B0	1	after a call:1	1	eax:1	0	-	-	0	0	23
 0x00714530	1	eax:1	1	-	0	-	-	0	0	13
 0x00714560	2	eax:2	82	-	0	-	-	0	3	28
-0x007145E0	1	rax:1	3	-	0	rcx:7	-	0	0	25
+0x007145E0	1	rax:1	3	-	0	rcx:8	-	0	0	25
 0x00714650	1	xmm0:1	1	-	0	rcx:5	-	0	0	28
 0x007146E0	1	eax:1	1	-	0	rcx:1 rdx:1	rcx:record rdx:record	0	0	20
 0x00714740	1	after a call:1	1	rax:1	0	-	-	0	0	22
@@ -27070,7 +27070,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00715360	1	rax:1	21	rax:1	0	rcx:2	-	0	0	21
 0x007153B0	1	after a call:1	35	-	0	rcx:2	-	0	0	121
 0x00715580	1	rax:1	0	-	0	rcx:1	-	0	0	25
-0x007155E0	1	after a call:1	1	rax:1	0	-	-	0	0	58
+0x007155E0	1	after a call:1	1	rax:1	0	rcx:1	-	0	0	58
 0x007156C0	2	rax:2	2	-	0	rcx:3	-	0	0	59
 0x007157A0	2	rax:2	101	rax:7	0	rcx:3	-	0	0	72
 0x007158B0	1	rax:1	7	-	0	rcx:3	-	0	0	91
@@ -27083,12 +27083,12 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00715D80	1	rax:1	0	-	0	rcx:1	-	0	0	181
 0x00716020	1	rax:1	2	-	0	-	-	0	0	30
 0x00716090	1	rax:1	0	-	0	-	-	0	0	30
-0x00716100	1	after a call:1	0	-	0	-	-	0	0	63
-0x00716200	1	after a call:1	0	-	0	-	-	0	0	52
+0x00716100	1	after a call:1	0	-	0	rcx:2	-	0	0	63
+0x00716200	1	after a call:1	0	-	0	rcx:1	-	0	0	52
 0x007162D0	2	rax:2	1	-	0	rcx:2	-	0	0	59
 0x007163B0	1	rax:1	0	-	0	-	-	0	0	21
 0x00716410	1	after a call:1	11	rax:2	0	-	-	0	0	259
-0x007167A0	1	rax:1	0	-	0	-	-	0	0	474
+0x007167A0	1	rax:1	0	-	0	rcx:1 rdx:3	-	0	0	474
 0x00716E30	2	rax:2	14	-	0	rcx:2	-	0	0	63
 0x00716F10	2	rax:2	4	rax:1	0	-	-	0	0	38
 0x00716FA0	0	tail:2	0	-	0	-	-	0	0	7
@@ -27202,20 +27202,20 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0071BBA0	1	eax:1	1	eax:1	0	-	-	0	0	48
 0x0071BC30	3	eax:3	0	-	0	-	-	0	0	172
 0x0071BEC0	1	eax:1	0	-	0	-	-	0	0	50
-0x0071BF50	1	eax:1	1	al:1	0	-	-	0	0	360
+0x0071BF50	1	eax:1	1	al:1	0	rdx:1 r8:1 r9:1	-	0	0	360
 0x0071C550	1	eax:1	5	-	0	rdx:1 r8:1	-	0	0	96
 0x0071C6B0	1	none:1 tail:1	0	-	0	-	-	0	0	7
 0x0071C6D0	0	tail:1	7	-	0	rdx:1 r8:1 r9:1	-	0	0	272
 0x0071CB30	1	al:1	0	-	0	-	-	0	0	8
 0x0071CB50	1	eax:1	0	-	0	-	-	0	0	6
 0x0071CB70	1	none:1	0	-	0	rdx:1	-	0	0	4
-0x0071CB80	1	rax:1	1	-	0	rcx:8	-	0	0	41
+0x0071CB80	1	rax:1	1	-	0	rcx:9	-	0	0	41
 0x0071CC30	2	rax:2	2	-	0	rcx:6	-	0	0	42
 0x0071CCE0	1	eax:1	1	eax:1	0	-	-	0	0	2
 0x0071CCF0	1	eax:1	0	-	0	rdx:1 r8:1 r9:1	-	0	0	7
 0x0071CD10	1	after a call:1	1	eax:1	0	rcx:4	-	0	0	52
 0x0071CE10	1	after a call:1	1	eax:1	0	-	-	0	0	224
-0x0071D170	1	after a call:1	1	eax:1	0	-	-	0	0	521
+0x0071D170	1	after a call:1	1	eax:1	0	rcx:1 rdx:6	-	0	0	521
 0x0071D9E0	1	after a call:1	1	eax:1	0	rcx:1	-	0	0	468
 0x0071E290	1	eax:1	0	-	0	r8:1	-	0	0	13
 0x0071E2C0	1	eax:1	3	-	0	rdx:1	-	0	0	33
@@ -27263,7 +27263,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00720160	1	eax:1	1	-	0	-	-	0	0	47
 0x00720220	1	eax:1	2	-	0	rcx:20	-	0	0	24
 0x007202B0	1	eax:1	0	-	0	rcx:13	-	0	0	17
-0x00720320	1	eax:1	1	eax:1	0	rcx:14	-	0	0	605
+0x00720320	1	eax:1	1	eax:1	0	rcx:15	-	0	0	605
 0x00720C70	1	after a call:1	2	rax:2	0	-	-	0	0	49
 0x00720D40	1	eax:1	0	-	0	-	-	0	0	26
 0x00720DB0	1	eax:1	4	eax:4	0	-	-	0	0	73
@@ -27277,7 +27277,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00721410	1	eax:1	0	-	0	-	-	0	0	7
 0x00721430	0	tail:1	1	-	0	rcx:4	-	0	0	24
 0x007214A0	2	eax:2	0	-	0	-	rdx:global	0	15	64
-0x007215C0	2	eax:2	0	-	0	rcx:20	r8:record rdx:global	0	15	315
+0x007215C0	2	eax:2	0	-	0	rcx:21	r8:record rdx:global	0	15	315
 0x00721B10	1	after a call:1	0	-	0	rcx:13	-	0	29	306
 0x00722030	1	eax:1	0	-	0	-	-	0	0	13
 0x00722060	1	eax:1	0	-	0	rcx:1	-	0	0	45
@@ -27305,7 +27305,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00723CA0	1	after a call:1	1	eax:1	0	-	-	0	0	171
 0x00723FB0	3	after a call:3	1	eax:1	0	-	-	0	0	115
 0x00724170	1	eax:1	1	-	0	-	-	0	0	32
-0x007241E0	1	eax:1	1	-	0	rcx:5	-	0	0	62
+0x007241E0	1	eax:1	1	-	0	rcx:6	-	0	0	62
 0x007242C0	1	eax:1	0	-	0	-	-	0	0	2
 0x007242D0	2	eax:2	0	-	0	rdx:1	-	0	0	42
 0x00724370	2	eax:2	0	-	0	rdx:1	-	0	0	33
@@ -27414,7 +27414,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00727150	1	xmm0:1	0	-	0	rcx:1	-	0	0	5
 0x00727170	1	eax:1	6	eax:1	0	-	-	0	0	22
 0x007271C0	1	eax:1	20	-	0	-	-	0	0	19
-0x00727200	1	rax:1	9	-	0	rcx:3	-	0	0	24
+0x00727200	1	rax:1	9	-	0	rcx:4	-	0	0	24
 0x00727270	1	rax:1	4	-	0	rcx:1	-	0	0	24
 0x007272D0	1	eax:1	1	-	0	rcx:2	-	0	0	47
 0x00727390	1	eax:1	1	eax:1	0	-	-	0	0	2
@@ -27472,7 +27472,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0072A190	1	after a call:1	1	-	0	-	-	0	0	62
 0x0072A2B0	1	eax:1	0	-	0	rcx:7	-	0	0	21
 0x0072A310	1	eax:1	0	-	0	-	-	0	0	2
-0x0072A320	1	after a call:1	1	eax:1	0	rcx:254	-	0	0	2965
+0x0072A320	1	after a call:1	1	eax:1	0	rcx:258	-	0	0	2965
 0x0072D820	3	eax:3	1	eax:1	0	-	-	0	0	95
 0x0072D9C0	1	eax:1	1	-	0	rcx:7	-	0	0	64
 0x0072DAC0	1	eax:1	5	eax:2	0	rdx:1	-	0	23	106
@@ -27510,7 +27510,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0072F980	1	eax:1	0	-	0	-	-	0	0	153
 0x0072FC20	1	after a call:1	5	-	0	-	-	0	0	516
 0x00730700	0	tail:1	1	-	0	rcx:2	-	0	0	39
-0x007307A0	1	after a call:1	0	-	0	rcx:3	-	0	0	1089
+0x007307A0	1	after a call:1	0	-	0	rcx:9	-	0	0	1089
 0x00731AD0	0	tail:1	0	-	0	-	-	0	0	9
 0x00731B00	0	tail:1	3	-	0	rcx:18	rdx:record	0	0	117
 0x00731D00	1	eax:1	0	-	0	-	-	0	0	8
@@ -27518,7 +27518,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00731DB0	0	-	42	-	0	-	-	0	0	49
 0x00731E80	0	tail:1	12	-	0	-	-	0	0	1
 0x00731E90	1	none:1	2	-	0	-	-	0	0	1
-0x00731EA0	1	eax:1	0	-	0	-	-	0	0	886
+0x00731EA0	1	eax:1	0	-	0	r9:1	-	0	0	886
 0x00732D80	1	after a call:1	43	eax:11	0	rcx:1	-	0	0	185
 0x007330B0	1	after a call:1	14	eax:6	0	rcx:1	-	0	0	211
 0x00733470	1	after a call:1	6	eax:4	0	rcx:1	-	0	0	233
@@ -27695,7 +27695,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0075BFC0	2	eax:2	19	-	0	-	-	0	0	32
 0x0075C040	0	tail:1	0	-	0	rcx:1	-	0	0	12
 0x0075C080	1	eax:1	0	-	0	rcx:8	-	0	4	698
-0x0075CAD0	0	tail:1	0	-	0	rcx:5	-	0	0	91
+0x0075CAD0	0	tail:1	0	-	0	rcx:6	-	0	0	91
 0x0075CC10	2	eax:2	0	-	0	-	-	0	0	18
 0x0075CC50	1	eax:1	0	-	0	rcx:5	-	0	0	82
 0x0075CD90	2	eax:2	1	eax:1	0	rcx:1	-	0	0	70
@@ -27721,7 +27721,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0075E1B0	1	rax:1	2	rax:2	0	rcx:3	-	0	0	33
 0x0075E230	1	eax:1	0	-	0	-	-	0	0	44
 0x0075E2D0	1	after a call:1	7	-	0	-	-	0	0	16
-0x0075E330	1	eax:1	4	-	0	rcx:1	-	0	0	212
+0x0075E330	1	eax:1	4	-	0	rcx:1 r8:1	-	0	0	212
 0x0075E690	2	eax:2	8	-	0	rcx:1	-	0	0	91
 0x0075E7C0	1	eax:1	3	-	0	rcx:1	-	0	0	74
 0x0075E8D0	1	rax:1	1	-	0	rcx:1	rdx:record	0	0	58
@@ -27781,7 +27781,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007606E0	1	none:1	0	-	0	rcx:1	-	0	0	2
 0x00760700	1	after a call:1	1	eax:1	0	rcx:74	-	0	0	1506
 0x007621F0	2	eax:2	1	eax:1	0	-	-	0	0	324
-0x00762750	1	eax:1	1	-	0	rcx:1	-	0	0	384
+0x00762750	1	eax:1	1	-	0	rcx:1	r8:record	0	0	384
 0x00762DE0	1	eax:1	1	eax:1	0	-	-	0	0	149
 0x00763050	1	eax:1	1	eax:1	0	rcx:1	-	0	0	421
 0x00763890	1	after a call:1	1	eax:1	0	-	rcx:record	0	4	339
@@ -27899,7 +27899,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0076C330	1	after a call:1	1	-	0	rcx:5	-	0	0	338
 0x0076C980	1	eax:1	2	-	0	-	-	0	0	133
 0x0076CC70	1	after a call:1	1	eax:1	0	rcx:45	-	0	10	2227
-0x0076F400	1	after a call:1	1	eax:1	0	-	-	0	0	1481
+0x0076F400	1	after a call:1	1	eax:1	0	rcx:14	-	0	0	1481
 0x00770D90	1	eax:1	2	-	0	-	-	0	0	513
 0x00771600	1	eax:1	1	eax:1	0	-	-	0	0	215
 0x00771920	2	xmm0:2	0	-	0	-	-	0	0	7
@@ -27958,7 +27958,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0077DE90	2	eax:2	0	-	0	-	-	0	0	21
 0x0077DED0	0	tail:1	0	-	0	-	-	0	0	86
 0x0077E020	2	eax:2	0	-	0	-	-	0	0	36
-0x0077E0B0	1	eax:1	0	-	0	rcx:40	-	0	0	719
+0x0077E0B0	1	eax:1	0	-	0	rcx:41	-	0	0	719
 0x0077ECA0	0	tail:1	2	-	0	-	-	0	0	13
 0x0077ECE0	1	eax:1	1	eax:1	0	-	-	0	0	94
 0x0077EE80	0	tail:1	0	-	0	-	-	0	0	5
@@ -28008,14 +28008,14 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00781180	0	tail:1	2	eax:2	0	-	-	0	0	2
 0x00781190	1	eax:1	2	-	0	rcx:5	-	0	0	38
 0x00781240	1	eax:1	2	-	0	rcx:13	-	0	0	320
-0x00781830	1	eax:1	2	eax:2	0	rcx:11	-	0	0	46
+0x00781830	1	eax:1	2	eax:2	0	rcx:14	-	0	0	46
 0x00781920	1	xmm0:1	2	-	2	-	-	0	0	2
 0x00781930	1	xmm0:1	1	-	0	-	-	0	0	2
 0x00781940	1	rax:1	0	-	0	-	-	0	0	2
 0x00781950	1	xmm0:1	1	-	1	-	-	0	0	10
 0x00781990	1	eax:1	1	-	0	rcx:1	-	0	0	6
 0x007819B0	0	tail:1	0	-	0	rcx:1	-	0	0	12
-0x007819F0	1	eax:1	0	-	0	rcx:13	-	0	0	52
+0x007819F0	1	eax:1	0	-	0	rcx:16	-	0	0	52
 0x00781B00	0	tail:1	0	-	0	-	-	0	0	13
 0x00781B30	2	eax:2	0	-	0	-	-	0	0	18
 0x00781B70	1	eax:1	0	-	0	rcx:8	-	0	0	56
@@ -28028,17 +28028,17 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00781EA0	1	rax:1	1	eax:1	0	-	-	0	0	4
 0x00781EC0	1	after a call:1	1	-	0	rcx:1	-	0	0	176
 0x007821C0	1	after a call:1	2	-	0	-	-	0	0	152
-0x007823E0	1	rax:1	5	-	0	rcx:2	-	0	0	52
-0x007824B0	1	after a call:1	1	-	0	rcx:3	-	0	0	257
+0x007823E0	1	rax:1	5	-	0	rcx:3	-	0	0	52
+0x007824B0	1	after a call:1	1	-	0	rcx:6	-	0	0	257
 0x00782890	1	after a call:1	1	-	0	-	-	0	0	105
 0x00782A30	1	after a call:1	5	-	0	rcx:2 rdx:2 r8:2	-	0	0	57
 0x00782AF0	2	after a call:2	1	-	0	-	-	0	0	60
 0x00782BD0	1	rax:1	1	-	0	rdx:3 r8:3	-	0	0	85
-0x00782D30	1	after a call:1	1	-	0	rdx:2	-	0	0	68
+0x00782D30	1	after a call:1	1	-	0	rdx:3	-	0	0	68
 0x00782E50	1	after a call:1	1	-	0	-	-	0	0	140
 0x00783040	1	after a call:1	3	-	0	-	-	2	0	100
 0x007831B0	1	rax:1	1	-	0	rcx:2	-	0	0	361
-0x00783630	1	rax:1	1	-	0	rcx:2 r8:3	-	0	0	58
+0x00783630	1	rax:1	1	-	0	rcx:3 r8:3	-	0	0	58
 0x00783710	1	rax:1	1	-	0	rcx:3	-	0	0	126
 0x007838B0	1	eax:1	1	-	0	-	-	0	0	29
 0x00783920	2	rax:2	1	-	0	rdx:3	-	0	0	23
@@ -28272,7 +28272,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0078B8E0	2	al:2	1	al:1	0	-	-	0	0	32
 0x0078B940	2	al:2	2	al:2	0	-	-	0	0	34
 0x0078B9B0	1	eax:1 tail:1	0	-	0	-	-	0	0	6
-0x0078B9D0	1	rax:1	2	rax:2	0	rcx:29	-	0	0	72
+0x0078B9D0	1	rax:1	2	rax:2	0	rcx:30	-	0	0	72
 0x0078BB30	1	rax:1	1	-	0	rcx:10	-	0	0	79
 0x0078BC90	2	eax:2	2	-	0	rcx:3	rdx:record	0	0	36
 0x0078BD30	1	eax:1	2	-	0	rcx:13	-	0	0	161
@@ -28416,11 +28416,11 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007927C0	1	rax:1	1	-	0	rcx:8	rcx:global rcx:record rdx:record	0	1	38
 0x00792870	1	rax:1	1	rax:1	0	rcx:12	rcx:global rcx:record rdx:record	0	1	46
 0x00792940	1	rax:1	3	-	0	rcx:35	rcx:global rcx:record rdx:record	0	1	72
-0x00792AB0	1	rax:1	1	-	0	rcx:6	-	0	0	47
+0x00792AB0	1	rax:1	1	-	0	rcx:14	-	0	0	47
 0x00792B70	1	after a call:1	1	-	0	rcx:1	-	0	1	66
-0x00792CB0	1	rax:1	1	-	0	rcx:9	-	0	0	55
+0x00792CB0	1	rax:1	1	-	0	rcx:17	-	0	0	55
 0x00792D90	1	rax:1	0	-	0	rcx:11	rcx:record	0	0	14
-0x00792DD0	1	rax:1	2	-	0	rcx:40	-	0	0	65
+0x00792DD0	1	rax:1	2	-	0	rcx:45	-	0	0	65
 0x00792F10	1	after a call:1	1	-	0	rcx:5	rdx:record	0	0	73
 0x00793050	1	eax:1	0	-	0	rcx:2	-	0	0	24
 0x007930A0	0	tail:1	0	-	0	rcx:1	-	0	0	3
@@ -28444,7 +28444,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00793750	1	after a call:1	0	-	0	rcx:1	-	0	0	15
 0x00793790	0	tail:1	1	-	0	-	-	0	0	85
 0x007938F0	1	rax:1	1	-	0	rcx:2	-	0	0	56
-0x007939A0	1	rax:1	0	-	0	rcx:78	-	0	0	184
+0x007939A0	1	rax:1	0	-	0	rcx:79	-	0	0	184
 0x00793DA0	1	rax:1	1	-	0	rcx:33	-	0	0	68
 0x00793E8C	0	-	0	-	0	-	-	0	0	2
 0x00793E98	0	-	0	-	0	-	-	0	0	2
@@ -28551,8 +28551,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0079AC20	1	eax:1	0	-	0	-	-	0	0	47
 0x0079ACF0	2	eax:2	0	-	0	-	-	0	0	27
 0x0079AD50	1	eax:1	0	-	0	-	-	0	0	55
-0x0079AE40	2	al:1 eax:1	2	-	0	-	-	0	0	23
-0x0079AE90	2	al:1 eax:1	14	al:2	0	-	-	0	0	22
+0x0079AE40	2	al:1 eax:1	2	-	0	rdx:1	-	0	0	23
+0x0079AE90	2	al:1 eax:1	14	al:2	0	rdx:1	-	0	0	22
 0x0079AEE0	2	al:1 eax:1	2	-	0	rdx:1	-	0	0	19
 0x0079AF20	1	rax:1	2	-	0	rcx:2	-	0	0	97
 0x0079B0B0	1	al:1	3	al:2	0	-	-	0	1	7
@@ -28682,7 +28682,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007A10A0	0	-	1	-	0	rcx:4	-	0	0	56
 0x007A1180	1	eax:1	0	-	0	rcx:3	-	0	0	5
 0x007A1190	1	none:1	1	-	0	rcx:1	-	0	0	2
-0x007A11A0	1	rax:1	0	-	0	rcx:4	-	0	0	46
+0x007A11A0	1	rax:1	0	-	0	rcx:5	-	0	0	46
 0x007A1230	2	rax:2	1	rax:1	0	rcx:1	-	0	0	39
 0x007A12B0	1	eax:1	1	eax:1	0	rcx:5	-	0	0	30
 0x007A1320	1	rax:1	1	-	0	rcx:7	-	0	0	160
@@ -28930,7 +28930,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007AD620	1	none:1	1	-	0	-	rcx:global rdx:global	0	2	3
 0x007AD630	1	after a call:1	4	rax:4	0	-	-	0	0	13
 0x007AD670	1	rax:1	2	rax:2	0	-	-	0	0	2
-0x007AD680	1	after a call:1	1	eax:1	0	-	-	0	1	16
+0x007AD680	1	after a call:1	1	eax:1	0	-	-	0	0	16
 0x007AD6D0	2	eax:2	1	-	0	-	-	0	0	13
 0x007AD710	1	rax:1	0	-	0	rcx:1	-	0	0	13
 0x007AD740	1	rax:1	0	-	0	rcx:1	-	0	0	13
@@ -28994,7 +28994,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007AF570	1	after a call:1	0	-	0	-	-	0	0	108
 0x007AF740	1	after a call:1	0	-	0	-	-	0	2	530
 0x007B0000	1	after a call:1	1	-	0	-	-	0	7	207
-0x007B0390	1	after a call:1	1	-	0	r8:2	-	0	0	497
+0x007B0390	1	after a call:1	1	-	0	r8:4	-	0	0	497
 0x007B0B80	5	eax:4 xmm0:1	2	-	0	rcx:16	-	0	0	194
 0x007B0E90	4	eax:3 xmm0:1	1	eax:1	0	rcx:1	-	0	0	72
 0x007B0F90	1	after a call:1	1	eax:1	0	-	-	0	5	155
@@ -29015,7 +29015,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007B2600	1	after a call:1	1	eax:1	0	rcx:6	-	0	0	71
 0x007B2700	2	eax:1 rax:1	1	eax:1	0	-	-	0	4	99
 0x007B2880	2	eax:2	33	eax:22	0	rcx:4	-	0	0	45
-0x007B2920	1	after a call:1	1	-	0	-	-	0	2	133
+0x007B2920	1	after a call:1	1	-	0	-	-	0	1	133
 0x007B2B30	2	rax:2	0	-	0	rcx:6	-	0	0	44
 0x007B2BD0	7	al:7	20	al:20	0	-	-	0	0	28
 0x007B2C40	7	al:5 eax:2	4	al:4	0	-	-	0	0	34
@@ -29169,8 +29169,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007BC2F0	1	after a call:1	1	eax:1	0	rcx:6	-	0	0	73
 0x007BC400	2	eax:2	1	eax:1	0	-	-	0	4	52
 0x007BC4F0	1	after a call:1	1	-	0	-	-	0	4	222
-0x007BC8D0	1	rax:1	6	rax:1	0	rcx:146	-	0	0	244
-0x007BCE00	1	rax:1	6	-	0	rcx:10	-	0	0	51
+0x007BC8D0	1	rax:1	6	rax:1	0	rcx:150	-	0	0	244
+0x007BCE00	1	rax:1	6	-	0	rcx:13	-	0	0	51
 0x007BCEF8	0	tail:1	0	-	0	-	-	0	0	2
 0x007BCF04	0	tail:1	0	-	0	-	-	0	0	2
 0x007BCF10	1	rax:1	0	-	0	rcx:1	-	0	0	13
@@ -29245,7 +29245,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007BFFA0	1	eax:1	1	-	0	rcx:112	-	0	0	255
 0x007C05B0	1	rax:1	0	-	0	-	-	0	0	2
 0x007C05C0	1	rax:1	1	rax:1	0	rcx:245	-	0	0	497
-0x007C1100	1	rax:1	1	-	0	rcx:19	-	0	0	82
+0x007C1100	1	rax:1	1	-	0	rcx:20	-	0	0	82
 0x007C1284	0	tail:1	0	-	0	-	-	0	0	2
 0x007C1290	4	rax:4	0	-	0	rcx:1	-	0	0	58
 0x007C1350	1	rax:1	0	-	0	rcx:1	-	0	0	13
@@ -29263,7 +29263,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007C1830	1	after a call:1	8	eax:7	0	rdx:6	-	0	0	679
 0x007C2280	1	after a call:1	5	al:5	0	-	-	0	0	77
 0x007C23C0	1	after a call:1	1	eax:1	0	rcx:14 r8:1	-	0	0	371
-0x007C2A60	1	after a call:1	1	eax:1	0	rcx:10 rdx:3 r9:1	r8:record	0	0	388
+0x007C2A60	1	after a call:1	1	eax:1	0	rcx:10 rdx:3 r8:1 r9:1	r8:record	0	0	388
 0x007C30C0	1	after a call:1	2	eax:2	0	-	-	0	0	79
 0x007C3230	1	after a call:1	2	eax:2	0	r8:8	-	0	0	216
 0x007C3570	1	after a call:1	3	eax:1	0	-	-	0	0	85
@@ -29316,7 +29316,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007C6FB0	2	eax:2	1	-	0	rcx:9	-	0	0	57
 0x007C7090	3	al:3	1	al:1	0	-	-	0	0	40
 0x007C7120	1	after a call:1	1	-	0	-	-	0	0	86
-0x007C72A0	4	after a call:3 none:1 tail:3	13	-	0	rcx:85	-	1	0	324
+0x007C72A0	4	after a call:3 none:1 tail:3	13	-	0	rcx:86	-	1	0	324
 0x007C7950	1	after a call:1	1	-	0	rcx:7	-	0	0	169
 0x007C7BE0	2	after a call:2	3	-	0	rcx:12	-	0	0	46
 0x007C7CD0	1	after a call:1	0	-	0	rcx:20	-	0	0	165
@@ -29497,14 +29497,14 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007D3200	1	xmm0:1	2	-	0	rcx:2 rdx:2 r8:8	-	0	0	93
 0x007D33B0	1	xmm0:1	1	-	0	rcx:2 rdx:2 r8:8	-	0	0	93
 0x007D3560	45	eax:44 xmm0:1	0	-	0	rdx:1	-	0	0	377
-0x007D3B80	1	xmm0:1	1	-	0	rcx:1 rdx:1	-	0	0	75
+0x007D3B80	1	xmm0:1	1	-	0	rcx:2 rdx:4	-	0	0	75
 0x007D3C90	0	tail:1	0	-	0	-	-	0	0	6
-0x007D3CB0	1	after a call:1	0	-	0	-	r9:record rcx:record	0	0	1576
+0x007D3CB0	1	after a call:1	0	-	0	rcx:2 r9:121	r9:record rcx:record	0	0	1576
 0x007D5BD0	3	after a call:1 eax:1 rax:1	0	-	0	-	-	0	0	131
 0x007D5F50	2	eax:2	0	-	0	-	-	0	0	222
 0x007D6270	1	eax:1	0	-	0	rcx:80	-	0	0	501
 0x007D6CD0	0	tail:1	3	-	0	-	-	0	0	489
-0x007D76E0	1	xmm0:1	1	-	0	rcx:12	-	0	0	499
+0x007D76E0	1	xmm0:1	1	-	0	rcx:13	-	0	0	499
 0x007D80E0	1	rax:1	1	rax:1	0	rcx:13	-	0	0	35
 0x007D816C	0	tail:1	0	-	0	-	-	0	0	2
 0x007D8180	2	rax:2	0	-	0	rcx:3	-	0	0	35
@@ -29522,7 +29522,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007D8A20	2	rax:2	0	-	0	-	-	0	0	24
 0x007D8A70	7	eax:5 xmm0:2	0	-	0	rdx:1	-	0	0	76
 0x007D8BB0	1	after a call:1	0	-	0	-	-	0	0	11
-0x007D8BE0	1	xmm0:1	1	-	0	rcx:1	-	0	0	140
+0x007D8BE0	1	xmm0:1	1	-	0	rcx:2	-	0	0	140
 0x007D8E40	3	after a call:3	0	-	0	-	-	0	0	63
 0x007D8F70	2	eax:2	0	-	0	-	-	0	0	72
 0x007D9070	3	eax:3	0	-	0	rcx:12	-	0	0	94
@@ -29554,12 +29554,12 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007DA1C0	5	eax:3 xmm0:2	0	-	0	rdx:1	-	0	0	64
 0x007DA2A0	1	eax:1	0	-	0	-	-	0	0	2
 0x007DA2B0	1	after a call:1	0	-	0	-	-	0	0	11
-0x007DA2E0	1	after a call:1	1	-	0	rcx:4	-	0	0	334
+0x007DA2E0	1	after a call:1	1	-	0	rcx:5	-	0	0	334
 0x007DA8A0	1	after a call:1	0	-	0	-	-	0	0	27
 0x007DA900	2	eax:2	0	-	0	-	-	0	0	34
 0x007DA970	1	eax:1	0	-	0	rcx:4	-	0	0	38
 0x007DAA00	1	after a call:1	1	-	0	rcx:2	-	0	0	42
-0x007DAAB0	1	xmm0:1	1	rax:1	0	rcx:22	-	0	0	63
+0x007DAAB0	1	xmm0:1	1	rax:1	0	rcx:23	-	0	0	63
 0x007DABC4	0	tail:1	0	-	0	-	-	0	0	2
 0x007DABD0	2	rax:2	0	-	0	rcx:3	-	0	0	24
 0x007DAC30	3	eax:2 xmm0:1	0	-	0	rdx:1	-	0	0	37
@@ -29569,13 +29569,13 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007DAED0	1	after a call:1	0	-	0	-	-	0	0	23
 0x007DAF20	2	eax:2	0	-	0	rcx:2	-	0	0	21
 0x007DAF70	1	after a call:1	0	-	0	rcx:2	-	0	0	30
-0x007DAFF0	1	rax:1	1	rax:1	0	rcx:72	-	0	0	309
+0x007DAFF0	1	rax:1	1	rax:1	0	rcx:83	-	0	0	309
 0x007DB650	1	rax:1	1	-	0	rcx:10	-	0	0	51
 0x007DB744	0	tail:1	0	-	0	-	-	0	0	2
 0x007DB750	2	rax:2	0	-	0	-	-	0	0	24
 0x007DB7A0	9	eax:9	0	-	0	rdx:1	-	0	0	72
 0x007DB8C0	1	eax:1	0	-	0	-	-	0	0	2
-0x007DB8D0	1	eax:1	0	-	0	rcx:16	-	0	0	455
+0x007DB8D0	1	eax:1	0	-	0	rcx:18	-	0	0	455
 0x007DC0E0	1	after a call:1	0	-	0	-	-	0	0	57
 0x007DC1F0	1	after a call:1	0	-	0	-	-	0	0	70
 0x007DC340	1	eax:1	0	-	0	-	-	0	0	96
@@ -29697,7 +29697,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007E26E0	2	eax:2	0	-	0	rcx:2	-	0	0	11
 0x007E2710	1	eax:1	0	-	0	rcx:1	-	0	0	20
 0x007E2760	1	eax:1	0	-	0	rcx:1	-	0	0	20
-0x007E27B0	1	rax:1	3	-	0	rcx:4	-	0	0	17
+0x007E27B0	1	rax:1	3	-	0	rcx:9	-	0	0	17
 0x007E27F0	1	rax:1	3	-	0	-	r8:record	0	0	40
 0x007E2880	2	eax:2	6	-	0	rcx:1	rdx:record	0	0	42
 0x007E2910	3	eax:3	2	-	0	-	-	0	0	54
@@ -29718,7 +29718,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007E2E30	2	rax:2	0	-	0	-	-	0	0	24
 0x007E2E80	1	rax:1	0	-	0	-	-	0	0	10
 0x007E2EB0	1	eax:1	7	rax:7	0	-	-	0	0	39
-0x007E2F40	1	rax:1	6	rax:6	0	rcx:1	-	0	0	20
+0x007E2F40	1	rax:1	6	rax:6	0	-	-	0	0	20
 0x007E2F90	1	xmm0:1	7	-	7	-	-	0	0	42
 0x007E3030	0	tail:1	1	-	1	-	-	0	0	2
 0x007E3040	1	eax:1	17	rax:17	0	-	-	0	0	65
@@ -29785,7 +29785,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007E6744	0	tail:1	0	-	0	-	-	0	0	2
 0x007E6750	2	rax:2	0	-	0	rcx:3	-	0	0	30
 0x007E67C0	1	after a call:1	0	-	0	-	-	0	0	97
-0x007E6960	1	rax:1	1	rax:1	0	rcx:29	-	0	0	42
+0x007E6960	1	rax:1	1	rax:1	0	rcx:30	-	0	0	42
 0x007E6A50	2	rax:2	0	-	0	rcx:2	-	0	0	22
 0x007E6AA0	1	after a call:1	1	eax:1	0	-	-	0	0	202
 0x007E6DD0	3	al:2 eax:1	2	al:2	0	rcx:9	-	0	0	177
@@ -29810,7 +29810,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007E7500	2	after a call:1 eax:1	2	-	0	rcx:1	-	0	0	15
 0x007E7540	1	after a call:1	1	-	0	rcx:18	-	0	0	325
 0x007E7A90	1	rax:1	2	-	0	rcx:72	-	0	0	118
-0x007E7D40	1	rax:1	3	-	0	rcx:6	-	0	0	24
+0x007E7D40	1	rax:1	3	-	0	rcx:7	-	0	0	24
 0x007E7DB0	2	rax:2	0	-	0	-	-	0	0	24
 0x007E7E00	3	eax:3	2	-	0	rcx:23 r8:1	-	0	0	363
 0x007E8410	1	eax:1	2	-	0	rdx:1 r8:1 r9:1	-	0	0	158
@@ -29983,11 +29983,11 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007F1F80	1	eax:1	0	-	0	rcx:3	-	0	0	6
 0x007F1FB0	1	rax:1	1	rax:1	0	rcx:8	-	0	0	25
 0x007F2020	2	rax:2	0	-	0	rcx:1	-	0	0	26
-0x007F2080	1	eax:1	0	-	0	rcx:2	-	0	0	22
+0x007F2080	1	eax:1	0	-	0	rcx:3	-	0	0	22
 0x007F20E0	1	after a call:1	0	-	0	rdx:1 r8:1 r9:1	-	0	0	264
-0x007F24F0	1	eax:1	0	-	0	rcx:10	-	0	0	53
+0x007F24F0	1	eax:1	0	-	0	rcx:12	-	0	0	53
 0x007F25D0	1	eax:1	0	-	0	-	-	0	0	2
-0x007F25E0	1	after a call:1	0	-	0	rcx:7	-	0	0	484
+0x007F25E0	1	after a call:1	0	-	0	rcx:6	-	0	0	484
 0x007F2E30	1	eax:1	1	-	0	rcx:3	-	0	0	32
 0x007F2EA0	1	eax:1	1	-	0	rcx:3	-	0	0	31
 0x007F2F10	1	none:1	3	-	0	rcx:2	-	0	0	7
@@ -30000,7 +30000,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007F3430	1	after a call:1	1	rax:1	0	rdx:3	-	0	0	60
 0x007F3510	2	after a call:1 eax:1	1	eax:1	0	rdx:1	-	0	0	27
 0x007F3570	1	after a call:1	4	eax:2	0	-	-	0	0	160
-0x007F3800	1	after a call:1	4	rax:4	0	rcx:3 rdx:3	-	0	0	88
+0x007F3800	1	after a call:1	4	rax:4	0	rdx:3	-	0	0	88
 0x007F3930	1	eax:1	8	-	0	rcx:6	-	0	0	8
 0x007F3950	1	after a call:1	1	-	0	rcx:19 rdx:1	-	0	0	323
 0x007F3DE0	1	none:1	5	-	0	rcx:3	-	0	0	4
@@ -30008,7 +30008,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007F3E30	1	xmm0:1	1	-	1	-	-	0	0	9
 0x007F3E60	1	xmm0:1	4	-	4	-	-	0	0	118
 0x007F40B0	1	xmm0:1	4	-	0	rcx:5	-	0	0	62
-0x007F41A0	4	eax:4	2	eax:2	0	rcx:8	-	1	0	363
+0x007F41A0	4	eax:4	2	eax:2	0	rcx:8	r9:record rdx:record	1	0	363
 0x007F46D0	1	after a call:1	4	-	0	rcx:1	-	0	0	11
 0x007F4710	1	eax:1	2	eax:2	0	rcx:6	-	0	0	214
 0x007F4A80	1	eax:1	3	eax:3	0	rcx:1 r9:1	-	0	0	207
@@ -30034,7 +30034,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007F69C0	1	after a call:1	1	eax:1	0	rcx:5	-	0	0	149
 0x007F6C20	3	eax:3	1	eax:1	0	-	-	0	0	39
 0x007F6CA0	1	after a call:1	1	-	0	rcx:4	rdx:record	0	0	208
-0x007F6FB0	1	after a call:1	3	-	0	rcx:3	-	0	0	222
+0x007F6FB0	1	after a call:1	3	-	0	rcx:2	-	0	0	222
 0x007F7350	1	eax:1	2	eax:2	0	-	-	0	0	6
 0x007F7360	1	rax:1	1	-	0	rcx:4	-	0	0	8
 0x007F7380	1	rax:1	1	-	0	rcx:1	-	0	0	3
@@ -30087,7 +30087,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007FA810	2	eax:2	4	eax:4	0	-	-	0	0	18
 0x007FA850	1	eax:1	0	-	0	rdx:1	-	0	0	88
 0x007FA960	1	eax:1	1	eax:1	0	rdx:1	-	0	0	92
-0x007FAA70	1	after a call:1	0	-	0	rcx:1 rdx:1	-	0	0	152
+0x007FAA70	1	after a call:1	0	-	0	rdx:1	-	0	0	152
 0x007FAC90	1	eax:1	1	eax:1	0	-	-	0	0	116
 0x007FAE00	1	eax:1	1	rax:1	0	-	-	0	0	259
 0x007FB180	1	eax:1	1	-	0	rcx:1	-	0	0	121
@@ -30120,7 +30120,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x007FD880	1	rax:1	0	-	0	-	r8:record rdx:record	0	0	90
 0x007FDA10	1	eax:1	0	-	0	-	-	0	0	165
 0x007FDC60	1	after a call:1	0	-	0	rcx:1	-	0	1	315
-0x007FE0F0	1	eax:1	1	-	0	rcx:4	-	0	0	292
+0x007FE0F0	1	eax:1	1	-	0	rcx:8	-	0	0	292
 0x007FE530	1	after a call:1	1	-	0	-	-	0	0	72
 0x007FE630	1	eax:1	1	-	0	rcx:16	-	0	0	136
 0x007FE820	0	tail:1	1	-	0	rcx:32	-	0	0	178
@@ -30203,7 +30203,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x008041F0	1	al:1	1	al:1	0	r9:1	-	0	0	247
 0x008045B0	1	eax:1	1	eax:1	0	-	-	0	0	86
 0x008046F0	1	eax:1	1	eax:1	0	rcx:1	-	0	0	98
-0x00804860	1	al:1	1	al:1	0	-	-	0	0	213
+0x00804860	1	al:1	1	al:1	0	r9:1	-	0	0	213
 0x00804BE0	1	eax:1	1	al:1	0	-	-	0	0	74
 0x00804CF0	1	al:1	1	al:1	0	r9:1	-	0	0	178
 0x00804FA0	1	eax:1	1	eax:1	0	rcx:4	-	0	0	210
@@ -30328,13 +30328,13 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0080C5A0	1	after a call:1	5	eax:5	0	-	-	0	0	6
 0x0080C5C0	1	eax:1	1	-	0	rdx:1 r9:1	-	0	0	100
 0x0080C720	1	rax:1	1	-	0	rcx:4	-	0	0	7
-0x0080C750	2	eax:2	1	eax:1	0	rcx:2	-	0	0	1593
+0x0080C750	2	eax:2	1	eax:1	0	rcx:9	-	0	0	1593
 0x0080DF00	2	eax:2	1	-	0	rcx:1	-	0	0	24
 0x0080DF50	3	eax:3	0	-	0	rcx:5	rcx:record	0	0	66
 0x0080E040	0	tail:1	1	eax:1	0	-	-	0	0	4
 0x0080E050	1	eax:1 tail:1	1	-	0	-	-	0	0	13
 0x0080E080	2	after a call:1 eax:1	1	eax:1	0	-	-	0	0	52
-0x0080E130	2	eax:2	0	-	0	-	-	0	0	33
+0x0080E130	2	eax:2	0	-	0	rcx:4	-	0	0	33
 0x0080E1C0	2	eax:2	5	eax:5	0	-	-	0	0	19
 0x0080E200	1	eax:1	1	eax:1	0	-	-	0	0	79
 0x0080E300	0	tail:1	7	eax:7	0	-	-	0	0	2
@@ -30623,8 +30623,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0081A620	1	rax:1	10	rax:10	0	-	-	0	0	31
 0x0081A690	1	eax:1	9	rax:1	0	-	-	0	0	135
 0x0081A8A0	0	tail:1	15	-	0	-	-	0	0	6
-0x0081A8C0	1	rax:1	1	-	0	rcx:1	-	0	0	73
-0x0081AA30	1	rax:1	2	-	0	rcx:1	-	0	0	81
+0x0081A8C0	1	rax:1	1	-	0	rcx:2	-	0	0	73
+0x0081AA30	1	rax:1	2	-	0	rcx:2	-	0	0	81
 0x0081ABC0	0	tail:1	2	-	0	rcx:5	-	0	0	28
 0x0081AC40	1	after a call:1	6	-	0	rcx:3	-	0	0	59
 0x0081AD40	5	after a call:5	2	-	0	rcx:3	-	0	0	56
@@ -30632,17 +30632,17 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0081AFC0	0	tail:1	1	-	0	rcx:4	-	0	0	28
 0x0081B050	2	eax:1 rax:1	13	rax:4	0	rdx:1	-	1	0	91
 0x0081B1A0	1	rax:1	9	rax:9	0	rdx:1 r8:1	-	0	0	103
-0x0081B310	1	rax:1	2	rax:2	0	rcx:1	-	0	0	91
-0x0081B4C0	1	rax:1	2	rax:2	0	-	-	0	0	97
-0x0081B680	1	eax:1	2	eax:1	0	rdx:1	rdx:record	0	0	107
+0x0081B310	1	rax:1	2	rax:2	0	rcx:2	-	0	0	91
+0x0081B4C0	1	rax:1	2	rax:2	0	rcx:2	-	0	0	97
+0x0081B680	1	eax:1	2	eax:1	0	rcx:3 rdx:1	rdx:record	0	0	107
 0x0081B7F0	1	rax:1	2	eax:2	0	rdx:1	-	0	0	103
 0x0081B960	2	eax:1 rax:1	2	rax:2	0	-	-	0	0	39
 0x0081B9E0	1	after a call:1	1	-	0	-	-	0	0	62
 0x0081BAC0	1	rax:1	2	rax:2	0	rcx:1 rdx:2	rdx:record	0	0	81
-0x0081BBE0	2	rax:2	1	-	0	rdx:1	rdx:record	0	0	76
+0x0081BBE0	2	rax:2	1	-	0	rcx:2 rdx:1	rdx:record	0	0	76
 0x0081BCF0	7	tail:1 xmm0:7	2	-	2	-	-	0	0	64
 0x0081BE10	1	eax:1	3	eax:3	0	-	-	0	0	14
-0x0081BE40	1	eax:1	2	-	0	rcx:3	-	0	0	86
+0x0081BE40	1	eax:1	2	-	0	rcx:4	-	0	0	86
 0x0081BF80	1	eax:1	2	eax:2	0	-	-	0	0	9
 0x0081BFA0	2	eax:2	1	eax:1	0	-	-	0	0	10
 0x0081BFC0	2	eax:2	2	eax:2	0	-	-	0	0	17
@@ -31063,7 +31063,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00835FB0	1	rax:1	1	-	0	rcx:1	-	0	0	3
 0x00835FC0	1	rax:1	0	-	0	-	-	0	0	16
 0x00836000	1	after a call:1	0	-	0	-	-	0	0	328
-0x008365C0	1	rax:1	0	-	0	rdx:2	-	0	0	269
+0x008365C0	1	rax:1	0	-	0	rdx:6	-	0	0	269
 0x008369C0	0	tail:1	1	-	0	rcx:4	-	0	0	24
 0x00836A20	1	rax:1	0	-	0	rdx:1 r8:1 r9:1	-	0	0	26
 0x00836A80	1	xmm0:1	0	-	0	rdx:1 r8:1	-	0	0	5
@@ -31098,7 +31098,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00837880	1	after a call:1	0	-	0	-	-	0	0	231
 0x00837D10	1	rax:1	0	-	0	rdx:9	-	0	0	29
 0x00837D70	1	xmm0:1	0	-	0	rcx:1	-	0	0	3
-0x00837D80	1	rax:1	0	-	0	r8:1	-	0	0	12
+0x00837D80	1	rax:1	0	-	0	r8:2	-	0	0	12
 0x00837DB0	1	xmm0:1	0	-	0	r8:4	-	0	0	27
 0x00837E20	1	xmm0:1	0	-	0	r8:1 r9:1	-	0	0	50
 0x00837F00	1	rax:1	0	-	0	rdx:3	-	0	0	70
@@ -31475,7 +31475,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x0085C3E0	1	xmm0:1	0	-	0	-	-	0	0	63
 0x0085C4E0	1	xmm0:1	0	-	0	rcx:12	-	0	0	494
 0x0085CDC0	1	xmm0:1	0	-	0	-	-	0	0	65
-0x0085CED0	1	xmm0:1	0	-	0	rcx:8	-	0	0	749
+0x0085CED0	1	xmm0:1	0	-	0	rcx:16	-	0	0	749
 0x0085DCE0	1	after a call:1	0	-	0	-	-	0	0	66
 0x0085DDE0	1	xmm0:1	1	-	0	rcx:1	-	0	0	291
 0x0085E270	1	xmm0:1	1	-	0	rcx:4	-	0	0	71
@@ -31499,7 +31499,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00860720	1	rax:1	4	-	0	rcx:4	-	0	0	66
 0x00860830	1	rax:1	7	rax:7	0	rcx:4	-	0	0	87
 0x00860960	1	after a call:1	3	-	0	-	-	0	0	155
-0x00860B70	1	eax:1	1	eax:1	0	rcx:4	-	0	0	226
+0x00860B70	1	eax:1	1	eax:1	0	rcx:4 r9:4	-	0	0	226
 0x00860E90	1	eax:1	1	eax:1	0	-	-	0	0	634
 0x00861900	1	rax:1	1	rax:1	0	-	-	0	0	77
 0x00861A10	0	tail:1	2	-	0	-	-	0	0	167
@@ -31686,7 +31686,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00865360	0	tail:1	2	-	0	-	-	0	0	10
 0x00865390	0	tail:1	1	eax:1	0	-	-	0	0	9
 0x008653B0	1	rax:1	1	-	0	rcx:22	rcx:record	0	0	51
-0x00865490	1	after a call:1	0	-	0	rcx:3	-	0	0	31
+0x00865490	1	after a call:1	0	-	0	rcx:4	-	0	0	31
 0x00865510	1	eax:1	1	eax:1	0	-	-	0	0	9
 0x00865540	0	-	0	-	0	-	-	0	0	3
 0x00865550	0	-	0	-	0	-	-	0	0	2
@@ -31698,8 +31698,8 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00865660	1	after a call:1	1	-	0	-	-	0	1	18
 0x008656B0	1	rax:1	2	-	0	rcx:3	-	0	0	31
 0x00865720	2	eax:1 rax:1	7	-	0	rcx:3 rdx:1	-	0	0	89
-0x00865840	1	after a call:1	1	al:1	0	-	rdx:record	0	0	165
-0x00865AE0	1	after a call:1	1	al:1	0	-	rdx:record	0	0	170
+0x00865840	1	after a call:1	1	al:1	0	rdx:1	rdx:record	0	0	165
+0x00865AE0	1	after a call:1	1	al:1	0	rdx:1	rdx:record	0	0	170
 0x00865D90	1	eax:1	1	al:1	0	rdx:1	-	0	0	50
 0x00865E30	2	rax:2	1	-	0	rcx:3 rdx:3	-	0	0	41
 0x00865EC0	1	rax:1	0	-	0	rcx:2	-	0	0	79
@@ -32528,7 +32528,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x008833D0	1	eax:1	1	eax:1	0	-	-	0	0	250
 0x00883720	1	eax:1	1	eax:1	0	rdx:1 r8:3	-	0	0	258
 0x00883A60	1	eax:1	0	-	0	rdx:1	-	0	0	138
-0x00883C70	1	eax:1	0	-	0	rcx:1	-	0	0	128
+0x00883C70	1	eax:1	0	-	0	rdx:4	-	0	0	128
 0x00883E50	2	eax:2	0	-	0	-	-	0	0	18
 0x00883E90	1	eax:1	8	eax:8	0	rdx:3	-	0	0	149
 0x00884090	1	eax:1	0	-	0	-	-	0	0	32
@@ -32539,42 +32539,42 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00885310	1	xmm0:1	2	-	2	r9:1	-	0	0	345
 0x008858B0	1	al:1	0	-	0	-	-	0	0	35
 0x00885930	1	eax:1	0	-	0	-	-	0	0	12
-0x00885960	1	xmm0:1	1	-	0	r8:3	-	0	0	295
+0x00885960	1	xmm0:1	1	-	0	r8:4	-	0	0	295
 0x00885E60	1	after a call:1	1	-	0	r8:2	-	0	0	164
-0x008860D0	1	xmm0:1	1	-	0	r8:3	-	0	0	325
-0x008865C0	1	xmm0:1	2	-	0	-	-	0	0	601
+0x008860D0	1	xmm0:1	1	-	0	r8:4	-	0	0	325
+0x008865C0	1	xmm0:1	2	-	0	r9:1	-	0	0	601
 0x00886FE0	1	xmm0:1	1	-	0	-	-	0	0	101
 0x00887130	1	eax:1	1	-	0	rcx:1	-	0	0	147
 0x00887330	1	rax:1	1	-	0	-	-	0	0	195
 0x00887630	1	rax:1	0	-	0	rcx:1	-	0	0	119
 0x00887810	1	rax:1	1	rax:1	0	-	-	0	0	873
 0x00888650	1	rax:1	0	-	0	rcx:2	-	0	0	15
-0x00888690	1	rax:1	0	-	0	rcx:3	-	0	0	24
-0x00888700	1	rax:1	0	-	0	rcx:3	-	0	0	28
+0x00888690	1	rax:1	0	-	0	rcx:4	-	0	0	24
+0x00888700	1	rax:1	0	-	0	rcx:4	-	0	0	28
 0x00888780	1	xmm0:1	0	-	0	-	-	0	0	7
 0x008887B0	1	after a call:1	1	-	0	-	-	0	0	63
 0x008888C0	1	eax:1	0	-	0	rcx:5	-	0	0	10
-0x008888F0	1	xmm0:1	0	-	0	rcx:11	rdx:record	0	0	588
+0x008888F0	1	xmm0:1	0	-	0	rcx:13	rdx:record	0	0	588
 0x008892D0	1	after a call:1	0	-	0	-	-	0	0	13
 0x00889300	2	eax:2	2	eax:2	0	-	-	0	0	10
 0x00889330	1	eax:1	0	-	0	rcx:7	-	0	0	9
 0x00889350	0	tail:1	1	-	0	rcx:4	-	0	0	42
 0x00889400	1	eax:1	1	-	0	-	-	0	0	218
-0x008897C0	1	xmm0:1	2	-	0	rdx:2	-	0	0	101
+0x008897C0	1	xmm0:1	2	-	0	rdx:3	-	0	0	101
 0x00889990	1	after a call:1	2	-	0	-	-	0	0	69
 0x00889A90	1	rax:1	1	-	0	-	-	0	0	102
 0x00889C60	1	rax:1	1	-	0	-	-	0	0	96
 0x00889E20	0	tail:1	1	-	0	rcx:32	-	0	0	169
 0x0088A110	0	tail:1	1	rax:1	0	rcx:16	-	0	0	74
 0x0088A260	1	xmm0:1	1	-	0	rcx:8	-	0	0	49
-0x0088A340	1	xmm0:1	1	-	0	r8:3	-	0	0	247
+0x0088A340	1	xmm0:1	1	-	0	r8:4	-	0	0	247
 0x0088A740	1	eax:1	2	-	0	rcx:4	-	0	0	21
-0x0088A790	1	xmm0:1	2	-	0	rcx:4	-	0	0	196
+0x0088A790	1	xmm0:1	2	-	0	rcx:5	-	0	0	196
 0x0088AAB0	1	after a call:1	0	-	0	-	-	0	0	12
-0x0088AAF0	1	eax:1	2	-	0	rdx:3	-	0	0	163
+0x0088AAF0	1	eax:1	2	-	0	rdx:4	-	0	0	163
 0x0088AD40	1	rax:1	2	-	0	-	-	0	0	1471
 0x0088C6D0	1	rax:1	1	-	0	r9:1	-	0	0	601
-0x0088D110	1	eax:1	2	-	0	r9:2	-	0	0	247
+0x0088D110	1	eax:1	2	-	0	r9:3	-	0	0	247
 0x0088D4E0	1	rax:1 tail:1	0	-	0	-	-	0	0	6
 0x0088D500	1	rax:1	1	-	0	r8:3	-	0	0	171
 0x0088D7A0	1	eax:1	0	-	0	rcx:3	-	0	0	20
@@ -32600,12 +32600,12 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00890660	2	eax:1 rax:1	0	-	0	rcx:5 rdx:1 r8:1	-	0	0	268
 0x00890A70	1	eax:1 tail:1	0	-	0	r9:1	-	0	0	40
 0x00890B00	1	eax:1 tail:1	0	-	0	r8:1	-	0	0	32
-0x00890B70	1	eax:1	0	-	0	-	-	0	0	223
+0x00890B70	1	eax:1	0	-	0	rcx:5	-	0	0	223
 0x00890ED0	1	eax:1	1	-	0	rdx:2	-	0	0	218
 0x00891260	1	rax:1	0	-	0	rdx:1	-	0	0	110
 0x008913D0	1	rax:1	0	-	0	rcx:5 rdx:1	-	0	0	227
 0x00891740	1	eax:1	1	eax:1	0	-	-	0	0	56
-0x00891800	1	eax:1	1	eax:1	0	rdx:2	-	0	0	323
+0x00891800	1	eax:1	1	eax:1	0	rdx:3	-	0	0	323
 0x00891C80	1	rax:1	0	-	0	-	rdx:record	0	0	187
 0x00891F40	1	eax:1	0	-	0	-	-	0	0	152
 0x00892150	1	after a call:1	0	-	0	-	-	0	0	94
@@ -32628,9 +32628,9 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x008942F0	1	after a call:1	0	-	0	-	-	0	0	146
 0x00894500	1	after a call:1	0	-	0	-	-	0	0	13
 0x00894530	1	after a call:1	0	-	0	-	-	0	0	13
-0x00894560	1	rax:1	2	rax:2	0	r9:1	-	0	0	169
-0x00894850	2	eax:2	1	eax:1	0	r9:1	-	0	0	426
-0x00894EE0	1	rax:1	3	rax:3	0	-	-	0	0	404
+0x00894560	1	rax:1	2	rax:2	0	r9:2	-	0	0	169
+0x00894850	2	eax:2	1	eax:1	0	r8:3 r9:1	-	0	0	426
+0x00894EE0	1	rax:1	3	rax:3	0	rcx:5	-	0	0	404
 0x00895570	1	eax:1	0	-	0	-	-	0	0	10
 0x008955A0	1	eax:1	1	-	0	-	-	0	0	177
 0x008958B0	0	tail:1	1	-	1	-	-	0	0	1
@@ -32762,7 +32762,7 @@ addr	ret_sites	return_register_at_ret	callers	caller_reads_rax	caller_reads_xmm0
 0x00896D10	1	after a call:1	0	-	0	-	-	0	0	9
 0x00896D30	1	after a call:1	0	-	0	-	-	0	0	9
 0x00896D4D	0	tail:1	0	-	0	-	-	0	0	3
-0x00896D60	1	after a call:1	0	-	0	rdx:1	-	0	0	16
+0x00896D60	1	after a call:1	0	-	0	-	-	0	0	16
 0x00896DA0	0	tail:1	0	-	0	-	-	0	0	2
 0x00896DB0	0	tail:1	0	-	0	-	-	0	0	2
 0x00896DC0	0	tail:1	0	-	0	-	-	0	0	2

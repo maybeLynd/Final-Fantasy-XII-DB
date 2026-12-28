@@ -30332,7 +30332,7 @@ addr	derived_arity	stack_positions	max_position	first_read	loop_reads
 0x0080DF00	1	-	-	-	-
 0x0080DF50	4	-	-	-	-
 0x0080E040	3	-	-	-	-
-0x0080E050	0	-	-	-	-
+0x0080E050	1	-	-	-	-
 0x0080E080	2	-	-	-	-
 0x0080E130	1	-	-	-	-
 0x0080E1C0	1	-	-	-	-

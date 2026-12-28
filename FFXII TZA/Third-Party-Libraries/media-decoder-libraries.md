@@ -294,10 +294,8 @@ It waits on the handle at `+0x508`³, passes it to `0x005CD700` and zeroes the b
 
 </details>
 
-The object at `+0x288`, when there is one, goes through `0x008001B0` and the sized release `0x00809950` with `0xB8`, and
-the pointer is zeroed¹. After the reader's close, `0x006CC670` runs on the queue `+0xA8` and,
-with audio, on `+0x150` again². The object `+0x218` goes through `0x005CD330` and `0x005C5230` and
-its byte `+0x230` is zeroed, and the codec `+0x2A8` is destroyed³.
+The segment at `+0x288`, when there is one, goes through its destructor `0x008001B0` and the sized release `0x00809950`
+with `0xB8`, and the pointer is zeroed¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -305,8 +303,34 @@ its byte `+0x230` is zeroed, and the codec `+0x2A8` is destroyed³.
 | | Code |
 |---|---|
 | ¹ | `0x0067AA26`-`0x0067AA4E` |
-| ² | `0x0067AA5E`-`0x0067AA7B` |
-| ³ | `0x0067AA80`-`0x0067AAAB` |
+
+</details>
+
+`0x008001B0` destroys and frees every cluster of the array `+0xA0` with its block entries, the array itself, the Tracks
+`+0x80` with every track, the Info `+0x78` with its three texts, the Cues `+0x88` and the objects `+0x90`, `+0x98` and
+`+0x70`, each when there is one¹. Last, `0x007FFEE0` destroys the block entries of the cluster
+inside the segment at `+0x20` and frees their array `+0x50`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008001B7`-`0x0080037E` |
+| ² | `0x00800383`-`0x0080038D` |
+
+</details>
+
+After the reader's close, `0x006CC670` runs on the queue `+0xA8` and, with audio, on `+0x150` again¹. The object `+0x218` goes through `0x005CD330` and `0x005C5230` and its byte `+0x230` is zeroed,
+and the codec `+0x2A8` is destroyed².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067AA5E`-`0x0067AA7B` |
+| ² | `0x0067AA80`-`0x0067AAAB` |
 
 </details>
 
@@ -794,6 +818,105 @@ returns the block's first dword².
 
 </details>
 
+`0x0016DE20(block, code, format, ...)`, which makes these reports, stores the code in the block's first dword and 1 in
+the dword `+0x04` when there is a text, else 0. The text goes to `+0x08`, cut to `0x4E` characters and closed with a
+0, and the byte `+0x57` is set to 0 as well¹. When the dword `+0x58` is not 0, it does not
+return but jumps with `longjmp` to the place saved at `+0x60`, with the code as the answer there².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0016DE37`-`0x0016DE95` |
+| ² | `0x0016DE99`-`0x0016DEAA` |
+
+</details>
+
+`0x0016F450` picks the same buffer index. A type other than 1, 2 and 4 reports "Invalid reference frame", and sizes that
+differ from the description's report "Incorrect buffer dimensions"; after a report that returns, it answers the
+block's first dword, now 1, and changes no buffer¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0016F460`-`0x0016F4CA`, `0x0016F526`-`0x0016F54A` |
+
+</details>
+
+With no report `0x0016F450` takes the first of the four buffers whose count is 0¹, lowers the count of the
+buffer the index named when that is above 0, stores the new index and counts it once². It then
+copies the description's picture into that buffer with `0x00173FA0` and answers the block's first dword³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0016F550` |
+| ² | `0x0016F4CC`-`0x0016F4FA` |
+| ³ | `0x0016F501`-`0x0016F51E` |
+
+</details>
+
+The counts are the block's four dwords from `+0x9C0`. `0x0016F550` stores 1 in the count it takes, and `0x0016F450` lowers
+that again before it counts the new use¹. When no count is 0, `0x0016F550` answers 4
+and stores its 1 past the four counts, at `+0x9D0`; `0x0016F450` does not test for that. It then stores 4 as the index
+and hands `0x00173FA0` the block's `+0x9C0`, where the counts themselves stand, as the target's record².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0016F574`-`0x0016F577`, `0x0016F4D7` |
+| ² | `0x0016F550`-`0x0016F577`, `0x0016F4CF`-`0x0016F519` |
+
+</details>
+
+`0x00173FA0(source, target)` copies the three planes row by row, by the source's sizes: the first with its width `+0x00`
+and height `+0x04`, the second and third with its chroma width `+0x14` and height `+0x18`. Each side steps by its own
+strides `+0x10` and `+0x24`. It ends in `0x00173ED0`, which fills the target's borders¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00173FC9`-`0x00174091` |
+
+</details>
+
+`0x00173ED0(target)` runs `0x00173D40` on each plane, which repeats the picture's edge pixels outwards on all four sides.
+It fills each row's left and right border with the row's first and last pixel, and then copies the whole first row,
+borders included, into every row above and the whole last row into every row below, so a corner holds the picture's
+corner pixel¹. The border is the dword `+0x64` wide for the first plane
+and half that for the other two².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00173DC0`-`0x00173DE8`, `0x00173E60`-`0x00173EB5` |
+| ² | `0x00173EDA`-`0x00173F18` |
+
+</details>
+
+On the right and at the bottom `0x00173ED0` adds what the plane's size exceeds the picture's by: `+0x00` and `+0x04`
+against `+0x08` and `+0x0C` for the first plane, `+0x14` and `+0x18` against `+0x1C` and `+0x20` for the others¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00173EE1`-`0x00173F06`, `0x00173F24`-`0x00173F47`, `0x00173F58`-`0x00173F7B` |
+
+</details>
+
 One function between the decoder's is not libvpx's. `0x001744F0` keeps its register arguments as a variable
 list and calls the C runtime's `__stdio_common_vfprintf` (import slot `0x008C2F10`, `0x00174527`) on the stream
 pointer kept at `0x02EBA3D0`¹: a formatted print to a stream. Its five callers
@@ -818,8 +941,49 @@ are outside the decoder².
 | 1 | It initialises the stream info and comment. | `0x00880AF0`, `0x00880BF0` |
 | 2 | It reads the track's codec private data and feeds the three Vorbis header packets in it to `0x008800C0`, the header reader, which compares the packet's "vorbis" signature (`0x01CEBB50`, at `0x00880134`). | `0x008020C0` |
 | 3 | The packet record at `+0x2F8` starts 3 bytes into the data with the data's length, the dword `+0x304` set to 1 and `+0x308`, `+0x310` and `+0x318` set to 0. After the first header the packet moves on by the returned `n`, after the second by `n + 4`. Only the third result is tested: a non-zero one returns false at once. | `0x00679AC2`, `0x00679ACA`<br>`0x00679AD4`<br>`0x00679A98`-`0x00679AB7`<br>`0x00679ADF`-`0x00679B1C`<br>`0x00679B24`, `0x00679B28` |
-| 4 | It starts the synthesis and block state and allocates an output buffer of 48,000 four-byte samples per channel. When either start returns non-zero it calls `0x006CC730(+0x150, 0)` and returns false. `0x00881830` runs `0x00881C40` on the state; a non-zero answer clears the state through `0x008818E0` and returns 1, and otherwise `0x00881870` runs and the answer is 0. | `0x00881830`, `0x00882200`<br>`0x00679BCC`<br>`0x00881839`-`0x0088185A` |
-| 5 | Otherwise it sets `+0x4F0` to `0x1000` and sets up the audio queue at `+0x150` with `0x006CC5A0`, giving it `0x800000`, `channels * 0x2000` for the channel count at `+0x324`, and the functions held at `0x01F2EAA8` and `0x01F2EAB0`. The buffer is `channels * 48000 * 4` bytes from `0x00584740`, kept at `+0x4E8` and cleared with `memset`; it returns true. | `0x00679B84`<br>`0x00679B7B`-`0x00679B93`<br>`0x00679B98`-`0x00679BA5`<br>`0x00861EC0`, `0x00679BB9` |
+| 4 | It starts the synthesis and block state and allocates an output buffer of 48,000 four-byte samples per channel. When either start returns non-zero it calls `0x006CC730(+0x150, 0)` and returns false. | `0x00881830`, `0x00882200`<br>`0x00679BCC` |
+
+   `0x00881830` runs `0x00881C40` on the state; a non-zero answer clears the state through `0x008818E0` and returns 1, and
+   otherwise `0x00881870` resets the state and the answer is 0¹. `0x00881870` stores -1 in `+0x28`,
+   `+0x48`, `+0x50` and the qword `+0xC8` of the object at `+0x78`, and 0 in `+0x30`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00881839`-`0x0088185A` |
+
+</details>
+
+   With the long block size `+0x04` and the shift s `+0x1668` of the stream info's setup `+0x20`, it stores
+   `size >> (s + 1)` in `+0x40` and that value `>> s` in `+0x24`. When the object, the stream info `+0x08` or its
+   setup is null it stores nothing and answers -1, in every other case 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00881870`-`0x008818D9` |
+
+</details>
+| Step | What happens | Where in the code |
+|---|---|---|
+| 5 | When both starts return 0 `0x00679A50` sets `+0x4F0` to `0x1000` and sets up the audio queue at `+0x150` with `0x006CC5A0`, giving it `0x800000`, `channels * 0x2000` for the channel count at `+0x324`, and the functions held at `0x01F2EAA8` and `0x01F2EAB0`. | `0x00679B84`<br>`0x00679B7B`-`0x00679B93` |
+
+   The buffer is `channels * 48000 * 4` bytes from `0x00584740`¹, kept at `+0x4E8` and cleared
+   with `memset`²; it returns true.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00679B98`-`0x00679BA5` |
+| ² | `0x00861EC0`, `0x00679BB9` |
+
+</details>
 
 The states are all inside the player: the stream info at `+0x320`, the comment at `+0x348`, the synthesis state at
 `+0x368` and the block state at `+0x3E8`¹. The codec private data is
@@ -1073,10 +1237,161 @@ returns the frame count and the samples to drop at the start and the end (decode
 `0x00122130` the loop's first frame, the samples to skip in it, its last frame and the samples to drop there (`+0x18` to
 `+0x24`). `0x001221B0` sets the samples to skip and the samples left (`+0xF8`, `+0x100`).
 
-The count is raised on every call¹, and the checks run only when the new count is 1².
-The text at `0x01CBA610` is 50 bytes: a newline, the 48 characters and a newline. The loop tests characters 1 to
-48 with the signed compares `c >= 0x20` and `c < 0x7F` (`0x00121DD7`, `0x00121DDF`, bound `0x31` at `0x00121DE6`), so
-the two newlines are not tested; a failing character jumps to the `jmp` to itself at `0x00121E10`.
+`0x00124C20(data, size, header)` answers 0 when the header is good. It answers 1 when fewer than 8 bytes are given or
+the header is longer than the data¹, and 3 for a version outside `0x102`
+to `0x200`². It answers 2 when the `HCA` mark is missing, the header's checksum is not 0, the
+`fmt` chunk is missing, neither a `comp` nor a `dec` chunk follows, or `0x00124920` finds a value out of range³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00124C4D`-`0x00124C69`, `0x00124CE9`-`0x00124D15` |
+| ² | `0x00124CB5`-`0x00124CD2` |
+| ³ | `0x00124C96`-`0x00124C9E`, `0x00124D16`-`0x00124D5C`, `0x00124E3F`-`0x00124E45`, `0x00125082`-`0x001250AB` |
+
+</details>
+
+The chunks `ath`, `loop`, `ciph`, `rva` and `comm` may each be missing¹. `0x00124920` accepts the
+`ciph` types 0, 1 and `0x38`², but `0x00121F40` does not copy the type into the decoder.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00124EE7`-`0x0012507E` |
+| ² | `0x00124997`-`0x001249A8` |
+
+</details>
+
+`0x00124C20` first zeroes the `0x60`-byte header and stores `0x400` at `+0x48`, the samples to drop in the loop's last
+frame. These values stay when the chunks are missing; only `rva`'s value `+0x50` becomes 1.0 then¹. The contents of `ath` are skipped, and a track count `+0x34` below 1 becomes 1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00124C35`-`0x00124C46`, `0x0012503F` |
+| ² | `0x00124EE7`-`0x00124EEF`, `0x00124EAA`-`0x00124EB8` |
+
+</details>
+
+`0x00124920(header)` answers 0 when every value is in range: 1 to 16 channels at `+0x18`, no more tracks at `+0x34` than
+channels, a sample rate `+0x04` of 1 to `0x7FFFFF`, a frame size `+0x14` of 8 to `0xFFFF`, and 0 <= `[+0x20]` <=
+`[+0x1C]` <= 31¹. The frame count `+0x08` may not be below 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00124920`-`0x0012496B` |
+
+</details>
+
+The loop's start `+0x3C` and end `+0x44` may not be below 0 either, the start may not lie after the end, and the end
+must be below a frame count that is not 0¹. The dword `+0x4C`, the `ciph` type, must be 0, 1 or
+`0x38`². For a value out of range the answer is a number from 2 to 9.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0012496D`-`0x00124995` |
+| ² | `0x00124997`-`0x001249A6` |
+
+</details>
+
+`0x001220D0` and `0x00122130` first store 0 in every result the caller asks for. They answer 1 without a decoder, 6 while
+the decoder's dword `+0x28`, the size of the header it has taken¹, is not above 0, and otherwise 0 with
+the values².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00123C06` |
+| ² | `0x001220D0`-`0x00122127`, `0x00122130`-`0x001221A2` |
+
+</details>
+
+`0x00121F40(decoder, header)` answers 11 and changes nothing when the header has more channels than the decoder's dword
+`+0x00` or a frame size above its qword `+0xF0`, or when the header's dwords `+0x20` and `+0x1C` are not 1 and 15¹. Otherwise it answers 0. It also works out the number of high-frequency groups at
+`+0x40`, and gives each channel its kind and its number of coded bands².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00121F5F`-`0x00121F8C`, `0x0012209E` |
+| ² | `0x0012200B`-`0x00122090` |
+
+</details>
+
+`0x00121F40` copies the header's channels `+0x18`, sample rate `+0x04` and frame size `+0x14` to the decoder's `+0x04`,
+`+0x08` and `+0x2C`, and stores the frame's size in bits, `8 * [+0x14]`, at `+0x30`. The three dwords from the
+header's `+0x08` go to `+0x0C`, the four loop values from `+0x3C` to `+0x18`, the three from `+0x24` to `+0x34`, the
+three from `+0x30` to `+0x44`, and the `rva` value `+0x50` to `+0x50`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00121F92`-`0x00122008` |
+
+</details>
+
+The group count is `([+0x24] - [+0x28] - [+0x2C]) / [+0x30]` of the header, one more when a remainder above 0 is left,
+and 0 when `[+0x30]` is not above 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0012200E`-`0x00122030` |
+
+</details>
+
+`0x001249D0` picks the kinds: 1 and 2 for the first and second channel of a stereo pair, 0 for a channel on its own. The
+channels of a track get 1, 2 for two channels; 1, 2, 0 for three; 1, 2, 1, 2 for four, or 1, 2, 0, 0 when the header's
+`+0x38` is not 0; 1, 2, 0, 1, 2 for five, or 1, 2, 0, 0, 0 when `+0x38` is above 2; and 1, 2, 0, 0, 1, 2 for six, to
+which seven adds 0 and eight adds 1, 2¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00124A4B`-`0x00124B69` |
+
+</details>
+
+All are 0 when the header's `+0x2C` is not above 0 or each track has one channel, and the channels of a track with
+more than 8 are 0 too¹. `0x00121F40` stores the
+kind at the channel's `+0x510`. The coded bands at `+0x514` are the header's `[+0x28]` for kind 2 and
+`[+0x28] + [+0x2C]` for the others².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001249ED`-`0x001249F9`, `0x00124A31`-`0x00124A35`, `0x00124B6F`-`0x00124B8D` |
+| ² | `0x00122033`-`0x00122090` |
+
+</details>
+
+`0x00121DB0` raises its call count on every call¹, and the checks run only when the new count is 1². The text at `0x01CBA610` is 50 bytes: a newline, the 48 characters and a newline. The loop tests
+characters 1 to 48 with the signed compares `c >= 0x20` and `c < 0x7F` (`0x00121DD7`, `0x00121DDF`, bound `0x31` at
+`0x00121DE6`), so the two newlines are not tested; a failing character jumps to the `jmp` to itself at `0x00121E10`.
 
 <details>
 <summary>Where in the code</summary>
@@ -1125,11 +1440,172 @@ For an Ogg Vorbis material the sound driver uses Tremor, the integer Vorbis deco
 | Function | vorbisfile call | Body |
 |---|---|---|
 | `0x007F5970` | `ov_open_callbacks` | `_ov_open1` (`0x007F5580`), then `_ov_open2` (`0x007F5770`) when that succeeds |
-| `0x007F59C0` | `ov_pcm_seek` | `ov_pcm_seek_page` (`0x007F5CC0`), then `0x007F5370`, whose errors it returns; it skips packets, then samples (`0x007F8F60`), until the position `+0x78` reaches the target, and returns 0 (`0x007F5C94`) |
+| `0x007F59C0` | `ov_pcm_seek` | `ov_pcm_seek_page` (`0x007F5CC0`), then `0x007F5370`, which starts the decoder for the current link when the state `+0x80` is 3, and whose errors it returns: `0x007F5370` answers -129 for a lower state, -137 when the set-up `0x007F8E70` of the synthesis state `+0x218` fails, and 0 for a higher state or once it has set up the block `+0x278`, zeroed `+0x90` and `+0x98` and set the state to 4 (`0x007F5376`-`0x007F5413`); `ov_pcm_seek` then skips packets, then samples (`0x007F8F60`), until the position `+0x78` reaches the target, and returns 0 (`0x007F5C94`) |
 | `0x007F6280` | `ov_pcm_tell` | -131 when the state `+0x80` is below 2, else `+0x78` |
 | `0x007F6730` | `ov_raw_tell` | -131 when the state is below 2, else `+0x10` |
 | `0x007F6750` | `ov_read` | 16-bit output: each integer sample shifted right by 9 and clipped; -131 when the state `+0x80` is below 2 (`0x007F6779`); at state 4 it takes the decoded samples (`0x007F8EE0`, `0x007F67A5`); at another state, or with 0 samples, it fetches the next packet (`0x007F4710`, `0x007F67BE`) and returns 0 at the stream's end, -2 (`0x007F67C3`, `0x007F691B`), and any other result of 0 or below as it is (`0x007F67D0`); a negative sample count is returned as it is (`0x007F67E2`); the count is cut to `bytes / (2 * channels)` (`0x007F6825`-`0x007F682C`), with the channels from the info at `+0x68`, indexed by the link `+0x88` when `+0x08` is set and the state is 3 or more (`0x007F67E8`-`0x007F681A`); channel `i` goes to the bytes from `2 * i` at a stride of `2 * channels`, clipped to -32768 to 32767 (`0x007F6870`-`0x007F68AA`); it then consumes the samples (`0x007F8F60`, `0x007F68E3`), adds them to `+0x78` (`0x007F68E8`), stores the link `+0x88` through the fourth argument when it is not null (`0x007F68FC`) and returns `samples * channels * 2` bytes (`0x007F6900`, `0x007F6908`) |
 | `0x007F5850` | `ov_clear` | |
+
+`0x007F5CC0(file, position)`, `ov_pcm_seek_page`, answers -131 when the state `+0x80` is below 2 or the position is
+below 0 or above the total, and -138 when the dword `+0x08` is 0, for a file that cannot seek¹.
+It takes the last link that starts at or before the position and narrows the link's byte range, each time estimating
+the place from the sample positions at its two ends², until it has the last page whose sample position is
+below the wanted one, or the link's start when no page is³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007F5D24`-`0x007F5D5D` |
+| ² | `0x007F6930` |
+| ³ | `0x007F5D6F`-`0x007F6034` |
+
+</details>
+
+Each search starts reading `0x400` bytes before the estimated place, or at the range's start when that starting place
+would be less than `0x400` bytes into the range¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007F5E10`-`0x007F5E49` |
+
+</details>
+
+`0x007F5CC0` then goes to that page, makes its link the current one and takes `+0x78` from the first packet that carries
+a sample position: that position less the link's first one, or 0 when this is below 0, plus the lengths of the links
+before it. It zeroes `+0x90` and `+0x98` and answers 0¹. When the page
+has no such packet, it goes back page by page to one of the link that carries a position or starts with a new packet,
+and answers what the raw seek `0x007F6330` answers for that page's place².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007F603C`-`0x007F60F9`, `0x007F61F8`-`0x007F624A` |
+| ² | `0x007F612E`-`0x007F61A4`, `0x007F6264`-`0x007F626A` |
+
+</details>
+
+`0x007F6930(x, from, to)` answers `to` for an x at or above `from`, 0 for any other x of 0 or below, and else
+`x * to / from` rounded down, worked out bit by bit¹. The ratio x / from is first cut off at 63
+binary places, so a result can come out 1 lower: 1, 3, 3 gives 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007F6936`-`0x007F69B7` |
+| ² | `0x007F6950`-`0x007F6978` |
+
+</details>
+
+`0x007F6330(file, offset)`, `ov_raw_seek`, answers -131 when the state is below 2 or the offset is below 0 or above the
+qword `+0x18`, the file's size, and -138 for a file that cannot seek¹. When the seek `0x007F57E0`
+fails it leaves `+0x78` at -1, ends the decoding, which sets the state to 2, and answers -137².
+Otherwise it reads pages on from the offset.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007F6358`-`0x007F6380` |
+| ² | `0x007F63DD`-`0x007F640B` |
+
+</details>
+
+In state 3 or above, an offset outside the byte range of the current link first ends the decoding through `0x007F46D0`,
+which frees the synthesis state `+0x218` and the block `+0x278` and sets the state to 2¹. While
+`0x007F6330` reads, the first page of another stream ends the decoding in the same way².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007F638A`-`0x007F63B4` |
+| ² | `0x007F6544`-`0x007F657F` |
+
+</details>
+
+In state 2 the first page of a link of the file makes that link the current one and sets the state to 3¹. The reading stops when a packet carries a sample position, or when the packets of a page have
+run out and none did².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007F6588`-`0x007F65EA` |
+| ² | `0x007F6480`-`0x007F6521` |
+
+</details>
+
+`0x007F6330` then sets `+0x78` to that position less the link's first one, or 0 when this is below 0, less the samples
+of the packets read up to the one with the position, that one included, plus the lengths of the links before it, or to
+0 when the sum is below 0¹. When the pages run out, `+0x78` takes the file's total from
+`0x007F62A0(file, -1)`, and it stays -1 when packets came but none with a position². In all three
+cases it zeroes `+0x90` and `+0x98` and answers 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007F662D`-`0x007F66A5` |
+| ² | `0x007F66A7`-`0x007F66B8` |
+| ³ | `0x007F66D2`-`0x007F66FD` |
+
+</details>
+
+Each of those packets counts `(a + b) / 4` samples, a being its block size and b that of the packet before; the first
+one counts none¹. A packet that `0x007F91B0` gives no block size for is dropped and counts none,
+and the packet after it counts none either². The packets on a stream's
+last page are dropped and count none either, unless the link was taken up at or before its first data page, the link's
+qword in the array `+0x50`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007F64F0`-`0x007F64FB` |
+| ² | `0x007F64BB`-`0x007F64D8`, `0x007F64F0`-`0x007F6510` |
+| ³ | `0x007F64DA`-`0x007F64EE`, `0x007F65E4`-`0x007F6625` |
+
+</details>
+
+`0x007F62A0(file, link)`, `ov_pcm_total`, answers the number of samples of one link, the second qword of the link's pair
+in the array `+0x60`. For a link below 0 it adds up all links. It answers -131 when the state `+0x80` is below 2, for
+a file that cannot seek and for a link at or above the count `+0x40`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007F62A6`-`0x007F631F` |
+
+</details>
+
+An error in `0x007F5CC0` after its checks of the file and the position, such as -136 for a packet that cannot be read¹, or a `+0x78` above the wanted position (-129), sets `+0x78` to -1, frees the synthesis state
+`+0x218` and the block `+0x278` and sets the state to 2, and `0x007F5CC0` answers the error².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007F60F3`, `0x007F6258` |
+| ² | `0x007F624C`, `0x007F61A6`-`0x007F61C8` |
+
+</details>
 
 `0x007F8EE0(state, out)`, the decoded samples, answers 0 when the read position `+0x28` is negative or not below the
 sample count `+0x24`¹. Otherwise, with `out` not 0, it fills the array `+0x18` with
@@ -1841,6 +2317,32 @@ t(k), a(k + 1), t(k + 1), and row 3 is b3 in all four bytes¹.
 |---|---|
 | ¹ | `0x0016F140`-`0x0016F1D6` |
 | ² | `0x00175DE4` |
+
+</details>
+
+That other set starts with two fixed kernels, `0x001487F4` at `+0xF98` and `0x001486BC` at `+0xFA0`¹. Both make a block of four rows with two-tap filters, `0x001487F4` 4 pixels wide and `0x001486BC`
+8 pixels wide².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00175E20`-`0x00175E35` |
+| ² | `0x001487F4`-`0x001488C4`, `0x001486BC`-`0x001487E7` |
+
+</details>
+
+The horizontal and the vertical offset i each pick a `0x20`-byte row at `0x01CDC060`: eight words `128 - 16 * i` and
+eight words `16 * i`. `0x001487F4` and `0x001486BC` first mix each pixel with its right neighbour and then each row with
+the row below, both as `(p * f0 + q * f1 + 64) >> 7`, so they read five source rows¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00148845`-`0x001488B4`, `0x0014870D`-`0x001487D7` |
 
 </details>
 

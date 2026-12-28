@@ -135,6 +135,19 @@ stores the vtable `0x009044A0` in them when the block is not null, and stores th
 
 </details>
 
+`0x0018BFA0(list, n)` allocates a `0x20`-byte `GiResetDefaultRenderTargetObj`, built by `0x001F1AC0(command, n)`, which
+keeps n at `+0x18`. It adds the command at the list's end and, with `0x0018AFF0`, at the end of the ordered list that
+`0x0018B4E0()` answers¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018BFB9`-`0x0018C02F` |
+
+</details>
+
 `GiEndScene`'s factory `0x001FBE50` clears `0x01F83060`¹. When `0x01F83064` is set and the mode is not
 3, it clears that too and closes the scene with `EndSceneObj` (`0x001FBED7`, tail jump to `0x001823B0`;
 [render command list](render-command-list.md)).
@@ -314,10 +327,10 @@ the base, writes nothing and returns `0xD`².
 
 </details>
 
-Three of the callbacks below are posted the same way, through `0x005FEA50`. Each is called with the three-qword
-frame the decoder `0x0060A410` builds (below), not the block; the frame's `+0x10` holds a copy of the value
-posted, loaded from the block's `+0x10`¹. `0x00185A90` instead adds `0x0017ECC0` and its pointer to
-one of four vectors at `+0xC38`, and `0x00186230` calls it with the pointer itself²:
+Three of the callbacks below are posted the same way, through `0x005FEA50`. Each is called with the three-qword frame
+the decoder `0x0060A410` builds (below), not the block; the frame's `+0x10` holds a copy of the value posted, loaded
+from the block's `+0x10`¹. `0x00185A90` instead adds `0x0017ECC0` and its pointer to one of four vectors at
+`+0xC38`, the one the dword `+0xCB8` names.
 
 <details>
 <summary>Where in the code</summary>
@@ -325,7 +338,19 @@ one of four vectors at `+0xC38`, and `0x00186230` calls it with the pointer itse
 | | Code |
 |---|---|
 | ¹ | `0x0060A8CA` |
-| ² | `0x00186277` |
+
+</details>
+
+`0x00186230` moves that dword on to the next of the four, calls every callback of that vector with its pointer¹ and empties the vector, so a texture given to `0x00183720` is freed by the fourth such run². `0x00183720` does nothing for a null pointer or without a render manager³. The callbacks:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00186277` |
+| ² | `0x00185A94`-`0x00185AD2`, `0x0018623F`-`0x0018629A` |
+| ³ | `0x00183720`-`0x00183735` |
 
 </details>
 
@@ -791,6 +816,20 @@ slot of the second vtable, `0x006C88A0`, steps the object pointer back by 8 and 
 
 </details>
 
+`0x00628520(state, n)` stores the cull mode 1 (none), 2 (front) or 3 (back) in the dword `+0x08` for n 0, 1 or 2 and
+leaves it alone for any other n; it always sets bit `0x1` of the dword `+0x00` and stores 0 at `+0x0C`¹. `0x006285C0(state, on, n)` stores 1 at `+0x2C`, which switches the depth test on, sets bit
+`0x4` and stores the depth comparison at `+0x34`: 8 (always) with `on` clear and otherwise `0x0061C010(n)`: 1, 2, 4, 3,
+5, 6, 7 and 8 for n from 0 to 7 and 8 above (`0x006285C6`-`0x006285EF`, `0x0061C010`-`0x0061C055`, table `0x0061C05C`).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00628520`-`0x00628568` |
+
+</details>
+
 `0x006C88B0`, while the byte `+0x208F0` is set, calls slot `+0x168` of the immediate context (`[this + 0x848] + 0x110`)
 with 1 and `this + 0x20900`, runs `0x00629680(this + 0x208, byte +0x20920)` and clears the byte. In every case it then
 copies the dword `+0x208` to `+0x20934` and zeroes `+0x208`¹.
@@ -888,7 +927,8 @@ of them their own arm; `0x12` takes the table's exit.
 Opcode `0x01` draws through `0x005FDEA0`¹ and `0x02` through `0x005FE010`². For a block
 with a dynamic object the draw is left out when one of the segment's `0x88`-byte records has a non-zero dword `+0x78`
 and byte `+0x1C`, or when the block's index data block (block `+0x68`, `0x0060A60E`), used if the segment's 16-byte
-record has a non-zero `+0x0C`, has a non-zero dword `+0x70` and byte `+0x0E`³.
+record has a non-zero `+0x0C`, has a non-zero dword `+0x70` and byte `+0x0E` (`0x0060A5EF`-`0x0060A657`, and the same
+tests for `0x02` in `0x0060A6A3`-`0x0060A707`).
 
 <details>
 <summary>Where in the code</summary>
@@ -897,7 +937,6 @@ record has a non-zero `+0x0C`, has a non-zero dword `+0x70` and byte `+0x0E`³.
 |---|---|
 | ¹ | `0x0060A5E6`-`0x0060A665` |
 | ² | `0x0060A69A` |
-| ³ | `0x0060A5EF`-`0x0060A657` |
 
 </details>
 

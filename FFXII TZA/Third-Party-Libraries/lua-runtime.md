@@ -382,6 +382,33 @@ on its first qword and ends in a jump to `0x00812A50(L, result == 0, 0)`².
 
 </details>
 
+`0x00812780(L, arg, name)` answers the userdata at the argument when its metatable is the one the registry holds under
+the name¹. For any other argument it raises `%s expected, got %s`, with the name and the argument's type,
+through `0x008122D0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008136B0` |
+| ² | `0x00812794`-`0x008127DF` |
+
+</details>
+
+`0x008136B0(L, arg, name)` makes that test. It takes the address of the userdata's contents from `0x00811950` and answers
+it when the argument has a metatable and that is the same object as the registry's value under the name, else null.
+The two values it pushes for this are off the stack again when it returns¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008136CC`-`0x00813720` |
+
+</details>
+
 `io.open`, `os.remove`¹ and `os.rename`² take their names with `0x00812500(L, arg, 0)`,
 `luaL_checklstring` with a null length: it answers the string from `0x00811530` and raises `%s expected, got %s`³ for an argument that is not one⁴. Each passes the name as it is to the narrow
 `fopen`, `remove` or `rename` (`0x0082571C`, `0x00826ACF`, `0x00826B31`; [runtime
@@ -422,8 +449,7 @@ writes the type tag at `+0x08`³ and the current white, global `+0x54` bits `0x3
 `0x00823670(L, block, old size, new size)` calls the function at global `+0x00` with the qword at global `+0x08`, the
 block and the two sizes¹. A null answer for a new size that is not 0 runs `0x0081A4F0(L, 1)` and
 one more call when the global byte `+0x57` is set²; a null answer after that, or with the byte
-clear, throws status 4 through `0x0081E2C0`³. On success the global total `+0x18` grows by
-`new size - old size`, the old size counting as 0 for a null block⁴.
+clear, throws status 4 through `0x0081E2C0`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -433,7 +459,126 @@ clear, throws status 4 through `0x0081E2C0`³. On success the global total `+0x1
 | ¹ | `0x00823688`-`0x008236A5` |
 | ² | `0x008236A7`-`0x008236CE` |
 | ³ | `0x008236F5`-`0x008236FD` |
-| ⁴ | `0x0082369D`, `0x008236DA`-`0x008236DD` |
+
+</details>
+
+On success the global debt `+0x18`, which makes the next check run a collector step once it is above 0¹, grows by `new size - old size`, the old size counting as 0 for a null block².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081055B`-`0x00810562` |
+| ² | `0x0082369D`, `0x008236DA`-`0x008236DD` |
+
+</details>
+
+`0x0081A4F0(L, emergency)` runs a whole collection. With a second argument of 0 it also runs the waiting finalizers
+before and after¹; with any other value it runs none².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008197F0` |
+| ² | `0x0081A525`-`0x0081A539`, `0x0081A5F6`-`0x0081A602` |
+
+</details>
+
+The collection is a series of steps of `0x0081A690(L, phases)`, which works on until the phase byte, global `+0x55`, is
+one whose bit is set in `phases`. `0x0081A4F0` runs to phase 5, the pause between two collections, on to any other
+phase, and on to phase 5 again, so that one whole cycle is made¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081A583`-`0x0081A5A5` |
+
+</details>
+
+When the old global byte `+0x56` is 2, or the collector is still marking (phase 0 or 1), `0x0081A4F0` first gives up
+that marking and goes over to sweeping, phase 2¹. For an old `+0x56` of
+2 it runs on to phase 0 after that cycle².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081A50C`-`0x0081A520`, `0x0081A53E`-`0x0081A57F` |
+| ² | `0x0081A5AA`-`0x0081A5B5` |
+
+</details>
+
+At the end `0x0081A4F0` puts the global byte `+0x56` back to its old value. For the run that byte is 0, or 1 when
+`emergency` is not 0, and while it is 1 the string table, the text buffer `+0xD8` and the threads' stacks are not made
+smaller or freed¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081A52A`-`0x0081A535`, `0x0081A757`-`0x0081A794`, `0x0081B288`-`0x0081B291` |
+
+</details>
+
+`0x0081A4F0` also sets the debt `+0x18` to `-(total / 200 * pause)`, with the total `[+0x10] + [+0x18]`, which
+`0x00813F00` keeps the same by changing `+0x10` the other way, and the pause dword `+0xF0`, so that the next collection
+waits for that many new bytes¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081A5BA`-`0x0081A5F1` |
+
+</details>
+
+`0x008197F0(L, raise)` empties the list of waiting objects at global `+0xA8`. It puts each object back into the
+all-objects list `+0x60` and clears two bits of its mark byte `+0x09`: `0x40`, and `0x10`, which an object with a
+`__gc` metamethod has while it is kept out of that list¹. When the phase byte `+0x55` is above
+1 and the global byte `+0x56` is not 2, the object also gets the current white².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081A2EB`-`0x0081A2FC` |
+| ² | `0x00819830`-`0x0081987B` |
+
+</details>
+
+`0x008197F0` then calls the object's `__gc` metamethod when that is a function¹. The call is
+protected, and the thread's byte `+0x49` and the global byte `+0x57`, which allow debug hooks and the collector, are 0
+while it runs².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081987E`-`0x0081990B` |
+| ² | `0x008198B4`-`0x008198C3`, `0x00819910`-`0x00819914` |
+
+</details>
+
+An error in the metamethod is dropped when `raise` is 0. Otherwise `0x008197F0` throws it on with `0x0081E2C0`, a run-time
+error (status 2) as `error in __gc metamethod (%s)` with status 5, where the text is `no message` when the error value
+is not a string¹. `0x0081A4F0` passes 1 in both calls.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00819917`-`0x00819988` |
 
 </details>
 
@@ -684,6 +829,78 @@ of type 3 and the name of the argument's type¹, both through `0x00811A70`, form
 | ¹ | `0x008119F0` |
 | ² | `0x01CCA200` |
 | ³ | `0x0081259A`-`0x008125FE` |
+
+</details>
+
+`0x00810540(L, format, ...)` pushes the finished text as a string and answers it¹. While the global debt
+`+0x18` is above 0 it first runs a collector step².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081C020` |
+| ² | `0x00810554`-`0x00810574` |
+
+</details>
+
+`0x0081C020(L, format, arguments)` knows six forms: `%s` (a null pointer gives `(null)`), `%c`, `%d`, `%f`, `%p` and
+`%%`. Any other raises `invalid option '%%%c' to 'lua_pushfstring'`¹. It
+pushes the pieces one by one, `%d` and `%f` as numbers of four bytes, and joins them with `0x008211B0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081C0C1`-`0x0081C192`, `0x0081C27B`-`0x0081C28A` |
+| ² | `0x0081C126`-`0x0081C161`, `0x0081C239`-`0x0081C245` |
+
+</details>
+
+`0x008211B0(L, n)` joins the n values on top of the stack into one string, which takes the place of the lowest. It works
+from the top down and joins as many strings and numbers in one step as it can, a number written with `%.14g`¹. When one of the two is the empty string, the other is the result, as a string².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008213A5`-`0x008214A6`, `0x008214CA` |
+| ² | `0x0082126F`-`0x0082128C`, `0x0082137B`-`0x00821398` |
+
+</details>
+
+When one of the top two values of `0x008211B0` is neither a string nor a number, it calls the `__concat` metamethod of
+the left value, or of the right one when the left has none, and goes on with the answer¹. With
+neither it raises the `concatenate` error², and a joined length that is too large raises
+`string length overflow`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00821291`-`0x00821376` |
+| ² | `0x008214FE`-`0x00821507` |
+| ³ | `0x00821409`-`0x00821416`, `0x0082150D`-`0x00821517` |
+
+</details>
+
+`0x008122D0(L, arg, message)` raises `bad argument #%d to '%s' (%s)` with the running function's name. When it has none,
+the name is the one under which the global table, or a table in it, holds the function, written `table.key` for one in
+a table¹, else `?`. It raises `bad argument #%d (%s)` when there is no running function². For a function called as a method it lowers the argument number by 1,
+and number 0 then gives `calling '%s' on bad self`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00813BF0`, `0x00811FD0` |
+| ² | `0x008122FC`-`0x00812315`, `0x0081236F`-`0x008123BB` |
+| ³ | `0x00812330`-`0x00812368` |
 
 </details>
 

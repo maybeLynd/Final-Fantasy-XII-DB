@@ -395,10 +395,8 @@ smaller in size than `+0x24` becomes 0. `+0x2C` gets half of the reading plus 25
 
 </details>
 
-The keyboard poll `0x007A1640` turns the 256 key states into the bytes from `+0x231`, 0 or 1, through the table
-`0x01F3DAB0`, where 0 means no key¹. When the read fails, it calls `Acquire` as above. It first
-clears the bytes from `+0x231`, `+0x30` and `+0x130`, but only when the object at `0x02EA5368` exists and its qword
-`+0x58` is 0².
+The keyboard poll `0x007A1640` reads the 256 key states and sets each of the `0x100` bytes from `+0x231` to 1 when bit
+`0x80` of its key's state is set, else to 0. The key of each byte is in the table `0x01F3DAB0`, where 0 means no key¹. After a good read `0x007A15A0` brings the entries up to date².
 
 <details>
 <summary>Where in the code</summary>
@@ -406,6 +404,20 @@ clears the bytes from `+0x231`, `+0x30` and `+0x130`, but only when the object a
 | | Code |
 |---|---|
 | ¹ | `0x007A1712`-`0x007A1758` |
+| ² | `0x007A175A` |
+
+</details>
+
+With no device at `+0x28` the poll does nothing¹. When the read fails, it calls `Acquire` as
+above. It first clears the `0x100` bytes from each of `+0x231`, `+0x30` and `+0x130` and the byte `+0x230`, but only
+when the object at `0x02EA5368` exists and its qword `+0x58` is 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007A165F`-`0x007A1669` |
 | ² | `0x007A169F`-`0x007A16E2` |
 
 </details>

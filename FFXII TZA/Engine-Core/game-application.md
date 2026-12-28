@@ -453,6 +453,18 @@ and `+0x74` and 0 in the rest of `+0x38` to `+0x77`, and returns the object¹. `
 
 </details>
 
+The base constructor `0x006CB5F0` stores the table `0x00D86B80`, makes the `4x4` matrix at `+0x38` the unit matrix, stores
+1.0 at `+0x0C`, `+0x14` and `+0x20` and 0 in the rest of `+0x08` to `+0x37`, and zeroes the qwords `+0x78` and `+0x80`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006CB5F0`-`0x006CB66C` |
+
+</details>
+
 `0x00184CB0` zeroes the three qwords `+0x00` to `+0x10`, calls `0x001EDF00(this + 0x18, 0x008C5F58)` with the text "EASTL
 vector" and returns the object¹. `0x001869E0(manager, n)` returns the qword at `+0xB50 + 8 × n`
 while the byte `+0xDBB` is not 0, and the qword at `+0xB48 + 8 × n` otherwise². `0x00182370`
@@ -526,6 +538,32 @@ null fill value¹; a count at or below it moves the end to begin + 8 × count².
 |---|---|
 | ¹ | `0x0018B40E`-`0x0018B42B` |
 | ² | `0x0018B43B`-`0x0018B46B` |
+
+</details>
+
+`0x0018ADB0(vector, place, n, value)` puts n copies of the qword at `value` in front of the place and moves what stood
+there on; an n of 0 changes nothing¹. When the n do not fit below the capacity `+0x10`, it
+takes a new buffer from slot `+0x10` of the allocator at `+0x18`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018ADF2`-`0x0018AEEF` |
+
+</details>
+
+The new buffer holds twice the old count, or 1 for an empty vector, or the old count plus n when that is more. It gets
+the elements before the place, the n copies and the elements from the place on. The old buffer, when there is one,
+goes back through slot `+0x18`, and the vector's begin, end and capacity are set to the new one¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018AEF4`-`0x0018AFBF` |
 
 </details>
 
@@ -847,6 +885,48 @@ first argument².
 
 </details>
 
+`0x00610210(queue)` waits for the render thread. It only answers 0 unless the dword `+0x28` of the queue is 1¹. Otherwise it takes a free one of the four events from `+0x2860` with `0x00606600`
+and waits for the semaphore `+0x2840`. It then makes a command of kind `0x2F` on its stack, whose function `0x005FE1A0`
+sets the taken event.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0061022B`-`0x00610232`, `0x00610328` |
+
+</details>
+
+`0x00606600` takes the event of the lowest clear bit among the low four of the queue's dword `+0x28A0` and sets that
+bit; while all four are set, or when the dword changed before the bit was stored, it tries again without a pause. It
+creates the event, one that stays set until it is reset and starts unset, on its first use, marked by the byte `+0x08`
+of its `0x10`-byte slot, and resets it on every use¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00606610`-`0x0060666F` |
+
+</details>
+
+The command goes into the next place of the `0x100`-place ring at `+0x30`, `0x28` bytes each: its start at `+0x00`,
+its end at `+0x08` and 0 at `+0x20`. The dword `+0x2834` of the queue, the index of that place, goes up by 1 and back
+to 0 after the last, and `0x005CD5E0` sets the event at `+0x10` of the place¹. Then `0x00610210`
+waits for the taken event, gives it back by clearing its bit in the dword `+0x28A0` and answers 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00610240`-`0x006102AD` |
+| ² | `0x006102B2`-`0x0061030D` |
+
+</details>
+
 `0x00600070(device, buffer)` posts a block. When `0x00600B30(device, 0, 1)` answers 0 it calls slot `+0x10` of the device
 first. It takes `0x80` bytes at the cursor `+0x60`, or at the base `+0x50` when the cursor plus `0x80` passes the
 limit `+0x58`. With room it moves the cursor to the end of the block, stores the block at `+0x88` when that is null
@@ -1087,7 +1167,7 @@ Globals:
 | `0x01F81100` | `void*` | AsyncJobManager | (`0x158` each); with `0x01F810F8` |
 | `0x01F81160` | `void*` | AsyncLoadManager |  |
 | `0x01F81168` | `void*` |  | map-art context (`0x520`) |
-| `0x01F81170` | `void*` |  | the map-art context's `0xA0` list |
+| `0x01F81170` | `void*` |  | the map-art context's PhyreEngine cluster (`0xA0`) |
 | `0x01F81218` | `void*` |  | movie player (`0xBB8`; a PCameraPerspective at `+0x5A0`) |
 | `0x01F81240` | `void*` | model asset cache (0x238) |  |
 | `0x01F81248` | `void*` |  | recycle queue (`0x108`) |

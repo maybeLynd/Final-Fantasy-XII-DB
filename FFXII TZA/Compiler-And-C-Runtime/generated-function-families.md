@@ -187,6 +187,8 @@ These member files beside the page are not single-form families:
   such functions; the list names part of them.
 - [`generated-function-families-documented-global-leaf-accessors.tsv`](generated-function-families-documented-global-leaf-accessors.tsv): a list of small bodies, each row naming a target global.
 - [`generated-function-families-explained-callee-adapters.tsv`](generated-function-families-explained-callee-adapters.tsv): a list of small adapters, each row naming the function it forwards to.
+  Such a function can also do work of its own before or after the call; `transform` tells what follows the call on two
+  rows only.
 - [`generated-function-families-generated-families-installed-classes.tsv`](generated-function-families-generated-families-installed-classes.tsv): for the vtable-installing families, the class whose vtable each member installs. Each
   of its 120 rows names the class of the first rip-relative address in the member's body that is
   preceded by a valid RTTI locator.
@@ -207,7 +209,7 @@ middleware or compiler code and the boundary of that code is stated.
 | `mnemonic` | in the same list, the body's one instruction before `ret`: `mov` 290, `lea` 91, `movzx` 49, `movsx` 26, `movss` 25, `movsd` 1 |
 | `owning-page` | in generated-function-families-documented-global-leaf-accessors.tsv, the pages that cited the global by its address when the list was last recomputed, as paths below the database root separated by a vertical bar; `-` on 13 rows. In generated-function-families-explained-callee-adapters.tsv, the same for the callee: for an `A` callee the pages that cite an address inside its body, for a `B` or `C` callee the page that lists its family; `-` on 43 rows |
 | `callee_explanation` | in generated-function-families-explained-callee-adapters.tsv, how the one function the adapter calls or jumps to is explained: `A` on 261 rows, `C` on 171, `B` on 51 |
-| `transform` | in the same list, what the instructions before that call do to the four argument registers. `this-adjusted` (67 rows): `rcx` is moved by a constant or loaded through itself; `shifted` (227): a register takes another argument's value, or an argument other than `rcx` is loaded through itself; `flag-normalised` (5): a register is turned into 0 or 1; `constant-inserted` (56): a register takes a constant or a value loaded from a fixed address. On the other 128 rows the value says that no argument register changes. When several apply, the first in that order is written |
+| `transform` | in the same list, what the instructions before that call do to the four argument registers. `this-adjusted` (67 rows): `rcx` is moved by a constant or loaded through itself; `shifted` (227): a register takes another argument's value, or an argument other than `rcx` is loaded through itself; `flag-normalised` (5): a register is turned into 0 or 1; `constant-inserted` (56): a register takes a constant or a value loaded from a fixed address. On the other 128 rows the value says that no argument register changes. Two rows also tell what follows the call. When several apply, the first in that order is written |
 | `family_file` | in generated-function-families-generated-families-installed-classes.tsv and generated-function-families-generated-families-shared-implementations.tsv, the member list of the family the row is about |
 | `role` | in the installed-classes list, what the family's instruction form does with the vtable, read from one member per family (7 values, one per family); in the shared-implementations list, what the shared function is, taken from the pages that cite its address (`CRT` on 11 rows) |
 | `ledger_name` | in the shared-implementations list, the shared function's name in the function list: a runtime name such as `atexit` (5 rows), `_guard_check_icall` (3) or `memset`, or `FUN_` and its address where the function has no name |
@@ -358,6 +360,18 @@ call is `0x004736E0`: the body is `0x0026B4E0(this, 0x004736E0(0x00263F10(rdx)))
 | ¹ | `0x0017F726`-`0x0017F73B` |
 | ² | `0x0017F199`-`0x0017F1A9` |
 | ³ | `0x0034023C`-`0x00340253` |
+
+</details>
+
+`0x001EBAE0(_, object)` does nothing for a null object; otherwise it calls the object's slot `+0x48` with a copy of the
+four floats 255.0 at `0x00902450`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001EBAE0`-`0x001EBB12` |
 
 </details>
 
@@ -608,7 +622,7 @@ at `owner + 0x30` with the size `0x40`².
 | `NativeAdapter.RecordChainDoubleResolve` | [4](generated-function-families-nativeadapter-recordchaindoubleresolve.tsv) | `0x00429A50` | Under a stack cookie: resolves a word id through the `0x740`-stride table, checks each hop with `0x00426220`, follows the record's `+8` word the same way, and calls `0x0042EF90` for the words at `+8` and `+0xA`. |
 | `NativeAdapter.RecordFieldCopy` | [5](generated-function-families-nativeadapter-recordfieldcopy.tsv) | `0x0068C260` | Calls a getter with `rcx = rdx` and copies its fields from `+8` onward to the record in `r8`, field by field. |
 | `NativeLeaf.FloatBankGlobalPublish` | [4](generated-function-families-nativeleaf-floatbankglobalpublish.tsv) | `0x004630D0` | Copies the vector at `this+0x60` into a bank of float globals (adding each lane to a base), stores `this` in a global, then continues through `0x0039AF70`, `0x00398F90` and others. |
-| `NativeLeaf.LargeFloatGlobalPublish` | [4](generated-function-families-nativeleaf-largefloatglobalpublish.tsv) | `0x00452020` | Under a stack cookie: copies a record with `0x00430B90` into `this+0x110`, publishes it to a bank of float globals, then runs a long sequence of fixed calls. |
+| `NativeLeaf.LargeFloatGlobalPublish` | [4](generated-function-families-nativeleaf-largefloatglobalpublish.tsv) | `0x00452020` | Under a stack cookie: evaluates three curves of three channels with `0x00430B90`, for the angles (`this+0x110`), the scale (`this+0x120`) and the place (`this+0x230`), adds or multiplies the owner's values through a bank of float globals, then runs a long sequence of fixed calls. |
 | `NativeLeaf.SlideTableRecordCopyInvoke` | [10](generated-function-families-nativeleaf-slidetablerecordcopyinvoke.tsv) | `0x002EFE70` | Two word globals select two 16-byte slots of a global record array; copies a 16-byte record and an 8-byte tail between them, advances the counters, and calls the function in `rcx`. |
 
 The example body `0x00429A50` does nothing for an id of -1¹, and the record's word `+0x08` of -1 also ends

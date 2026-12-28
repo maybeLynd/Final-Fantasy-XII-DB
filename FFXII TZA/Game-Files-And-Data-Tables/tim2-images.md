@@ -601,8 +601,9 @@ and draws the root at `0x0208EA50` with `0x002450B0`².
 
 Each layer is set with `0x0024A710`, drawn with `0x002450B0` and closed with `0x00252500`, and layers 1 and 2 call
 `0x0039BDA0` and `0x00365990` first; the two roots of the first case share one `0x00252500`, and the last root of the second
-case has none after it. `0x00252990`, after `0x001FBD80(1)`, does its work only when `0x00246790` answers non-zero:
-`0x0039BDA0`, `0x00365990`, `0x0024A710(1)`, `0x00245110` on the roots at `0x0208EA28` and `0x0208EA40`, and `0x00252500`¹. Both end in a jump to `0x001FBE50`.
+case has none after it. `0x00252990`, after `0x001FBD80(1)`, does its work only when the dword `0x0208F568`, which
+`0x00246790` answers, is not 0: `0x0039BDA0`, `0x00365990`, `0x0024A710(1)`, `0x00245110` on the roots at `0x0208EA28` and
+`0x0208EA40`, and `0x00252500`¹. Both end in a jump to `0x001FBE50`.
 
 <details>
 <summary>Where in the code</summary>

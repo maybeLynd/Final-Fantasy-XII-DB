@@ -786,8 +786,8 @@ and stores 0 in the buffer and, with one 8-byte store, in both dwords.
   for each list-unlink teardown, the node it unlinks, the class-registration function that builds the node and
   registers the teardown, the node's kind, its owner and the owner's class, and the node's name (224 rows).
 - [`static-initialisation-and-teardown-static-intrusive-list-teardowns.tsv`](static-initialisation-and-teardown-static-intrusive-list-teardowns.tsv):
-  82-byte teardowns that unlink a node from its intrusive list, point the list head back at itself, and free the
-  node through `0x00584730` when a flag byte is set (224 rows).
+  82-byte teardowns that unlink a static node from its intrusive list, point the node's two links back at itself, and
+  free the node's name pointer `+0x18` through `0x00584730` when bit `0x1` of its flags `+0x20` is set (224 rows).
 - [`static-initialisation-and-teardown-two-deallocator-deleting-destructors.tsv`](static-initialisation-and-teardown-two-deallocator-deleting-destructors.tsv):
   66-byte scalar deleting destructors in which bit `0x4` of the flag picks the sized delete `0x0016D6A0` over
   `0x00584730` (12 rows).

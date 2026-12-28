@@ -250,9 +250,9 @@ uses it, so the old height is discarded rather than offset.
 
 </details>
 
-It then sets presentation `+0x13` to 1¹, sets bit `0x20` of `+0x151` in the `+0xC0` record² and re-applies the render scale³. Last, `0x003B7E20` runs the same motion
-step as `summonplaymotionall`: `0x0017F5B0(1)` when `0x022BE970` is non-zero, then
-`0x002EB030(follower, 0x1049)`.
+It then sets presentation `+0x13` to 1¹, sets bit `0x20` of `+0x151` in the `+0xC0` record²
+and re-applies the model tint, now white³. Last, `0x003B7E20` runs the same motion step as
+`summonplaymotionall`: `0x0017F5B0(1)` when `0x022BE970` is non-zero, then `0x002EB030(follower, 0x1049)`.
 
 <details>
 <summary>Where in the code</summary>
@@ -265,10 +265,10 @@ step as `summonplaymotionall`: `0x0017F5B0(1)` when `0x022BE970` is non-zero, th
 
 </details>
 
-`0x003B7B00(actor)` restores one snapshot, the actor's own (`0x00359B80(actor)`), onto the actor's
-capturer, or the actor itself¹: movement heading², heading³,
-the movement heading again⁴, position⁵, the body `+0x20` floats⁶, bit `0x20` of `+0x151` cleared⁷, presentation `+0x13` from the snapshot⁸ and the render scale⁹. It returns at once for a null actor¹⁰
-or a null snapshot record¹¹.
+`0x003B7B00(actor)` restores one snapshot, the actor's own (`0x00359B80(actor)`), onto the actor's capturer, or the actor
+itself¹: movement heading², heading³, the movement heading again⁴,
+position⁵, the body `+0x20` floats⁶, bit `0x20` of `+0x151` cleared⁷, presentation
+`+0x13` from the snapshot⁸ and the model tint⁹. It returns at once for a null actor¹⁰ or a null snapshot record¹¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -300,10 +300,11 @@ or a null snapshot record¹¹.
 
 </details>
 
-`0x002E4A40(actor)`, the render scale, acts only while `0x00377DB0()` is non-zero and the actor's presentation record
-(`+0xC0`) is non-null with a first dword other than -1¹. The scale is 1.0 on all three axes² when bit `0x20` of the presentation record's byte `+0x151` is set; otherwise it is the floats `+0x50`,
-`+0x54` and `+0x58` of the presentation record's `+0x138` record (`0x00265970` returns that record plus `0x30`), read
-again after `0x002ED6A0(actor, that record)` when bit `0x10` is clear³.
+`0x002E4A40(actor)`, the model tint, acts only while `0x00377DB0()` is non-zero and the actor's presentation record
+(`+0xC0`) is non-null with a first dword other than -1¹. The tint is white, 1.0 in red, green
+and blue², when bit `0x20` of the presentation record's byte `+0x151` is set; otherwise it is the floats
+`+0x50`, `+0x54` and `+0x58` of the presentation record's `+0x138` record (`0x00265970` returns that record plus
+`0x30`), read again after `0x002ED6A0(actor, that record)` when bit `0x10` is clear³.
 
 <details>
 <summary>Where in the code</summary>
@@ -317,8 +318,8 @@ again after `0x002ED6A0(actor, that record)` when bit `0x10` is clear³.
 </details>
 
 The first read has no null test, so a null `+0x138` record faults at `0x002E4AD9`. Each of the presentation record's
-four handles at `+0x00`, `+0x30`, `+0x60` and `+0x90` whose first dword is not -1 is passed with the scale to
-`0x002EDD70(its first word, x, y, z)`¹.
+four handles at `+0x00`, `+0x30`, `+0x60` and `+0x90` whose first dword is not -1 is passed with the tint to
+`0x002EDD70(its first word, red, green, blue)`¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -329,8 +330,8 @@ four handles at `+0x00`, `+0x30`, `+0x60` and `+0x90` whose first dword is not -
 
 </details>
 
-`0x002EDD70` stores x, y and z at `+0x380`-`+0x388` of the render record the word names and sets bit `0x8` of its
-`+0x290` only when the word is not -1, the record is non-null and its `+0x284` is non-zero¹.
+`0x002EDD70` stores red, green and blue at `+0x380`-`+0x388` of the render record the word names and sets bit `0x8` of
+its `+0x290` only when the word is not -1, the record is non-null and its `+0x284` is non-zero¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -517,12 +518,12 @@ The verb writes its result through `0x0026B4E0`:
 
 </details>
 
-`0x00262F90(owner, pc)` binds only when the member is non-null¹, the member's manager is
-active, neither record is already bound (`+0x18` is 0) and the two differ; otherwise it returns 0.
-It reads the owner's `+0x18` without a null test², so a null owner faults there. On a
-bind the member gets `+0x18` = 1 with the owner's manager at `+0x19` and id at `+0x1A`, the owner
-gets `+0x18` = 2 with the member's; `0x002E4A40(owner)` re-applies the render scale; the owner copies
-the member's body pointers (`+0xC0` and `+0xB8`); `0x002681E0` refreshes both; it returns 1.
+`0x00262F90(owner, pc)` binds only when the member is non-null¹, the member's manager is active, neither
+record is already bound (`+0x18` is 0) and the two differ; otherwise it returns 0. It reads the owner's `+0x18`
+without a null test², so a null owner faults there. On a bind the member gets `+0x18` = 1 with the owner's
+manager at `+0x19` and id at `+0x1A`, the owner gets `+0x18` = 2 with the member's; `0x002E4A40(owner)` re-applies the
+model tint; the owner copies the member's body pointers (`+0xC0` and `+0xB8`); `0x002681E0` refreshes both; it returns
+1.
 
 <details>
 <summary>Where in the code</summary>
@@ -655,9 +656,9 @@ undoes it. `0x002693D0(record, flag)` acts on the record's bind state `+0x18`¹:
   copy, resets its locomotion (steering and movement modes 0, `0x0026AE90`, `0x0026C120`), refreshes the
   owner's lane index⁶, and with the flag runs `0x002EB430` (the idle motion) on the owner
  ⁷.
-- It re-applies the owner's render scale⁸, refreshes the member⁹ and
-  releases the member by calling itself on it¹⁰, which takes the captured path below;
-  then the owner gets the same reset, so both records get `+0x18` = `0xFFFF0000` and a refresh.
+- It re-applies the owner's model tint⁸, refreshes the member⁹ and releases the member by
+  calling itself on it¹⁰, which takes the captured path below; then the owner gets the same reset, so both
+  records get `+0x18` = `0xFFFF0000` and a refresh.
 - For a captured record (1), or a capturer whose partner's manager is inactive, `0x00266AD0` rebuilds
   the record's own four body pointers, `+0x18` becomes `0xFFFF0000`, `0x002681E0` refreshes it and
   the render value is re-applied¹¹. Called on a captured member directly,

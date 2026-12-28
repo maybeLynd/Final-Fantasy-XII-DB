@@ -320,6 +320,19 @@ The vector initialiser `0x0015D230` constructs only the allocator at `0x01F832A0
 
 </details>
 
+At exit `0x008A6E90` runs `0x002001F0`, which frees what a JSON value holds, on each `0x10`-byte element from the begin
+`0x01F83288` to the end `0x01F83290`. It then frees the vector's buffer, when there is one, through slot `+0x18` of the
+allocator, with the size up to the capacity `0x01F83298`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008A6EA4`-`0x008A6EF4` |
+
+</details>
+
 `0x0015C560` builds the current cut name `0x01F81358`. It constructs the allocator twice, a stack temporary passed
 the name `EASTL basic_string`, which `0x001EDF00` does not keep, and then the member `0x01F81370`¹.
 
@@ -396,6 +409,9 @@ size of each; the other 76 are on
 - A new node is `0x48` bytes from slot `+0x10` of the allocator at map `+0x30`; the key goes to its `+0x20` and
   `0x001FBFC0` copies the vector to its `+0x28`. `0x0016D840` links it, the count `+0x28` rises by 1 and the node goes out
   through `out`. Every other case goes through the general insert `0x001FD190`²¹.
+- `0x001FD190(map, result, pair)` walks from the root with unsigned compares. When the key is present it writes that
+  node and 0 to the result and inserts nothing, so the vector there stays as it is²². Otherwise it links a new node the same way and writes that node and 1
+ ²³. `0x001FD310` hands on only the node.
 
 <details>
 <summary>Where in the code</summary>
@@ -423,6 +439,8 @@ size of each; the other 76 are on
 | ¹⁹ | `0x0016D6D0` |
 | ²⁰ | `0x001FD357`-`0x001FD3EF` |
 | ²¹ | `0x001FD46B`-`0x001FD487` |
+| ²² | `0x001FD27D`-`0x001FD280`, `0x001FD2EE`-`0x001FD2F1` |
+| ²³ | `0x001FD20C`-`0x001FD274`, `0x001FD282`-`0x001FD2E8` |
 
 </details>
 
@@ -467,8 +485,9 @@ character is put back³.
 
 </details>
 
-A matched `null` empties the value¹ and sets its type dword to 6 with a null pointer²; `true` and `false` go to `0x00202740(value, 1)` and `0x00202740(value, 0)`³. Any other character, and a literal that stops matching part way, is passed over and the loop
-reads on.
+A matched `null` empties the value¹ and sets its type dword to 6 with a null pointer²; `true` and `false` go to `0x00202740(value, 1)` and `0x00202740(value, 0)`³, which makes the value type 5 and stores the 1 or 0 in its one-byte block. A value of type 5
+keeps its block; any other is emptied first and gets a new one, or a null pointer when there is no memory⁴. Any other character, and a literal that stops matching part way, is
+passed over and the loop reads on.
 
 <details>
 <summary>Where in the code</summary>
@@ -478,6 +497,7 @@ reads on.
 | ¹ | `0x002001F0` |
 | ² | `0x00201159`-`0x0020116A` |
 | ³ | `0x00201173`-`0x00201187` |
+| ⁴ | `0x0020274A`-`0x00202759`, `0x00202766`-`0x00202792` |
 
 </details>
 
@@ -496,10 +516,108 @@ the same way².
 
 </details>
 
-For a string it builds an empty string. A value whose type dword is already 0 has the string assigned to the one at
-its `+0x08` through `0x001A5760`; any other value is emptied, gets type 0 and a new `0x20`-byte string from `0x00210EC0`,
-or a null pointer when that fails¹. `0x00201EB0(stream, string)`, the string being the qword at
-the value's `+0x08`, then reads the text².
+`0x002028B0(value, map)` makes the value a copy of the given map. A value of type 3 keeps its map object, whose nodes
+are freed and replaced by copies of the given map's¹; when the given map is that
+same object, nothing changes². Any other value is emptied with `0x002001F0`, gets type 3 and a
+new `0x38`-byte map from `0x00210EC0`, copied by `0x001FE5E0`, or a null pointer when there is no memory³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001FEA20`, `0x002028CF`-`0x002028D8` |
+| ² | `0x001FEA30`-`0x001FEA33` |
+| ³ | `0x002028DF`-`0x00202910` |
+
+</details>
+
+`0x002026D0(value, vector)` does the same with a vector and type 4. A value of type 4 keeps its vector object, which
+`0x001FEAE0` makes equal to the given one¹. Any other value is emptied with `0x002001F0`, gets type
+4 and a new `0x20`-byte vector from `0x00210EC0`, copied by `0x001C3600`, or a null pointer when there is no memory².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002026EA`-`0x002026F3` |
+| ² | `0x002026FA`-`0x00202725` |
+
+</details>
+
+`0x001FEAE0(target, source)` does nothing when both are the same vector. When the source has more values than the
+target's buffer has room for, it copies them into a new buffer¹, empties every old value with `0x002001F0`,
+frees the old buffer when there is one, and stores the new buffer and its capacity end².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001FE0E0` |
+| ² | `0x001FEB02`-`0x001FEB93` |
+
+</details>
+
+Otherwise it copies over the values that are there¹, and then either adds the missing ones behind them² or empties the surplus ones³. In both cases it sets the end by the source's count⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001FE320` |
+| ² | `0x001C3590` |
+| ³ | `0x001FEB99`-`0x001FEC02` |
+| ⁴ | `0x001FEC04`-`0x001FEC0D` |
+
+</details>
+
+`0x001FE320(first, last, target)` empties each target value with `0x002001F0`, copies the type and makes a new block with
+a copy of the content, or a null pointer when there is no memory. A type outside 0 to 5 becomes 6 with a null pointer.
+A value that is its own source is left alone¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001FE360`-`0x001FE48B` |
+
+</details>
+
+`0x00201720` reads until a `]` or the end of the stream. It passes over tab, line feed, carriage return and space and
+puts any other character back¹. It then adds a value to the vector, with `0x001FE6B0` or, when
+the vector is full, `0x001FFF00`, sets its type to 7 and has `0x00200E60` read it².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00201750`-`0x0020179A` |
+| ² | `0x002017A0`-`0x0020180D` |
+
+</details>
+
+A value whose type is still 7 after that is taken out of the vector again¹. `0x00201720` then
+reads on to the next `,`, after which it looks for another element, or to the `]` that ends the array².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00201812`-`0x00201825` |
+| ² | `0x0020182B`-`0x00201870` |
+
+</details>
+
+For a string `0x00200E60` builds an empty string. A value whose type dword is already 0 has the string assigned to the
+one at its `+0x08` through `0x001A5760`; any other value is emptied, gets type 0 and a new `0x20`-byte string from
+`0x00210EC0`, or a null pointer when that fails¹. `0x00201EB0(stream, string)`, the string being
+the qword at the value's `+0x08`, then reads the text².
 
 <details>
 <summary>Where in the code</summary>

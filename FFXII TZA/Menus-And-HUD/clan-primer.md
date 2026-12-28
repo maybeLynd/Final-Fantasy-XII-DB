@@ -455,10 +455,24 @@ Without bit `0x10` it calls `0x00579130` when the pane `+0x118` is still null, o
 
 </details>
 
-Message `0x12` stops a running countdown with `0x002CC9C0(0xC8)`, releases the pictures with `0x00393900(+0xD8, 7)` and
-`0x003938B0(+0x110, 1)` and, with bit `0x8` of `+0xD0` set, calls `0x00285EE0(host + 0x130)` and then either stores
-`0x00579AE0` in the host's `+0x08`, for a list byte other than 1, or sends `0x00247510(owner, 0xE, 0x12)` to a non-null
-owner. It ends with `0x0029DF20`, `0x00247510(owner, 0x12, 0xF)` for a non-null owner, and 0 in `0x02CA9748`¹.
+`0x00579130(list, +0xD8, [+0x110])` does nothing while there is a pane. Otherwise it creates one of `0xE0` bytes with
+procedure `0x00579420` through `0x00244F50`, with its three arguments as the create record, and stores it at `+0x118` of
+`[0x02CA9748]`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0057914D`-`0x00579192` |
+
+</details>
+
+Message `0x12` of the host's procedure `0x00579AF0` stops a running countdown with `0x002CC9C0(0xC8)`, releases the
+pictures with `0x00393900(+0xD8, 7)` and `0x003938B0(+0x110, 1)` and, with bit `0x8` of `+0xD0` set, calls
+`0x00285EE0(host + 0x130)` and then either stores `0x00579AE0` in the host's `+0x08`, for a list byte other than 1, or
+sends `0x00247510(owner, 0xE, 0x12)` to a non-null owner. It ends with `0x0029DF20`, `0x00247510(owner, 0x12, 0xF)` for a
+non-null owner, and 0 in `0x02CA9748`¹.
 
 <details>
 <summary>Where in the code</summary>

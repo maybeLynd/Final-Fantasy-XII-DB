@@ -643,8 +643,9 @@ back to `JsonData/init.json` through an output file stream¹.
   `0x0019B990(buffer, text, 2, 0x40)`¹³. A good open calls the import slot `0x008C24E0` on the
   stream with 0 and a failed one the slot `0x008C26A0` with 2¹⁴, as does a failed close
  ¹⁵.
-  - The write is made only when the file buffer's handle is not null¹⁶, and the function ends by
-    tearing the buffer down with `0x0019B400`¹⁷.
+  - The write is made only when the file buffer's handle is not null¹⁶, and the function ends
+    with the file buffer's destructor `0x0019B400`¹⁷, which closes the file itself only while the
+    buffer's byte `+0x7C` is still set¹⁸.
 
 <details>
 <summary>Where in the code</summary>
@@ -668,6 +669,7 @@ back to `JsonData/init.json` through an output file stream¹.
 | ¹⁵ | `0x00202A9E`-`0x00202AA2` |
 | ¹⁶ | `0x00202A5F`-`0x00202A64` |
 | ¹⁷ | `0x00202ACA`-`0x00202ACF` |
+| ¹⁸ | `0x0019B455`-`0x0019B45E` |
 
 </details>
 
@@ -712,7 +714,7 @@ back to `JsonData/init.json` through an output file stream¹.
 - Otherwise `0x001B31E0` joins the name with `.json` and with `_2ndScreen.json`, `0x001A52A0` appends each to its path,
   and `0x00200BF0(document, path)` parses the first into `0x01F813A8 + slot * 0x10` and the second into
   `0x01F813D8 + slot * 0x10`⁷.
-- For the same name, while the byte `0x01F81415` is 0, it calls
+- For the same name, while the byte `0x01F81415` is 0, it copies the other slot's parsed document over this slot's with
   `0x001FEC30(0x01F813A8 + slot * 0x10, 0x01F813A8 + other * 0x10)` and the same on the `0x01F813D8` pair, with
   `other = (slot + 1) % 2`⁸.
 - Both paths then set the swap state. A countdown `0x01F81284` of 0 becomes 2, and the swap count `0x01F81410` takes 1, or

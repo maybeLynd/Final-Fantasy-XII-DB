@@ -790,15 +790,15 @@ difference `+0x150` is the parent element's `+0x70` less its `+0x80`, or 0 for a
 </details>
 
 `0x0043EEB0(a, b)` replaces the vector `a` with `a - b` in all four lanes, through the vector cells `0x022D92E0` and
-`0x022D92F0`, and calls `0x0036DD80`¹. An emitter with a parent element never fires here: after the
-movement block it returns whether elements remain².
+`0x022D92F0`, and calls `0x0036DD80`, which puts (0, 0, 0, 1) into the vector cell `0x01EF93F0`¹. An emitter with a parent element never fires here: after the movement block it returns whether
+elements remain².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0043EEB6`-`0x0043EF33` |
+| ¹ | `0x0043EEB6`-`0x0043EF33`, `0x0036DD80`-`0x0036DD87` |
 | ² | `0x0043F168`-`0x0043F17C` |
 
 </details>

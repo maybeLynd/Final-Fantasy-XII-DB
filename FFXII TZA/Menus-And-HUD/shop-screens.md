@@ -563,7 +563,11 @@ The screen's procedure `0x0056E140` answers ten messages through its table¹, ha
  ⁸.
 - 19: clears bit `0x4000000` of `+0x180`; with `+0x194` bit `0x2` set it only clears that bit, and otherwise calls
   `0x0056E5D0(screen, 0)`⁹.
-- 20: when `0x0056DD00(screen)` answers other than 0, calls `0x002CFCF0()` and `0x0027EE80()`¹⁰.
+- 20: when `0x0056DD00(screen)` answers other than 0, calls `0x002CFCF0()`, which puts the info panel
+  `[0x0209AC30] + 0x278`, when there is one, back under the root `[0x0208EA28]`.
+- It also calls `0x0027EE80()`, which gives both black bands the draw priority `0x6E` and slides the top one to the
+  height `[0x01E0C3CC]` and the bottom one to `[0x01E0C3D0]` ([Menu screens](menu-screens.md); `0x0056E356`-`0x0056E367`,
+  `0x002CFCF0`-`0x002CFD0A`, `0x0027EE84`-`0x0027EEC7`).
 
 <details>
 <summary>Where in the code</summary>
@@ -579,7 +583,6 @@ The screen's procedure `0x0056E140` answers ten messages through its table¹, ha
 | ⁷ | `0x0056E322`-`0x0056E349` |
 | ⁸ | `0x0056E374`-`0x0056E398` |
 | ⁹ | `0x0056E222`-`0x0056E24C` |
-| ¹⁰ | `0x0056E356`-`0x0056E367` |
 
 </details>
 
@@ -1488,15 +1491,17 @@ that has gone.
   the grant window⁵, closes the shop's parts: the list⁶, the panel `[0x02CA9798]`, the help
   lines⁷ and the shop window⁸, returning `0xC`.
   - The panel is closed only when `[0x02CA9798]` is set⁹, and `0x005112A0()` runs between the help lines and
-    the shop window¹⁰. The shop window's cell is used with no test and gets `+0x150` bit `0x4` before its
-    close; both closes go through `0x00244DD0`¹¹.
+    the shop window¹⁰: it closes the widget `[0x0209C4C8]` with `0x00244F00` when there is one and bit `0x20`
+    of its byte `+0x7C` is clear¹¹.
+  - The shop window's cell is used with no test and gets `+0x150` bit `0x4` before its close; both closes go through
+    `0x00244DD0`¹².
 - The wait `0x00283980()`, which the window's tick uses before it destroys itself, answers 1 when `[0x0209AC30] + 0x318`
-  is 0 and otherwise 1 only while that object's dword `+0xE4` is 0¹².
-- `0x0057C010` is the grant window's other callback; `0x0057A4E0` installs it beside `0x0057B6A0`¹³. It passes the
-  name id of the shop byte `+0xC0` of `[0x02CA9790]`¹⁴ through `0x003EABE0` to `0x002CA150(…, 0)`, runs
-  `0x002CE7A0(1)` and `0x0056E580([0x02CA9798], 0)`, re-attaches `[0x02CA9790]`¹⁵ and returns `0xC`.
+  is 0 and otherwise 1 only while that object's dword `+0xE4` is 0¹³.
+- `0x0057C010` is the grant window's other callback; `0x0057A4E0` installs it beside `0x0057B6A0`¹⁴. It passes the
+  name id of the shop byte `+0xC0` of `[0x02CA9790]`¹⁵ through `0x003EABE0` to `0x002CA150(…, 0)`, runs
+  `0x002CE7A0(1)` and `0x0056E580([0x02CA9798], 0)`, re-attaches `[0x02CA9790]`¹⁶ and returns `0xC`.
 - `0x0057CD00(table, id)` returns the index of `id` among the 16-byte entries at `+0x5B8` (count `+0x636`), or 0, for
-  the sort strip¹⁶.
+  the sort strip¹⁷.
 
 <details>
 <summary>Where in the code</summary>
@@ -1513,12 +1518,13 @@ that has gone.
 | ⁸ | `0x0057B6D1`-`0x0057B6DF` |
 | ⁹ | `0x0057B6B0` |
 | ¹⁰ | `0x0057B6CC` |
-| ¹¹ | `0x0057B6A9`-`0x0057B6DF` |
-| ¹² | `0x00283980`-`0x002839A4` |
-| ¹³ | `0x0057A5CC` |
-| ¹⁴ | `0x002FAE40` |
-| ¹⁵ | `0x00246AD0` |
-| ¹⁶ | `0x005669A5` |
+| ¹¹ | `0x002A1D20`-`0x002A1D30` |
+| ¹² | `0x0057B6A9`-`0x0057B6DF` |
+| ¹³ | `0x00283980`-`0x002839A4` |
+| ¹⁴ | `0x0057A5CC` |
+| ¹⁵ | `0x002FAE40` |
+| ¹⁶ | `0x00246AD0` |
+| ¹⁷ | `0x005669A5` |
 
 </details>
 

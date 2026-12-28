@@ -344,9 +344,9 @@ does not look at the load's answer, so a failed load is not tried again until th
 </details>
 
 `0x002DF050(id)` releases a six-digit bank through `0x00219F40` of the controller at manager `+0x10` and ignores a
-negative id; `0x002DF060()` passes -1, which releases every bank¹. `0x00219F40` takes
-the first bank whose dword `+0x38` is the id, calls the controller's slot `+0x18`, `0x00219C40`, and removes the list
-entry².
+negative id; `0x002DF060()` passes -1, which releases every bank¹. For -1 `0x00219F40`
+calls the controller's slot `+0x18`, `0x00219C40`, for every bank in the list and then frees all the list's entries². For any other id it makes that call for the first bank whose dword `+0x38` is the id and
+removes and frees its entry; an id that no bank has changes nothing³.
 
 <details>
 <summary>Where in the code</summary>
@@ -354,7 +354,8 @@ entry².
 | | Code |
 |---|---|
 | ¹ | `0x002DF050`-`0x002DF063`, `0x00210C30` |
-| ² | `0x00219FC3`-`0x0021A01C` |
+| ² | `0x00219F4D`-`0x00219FAF` |
+| ³ | `0x00219FC3`-`0x0021A027` |
 
 </details>
 
@@ -429,8 +430,8 @@ fetches the manager with `0x00210B30` and calls one method:
 | `0x001DBE60` | `0x00210C40` | six-digit `0x0021A040` | loads a six-digit bank | `0x002DF070` |
 | `0x001DBE90` | `0x00210C50` | with a handle, every block and six-digit bank (`0x00212B80`); by id, block `0x0021B640` or six-digit `0x0021A100` | stops | `0x002DF0F0`, `0x002DEE70` |
 
-A spoken line has four banks. When all four are taken, `0x0021D4E0` stops the one that was opened first and gives it to
-the new line, whatever it is playing; no priority is compared¹.
+A spoken line has four banks. When all four are taken, `0x0021D4E0` stops the one that was opened first, whatever it is
+playing, and puts it back among the free ones, where `0x0021D3D0` takes it for the new line; no priority is compared¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -483,6 +484,48 @@ masks its volume argument with `0x7F` and jumps to `0x0021D920` on the line cont
 | ¹ | `0x00210E35`-`0x00210E43` |
 | ² | `0x00210E46`-`0x00210E93` |
 | ³ | `0x002112C0`-`0x002112C8` |
+
+</details>
+
+`0x001DBF00(flag, handle, v, volume)` is the forwarder for a volume set at once, called by `0x002DF150`, `0x002DF1A0` and
+`0x002DF1E0`. It fetches the manager and calls `0x00210D20`, which treats the volume and v as `0x00210E10` does and asks
+`0x0021B790` and then, on an answer of 0, `0x0021A1E0`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001DBF1E`-`0x001DBF32`, `0x00210D34`-`0x00210D71` |
+
+</details>
+
+`0x0021B790` and `0x0021A1E0` ask each bank in their controller's list until one answers 1, and answer 0 when none does¹. A bank looks for the sound with the handle. For a handle of 0 a block
+bank² looks for the sound in slot v, and a six-digit bank³ whose id `+0x38` is v sets the
+volume of all its sounds and answers 1⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0021B7AA`-`0x0021B7FD`, `0x0021A1FA`-`0x0021A24D` |
+| ² | `0x00224900` |
+| ³ | `0x00223320` |
+| ⁴ | `0x0022490D`-`0x00224920`, `0x00223364`-`0x00223374` |
+
+</details>
+
+A sound that is missing or whose state `+0x10` is 0 makes the bank answer 0¹. For any other `0x002257E0` holds the volume to 0 to 127, keeps it at the sound's `+0x1C` and
+passes `volume / 127` to the driver².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00224923`-`0x00224932`, `0x00223339`-`0x00223348` |
+| ² | `0x002257E0`-`0x00225827` |
 
 </details>
 

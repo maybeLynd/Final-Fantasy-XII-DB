@@ -403,9 +403,10 @@ Around that dispatch `0x00254B50` does more:
 - It first returns 0 without opening anything while `0x02092734` is 1¹ or when the combined action
   availability mask holds bit `1 << (id & 31)`². No word of that mask's table `0x01E0C2C0`
   holds bit `0x800`, so id 11 is refused only by the latch.
-- Before it reads the byte table it calls `0x0017E7D0`, `0x0035DA80` and `0x003C8990`³.
-  `0x0035DA80` does nothing unless `0x002904B0()` answers non-zero; then it calls `0x00290450(1)`, stores 0 in the dword
-  `0x022C8380`, calls `0x00290500(0)` and `0x00252D90()`, and ends in a jump to `0x00254980(0)`⁴.
+- Before it reads the byte table it calls `0x0017E7D0`, `0x0035DA80` and `0x003C8990`³. `0x0035DA80`
+  does nothing unless `0x002904B0()` answers 1, the qword `+0x10F78` of the object `[0x0209BE80]` being set; then it calls
+  `0x00290450(1)`, stores 0 in the dword `0x022C8380`, calls `0x00290500(0)` and `0x00252D90()`, and ends in a jump to
+  `0x00254980(0)`⁴.
 - `0x0028F970` changes nothing while `[0x0209BE80]` is null or bit `0x2000` of that dword is set; otherwise it also
   clears the word `+0x10FA0`⁵, and when `0x00273A20([0x0209BE80] + 0xAB30)` answers non-zero it
   sets bit `0x40` of `+0x10CFC`⁶.

@@ -213,14 +213,15 @@ result is `0xFFF`¹, so a missing table and an authored `0xFFF` are the same ans
 Nine functions call it: the minimap's teardown `0x003C5E50` and the write-backs `0x003C60F0` and `0x003C8670`; `0x003C17E0`,
 which tests whether a field's map counts as explored; `0x00576A50`, which picks a Clan Primer section's caption; the
 per-map record helpers `0x002550E0`, `0x002551B0` and `0x00255200`; and the handbook check `0x003160C0`, which walks the
-handbook's map list at `[0x022C2550] + 8` and treats the current area's entry as already seen¹.
+handbook's map list at `[0x022C2550] + 8` and, for the current area's entry, counts the live explored bits first and the
+saved ones when none is set¹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x003160FA` |
+| ¹ | `0x00316136`-`0x00316157` |
 
 </details>
 

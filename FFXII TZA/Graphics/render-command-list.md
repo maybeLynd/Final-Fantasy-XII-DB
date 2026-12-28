@@ -285,10 +285,10 @@ The copy source comes from the render manager's target tables:
 
 </details>
 
-The other accessors read the manager: `0x00182410` its byte `+0xDB9`, `0x00182570` its byte `+0x1C`,
-`0x00182490(&w, &h)` the width and height¹. `0x001824E0(a, b, c)` fills three
-values through `0x00186AB0`: from `0x0018A620()` `+0xD8`, `+0xDC`, `+0xD0`, or, when the `0x001D50D0` object's
-byte `+0xC0C` is set, from its `+0xC10`, `+0xC18`, `+0xC14`.
+The other accessors read the manager: `0x00182410` its byte `+0xDB9`, `0x00182570` its byte `+0x1C`, `0x00182490(&w, &h)`
+the width and height¹, each only for a pointer that is not null; without a manager it stores
+nothing². `0x001824E0(a, b, c)` fills three values through `0x00186AB0`: from `0x0018A620()` `+0xD8`,
+`+0xDC`, `+0xD0`, or, when the `0x001D50D0` object's byte `+0xC0C` is set, from its `+0xC10`, `+0xC18`, `+0xC14`.
 
 <details>
 <summary>Where in the code</summary>
@@ -296,6 +296,7 @@ byte `+0xC0C` is set, from its `+0xC10`, `+0xC18`, `+0xC14`.
 | | Code |
 |---|---|
 | ¹ | `0x00182EB0`, `0x00182E80` |
+| ² | `0x001824A0`-`0x001824D0` |
 
 </details>
 

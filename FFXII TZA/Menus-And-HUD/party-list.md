@@ -1131,10 +1131,11 @@ An allowed confirm makes the row's member the leader (`0x0035BAA0` with its type
 
 </details>
 
-`0x0035D8D0` does nothing unless `0x002904B0()` answers non-zero. It then runs `0x00290450(1)`, stores 0 in `0x022C8380`, runs
-`0x00290500(0)`, clears bit `0x4` of `0x022C8060` and runs `0x00252D90` and `0x00254980(0)`¹. Last it
-goes through what the status word `0x022C83E8` shows: bit `0x10` calls `0x002548F0(1)`; bit `0x1` calls `0x00254940(1)`,
-after which bit `0x10` is cleared; bit `0x2` calls `0x00254850(1)`, after which bits `0x1` and `0x10` are cleared².
+`0x0035D8D0` does nothing unless `0x002904B0()` answers 1, the qword `+0x10F78` of the object `[0x0209BE80]` being set. It
+then runs `0x00290450(1)`, stores 0 in `0x022C8380`, runs `0x00290500(0)`, clears bit `0x4` of `0x022C8060` and runs
+`0x00252D90` and `0x00254980(0)`¹. Last it goes through what the status word `0x022C83E8` shows: bit
+`0x10` calls `0x002548F0(1)`; bit `0x1` calls `0x00254940(1)`, after which bit `0x10` is cleared; bit `0x2` calls
+`0x00254850(1)`, after which bits `0x1` and `0x10` are cleared².
 
 <details>
 <summary>Where in the code</summary>
@@ -1184,6 +1185,38 @@ node `+0x180` through `0x002475D0`, and writes the byte 9 to `+0x414` and `+0x5F
 | | Code |
 |---|---|
 | ¹ | `0x00296978`-`0x002969BF` |
+
+</details>
+
+`0x0029B550(row, handle)` picks what the row shows by the type t that `0x00272EE0(handle)` answers: the word `+0x60` of
+the one among the first four party entries¹ whose dword `+0x04` is the handle, or 6 when none has it². It works on four nodes of the panel `[[[row + 0x60] + 0x28] + 0x18]`, A to D, the qwords
+`+0x00`, `+0x08`, `+0x10` and `+0x18` of the panel's `[+0x60]`, by bit `0x1` of each node's dword `+0x08`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0035BB20` |
+| ² | `0x00272EEA`-`0x00272F18` |
+| ³ | `0x0029B56C`-`0x0029B5A7` |
+
+</details>
+
+- `0x00254560(3)` non-zero, t = 6 or t of `0x1A` or more: the bit is cleared in all four¹.
+- t from 7 to `0x19`: it is set in A, B and D and cleared in C².
+- Any other t: it is set in A, B and C and cleared in D, and C gets sprite t of its table `[+0x20]`: the number at
+  `+0x0A`, the sprite's byte `+0x07` at `+0x39`, the sprite's width w and height h at `+0x10` and `+0x12`, and
+  `[+0xC0] + [+0xC4] - w` and `[+0xC2] + [+0xC6] - h` of the row at `+0x0C` and `+0x0E`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0029B6AD`-`0x0029B6D7` |
+| ² | `0x0029B5CB`-`0x0029B5FE` |
+| ³ | `0x0029B607`-`0x0029B6A7` |
 
 </details>
 

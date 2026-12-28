@@ -714,7 +714,9 @@ returns a negative answer the same way².
 </details>
 
 It then runs `0x0073BB50(util, 32.0, 1.0)`, sets the dword `+0x22258` to 1 and clears `+0x22254` and the byte `+0x2225C`¹. When the byte `+0x22250` is set it runs `0x0072F7D0(util, 0)`; then it calls slot 0 of the
-object at `+0x22288` with the object `+0x28`. A negative answer of either is returned².
+object at `+0x22288` with the object `+0x28`. `0x0072F7D0` makes the same call on the shared texture pool
+`m_pTexturePool` at `+0x22248`, with log lines besides². A negative answer of either is
+returned³.
 
 <details>
 <summary>Where in the code</summary>
@@ -722,28 +724,93 @@ object at `+0x22288` with the object `+0x28`. A negative answer of either is ret
 | | Code |
 |---|---|
 | ¹ | `0x0073092B`-`0x00730944` |
-| ² | `0x0073094B`-`0x007309B8` |
+| ² | `0x0072F7D6`-`0x0072F85E` |
+| ³ | `0x0073094B`-`0x007309B8` |
 
 </details>
 
-It creates its fixed textures through slot `+0x1E8` of the object `+0x28`; each failure logs an ERROR line naming the
-member and returns the answer. All but the fade texture use format `0x1C`:
+`0x0073BB50(util, a, b)` sets the tone curve's constants. It holds the ratio `r = a / b` between 1.01 and 4096.0, sets
+`b = a / r`, and takes `k = 0x0075B130(r, 0)`¹. `0x0075B130` comes near the k above 0 with
+`exp(k) - 1 = k * r` by repeating `k = log(1 + k * r)` from 1.0. With 0 as its second argument, the count, it makes 5
+repeats for an r of 10.0 or above, 10 from 1.7, 20 from 1.5 and 100 from 1.1; for r below 1.1 it answers
+`K * (r - 1)`, K being the k of 1.1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0073BB81`-`0x0073BBFC` |
+| ² | `0x0075B168`-`0x0075B202` |
+
+</details>
+
+The handle `+0x128`, `fParam_HDRFormatFactor_LOGRGB`, gets `(k, 1 / k, (exp(k) - 1) / a, a / (exp(k) - 1))`, the
+handle `+0x12C`, `_RGBALUM`, gets `(b, 1 / b, r - 1, 1 / (r - 1))`, and the handle `+0x130`, `_REINHARDRGB`, gets
+`(4 / r^2 - 2, 1 / b, 1 / r^2, a^2 / (2 * b))`, each through slot `+0x88` of the object at `+0x38`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0073BC01`-`0x0073BCF0` |
+
+</details>
+
+`0x007307A0` creates its fixed textures through slot `+0x1E8` of the object `+0x28`; each failure logs an ERROR line
+naming the member and returns the answer. All but the fade texture use format `0x1C`:
 
 | Member (from the log text) | At | Size | Filled with |
 |---|---|---|---|
 | `m_pGPUTextureFullColorDitherMatrix` | `+0x22260` | 4 x 4 | the 4 x 4 matrix 0 8 2 10 / 12 4 14 6 / 3 11 1 9 / 15 7 13 5 (rows at `0x00DA6080`, `0x00DA6060`, `0x00DA6070`, `0x00DA6050`), each x 1/16 + 1/32, in bytes x 255.99997 (`0x00DA5E5C`); a pixel's first and fourth bytes hold its value, the second and third its row's first value (`0x00730A55`-`0x00730C20`) |
 | `m_pGPUTextureFilmGrain` | `+0x222A8` | 256 x 256 | the data at `0x00DAF300` (`0x00728330`), only when the byte `+0x222A0` is set (`0x00730C54`) |
-| `m_pGPUTextureSpectrum` | `+0x222B0` | 256 x 1 | entry `i` from `0x006E1AE0` at 350 + i x 380 / 255, entries 0 and 255 black (`0x00730E40`-`0x00730EA4`) |
+| `m_pGPUTextureSpectrum` | `+0x222B0` | 256 x 1 | entry `i` is the colour of light of the wavelength 350 + i x 380 / 255 nm, from `0x006E1AE0`: its XYZ read from a table of 355 to 835 nm (a shorter wavelength takes the first entry), turned into linear red, green and blue, divided by the largest component any wavelength of the table gives, each component c replaced by `s * ln(1 + e^(c / s))`, s being 0.2 of the luminance, which lifts negative ones above 0, then power 1 / 2.2; entries 0 and 255 black (`0x00730E40`-`0x00730EA4`) |
 | `m_pGPUTextureRadiusGaussianFade` | `+0x222B8` | 64 x 64 | a computed fade, format `0x41` |
 | `m_pGPUTextureZero` | `+0x22270` | 1 x 1 | bytes `0x00` |
 | `m_pGPUTextureGray` | `+0x22278` | 1 x 1 | bytes `0x7F` |
 | `m_pGPUTextureOne` | `+0x22280` | 1 x 1 | bytes `0xFF` |
 | `m_pGPUTextureAnalyzer` | `+0x22298` | 16 x 16 | pixel `i` = four bytes of value `i`, `i` from 0 to 255 |
 
-Between them, when the dword `+0x222C0` is not 0, it copies it to `+0x222C8` and has `0x0075AD30` allocate that many
-records for `+0x222D0`¹, and clears the qword `+0x22268`². The depth surface
-`m_pGPUDepthMeasurement` at `+0x22290` comes from that object's slot `+0x208`, sized by the dwords `+0x08` and `+0x0C`
-of the object whose pointer is at `+0x80` of the object `+0x22288`, format `0x2D`³.
+`0x00728330` fills the film grain and spectrum textures¹. It copies the given pixels into level
+0 and makes each further level from the one before, until there are as many levels, level 0 included, as the texture's
+slot `+0x50` answers. A side w of level 0 is `max(w >> n, 1)` at level n². Every byte is
+`(sum of four neighbouring pixels + d) / 4` with the fraction cut off. Along a side that does not get shorter, such as
+the height of the 256 x 1 spectrum, the same pixel counts twice³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00730D0D`, `0x00730EBF` |
+| ² | `0x0071B4C0` |
+| ³ | `0x007283BE`-`0x007287E2`, `0x007285E0`-`0x0072860D` |
+
+</details>
+
+The fourth argument of `0x00728330`, for a pixel's first three bytes, and the fifth, for its fourth byte, switch on a d
+from a 4 x 4 pattern of values from 0 to 3.75, taken at `x & 3` and `y & 3` of the pixel and used while the level's
+longer side is 4 or more. Both are 1 for these two textures.
+
+For smaller levels, or with the argument 0, d is 2.0¹. `0x00728330` then
+writes every level through slot `+0x30` and answers what that slot answers for the last one. It frees its copies,
+unless its sixth argument is a pointer that receives them².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00728554`-`0x0072859B`, `0x007286CF`-`0x00728722` |
+| ² | `0x0072881C`-`0x007288C0` |
+
+</details>
+
+Between the textures of the table, when the dword `+0x222C0` is not 0, `0x007307A0` copies it to `+0x222C8` and has
+`0x0075AD30` allocate that many `0x38`-byte records for `+0x222D0`¹. `0x0075AD30` keeps the count
+in the 8 bytes before the first record and fills each record: 1.0 in the floats `+0x0C` to `+0x24` and `+0x34`, 0 in
+the rest; it answers null when there is no memory².
 
 <details>
 <summary>Where in the code</summary>
@@ -751,8 +818,21 @@ of the object whose pointer is at `+0x80` of the object `+0x22288`, format `0x2D
 | | Code |
 |---|---|
 | ¹ | `0x00730EEC`-`0x00730F19` |
-| ² | `0x00731304` |
-| ³ | `0x0073162C`-`0x00731676` |
+| ² | `0x0075AD40`-`0x0075ADD5` |
+
+</details>
+
+`0x007307A0` then clears the qword `+0x22268`¹. The depth surface `m_pGPUDepthMeasurement` at `+0x22290`
+comes from slot `+0x208` of the object at `+0x28`, sized by the dwords `+0x08` and `+0x0C` of the object whose pointer
+is at `+0x80` of the object `+0x22288`, format `0x2D`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00731304` |
+| ² | `0x0073162C`-`0x00731676` |
 
 </details>
 
@@ -864,15 +944,31 @@ null¹. It allocates `0xE8` bytes (`0x006DA880`, line `0x55C`), builds them with
 
 </details>
 
-It releases the loaded data with `0x0078A4F0`; a negative result is logged, with the text `0x0071B3C0` gives, while
-`0x01F3BA80` and `0x01F3BA90` are 1 or more, and answered as it is, else it answers 0¹.
+`0x007897D0` answers `0x80070057` for a null second argument. Otherwise it keeps that object at `+0xE0`, adds 1 to its
+count `+0x08`, zeroes `+0xB0` to `+0xC7`, destroys and frees every object of the list from `+0xC8` to `+0xD0` and
+empties the list, stores the length of the loaded object's list `+0xA0` in the dword `+0xBC` and answers 0¹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0078A1CD`-`0x0078A21A` |
+| ¹ | `0x007897F5`-`0x007898D1` |
+
+</details>
+
+`0x0078A120` then releases the loaded data with `0x0078A4F0`, which lowers the count `+0x08`, destroys and frees the data
+when that reaches 0, and answers the count left¹; a negative result of `0x007897D0` is logged,
+with the text `0x0071B3C0` gives, while `0x01F3BA80` and `0x01F3BA90` are 1 or more, and answered as it is, else it answers
+0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0078A4F6`-`0x0078A52C` |
+| ² | `0x0078A1CD`-`0x0078A21A` |
 
 </details>
 

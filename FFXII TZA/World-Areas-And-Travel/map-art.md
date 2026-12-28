@@ -21,10 +21,9 @@ still rebuilt from the PlayStation 2 data, and the game refreshes their palettes
 ### The context
 
 `0x001A98B0` creates the map-art context once, from the application set-up `0x00186CD0`¹. It builds a
-0xA0-byte pool kept at `0x01F81170` (`0x00633040`, stored at `0x001A98FC`) and the 0x520-byte context kept at
-`0x01F81168` (constructor `0x001A2130`, stored at `0x001A9922`); `0x001A9930` returns the context. It first hands the
-test that `0x01F81168` is null to the return stub `0x0016D6A0`² and returns at once while `0x01F81168`
-is set³.
+`0xA0`-byte PhyreEngine cluster kept at `0x01F81170` (`0x00633040`, stored at `0x001A98FC`) and the 0x520-byte context kept
+at `0x01F81168` (constructor `0x001A2130`, stored at `0x001A9922`); `0x001A9930` returns the context. It first hands the test
+that `0x01F81168` is null to the return stub `0x0016D6A0`² and returns at once while `0x01F81168` is set³.
 
 <details>
 <summary>Where in the code</summary>
@@ -195,8 +194,7 @@ so for its first instance¹:
 
 </details>
 
-- `0x001EE1D0` gives the instance a material array of its own, allocated from the pool `[0x01F81170]`
- ¹.
+- `0x001EE1D0` gives the instance a material array of its own, allocated in the cluster `[0x01F81170]`¹.
 - Every entry of its mesh's matrix-index array (count at mesh `+0x70`, entries at `+0x78`) is added to
   the set `+0xE8`; with bit `0x400` of `m_extraFlag` (`+0x5C`) set, also to `+0xB0`. An instance without
   the array puts its own index in `+0xB0` when bit `0x400` is set.
@@ -1030,7 +1028,7 @@ as the palette and the index⁵.
 
 `0x001A2EE0(map, &id)` walks the tree whose root is at `+0x18` by the key dword at node `+0x20` and answers the address
 of the node's `+0x28`¹. For an id with no node it inserts one through `0x001A37C0`
-with 16 zero bytes as the pair and answers that node's `+0x28`².
+with the id and 16 zero bytes as the pair and answers that node's `+0x28`².
 
 <details>
 <summary>Where in the code</summary>
@@ -1102,8 +1100,24 @@ without a bound³.
 | 4 | `+0x80` is cleared and the asset list is released through a render command; `+0x78` is then set to 0; | `0x00185A90`, `0x001A97D0`<br>`0x001A93D1`-`0x001A93F6` |
 | 5 | the texture-animation sets are dropped and `+0x140` cleared; | `0x001A96B0` |
 | 6 | `0x001A5890` destroys both objects of every slot, frees the slot array, sets the model count back to -1 and empties the texture table `+0x448`, so the next load waits for the next map's count;<br>• The slots are walked only when the array `+0x88` is set: each of the two objects of a slot that is not null is destroyed through its vtable slot `+0x00` with the argument 1, and the array is freed with `0x00210EB0` and `+0x88` set to 0. The 32 bytes from `+0x41B` are set to 0, and the table is emptied by `0x001A4920(table, root)` and reset to an empty tree. | `0x001A589A`-`0x001A5911`<br>`0x001A592F`-`0x001A5944`<br>`0x001A594B`-`0x001A5974` |
-| 7 | the probe manager drops its probes: each probe is freed through a render command (`0x001AD490`, which empties its variants with `0x001ABD40`), and its vectors, `+0x130` and `+0x250` are reset. `0x001AD490` returns at once for a null probe; otherwise it runs `0x001ABD40`, then `0x001AAE70` on the probe, and frees its `0x48` bytes with `0x00809950`; | `0x001ABE30`<br>`0x001AD490`-`0x001AD4BC` |
-| 8 | `0x001BF230` drops the procedural context's pending reads, and the list `+0x90` and every sway entry are emptied: `+0x98` is set to `+0x90`, and each node of the sway map `+0x490` is freed and its header reset.<br>• `0x001BF230` stores 0 at the context's `+0x10` and walks the tree at `+0x20` from the node at `+0x30` to the end node `+0x28` (next node from `0x0016D6D0`). For each node whose `+0x40` is set it frees the block at that request's `+0x100` with `0x00210EB0` when set, and the request's `0x118` bytes with `0x00809950`. It then empties the tree through `0x001BF190` and resets it. | `0x001A943F`<br>`0x001A9446`-`0x001A9498`<br>`0x001BF23F`-`0x001BF295`<br>`0x001BF29C`-`0x001BF2CE` |
+| 7 | the probe manager drops its probes: each probe is freed through a render command (`0x001AD490`, which empties its variants with `0x001ABD40`), and its vectors, `+0x130` and `+0x250` are reset. | `0x001ABE30` |
+
+   `0x001AD490` returns at once for a null probe; otherwise it runs `0x001ABD40`, then `0x001AAE70`, which frees the texture
+   vector of each of the probe's `0x30`-byte variants and then the block that holds the variants
+  ¹, and frees the probe's `0x48` bytes with `0x00809950`²;
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001AAE70`-`0x001AAECB` |
+| ² | `0x001AD490`-`0x001AD4BC` |
+
+</details>
+| Step | What happens | Where in the code |
+|---|---|---|
+| 8 | `0x001BF230` drops the procedural context's pending reads, and the list `+0x90` and every sway entry are emptied: `+0x98` is set to `+0x90`, and each node of the sway map `+0x490` is freed and its header reset.<br>• `0x001BF230` stores 0 at the context's `+0x10` and walks the tree at `+0x20` from the node at `+0x30` to the end node `+0x28` (next node from `0x0016D6D0`).<br>• For each node whose `+0x40` is set `0x001BF230` frees the block at that request's `+0x100` with `0x00210EB0` when set, and the request's `0x118` bytes with `0x00809950`. It then empties the tree through `0x001BF190`, which frees each node and the name text it holds, and resets it. | `0x001A943F`<br>`0x001A9446`-`0x001A9498`<br>`0x001BF23F`-`0x001BF295`<br>`0x001BF1C0`-`0x001BF211`<br>`0x001BF29C`-`0x001BF2CE` |
 
 ### The option files
 
@@ -1279,7 +1293,7 @@ Entering a zone, as the map-art context sees it:
 | Address | Kind | Role |
 |---|---|---|
 | `0x01F81168` | `void*` | the map-art context |
-| `0x01F81170` | `void*` | the pool for per-instance material arrays |
+| `0x01F81170` | `void*` | the PhyreEngine cluster that holds the per-instance material arrays |
 | `0x01F81180` | `void*` | the pending `NoModelGroupMaps.txt` text |
 | `0x022BE7E0` | `i32` | 0 until the first draw-list build after a map change has bound the paletted pairs |
 | `0x01F7F50D` | `u8` | the map opaque command is posted this frame |

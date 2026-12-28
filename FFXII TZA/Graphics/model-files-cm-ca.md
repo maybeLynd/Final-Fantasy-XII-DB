@@ -112,6 +112,19 @@ not test. `0x00372350(entry, record index)` and `0x00373100(entry, 1)` follow².
 
 </details>
 
+`0x00373100` does nothing while the entry's dword `+0x90` is 0 or below or its handle `+0x94` finds no rig. Otherwise it
+switches the rig's controller 0, the model oscillators, on with `0x003E1610(rig, 0)` for a second argument other than 0
+and off with `0x003E1350(rig, 0)` for 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0037310A`-`0x0037314B` |
+
+</details>
+
 The row from `0x004780C0` is made whenever record `+0x18` is not -1, also on a later call that skips the build. Its word
 `+0xB6` takes `0x00421CD0(record)` and bit `0x1` of its `+0x08` is set¹. The effect context is
 made only while record `+0x288` is -1 and the row's word `+0x228` is not `0xFFFF`².
@@ -168,6 +181,20 @@ takes `0x00504740` of the record's instance³, `0x003E6710(record, 1)` runs, bit
 | ² | `0x0041FF45`-`0x0041FF75` |
 | ³ | `0x00420002`-`0x0042001F` |
 | ⁴ | `0x0042002A`-`0x00420048` |
+
+</details>
+
+`0x00504740(instance)` looks for the instance's signed byte `+0xB8` among the first bytes of the `0xE0`-byte entries of
+its block, and answers the float `+0x18` of the entry that has it. The block's address is the dword `+0x1F8` plus the
+dword `+0x208`, with no block when `+0x208` is -1 or the sum is 0; its byte `+0x30` counts the entries and its word
+`+0x38` is their offset in it. The answer is 1.0 with no instance, no block and no such entry¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00504740`-`0x005047AD` |
 
 </details>
 

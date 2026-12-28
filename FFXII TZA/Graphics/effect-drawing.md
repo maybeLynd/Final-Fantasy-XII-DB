@@ -149,9 +149,161 @@ answers 0 and capture is 0³.
 
 </details>
 
-The marker `Gaussian Filter` then holds `0x0017F720(0)` when f is set for a pass other than 1 or clear for a pass other
-than 0. In the other cases it holds `0x0017FD70()` for a capture or when `0x003583B0(pass)` answers 0, and nothing
-otherwise¹. After it come `0x00251010(pass)` for a capture, else `0x00252A70` under
+`0x0017F370(n)` files a `CopyFrontBufferForVFXObj` through `0x0018BAB0` with 1 for any n but 0, else 0, and does nothing
+without a command list¹. The object keeps that value at `+0x18` and the manager's dword
+`+0xDD0` at `+0x1C`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0017F370`-`0x0017F3A1` |
+| ² | `0x0018BAEF`-`0x0018BB06`, `0x001F18C4`-`0x001F18D2` |
+
+</details>
+
+The object's execute `0x001F2D40` draws the scene's colour target, the manager's `+0xB08 + 8 * [+0xC30]`, into one of
+the screen-size targets through `0x001EE8E0` (it passes 0 for a scene target whose byte `+0x08` is set,
+`0x001F2DE0`-`0x001F2DE6`), and the object's values at `+0x18` and `+0x1C` pick which one¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001F2DA9`-`0x001F2DF7`, `0x001867B0`-`0x001867BE` |
+
+</details>
+
+While the manager's byte `+0xDBB` is set, 1 takes the one at `+0xB50 + 8 * [+0x1C]`, and 0 takes it only when
+`0x0017F280()` also answers other than 0. In every other case it is the one at `+0xB48 + 8 * [+0x1C]`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001F2DA9`-`0x001F2DCB`, `0x00186990`-`0x001869CD`, `0x001869E0`-`0x001869FD` |
+
+</details>
+
+`0x001F2D40` makes the draw outside the command list's scene: it opens a scene with `0x005FEFD0` when none is open, and
+ends it with `0x00600A60`¹. After the draw `0x00188730` binds the manager's targets again, and
+`0x005FEFD0` opens a new scene when one was open at the start².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001F2D5D`-`0x001F2D7B` |
+| ² | `0x001F2E0B`-`0x001F2E22` |
+
+</details>
+
+`0x00182A10` and `0x001827E0` do nothing when `0x0018CA40()` gives no command list; otherwise `0x00182A10` files a
+`RenderSSSObj`, the subsurface-scattering blur, on it through `0x0018C7D0` and `0x001827E0` a `Ps2DofObj`, the depth of
+field, through `0x0018C6B0` ([Post-processing](post-processing.md))¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00182A14`-`0x00182A2A`, `0x001827E4`-`0x001827FA` |
+
+</details>
+
+`0x0018BAB0`, `0x0018C6B0` and `0x0018C7D0` each allocate their object, `0x20` bytes for the first and `0x18` for the other
+two. They add it at the end of the command list and, with `0x0018AFF0`, at the end of the ordered list that `0x0018B4E0()`
+answers¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018BACC`-`0x0018BB5F`, `0x0018C6C4`-`0x0018C736`, `0x0018C7E4`-`0x0018C85B` |
+
+</details>
+
+`0x00182730` runs `0x001944D0` on the object `0x00193D50()` gives with 0 in every other argument¹.
+That clears the byte `+0x349`, without which the depth-of-field pass draws nothing, and the pass's values from
+`+0x34C` to `+0x368`². `0x001830C0(a, b)` stores a and b in the same object's dwords `+0x490` and
+`+0x494`³. Both do nothing when `0x00193D50()` answers 0⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00182734`-`0x00182770` |
+| ² | `0x001944D0`-`0x0019452B` |
+| ³ | `0x001830D8`-`0x001830E3` |
+| ⁴ | `0x00182739`-`0x0018273C`, `0x001830D3`-`0x001830D6` |
+
+</details>
+
+The two values are the top and bottom rows of the picture between the black bands. The scene draw passes 0 and the
+screen height from `0x00182490`, which means no bands¹; the band widget
+`0x0029CF90` passes the lower edge of its top band and the upper edge of its bottom band, or the full height in place of
+the second when the dword `0x0209C310` (`MaskGradationHeight`, 0 as shipped) is above 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022B0C7`-`0x0022B0D2`, `0x0022B311`-`0x0022B317` |
+
+</details>
+
+When the screen height differs from the layout height `0x01E0C1DC` `0x0029CF90` brings both edges to screen rows and moves
+each one row further into its band¹. The depth mask `0x00191130`, when it runs, covers the rows
+above a and below b in every mode but 3².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0029D0AF`-`0x0029D119` |
+| ² | `0x0019132A`-`0x001913D3` |
+
+</details>
+
+`0x00191130(block, device, mode)` does nothing while the block's byte `+0x498` is 0. In modes 0, 1 and 2 it also needs a
+above 0 or b below the block's height `+0x2E4`, and the byte `+0x230` of the object `0x001BC000()` clear¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00191161`-`0x001911A9` |
+
+</details>
+
+Every mode but 0 covers a strip at the left and one at the right, mode 3 only these, each half of what the width
+`+0x2E0` has over `[+0x2E0] * 0x0017FFD0()`¹. The depth `MaskDepth` is 1.0 in mode 2 and 0 in
+modes 0 and 3. Mode 1 works it out from the block's floats `+0x480` and `+0x484` and holds it to 0 to 1². At the end `0x00191130` sets the viewport back to the whole picture, 3840 x 2160 while the
+manager's dword `+0xC30` is 3³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0019140D`-`0x001914EF` |
+| ² | `0x00191215`-`0x001912A8` |
+| ³ | `0x001914F5`-`0x00191531` |
+
+</details>
+
+After `0x0017F370(0)`, the marker `Gaussian Filter` holds `0x0017F720(0)` when f is set for a pass other than 1 or clear
+for a pass other than 0. In the other cases it holds `0x0017FD70()` for a capture or when `0x003583B0(pass)` answers 0,
+and nothing otherwise¹. After it come `0x00251010(pass)` for a capture, else `0x00252A70` under
 `0x003583B0(pass)`². The marker `mask border 2` around `0x0017F670(2)` is inside layer 6's gate³.
 
 <details>
@@ -443,18 +595,21 @@ Between the bit `0x1` and bit `0x2` work, while the open layer `+0x94`¹ is 2, i
 
 </details>
 
-`0x002D7D90(id, target, width, height, flag)` calls `0x002D7E30(id, 0x00182B20(target), flag, 0)` and then fills the id's
-`0x30`-byte entry of the table `0x0209E6B0`: the width at `+0x1C`, the height at `+0x20` and the target at `+0x10`¹. The group draw passes the flag 0². Each instance's next pointer `+0x348` is read
-before its tests³.
+`0x002D7D90(id, target, width, height, flag)` calls `0x002D7E30(id, 0x00182B20(target), flag, 0)`, which releases what the
+id held when its old flag `+0x18` is not 0 and binds the target's texture to the id¹.
+`0x002D7D90` then fills the id's `0x30`-byte entry of the table `0x0209E6B0`: the width at `+0x1C`, the height at `+0x20`
+and the target at `+0x10`². The group draw passes the flag 0³. Each instance's next
+pointer `+0x348` is read before its tests⁴.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002D7DAA`-`0x002D7DEF` |
-| ² | `0x0024D434` |
-| ³ | `0x0024D3C0` |
+| ¹ | `0x002D7E62`-`0x002D7EC4` |
+| ² | `0x002D7DAA`-`0x002D7DEF` |
+| ³ | `0x0024D434` |
+| ⁴ | `0x0024D3C0` |
 
 </details>
 

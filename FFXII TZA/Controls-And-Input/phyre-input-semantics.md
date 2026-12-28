@@ -84,8 +84,8 @@ name. `0x00875F00`, `0x008762F0` and `0x008766D0` build them once each, under th
 | `0x02EB8350` | `PInputJoypadButtonSemantic` | `0x20` | `0x00876870` | `0x00876930` | `0x01CD8480` | `0x00876A80` | `0x008769A0` |
 
 - `0x00876870` returns the object's name and its length with the terminator¹.
-- The resolvers walk the list comparing names, store the object found through their first argument, and store 0 there
-  and return `0x13` when no object has the name².
+- The resolvers walk the list comparing names, store the object found through their first argument and return 0, or
+  store 0 there and return `0x13` when the name is null or no object has it².
 - Slot 9 returns the object with a name, or 0³; slot 10 copies every object pointer into
   an array⁴.
 
@@ -132,8 +132,7 @@ loader resolves a semantic member through `+0x48`. The PInputs module register `
 Before the descriptors `0x00875E10` calls 28 functions, the first `0x0086DA70` (below) and the last `0x0086D990`;
 `0x0086D670`, which registers `m_name` of `PInputAction`, is the 27th¹. It then passes six
 descriptors to `0x006388C0`, in this order: those of `0x008762F0`, `0x008793D0`, `0x008766D0`, `0x00876AE0`, `0x00876EC0` and
-`0x00875F00`², and returns 0. The three not named above, `0x008793D0`, `0x00876AE0` and `0x00876EC0`,
-are built by functions this page does not cover.
+`0x00875F00`², and returns 0.
 
 <details>
 <summary>Where in the code</summary>
@@ -142,6 +141,80 @@ are built by functions this page does not cover.
 |---|---|
 | ¹ | `0x00875E14`-`0x00875E9B` |
 | ² | `0x00875EA0`-`0x00875EE9` |
+
+</details>
+
+The three that are not in the table build the descriptors of `PInputChannelSemantic`¹, `PInputKeySemantic`² and `PInputMouseButtonSemantic`³. On every call `0x0086D990` passes the descriptor of
+`PInputMap`⁴ to `0x006388C0`, which enters it in the type tree unless a type of that name is there already,
+and then calls `0x0086E470` with the type name `PArray<PInputAction *>` from `0x01F44D68`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008793D0` |
+| ² | `0x00876AE0` |
+| ³ | `0x00876EC0` |
+| ⁴ | `0x02EB6DF0` |
+
+</details>
+
+The first such call builds that array type¹ and enters it in the tree too². Once, behind the guard `0x02EB7620`, `0x0086D990` builds the record `0x02EB75C0` of the member
+`m_inputActions`, a `PArray<PInputAction *>` at `+0x00`, gives it the array-member vtable `0x01CD6770` and files the
+exit handler `0x008B96D0` for it. It ends in a jump to `0x00639450` with the descriptor, which links the class into its
+namespace and marks its members as registered³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x02EB7860` |
+| ² | `0x0086E4B8`-`0x0086E585`, `0x0086E58A`-`0x0086E77E` |
+| ³ | `0x0086D99D`-`0x0086DA5D` |
+
+</details>
+
+`0x008793D0`, `0x00876AE0` and `0x00876EC0` have the shape of the three in the table: class size `0x20`, alignment 8, the
+name getter `0x00876870` and a resolver that searches the class's own list for a name and answers as the resolvers above
+do¹. `0x008793D0` builds `0x02EB9D90` under the guard
+`0x02EB9DF0`, with the resolver `0x00879600` for the list `0x02EB9D80` and the vtable `0x01CD9938`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00876D10`-`0x00876D76`, `0x008770F0`-`0x00877156`, `0x00879600`-`0x00879666` |
+| ² | `0x008793DF`-`0x00879482` |
+
+</details>
+
+`0x00876AE0` builds `0x02EB83C0` under the guard `0x02EB8420`, with the resolver `0x00876D10` for the list `0x02EB83B8` and the
+vtable `0x01CD8A08`¹. `0x00876EC0` builds `0x02EB8430` under the guard `0x02EB8490`, with the resolver
+`0x008770F0` for the list `0x02EB8428` and the vtable `0x01CD8B20`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00876AEF`-`0x00876B92` |
+| ² | `0x00876ECF`-`0x00876F72` |
+
+</details>
+
+Each of the three builds its descriptor on the first call only and answers its address on every call. The first call
+also files an exit handler through `0x00808B90`: `0x008C14D0` for `0x008793D0`, `0x008BDB80` for `0x00876AE0` and `0x008BDD10` for
+`0x00876EC0`. The handler takes the descriptor out of the list `0x01F2EBB8` again¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0087945D`-`0x00879482`, `0x00876B6D`-`0x00876B92`, `0x00876F4D`-`0x00876F72`, `0x006B68A0`-`0x006B68CA` |
 
 </details>
 
@@ -199,8 +272,30 @@ The other 19 classes (`PInputSourceTouchDragX` and `Y`, `TouchTwoFingerDragX` an
 
 The class registrars below share one body. Each calls `0x00632D80(descriptor, 0x006373D0(), name, size, a, base, b)`,
 stores the descriptor vtable, sets bit `0x2` of the descriptor's dword `+0xFC` and hands three statics to `0x0063DC80`,
-`0x0063DF90` and `0x0063DFA0`, in that order. It returns the descriptor. For `PInputSource`, `PInputAction` and
-`PInputMapper` the base is the answer of `0x006372A0()`.
+`0x0063DF90` and `0x0063DFA0`, which store their addresses at the descriptor's `+0xC0`, `+0xC8` and `+0xD0`: the places of
+the class's default instance and of its two masks¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0063DC80`-`0x0063DFA7` |
+
+</details>
+
+Here a is the alignment, kept at `+0x3C`, base the parent descriptor, at `+0x78`, and b the class's adjustment, at
+`+0xF0`¹. The registrar returns the descriptor. For `PInputSource`,
+`PInputAction` and `PInputMapper` the base is the answer of `0x006372A0()`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00632DA5`-`0x00632DDA`, `0x00632E4B`-`0x00632E4F` |
+
+</details>
 
 | Registrar | Name | Size | a | Base | b | vtable | The three statics |
 |---|---|---|---|---|---|---|---|
@@ -241,6 +336,31 @@ construct in place.
 | ¹ | `0x0016A400`-`0x0016A430` |
 | ² | `0x0016A440`-`0x0016A470` |
 | ³ | `0x0016AA00`-`0x0016AA30` |
+
+</details>
+
+`0x0086C3C0` has the body of the class registrars above: the name `PInputSourceVisionTrackerZ`, size `0x28`, a 8, base
+`0x02EB52F0`, b 0, vtable `0x01CD0688`, bit `0x2` set in the dword `+0xFC`, and the three statics `0x02EB50E0`, `0x02EB5110`
+and `0x02EB5140`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0086C3D6`-`0x0086C44F` |
+
+</details>
+
+`0x0086B560` has the same body: the name `PInputSourceJoypadButton`, size `0x40`, a 8, base `0x02EB52F0`, b 0, vtable
+`0x01CD2300`, bit `0x2` set in the dword `+0xFC`, and the three statics `0x02EB4300`, `0x02EB4340` and `0x02EB4380`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0086B576`-`0x0086B5EF` |
 
 </details>
 

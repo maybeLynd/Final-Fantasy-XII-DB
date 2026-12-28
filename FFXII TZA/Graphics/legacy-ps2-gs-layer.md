@@ -1166,6 +1166,33 @@ a zero word `+0x00` and a copy of the word at `+0x08`; the answer is 1¹.
 
 </details>
 
+`0x002D7E30(place, texture, flag, q)` changes the texture of the record `0x0209E6B0 + 0x30 * place`. When the record's
+dword `+0x18` is not 0, it first releases what the record holds: the render target `+0x10` with `0x00182CA0`, after
+which that qword is zeroed, or without a target the texture `+0x00` with `0x00183720`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D7E62`-`0x002D7E88` |
+
+</details>
+
+It then stores the texture at `+0x00` and, for a texture that is not null, `0x005C3A30(texture)`, its dword `+0x0C`, at
+`+0x08`; for a null texture `+0x08` keeps its old value. It files a `GiSetTexture` command for the place with the
+texture and the value at `+0x08`¹, and stores q at `+0x28` and the flag at `+0x18`². So the flag decides whether the next call for the place releases this texture.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00863060` |
+| ² | `0x002D7E8D`-`0x002D7EC4` |
+
+</details>
+
 The palette placer `0x002D81D0(word, -, format, data)` walks the block at `0x02F8C200` from position `[0x02F8F20C]` the same
 way and answers 0 when the word `0x02F8D9F2` is not 0¹. At the first empty entry it answers 0
 when the run's end equals `[0x02F8F208]`². Unlike the texture placer it goes on to place when the

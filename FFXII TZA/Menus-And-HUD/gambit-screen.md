@@ -307,14 +307,16 @@ the state word `+4`, the byte `+6` = `0xFF` and the page number `+7`. The condit
 </details>
 
 Each builder first sets the row bytes `+0x599` and `+0x59A` to -1 and `+0x595` to 0, takes the page count `+0x596`
-from `0x00327BD0` or `0x00327BB0`, and stores what `0x00327BC0` or `0x00327BA0` answers in `+0x597`¹.
+from `0x00327BD0` or `0x00327BB0`, and stores the byte `0x0208D311`¹ or `0x0208D301`² in `+0x597`³.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0056B15D`-`0x0056B180`, `0x0056AED3`-`0x0056AEF6` |
+| ¹ | `0x00327BC0` |
+| ² | `0x00327BA0` |
+| ³ | `0x0056B15D`-`0x0056B180`, `0x0056AED3`-`0x0056AEF6` |
 
 </details>
 

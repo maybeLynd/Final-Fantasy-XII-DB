@@ -31,8 +31,10 @@ children; `0x0046E6F0` rebuilds it after every acquire¹, release and attach.
   parent index whose entry is gone (`+0x08` and the word `+0x14` set to −1). It then appends, pass
   after pass, every entry with a skeleton (`+0xA0`) that has no parent or whose parent is already listed
  ¹, marking it with bit `0x2`.
-  - `0x00537260` loads the array's stride dword `+0x20` as the third argument and jumps to `0x0051EF90`
-   ².
+  - `0x00537260` loads the array's stride dword `+0x20` as the third argument and jumps to `0x0051EF90`.
+  - When the bytes would pass the array's size `+0x10`, `0x0051EF90` first has `0x0051EEB0` move the array to a new block:
+    the byte count is added in whole steps of `+0x14`, and for a 0 there the size stays the same. `0x0051EF90` then
+    copies that many bytes to the array's end and adds them to its used size `+0x18`².
 - `0x0046E4D0(bank, …)` acquires an entry: it takes a slot with `0x0051FBB0` and returns -1 when that refuses
  ³. Otherwise it clears the entry⁴, builds it with `0x00372820` from its other
   seven arguments, stores the index at `+0x04`, rebuilds the list⁵ and returns the index
@@ -70,7 +72,7 @@ children; `0x0046E6F0` rebuilds it after every acquire¹, release and attach.
 | | Code |
 |---|---|
 | ¹ | `0x00537260` |
-| ² | `0x00537260`-`0x00537264` |
+| ² | `0x00537260`-`0x00537264`, `0x0051EFA7`-`0x0051F002` |
 | ³ | `0x0046E4F0`-`0x0046E4FE` |
 | ⁴ | `0x003721E0` |
 | ⁵ | `0x0046E6F0` |

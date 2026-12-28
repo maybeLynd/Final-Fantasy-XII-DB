@@ -159,8 +159,11 @@ and fill `0x140`-byte records, and `0x0019F6F0` destroys the pool.
 </details>
 
 `0x001A1130(vector, n)` compares `n`, unsigned, with the present count `(end - begin) / 0x140`: above it, it adds
-`n - count` zero-started records at the end through `0x0019FC30`; at or below it, it jumps to `0x001A08F0` with the
-address of record `n` and the end, which drops the records from `n` on¹.
+`n - count` zero-started records at the end through `0x0019FC30`; at or below it, it jumps to
+`0x001A08F0(vector, first, last)` with the address of record `n` and the end¹. `0x001A08F0` copies
+the records from `last` to the end down to `first` with `0x0019F190` and moves the end back by the number of records
+between the two. Here there is nothing to copy, and the end becomes the address of record `n`; the buffer keeps its
+size².
 
 <details>
 <summary>Where in the code</summary>
@@ -168,6 +171,7 @@ address of record `n` and the end, which drops the records from `n` on¹.
 | | Code |
 |---|---|
 | ¹ | `0x001A1137`-`0x001A119F` |
+| ² | `0x001A0902`-`0x001A0942` |
 
 </details>
 

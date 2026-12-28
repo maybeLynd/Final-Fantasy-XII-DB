@@ -628,7 +628,8 @@ A send to a bus whose element comes later is therefore copied in as a null voice
 
 `0x007E0130(voice, a, sends, send count, interfaces, count)` also keeps `a` at the voice's `+0x30`, the interface count
 at `+0xB0` and the send count at `+0x88`¹. It then allocates two buffers with
-`0x007AD460(0x10, 4 * 0x007AECE0(), 1)` and keeps them at `+0xB8` and `+0xC0` without testing them². It answers 0.
+`0x007AD460(0x10, 4 * 0x007AECE0(), 1)`, `0x007AECE0()` being the dword `0x02EAD34C`, and keeps them at `+0xB8` and `+0xC0`
+without testing them². It answers 0.
 
 <details>
 <summary>Where in the code</summary>

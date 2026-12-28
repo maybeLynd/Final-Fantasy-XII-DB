@@ -487,6 +487,35 @@ that is not already its link `+0x08` with `0x0036B730`¹. Every freed block then
 
 </details>
 
+`0x0036AE00(record, block)` answers the nearest free block below the block, and `0x0036ACE0(record, block)` the nearest
+one above it. Both start at the 64 KB page of a neighbour on the address chain, the previous block `+0x0C` for
+`0x0036AE00` and the next block `+0x10` for `0x0036ACE0`, and answer null without that neighbour¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036AE1C`-`0x0036AE48`, `0x0036ACFC`-`0x0036AD28` |
+
+</details>
+
+`0x0036AE00` goes down the page bitmap `+0x20` and the page map `+0x28` to the first entry below the block. It then
+follows the free chain's next links `+0x08` as long as they do not go beyond the block¹.
+`0x0036ACE0` goes up to the first entry above the block, stopping at the page count `+0x58`, and then follows the
+previous links `+0x04` as long as they do not fall below the block². Each answers null when no
+page has such an entry.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036AE4F`-`0x0036AF06` |
+| ² | `0x0036AD2F`-`0x0036ADE5` |
+
+</details>
+
 `0x0036A570(arena, flags, category)` walks an enabled arena and prints nothing. Per flag bit it follows
 the blocks from the heap start `+0x10` (bit `0x1`, building a state label from each header's flags and
 copying the name of a block of `category`, or of any block for a negative one), the free list from

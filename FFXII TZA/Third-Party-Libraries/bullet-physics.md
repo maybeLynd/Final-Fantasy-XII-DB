@@ -209,6 +209,49 @@ stores the vector at the world's `+0x140` and calls `0x00854110(body, gravity)` 
 
 </details>
 
+`0x008382D0` stores the two values at `+0x08` and `+0x0A`, the corners at `+0x10` and `+0x20`, and
+`0xFFFF / (max - min)` for each axis at `+0x30`, the scale that turns a place into a 16-bit number¹. For the null pair cache it makes a `btHashedOverlappingPairCache` of
+its own at `+0x88` and sets the byte `+0x98`, which says so².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00838306`-`0x00838313`, `0x00838428`-`0x00838494` |
+| ² | `0x00838350`-`0x00838386` |
+
+</details>
+
+Because the last argument is 0, `0x008382D0` also makes a second broadphase, a `btDbvtBroadphase` at `+0xA0` with a
+`btNullPairCache` at `+0xA8`. The byte `+0xDD` of that broadphase is set to 1, so that it does not look for
+overlapping pairs itself when a box is added or moved¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0083838D`-`0x00838421`, `0x0084A1BD`, `0x0084A989` |
+
+</details>
+
+`0x008382D0` then makes `0x4001` handles of `0x60` bytes at `+0x48`, one more than asked for. It stores their number in
+the word `+0x42` and 0, the number in use, in the word `+0x40`, and links all but handle 0 into the free list that
+starts at `+0x50`¹. It also makes three edge arrays, one for each axis, at `+0x58`, `+0x60` and
+`+0x68`, with room for two edges of 4 bytes per handle. The first two edges of each array belong to handle 0, the
+lowest at 0 and the highest at `0xFFFF`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00838499`-`0x0083854E` |
+| ² | `0x00838553`-`0x008385E1` |
+
+</details>
+
 The world is stored at `+0x60`¹ and gets its byte `+0x51` cleared² and 0 at `+0xA0`³. The gravity vector is `+0x00` to `+0x08` with a fourth component of 0⁴.
 Every path past these steps returns 0⁵.
 
@@ -347,10 +390,36 @@ rotation R that `0x006A57C0` builds from the quaternion `+0x48`, and `0x00853FE0
 
 </details>
 
-With `children` not 0 it walks the children counted by `[+0xB0] & 0x7FFFFFFF`: the list is the pointer at `+0xB8`, or
-`+0xB8` itself when the count is 1¹. For a child scale `(x, y, z)` at `+0x50`, the vector
-`(x * [+0x88], y * [+0x8C], z * [+0x90])` is set on the shape at `+0x40` of the child record `0x60 * index` in the
-compound `+0x120` (shape slot `+0x28`). The compound's slot `+0x78` then runs once, also for a count of 0².
+`0x00853FE0(Bullet body, transform)` first fills the Bullet body's second transform `+0x50` to `+0x8F`: with its own
+transform `+0x10` to `+0x4F` while the dword `+0xE8` has bit `0x1` or `0x2`, else with the new one¹. It copies the velocities `+0x150` and `+0x160` to `+0x90` and `+0xA0`, stores the new
+transform at `+0x10`, and ends in `0x00854560`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00853FE0`-`0x00854028` |
+
+</details>
+
+`0x00854560` works out the body's inverse inertia in world directions: the rows `+0x120` to `+0x140` become
+`R * D * transposed(R)`, with R the new turn and D the diagonal matrix of the floats `+0x1B0` to `+0x1B8`, the inverse
+inertia about the body's own axes¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00854030`-`0x00854071`, `0x008545AE`-`0x008547D4` |
+
+</details>
+
+With `children` not 0 `0x006A4A60` walks the children counted by `[+0xB0] & 0x7FFFFFFF`: the list is the pointer at
+`+0xB8`, or `+0xB8` itself when the count is 1¹. For a child scale `(x, y, z)` at `+0x50`, the
+vector `(x * [+0x88], y * [+0x8C], z * [+0x90])` is set on the shape at `+0x40` of the child record `0x60 * index` in
+the compound `+0x120` (shape slot `+0x28`). The compound's slot `+0x78` then runs once, also for a count of 0².
 
 <details>
 <summary>Where in the code</summary>
@@ -435,6 +504,33 @@ Three Bullet functions are not in [`bullet-physics-members.tsv`](bullet-physics-
 | ⁷ | `0x0083B3DC` |
 | ⁸ | `0x0083B6A8` |
 | ⁹ | `0x0084C855` |
+
+</details>
+
+`0x00841010(tree)` empties a tree: with a root it frees the nodes under it¹, then the spare node `+0x08`,
+then the root; without one it frees only the spare node. It leaves `+0x00` and `+0x08` 0, stores -1 in `+0x10` and 0
+in `+0x18`, and treats the array `+0x30` as `0x00840FC0` does².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008414E0` |
+| ² | `0x0084101F`-`0x00841094` |
+
+</details>
+
+`0x008414E0(tree, node)` frees a node together with everything below it. When the node's `+0x30` is not null it first
+does the same for the two nodes at `+0x28` and `+0x30`. The node then becomes the tree's spare node `+0x08`, and the
+spare node before it is freed, so the last one is left for `0x00841010`. For the tree's root it also zeroes `+0x00`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008414EA`-`0x00841521` |
 
 </details>
 
@@ -594,8 +690,9 @@ your Platform, version of OS."³ and "Thanks."⁴⁵.
 
 `0x00857970(world, step)` sets each body's `+0x110` to 1.0 and skips a body whose state `+0xF4` is 2 or 5 or whose flags
 `+0xE8` have a bit of `0x3`¹. For the others `0x00853AE0(body, step, &next)` gives the next
-transform. The sweep runs when the threshold `+0x118` is not 0, the squared move from `+0x40` to the next origin is
-above the threshold squared and the shape type is below `0x14`².
+transform, from the body's transform `+0x10` and its linear and angular velocities `+0x150` and `+0x160` through
+`0x0084C6B0`². The sweep runs when the threshold `+0x118` is not 0, the squared move from `+0x40`
+to the next origin is above the threshold squared and the shape type is below `0x14`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -603,15 +700,14 @@ above the threshold squared and the shape type is below `0x14`².
 | | Code |
 |---|---|
 | ¹ | `0x008579F0`-`0x00857A24` |
-| ² | `0x00857A2A`-`0x00857A97` |
+| ² | `0x00853AE4`-`0x00853B01` |
+| ³ | `0x00857A2A`-`0x00857A97` |
 
 </details>
 
-The sweep is `0x0083B580(world, sphere, body + 0x10, &next, &result, 0.0)` with a sphere of radius `+0x114` built by
-`0x00831990` (vtable `0x00D7AA18`, type 8) and a result object (vtable `0x01CCF768`) that takes its group and mask from the
-words `+0x08` and `+0x0A` of the proxy `+0xC8`¹. A fraction below 1.0² is stored at
-`+0x110`, the next transform is taken again with `step * fraction`, and `+0x110` is set to 0³.
-The sphere is then destroyed through `0x00830C40`⁴.
+The sweep is `0x0083B580(world, sphere, body + 0x10, &next, &result, 0.0)` with a sphere and a result object (vtable
+`0x01CCF768`) that takes its group and mask from the words `+0x08` and `+0x0A` of the proxy `+0xC8`¹. A fraction below 1.0² is stored at `+0x110`, the next transform is taken again
+with `step * fraction`, and `+0x110` is set to 0³.
 
 <details>
 <summary>Where in the code</summary>
@@ -621,7 +717,23 @@ The sphere is then destroyed through `0x00830C40`⁴.
 | ¹ | `0x00857AA3`-`0x00857B68` |
 | ² | `0x01CEBBA8` |
 | ³ | `0x00857B6D`-`0x00857B94` |
-| ⁴ | `0x00857B9B`-`0x00857BA3` |
+
+</details>
+
+The sphere is then destroyed through `0x00830C40`¹. `0x00831990` builds only the sphere's base
+part: the type `0x23` at `+0x08` and 0 in the qword `+0x10`², the vtable `0x00D7A770`, the scale
+1.0, 1.0, 1.0, 0 at `+0x20` and the margin 0.04 at `+0x40`³. The caller then stores the
+sphere's vtable `0x00D7AA18`, the type 8 at `+0x08` and the body's radius `+0x114` at `+0x30` and `+0x40`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00857B9B`-`0x00857BA3` |
+| ² | `0x00830C20`-`0x00830C3C` |
+| ³ | `0x00831999`-`0x008319C1` |
+| ⁴ | `0x00857B13`-`0x00857B2A` |
 
 </details>
 

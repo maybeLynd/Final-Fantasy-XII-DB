@@ -735,9 +735,10 @@ The update then:
 | `0x02AEDF94` | the heading, `atan2f` of the view's `0x02AEDE90` and `0x02AEDE98` |
 | `0x02B40470` | `0x02AED500` × the working camera's projection (`0x003CBB30`), copied there by `0x003B4150`; the update `0x003820C0` does it on one of its paths, and only while `0x00182570` returns 0; `0x00474710` stores `0x02AED4A0` × the working camera's projection there instead (`0x003CBB30` with the aspect `0x02AED4E0`, `0x004748A1`-`0x004748D1`); `0x002F5550` also calls `0x003B4150` |
 
-The head matrix is what `0x003829C0(0x02AED4A0)` answers¹. `0x003CBA50(copy, out, 1.7778, 1.1547)`
-builds the projection of the stack copy, and `0x00202D70(0x02AEDD70, head, projection)` stores the product². Between the two products the body calls `0x001824E0(0x02AED568, 0, 0)` on the working camera's
-field of view³.
+The head matrix is the one at `0x02AED4A0`, the address `0x003829C0` always answers¹.
+`0x003CBA50(copy, out, 1.7778, 1.1547)` builds the projection of the stack copy, and
+`0x00202D70(0x02AEDD70, head, projection)` stores the product². Between the two products the body
+calls `0x001824E0(0x02AED568, 0, 0)` on the working camera's field of view³.
 
 <details>
 <summary>Where in the code</summary>
@@ -933,9 +934,10 @@ vector difference `0x00203080` takes it from `0x0028A090`, `0x003F1A60`, `0x003F
 </details>
 
 `0x003CBD60` does nothing while the camera's dword `+0xC0` is 0¹. Only when it is 2 does the roll
-enter: `0x00380190(local, eye less target, roll +0xC4)`, `0x00380650(local, matrix)` and
-`0x00202B70(camera + 0xB0, matrix, 0x00D22740)`, which turns the vector (0, 1.0, 0, 1.0) at `0x00D22740` into the up vector
-`+0xB0`². For any other value the up vector is used as it stands.
+enter: `0x00380190(local, eye less target, roll +0xC4)` makes the quaternion of a turn by the roll about that direction,
+`0x00380650(local, matrix)` makes it a rotation matrix, and `0x00202B70(camera + 0xB0, matrix, 0x00D22740)` turns the vector
+(0, 1.0, 0, 1.0) at `0x00D22740` into the up vector `+0xB0`². For any other value the up vector
+is used as it stands.
 
 <details>
 <summary>Where in the code</summary>

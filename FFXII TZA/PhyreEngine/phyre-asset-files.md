@@ -792,48 +792,51 @@ swapped last, by a tail jump⁴.
 - `0x0059E300(record, stream)` then sizes the record's block `+0x28`, size word `+0x20`, to `n * 0x34` bytes at
   alignment `0x10`, n being the header's dword `+0x10`; a failed allocation answers `0xD`⁵.
   - The block holds n zeroed qwords for the lists' records, n zeroed qwords for their class entries and n `0x24`-byte
-    list headers, given to the views at `+0x40`⁶, `+0x50`⁷ and `+0x30`⁸
+    list headers. The views at `+0x40`⁶, `+0x50`⁷ and `+0x30`⁸ get them
    ⁹.
-- It clears `0x3` in the cluster's dword `+0x80` before the headers are read¹⁰.
-- `0x0059E780` returns the result of `0x00596FC0` when it is not 0¹¹. For each list it stores the
-  class entry in the load record's per-list array at `+0x58`¹². When the entry's runtime
+  - `0x0060EDB0` and `0x0059FCA0` answer 5 and change nothing when n has bit `0x80000000` set. Otherwise they free an
+    older, different block that the view owns, store the pointer at the view's `+0x08` and n with bit `0x80000000` at
+    `+0x00`, which marks a block the view does not own, and answer 0¹⁰.
+- It clears `0x3` in the cluster's dword `+0x80` before the headers are read¹¹.
+- `0x0059E780` returns the result of `0x00596FC0` when it is not 0¹². For each list it stores the
+  class entry in the load record's per-list array at `+0x58`¹³. When the entry's runtime
   descriptor has a non-zero word `+0xE0`, the total its third argument points at first becomes
-  `(t + a - 1) & ~(a - 1)` for a non-zero alignment a, the word `+0xE4`¹³.
-- The total then grows by `m_count × [+0xE0]`¹⁴, and its fourth argument keeps the
-  largest such a¹⁵. It returns 0 after the last list¹⁶.
+  `(t + a - 1) & ~(a - 1)` for a non-zero alignment a, the word `+0xE4`¹⁴.
+- The total then grows by `m_count × [+0xE0]`¹⁵, and its fourth argument keeps the
+  largest such a¹⁶. It returns 0 after the last list¹⁷.
 - `0x0059E300` does not read the answer of `0x0059E780`, and the total and the alignment it stores go to two locals that
-  nothing reads afterwards¹⁷. A non-zero answer from `0x0059D6A0`, `0x0059F500`, `0x0059E880`,
+  nothing reads afterwards¹⁸. A non-zero answer from `0x0059D6A0`, `0x0059F500`, `0x0059E880`,
   `0x0059D940`, `0x0059CE30`, `0x0059C700`, `0x0059C250` or `0x00686DE0`, each called in that order, ends the load with that
-  answer¹⁸.
+  answer¹⁹.
   - `0x0059E880` is given two scratch buffers and `0x0059C700` the first of them; from the call of `0x0059E880` on, every
-    way out frees both¹⁹.
+    way out frees both²⁰.
 - `0x0059D6A0` sizes and allocates each list's objects. A list whose class has no runtime counterpart
   is skipped with a log line (`0x005CDAA0`, level 2, the format at `0x00D26D50`, which names the class and
   says it is skipped, `0x0059D74C`), written in the sizing walk for every such list; when its class carries
-  flag `0x04`, the allocation walk then returns 6²⁰.
+  flag `0x04`, the allocation walk then returns 6²¹.
 - For a list with runtime descriptor D it takes `o = m_count × s`, s being D's instance size `+0x38`, and
   `p = ((m_arraysSize + 0x17) & ~7) + h + 8 × m_pointersInArraysCount`, where h is `m_objectsSize - o`
-  for a header class (D `+0xFC` bit `0x4`) and 0 for any other²¹.
+  for a header class (D `+0xFC` bit `0x4`) and 0 for any other²².
 - When D's word `+0xE0` is not 0, p becomes `(p + a - 1) & ~(a - 1)` for a non-zero a, D's word `+0xE4`,
-  and then `p + m_count × [+0xE0]`²².
+  and then `p + m_count × [+0xE0]`²³.
 - The block size is built list by list as `t = ((t + b - 1) & ~(b - 1)) + p + o`, b being D's alignment
-  `+0x3C`²³; `0x0063DD30(cluster, t, t, m_instanceListCount)` is called only when t
-  is not 0²⁴.
+  `+0x3C`²⁴; `0x0063DD30(cluster, t, t, m_instanceListCount)` is called only when t
+  is not 0²⁵.
 - The allocation walk takes each list's record from `0x006394E0(cluster, m_count, D, p)`, `0xD` when that
   gives null, clears the record's byte `+0x7D` and stores the record in the list's slot of the array at
-  `+0x48`; a skipped list's slot gets null²⁵. It returns 0²⁶.
+  `+0x48`; a skipped list's slot gets null²⁶. It returns 0²⁷.
 - `0x006394E0(cluster, count, D, p)` answers 0 for a count of 0 without a call. Otherwise it answers what
-  `0x00639510(cluster, count * [D + 0x38], count, D, p)` answers²⁷.
+  `0x00639510(cluster, count * [D + 0x38], count, D, p)` answers²⁸.
 - `0x0063DD30` allocates the cluster's one block (alignment `0x20`): a `0x20`-byte header, the objects' size
   rounded up to 8 and one `0x80`-byte list record per list. It links the block on the cluster's
-  chain at `+0x48` and gives the records to its pool at `+0x50`²⁸; a second block gets
+  chain at `+0x48` and gives the records to its pool at `+0x50`²⁹; a second block gets
   `0x16`.
 - `0x0063DD30(cluster, size, used, lists)` answers 5 for a size of 0 or a used above the size, and `0x16` when the chain
-  `+0x48` already holds a block, before it allocates²⁹; a failed allocation answers `0xD`
- ³⁰.
+  `+0x48` already holds a block, before it allocates³⁰; a failed allocation answers `0xD`
+ ³¹.
   - The block's header holds the old chain head at `+0x00`, the block's data address `block + 0x20` at `+0x08`, used
     at the dword `+0x10` and 0 at the dword `+0x14`. The records given to the pool start right after the
-    `(size + 7) & ~7` bytes of data³¹.
+    `(size + 7) & ~7` bytes of data³².
 - `0x0059F500` reads each list's `m_objectsSize` bytes into a scratch buffer and its `m_arraysSize`
   bytes straight into the list's array area, 9 on a short read; a skipped list's `m_size` bytes are
   passed over.
@@ -847,11 +850,11 @@ swapped last, by a tail jump⁴.
   unbound class and `0x11` when the list has no object area.
   - `0x0059FDB0(descriptor, objects, count, flag)` calls the descriptor's slot `+0x00` with (descriptor, object, flag)
     for each object, stepping the address by the descriptor's dword `+0x38`. It answers `1 | a` over the low bytes `a`
-    of every slot answer, and 1 for a count of 0³².
-  - The objects handed to `0x0059FDB0` start at `objects + [D+0xF8] - [D+0xF4]`³³. A
+    of every slot answer, and 1 for a count of 0³³.
+  - The objects handed to `0x0059FDB0` start at `objects + [D+0xF8] - [D+0xF4]`³⁴. A
     class is unbound when its table entry's file record `+0x08` or runtime descriptor `+0x10` is null
-   ³⁴. A header class's tail is copied with `0x00861EBA` from the file size
-    `[record+4] & 0x0FFFFFFF` on³⁵. Every other path returns 0³⁶.
+   ³⁵. A header class's tail is copied with `0x00861EBA` from the file size
+    `[record+4] & 0x0FFFFFFF` on³⁶. Every other path returns 0³⁷.
 
 <details>
 <summary>Where in the code</summary>
@@ -867,33 +870,34 @@ swapped last, by a tail jump⁴.
 | ⁷ | `0x0060EDB0` |
 | ⁸ | `0x0059FCA0` |
 | ⁹ | `0x0059E3BB`-`0x0059E417` |
-| ¹⁰ | `0x0059E44D`-`0x0059E450` |
-| ¹¹ | `0x0059E7CD` |
-| ¹² | `0x0059E801` |
-| ¹³ | `0x0059E81F`-`0x0059E830` |
-| ¹⁴ | `0x0059E83C`-`0x0059E843` |
-| ¹⁵ | `0x0059E832`-`0x0059E839` |
-| ¹⁶ | `0x0059E852` |
-| ¹⁷ | `0x0059E457`-`0x0059E470` |
-| ¹⁸ | `0x0059E473`-`0x0059E548` |
-| ¹⁹ | `0x0059E49A`-`0x0059E4C7`, `0x0059E503`-`0x0059E511`, `0x0059E719`-`0x0059E749` |
-| ²⁰ | `0x0059D836`-`0x0059D840` |
-| ²¹ | `0x0059D753`-`0x0059D781` |
-| ²² | `0x0059D784`-`0x0059D7A8` |
-| ²³ | `0x0059D7AB`-`0x0059D7BB` |
-| ²⁴ | `0x0059D7D1`-`0x0059D7E5` |
-| ²⁵ | `0x0059D8AB`-`0x0059D8C2` |
-| ²⁶ | `0x0059D8D6` |
-| ²⁷ | `0x006394ED`-`0x00639504` |
-| ²⁸ | `0x00680100` |
-| ²⁹ | `0x0063DD48`-`0x0063DD6C` |
-| ³⁰ | `0x0063DDA8` |
-| ³¹ | `0x0063DDAE`-`0x0063DDDA` |
-| ³² | `0x0059FDC7`-`0x0059FE05` |
-| ³³ | `0x0059D659`-`0x0059D671` |
-| ³⁴ | `0x0059D5D9`-`0x0059D5ED` |
-| ³⁵ | `0x0059D631`-`0x0059D64E` |
-| ³⁶ | `0x0059D67E` |
+| ¹⁰ | `0x0060EDC8`-`0x0060EE0F`, `0x0059FCB8`-`0x0059FCFF` |
+| ¹¹ | `0x0059E44D`-`0x0059E450` |
+| ¹² | `0x0059E7CD` |
+| ¹³ | `0x0059E801` |
+| ¹⁴ | `0x0059E81F`-`0x0059E830` |
+| ¹⁵ | `0x0059E83C`-`0x0059E843` |
+| ¹⁶ | `0x0059E832`-`0x0059E839` |
+| ¹⁷ | `0x0059E852` |
+| ¹⁸ | `0x0059E457`-`0x0059E470` |
+| ¹⁹ | `0x0059E473`-`0x0059E548` |
+| ²⁰ | `0x0059E49A`-`0x0059E4C7`, `0x0059E503`-`0x0059E511`, `0x0059E719`-`0x0059E749` |
+| ²¹ | `0x0059D836`-`0x0059D840` |
+| ²² | `0x0059D753`-`0x0059D781` |
+| ²³ | `0x0059D784`-`0x0059D7A8` |
+| ²⁴ | `0x0059D7AB`-`0x0059D7BB` |
+| ²⁵ | `0x0059D7D1`-`0x0059D7E5` |
+| ²⁶ | `0x0059D8AB`-`0x0059D8C2` |
+| ²⁷ | `0x0059D8D6` |
+| ²⁸ | `0x006394ED`-`0x00639504` |
+| ²⁹ | `0x00680100` |
+| ³⁰ | `0x0063DD48`-`0x0063DD6C` |
+| ³¹ | `0x0063DDA8` |
+| ³² | `0x0063DDAE`-`0x0063DDDA` |
+| ³³ | `0x0059FDC7`-`0x0059FE05` |
+| ³⁴ | `0x0059D659`-`0x0059D671` |
+| ³⁵ | `0x0059D5D9`-`0x0059D5ED` |
+| ³⁶ | `0x0059D631`-`0x0059D64E` |
+| ³⁷ | `0x0059D67E` |
 
 </details>
 
@@ -1055,8 +1059,9 @@ short read too².
   - A `0x1C`-byte entry starts with `+0x18` at -1, and `0x00596890` reads a shared `+0x0C` in the group header when
     `c & 0x20` is set².
   - Its values come from `0x0059FFC0`: unless `c & 0x10`, a varint `v` makes `+0x18` `v - 1` (-1 for 0), and a non-zero
-    `v` leaves only `+0x14` to read³; otherwise `+0x08`, then `+0x0C` unless `c & 0x20`,
-    `+0x10` unless `c & 0x40` and `+0x14` unless `c & 0x8`⁴.
+    `v` leaves only `+0x14` to read, and that only unless `c & 0x8`³;
+    otherwise `+0x08`, then `+0x0C` unless `c & 0x20`, `+0x10` unless `c & 0x40` and `+0x14` unless `c & 0x8`
+   ⁴.
 - The entries patch pointers and arrays inside the converted objects. One that names a member the runtime lacks is
   logged (`"Unable to find a data member in class '%s' offset at %d bytes"`).
 - An entry names an object by instance list and index. `0x0063BFA0` turns that into the object's
@@ -1070,7 +1075,7 @@ short read too².
 |---|---|
 | ¹ | `0x00595FE3`-`0x0059605E` |
 | ² | `0x00596973`-`0x005969AE` |
-| ³ | `0x0059FFD6`-`0x005A0027` |
+| ³ | `0x0059FFD6`-`0x005A0027`, `0x005A00E2`-`0x005A00E6` |
 | ⁴ | `0x005A002D`-`0x005A010E` |
 
 </details>

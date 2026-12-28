@@ -143,6 +143,75 @@ the stack buffer once output was produced, `0x0080C6B5`-`0x0080C6C3`), and the r
 
 </details>
 
+`0x0080DF50(stream, bits, version, size)` makes the state of a new decompression stream. It answers -6 when the version
+text is missing or does not start with `1` or the size is not `0x58`, and -2 for a null stream¹. It zeroes the message `+0x20`. A stream without its own allocator `+0x30` gets `0x0080E920` and 0 in
+`+0x40`, the value handed to both functions as their first argument, and one without its own free function `+0x38`
+gets `0x0080E930`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080DF5F`-`0x0080DF81`, `0x0080E02B` |
+| ² | `0x0080DF9B`-`0x0080DFD4`, `0x0080E019`-`0x0080E020` |
+
+</details>
+
+The state is `0x1BF0` bytes and goes to the stream's `+0x28`; without memory `0x0080DF50` answers -4. The state gets the
+stream at `+0x00`, no window at `+0x40` and the mode `0x3F34`, and `0x0080E080(stream, bits)` sets the window bits¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080DFC5`-`0x0080E00E` |
+
+</details>
+
+`0x0080E080` answers -2 for a stream that the state check `0x0080E1C0` refuses¹, and when the size
+it gets from `bits` is neither 0 nor 8 to 15. That size is `-bits` for a negative number, the low four bits for one
+below 48, and else the number itself². When the answer is not 0, `0x0080DF50` frees the state and
+zeroes `+0x28`. It returns the answer in either case³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080E08F`-`0x0080E098` |
+| ² | `0x0080E0B6`-`0x0080E0DC` |
+| ³ | `0x0080E013`-`0x0080E029` |
+
+</details>
+
+For a size it takes, `0x0080E080` frees the window `+0x40` when there is one and the state's dword `+0x30` is another
+size, and sets `+0x40` to null. It stores the size at `+0x30`, and at `+0x10` 0 for negative `bits` and
+`(bits >> 4) + 5` for any other. It then sets the state back to its start through `0x0080E050` and answers 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080E0B6`-`0x0080E10E` |
+
+</details>
+
+`0x0080E1C0(stream)` answers 0 for a stream in use and 1 for one to refuse. It refuses a null stream, one without the
+allocator `+0x30` or the free function `+0x38`, one with no state `+0x28`, a state whose first qword does not point
+back at the stream, and a mode `+0x08` outside `0x3F34` to `0x3F53`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080E1C0`-`0x0080E1F6` |
+
+</details>
+
 `0x0080C750` is zlib's `inflate(stream, flush)`. It returns -2 for a stream that fails the state check `0x0080E1C0`, for a
 null output pointer `+0x10`, and for a null input pointer `+0x00` with an input count `+0x08` other than 0¹.
 
@@ -203,6 +272,138 @@ Its callees are:
 | | Code |
 |---|---|
 | ¹ | `0x0080D283`, `0x0080D585`, `0x0080D5EE` |
+
+</details>
+
+`0x0080E940(type, lengths, count, table, bits, work)` builds a decoding table from a list of code lengths, for the
+code-length codes (type 0), the length codes (1) or the distance codes (2). It brings the wanted bit size into the
+range from the shortest to the longest length and on success moves the pointer at `table` past the entries it used and
+writes the bit size it used back¹. It answers 0, -1 or 1, and `0x0080C750`
+takes every answer but 0 as a data error².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080EA1E`-`0x0080EA82`, `0x0080EDA5`-`0x0080EDBA` |
+| ² | `0x0080D28F`, `0x0080D58D`, `0x0080D5F9` |
+
+</details>
+
+The answer is -1 when the lengths ask for more codes than there are, and also when they leave codes unused, except for
+a single one-bit code of type 1 or 2¹. It is 1 when the table would pass `0x354` entries for
+type 1 or `0x250` for type 2². With no code at all
+`0x0080E940` writes two entries that stand for an invalid code, moves the pointer at `table` past them, sets the bit
+size to 1 and answers 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080EA82`-`0x0080EAB5` |
+| ² | `0x0080EBA0`-`0x0080EBBA`, `0x0080ED28`-`0x0080ED44`, `0x0080EDC0` |
+| ³ | `0x0080EA25`-`0x0080EA4E` |
+
+</details>
+
+An entry of the table is 4 bytes: an operation byte, a byte with the number of code bits it uses up, and a word.
+`0x0080E940` first sorts the symbols by code length into `work`¹. It then writes each code into
+every place whose low bits are that code².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080EABA`-`0x0080EB1E` |
+| ² | `0x0080EBE0`-`0x0080EC4E` |
+
+</details>
+
+For a literal, and for every code of type 0, the operation is 0 and the word the symbol; for the end-of-block code,
+symbol 256 of type 1, they are `0x60` and 0. For a length or a distance they come from the fixed tables at `0x01CC9FC0`
+and `0x01CC9F80` or `0x01CCA040` and `0x01CCA000`, the low four bits of the operation giving the number of extra bits and
+the word the base value¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080EB28`-`0x0080EB72`, `0x0080EBE9`-`0x0080EC24` |
+
+</details>
+
+Codes longer than the table's bit size go to further tables behind the first. The first table's entry for their low
+bits then holds the further table's bit size, the first table's bit size and the distance to the further table in
+entries¹. The place that a single one-bit code leaves free gets the operation `0x40`, an
+invalid code².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080ECC7`-`0x0080ED77` |
+| ² | `0x0080ED87`-`0x0080EDA1` |
+
+</details>
+
+`0x0080EDE0(stream, output count at the start)` runs only with at least 6 input bytes and `0x102` output bytes left¹. It decodes literals and matches until less than that is left². A match
+that starts before the output of the current `0x0080C750` call takes its first bytes from the window `+0x40`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080D639`-`0x0080D663` |
+| ² | `0x0080F1F4`-`0x0080F203` |
+| ³ | `0x0080F01B`-`0x0080F11A` |
+
+</details>
+
+The end-of-block code sets mode `0x3F3F`, and an invalid code, or a distance too far back while the state's dword
+`+0x1BE0` is not 0, sets the bad-data mode `0x3F51` and the stream's message `+0x20`¹. At the
+end `0x0080EDE0` gives the whole bytes left in the bit buffer back to the input, and stores the stream's two pointers
+and two counts and the state's bit buffer and bit count².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080F208`-`0x0080F25B` |
+| ² | `0x0080F265`-`0x0080F2A6` |
+
+</details>
+
+`0x0080E200(stream, end, count)` puts the last count bytes before `end` into the window. When there is no window yet it
+takes one of `1 << [+0x30]` bytes from the stream's allocator `+0x30`, keeps it at the state's `+0x40` and answers 1
+when that fails. A window size `+0x34` of 0 is then set, with `+0x38` and `+0x3C` zeroed¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080E226`-`0x0080E264` |
+
+</details>
+
+For a count of at least the window size `0x0080E200` copies the last window size bytes. A smaller count goes in from the
+write position `+0x3C` on, and what does not fit goes to the window's start. `+0x3C` moves on past the bytes written;
+it is 0 again when they end at the window's end, and after a copy of a whole window. The dword `+0x38` holds how many
+bytes of the window are valid; the answer is 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0080E268`-`0x0080E2E7` |
 
 </details>
 
@@ -273,6 +474,35 @@ whole source is handed over and 0 before⁵. It stores the output total in `*des
 
 </details>
 
+`0x0087C6C0(stream)` frees the state's buffers `+0x10`, `+0x68`, `+0x60` and `+0x50` that are set and then the state
+itself, all through the stream's free function `+0x38`, and zeroes the stream's `+0x28`¹. It
+answers 0, or -3 when the state's dword `+0x08` was `0x71`, a stream still being compressed. For a stream that the
+test `0x0087CB10` refuses, such as one with no state, it frees nothing and answers -2².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0087C6DD`-`0x0087C74A` |
+| ² | `0x0087C6C9`-`0x0087C6DC`, `0x0087C740`-`0x0087C753` |
+
+</details>
+
+`0x0087CB10(stream)` answers 0 for a stream in use and 1 for one to refuse. It refuses a null stream, one without the
+allocator `+0x30` or the free function `+0x38`, one with no state `+0x28`, and a state whose first qword does not
+point back at the stream. The state's dword `+0x08` must be `0x2A`, `0x39`, `0x45`, `0x49`, `0x5B`, `0x67`, `0x71` or
+`0x29A`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0087CB10`-`0x0087CB61` |
+
+</details>
+
 `0x0087C9F0` forwards to `0x0087C760(stream, level, 8, 15, 8, 0, version, size)`: method 8, window bits 15, memory level 8
 and strategy 0¹.
 
@@ -282,6 +512,92 @@ and strategy 0¹.
 | | Code |
 |---|---|
 | ¹ | `0x0087C9F4`-`0x0087CA18` |
+
+</details>
+
+`0x0087C760` makes the state of a new compression stream. It answers -6 when the version text is missing or does not
+start with `1` or the size is not `0x58`, and -2 for a null stream or an argument out of range: the method must be 8,
+the level 0 to 9, the window bits 8 to 15 without their sign or the 16, the memory level 1 to 9 and the strategy 0 to
+4¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0087C785`-`0x0087C7B8`, `0x0087C81A`-`0x0087C85D`, `0x0087C9D7`-`0x0087C9E3` |
+
+</details>
+
+A stream without its own allocator gets `0x0080E920` and 0 in `+0x40`, and one without its own free function gets
+`0x0080E930`; the two call the runtime's `malloc` and `free`. A level of -1 becomes 6¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0087C7C4`-`0x0087C7F2` |
+
+</details>
+
+Window bits below 0 mean data without a header, and bits above 15 a gzip header, for which 16 is taken off. The value
+8 becomes 9, and is refused with -2 for these two kinds¹. The state is
+`0x1720` bytes and goes to the stream's `+0x28`. With the values of `0x0087C9F0` its four buffers are the `0x10000`-byte
+window `+0x50`, the two tables `+0x60` and `+0x68` of `0x8000` words each, and the output buffer `+0x10` of `0x10000`
+bytes².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0087C7F5`-`0x0087C80D`, `0x0087C855`-`0x0087C863` |
+| ² | `0x0087C867`-`0x0087C94A` |
+
+</details>
+
+When one of these four is missing, `0x0087C760` stores the message `insufficient memory` in the stream's `+0x20`, frees
+the state with `0x0087C6C0` and answers -4; without memory for the state it only answers -4¹. Otherwise it stores the level at `+0xAC` and the strategy at `+0xB0` and answers what the
+reset `0x0087CA30` answers².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0087C94D`-`0x0087C962`, `0x0087C9B6`-`0x0087C9D5` |
+| ² | `0x0087C964`-`0x0087C996` |
+
+</details>
+
+With a fitting version and a stream `0x0087C760` first zeroes the stream's message `+0x20`¹. In the new
+state it keeps the kind of header at `+0x2C`, 0 for none, 1 for zlib's and 2 for gzip's, the sizes, masks and shift
+for the window and the hash table from `+0x44` to `+0x80`, and the method 8 in the byte `+0x3C`. The qwords `+0x16F8`
+and `+0x16E8` point at two places inside the output buffer, one quarter and three quarters of its size in².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0087C7C0` |
+| ² | `0x0087C88E`-`0x0087C8DB`, `0x0087C976`-`0x0087C98C` |
+
+</details>
+
+`0x0087CA30` makes the stream ready for new data. It sets the stream's totals `+0x0C` and `+0x1C` and its message to 0
+and its checksum `+0x4C` to the starting value. The state's dword `+0x08` becomes `0x2A`, or `0x39` for a gzip header
+and `0x71` for none¹. It then empties the hash table `+0x68` and takes the four limits of the
+match search for the level from the table `0x01CDA2B0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0087CA7D`-`0x0087CAF7` |
+| ² | `0x0087D33A`-`0x0087D38F` |
 
 </details>
 

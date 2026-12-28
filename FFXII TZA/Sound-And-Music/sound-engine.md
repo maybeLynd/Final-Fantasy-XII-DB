@@ -203,14 +203,17 @@ skips whole frames and then the rest of the first one².
 
 </details>
 
-With the material's loop in use, the count comes from the decoder's own loop instead¹. `0x001221B0` stores the samples to skip and the samples left at decoder `+0xF8` and `+0x100`.
+With the material's loop in use, the count comes from the decoder's own loop instead, which `0x00122130` returns. From a
+start s the voice then has `(last frame + 1) × 1024 - samples dropped in that frame - the file's start drop - s`
+samples up to the loop's end¹. `0x001221B0` stores the samples to skip and the samples left at
+decoder `+0xF8` and `+0x100`.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00122130`; `0x007EC301`-`0x007EC350` |
+| ¹ | `0x007EC301`-`0x007EC350` |
 
 </details>
 

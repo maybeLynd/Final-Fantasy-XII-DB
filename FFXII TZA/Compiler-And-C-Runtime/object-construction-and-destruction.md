@@ -273,7 +273,7 @@ the larger of twice the old count (1 when empty) and the new count, and `0x001BA
 `0x2A8`-byte `ChrModel` elements, destroying each through slot 0 of its vtable.
 
 `0x001FFF00(vector, position, value)` inserts one 16-byte element. With room left (`+0x08` not equal to `+0x10`) it
-builds a new last element from the old last one¹, moves the elements from the position up by one², assigns the value at the position³ and adds `0x10` to the end `+0x08`. A value that lies
+builds a new last element from the old last one¹, copies the elements from the position up by one place², assigns the value at the position³ and adds `0x10` to the end `+0x08`. A value that lies
 inside the moved range, at or after the position and before the end, is read from `0x10` further on⁴.
 
 <details>
@@ -306,12 +306,42 @@ through the allocator's slot `+0x18` when it is not null, and stores the new sta
 
 </details>
 
-Five of them are destructors of one class template that pairs these containers with a lock:
-`0x00199A80`, `0x0019C870`, `0x0019DAD0`, `0x001B3AF0` and `0x001E74F0`. Each destroys the PhyreEngine lock
-record at `+0x90` (`0x28` bytes; see [runtime services](runtime-services.md)) through `0x005CD6D0`,
-which closes the event at lock `+0x08`, when the byte at `+0xB8` is set. It then erases the trees at
-`+0x58` and `+0x20` (`0x28`-byte nodes; `0x001E7560` for `0x001E74F0`) and frees the vector at `+0x00`,
-whose elements are `0x10`, `0x18`, `0x118`, `0x20` and `0x10` bytes.
+The element is a JsonBox value: a type dword at `+0x00` and at `+0x08` a pointer to a block of its own.
+`0x001FE6B0(new, source)` copies the type and makes a new block with a copy of the content: a `0x20`-byte string for
+type 0, a dword for 1, a qword for 2, a `0x38`-byte map for 3, a `0x20`-byte vector for 4 and a byte for 5. Any other
+type becomes 6 with a null pointer, and a failed allocation leaves a null pointer¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001FE6D4`-`0x001FE7E7` |
+
+</details>
+
+`0x001FEC30(target, source)` does nothing when both are the same value. Otherwise it frees the target's block with
+`0x002001F0` and then copies as `0x001FE6B0` does¹. `0x001FE150(first, last, targetEnd)` does the
+same for each element of a range, from the last to the first². `0x001C3590` runs `0x001FE6B0` on
+each new element, from the first to the last³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001FEC4F`-`0x001FED6A` |
+| ² | `0x001FE177`-`0x001FE2DC` |
+| ³ | `0x001C35AE`-`0x001C35F1` |
+
+</details>
+
+Five of the 76 listed bodies are destructors of one class template that pairs these containers with a lock:
+`0x00199A80`, `0x0019C870`, `0x0019DAD0`, `0x001B3AF0` and `0x001E74F0`. Each destroys the PhyreEngine lock record at `+0x90`
+(`0x28` bytes; see [runtime services](runtime-services.md)) through `0x005CD6D0`, which closes the event at lock
+`+0x08`, when the byte at `+0xB8` is set. It then erases the trees at `+0x58` and `+0x20` (`0x28`-byte nodes;
+`0x001E7560` for `0x001E74F0`) and frees the vector at `+0x00`, whose elements are `0x10`, `0x18`, `0x118`, `0x20` and
+`0x10` bytes.
 
 ### Columns of object-construction-and-destruction-eastl-container-instances.tsv
 

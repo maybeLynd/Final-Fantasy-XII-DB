@@ -166,11 +166,42 @@ The overlay container's procedure `0x002B7590` handles twelve messages¹; every 
 | `0x29` | `0x002B7A88` | with bit `0x800` of flags set, answers 1 when `0x003BD890()` is not null; else 0 |
 | `0x2B` | `0x002B7A61` | calls `0x003C1DF0()` when the kind is not 6 and bit `0x2000` is clear; sets bit `0x2000` |
 
-Message 1 stores `0x002B7540` at `+0x08`, the message's word `+0x08` at `+0x179D0`, `0xFFFF` at `+0x179DA`, the
-message's byte `+0x10` as the kind and `0xFF` at `+0x179D9`, sets the rectangle (0 at `+0x98`, the dwords `0x01E0C1D8`
-and `0x01E0C1DC` as the words `+0x9C` and `+0x9E`) and calls `0x00247930(self, 0xD4)`¹. Message
-`0x10` sets bit `0x1` of flags for a message qword `+0x08` of `0x100`, nothing for `0x101` and `0x102`, and bit `0x2`
-for any other value.
+`0x002BA240` is the procedure of the child that message `0x22` makes. The child waits for the colour table and then
+opens the container. On message `0xE` it takes a request group¹, runs `0x003C2100` on it and closes the
+group²³. With a map widget at `[0x02B457E0]` `0x003C2100` fills that widget's colour
+table pointer `+0x110` when it is null and sends the child message `0x10`; without one it does nothing⁴. `0x00249410` sends the child the same message when the child's qword `+0x00` is not null⁵.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00249580` |
+| ² | `0x00249410` |
+| ³ | `0x002BA2D1`-`0x002BA2EE` |
+| ⁴ | `0x003C2119`-`0x003C2169` |
+| ⁵ | `0x0024942B`-`0x0024947D` |
+
+</details>
+
+The message `0x10` that comes back makes the child close itself with `0x00245020`¹. That close sends it
+message `0x12`, on which it sends message `0x20`, the open request, to every ancestor through `0x00275440`². It answers 0 to message 1, and every message but these four goes to `0x005C5230`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BA2B8` |
+| ² | `0x002BA289`-`0x002BA29F` |
+| ³ | `0x002BA253`-`0x002BA272` |
+
+</details>
+
+The container's message 1 stores `0x002B7540` at `+0x08`, the message's word `+0x08` at `+0x179D0`, `0xFFFF` at
+`+0x179DA`, the message's byte `+0x10` as the kind and `0xFF` at `+0x179D9`, sets the rectangle (0 at `+0x98`, the
+dwords `0x01E0C1D8` and `0x01E0C1DC` as the words `+0x9C` and `+0x9E`) and calls `0x00247930(self, 0xD4)`¹. Message `0x10` sets bit `0x1` of flags for a message qword `+0x08` of `0x100`, nothing for
+`0x101` and `0x102`, and bit `0x2` for any other value.
 
 <details>
 <summary>Where in the code</summary>
@@ -250,6 +281,34 @@ the sixteen targets at `0x002B8E70`; a number above `0x2A` and every unlisted on
 | `0x13`, `0x14` | `0x002B8B24` | `0x002D7580(0, 1)` |
 | `0x2A` | `0x002B8DAC` | `0x0029E330(0xD)` then `0x0029E790(0x5D)`, below |
 
+`0x0027FB30(n)` stores n in the dword `+0xE0` of the widget `+0x100` of the object `[0x0209AC30]`¹.
+`0x002D7580(a, b)` sends message `0x120` with the values a and b to that object's menu `+0xD8`, or with no menu to its
+widget `+0x100`. It sends nothing when neither is there or when the receiver's procedure, its qword `+0x00`, is null².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0027FB30`-`0x0027FB43` |
+| ² | `0x002D7593`-`0x002D75D7` |
+
+</details>
+
+When the menu is the script menu host `0x002D70F0`, this ends a script's wait: if a equals its dword `+0xC8` and b its
+dword `+0xCC`, it zeroes `+0xCC` and clears the bit `1 << b` of `+0xC4`¹. `0x0029E790(n)` is
+`0x00247930([0x0209C498], n)` and does nothing with no widget there².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D749D`-`0x002D74CD` |
+| ² | `0x0029E790`-`0x0029E79C` |
+
+</details>
+
 In the draw arm the matrix for `0x003977B0` starts as the identity¹ and takes its floats `+0x30` and `+0x38`
 from the record `0x003C8060()` answers: minus its float `+0x10` and minus its float `+0x14`².
 Message `0xE` first copies the qword `+0x190` of `[page + 0xBBF0]` to `+0xC0`. When the map word `+0x138` is not
@@ -279,16 +338,32 @@ When `0x003BED70` answers 0 it sends itself message `0x2B` through `0x00275440` 
 
 </details>
 
-Its first qword is stored at the page's `+0x128`, and the words `+0x128` and `+0x12A` are then rewritten from the
-words `+0x12C` and `+0x12E` it brought, with W and H the dwords `0x01E0C1D8` and `0x01E0C1DC`:
-`((word +0x12C + W / 2) >> 1) - (word +0x12C >> 1)` and `((word +0x12E + H / 2) >> 1) - (word +0x12E >> 1)`¹. Message `0x2A` answers 1 after its two calls.
+Its first qword is stored at the page's `+0x128`. `0x00271CB0(page + 0xBBD8, record, 1)`, which joins boxes and for a
+count of 1 copies the one box, stores the same qword at `+0xBBD8`¹.
+Before that call the words `+0x128` and `+0x12A` are rewritten from the words `+0x12C` and `+0x12E` it brought, with W
+and H the dwords `0x01E0C1D8` and `0x01E0C1DC`: `((word +0x12C + W / 2) >> 1) - (word +0x12C >> 1)` and
+`((word +0x12E + H / 2) >> 1) - (word +0x12E >> 1)`².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002B7E0D`-`0x002B7E7C` |
+| ¹ | `0x002B7E14`, `0x002B7E47`, `0x002B7E75`-`0x002B7E84` |
+| ² | `0x002B7E0D`-`0x002B7E7C` |
+
+</details>
+
+After the call of `0x00271CB0` `+0xBBD8` becomes `word +0x128 + (word +0x12C >> 1) - (word +0xBBDC >> 1)` and `+0xBBDA`
+becomes `word +0x12A + (word +0x12E >> 1) - (word +0xBBDE >> 1)`¹. Message `0x2A` answers 1
+after its two calls.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002B7E89`-`0x002B7EE6` |
 
 </details>
 
@@ -318,10 +393,10 @@ targets at `0x002BC24C`; its default is `0x002BC20D`¹. The arms that call out:
 
 | Message | Arm | Call |
 |---|---|---|
-| 2 | `0x002BBCD0` | `0x003C5120()` before `0x00403330(page + 0x108)`, when `0x001EDEC0(dword +0xB4)` is not 0 |
+| 2 | `0x002BBCD0` | `0x003C5120()`, a jump to `0x003C5130(1)`, before `0x00403330(page + 0x108)`, when `0x001EDEC0(dword +0xB4)` is not 0 |
 | 8, 9 | `0x002BBF15` | `0x0027FB30(1)` for 8, `0x0027FB30(0)` for 9 |
 | `0xA` | `0x002BB751` | `0x002CC9C0(0x002CC9B0())` (`0x002BB7AF`), below |
-| `0xE` | `0x002BB186` | `0x002CC960(0x002CC9B0())` first (`0x002BB19B`); `0x00271CB0(page + 0xBBD8, record)` (`0x002BB2C7`) |
+| `0xE` | `0x002BB186` | `0x002CC960(0x002CC9B0())` first (`0x002BB19B`); `0x00271CB0(page + 0xBBD8, record, 1)` (`0x002BB2C7`), which copies the record's box, with the same four words rewritten as on the overlay page (`0x002BB24C`-`0x002BB329`) |
 | `0xF` | `0x002BBEEE` | sets bit `0x4` of the word `+0x13A`, then `0x002470C0(page)` |
 | `0x13`, `0x14` | `0x002BBF04` | `0x002D7580(0, 1)` |
 | `0x2A` | `0x002BC192` | `0x0029E330(0xD)` then `0x0029E790(0x5D)`, answering as the overlay page does |
@@ -1014,6 +1089,20 @@ On message 15 they set bit `0x1` of `+0xC0`. Any other message goes to `0x005C52
 
 </details>
 
+The painters `0x002B6C80` and `0x002BA650` differ only in their table, `0x00916818` for the overlay and `0x00916A10` for the
+location map. For row i each puts the icon frame of pair i on node 2 and the pair's text¹ on node 0, and
+answers 1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F9860` |
+| ² | `0x002B6C86`-`0x002B6CD3`, `0x002BA656`-`0x002BA6A3` |
+
+</details>
+
 `0x002BA310(owner, page, res)` answers the pane, or 0 when `0x00264150()` is not 0 or `0x00402000(0, page)` finds no row¹. It creates the `0x3E0`-byte pane with procedure `0x002BD680`², stores res at
 `+0x3D0`, the owner at `+0x3C0` and the page at `+0x3C8`, calls `0x003678F0()`, and fills the rows at `+0xC0` with
 `0x00402000`, keeping their count in the word `+0x3D8`³.
@@ -1067,6 +1156,60 @@ at `+0x120` and the pane at `+0xC8` and `+0xD8`, and `0x00246AC0(pane)` runs¹.
 | | Code |
 |---|---|
 | ¹ | `0x002BA4C9`-`0x002BA4FE` |
+
+</details>
+
+The procedure `0x002BD680` goes by the message (jump table `0x002BD878`, `0x002BD69B`-`0x002BD6BD`). The answer is 0 for all
+of the messages below; any other message goes to `0x005C5230` and its answer is returned¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BD858`-`0x002BD85E` |
+
+</details>
+
+- 1: applies the descriptor `0x00916BD8`¹, calls `0x00247930(pane, 0x62)` and sets bit `0x8` of every button
+  legend entry with `0x0029E6D0(0)`².
+- 2: sends the owner message `0x27` while the word `+0x3DA` is 0³.
+- 8 and 9: store 1 for 8 and 0 for 9 in the dword `+0xE4` of the menu dispatcher `[0x0209AC30] + 0x100`, when there is
+  one⁴.
+- `0x0A`: runs the list's input `0x002D3900`⁵.
+- `0x0C`, with `0x8000` in the message's qword `+0x08`: sends the owner message `0x25` with the kind and the entry
+  number of the row that the qword `+0x10` counts. With `0x8002` it closes the pane⁶, and with any other
+  value it does nothing⁷.
+- `0x0E`: gives the pane the focus with `0x002470D0`⁸.
+- `0x0F`: sets the word `+0x3DA` to 1, clears bit `0x8` of the legend entries with `0x0029E6D0(1)` and sends the owner
+  message `0x26`⁹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00247570` |
+| ² | `0x002BD6BF`-`0x002BD6E2` |
+| ³ | `0x002BD75F`-`0x002BD7A1` |
+| ⁴ | `0x002BD834`-`0x002BD843`, `0x0027FB50`-`0x0027FB69` |
+| ⁵ | `0x002BD714`-`0x002BD74A` |
+| ⁶ | `0x00244F00` |
+| ⁷ | `0x002BD7B6`-`0x002BD811` |
+| ⁸ | `0x002BD6F7`-`0x002BD6FF` |
+| ⁹ | `0x002BD816`-`0x002BD82F` |
+
+</details>
+
+The messages `0x25`, `0x26` and `0x27` go through the qword `+0x00` of the owner `+0x3C0`, when both are not null;
+`0x26` and `0x27` carry two zeros¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002BD775`-`0x002BD79F` |
 
 </details>
 
@@ -1909,6 +2052,18 @@ and ends with `0x004000E0(0x02B46280, 0x02B45A70)` and `0x003FFFF0(0x02B46280)`�
 
 </details>
 
+`0x00320C60` stores in `flags` the dwords `+0x64` and `+0x3C` of the stats record of the actor's unit joined by OR and
+answers 1; with no actor, unit or stats record it answers 0 and stores nothing¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00320C69`-`0x00320C97` |
+
+</details>
+
 The draw `0x003C6B70` scales each marker's colour by `+0x22` (`0x80` is full) and its size by `+0x24`. It finds the
 sprite with `0x00400420(out, entry)`: kinds 5 to 7 use the entry's byte `+1`; other kinds look up the byte table
 `0x00D120E0` by kind, plus 6 when bit `0x80000` is set, in the shared atlas `0x0035D460`.
@@ -2262,9 +2417,11 @@ The view `0x005528C0` keeps its places in a list linked through `+0x140`; each p
     and a 4 x 4 basis B are picked for the segment, and the answer is `0.5 * (R * (B * v))` with
     `v = (f * f * f, f * f, f, 1)`⁵.
 - The rows and basis are, by segment: for i below 1, a zero row and points 0, 1 and 2 with the basis at `0x009157B0`;
-  for i at or above `n - 2`, what `0x002762A0` gives; in between, what `0x00276220` gives. The two matrix steps are
-  `0x00202B70`, and `0x00202D80` takes the four floats 0.5 at `0x00915870`.
-- `0x00562920` hides the nine pieces of the map view `+0x80`, and `0x00563080` frees the view's resources⁶.
+  for i at or above `n - 2`, the last three points and a zero row with the basis at `0x00915830`, from `0x002762A0`
+ ⁶; in between, the points i - 1, i, i + 1 and i + 2 with the basis at `0x009157F0`, from
+  `0x00276220`⁷.
+- The two matrix steps are `0x00202B70`, and `0x00202D80` takes the four floats 0.5 at `0x00915870`.
+- `0x00562920` hides the nine pieces of the map view `+0x80`, and `0x00563080` frees the view's resources⁸.
 
 <details>
 <summary>Where in the code</summary>
@@ -2276,7 +2433,9 @@ The view `0x005528C0` keeps its places in a list linked through `+0x140`; each p
 | ³ | `0x002702DC`-`0x002702ED` |
 | ⁴ | `0x002702F6`-`0x00270300` |
 | ⁵ | `0x0027030A`-`0x002703CD` |
-| ⁶ | `0x003697F0`, `0x0024A680` |
+| ⁶ | `0x002762B2`-`0x0027630E` |
+| ⁷ | `0x00276238`-`0x0027628E` |
+| ⁸ | `0x003697F0`, `0x0024A680` |
 
 </details>
 
@@ -2475,11 +2634,23 @@ The minimap procedure `0x003C5910` answers 0 to every message it handles (`0x003
 | 18 | zeroes the instance pointer `0x02B476B0` |
 | any other | `0x005C5230` |
 
-On message 1 it takes layout record 0 of `[0x0209AC30] + 0x10`¹, copies the record's words `+0x04` to
-`+0x0A` to its rectangle `+0x98` to `+0x9E`, and calls `0x001817D0(record dword +0xC / 100.0)`, `0x00247930(self, 0xD2)`
-and `0x00247570(self, 0x00D11648)`². It clears bit `0x800` of its dword `+0x40` and gives node 1
-the bit `0x1` of the dword `0x02092738` in its dword `+0x08`³. The child is the qword `+0x18` of
-node 2 and is kept at `+0xC0`.
+`0x00400510(object)` empties the list of live map markers: it zeroes the qwords `+0x00` and `+0x08`, the 64 nodes of
+`0x50` bytes from `+0x10` and the bytes `+0x1411` to `+0x1413`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0040051F`-`0x0040053E` |
+
+</details>
+
+On message 1 `0x003C5910` takes layout record 0 of `[0x0209AC30] + 0x10`¹, copies the record's words `+0x04`
+to `+0x0A` to its rectangle `+0x98` to `+0x9E`, and calls `0x001817D0(record dword +0xC / 100.0)`,
+`0x00247930(self, 0xD2)` and `0x00247570(self, 0x00D11648)`². It clears bit `0x800` of its dword
+`+0x40` and gives node 1 the bit `0x1` of the dword `0x02092738` in its dword `+0x08`³. The child
+is the qword `+0x18` of node 2 and is kept at `+0xC0`.
 
 <details>
 <summary>Where in the code</summary>

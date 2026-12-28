@@ -328,9 +328,9 @@ with a fade of `(float)length / 60.0` seconds. The position is what `0x00220DA0`
 
 </details>
 
-`0x007A91D0(handle)` answers 0.0 for a handle whose qword is 0. Otherwise, inside the critical section `0x007B7950()`
-answers, it looks the sound up with `0x007A9160` and `0x007B77E0` and answers what `0x007C6490(sound)` answers, or 0.0 when
-there is no sound¹.
+`0x007A91D0(handle)` answers 0.0 for a handle whose qword is 0. Otherwise, inside the critical section at `0x02EADC40`,
+which `0x007B7950` answers, it looks the sound up with `0x007A9160` and `0x007B77E0` and answers what `0x007C6490(sound)`
+answers, or 0.0 when there is no sound¹.
 
 <details>
 <summary>Where in the code</summary>

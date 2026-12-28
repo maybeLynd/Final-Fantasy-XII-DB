@@ -30332,7 +30332,7 @@ addr	arity	int_regs	flt_regs	home_spill	call_passthrough	insns
 0x0080DF00	1	rcx	-	-	rdx,r8,r9,xmm0,xmm1,xmm2,xmm3	24
 0x0080DF50	4	rcx,rdx,r8,r9	-	-	xmm0,xmm1,xmm2,xmm3	66
 0x0080E040	3	rdx,r8	-	-	rcx,xmm0,xmm1,xmm2,xmm3	4
-0x0080E050	0	-	-	-	rcx,rdx,r8,r9,xmm0,xmm1,xmm2,xmm3	13
+0x0080E050	1	rcx	-	-	rdx,r8,r9,xmm0,xmm1,xmm2,xmm3	13
 0x0080E080	2	rcx,rdx	-	-	r8,r9,xmm0,xmm1,xmm2,xmm3	52
 0x0080E130	1	rcx	-	-	r8,r9,xmm0,xmm1,xmm2,xmm3	33
 0x0080E1C0	1	rcx	-	-	-	19

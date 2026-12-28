@@ -249,7 +249,7 @@ emitter whose shape byte is below `0x80`, has its pan replaced by `256 - pan`².
 For any other answer the record's byte `+0x2C` moves by the step `[0x022CBAA4]`, up for a sound that is behind and down
 for one that is not, and is held from 0 to 64; the signed step is kept in the byte `+0x2E`¹.
 The volume then becomes `volume * (0x1000 + ([0x022CBAA8] - 64) * amount) / 0x1000`². With either
-answer a non-zero answer of `0x003606A0` makes the volume 0³.
+answer a non-zero byte `0x022CB9BC`, read by `0x003606A0`, makes the volume 0³.
 
 <details>
 <summary>Where in the code</summary>

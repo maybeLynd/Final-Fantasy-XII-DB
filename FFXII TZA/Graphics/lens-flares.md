@@ -299,9 +299,7 @@ query list³, and for each slot with a handle and flag bit `0x8` clear:
 | 5 | The four corners of the float square, at the slot's depth, are transformed by the matrix `0x02AEEB20` and then by the render manager's matrix `+0x6C8` (`0x0017ED50`, which applies it with the row transform `0x0017E7E0` and keeps the product at `0x01F7F550`), each divided by its w. The first and last corners, the depth and the current visibility go into the query list. | `0x001849E0` |
 
 A slot without a handle still adds an empty entry. The pass ends with `0x00182530`, which does nothing when `0x0018CA40`
-returns no command list and otherwise jumps to `0x0018C040` with that list¹. The two
-screen-capture states run `0x00376D80` instead, which sets flag bit `0x8` on every live slot, freezing its
-fades, and copies `+0x08`, `+0x10`, `+0x18` and `+0x20` into the word after each.
+returns no command list and otherwise jumps to `0x0018C040` with that list¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -309,6 +307,20 @@ fades, and copies `+0x08`, `+0x10`, `+0x18` and `+0x20` into the word after each
 | | Code |
 |---|---|
 | ¹ | `0x00182534`-`0x0018254A` |
+
+</details>
+
+`0x0018C040` allocates a `0x18`-byte `ZBufferObj`, built by `0x001F1F30`, and adds it at the list's end and, with
+`0x0018AFF0`, at the end of the ordered list that `0x0018B4E0()` answers¹. The two screen-capture
+states run `0x00376D80` instead, which sets flag bit `0x8` on every live slot, freezing its fades, and copies `+0x08`,
+`+0x10`, `+0x18` and `+0x20` into the word after each.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018C057`-`0x0018C0CB` |
 
 </details>
 

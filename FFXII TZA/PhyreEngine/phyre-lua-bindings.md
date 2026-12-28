@@ -251,8 +251,51 @@ or has fewer upvalues¹. A value whose tag is not 3 is converted through `0x0082
 
 </details>
 
-When the conversion fails it answers 0.0 and writes 0 through `ok` when `ok` is not null; otherwise it writes 1
-through a non-null `ok` and answers the value's float¹.
+`0x00823220(value, out)` answers the value itself for tag 3. For a string it reads the text as a number¹,
+stores it in `out` with tag 3 and answers `out`; a text that is no number and every other type give null².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081C300` |
+| ² | `0x00823226`-`0x00823275` |
+
+</details>
+
+`0x0081C300(text, length, out)` answers 1 and stores the number when the whole text is one, else 0. A text with an `n`
+or `N` in it is none, which keeps `nan` and `inf` out. A text with an `x` or `X` is read as a hexadecimal number by
+`0x0081C3C0`, any other by the runtime's `strtod`. White space may follow the number, but nothing else up to the length¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081C315`-`0x0081C3B8` |
+
+</details>
+
+`0x0081C3C0` skips white space and a sign, if there is one, and then needs `0x` or `0X` and at least one hexadecimal
+digit, before or after a point; without them it stores the text's start as the end, and `0x0081C300` answers 0. A `p` or
+`P`, a sign, if there is one, and a decimal power of two may follow; with no digit there the end stays at the `p`, and
+`0x0081C300` answers 0 as well.
+
+Each digit d turns the sum s into `s * 16 + d`, kept as a four-byte float. The answer is `s * 2^(e - 4 * n)` with the
+sign, e being the power after the `p`, or 0, and n the number of digits after the point¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081C3D2`-`0x0081C5AF` |
+
+</details>
+
+When the conversion fails `0x00811640` answers 0.0 and writes 0 through `ok` when `ok` is not null; otherwise it writes
+1 through a non-null `ok` and answers the value's float¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -348,6 +391,19 @@ its `lua_type`⁵ through the nine-entry table at `0x00682CF4`:
 | ⁷ | `0x00682C9B` |
 | ⁸ | `0x00811A0B` |
 | ⁹ | `0x00682B3D` |
+
+</details>
+
+`0x008113D0(L, index)` answers 0 for false, for nil and for an index with no value, and 1 for any other value¹. `0x00811950(L, index)` answers the pointer itself for a light userdata, the address of the
+contents, `0x30` bytes into the object, for a full userdata, and null for any other value².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0081144A`-`0x00811463` |
+| ² | `0x008119CA`-`0x008119E8` |
 
 </details>
 
@@ -601,7 +657,7 @@ the chain at `+0x30`, is unlinked, gets -1 in its dword `+0x20` and goes to `0x0
 
 After the clears of `+0xC0` to `+0xE0` it releases two arrays. A count dword `+0x60` that is not 0 has its pointer
 `+0x68` passed to `0x00584730` when the pointer is not null and bit `0x80000000` of the count is clear, and both are
-zeroed¹. The count `+0x48` and the pointer `+0x50` go the same way through
+zeroed¹. The count `+0x48` and the pointer `+0x50` go the same way, but through
 `0x00682D90(pointer, count)`².
 
 <details>
@@ -611,6 +667,19 @@ zeroed¹. The count `+0x48` and the pointer `+0x50` go the same way through
 |---|---|
 | ¹ | `0x00685EFC`-`0x00685F23` |
 | ² | `0x00685F26`-`0x00685F4E` |
+
+</details>
+
+For each `0x28`-byte element that function first frees two arrays, the pointer `+0x18` with the count `+0x10` and the
+pointer `+0x08` with the count `+0x00`, under the same two conditions, and zeroes all four. It then frees the block of
+elements¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00682DB9`-`0x00682E12` |
 
 </details>
 

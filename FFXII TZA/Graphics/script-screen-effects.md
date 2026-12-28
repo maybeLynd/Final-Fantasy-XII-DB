@@ -22,22 +22,26 @@
 
 Cut-in, motion blur and soft focus follow one pattern:
 
-- Parameter verbs write a staging block; play copies it into the live block, releases any render
-  target the effect holds, allocates new ones, zeroes the effect's descriptor handles and raises the
-  effect's bit in the flag word `0x020926E4`; clear releases the targets, drops the bit and ends in
-  `0x0024C7C0`, which writes the ordinary draw mask back. `0x0024C7C0` makes fifteen setter calls.
+- Parameter verbs write a staging block; play copies it into the live block, releases any render target the effect
+  holds, allocates new ones, zeroes the effect's descriptor handles and raises the effect's bit in the flag word
+  `0x020926E4`; clear releases the targets, drops the bit and ends in `0x0024C7C0`, which writes the ordinary draw mask
+  back.
+- Each of its fifteen setter calls takes a draw and a value and puts the value's lowest bit in one bit of the word
+  `0x022C7F90 + 4 * draw`.
   - Seven take (0, 1): `0x00358610`, `0x003586E0`, `0x003585B0`, `0x00358580`, `0x00358670`, `0x00358780` and `0x00358720`. Eight
     take (1, 0): `0x00358610`, `0x003585E0`, `0x003586E0`, `0x003585B0`, `0x00358580`, `0x00358670`, `0x00358780` and, as the
     closing jump, `0x00358720`¹.
+  - Bits `0x1`, `0x2`, `0x4` and `0x8` belong to `0x003586E0`, `0x00358580`, `0x00358670` and `0x00358720`².
+  - Bits `0x10`, `0x20`, `0x40` and `0x80` belong to `0x00358780`, `0x00358610`, `0x003585B0` and `0x003585E0`³.
 - A released target is appended to a 256-entry list at `0x02091950` (count `0x0209216A`) and freed
-  later; only a full list frees it at once².
+  later; only a full list frees it at once⁴.
 - The users read a target through `0x00182B20(target)`, which returns its texture `+0x00` while the byte `+0x08`
   is 0 and 0 otherwise (`0x0024B7B0`, `0x0024CBE0`, `0x002512B0`, `0x003756B0`, `0x003AAA50`, `0x003AB500` among them).
 - The target allocator `0x00182B40` ignores its two scale arguments. It always asks for the render
-  width by the render height × 512 / 448³, so every target is full size.
-- `0x00182B40` returns 0 and asks for nothing when `0x001B6C40()` or `0x00189120()` returns 0⁴. Otherwise the height is `h × 512.0 / 448.0`, truncated toward zero, for the render height
-  `h`⁵; the request also names the format `0x02CF7480`⁶, and
-  `0x00182B40` returns what `0x001B66F0` returns⁷.
+  width by the render height × 512 / 448⁵, so every target is full size.
+- `0x00182B40` returns 0 and asks for nothing when `0x001B6C40()` or `0x00189120()` returns 0⁶. Otherwise the height is `h × 512.0 / 448.0`, truncated toward zero, for the render height
+  `h`⁷; the request also names the format `0x02CF7480`⁸, and
+  `0x00182B40` returns what `0x001B66F0` returns⁹.
 
 <details>
 <summary>Where in the code</summary>
@@ -45,12 +49,14 @@ Cut-in, motion blur and soft focus follow one pattern:
 | | Code |
 |---|---|
 | ¹ | `0x0024C7C4`-`0x0024C867` |
-| ² | `0x00182CA0` |
-| ³ | `0x00186AA0`, `0x00186A90` |
-| ⁴ | `0x00182B4C`, `0x00182B5A` |
-| ⁵ | `0x008C5B48`, `0x008C5B44`, `0x00182BA2` |
-| ⁶ | `0x00182BAA` |
-| ⁷ | `0x00182BCE` |
+| ² | `0x003586F4`, `0x00358597`, `0x00358688`, `0x00358738` |
+| ³ | `0x00358798`, `0x00358628`, `0x003585C8`, `0x003585F8` |
+| ⁴ | `0x00182CA0` |
+| ⁵ | `0x00186AA0`, `0x00186A90` |
+| ⁶ | `0x00182B4C`, `0x00182B5A` |
+| ⁷ | `0x008C5B48`, `0x008C5B44`, `0x00182BA2` |
+| ⁸ | `0x00182BAA` |
+| ⁹ | `0x00182BCE` |
 
 </details>
 
@@ -149,16 +155,18 @@ Each upload is `0x003A22A0` followed by `0x003A1DB0`¹, and the texture
 
 </details>
 
-Both bind bodies call `0x002D7E30(address, texture, their third argument, 0)` and then zero the qword
-`0x0209E6C0 + 0x30 * address`¹; `0x002D7D50` takes the address as
-`(q >> 37) & 0x3FFF` of its first argument.
+Both bind bodies call `0x002D7E30(address, texture, their third argument, 0)`, which releases the address's old texture
+or target when its flag `+0x18` is not 0, stores the new texture with the third argument as that flag, and files a
+`GiSetTexture` command¹. They then zero the qword `0x0209E6C0 + 0x30 * address`²; `0x002D7D50` takes the address as `(q >> 37) & 0x3FFF` of its first
+argument.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002D7D56`-`0x002D7D78`, `0x002D7E06`-`0x002D7E21` |
+| ¹ | `0x002D7E62`-`0x002D7EC4` |
+| ² | `0x002D7D56`-`0x002D7D78`, `0x002D7E06`-`0x002D7E21` |
 
 </details>
 
@@ -1372,16 +1380,21 @@ With no block filled by modes 2 to 5 nothing is submitted¹. Otherwise the depth
 
 </details>
 
-- The capture mode `0x0024F6C0(v)` returns when v already equals bit `0x40`. It sets the bit before it asks for the
-  target and does not look at the answer, so after a failed `0x00182B40` the bit is set with `0x020926D0` 0, and asking
-  for 1 again does nothing¹.
+- The capture mode `0x0024F6C0(v)` returns when v already equals bit `0x40`. With 0 it clears the bit and zeroes
+  `0x020926D0`; a target that was there goes into the list `0x02091950` while its count `0x0209216A` is below `0x100`, else
+  it is freed at once with `0x00182CA0`¹.
+- Any value other than 0 and 1 only has its lowest bit copied into bit `0x40`². With 1
+  `0x0024F6C0` sets the bit before it asks for the target and does not look at the answer, so after a failed `0x00182B40`
+  the bit is set with `0x020926D0` 0, and asking for 1 again does nothing³.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0024F6CA`-`0x0024F710` |
+| ¹ | `0x0024F6D8`-`0x0024F6F0`, `0x0024F71C`-`0x0024F763` |
+| ² | `0x0024F6D8`-`0x0024F6FE` |
+| ³ | `0x0024F6CA`-`0x0024F710` |
 
 </details>
 

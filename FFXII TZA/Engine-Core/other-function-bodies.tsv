@@ -704,7 +704,7 @@ function	size	does
 0x001F2A20	323	drawing step `CopyBufferObj`: copies the target at `+0x18` to its partner, for the first or the second picture buffer
 0x001F2B70	220	drawing step `CopyDepthBufferObj`: copies the depth target to the target at `+0x18`
 0x001F2C50	233	drawing step: when byte `+0x230` of the object of `0x001BC000` is set, copies the scene to the target the refraction of characters reads
-0x001F2D40	252	drawing step: copies the front target n (`+0x1C`) or the scene target to the target the effects read
+0x001F2D40	252	drawing step: copies the scene's colour target (`0x001867B0`) into the screen-size target n (`+0x1C`) that `0x001869E0` answers when byte `+0x18` is set, else `0x00186990`
 0x001F2E40	226	drawing step: when the map has water, copies the scene to the target the water reads
 0x001F2F30	21	drawing step: runs `0x00186130` of the target object
 0x001F2F70	31	drawing step: hands byte `+0x18` to `0x00186410` of the target object
@@ -742,7 +742,7 @@ function	size	does
 0x001FD550	178	map: puts a new node at a found place, nodes of 0x60 bytes, keyed by a signed number
 0x001FD610	176	map: puts a new node at a found place, nodes of 0x48 bytes, keyed by a signed number
 0x001FE0E0	99	gets memory for n 0x10-byte elements and copies a range into it
-0x001FE320	389	copies a range of tagged values: by the tag the new value is a map, a number, a text or a list; the old value is freed first
+0x001FE320	389	copies a range of tagged values: the old value is freed first, then by the tag the new value is a map, a number, a text, a list or a one-byte true or false; any other tag becomes 6 with a null pointer; a value that is its own source is left alone
 0x001FE570	100	copies a pair of a text and a tagged value
 0x001FE5E0	201	copies a map from texts to tagged values into a new map
 0x001FE9B0	73	container clean-up: gives the memory back to the container's allocator
@@ -865,14 +865,14 @@ function	size	does
 0x002230D0	35	calls slot 0 of a bank object that holds data, has none of the flag bits 0x69 and a number outside 150000 to 150999
 0x00223100	41	calls slot 0 of a bank object that holds data, has flag bit 0x1, none of the bits 0x68 and a number outside 150000 to 150999
 0x00223130	35	calls slot 0 of a bank object that holds data, has not the flag bit 0x1 and a number from 150000 to 150999
-0x00223320	110	sets the volume over a number of frames: of the bank's own sound when the handle is 0 and the number fits, else of the sound with that handle; returns whether one was found
+0x00223320	110	sets the volume at once: of all the bank's sounds when the handle is 0 and the number is the bank's own, or of the sound with a handle that is not 0; returns whether the number fitted or a sound that is not in state 0 was found
 0x00223390	122	stops with a fade of n frames (n / 60 s): the bank's own sound when the handle is 0 and the number fits, else the sound with that handle; returns whether one was found
 0x00223540	162	when the sound manager is paused, applies its flags `+0x3C` to the bank object: 0x2 stops it by slot `+0x48`, 0x8, 0x10 and the later bits call slots `+0x18`, `+0x20` and after
 0x00223790	344	map: insert, nothing is added when the key is there, nodes of 0x30 bytes, keyed by a signed number
 0x00223E60	80	as `0x00222FE0`, with `0x00223A20` run before the stop
-0x00223EE0	91	sets the pan of a sound, found by its handle, or by number when the handle is 0; returns whether one was found
-0x00224900	91	sets the volume of a sound, found by its handle, or by number when the handle is 0; returns whether one was found
-0x00224960	106	stops a sound with a fade of n frames (n / 60 s), found by its handle, or by number when the handle is 0; returns whether one was found
+0x00223EE0	91	sets the pan of a sound, found by its handle, or by number when the handle is 0; returns 1, or 0 with nothing set when there is no such sound or its state `+0x10` is 0
+0x00224900	91	sets the volume of a sound, found by its handle, or by number when the handle is 0; returns 1, or 0 with nothing set when there is no such sound or its state `+0x10` is 0
+0x00224960	106	stops a sound with a fade of n frames (n / 60 s), found by its handle, or by number when the handle is 0; returns 1, or 0 with nothing done when there is no such sound or its state `+0x10` is 0
 0x00225440	73	when the sound manager is paused and its flags `+0x3C` hold bit 0x4, stops the bank object by slot `+0x48`
 0x00225490	61	constructor of `AudioSeadObjectBank`: no bank, number -1, all else 0
 0x002254F0	125	waits until a bank is no longer in use, frees its two data blocks and puts the bank object back in the pool
@@ -981,7 +981,7 @@ function	size	does
 0x00320640	155	HP or MP of an actor's battle unit: with a share over 0 that share of the maximum in percent, else the present value; -1 when it has none
 0x00320790	109	present HP or MP of an actor's battle unit in percent of the maximum (value x 100 / maximum), 0 when it has none
 0x00320A00	38	returns the battle unit at `+0x698` of an actor's battle part, 0 when there is none
-0x003242F0	98	party member below 0x28: changes the weapon set in hand at `+0x1C5` between the two bytes `+0x1C3` and `+0x1C4`
+0x003242F0	98	row below 0x28 that is a party member's: switches the License Board shown, `+0x1C5`, between the first board `+0x1C3` and the second `+0x1C4`; the first when there is no second (0xFF)
 0x00325090	86	runs `0x00319E40` on an actor's battle part, unless a status of the group 0x80000003 stops it; returns whether it ran
 0x00329020	88	stores one byte in slot n (0 to 15) at `+0xEC0` of an actor's battle part; -1 when there is no part, -2 for a slot out of range
 0x0033F870	23	reads one argument of a script call and keeps it in `0x022C7F80`
@@ -1004,7 +1004,7 @@ function	size	does
 0x00357BA0	149	script call as `0x00357B10`, with the time given to `0x0026AAD0` and `0x002EC380` called with 0 and 0
 0x0035A140	86	turns a number 0 to 6 into the bit 0x1 to 0x40; 0 for any other number
 0x0035ED50	131	begins a new entry in a ring of 16 records of 0x24 bytes: copies the last one, clears its two number fields and stores the kind
-0x003644B0	114	sets up 64 records of 0x28 bytes as a free list with links both ways; the colour starts as 0xFF0000
+0x003644B0	114	empties the glyph cache: links its 64 entries of 0x28 bytes in order, previous at +0x00 and next at +0x08, and sets each key +0x10 to 0xFF0000 and the texel and record pointers +0x18 and +0x20 to 0; does nothing without the state block 0x022CBE00 or the cache
 0x00367FA0	104	returns the map place under the pointer: the place itself when its mark is set, else the last good place; 0 when there is none
 0x0036EB70	160	frees the drawing data of both picture buffers: for each entry the texture and the two memory blocks
 0x00373060	145	writes one value of a bone track n in the pose table of a model; any value but 0x7FFF also sets bit 0x1000 of the model's flags
@@ -1083,7 +1083,7 @@ function	size	does
 0x0042A6B0	231	sets the motion speed of a render record and of every record below it to 1.0 with `0x00423920`
 0x0042A7A0	231	ends the motions of a render record and of every record below it with `0x00423980`
 0x0042B030	241	runs `0x0042E380` on a render record and on every record below it and returns the answer of the top one
-0x0042B460	231	runs `0x00424040` on a render record and on every record below it
+0x0042B460	231	runs `0x00424040`, which sets bit `0x40` of `+0x0C` of the presentation entry playing on a record, on a render record and on every record below it, but not on a record that `0x00426220` refuses
 0x0042D740	88	puts two yes or no values in the bits 0x10 and 0x20 of `+0x244` of the draw data of a render record and a number in `+0xBC`
 0x0042E380	183	chooses the next motion of a render record: a record without a parent marks its present motion, one with a parent takes the parent's; then starts it with `0x00423FC0`
 0x0042EE70	20	sets the pause byte of the render records: 1 for the value 1, else 0

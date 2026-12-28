@@ -162,9 +162,9 @@ the re-send's sampler for index 8 reads the records the same way².
 
 ### Map and Bestiary tests
 
-`0x003160C0` reads the map count at blob `+0x0A` and the bitmap at `+0x0C`. For each flagged map n it
-requires a non-zero popcount of the 32-byte exploration bitmap at block `+0x224 + 32n`¹; for
-the current map it first tries the live bitmap².
+`0x003160C0` reads the map count at blob `+0x0A` and the bitmap at `+0x0C`. For each flagged map n it requires a
+non-zero popcount of the 32-byte exploration bitmap at block `+0x224 + 32n`¹; for the current map it first
+tries the live bitmap². `0x00255120` answers -1 for an n above `0x180`, which passes too³.
 
 <details>
 <summary>Where in the code</summary>
@@ -173,6 +173,7 @@ the current map it first tries the live bitmap².
 |---|---|
 | ¹ | `0x00255120` |
 | ² | `0x00255060` |
+| ³ | `0x00255120`-`0x0025514E`, `0x00316157` |
 
 </details>
 

@@ -100,6 +100,50 @@ clear, the caller destroys each `0x88`-byte record³ and frees the memory⁴.
 
 </details>
 
+`0x00662EA0(block)` is the teardown of a data block. When bit `0x1` of the byte `+0x74` is set, it releases the block's
+buffers with `0x00674230`. It then waits with `0x00673780` until no buffer record is in use, and frees the ring of records
+`+0x28` when the count `+0x20` is above 1 and bit `0x80000000` of it is clear; a single record lies in the block
+itself. The array `+0x10` is freed unless bit `0x80000000` of its count `+0x08` is set, and both pointers and counts
+become 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00662EB4`-`0x00662F29` |
+
+</details>
+
+`0x00674230(block)` releases the Direct3D buffers of a bound block and answers 0. For a block whose bit `0x1` of `+0x74`
+is clear it only logs that the block is not bound¹. Otherwise it first waits with `0x00673780`.
+For each `0x48`-byte record with a main-memory copy at `+0x40` it takes the record out of the set of the current frame
+slot, when there are sets², and frees the copy³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00674236`-`0x00674257` |
+| ² | `0x006742D8`, `0x0062EC70` |
+| ³ | `0x006742B0`-`0x00674348` |
+
+</details>
+
+For every record `0x00674230` then calls slot `+0x10`, the release, of the objects at `+0x08`, `+0x00` and `+0x18` that
+are set, and zeroes the three pointers¹. At the end it clears bit `0x1` of `+0x74`². The records themselves stay.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0067434D`-`0x006743E6` |
+| ² | `0x00674403` |
+
+</details>
+
 ### Primitive topology
 
 `0x0061C1C0` turns the engine's primitive type into a `D3D11_PRIMITIVE_TOPOLOGY`. The last value set

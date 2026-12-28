@@ -244,10 +244,14 @@ In detail¹:
 ### Sampling a bone
 
 `0x00422170(record, bone, base out, tip out)` resolves the record's model instance and calls `0x003711D0`, or `0x003712C0`
-when the instance's first byte has bit `0x80`. `0x003711D0` refuses a bone at or past the skeleton's count, copies the bone's
-world position (`+0xB0` of its `0x290`-byte runtime record) as the base, and builds the tip by putting `(length, 0, 0, 1)`
-through the bone's matrix at `+0x80`. `0x003712C0` is a jump to `0x003736D0` for a kind-2 skeleton (dword `+0x9C` = 2) and
-answers 0 for any other¹.
+when the instance's first byte has bit `0x80`. `0x003711D0` refuses a bone at or past the skeleton's count, copies the
+bone's world position (`+0xB0` of its `0x290`-byte runtime record) as the base, and builds the tip by putting
+`(length, 0, 0, 1)` through the bone's matrix at `+0x80`.
+
+`0x003712C0` is a jump to `0x003736D0` for a kind-2 skeleton (dword `+0x9C` = 2) and answers 0 for any other¹. `0x003736D0` answers 0 with nothing behind the handle `+0xA0` or a bone at or past the word
+`+0x88`. Otherwise it copies the bone's `+0xB0` to `+0xBF` as the base, puts `(length, 0, 0, 1)` through the matrix
+`+0x80` for the tip, the length read by `0x004092A0` from the entry `0x00409270` gives for the bone's word `+0x27E`, and
+answers 1².
 
 <details>
 <summary>Where in the code</summary>
@@ -255,6 +259,7 @@ answers 0 for any other¹.
 | | Code |
 |---|---|
 | ¹ | `0x003712C0`-`0x003712CC` |
+| ² | `0x003736EB`-`0x003737A0` |
 
 </details>
 

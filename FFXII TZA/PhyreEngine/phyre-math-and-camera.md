@@ -41,6 +41,23 @@ object it got, or a null source when that call answered 0; it then copies the ob
 
 </details>
 
+`0x006AD250` and `0x006AD9D0` take the value off the top of the Lua stack and answer the object 8 bytes before the pointer
+it holds, or 0 for a null pointer. The value must be an object of the descriptor `0x02E4F290`, `PCameraOrthographic`,
+for the first and `0x02E4F710`, `PCameraPerspective`, for the second, or of a class under it.
+
+An object of another class raises a script error¹. So does a value that
+is no Phyre object, after `0x0063BC00` has built the descriptor's default instance if there was none².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006AD25A`-`0x006AD2F2`, `0x006AD9DA`-`0x006ADA72` |
+| ² | `0x006AD305`-`0x006AD357`, `0x006ADA85`-`0x006ADAD7` |
+
+</details>
+
 ### The renderer's camera
 
 `0x0060CE50(renderer, camera)` stores the camera at `+0xA8` and builds two matrices. Its callers hand it the

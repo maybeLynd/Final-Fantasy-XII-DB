@@ -387,13 +387,15 @@ track's time `+0x0C` and answers 0².
 Four arms use the owner's record, `0x003326C0` of the low word of `0x003A3FD0(-1)`, and do nothing when either lookup
 fails:
 
-- `0x15`¹, with operand `+4` at 0, waits until `0x004231E0(record)` is non-zero.
-- `0x16`², with operand `+4` at 0, waits the same way and then calls `0x00424040(record)` unless
-  `0x00423190(record)` is non-zero.
-- `0x20`³ calls `0x0046CC20(record, operand +4)`: operand 1 to 3 plays the actor's group 2 voice variant 0
+- `0x15`¹, with operand `+4` at 0, waits until `0x004231E0(record)` is non-zero: bit `0x80` of the dword
+  `+0x0C` of the entry the record's dword `+0xC4` names, 0 when that is -1 or finds no entry².
+- `0x16`³, with operand `+4` at 0, waits the same way and then calls `0x00424040(record)` unless
+  `0x00423190(record)` is non-zero. `0x00423190` reads bit `0x40` of the same dword, 0 with no entry. `0x00424040` sets that
+  bit and does nothing with no entry⁴.
+- `0x20`⁵ calls `0x0046CC20(record, operand +4)`: operand 1 to 3 plays the actor's group 2 voice variant 0
   to 2, 4 and 5 variant 6 and 7, any other value nothing. The voice plays centred at full volume through
-  `0x003A0E20(id, 0x40, 0x7F)`, past the actor's sound emitter⁴.
-- `0x28`⁵ calls `0x003B3C00(dword +0x288 of the record, operand +4)` unless that dword is -1.
+  `0x003A0E20(id, 0x40, 0x7F)`, past the actor's sound emitter⁶.
+- `0x28`⁷ calls `0x003B3C00(dword +0x288 of the record, operand +4)` unless that dword is -1.
 
 <details>
 <summary>Where in the code</summary>
@@ -401,10 +403,12 @@ fails:
 | | Code |
 |---|---|
 | ¹ | `0x003B8D80` |
-| ² | `0x003B8DCB` |
-| ³ | `0x003B9172` |
-| ⁴ | `0x0046CC24`-`0x0046CC62` |
-| ⁵ | `0x003B936B` |
+| ² | `0x004231E6`-`0x00423220` |
+| ³ | `0x003B8DCB` |
+| ⁴ | `0x00423196`-`0x004231D0`, `0x00424046`-`0x00424071` |
+| ⁵ | `0x003B9172` |
+| ⁶ | `0x0046CC24`-`0x0046CC62` |
+| ⁷ | `0x003B936B` |
 
 </details>
 

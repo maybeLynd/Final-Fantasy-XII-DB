@@ -786,6 +786,36 @@ destructor `0x00212C80` only stores the vtable `0x00906D10` at `+0x00`².
 
 </details>
 
+`0x0063A570(cluster)` empties the cluster's list of object lists at `+0x38`. Every list goes off the table `+0x78` when
+there is one, goes through `0x0063B3E0`, has the blocks of its own pool `+0x10` freed¹ and goes back to the
+pool `+0x50`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00680030` |
+| ² | `0x00680200` |
+
+</details>
+
+`0x0063B3E0` destroys the list's objects through slot `+0x58` of their descriptor when the byte `+0x7D` is set, frees
+the buffer `+0x60` when the byte `+0x7C` is set, and zeroes the qwords `+0x58`, `+0x60` and `+0x70`¹. The lists of the descriptors `0x02CF8370` and `0x02CF8580` are put aside and done after all
+others². Then `0x0063A570` runs `0x006803D0` on the pool and frees the chain
+of blocks at `+0x48`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0063B3E6`-`0x0063B4BC` |
+| ² | `0x0063A5E4`-`0x0063A63D`, `0x0063A660`-`0x0063A71B` |
+| ³ | `0x0063A721`-`0x0063A755` |
+
+</details>
+
 Slots 6, 7, 10, 12, 14, 19 and 20 are `0x001F9FF0`, `0x001FB080`, `0x001F8C00`, `0x001F8C70`, `0x001FA0A0`,
 `0x001F8D10` and `0x001FA0E0`. Every access found is in [the object](character-render-object-character-render-object-accesses.tsv),
 [instance](character-render-object-render-model-instance-accesses.tsv) and

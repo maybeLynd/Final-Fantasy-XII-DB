@@ -80,8 +80,9 @@ The procedure handles messages 1, 8 and `0x11F` and, through the ten targets at 
 - Message 9⁷: `0x002C9EB0(screen, 0x8001, 0)` and `0x002D45C0(list, 0)`.
 - Message 13⁸: `0x002C9E80(row, 0, out)`; out's word goes to the word `+0x02` of the message's qword
   `+0x08`.
-- Message 14⁹: `0x002CD470(screen + 0xC0, 0x002526F0(6, 1, 0), 1)`, its answer handed to
-  `0x002D46F0(list, answer)`.
+- Message 14⁹: `0x002CD470(screen + 0xC0, 0x002526F0(6, 1, 0), 1)` finds the row whose id is the one
+  `0x002526F0` answers, or row 0 when there is none ([Menu screens](menu-screens.md)), and `0x002D46F0(list, answer)`
+  moves the list to it.
 - Message 18¹⁰: `0x002922F0()`, `0x002814E0(0x4B8)` and a 0 in the menu block's `+0x168`.
 - Message 10¹¹: with a category at `+0x1D8` (above -1) whose pane's input step `0x00565190(id)` answers
   non-zero it answers 0 at once; otherwise `0x002D3900(list)`.

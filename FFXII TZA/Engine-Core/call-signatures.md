@@ -6,11 +6,11 @@
 
 ## What it lists
 
-One row for each of the executable's 39,115 functions, from `0x00121000` to `0x008C15E0` and from one-instruction
-stubs (a `ret` or a `jmp`) to a body of 6,492 instructions¹: the integer and float argument registers each function reads,
-its argument count (the highest argument position it reads), the arguments its entry stores in their home slots,
-and the stack arguments it reads. A second table lists every call and tail call, including those in `__except` blocks, with its target and the argument
-registers that reach it unchanged. Return values are not in these tables.
+One row for each of the executable's 39,115 functions, from `0x00121000` to `0x008C15E0` and from one-instruction stubs (a
+`ret` or a `jmp`) to a body of 6,492 instructions¹: the integer and float argument registers each function
+reads, its argument count (the highest argument position it reads), the arguments its entry stores in their home
+slots, and the stack arguments it reads. A second table lists every call and tail call, including those in `__except`
+blocks, with its target and the argument registers that reach it unchanged. Return values are not in these tables.
 
 <details>
 <summary>Where in the code</summary>
@@ -20,6 +20,11 @@ registers that reach it unchanged. Return values are not in these tables.
 | ¹ | `0x004B1190` |
 
 </details>
+
+A call is taken to change an argument register only when the called function, or one it calls, writes that register; a
+call through a pointer or of an import changes them all. `0x0080E050` reads `rcx` at `0x0080E067`, after its call of
+`0x0080E1C0`, which leaves it alone. The call-site table is stricter: there every call but one of the stack probe
+`0x00808F10` counts as changing them all.
 
 ### What the code shows beyond the arguments
 
@@ -39,7 +44,7 @@ A count is evidence for a contract and is not a prototype.
 | `ret_sites` | the `ret` instructions in the function, with the `repz` and `bnd` forms |
 | `return_register_at_ret` | for each `ret`, the last write to `rax` or `xmm0` above it in the layout, at any width: `none`, `after a call` when a call comes first, and `tail` for a jump to another function, which returns that function's value; `-` when the function has neither, 462 rows of which 378 end in a jump through a register or memory |
 | `callers` | the direct `call` sites of the function |
-| `caller_reads_rax` | how many of them read the return register before writing it, by the width first read (`rax`, `eax`, `ax`, `al`) |
+| `caller_reads_rax` | how many of them read the return register before writing it, by the width first read (`rax`, `eax`, `ax`, `al`); the reading ends at a conditional jump, so a use behind one is not counted |
 | `caller_reads_xmm0` | how many read `xmm0` before writing it |
 | `writes_through_arg` | for each argument register, how many different offsets the function stores to through it, directly, through a `lea` of it or after reloading it from its stack home slot: an output or a changed record |
 | `arg_kept_in_memory` | an argument's full 64-bit value stored in a global (`global`) or in a record that is not the stack (`record`), so the callee may keep the pointer |
@@ -48,10 +53,9 @@ A count is evidence for a contract and is not a prototype.
 | `instructions` | the function's length in instructions, without `int3` padding |
 
 Of the functions with a direct caller, 6,385 have a caller that reads an integer return and 418 one that reads a
-float.
-11,488 functions store through an argument, 1,095 keep one in memory, 5,706 write globals and 103 call themselves.
-22,203 have no direct `call` site, so their caller columns are 0. A table, a pointer or a tail jump can still reach
-them.
+float. 11,610 functions store through an argument, 1,104 keep one in memory, 5,690 write globals and 103 call
+themselves. 22,203 have no direct `call` site, so their caller columns are 0. A table, a pointer or a tail jump can
+still reach them.
 
 The return's width is the width callers read, because `return_register_at_ret` gives only the last write in the
 layout: above the `ret` of `0x003AA280` that is `xor eax, eax`¹, and all 40 callers read the full `rax`.
@@ -103,7 +107,7 @@ entered through a pointer is not followed, so `-` says only that no start reache
 
 [`call-signatures-locks.tsv`](call-signatures-locks.tsv) has the 372 calls that take a lock, in 201 functions: 286
 `EnterCriticalSection`, 9 `TryEnterCriticalSection`, 15 slim reader/writer locks, 61 of the PhyreEngine lock
-`0x005CD4F0` and one of its re-entrant form `0x005CD370`. 309 rows name the lock.
+`0x005CD4F0` and one of its re-entrant form `0x005CD370`. 366 rows name the lock.
 
 The PhyreEngine lock `0x005CD4F0` keeps no owner: its state goes from 0 to 1, so a thread that already holds it waits
 with no time-out¹. `0x005CD370` stores the owner's thread id and only raises the hold count
@@ -169,9 +173,9 @@ jump. A function calling itself directly is counted in `direct_recursion` above.
 | Column | Holds |
 |---|---|
 | `addr` | the function |
-| `rcx_use`, `rdx_use`, `r8_use`, `r9_use` | the range of offsets read and written through the argument, counted when a path into the instruction holds it, with a pointer stepped around a loop counted at its first-pass offset and a path left out when a 64-bit `cmp` of the value with that same offset of the argument sends it away; other tests, such as a flag or a null check, do not narrow the count, so a counted access can sit on a path such a test excludes; `indexed at` the same for a base with an index register or a `lea` with one, at the fixed part of the offset; whether it is used as an array index; its width when below 8 bytes; and the constants it is compared with or tested against |
-| `return_values` | what `rax` holds at each `ret`: a number, an argument, a global, a load, or the result of a named call; `?` where the value is not one of these |
-| `zero_guards` | an argument tested against zero, with what is returned on that path when no call comes first |
+| `rcx_use`, `rdx_use`, `r8_use`, `r9_use` | the range of offsets read and written through the argument, counted when a path into the instruction holds it, with a pointer stepped around a loop counted at its first-pass offset and a path left out when a 64-bit `cmp` of the value with that same offset of the argument sends it away; other tests, such as a flag or a null check, do not narrow the count, so a counted access can sit on a path such a test excludes (an instruction that reads and writes the same field counts as a write, and a pointer moved by adding a register to it is not followed); `indexed at` the same for a base with an index register or a `lea` with one, at the fixed part of the offset; `array index` when it is the index register of a memory read or write, or `added by lea` when it is the index register of a `lea` only, which forms an address, a sum or, as in `[rdx*8]` and `[rdx + rdx*2]`, a multiple of the argument (a prefetch is not counted, and a register widened by `movsxd` or `movzx` is not followed, so an argument without either word can still be an index); its width when below 8 bytes; and the constants it is compared with or tested against |
+| `return_values` | what `rax` holds at each `ret`: a number, an argument, a global, a load, or the result of a named call (a call of a function that leaves `rax` alone does not count); `?` where the value is not one of these |
+| `zero_guards` | an argument tested against zero, listed when its zero path reaches a `ret` with no call and no further branch before it, with what is returned there; a test whose zero path does not is left out |
 | `callers_use_return` | across call sites, how many test the result against zero, use it as an address, store it or otherwise compare it |
 | `releases` | the arguments, or fields of arguments, passed to a release on at least one path, including through other functions |
 | `returns_new_from` | the allocator a returned block came from |
@@ -182,6 +186,9 @@ jump. A function calling itself directly is counted in `direct_recursion` above.
 
 The releases are `free`, `_aligned_free` and `0x00369860`. The allocators are `malloc`, `calloc`, `_aligned_malloc`,
 `realloc`, `0x0036A100`, `0x0036A190` and `0x0036B160`. Both sets are followed through the functions that forward to them.
+In the value cells of this table and of the lock table, `G:` stands before the address of a global, and square
+brackets mean the memory at the address inside them. A letter after the brackets gives the width read: `b` for 1 byte,
+`w` for 2, `d` for 4, and no letter for 8.
 
 A `-` or a `?` in these columns does not say that the function has no such use.
 
@@ -279,8 +286,8 @@ from the slots.
 | `site` | the instruction's address |
 | `kind` | `call`, or `tail` for a jump that leaves the function |
 | `target` | the function called, the import (`DLL!name`), a global holding the target (`[address]`), or the register or memory operand |
-| `held_on_every_path` | argument registers no path from the entry writes before the site |
-| `held_on_some_paths` | argument registers some path, not every one, leaves unwritten before the site |
+| `held_on_every_path` | argument registers no path from the entry writes before the site, every earlier call but one of the stack probe counted as writing them all |
+| `held_on_some_paths` | argument registers some path, not every one, leaves unwritten before the site, counted the same way |
 
 [`call-signatures-this-types.tsv`](call-signatures-this-types.tsv), one row for each function that sits in a class's virtual table,
 so that its first argument is that class's `this`:
@@ -323,7 +330,7 @@ The table is read from the shipped executable, one row for each `addr` of `call-
 | Fact | Value |
 |---|---|
 | Functions | 39,115 |
-| Arity 0 / 1 / 2 / 3 / 4 | 10,690 / 9,014 / 10,433 / 4,715 / 4,263 |
+| Arity 0 / 1 / 2 / 3 / 4 | 10,689 / 9,015 / 10,433 / 4,715 / 4,263 |
 | Read a float argument register | 1,316 |
 | Store an argument in its home slot | 1,334 |
 | Leave a position below their arity unread | 6,998 |

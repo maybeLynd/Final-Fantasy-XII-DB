@@ -1023,16 +1023,22 @@ and stores the new one; a null source string stores 0, and a failed allocation l
 
 </details>
 
-`0x001C22A0` then runs `0x0067ADD0(dst + 0x40, src + 0x40)` and copies `+0x58` to `+0xE3`, the bytes `+0xE8` to `+0xEA`,
-`+0xEC` to `+0x10B` and `+0x110` to `+0x127`¹; `+0xE4` to `+0xE7` and `+0x10C` to `+0x10F` are
-not copied. It returns the destination.
+`0x001C22A0` then runs `0x0067ADD0(dst + 0x40, src + 0x40)`, which copies a byte array. It always copies the count
+`+0x10`. When that is not 0, `0x0067B100` gives the target a buffer of the source's capacity, the dword `+0x00` without
+bit `0x80000000`, and frees the old buffer if the target owns it. The old buffer stays when the target's dword `+0x00`
+is already that capacity or when there is no memory.
+
+As many bytes as the count says are then copied from the buffer at `+0x08`, unless the target's buffer is null¹. `0x001C22A0` next copies `+0x58` to `+0xE3`, the bytes `+0xE8` to
+`+0xEA`, `+0xEC` to `+0x10B` and `+0x110` to `+0x127`²; `+0xE4` to `+0xE7` and `+0x10C` to
+`+0x10F` are not copied. It returns the destination.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x001C23FE`-`0x001C263C` |
+| ¹ | `0x0067ADD6`-`0x0067AE0D`, `0x0067B112`-`0x0067B16D` |
+| ² | `0x001C23FE`-`0x001C263C` |
 
 </details>
 

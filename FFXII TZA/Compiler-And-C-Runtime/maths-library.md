@@ -264,7 +264,19 @@ saved bits under the same mask². Two x87 helpers at `0x00125743` (`fldcw`) and 
 The table [`maths-library-formulas.tsv`](maths-library-formulas.tsv) gives one formula for each of 621 functions: the
 game's own geometry, camera, effect and picture maths, the drawing programs of the old graphics unit, the sound
 driver's mixing and filters, and the maths of the libraries built in (PhyreEngine, Bullet, Ogg Vorbis, libvpx, YEBIS).
-For library code it names the routine the code belongs to.
+
+For library code it names the routine the code belongs to. In the rows of the drawing programs `row 3 w` stands for
+the fourth float of 16-byte row 3 of the data the program works on, and `random` for a new value from 1.0 up to, but
+below, 2.0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004B97F0` |
+
+</details>
 
 ## Layouts
 

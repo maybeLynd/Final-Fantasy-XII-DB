@@ -476,19 +476,20 @@ casts⁴ but not before `0x00233050` reads it for the sphere test's cell⁵.
 
 </details>
 
-`0x00231690(part, push, id, axes, centre, kind, dynamic, placement)` runs `0x0022D7E0` once on the
-centre's cell and returns the deepest penetration, with the push and the id written out; kind bit `0x1`
-selects banks 0-2, or banks 0-1 with the bit `0x4000000` walls when `dynamic` is set; a placement with a
-radius above 2.0 adds the flood. `0x003D97E0` ray casts¹, and on a hit takes the hit's
-normal² and moves the hit point 0.1 along it; on a miss the normal is zero.
+`0x00231690(part, push, id, axes, centre, kind, dynamic, placement)` runs `0x0022D7E0` on the centre's cell, once for each
+selected bank¹, and returns the deepest penetration, with the push and the id written out; kind bit `0x1`
+selects banks 0-2, or banks 0-1 with the bit `0x4000000` walls when `dynamic` is set; a placement with a radius above
+2.0 adds the flood. `0x003D97E0` ray casts², and on a hit takes the hit's normal³ and moves the
+hit point 0.1 along it; on a miss the normal is zero.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00230B60` |
-| ² | `0x00232160` |
+| ¹ | `0x0022F830` |
+| ² | `0x00230B60` |
+| ³ | `0x00232160` |
 
 </details>
 

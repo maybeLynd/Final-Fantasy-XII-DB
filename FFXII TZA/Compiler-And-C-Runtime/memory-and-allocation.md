@@ -40,9 +40,8 @@ top of these imports. The remaining allocating imports serve narrow jobs: `Globa
 
 </details>
 
-The `GlobalAlloc` call is in `0x00798D70(text)`, the clipboard setter. It does nothing when `OpenClipboard(0)` fails¹. It walks the text with the decoder `0x00797050` up to a 0 byte or a decoded 0 and counts the
-characters below `0x10000`², asks `GlobalAlloc(2, 2 * (count + 1))` and, when that fails,
-returns without closing the clipboard³.
+The `GlobalAlloc` call is in `0x00798D70(text)`, the clipboard setter. It does nothing when `OpenClipboard(0)` fails¹. It walks the text with the decoder `0x00797050(out, text, end)`, which stores one character as
+a dword and answers its length, 1 to 4 bytes², up to a 0 byte or a decoded 0.
 
 <details>
 <summary>Where in the code</summary>
@@ -50,6 +49,21 @@ returns without closing the clipboard³.
 | | Code |
 |---|---|
 | ¹ | `0x00798D79`-`0x00798D83` |
+| ² | `0x00797058`-`0x00797203` |
+
+</details>
+
+`0x00797050` also gives a 0, with a length of 0, for bytes that are not valid UTF-8, and for a character of 2 to 4 bytes
+that goes past `end`; an `end` of null, as `0x00798D70` passes it, sets no such limit¹. The setter counts the characters
+below `0x10000`², asks `GlobalAlloc(2, 2 * (count + 1))` and, when that fails, returns without
+closing the clipboard³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00798DB0`, `0x00797069`-`0x00797082`, `0x007970CE`-`0x007970DA`, `0x0079715E`-`0x0079716A`, `0x00797204` |
 | ² | `0x00798DA0`-`0x00798DD8` |
 | ³ | `0x00798DDA`-`0x00798DF9` |
 

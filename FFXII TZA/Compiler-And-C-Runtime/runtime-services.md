@@ -766,16 +766,17 @@ and `0x00368F70`) takes the new thread's id from its object's `+0x10`, finds or 
 </details>
 
 `0x008B9110` starts at the root `0x02EB37D0` and does nothing when it is null. For each node it calls
-`0x001AF310(0x02EB37B8, node's +0x00)`, takes the next node from `+0x08`, frees the name at `+0x28` through slot `+0x18`
-of the allocator at `+0x40` when `[+0x38] - [+0x28]` is above 1 and `+0x28` is not null, and frees the `0x48`-byte
-node through slot `+0x18` of the allocator `0x02EB37E8`¹.
+`0x001AF310(0x02EB37B8, node's +0x00)`, which frees every node and name of the right subtree in the same way¹, takes the next node from `+0x08`, frees the name at `+0x28` through slot `+0x18` of the
+allocator at `+0x40` when `[+0x38] - [+0x28]` is above 1 and `+0x28` is not null, and frees the `0x48`-byte node
+through slot `+0x18` of the allocator `0x02EB37E8`².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x008B9124`-`0x008B918B` |
+| ¹ | `0x001AF340`-`0x001AF391` |
+| ² | `0x008B9124`-`0x008B918B` |
 
 </details>
 

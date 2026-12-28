@@ -134,17 +134,19 @@ argument of `0x0060B980`:
 </details>
 
 `0x0064AD60` first releases the two statics `0x02D351F0` and `0x02D35278` through `0x00674230` when `0x00671B10` answers
-non-zero for them, then runs `0x00673860` on the array `0x02D35170` and `0x00610350` on the static `0x01F2E8E0`¹. After the two calls of `0x00671690` and the store of 0 in `0x02D34710` it runs `0x0062BA00` on
-`0x02D34718` when bit `0x80` of the dword `0x02D34734` is set, and on `0x02D35140` when bit `0x80` of the dword `0x02D3515C`
-is set².
+non-zero for them, then runs `0x00673860` on the array `0x02D35170` and `0x00610350` on the static `0x01F2E8E0`, which free
+the arrays in the two objects and zero their counts and pointers ([Phyre application](phyre-application.md);
+`0x0064AD66`-`0x0064ADB1`, `0x0067386A`-`0x00673983`, `0x0061035A`-`0x0061040B`).
+
+After the two calls of `0x00671690` and the store of 0 in `0x02D34710` it runs `0x0062BA00` on `0x02D34718` when bit `0x80` of
+the dword `0x02D34734` is set, and on `0x02D35140` when bit `0x80` of the dword `0x02D3515C` is set¹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0064AD66`-`0x0064ADB1` |
-| ² | `0x0064AE4C`-`0x0064AE89` |
+| ¹ | `0x0064AE4C`-`0x0064AE89` |
 
 </details>
 
@@ -533,8 +535,9 @@ get the fourth values 0, 0, 0 and 1.0².
 </details>
 
 After the parameters the call runs `0x005FFE40(context, 8)`¹ and stores the pass at the context's
-`+0x80`. The draw is `0x0060B980(context, instance, record, 0)` with the context's dword `+0x220` and a zero byte as the
-fifth and sixth arguments; the record is the pair (`0x008C6C98`, object)².
+`+0x80`. `0x005FFE40` answers `0x16` when bit `0x1` of the context's dword `+0x08` is clear. Otherwise it runs slot
+`+0x10` of the context when `0x00600B30` finds no room for one more block, and takes the next `0x80` bytes of the
+context's render-block ring.
 
 <details>
 <summary>Where in the code</summary>
@@ -542,7 +545,31 @@ fifth and sixth arguments; the record is the pair (`0x008C6C98`, object)².
 | | Code |
 |---|---|
 | ¹ | `0x0065B0FC`-`0x0065B104` |
-| ² | `0x0065B110`-`0x0065B151` |
+
+</details>
+
+The context's `+0x90` takes the place after the block, and `+0x88` the block itself while it is null¹. `0x005FFE40` writes the type `0x17` at the block's `+0x00` and its second argument at `+0x08`
+and answers 0, or `0xD` when the ring gives no block².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005FFEB5`-`0x005FFECD` |
+| ² | `0x005FFE4A`-`0x005FFEEF` |
+
+</details>
+
+The draw is `0x0060B980(context, instance, record, 0)` with the context's dword `+0x220` and a zero byte as the fifth
+and sixth arguments; the record is the pair (`0x008C6C98`, object)¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0065B110`-`0x0065B151` |
 
 </details>
 

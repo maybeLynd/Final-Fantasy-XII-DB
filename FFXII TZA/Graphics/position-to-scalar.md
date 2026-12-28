@@ -212,6 +212,18 @@ more) to `0x02EBB7E0`–`0x02EBB7EF` and, when `clear` is non-zero, drops the ke
 
 </details>
 
+`0x0026E260` calls the function at `+0x138` of the object `[0x0209A670]` when there is an object, its dword `+0x120` is
+not 0 and the function is set¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026E260`-`0x0026E281` |
+
+</details>
+
 The map's own request is built at `0x02EBB7C0` with priority 0 by `0x003ECCA0` while a map's settings are loaded
 (`0x02EBB808` and `0x0209A660` set). `0x003ECAC0(request, target, t)` moves it toward a target: for `t`
 above `0.99609375` it copies the target's near, far and colour, for `t` above `0.00390625` it

@@ -17,11 +17,10 @@ remembers two areas: the one you are in and the one before it. Return to the are
 ago within five minutes and its memory is handed back; arrive from anywhere else, or later than
 that, and the area is generated fresh and everything respawns.
 
-Some fights end with the zone script reacting: a gate opens, a hunt advances, a boss gauge closes.
-The engine keeps a checklist per group of enemies, ticks off each registered member as it dies and,
-when the last one falls, locks the party for the aftermath and hands the group's number to the
-zone script. A monster that merely wanders out of range and vanishes is not a death and does not
-tick the list.
+Some fights end with the zone script reacting: a gate opens, a hunt advances, a boss gauge closes. The engine keeps a
+checklist per group of enemies, ticks off each registered member as it dies and, when the last one falls, locks the
+party for the aftermath and hands the group's number to the zone script. A monster that merely wanders out of range
+and vanishes is not a death: it does not tick the list, and the list goes on waiting for it.
 
 ## How it works
 
@@ -318,18 +317,35 @@ gains the bit, otherwise it loses it; the dead bit is cleared either way¹.
 
 </details>
 
-Range retirement¹ is the one caller with `add` = 0: a retired member leaves
-the checklist without dying. Neither `0x00306E60` nor `0x00306F00` tests the group index `group - 1` against the
-table's 64 records²: a group byte above 64 reaches memory past
-the table.
+Range retirement¹ is the one caller with `add` = 0², and there the call does nothing. The
+teardown just before it³ runs `0x0023A570(unit, 0xFFFF)` for an enemy⁴, and its first
+step `0x00236A60` stores 0 in the stats pointer `+0x698`⁵, so `0x00306E60` returns at its null test⁶.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002350C0`, `0x002352BB` |
-| ² | `0x00306EB2`-`0x00306EC3`, `0x00306F57`-`0x00306F6B` |
+| ¹ | `0x002350C0` |
+| ² | `0x002352BB` |
+| ³ | `0x002352B1` |
+| ⁴ | `0x00300F6D`-`0x00300F75` |
+| ⁵ | `0x00236AB4` |
+| ⁶ | `0x00306E82` |
+
+</details>
+
+A retired member stays on the checklist: its bit in the member mask is still set, and the group is not complete until
+that bit is set in the dead mask too. Neither `0x00306E60` nor `0x00306F00` tests the group index `group - 1` against the
+table's 64 records¹: a group byte above 64 reaches memory past the
+table.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00306EB2`-`0x00306EC3`, `0x00306F57`-`0x00306F6B` |
 
 </details>
 
@@ -977,8 +993,9 @@ and only the autosave's restore brings them back.
 - To make a group complete, set its dead bits; nothing counts deaths. A group id above 32 shares a
   mask bit with `id - 32` in the teardown helpers, and a slot of 31 or more in a lane map aliases
   in the group table: keep groups at 1-32 and slots below 31.
-- Range retirement unregisters a member and skips its cooldown on return; routing retirement through
-  the death path, or clearing flag bit `0x1` in a teardown, changes both.
+- Range retirement leaves a member on its group's checklist, not ticked, and skips its cooldown on return. Routing
+  retirement through the death path ticks the member and brings the cooldown back; clearing flag bit `0x1` in a
+  teardown brings back only the cooldown.
 - Completion locks the party through the three on-calls; a mod that raises its own completion must
   issue the off forms or the party stays locked.
 - The return window only applies to the pattern A, B, A. Any other route, and any runtime reset,

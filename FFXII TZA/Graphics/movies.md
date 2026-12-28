@@ -643,8 +643,8 @@ so the setting changes nothing on screen.
 
 - `0x00184810` returns, in state 3 only, `+0x18 x 29.97 x 0.001` truncated; otherwise -1.
 - `0x001B77B0` (through `0x001847B0`) returns `+0x18 x 0.0333667` truncated¹.
-- `0x001B77E0` (through `0x001847F0`) returns `+0x20 x 0.0333667 - 30`, clamped at 0; for movie id 43
-  (`IVT`) it subtracts 8 instead².
+- `0x001B77E0` (through `0x001847F0`) returns `+0x20 x 0.0333667 - 30`, truncated and raised to 0 when negative; for movie
+  id 43 (`IVT`) it subtracts 8 instead².
 
 <details>
 <summary>Where in the code</summary>
@@ -694,6 +694,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00633040`](movies.md) | is called by | [`0x001A98B0`](../World-Areas-And-Travel/map-art.md) (on map art) |
+| [`0x00633040`](sprite-batcher.md) (on sprite batcher) | is called by | [`0x001A98B0`](../World-Areas-And-Travel/map-art.md) (on map art) |
 
 </details>

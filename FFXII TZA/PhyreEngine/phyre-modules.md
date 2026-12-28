@@ -634,10 +634,10 @@ nothing.
 (`0x005F07A0`-`0x005F07B1`, compared unsigned) and files each record under its number. The `PRendering` shutdown
 `0x00610630` clears both and empties `0x02CB6780`.
 
-`0x00610630` runs, in order, `0x006803D0` and `0x00680210` on the pool `0x005FCFB0()` answers, `0x005FDDF0`, `0x005FDD40`,
-`0x005FE200`, and `0x005CD6D0` on the lock `0x005FCF20()` answers¹. It then zeroes the count
-`0x02CB635C`, runs `0x0063DE00(0x02CB6780, 0, 0)`, clears the byte `0x02CB6358`, runs `0x0062D740` and answers 0². `0x0063DE00(array, a, b)` only stores `a` in the dword `+0xE0` and `b` in the dword `+0xE4` of
-the array, here `0x02CB6860` and `0x02CB6864`³.
+`0x00610630` runs, in order, `0x006803D0` and `0x00680210` on the pool `0x02CE9DA0`, which `0x005FCFB0` builds on its first call
+and answers, `0x005FDDF0`, `0x005FDD40`, `0x005FE200`, and `0x005CD6D0` on the lock `0x005FCF20()` answers¹. It then zeroes the count `0x02CB635C`, runs `0x0063DE00(0x02CB6780, 0, 0)`, clears the byte
+`0x02CB6358`, runs `0x0062D740` and answers 0². `0x0063DE00(array, a, b)` only stores `a` in the
+dword `+0xE0` and `b` in the dword `+0xE4` of the array, here `0x02CB6860` and `0x02CB6864`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -647,6 +647,35 @@ the array, here `0x02CB6860` and `0x02CB6864`³.
 | ¹ | `0x00610634`-`0x00610665` |
 | ² | `0x0061066D`-`0x00610691` |
 | ³ | `0x0063DE00`-`0x0063DE06` |
+
+</details>
+
+The pool `0x02CE9DA0` has the name `PCheckVisibleBoundsJob` at its `+0x08`. Only the shutdown `0x00610630` asks `0x005FCFB0`
+for it¹, so no element is ever taken from it. `0x005FCFB0` makes it with `0x0067FFB0`: element
+size `0x60` at `+0x18`, `0x64` at `+0x1C`, the number of elements a pool of this kind gets with each new block,
+alignment 8 at `+0x20`, and no free element (`+0x00`) and no block (`+0x10`) yet². It also files the exit handler `0x008ACDC0`, which frees the pool's blocks with `0x00680030`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00610634`, `0x00610641` |
+| ² | `0x005FCFF7`-`0x005FD01A`, `0x0067FFB0`-`0x0067FFDD` |
+| ³ | `0x005FD01F`-`0x005FD026` |
+
+</details>
+
+`0x006803D0` frees every block of the chain `+0x10` and zeroes `+0x00` and `+0x10`¹. `0x00680210`
+frees only blocks of which every element is free, so after `0x006803D0` it has nothing left to do².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006803D6`-`0x0068040B` |
+| ² | `0x00680239`-`0x0068025C`, `0x0068034D`-`0x00680367` |
 
 </details>
 
@@ -672,20 +701,73 @@ It points an array at the 23
 parameter records of `0x18` bytes at `0x02CB7DA0` that `0x00162B30` builds, names them from the table `0x00D3EB30`, measures one block of them with `0x005FD700`, and allocates that many blocks and
 that many constant-buffer objects.
 
-`0x005FD700(kind, records, count, out, extra)` fills a local array through `0x00607990(array, records, count, extra)` and
-then `0x00609BF0(array, kind)`; a non-zero answer of either is returned¹. Otherwise each of the
-count records of `0x18` bytes takes its word `+0x10` from word `+0` of its 12-byte entry in the array, and its word
-`+0x12` becomes `(old & 0xE000) | w`, w being the entry's word `+2`². A record past the array's
-count gets a null entry pointer, with no test before the read³.
+`0x005FD700(start, records, count, out, extra)` fills a local array through `0x00607990(array, records, count, extra)` and
+then lays it out with `0x00609BF0(array, start)`; a non-zero answer of the first is returned, and the second always
+answers 0¹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x005FD72C`-`0x005FD766` |
-| ² | `0x005FD790`-`0x005FD7BE` |
-| ³ | `0x005FD790`-`0x005FD7A1` |
+| ¹ | `0x005FD72C`-`0x005FD766`, `0x00609D4F` |
+
+</details>
+
+`0x00607990` makes one 12-byte entry for each record: 0 in word `+0`, the size in word `+2`, the alignment in the dword
+`+4` and the record's index in the dword `+8`. The size is `element size * n`, n being the record's word `+0x00`, or
+the size of one element when that word is 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00607CAF`-`0x00607CD4` |
+
+</details>
+
+The record's type byte `+0x02` gives the element. For the texture, buffer and sampler types `0x12`-`0x16`,
+`0x42`-`0x44`, `0x47`-`0x50`, `0x90`, `0x91`, `0xD9`-`0xDC` and `0xDE`-`0xE2`, slots `+0x10` and `+0x18` of `extra`
+answer the size and the alignment for the class descriptor of that type¹. For any other type the size is `0x006BA720` of the byte `+0x03`, and the alignment is the value
+of the lowest set bit of the size, at most 16, or 1 for a size of 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00607A40`-`0x00607B99`, `0x00607BD2`-`0x00607CAD` |
+| ² | `0x00607B9E`-`0x00607BCD` |
+
+</details>
+
+When the array's count differs from the number of records, `0x00607990` first gives the array a new buffer of that many
+entries and frees the old one if the array owns it¹. It answers 0, or 1 for null records with a
+count that is not 0, or `0xD` when the entries get no memory².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006079C2`-`0x00607A10` |
+| ² | `0x006079A6`-`0x006079BC`, `0x006079CA`-`0x006079ED`, `0x00607CEB` |
+
+</details>
+
+When `0x00607990` answers 0, `0x005FD700` goes on after the layout: each of the count records of `0x18` bytes takes its
+word `+0x10` from word `+0` of its 12-byte entry in the array, and its word `+0x12` becomes `(old & 0xE000) | w`, w
+being the entry's word `+2`¹. A record past the array's count gets a null entry pointer, with
+no test before the read².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005FD790`-`0x005FD7BE` |
+| ² | `0x005FD790`-`0x005FD7A1` |
 
 </details>
 
@@ -700,6 +782,22 @@ pointer is not null².
 |---|---|
 | ¹ | `0x005FD7CC`-`0x005FD7D3` |
 | ² | `0x005FD7D5`-`0x005FD7EA` |
+
+</details>
+
+In `0x005FD700` and `0x00609BF0`, `start` is the offset the first entry may take, 8 from `0x005FD2A0`¹.
+`0x00609BF0` sorts the entries by size, largest first, and for equal sizes by the larger dword `+8`. It places each at
+the next offset that fits its alignment, the dword `+4`, and fills a gap left by an alignment with later entries that
+are small enough and aligned there. Word `+0` of an entry becomes its offset, and the dword after the array's pointer
+the end offset of the last one as it is².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005FD3D2` |
+| ² | `0x00609C9C`-`0x00609D51` |
 
 </details>
 

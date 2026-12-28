@@ -239,15 +239,30 @@ bone.pose = out;   bone.skin = inverseBind * out;         # inverse bind matrix 
 ```
 
 So a stretched link stretches its bone along the first axis only. The weighted apply `0x0040B780` does the same from the
-parent's matrix (bone `+0x270`), blends the turned matrix with the animated one by the entry's weight¹ and
-writes the same two places.
+parent's matrix (bone `+0x270`), blends the turned matrix with the animated one by the entry's weight and writes the
+same two places. For the blend both matrices become quaternions¹, `0x00380410(a, b, weight)` moves the
+animated one, a, along the arc toward the turned one, b, and `0x00380650` makes the result a matrix again².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00380410` |
+| ¹ | `0x00380260` |
+| ² | `0x0040C9EC`-`0x0040CA2D` |
+
+</details>
+
+When the dot product of the two is below 0, `0x00380410` takes b with its sign turned, so a goes the shorter way¹. It leaves a as it is when the size of that product is above 1 or the sine of the angle is 0,
+as for two that are equal or opposite².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003804D0`-`0x003804F1` |
+| ² | `0x0038052C`-`0x00380535`, `0x0038055B`-`0x00380566` |
 
 </details>
 

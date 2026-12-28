@@ -2068,7 +2068,8 @@ The label widths come from a pre-pass, `0x00273E30`, which scene and action code
 
 `0x00273E30` first zeroes its 16 words, one for each menu kind¹. It measures every label a menu
 can hold with `0x0029CD00` and keeps the widest: a word is raised to a label's width plus the margin `0x01E0C360`, and in
-the action menus plus `0x01E0C35C` and the number's or the Mist icon's room, `0x01E0C354` or `0x01E0C358`². Row `0xD` of the top menus gets the wider of two sprites of `battle_4_c` as well³.
+the action menus plus `0x01E0C35C` and the number's or the Mist icon's room, `0x01E0C354` or `0x01E0C358`². For row `0xD` of the top menus the width of the wider of two sprites of `battle_4_c`, which
+`0x00244170` answers, is added to the label's width before that³.
 
 <details>
 <summary>Where in the code</summary>
@@ -2077,7 +2078,7 @@ the action menus plus `0x01E0C35C` and the number's or the Mist icon's room, `0x
 |---|---|
 | ¹ | `0x00273E9E`-`0x00273EB5` |
 | ² | `0x00274548`-`0x00274582` |
-| ³ | `0x00244170`, `0x00274305`-`0x00274315` |
+| ³ | `0x00244179`-`0x002441BD`, `0x00274305`-`0x00274315` |
 
 </details>
 

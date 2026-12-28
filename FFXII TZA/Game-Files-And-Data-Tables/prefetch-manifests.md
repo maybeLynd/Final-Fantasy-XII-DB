@@ -569,6 +569,19 @@ dword, and the answer is 3³.
 
 </details>
 
+`0x001A2E50(map, &id)` gives the place for the record: it walks the map's tree by the key dword at node `+0x20` and
+answers the address of the node's qword `+0x28`, after adding a node with 0 there when the id has none¹. `0x001BB2B0` calls it on the map at `+0xB0` and stores the record at that address².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001A2E54`-`0x001A2ED0` |
+| ² | `0x001BB5C0`-`0x001BB5CC`, `0x001BB6F5`-`0x001BB701` |
+
+</details>
+
 A new name takes a record from the pool at `+0xE8` with `0x001BA860`. The record gets the kind and index at `+0x2A0`, 0
 at `+0x08` and 1 at `+0x48`, is filed under the id, and gets the name copied to `+0x58` before the `chr` list is filed¹. The shadow record comes from the same pool and gets its list at `+0x08` and 1 at `+0x48`². The answer is 1, for a negative id too³. For a name that does not
 start with `h`, S is copied from it before `\` is turned into `/`⁴.

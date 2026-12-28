@@ -67,10 +67,41 @@ The members are built in this order: `0x005DC2F0` on `+0xE8`, `0x00874320` on `+
 
 </details>
 
-The name is looked up with `0x001C26B0("PhyreFrameworkApplication")`. Only when the answer is not null is the old value
-of `+0x10C8` released and the answer stored there¹. The constructor then calls slot `+0x08` of
-seven static objects in turn: `0x01F2E9B8`, `0x01F2D680`, `0x01F2CD80`, `0x01F44D70`, `0x01F44FE8`, `0x01F47570` and `0x01F2E800`.
-The byte `0x01F2CDF0` is tested before each call, and the first time it is not 0 the rest of the calls are passed over². The constructor returns the object.
+`0x005DC2F0(object, second argument)`, the constructor of `PRenderer`, stores the table `0x00D49930`, keeps its second
+argument, here the address of the application's `+0x90`¹, at `+0x20`, zeroes eight `0x18`-byte records
+from `+0x140` with `0x005DC1B0`, and zeroes the members at `+0x08` to `+0x18`, `+0x28` to `+0xA8`, `+0x130`, `+0x138`
+and `+0x200` to `+0x224`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007923E2` |
+| ² | `0x005DC310`-`0x005DC3E1` |
+
+</details>
+
+`0x00874350(object, owner)` keeps the owner at `+0x00` and zeroes the counts and pointers of the two arrays at `+0x08`
+and `+0x18` and the dword `+0x28`. From `+0x30` it builds five blocks of `0x1D8` bytes, each a 2D texture¹
+with the render target that draws into it `0x188` bytes further on (`0x00615C90(block + 0x188, block)`). It zeroes the
+qwords `+0x968` to `+0x988`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006160B0` |
+| ² | `0x0087436B`-`0x0087446F` |
+
+</details>
+
+`0x00792350` then looks the application's name up with `0x001C26B0("PhyreFrameworkApplication")`. Only when the answer is
+not null is the old value of the application's `+0x10C8` released and the answer stored there¹.
+`0x00792350` then calls slot `+0x08` of seven static objects in turn: `0x01F2E9B8`, `0x01F2D680`, `0x01F2CD80`, `0x01F44D70`,
+`0x01F44FE8`, `0x01F47570` and `0x01F2E800`. The byte `0x01F2CDF0` is tested before each call, and the first time it is not 0
+the rest of the calls are passed over². The constructor returns the object.
 
 <details>
 <summary>Where in the code</summary>
@@ -89,7 +120,7 @@ In order:
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | `SetUnhandledExceptionFilter`, `ImmDisableIME`, `CoInitializeEx`; then the Steam context (see [Steam integration](../Steam-And-Achievements/steam-integration.md)):<br>• `SteamAPI_Init` runs when the context's utils slot `+0x18` is empty; the `jne` at `0x00798121` skips it when the slot is filled.<br>• When `SteamAPI_Init` succeeds (or the utils interface is already present), the Steam callback set-up runs.<br>• `SteamAPI_RestartAppIfNecessary(0x91640)` runs either way and calls `exit(1)` when Steam asks for a relaunch. | `0x0020CD30`, `0x008655E0`<br>`0x0079811C`-`0x00798137`<br>`0x0079813C` |
-| 2 | The Steam callback object, the `My Games\FINAL FANTASY XII THE ZODIAC AGE\<SteamID>\` folder (`0x0079FA00` and the path built after it), and the game settings object, `0x65C` bytes, stored at `0x01F82D20`, read from its file or created with defaults. The path starts from `SHGetFolderPathW(0, 5, 0, 0, buffer)`.<br>• `0x00194EF0` then appends `\My Games\`, the game's name and the text `0x001F3ED0()` answers followed by a backslash, with `0x001F3EA0(buffer)` run before each append and after the last. The settings file name is that folder, a backslash and `GameSetting.ini`, built in a second buffer.<br>• After `0x001DED50` the body calls `0x007A0C60` and `0x007A0FC0`. | `0x007A0810`<br>`0x001DE050`<br>`0x001DED50`<br>`0x0079817E`<br>`0x00798184`-`0x00798213`<br>`0x00798218`-`0x00798234`<br>`0x00798272`-`0x00798277` |
+| 2 | The Steam callback object, the `My Games\FINAL FANTASY XII THE ZODIAC AGE\<SteamID>\` folder (`0x0079FA00` and the path built after it), and the game settings object, `0x65C` bytes, stored at `0x01F82D20`, read from its file or created with defaults. The path starts from `SHGetFolderPathW(0, 5, 0, 0, buffer)`.<br>• `0x00194EF0(buffer, format, ...)` writes formatted wide text into a buffer of `0x200` characters, the closing 0 included, with `__stdio_common_vswprintf_s`, which does not cut a longer text but treats it as an error. It answers the length, or -1 for any negative answer of that call.<br>• Three calls that pass the buffer as their own first `%s` append `\My Games\`, the game's name and the text `0x001F3ED0()` answers followed by a backslash, with `0x001F3EA0(buffer)` run before each append and after the last. The settings file name is that folder, a backslash and `GameSetting.ini`, built in a second buffer.<br>• After `0x001DED50` the body calls `0x007A0C60` and `0x007A0FC0`. | `0x007A0810`<br>`0x001DE050`<br>`0x001DED50`<br>`0x0079817E`<br>`0x00194F11`-`0x00194F3E`<br>`0x00798184`-`0x00798213`<br>`0x00798218`-`0x00798234`<br>`0x00798272`-`0x00798277` |
 | 3 | The mutex `A8825348-F5CE-4E67-8735-D4AF7E7E58F1`. When it already exists (`ERROR_ALREADY_EXISTS`) or the settings file can be neither read nor written, a message box whose text comes from the string resources is shown and the function returns. The settings test comes first: a non-zero answer of `0x001DED50` shows the box and no mutex is made.<br>• The caption is string resource `0x7838`. For the answer `0x70` the text is string resource `0x783A`; for any other it is the settings folder, a line feed and the system's message for that code, `FormatMessageW(0x1300, 0, code, 0x400, ...)`. The box is `MessageBoxW(0, text, caption, 0x10)`. The mutex is `CreateMutexW(0, 1, name)`.<br>• When `GetLastError` answers `0xB7` the box has the caption `0x7838` and the text of string resource `0x7833`, and the mutex handle is closed. Both boxes return 0 from the function, and so does a null answer of `CommandLineToArgvW`. | `0x0019A510`<br>`0x0079827E`-`0x00798280`<br>`0x007982B0`-`0x0079833C`<br>`0x00798341`-`0x00798353`<br>`0x00798370`-`0x00798401`<br>`0x0079842B`, `0x007988D7` |
 | 4 | The command line, converted to narrow strings; then application slot 1, which registers the application's script methods. The array of narrow strings is `0x00210EC0(8 * count)`, zeroed.<br>• Each argument is measured by `WideCharToMultiByte(0, 0, text, length, 0, 0, 0, 0)`; when the answer is above 0 a block of `answer + 1` bytes is allocated, filled by a second call and ended with a 0 byte, and otherwise the array's entry stays null. `LocalFree` then releases the wide array. | `0x00798542`<br>`0x00798431`-`0x0079851A`<br>`0x0079852F`-`0x00798532` |
 | 5 | Window mode, size and options copied from the settings into the application (`+0xD20` full screen when the settings' mode is 1, `+0xD24`/`+0xD28` the size), and a `PWindow` object on the stack (vtable `0x01CB2480`). The size is one dword of the settings: `+0x2C` when ScreenMode `+0x08` is 0 and `+0x04` otherwise.<br>• Its high half, shifted down with the sign, goes to the width `+0xD24` and its low word, sign-extended, to the height `+0xD28`. The dword `+0xD3C` takes the answer of `0x001DE570(settings)`, `+0xD44` takes the settings' dword `+0x14`, and `+0xD4C` is 3 when the settings' dword `+0x44` is not 0 and 2 when it is.<br>• The byte `0x02EA523C` is set when ScreenMode is 2. The `PWindow` object is built by `0x00792F10(object, application + 0xD20)` before its table `0x01CB2480` is stored. | `0x00798572`-`0x007985A4`<br>`0x0079856F`<br>`0x007985B1`<br>`0x007985B4`-`0x007985C6`<br>`0x007985D0`-`0x007985D4`<br>`0x007985DB`-`0x007985EE` |
@@ -267,15 +298,33 @@ any of the four dwords `+0xDA0` to `+0xDAC` is not 0, the 16 bytes are copied to
 
 </details>
 
-On success, when the dword `+0xD40` is not 0 and the device's qword `+0xE8` is null, `0x0061CE30(device, +0xD40)` runs;
-then `0x0064A0E0()`, whose answer other than 0 is returned with no log line¹.
+On success, when the dword `+0xD40` is not 0 and the device's qword `+0xE8` is null, `0x0061CE30(device, +0xD40)` runs.
+When the count differs from the device's dword `+0x6F8`, it makes an array of that many `0x30`-byte records at the
+device's `+0x700`, each with three Direct3D queries from `0x00615790`, one of kind 3 (disjoint timestamp) at `+0x10` and
+two of kind 2 (timestamp) at `+0x18` and `+0x20`, and a zero word at `+0x28`.
+
+Unless bit `0x80000000` of the old count is set, `0x00618FD0` releases the three queries of every record of the array
+that was there and frees that array. The new count goes to `+0x6F8`¹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0079F4F0`-`0x0079F523` |
+| ¹ | `0x0061CEBA`-`0x0061CEE7`, `0x00619005`-`0x00619049` |
+
+</details>
+
+With a changed or an equal count it then copies the pointer and the count to `+0xE8` and `+0xF0` and answers 0.
+Without memory it changes nothing and answers `0xD`; the answer is not tested¹. Then comes `0x0064A0E0()`, whose answer other than 0 is returned with no log line².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0061CE4B`-`0x0061CF0A`, `0x006157A2`-`0x006157F8` |
+| ² | `0x0079F4F0`-`0x0079F523` |
 
 </details>
 
@@ -378,16 +427,19 @@ not null, `+0xD18` becomes `0x00793E98`¹.
 
 </details>
 
-A log name at `0x02EA5228` opens the stream `0x00599460(name)` into `+0xD98`. A fixed step of 0 then becomes the float
-`0x3C887A8D` (0.01666) and is logged; with a stream, the line `0:Timestep:%f` is formatted by `0x0019C5D0` and written
-with `0x0059F450(stream, text, length)`¹.
+For a log name at `0x02EA5228`, `0x00599460(name)` builds a file writer stream of `0x50` bytes, opens the file with it and
+gives the stream for `+0xD98`. The stream is null only when its memory cannot be had; a file that does not open still
+leaves one¹. A fixed step of 0 then becomes the float `0x3C887A8D`
+(0.01666) and is logged; with a stream, the line `0:Timestep:%f` is formatted by `0x0019C5D0` and written with
+`0x0059F450(stream, text, length)`².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0079F232`-`0x0079F2D8` |
+| ¹ | `0x00599472`-`0x00599494`, `0x00597AB1`-`0x00597ADD` |
+| ² | `0x0079F232`-`0x0079F2D8` |
 
 </details>
 
@@ -404,6 +456,18 @@ after it².
 |---|---|
 | ¹ | `0x0079F23C`, `0x0079F2E2`-`0x0079F2F5` |
 | ² | `0x0079F2FB`-`0x0079F45C` |
+
+</details>
+
+`0x006176B0(count, bytes)` answers a new block that holds a copy of that many bytes, or null for a count of 0 or without
+memory¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006176BF`-`0x00617711` |
 
 </details>
 
@@ -432,6 +496,22 @@ count `+0x30`, capacity `+0x34`, grown to twice the capacity or 16).
 | | Code |
 |---|---|
 | ¹ | `0x00792781`-`0x007927AA` |
+
+</details>
+
+`0x00792690(this, name)` stores the table `0x01CB2498`, zeroes the dword `+0x08` and the qwords `+0x10` to `+0x20`, and
+reads the whole file of that name, with a 0 byte added after it, into the array at `+0x08` (count) and `+0x10`
+(bytes). When that read answers 0 it stores the start of the bytes at `+0x18` and the end, past the added byte, at
+`+0x20`¹. When the file does not open it logs `Unable to get open reader stream to file '%s'`
+through `0x005CDAA0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007926B5`-`0x00792712` |
+| ² | `0x00792722`-`0x00792731` |
 
 </details>
 
@@ -984,6 +1064,19 @@ returned, and the block is freed and zeroed; the block at `+0xDE8` is freed and 
 
 </details>
 
+`0x0063E3D0` and `0x006105F0` empty an array whose count dword is not 0: they free its block unless bit `0x80000000` of
+the count is set, and zero the count and the pointer, `+0x10` and `+0x18` for the first, `+0x00` and `+0x08` for the
+second. With a count of 0 they change nothing. `0x0063E3D0` always answers 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0063E3D6`-`0x0063E40D`, `0x006105F6`-`0x00610623` |
+
+</details>
+
 Under the render lock¹ the shutdown calls `0x0064AD60` and takes the device with `0x00624670`;
 while the device's byte `+0x01` is set it calls `0x0062B5A0(device)` and clears the byte. The device pointer is read
 with no null test². The object at `+0x58` gets its slot 0 with 1 and the field is zeroed. Last
@@ -1490,8 +1583,9 @@ arg3 in the dword `+0x04`, and returns the answer of `0x00672990`¹.
 
 </details>
 
-Before the two counts, `0x0064AD60` calls `0x00674230` on each static for which `0x00671B10` answers other than 0¹, then `0x00673860(0x02D35170)` and `0x00610350(0x01F2E8E0)`. After them the qword `0x02D34710` is zeroed²; `0x0062BA00(0x02D34718)` runs when bit `0x80` of the dword `0x02D34734` is set, and the body ends in
-`0x0062BA00(0x02D35140)` when bit `0x80` of the dword `0x02D3515C` is set³.
+Before the two counts, `0x0064AD60` calls `0x00674230` on each static for which `0x00671B10` answers other than 0¹, then `0x00673860(0x02D35170)` and `0x00610350(0x01F2E8E0)`. After them the qword `0x02D34710` is zeroed². `0x0062BA00(state)` releases a sampler state's Direct3D object `+0x20`, zeroes that pointer and clears bit
+`0x80` of the dword `+0x1C`³. `0x0062BA00(0x02D34718)` runs when bit `0x80` of the dword `0x02D34734`
+is set, and the body ends in `0x0062BA00(0x02D35140)` when bit `0x80` of the dword `0x02D3515C` is set⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -1500,7 +1594,24 @@ Before the two counts, `0x0064AD60` calls `0x00674230` on each static for which 
 |---|---|
 | ¹ | `0x0064AD66`-`0x0064AD99` |
 | ² | `0x0064AE55` |
-| ³ | `0x0064AE4C`-`0x0064AE89` |
+| ³ | `0x0062BA09`-`0x0062BA20` |
+| ⁴ | `0x0064AE4C`-`0x0064AE89` |
+
+</details>
+
+`0x00610350(object)` empties four arrays, each a count dword and a pointer 8 bytes after it: `+0x10`, `+0x48`, `+0xA0`
+and `+0xB0`. An array with a count of 0 is left alone. For any other it frees the block unless bit `0x80000000` of the
+count is set, and zeroes the pointer and the count¹. The block at `+0x50` goes through
+`0x001B70E0`, which first frees the block at `+0x40` of each `0x48`-byte element whose count at `+0x38` is above 1 and
+has bit `0x80000000` clear, and then the block of elements itself².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0061035A`-`0x00610411` |
+| ² | `0x0061039F`-`0x006103A3`, `0x001B7109`-`0x001B7148` |
 
 </details>
 

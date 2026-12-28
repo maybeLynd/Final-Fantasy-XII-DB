@@ -104,6 +104,35 @@ vector¹ and the byte `+0x28` to the end and moves the end on by `0x30`, and a f
 
 </details>
 
+`0x001AB8A0(vector, place, variant)` inserts a copy of the variant before the place, which for both callers is the end.
+For a full vector it takes a buffer for twice the old count, or for 1 when the vector was empty, from slot `+0x10` of
+the allocator at `+0x18`. It copies the variants before the place, the new one and those after it there, each with a
+texture block of its own¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001AB937`-`0x001ABA01`, `0x001AA630` |
+
+</details>
+
+`0x001AB8A0` then frees the texture blocks of the old variants¹ and the old buffer through slot `+0x18`, and
+stores the new begin, end and capacity². With room left it moves the variants from the place on
+by one and copies the new one in, read from `0x30` bytes further on when it lies in the part that moved³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001AB350` |
+| ² | `0x001ABA06`-`0x001ABA6A` |
+| ³ | `0x001AB8D6`-`0x001AB92D` |
+
+</details>
+
 `0x001AD3E0`, from the start-up burst `0x0017D4C0`, builds the manager on first use: `0x258` bytes,
 constructed by `0x001AA9E0`, which:
 

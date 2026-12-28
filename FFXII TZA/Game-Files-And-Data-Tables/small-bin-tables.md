@@ -563,6 +563,18 @@ window with sub-selector 7, beside kinds 4, 6 and 7 with sub-selectors 3, 5 and 
 
 </details>
 
+`0x0029E6D0(n)` changes bit `0x8` in the flags of every entry of the open pane's legend: 0 sets it, any other n clears
+it. With no host or no open pane it does nothing¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0029E6D0`-`0x0029E724` |
+
+</details>
+
 ### Quest window texts
 
 `0x00473C90(n)` returns `0xA000 +` entry n's text index, and `0x00473B90(n)` entry n's value A; both return

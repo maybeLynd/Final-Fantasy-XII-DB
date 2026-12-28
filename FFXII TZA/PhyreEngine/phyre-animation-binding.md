@@ -349,15 +349,28 @@ guard¹:
 | `getAnimationClip` | `0x02CB3100` | `0x02CB3150` | `0x00D34F38` | `0x005C39B0` |
 
 A build clears the record's `+0x28`. When the record's `+0x18` is not null and
-`0x005A7A40([record + 0x10], [record + 0x18])` answers null, it links the record at the tail of the list `0x90` bytes
-into the object at its `+0x10`¹. The exit handlers are `0x008A9510`, `0x008A9750` and `0x008A9880`.
+`0x005A7A40([record + 0x10], [record + 0x18])` answers null, which means that the class at its `+0x10` has no method of
+that name yet, it links the record at the tail of that class's method list `+0x90`¹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x005B1B51`-`0x005B1B91` |
+| ¹ | `0x005B1B51`-`0x005B1B91`, `0x005A7A45`-`0x005A7AAD` |
+
+</details>
+
+The exit handlers of the three, `0x008A9510`, `0x008A9750` and `0x008A9880` in the table's order, each take their record out
+of the list, point its two links back at the record, and free the name at `+0x18` only when bit `0x1` of the dword
+`+0x20` is set, which this registrar passes as 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008A951D`-`0x008A9557`, `0x008A975D`-`0x008A9797`, `0x008A988D`-`0x008A98C7` |
 
 </details>
 
@@ -372,6 +385,35 @@ registrar ends in a jump to `0x00639450` on the descriptor².
 |---|---|
 | ¹ | `0x005B1BAE`-`0x005B1BD1`, `0x005B1C78`-`0x005B1C9B`, `0x005B1D42`-`0x005B1D65` |
 | ² | `0x005B1D6C`-`0x005B1D87` |
+
+</details>
+
+`0x005C0320(set, clip)`, the body of `appendAnimation`, first makes the clip array at the set's `+0x00` one place longer
+with `0x006C7A40` and returns that answer when it is not 0, `0xD` without memory. A null clip then answers 1, and the
+new place stays in the array as a null pointer. A place not below the new count would answer 3. Otherwise the clip
+goes into the new last place and the answer is 0: the first clip into the qword `+0x08` itself, which holds a single
+element, and any later one into the block `+0x08` points at¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005C032F`-`0x005C03AD` |
+
+</details>
+
+`0x005C39B0(set, index)`, the body of `getAnimationClip`, answers the clip pointer at that place, or null when the index
+is not below the count, taken without its bit `0x80000000`¹. With a count of 1 the qword
+`+0x08` is the clip pointer itself, and with a higher count it points at the block of clip pointers². `getMaterial` of `PMaterialSet` has the same body.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005C39B0`-`0x005C39E0` |
+| ² | `0x005C39BD`-`0x005C39DB` |
 
 </details>
 
@@ -822,9 +864,107 @@ and `0x005B1400`¹.
 
 </details>
 
-Then it runs `0x006388C0` and `0x00639450` on the descriptor `0x02CAE250`; `0x006388C0` on the descriptor `0x005A65B0()`
-answers; `0x005B14E0`; `0x006388C0` and `0x00639450` on `0x02CAE450`; `0x005B1900`; and `0x006388C0` and `0x00639450` on `0x02CAE860`¹. Nine more direct calls follow: `0x005B1D90`, `0x005B1F90`, `0x005B20D0`, `0x005B22F0`, `0x005B23B0`,
-`0x005B2470`, `0x005B2860`, `0x005B2990` and `0x005B2BB0`². No answer of these calls is tested.
+Each of these registrars passes its class descriptor to `0x006388C0`, which enters it in the type tree by its name
+unless a type of that name is there already¹. On its first call it builds one record for each
+member and method and files an exit handler for each. It ends in `0x00639450` with the descriptor, which links the class
+into its namespace and marks its members as registered ([Phyre reflection](phyre-reflection.md)).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006388F2`-`0x006389A4` |
+
+</details>
+
+`0x005B2560`, for one, builds the records of `PBlendableAnimationSource` (descriptor `0x02CAD040`): the pointer
+`m_animationClip` at `+0x00`, the embedded `m_timeIntervalController` at `+0x10`, `m_timeScaleOffsetController` at
+`+0x38` and `m_animationController` at `+0x58`, and the floats `m_speed` at `+0x0C` and `m_weight` at `+0x08`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005B2560`-`0x005B285C` |
+
+</details>
+
+`0x005AEFB0` and `0x005B0DB0` build one record each. `0x005AEFB0` builds that of `m_sources`, an array of
+`PAnimationDataSource` pointers at `+0x18` of `PAnimationBlenderController` (descriptor `0x02CAD340`), and sets bit
+`0x10` of the record's dword `+0x28` on every call¹. `0x005B0DB0` builds that of
+`m_animationSet`, the `PAnimationSet` pointer at `+0x10` of `PAnimationDataSource` (descriptor `0x02CADE50`,
+`0x005B0DBD`-`0x005B0E61`).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005AEFBD`-`0x005AF08E` |
+
+</details>
+
+`0x005AEEC0` builds the record of `m_sourceWeights`, a float array at `+0x28` of `PAnimationAdditiveBlenderController`
+(descriptor `0x02CAD240`), and `0x005B0BB0` that of `m_value`, four floats at `+0x48` of `PAnimationConstantChannel`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x02CADC50` |
+
+</details>
+
+On every call `0x005AEEC0` also runs `0x005B5130`, which builds the type `PArray<float>`¹ and enters it in the
+type tree the first time². The record of `m_sourceWeights` gets the vtable `0x00D31C50`, that of
+an array member³. On every call `0x005AEEC0` and `0x005B0BB0` each set bit `0x10` of their record's
+dword `+0x28`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x02CB3920` |
+| ² | `0x005AEED9`-`0x005AEEE5` |
+| ³ | `0x005AEF6A`-`0x005AEF71` |
+| ⁴ | `0x005AEECD`-`0x005AEF9F`, `0x005B0BBD`-`0x005B0C66` |
+
+</details>
+
+`0x005AF280`, `0x005B0C70` and `0x005B12C0` build two records each. `0x005AF280` builds those of the key type pointer
+`m_keyType` at `+0x38` and the int `m_interp` at `+0x40` of `PAnimationChannelBase`, the second as an enum record with
+the value 3 at its `+0x58`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x02CAD540`, `0x005AF28F`-`0x005AF3A9` |
+
+</details>
+
+`0x005B0C70` builds those of the pointers `m_animationClip` at `+0x18` and `m_timeController` at `+0x20` of
+`PAnimationController`¹. `0x005B12C0` builds those of the pointers
+`m_animationEventList` at `+0x18` and `m_timeController` at `+0x20` of `PAnimationEventController`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x02CADD50`, `0x005B0C84`-`0x005B0DA2` |
+| ² | `0x02CADF50`, `0x005B12D4`-`0x005B13F2` |
+
+</details>
+
+Then `0x005C5C80` runs `0x006388C0` and `0x00639450` on the descriptor `0x02CAE250`; `0x006388C0` on the descriptor `0x02CB2950`,
+`PAnimationKeyDataType`, which `0x005A65B0` builds on its first call and answers; `0x005B14E0`; `0x006388C0` and `0x00639450`
+on `0x02CAE450`; `0x005B1900`; and `0x006388C0` and `0x00639450` on `0x02CAE860`¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -832,7 +972,76 @@ answers; `0x005B14E0`; `0x006388C0` and `0x00639450` on `0x02CAE450`; `0x005B190
 | | Code |
 |---|---|
 | ¹ | `0x005C5CE3`-`0x005C5D3D` |
-| ² | `0x005C5D42`-`0x005C5D6A` |
+
+</details>
+
+`0x005A65B0` builds that descriptor with `0x006B6820`: the name at `+0x30`, `0x18` and 8 at `+0x38` and `+0x3C`, and two
+functions for the semantic registry below. `0x006CD4C0` at `+0x40` gives a semantic's name and its length with the
+terminator, and `0x005BF070` at `+0x48` finds a semantic by name¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005A65F7`-`0x005A6636`, `0x006B683F`-`0x006B6867` |
+
+</details>
+
+`0x006B6820` also links the descriptor by its node at `+0x50` into the list whose head is `0x01F2EBB8`¹. `0x005A65B0` then stores the vtable `0x00D323B0` over the one of `0x006B6820` and files the exit
+handler `0x008A97B0`, which takes the node out of that list again².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006B683B`, `0x006B686B`-`0x006B688A` |
+| ² | `0x005A662F`-`0x005A6644`, `0x006B68A0`-`0x006B68CD` |
+
+</details>
+
+Nine more direct calls follow: `0x005B1D90`, `0x005B1F90`, `0x005B20D0`, `0x005B22F0`, `0x005B23B0`, `0x005B2470`, `0x005B2860`,
+`0x005B2990` and `0x005B2BB0`¹. These nine are registrars of the same form as the first nineteen².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005C5D42`-`0x005C5D6A` |
+| ² | `0x005B1D90`-`0x005B1F87`, `0x005B1F90`-`0x005B2553`, `0x005B2860`-`0x005B2D56` |
+
+</details>
+
+`0x005B22F0` and `0x005B23B0` build the record of `m_animDataSource`, a `PAnimationDataSource` pointer at `+0x18`, for
+`PAnimationSpuTargetBlenderController` and `PAnimationTargetBlenderController`. `0x005B2470` builds that of
+`m_sourceWeights`, a float array at `+0x28`, for `PAnimationWeightedBlenderController`. `0x005B2BB0` builds those of the
+`PTimeController` pointer `m_parent` at `+0x10` and the floats `m_scale` at `+0x18` and `m_offset` at `+0x1C` for
+`PTimeScaleOffsetController`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005B235C`-`0x005B2378`, `0x005B241C`-`0x005B2438`, `0x005B24FD`-`0x005B2515`, `0x005B2C25`-`0x005B2D27` |
+
+</details>
+
+On every call `0x005B2470` also runs `0x005B5130`, which builds the type `PArray<float>`¹ and enters it in the
+type tree the first time². Its record gets that type and the vtable `0x00D31C50`, that of an
+array member, and every call sets bit `0x10` of the record's dword `+0x28`³. No
+answer of the calls in `0x005C5C80` is tested.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x02CB3920` |
+| ² | `0x005B2489`-`0x005B2495` |
+| ³ | `0x005B24D6`-`0x005B2521`, `0x005B2541` |
 
 </details>
 
@@ -873,9 +1082,19 @@ them off again, the first six inline and the rest through `0x005BFED0`: its walk
 store `[r9]` writes the head or the `+0x08` of the descriptor before, and it then stores 0 in the descriptor's own
 `+0x08`.
 
-The other readers are `0x005BF070`, which stores the descriptor whose name matches through its first argument
-or returns `0x13`, `0x005C38B0`, which copies every descriptor's address into an array it allocates with `0x0017D260`,
-and `0x005C5250`, which returns the descriptor whose name matches, or 0.
+The other readers are `0x005BF070`, which stores the descriptor whose name matches through its first argument and
+returns 0, or stores 0 there and returns `0x13` when none matches¹, `0x005C38B0`, which copies
+every descriptor's address into an array it allocates with `0x0017D260`, and `0x005C5250`, which returns the descriptor
+whose name matches, or 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005BF0C0`-`0x005BF0D6` |
+
+</details>
 
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|

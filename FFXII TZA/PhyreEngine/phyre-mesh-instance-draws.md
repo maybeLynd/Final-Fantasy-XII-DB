@@ -110,6 +110,19 @@ is a jump, so its answer is the slot's².
 
 </details>
 
+`0x005F2DE0(L)` takes the value off the top of the Lua stack and answers the pointer it holds when its class is
+`0x02CB6D80`, `PMeshInstanceSegmentContext`, or a class under it. An object of another class raises a script error. So
+does a value that is no Phyre object, after `0x0063BC00` has built the default instance of `0x02CB6D80` if there was none¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005F2DEA`-`0x005F2E6D`, `0x005F2E80`-`0x005F2EC6` |
+
+</details>
+
 ### Segment overrides
 
 When the instance's word `+0x98` is non-zero, step *i* of the loop reads the instance's
@@ -209,15 +222,16 @@ dynamic object. `total` includes `table`. All three counts have bit `0x80000000`
 </details>
 
 The table that `0x0060C020` fills is a count and then the addresses of use counters.
-`0x005F08E0(buffer, definitions, out)` adds one address for each definition whose type `0x005FD5F0` accepts: it reads the
-value stored at the definition's `+0x10`, a type and an index `i`, and picks the counter by that type¹:
+`0x005F08E0(buffer, definitions, out)` adds one address for each definition whose type `0x005FD5F0` accepts and answers
+the end of what it wrote. The definition's word `+0x10` is the offset of a value in the buffer. The value starts with
+a type and, at `+0x04`, an index `i`, and the type picks the counter in record `i` of an object¹:
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x005F0920`-`0x005F0B46` |
+| ¹ | `0x005F0920`-`0x005F0B63` |
 
 </details>
 
@@ -232,10 +246,21 @@ value stored at the definition's `+0x10`, a type and an index `i`, and picks the
 | `0xDE`-`0xE1` | value `+0x10` | `+0x28`, `0x48` bytes | record `+0x20` |
 | `0xE2` | value `+0x10` | `+0x20`, `0x48` bytes | record `+0x20` |
 
-Any other stored type and a null object add nothing. `0x0060C020` itself can add two addresses that `n` leaves out: the
-counter of the per-camera block¹ and, without a dynamic index data block, that of the segment's
-own index data block². The table needs at most `n + 2` addresses, and the size above has room
-for the count and all of them. The same counter can be there twice and is then counted twice.
+Any other stored type and a null object add nothing. The offset in the Records column holds a pointer to the records
+when the count dword 8 bytes before it, without its bit `0x80000000`, is above 1. For a count of 1 the record itself
+is there. For a count of 0 the counter's address is worked out from the base 0 and is still added¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x005F0979`-`0x005F09BE` |
+
+</details>
+
+`0x0060C020` itself can add two addresses that `n` leaves out: the counter of the per-camera block¹ and, without a dynamic index data block, that of the segment's own index data block². The table needs at most `n + 2` addresses, and the size above has room for the count and all
+of them. The same counter can be there twice and is then counted twice.
 
 <details>
 <summary>Where in the code</summary>

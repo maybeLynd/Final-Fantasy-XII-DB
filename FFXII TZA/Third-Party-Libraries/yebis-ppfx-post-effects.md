@@ -646,7 +646,9 @@ near and far distances `+0x5A4` and `+0x5A8`¹.
 </details>
 
 `0x006E42C0` writes a 4x4 off-centre perspective matrix from a left, right, bottom, top, near and far value; its two
-byte arguments pick the depth range (0 to 1 when the first is 0) and the sign of the w column¹.
+byte arguments pick the depth range and the handedness. The depth runs from 0 to 1 when the first is 0 and else from
+-1 to 1. The float `+0x2C`, which makes w from z, is 1 when the second is not 0 and else -1, and the floats `+0x20`,
+`+0x24` and `+0x28` change their sign with it¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -787,7 +789,7 @@ whose work is `0x00193DA0`:
 | 3 | It passes two blocks of scene values. `0x006CC1F0` keeps the last first block: while its byte `+0x24` is 0 it calls `0x006DB900(target, kept block +0x28, 1)` and `0x006DB8C0(target, new block, 1)`, the target being `[[+0x08] + 0x18]`, and it always copies the new `0x40` bytes to `+0x28`-`+0x67` and stores 0 at `+0x24`. | `0x006CC1F0`, `0x006CC260`<br>`0x006CC1FA`-`0x006CC228`<br>`0x006CC22D`-`0x006CC24C` |
 | 4 | Glare: with the Glare option on, `0x006CC1E0` hands the command's two glare values to `CPostEffect::SetGlareParameters`; with it off, 1.0 and 0.0. | `0x00707560` |
 | 5 | `0x006CC170` passes a scale and mode: 2.0 and mode 2 when the command's byte `+0x98` is set; otherwise 1.0 with mode 1 when the byte `+0x9A` is set and mode -1 when it is clear. `0x006CC170` first asks `0x006DC4B0(target, -1)` for a float and calls `0x006DC820(target, that float, scale, mode, 32.0, -3.4028235e38)`. | `0x00193E7F`, `0x00193E87`<br>`0x00193E8F`-`0x00193EAE`<br>`0x006CC182`-`0x006CC193`<br>`0x006CC198`-`0x006CC1C5` |
-| 6 | Depth of field: with the DepthofField option on, `0x006CC090` passes the enable byte, a 35 mm lens (divided by 1000) and the focus values; off, it passes the effect disabled.<br>• `0x006CC090` calls `0x006DBC20(target, enable)` and does the rest only while the byte is set.<br>• While enabled it first passes its auto-focus byte, its sixth argument, through `0x006DC600(target, 0, byte)`; with that byte set it calls `0x006DC760(target, 0, seventh, eighth)` and `0x006DC700(target, 0, 0.1, 100.0)`, and the float `0x006DC650(target, -1)` returns replaces the focus distance.<br>• Last it calls `0x006DBC60(target, focus distance, fourth argument, fifth argument / 1000)`. | `0x006CC0B8`<br>`0x006CC0BF`<br>`0x006CC0CB`-`0x006CC0D8`<br>`0x006CC0DF`<br>`0x006CC0E1`-`0x006CC131`<br>`0x006CC134`-`0x006CC150` |
+| 6 | Depth of field: with the DepthofField option on, `0x006CC090` passes the enable byte, a picture height of 35 mm for the lens (divided by 1000) and the focus values; off, it passes the effect disabled.<br>• `0x006CC090` calls `0x006DBC20(target, enable)` and does the rest only while the byte is set.<br>• While enabled it first passes its auto-focus byte, its sixth argument, through `0x006DC600(target, 0, byte)`; with that byte set it calls `0x006DC760(target, 0, seventh, eighth)` and `0x006DC700(target, 0, 0.1, 100.0)`, and the float `0x006DC650(target, -1)` returns replaces the focus distance.<br>• Last it calls `0x006DBC60(target, focus distance, fourth argument, fifth argument / 1000)`. | `0x006CC0B8`<br>`0x006CC0BF`<br>`0x006CC0CB`-`0x006CC0D8`<br>`0x006CC0DF`<br>`0x006CC0E1`-`0x006CC131`<br>`0x006CC134`-`0x006CC150` |
 | 7 | `0x006CBEA0` passes the three render targets the command holds and runs `CPostEffect::ApplyEffects` (`0x0070BA00`, through `0x006DB660`).<br>• In `0x006CBEA0` a target whose byte `+0x08` is set counts as null. The first target's texture and size (`+0x90`, `+0x94`) go to `0x0070D360` through `0x006DD5F0`, and the second's to `0x007116A0` through `0x006DD700`.<br>• `0x007116A0` sets the byte `+0x6FD` to 1 and looks its third argument, the texture, up in the map `+0xC8`. The object found there goes to `SetDepthFactorSource` as its texture: `0x007114F0(this, kind, texture, 0, parameter, float, float)`, the kind being `0x007116A0`'s second argument and the last three its seventh, eighth and ninth. `0x007116A0` returns that call's answer.<br>• With no object there, a texture for which the map `+0xB8` holds a non-null entry is passed on as no source at all, both pointers null. Any other texture is first made through `0x006F1F60(object, texture, the fourth, fifth and sixth arguments, two stack addresses)`; a negative answer of it is returned, and otherwise the pointer it left goes on as the texture.<br>• The third target's `+0x28`, or `+0x20` while its byte `+0x09` is set, goes to `0x0070D270` through `0x006DD570`. The shim's `+0x08` and `+0x10` both take the first target.<br>• After the run `0x006CBEA0` takes the context lock, calls the state reset `0x0061C2B0` on the device context at `+0x110` of the object `0x00624670` returns and releases the lock. It ignores the result of `ApplyEffects`. | `0x006CBECF`, `0x006CBF3B`, `0x006CBFCC`<br>`0x006CBF2E`<br>`0x006CBFC7`<br>`0x007116AC`-`0x0071170E`<br>`0x00711798`-`0x007117C9`<br>`0x00711714`-`0x00711758`<br>`0x0071175A`-`0x00711793`<br>`0x006CBFDA`-`0x006CC01A`<br>`0x006CBF37`, `0x006CC023`<br>`0x00615BC0`, `0x006CC03E`<br>`0x006CC04C`-`0x006CC058`<br>`0x00616700`, `0x006CC066` |
 
 After building the command, `0x001F3300` compares its object's `+0x18` with the screen index `0x01F82EC0`¹.
@@ -865,6 +867,36 @@ projections with `0x006E42C0`, and takes five flags from `0x006F8410` and the le
 |---|---|
 | ¹ | `0x006F78CA`-`0x006F7934` |
 | ² | `0x006F797E`-`0x006F7B2B` |
+
+</details>
+
+`0x006F8410(object, five byte pointers)` compares this frame's camera with the previous frame's and answers 0. It stores
+each of its five flags only where the pointer is not null¹. The first flag is 1 when the places
+in the fourth rows of the two camera matrices, the floats `+0x604` to `+0x60C` and `+0x684` to `+0x68C`, are farther
+apart than `+0xA5C`; the second is 1 when they are apart at all².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006F86D8`-`0x006F872C` |
+| ² | `0x006F855C`-`0x006F8601` |
+
+</details>
+
+The third flag is 1 when the view's edges differ, worked out from the tangent of the half angle, `+0x5B0` against
+`+0x5C8`, and the projection offsets, `+0x5B4` and `+0x5B8` against `+0x5CC` and `+0x5D0`¹. The
+fourth is 1 when one of the first three floats of the first three rows of the matrices `+0x5D4` and `+0x654` differs². The fifth is 1 when the second, third or fourth is³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006F841A`-`0x006F8559` |
+| ² | `0x006F85EA`-`0x006F86BB` |
+| ³ | `0x006F86C5`-`0x006F86D6` |
 
 </details>
 
@@ -1042,8 +1074,7 @@ and ends with `0x00722900`; the byte `+0x160` of the object `+0x110` is held at 
 </details>
 
 At counter 5 or more, once `0x00781180(M)` answers 0 or more, the counter becomes -1 and
-`0x00781190(M, +0x728, +0xC68, +0x5A4, +0x5A8, 0)` is called¹. Either way R's `+0x54` takes the
-answer of `0x00781920(M)`².
+`0x00781190(M, +0x728, +0xC68, +0x5A4, +0x5A8, 0)` is called¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -1051,7 +1082,241 @@ answer of `0x00781920(M)`².
 | | Code |
 |---|---|
 | ¹ | `0x006F485C`-`0x006F48AB` |
-| ² | `0x006F48B0`-`0x006F48B9` |
+
+</details>
+
+`0x00781180` hands the object `[M + 0x48]` to `0x00780840`, which answers below 0¹ when its qword `+0x28` is
+null or its float `+0x7C` is below 0, else the first negative answer of slot `+0x30` of its `+0x44` occlusion queries
+(`PPFX::IGPUQueryOcclusion`) from `+0x48`, else 0². That slot answers 0 only for a query that
+was made and whose state `+0x28` is neither below 0 nor 1³. Whether `0x00781190` was called or
+not, R's `+0x54` takes M's float `+0x64` through `0x00781920`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x8000FFFF` |
+| ² | `0x00780846`-`0x00780898` |
+| ³ | `0x00789250`-`0x00789292` |
+| ⁴ | `0x006F48B0`-`0x006F48B9` |
+
+</details>
+
+`0x00781190(M, a, b, c, d, flag)` first calls `0x007808B0` on the object `[M + 0x48]` and returns its answer when that is
+below 0.
+
+`0x007808B0` answers what `0x00780840` answers when that is below 0. Otherwise it sets the object's float `+0x7C`, the
+last measured brightness, to -1.0, so that no new measurement starts until `0x007804C0` has stored the next one there¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007808D0`-`0x007808E0`, `0x00780544`-`0x00780573` |
+
+</details>
+
+With its third argument, the flag, set it runs `0x00731E80`, a jump to `0x00731DB0`, which puts the drawing state of the
+device object `[utility + 0x28]` back¹: it calls that object's slots `+0x130`, `+0x138` with -1
+and `+0x148` with 0, which set its dword `+0xA04`, the number of the draw state in use, and the twenty dwords from
+`+0xA1C` to -1 and its default draw state `+0xA08` to 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00780900`-`0x00780914` |
+| ² | `0x00725280`-`0x0072528C`, `0x007252C0`-`0x00725330`, `0x007254A0`-`0x007254AD` |
+
+</details>
+
+`0x00731DB0` then sets the rasterizer, depth and blend states `+0x48`, `+0x50` and `+0x58` through `0x00725700`, empties
+all `0x80` texture places of the pixel, vertex and geometry stages and takes the stream-output buffers off¹. For the texture places it hands over the `0x80` pointers from the device object's `+0x4E0`,
+which the constructor `0x007243E0` sets to 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00731DBD`-`0x00731E67` |
+| ² | `0x007243FE`-`0x0072444F` |
+
+</details>
+
+`0x007808B0` then ends the drawing into render target 0 with `0x00722900`, as it does again after two draws that succeed¹. Between the two calls it draws the texture `[M + 0x50]`, or the
+object's `+0x90` when that is null, down through the object's `+0x88` textures from `[+0x80]`² and draws
+the last of them into the texture `+0x38`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00780924`-`0x00780952`, `0x00780972`-`0x00780996` |
+| ² | `0x007800C0` |
+| ³ | `0x00780260`, `0x007808C9`-`0x00780969` |
+
+</details>
+
+`0x007808B0` returns a negative answer of `0x007800C0` or `0x00780260` at once, else 0¹. When it
+answers 0 or more, `0x00781190` stores a, b, c and d at place `[M + 0x58] % 17` of the four float rows `+0x3F0`,
+`+0x434`, `+0x478` and `+0x4BC`, sets the byte `+0x5C` to 1 and answers 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00780962`-`0x0078099B` |
+| ² | `0x00781196`-`0x00781219` |
+
+</details>
+
+`0x007800C0(object, texture)` goes through the `+0x88` textures in order. It draws only into one whose width, the dword
+`+0x5C`, is below that of the picture it draws from, and that one is then the next picture to draw from. When any was
+drawn into, the last texture of the list goes to the object's `+0x90`, else the given texture. The answer is always 0,
+also when a draw¹ fails².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007422F0` |
+| ² | `0x007800E0`-`0x00780257` |
+
+</details>
+
+`0x00780260(object)` draws the texture `+0x90` into the texture `+0x38`¹. The object's mode
+`+0x68` then picks how the result gets to the CPU. Modes 1, 2, 3 and 5 copy it to the texture `+0x98` with the
+context's slot `+0x178`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00780293`-`0x00780344` |
+| ² | `0x00780396`-`0x00780409`, `0x00780412`-`0x0078041A`, `0x00780452`-`0x0078048C` |
+
+</details>
+
+After the draw `0x00780260` stores `[[+0x28] + 0x28] % max(1, [0x02EA1970])` at `+0xAC`, and in mode 5 it zeroes the
+counter `+0xA4` before the copy¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00780372`-`0x0078038D`, `0x00780467` |
+
+</details>
+
+Mode 1 also reads the result back at once with `0x0077FFE0`, and mode 3 calls the slots `+0x30` and `+0x40` of the
+object `+0x48` before the draw and its slot `+0x48` after the copy¹. Mode 4 draws it with `0x0074D960`, which gets the `+0x40` objects from `+0x48` on². A negative answer of that slot `+0x48` or of `0x0074D960` is returned, else 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0078029E`-`0x007802B1`, `0x0078041F`, `0x007803C8`-`0x007803CF` |
+| ² | `0x00780429`-`0x00780449` |
+
+</details>
+
+`0x0074D960(utility, texture, objects, count, weights)` binds the target `+0x22288` with the depth surface `+0x22290` of
+the texture utility¹ and returns a negative answer of that at once². For each
+object it calls the object's slot `+0x40`, draws the texture with `0x00738700` and calls the object's slot `+0x48`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00722E80` |
+| ² | `0x0074D988`-`0x0074DA04` |
+
+</details>
+
+`0x00738700(utility, flag, texture, weights)` gets the flag 0 here, for which the draw uses the technique handle
+`+0x22130`, `tech_AnalyzeIntensityTest`. It takes the sum of a pixel's four channels, each with its weight from
+`afRGBA_Modulate`, and drops the pixel when that sum is below the alpha of the texture `m_pGPUTextureAnalyzer` there¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0074DB20`-`0x0074DB79`, `0x00738724`-`0x0073877A` |
+
+</details>
+
+`0x00738700` hands the effect the given texture, the analyzer texture and the four weights. For the draw it sets the low
+two bits of the analyzer texture's sampler number `+0xE8` to 1, and after it to 0 (slot `+0x78`, `0x00786C10`). It
+answers what the draw answers¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00738737`-`0x00738792`, `0x00738800`-`0x00738829` |
+
+</details>
+
+`0x00738700` draws a rectangle of the size of that texture, 16 by 16 pixels, whose 256 texels hold the alphas 0 to 255¹. So the number of pixels kept grows with the brightness of the picture.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00738792`-`0x00738800`, `0x007316CD`-`0x007317CC` |
+
+</details>
+
+The count picks what each draw of `0x0074D960` measures¹. With 1 it is the colour weighted by the
+four floats `weights`, or by 0.29891, 0.58661, 0.11448 and 0 when that is null, as `0x00780260` passes it. With 2 it is
+that and then alpha, with 3 red, green and blue, and with 4 red, green, blue and alpha.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0074DA42`-`0x0074DB4E` |
+
+</details>
+
+`0x0074D960` asks the device for depth testing, 1 before the draws and 0 after them (slot `+0xA8`, `0x00724EC0`), and for
+the depth function 8 before them (slot `+0xB0`, `0x00724F50`); this device refuses both, so neither changes anything.
+Its slot `+0xB8`, called after the draws, only returns 1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0074DA0A`-`0x0074DA3C`, `0x0074DB7B`-`0x0074DB93` |
+
+</details>
+
+After the draws `0x0074D960` clears the bound render targets, the eight slots at `0x02EA18C0`, their surface numbers from
+`0x01F3CB18` and the depth slot `0x02EA1900`. It answers the last negative answer among the two slot calls and the draw of
+every object, a negative one not ending the loop, else 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0074DB7B`-`0x0074DC11` |
 
 </details>
 
@@ -1974,7 +2239,7 @@ The library's global block, `CPostEffect`, is `0xD40` bytes at `[0x02EA0B70]`: t
 | `+0x6F8` | `i32` | lightShaftIndex | the light shaft the light-shaft setters act on: Initialize sets it to each shaft while it sets them up and then to 0 (`0x00704884`, `0x0070492F`); read by SetLightShaftEnable (`0x00707880`), `0x00707950` and `0x00707A40` |
 | `+0x6FD` | `u8` | changeFlag6FD | a change flag for the update `0x006FC760`, which clears it (`0x006FC7D0`). Set to 1 by `0x00706C20` and `0x00706D90` (`0x00706C4C`, `0x00706DBC`), `0x00706F60` and `0x00707220` (`0x00706F6A`, `0x0070722A`), `0x00708470`, `0x007084E0` and `0x00708540`, each twice (`0x00708486` and `0x007084C2`, `0x007084ED` and `0x00708510`, `0x0070854D` and `0x00708570`), `0x00708710` (`0x00708717`), `0x007114F0` (`0x007114F6`) and `0x007116A0` (`0x007116AC`), among others: the library's code holds 48 byte stores of 1 at displacement `+0x6FD`, 31 in 22 listed functions from `0x006F2690` to `0x007116A0` and 17 outside the function list, and one store of 0, the update's. `0x00708CD0` runs the update first while it is set (`0x00708CD6`-`0x00708CE2`) |
 | `+0x700` | `f32` | focusDistance | depth of field: the focus distance; `0x00708540` stores the game's value (`0x00708542`, from `0x006CC090`), which is the auto-focus distance while the command's auto-focus byte is set; `0x00708470` and `0x007084E0` store their first float (`0x0070847B`, `0x007084E2`) |
-| `+0x704` | `f32` | focalLength | depth of field: the lens focal length in metres, stored when 0 or more and left as it was for a negative value or a NaN (`0x0070855E`-`0x00708560`; `0x00708494`-`0x00708496` from the seventh argument of `0x00708470`, `0x007084FE`-`0x00708500` from the third float of `0x007084E0`); the game passes 35 / 1000 (`0x006CC144`); 0.024 by default (`0x00704C59`) |
+| `+0x704` | `f32` | imageHeight | depth of field: the lens's picture height in metres, stored when 0 or more and left as it was for a negative value or a NaN (`0x0070855E`-`0x00708560`; `0x00708494`-`0x00708496` from the seventh argument of `0x00708470`, `0x007084FE`-`0x00708500` from the third float of `0x007084E0`); the game passes 35 / 1000 (`0x006CC144`); 0.024 by default (`0x00704C59`) |
 | `+0x708` | `i32` | lensMode | depth of field: 0 from `0x00708540`, 1 from `0x007084E0`, the argument of `0x00708470` (`0x00708577`, `0x00708517`, `0x007084C9`) |
 | `+0x70C` | `f32` | apertureFNumber | depth of field: the aperture f-number (`0x00708568`, `0x007084BA`, `0x00708508`); the game passes its f-number |
 | `+0x710` | `f32` | lensParam710 | 1.0 from `0x00708540`, 0 from `0x007084E0`, a stack argument of `0x00708470` (`0x0070857D`, `0x00708521`, `0x007084AA`) |
@@ -2254,16 +2519,8 @@ copy is owed².
 </details>
 
 The copy's HDR code is `+0x560`, or `0x15` when the dword `+0x68` is 1, and the range `+0x734`, `+0x738` goes to
-`0x0073BB50`¹.
-
-<details>
-<summary>Where in the code</summary>
-
-| | Code |
-|---|---|
-| ¹ | `0x006F91FB`-`0x006F9222` |
-
-</details>
+`0x0073BB50`, which sets the constants of the three HDR formats from it
+([Post-processing](../Graphics/post-processing.md); `0x006F91FB`-`0x006F9222`).
 
 The source first goes through `0x006F2AF0`¹. With `+0xCE5`, `+0x468` and `+0x58` clear,
 `0x006F1D40` runs and `0x007422F0` copies the source into the target with that code². Otherwise
@@ -2336,8 +2593,9 @@ three places².
 
 When it is allowed, `0x00769110` hands the glare object `+0x110` the code `+0x574` with -1, -1 and `0x0073BB50` gets the
 range, while `+0x48F` is set or `+0xD00` and `+0x48E` are both set¹; with `+0xD00` and `+0x48F`
-both clear it hands -1, -1, -1². The glare object's floats `+0x128`, `+0x12C` and `+0x130` are
-set to 0, 2.0 and 1.0 on every path³.
+both clear it hands -1, -1, -1². `0x00769110` stores its three codes at the object's `+0x200`,
+`+0x204` and `+0x208`, and for a -1 the object's own code `+0xD8`, `+0xDC` or `+0xE0`³. The
+glare object's floats `+0x128`, `+0x12C` and `+0x130` are set to 0, 2.0 and 1.0 on every path⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -2346,7 +2604,8 @@ set to 0, 2.0 and 1.0 on every path³.
 |---|---|
 | ¹ | `0x006FAAA5`-`0x006FAAD1` |
 | ² | `0x006FAB00`-`0x006FAB11` |
-| ³ | `0x006FAB16`-`0x006FAB2D` |
+| ³ | `0x00769110`-`0x00769162` |
+| ⁴ | `0x006FAB16`-`0x006FAB2D` |
 
 </details>
 
@@ -2394,10 +2653,26 @@ format `+0x44` of the slot `+0x4D0`'s texture, a is at most `[+0x728] / ratio / 
 
 </details>
 
+`0x00769070()` answers a value by the format code at the glare object's dword `+0xC8`: 2048.0 for the codes `0x0B` to
+`0x0E`, `0x23` to `0x26` and `0x37` to `0x3B`, 128.0 for `0x18` and `0x19`, 64.0 for any other¹. `0x00713D70` puts its code through `0x00713820` once more and answers true for the floating-point
+formats, the results 2, 6, `0x0A`, `0x10`, `0x14`, `0x15`, `0x1A`, `0x22`, `0x28`, `0x29`, `0x36` and `0x43`, and
+false for a code of 0 and any other².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00769076`-`0x007690EE` |
+| ² | `0x00713D74`-`0x00713DE8` |
+
+</details>
+
 The glare object's `+0x1B8` and `+0x1B0` take `+0xCD8` and `+0xCDC`, and `+0x1BC` 1.0¹.
 `0x00713F60` turns the glare type `+0xC74` into an index. For -1, the custom type, the function fills the static glare
-description `0x02EA1640` (built once by `0x0075F410` under the guard `0x02EA16B0`, `0x006FAE6F`-`0x006FAEC9`) through `0x0075F830`
-with the 18 fields from `+0xC78` to `+0xCBC` and a 1.0 and a 0 besides².
+description `0x02EA1640` (set up once by `0x0075F410` under the guard `0x02EA16B0`, `0x006FAE6F`-`0x006FAEC9`, which zeroes it
+up to `+0x6F` except for `+0x10` to `+0x17`, `+0x20` to `+0x27`, `+0x34` to `+0x37` and `+0x40` to `+0x47`,
+`0x0075F410`-`0x0075F43C`) through `0x0075F830` with the 18 fields from `+0xC78` to `+0xCBC` and a 1.0 and a 0 besides².
 
 <details>
 <summary>Where in the code</summary>
@@ -2409,8 +2684,46 @@ with the 18 fields from `+0xC78` to `+0xCBC` and a 1.0 and a 0 besides².
 
 </details>
 
+`0x0075F830` first runs `0x0075F6A0`, described with the glare records below, on the description with the star-line number
+-1, which frees the pointer at `+0x68` and zeroes `+0x48` to `+0x6F`. It then stores its own values over those that
+`0x0075F6A0` works out at `+0x10`, `+0x24`, `+0x30` and `+0x34`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0075F89A`-`0x0075F913` |
+
+</details>
+
+The eight fields from `+0xC78` to `+0xC94` go to `+0x08` to `+0x24` in the same order, `+0xC98` to `+0x28`, `+0xCAC`
+to `+0x2C`, `+0xCB0` to `+0x30`, `+0xCB4` to `+0x34`, `+0xCBC` to `+0x38` and `+0xCB8` to `+0x3C`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0075F6B7`-`0x0075F6DE`, `0x0075F70C`-`0x0075F7E3`, `0x0075F8BE`-`0x0075F913` |
+
+</details>
+
+`+0xC9C` goes to `+0x50`, `+0xCA0` to `+0x58`, `+0xCA4` to `+0x5C` and the byte `+0xCA8` to `+0x60`. The 1.0 goes to
+`+0x54` and the 0 to `+0x40`; the qword `+0x00` is 0 and `+0x48` points at the name `UserDef`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0075F709`, `0x0075F7D9`, `0x0075F8F0`-`0x0075F94B` |
+
+</details>
+
 The glare source is first replaced by what `0x0076B1E0(depth-of-field object, glare +0xB0)` answers, when that is not
-null, while `+0x48A` and `+0xCE3` are set and `+0x9D5`, `+0x9DD`, `+0xD24` and `+0xD27` are all clear¹.
+null, while `+0x48A` and `+0xCE3` are set and `+0x9D5`, `+0x9DD`, `+0xD24` and `+0xD27` are all clear¹. `0x0076B1E0(object, n)` walks the `+0x4A8` texture pointers from `[+0x4A0]` up to the first
+whose dword `+0x5C` is below n and keeps the last before it.
 
 <details>
 <summary>Where in the code</summary>
@@ -2418,6 +2731,19 @@ null, while `+0x48A` and `+0xCE3` are set and `+0x9D5`, `+0x9DD`, `+0xD24` and `
 | | Code |
 |---|---|
 | ¹ | `0x006FB021`-`0x006FB082` |
+
+</details>
+
+While bit `0x8` of the dword `+0x160` is clear it goes on in the same way through the pointers at `+0x38` of the
+`+0x210` records of `0x108` bytes from `[+0x4B8]`. Null pointers are passed over, and with no such texture it answers
+null¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0076B1E4`-`0x0076B26F` |
 
 </details>
 
@@ -2479,7 +2805,8 @@ The dword `+0x988` is turned into a code for the tonemap: 0 gives 0, 1 gives 2, 
 After `TonemapToSurface` `0x00769FC0`, while the dword `+0x4C0` is 1, slot `+0x160` of the device `+0x20` is called with
 2, `0x00735720` draws the scene texture of the slot `+0x4C8` (or the effect source `+0x60`) with the code `0x15`, and
 the slot is called again with 0; the draw's answer takes the place of the tonemap's¹. Slot
-`+0x140` is then called with -1 and 1, and `0x00769110` resets the glare object's codes to -1.
+`+0x140` is then called with -1 and 1, and `0x00769110`, called with -1, -1, -1, puts the glare object's own codes
+`+0xD8`, `+0xDC` and `+0xE0` back into `+0x200`, `+0x204` and `+0x208`².
 
 <details>
 <summary>Where in the code</summary>
@@ -2487,6 +2814,7 @@ the slot is called again with 0; the draw's answer takes the place of the tonema
 | | Code |
 |---|---|
 | ¹ | `0x006FB544`-`0x006FB696` |
+| ² | `0x006FB6B6`-`0x006FB6C0`, `0x00769110`-`0x00769150` |
 
 </details>
 
@@ -2516,9 +2844,23 @@ and hands the depth-of-field object `+0x118` an HDR code with `0x00779910(object
 
 </details>
 
-The code is `+0x57C` and travels with the range `+0x734` and the float `+0x738`; while the float `+0x718` is not 1.0 a
-code of 0 becomes 11 with both floats 1.0, and the second float becomes `[+0x738] / [+0x718]`¹.
-The two floats go to `0x0073BB50` on the texture utility².
+`0x00779910(object, code, b, c)` stores the code at `+0x228`, b at `+0x230` and c at `+0x22C`; for -1 the code and c
+become 0 and b becomes what `0x00713760` gives for the code: 3 for 1 and 2, 6 for 4 and 5, 9 for 7 and 8, 12 for 10 and
+11, 15 for 13 and 14, and any other code itself¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00779927`-`0x00779965`, `0x00713760`-`0x007137DC` |
+
+</details>
+
+The code `0x006F6010` hands over is its own object's `+0x57C`, and travels with the range `+0x734` and the float
+`+0x738`; while the float `+0x718` is not 1.0 a code of 0 becomes 11 with both floats 1.0, and the second float,
+`[+0x738]` or that 1.0, is then replaced by itself `/ [+0x718]`¹. The two floats go to
+`0x0073BB50` on the texture utility².
 
 <details>
 <summary>Where in the code</summary>
@@ -2617,6 +2959,34 @@ conversions for it and `0x007091B0` a sampler value².
 
 </details>
 
+`0x00709110(object, out, buffer, plain, target)` ends in `0x00708D10`, which writes to `out` the conversion from a depth
+kind to the depth form `target`, 0 in this pass¹. `0x00709110` also hands it a pair, a scale c and an offset
+d that the depth read already carries. `0x00708D10` works them in last, so that its conversion `a * x + b` becomes
+`a * (x - d) / c + b`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006F5C46` |
+| ² | `0x00708F00`-`0x00708F5F` |
+
+</details>
+
+The pair is the one at `+0x478` while `+0x468` or `+0x58` is not null, else 1.0 and 0. With `buffer` set, for the
+render buffer's own depth texture, the kind is 0, and the pair becomes -1.0 and 1.0 when the byte `+0xCCC` is not 0.
+Without it the kind is 6, or 2 with the pair 1.0 and 0 when `plain` is set, for a texture read as plain depth¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00709116`-`0x00709198` |
+
+</details>
+
 The dword `+0xA80` then sets the velocity mode: 0 gives a velocity map with the value -2, 1 a velocity map with the
 dword `+0xA84`, anything else no map and `+0xA84`¹. A depth window, when there is one and the
 texture is not plain depth, becomes `(s * a * c, s * (a * d + b) + o)` for the window pair s, o, the pair a, b of
@@ -2633,9 +3003,7 @@ texture is not plain depth, becomes `(s * a * c, s * (a * d + b) + o)` for the w
 </details>
 
 While the byte `+0xD2D` is 0 and the mode asks for a map, `0x007485F0` draws the velocity map into `+0xAA0` with
-`+0xAA8`, the float `+0xD20` and the pair `+0xA94`, and `+0xD2D` becomes 1¹. The blur itself is
-`0x00747960`², after which `+0xD2D` is set to 1 again. It gets `+0xAA8` and the byte `+0xA90` only while
-`+0xD2D` was 0 and the mode asked for no map; else it gets a null and 0³.
+`+0xAA8`, the float `+0xD20` and the pair `+0xA94`, and `+0xD2D` becomes 1¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -2643,8 +3011,96 @@ While the byte `+0xD2D` is 0 and the mode asks for a map, `0x007485F0` draws the
 | | Code |
 |---|---|
 | ¹ | `0x006F5DC2`-`0x006F5E41` |
-| ² | `0x006F5F82` |
-| ³ | `0x006F5DB3`-`0x006F5E5D` |
+
+</details>
+
+`0x007485F0` turns the value -2 into 0 or 1 by the target texture¹. It gives 0 when the format
+codes at the texture's `+0x44` and `+0x78` are both one of 2, 6, `0x0A`, `0x10`, `0x15`, `0x22`, `0x29` and `0x36`,
+and 1 for any other. The draw gets the pair 1.0 and 0 for the value 0 and the pair 0.5 and 0.5 for every other². When the call `0x00722900` after the draw does not answer below 0, `0x007485F0` stores the value
+at `+0xA9C` and answers 0; else it returns that answer³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0074880B`-`0x0074886D` |
+| ² | `0x007489B0`-`0x007489CC` |
+| ³ | `0x00748B63`-`0x00748BB6` |
+
+</details>
+
+The blur itself is `0x00747960`¹, which gets the number of passes and of samples from `0x007472C0` and draws
+the passes along each pixel's movement. The last goes into the result, the others in turn into the work texture and
+the source texture itself, and each pass reads the one before and averages its samples, with a step between them that
+is longer than in the pass before by the factor of the sample count. The last pass has a sample count of its own and
+also weights the colour by the four floats `0x00747960` is given, here 1.0 each².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006F5F82` |
+| ² | `0x007482BC`-`0x00748526` |
+
+</details>
+
+`0x007472C0` starts from a sample count n in the texture utility's dword `+0x22254`, or 5 when that is 1 or below. It
+makes n odd when the dword `+0x22258` is 1 and even when that is 2. It then lowers n, by 2 in these two cases and else
+by 1, until a shader for that count exists or n is below 2¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00747737`-`0x00747803` |
+
+</details>
+
+The number of passes then comes from `0x006EA580`. L is `h * [+0xA48]` for the picture height h, or h itself when that
+float is 0 or below, and s is the step `+0xA54`. An s above 1 with `n * s` at least L becomes the larger of `L / n`
+and 1. With `q = L / s + 1` there is no pass for a q of 1.1 or below¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007476CF`-`0x0074772F`, `0x006EA5B4`-`0x006EA60B` |
+
+</details>
+
+For a larger q the number of passes p is `log(q) / log(n)`, at least 1, rounded up, and the last pass takes
+`q * n / n^p` samples, rounded up. That count is raised by one when it is even and `+0x22258` is 1, or odd and
+`+0x22258` is 2, and is at most n.
+
+When p is above the level of `0x006FE4C0`, and that is not negative, p becomes the level and the last pass takes n
+samples¹. The step between the samples of the first pass is `L / (n^(p - 1) * m - 1)`, m being
+the samples of the last pass; `0x007472C0` hands it on as a share of the length².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006EA611`-`0x006EA6BF` |
+| ² | `0x006EA6C1`-`0x006EA751`, `0x00747855`-`0x007478CB` |
+
+</details>
+
+With no pass to draw `0x00747960` copies the source into the result with `0x007422F0` and returns the answer of that. When
+the two are the same it draws nothing and answers 0, as it does after its passes¹. After the call `+0xD2D` is set to 1 again. `0x00747960` gets `+0xAA8` and the byte `+0xA90` only
+while `+0xD2D` was 0 and the mode asked for no map; else it gets a null and 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00747C4E`-`0x00747D05`, `0x0074859E`-`0x007485A0` |
+| ² | `0x006F5DB3`-`0x006F5E5D` |
 
 </details>
 
@@ -2723,7 +3179,7 @@ below `[+0x5A8] * 0.99`; `+0x75C` is kept at or below the far distance `+0x5A8`,
 It asks `0x007282F0` whether the near and far distances accept the motion-blur window `+0xA64`, `+0xA68` (only while the
 byte `+0xA39` is set and the type `+0xA3C` is 1 or 2) and the window `+0xC58`, `+0xC5C` (only while the byte `+0xC54`
 is set)¹. It keeps the answer of `0x006FD760` and answers what `0x006FC280(object, 0, 1)` answers,
-or, with a depth-of-field object `+0x118`, what the last call on that object below answers².
+always 0², or, with a depth-of-field object `+0x118`, what the last call on that object below answers³.
 
 <details>
 <summary>Where in the code</summary>
@@ -2731,14 +3187,70 @@ or, with a depth-of-field object `+0x118`, what the last call on that object bel
 | | Code |
 |---|---|
 | ¹ | `0x006FC84B`-`0x006FC8C2` |
-| ² | `0x006FC8C8`-`0x006FC8E5`, `0x006FCC40`, `0x006FCE18`, `0x006FD015` |
+| ² | `0x006FC350` |
+| ³ | `0x006FC8C8`-`0x006FC8E5`, `0x006FCC40`, `0x006FCE18`, `0x006FD015` |
 
 </details>
 
-The motion-blur type for the frame, `+0xD0C`, is set to -1, and to the type `+0xA3C` with a call of `0x006F8410` while
-`+0xA39` is set and the byte `+0x71E` is clear¹. A third window, `+0xB10`, `+0xB14`, counts
-while the byte `+0xAB0`, the dword `+0xAB4`, the pointer `+0xAB8` and the byte `+0xB18` are all set, one of the four
-floats from `+0xACC` is not 0 and `0x007282F0` accepts it².
+`0x006FC280(object, given, value)` does nothing without a depth-of-field object. With one, at `+0x118`, it stores a byte
+at `+0x1E4` of the depth-of-field object: the third argument, or the byte `+0x760` of its own object when the second
+argument is 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006FC295`-`0x006FC2B4` |
+
+</details>
+
+It then takes the format of the picture in slot `+0x4C8`, or the dword `+0x588` without one, that of the picture in
+slot `+0x4D0`, which it reads with no test for a missing one, and the depth-of-field object's dword `+0xE0`; a slot of
+-1 is the render buffer's current slot. It puts them in this order in a list of three codes and hands what `0x007141F0`
+answers for these three to `0x00779830`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006FC2BB`-`0x006FC34B` |
+
+</details>
+
+`0x00779830(object, value)` stores the value of `0x007141F0` at `+0x17C`, and for a value below 0 that of the object's own
+format `+0xE0`, where a format of 0 gives `0x18`. It sets the dword `+0x178` to 1 when `+0x17C` is not 0 or the byte
+`+0x1E4` is set, else to 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00779844`-`0x007798F1` |
+
+</details>
+
+`0x007141F0(codes, count)` answers the smallest value its format codes give, or 0 when none gives one; a code of 0 is
+passed over. After `0x00713820`, the codes `0x1C` to `0x20`, `0x31` to `0x34`, `0x3D` to `0x41`, `0x57` and `0x58`, the
+formats with 8 bits a channel, give 8, and `0x0B` to `0x0E`, `0x23` to `0x26` and `0x37` to `0x3B`, those with 16 bits
+a channel that are not floating-point, give 16. Any other code gives 24 when `0x00713D70` answers false for it and no
+value when it answers true¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007141F7`-`0x007142D8` |
+
+</details>
+
+The motion-blur type for the frame, `+0xD0C`, is set to -1, and to the type `+0xA3C` with a call of the camera
+comparison `0x006F8410`, whose five flags are not used here, while `+0xA39` is set and the byte `+0x71E` is clear¹. A third window, `+0xB10`, `+0xB14`, counts while the byte `+0xAB0`, the dword `+0xAB4`, the
+pointer `+0xAB8` and the byte `+0xB18` are all set, one of the four floats from `+0xACC` is not 0 and `0x007282F0`
+accepts it².
 
 <details>
 <summary>Where in the code</summary>
@@ -2767,9 +3279,9 @@ that was set starts at `+0x758` or later and ends at `+0x75C` or sooner².
 </details>
 
 With a depth-of-field object `+0x118`, `0x0077A1C0` gets the near and far distances, the float `+0x5B0`, the pair
-`+0x5B4`, the focus distance `+0x700`, the focal length `+0x704`, the f-number `+0x70C`, the entry of the table
-`0x02EA1528` for the lens mode `+0x708`, the floats `+0x710`, `+0x714`, `+0x720` and `+0x724`, and the range's start, or
-0 when no range was set¹.
+`+0x5B4`, the focus distance `+0x700`, the picture height of the lens `+0x704`, the f-number `+0x70C`, the entry of
+the table `0x02EA1528` for the lens mode `+0x708`, the floats `+0x710`, `+0x714`, `+0x720` and `+0x724`, and the range's
+start, or 0 when no range was set¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -2780,8 +3292,195 @@ With a depth-of-field object `+0x118`, `0x0077A1C0` gets the near and far distan
 
 </details>
 
-The vignette mode `+0x764` then picks one more call on the object: 2 `0x0077A380`, 3 `0x0077A3C0`, 4 `0x0077A640`¹. The byte `+0xCE4` takes the object's byte `+0x190`, and `+0xD04` is
-`0x0076BA40(object, [+0xA18], 1.0) * 0.5`². Without the object `+0xCE4` stays 0.
+`0x0077A1C0` keeps the near and far distances at `+0x194` and `+0x198` and the pair at `+0x1A4` and `+0x1A8`. The float
+after the distances is the tangent of half the view angle; at 0 or below it is that of 22.5 degrees. It is kept at
+`+0x1A0`, and the whole view angle, twice its arc tangent, at `+0x19C`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0077A1D9`-`0x0077A238`, `0x0077A29B`-`0x0077A30D` |
+
+</details>
+
+The focus distance is kept at `+0x1B4` and the picture height at `+0x1BC`¹, and both go to
+`0x00779BC0` with the view angle and the remaining arguments. The byte `+0x190` becomes 1 when that answers 0 and the
+angle is above 0 and below pi, else 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0077A315`-`0x0077A31D` |
+| ² | `0x0077A325`-`0x0077A351` |
+
+</details>
+
+`0x00779BC0` works out the lens. With the focus distance D, the picture height h and the view angle v the focal length
+is `D * h / 2 / (tan(v / 2) * D + h / 2)`, or `h / (2 * tan(v / 2))` for a D of 0 or below¹. It
+stores the focal length at `+0x1AC`, the f-number at `+0x1B8`, the aperture size at `+0x1B0`, the blur size of an
+endlessly far point, `A * f / (D - f)` with A the aperture size and f the focal length, at `+0x1C8` and that size over
+h at `+0x1E8`, both 0 when it answers 1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00779C5B`-`0x00779CDB` |
+| ² | `0x0077A0ED`-`0x0077A187` |
+
+</details>
+
+The lens mode says what the f-number argument p is. With f the focal length, `f0 = h / (2 * tan([+0x714] / 2))`, or 0
+for a `+0x714` of 0 or below, and g the float `+0x710`, mode 0 takes p as the f-number and mode 1 as the aperture
+size. Mode 2 takes `f^(1 - g) * p / f0 * f0^g` as the f-number, and mode 3 `f^g * p / f0 * f0^(1 - g)` as the aperture
+size. The other of the two is f over the one taken¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00779CD3`-`0x00779D05`, `0x00779DBC`-`0x00779EF4` |
+
+</details>
+
+In modes 1 and 3, when the distance d in `+0x720` is above 0 and the blur c in `+0x724` is not 0, p is instead
+`sign(d - D) * abs(c) * 2 * tan(v / 2) * (D - f) * (d - f) / (d - D)`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00779D21`-`0x00779DA5` |
+
+</details>
+
+`0x00779BC0` replaces the f-number N by what `0x0077F3D0(N, s)` gives, s being the float `+0x3C0`:
+`2^(floor(2 * log2(N) / s + 0.49999) * s / 2)`, or N itself for an s of 0 or below¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0077F3E1`-`0x0077F43A` |
+
+</details>
+
+While the byte `+0x3C4` is set `0x00779BC0` raises N to at least the limit that `0x00779980` answers, taken as 0 when
+negative; the aperture size follows. That limit is the smallest f-number the lens has at the focal length of the view
+angle `+0x19C`, worked out from up to three pairs kept from `+0x3CC` to `+0x3E4`, each an f-number and the focal
+length it holds for, or the view angle while the byte `+0x3D4` is 0.
+
+With f the focal length now and f1, f2 the ones of the pairs, each worked out as f is from its view angle where that
+is what is kept, the limit with only the first pair (N1, f1) set is `N1 * (f / f1)^(1 - e)`, e being the float
+`+0x3C8`. With more pairs it is `N1 * (f / f1)^(log(N2 / N1) / log(f2 / f1))` for the first two, or the same with the
+second and third pair when N3 is above 0 and N2 is not above the view angle `+0x19C`. With two pairs and `+0x3D4` set,
+the first length is still converted as if it were a view angle¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007799FC`-`0x00779B92` |
+
+</details>
+
+The limit is 0 when the first f-number `+0x3CC` is 0 or below, and `+0x3CC` itself when the length after it is¹. When D and h are above 0 but the f-number or the aperture size is not,
+the f-number becomes 1e20 and the aperture size f over that².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0077999F`-`0x007799DB`, `0x00779B12`-`0x00779B92` |
+| ² | `0x00779E6A`-`0x00779EF4`, `0x00779F2A`-`0x00779F72` |
+
+</details>
+
+When the first f-number and the length after it are both above 0, `0x00779980` answers -1 for a view angle or a float
+`+0x1B4` or `+0x1BC` of 0 or below¹. The set-up `0x00779150` leaves the f-numbers at
+0 and e at 0.75², so the limit is 0 until a first f-number above 0 is stored.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007799DC`-`0x007799F1`, `0x00779B93` |
+| ² | `0x007792D8`-`0x007792F4` |
+
+</details>
+
+`0x007087D0(object, N1, e, angle)` stores a first pair and sets the other two to 0¹;
+`CPostEffect::Initialize` calls it with an N1 of 0². `0x00708770` stores N1 with an e of 1.0, and
+`0x00708830` and `0x007088B0` store three pairs, with lengths and with view angles³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007087E5`-`0x0070880B` |
+| ² | `0x00704D38`-`0x00704D4F` |
+| ³ | `0x00708785`-`0x007087AC`, `0x00708843`-`0x0070888C`, `0x007088C3`-`0x0070890C` |
+
+</details>
+
+The limit goes to `+0x3F4`. `+0x1C4` takes the stepped p in mode 2, or the f-number before the 1e20 case in the other
+modes and when that p is not above 0, and is raised to the limit while `+0x3C4` is set¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00779C10`-`0x00779C60`, `0x00779DB3`-`0x00779DBA`, `0x00779E16`-`0x00779E34`, `0x00779EF9`-`0x00779F28` |
+
+</details>
+
+The four floats at `+0x1EC` are the scale and the offset for storing a blur and the pair that undoes them; they are
+1.0, 0, 1.0 and 0 while the dword `+0x178` is not 1 or when `0x00779BC0` answers 1¹. In every other case the scale s for a `+0x17C` above 0 is `c / (max(m, n) + c)`, held between
+0.0001 and 0.5, and the offset is `1 - s`. Here c is the size at `+0x1E8`, and n is the blur size over h at the
+range's start, used only when that start is above 0 and nearer than D.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00779F79`-`0x00779FBE`, `0x0077A0C2`-`0x0077A198` |
+
+</details>
+
+The limit m is 0.2 for a `+0x17C` up to 8, 0.4 up to 10 and 1.0 above¹. For a `+0x17C` of 0 or
+below s is `64000 * z / D` and the offset is -s, z being the near distance `+0x194`, or the range's start when that is
+above 0 and not above it; for a z of 0 or below s is 1.0². The pair that undoes them is `1 / s`
+and `-offset / s`. `0x00779BC0` answers 1 when the focus distance or the picture height is not above 0, else 0³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00779FC4`-`0x0077A065` |
+| ² | `0x0077A067`-`0x0077A0BE` |
+| ³ | `0x00779F58`-`0x00779F77`, `0x0077A19B`-`0x0077A1AB` |
+
+</details>
+
+`0x006FC760` then picks one more call on the depth-of-field object by its own vignette mode `+0x764`: 2 `0x0077A380`, 3
+`0x0077A3C0`, 4 `0x0077A640`¹. `0x0077A380` stores its two floats, a size and a distance, at `+0x1D0`
+and `+0x1D4` and 0 in the dword `+0x1CC`. With that 0 the depth-of-field draws hand the two to `0x0076BA90`, which works
+out from them and the lens the largest blur radius and the radius at that distance². In `0x0077A380` a first float below 0 changes nothing and gives `0x80070057`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -2789,6 +3488,63 @@ The vignette mode `+0x764` then picks one more call on the object: 2 `0x0077A380
 | | Code |
 |---|---|
 | ¹ | `0x006FCC47`-`0x006FCE13` |
+| ² | `0x00771EE5`-`0x00771F2F`, `0x00772E24`-`0x00772E62` |
+| ³ | `0x0077A380`-`0x0077A3A0` |
+
+</details>
+
+`0x0077A3C0(object, size, blur, angle)` works out the same two floats, the distance being the one that gives the wanted
+blur, and also puts 0 in `+0x1CC`. A size of 0 stores 0 in both¹, a blur of 0 counts as `2^-24`², and the answer is 0. When the first float comes out below 0 it changes nothing and gives
+`0x80070057`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0077A3DA`-`0x0077A3F7` |
+| ² | `0x0077A3FC`-`0x0077A430` |
+| ³ | `0x0077A5DA`-`0x0077A5E5` |
+
+</details>
+
+In `0x0077A3C0` F is the focal length `+0x1AC`, A the aperture size `+0x1B0`, D the focus distance `+0x1B4`, N the
+f-number `+0x1B8`, h the picture height `+0x1BC` and T the tangent `+0x1A0`. With e the value `F * A` for a blur below
+0 and `A / 2` for one above, x is the size, without its sign, of
+`tan(angle / 2) / T * (D - F) / (D * N) * h * blur / 2 / e`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0077A439`-`0x0077A596` |
+
+</details>
+
+The factor k is `1 / (x * F)` for a blur below 0 and `2 / (x + 1)` for one above. The size `+0x1D0` becomes
+`k * h * size * (D - F) / (2 * D)`, and the distance `+0x1D4` `k * F / 2` for a blur below 0 and `-k * F / 2` for one
+above¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0077A4BE`-`0x0077A4E4`, `0x0077A59A`-`0x0077A5FD` |
+
+</details>
+
+`0x0077A640` stores its two floats at `+0x1D8` and `+0x1DC` and 1 in `+0x1CC`¹. The byte `+0xCE4`
+takes the object's byte `+0x190`, and `+0xD04` is `0x0076BA40(object, [+0xA18], 1.0) * 0.5`².
+Without the object `+0xCE4` stays 0.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0077A640`-`0x0077A652` |
 | ² | `0x006FCE1F`-`0x006FCE4C` |
 
 </details>
@@ -3442,7 +4198,7 @@ The loops that write the buffers through a pointer:
 | Buffer | Function | Loop stores |
 |---|---|---|
 | A | `0x00735240`, `0x00735530`, `0x00735720`, `0x00735B70`, `0x007364D0`, `0x00737740`, `0x00737A30`, `0x00737D70` | copy the pass's vectors from its argument, then zero the rest of the count (`0x007353B8`, `0x00735400`, `0x00735440`; `0x00735608`, `0x00735640`; `0x00735A18`, `0x00735A63`, `0x00735AB0`; `0x00735CD9`, `0x00735D20`, `0x00735D60`; `0x007365D8`, `0x00736610`; `0x00737820`, `0x00737848`, `0x00737877`; `0x00737B90`, `0x00737BB9`, `0x00737BE7`; `0x00737F4C`, `0x00737F83`, `0x00737FC0`) |
-| A | `0x0073AC70`, `0x0073B5A0` | fill *n* taps with 1/*n*, then add them into tap *n* (`0x0073ADD0`-`0x0073AF73`; `0x0073B679`-`0x0073B752`) |
+| A | `0x0073AC70`, `0x0073B5A0` | copy the caller's weights into *n* taps, or 1/*n* when none are given, then add them into tap *n* (`0x0073ADD0`-`0x0073AF73`; `0x0073B670`-`0x0073B752`) |
 | A | `0x00735E40` | packs its floats, zero-filled (`0x00736343`, `0x00736365`) |
 | A | `0x00774260` | `0x00774A6C`-`0x00774AC4` |
 | B | `0x00735E40` | copies up to 8 vectors and zeroes the rest (`0x00735FE8`, `0x00736017`), then the later vectors less the first, filled up with minus the first (`0x007360CE`-`0x007362E7`) |
@@ -3925,23 +4681,47 @@ handles at `+0x1AD48`, `+0x1AD68` and `+0x1AD88`¹, one of 4 from `+0x220E4` for
 </details>
 
 The bokeh techniques are built from 40 base names, `tech_BokehBlur_S` to
-`tech_BokehBlurCenterAlpha_RadEclipseSeparateXY_S`, held as 40 string objects¹, and
-the five tap counts 7, 19, 37, 61 and 91 (`0x00DA5ED0` and the dword `0x5B`; `0x0072B77F`-`0x0072B78F`). These are the
-counts `0x006EF480` returns for 1 to 5 rings. The 800 bytes from `+0x1A9C0` are first set to 0 with `memset`².
+`tech_BokehBlurCenterAlpha_RadEclipseSeparateXY_S`, held as 40 string objects¹, each made by
+`0x007157A0`, and the five tap counts 7, 19, 37, 61 and 91 (`0x00DA5ED0` and the dword `0x5B`; `0x0072B77F`-`0x0072B78F`).
+These are the counts `0x006EF480` returns for 1 to 5 rings.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x007157A0`, `0x0072B7A5`-`0x0072BA81` |
-| ² | `0x0072B3EA`-`0x0072B3F9` |
+| ¹ | `0x0072B7A5`-`0x0072BA81` |
 
 </details>
 
-Each of the five passes turns its count into decimal text¹, and for each base name appends
-that text², copies the result into one work string³, looks it up through slot `+0x60` and
-stores the handle⁴. The passes for 61 and 91 taps skip the last eight base names,
+`0x007157A0(string, text)` stores the text's length n at `+0x00`, the size of a new block at `+0x04` and at `+0x08` a
+pointer to that block, which gets a copy of the text. The size is `0x40` for an n below `0x20`, `0x80` for one below
+`0x40` and else `2 * n + 0x11`, or `n + 0x400001` when `2 * n + 2` is above `0x400000`, with its low four bits
+cleared. For a null or empty text it stores 0, 0 and the address of a shared empty text¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007157B7`-`0x00715889` |
+
+</details>
+
+The 800 bytes from `+0x1A9C0` are first set to 0 with `memset`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0072B3EA`-`0x0072B3F9` |
+
+</details>
+
+Each of the five passes turns its count into decimal text¹, and for each base name makes a new
+string of the name and that text², copies it into one work string³, looks it up through slot
+`+0x60` and stores the handle⁴. The passes for 61 and 91 taps skip the last eight base names,
 `tech_BokehBlurCenterAlpha_*`⁵, so the loop fills 184 of the 200 dwords from `+0x1A9C0` to
 `+0x1ACDC`. A skipped name, or one the effect lacks, leaves 0.
 
@@ -4040,20 +4820,39 @@ and f the float `0x3F7FF972` at `0x00D22C34`³.
 
 </details>
 
-With the byte argument clear each tap is the pair put through that matrix¹ in floats 0 and 1, and
-`pair * -0.5 + 0.5` in floats 2 and 3².
+`0x0077DC80` answers 0 while the byte `+0x139` is clear. With q the quotient `[+0x3F4] / [+0x1C4]` held between 0 and 1,
+and 0 for a `+0x3F4` of 0 or below, it answers the float `+0x3FC` when the dword `+0x3F8` is 1 or q is 0. Otherwise it
+takes `v = q ^ -(10 ^ (1 - 2 * [+0x3FC]))` and the table of floats t that `+0x3A8` points at, a first float and as
+many more as the dword `+0x300` says.
+
+With i the first place whose next float is above v, it answers `1 - (i + (v - t[i]) / (t[i + 1] - t[i])) / count`,
+held between 0 and 1, the count being that dword; it answers 0 when no float after the first is above v¹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x006E16C0` |
+| ¹ | `0x0077DC86`-`0x0077DDAF` |
+
+</details>
+
+With the byte argument of `0x00777590` clear each tap is the pair put through its `4x4` matrix in floats 0 and 1, and
+`pair * -0.5 + 0.5` in floats 2 and 3. For the pair x, y and the matrix's 16 floats m `0x006E16C0` answers
+`x * m[0] + y * m[4] + m[12]` and `x * m[1] + y * m[5] + m[13]`¹. It works out both halves of
+the tap².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006E16C0`-`0x006E1703` |
 | ² | `0x00777B63`-`0x00777D0A` |
 
 </details>
 
-With it set, each tap reads the 24-byte record `0x0077F930` returns for that index, calls `0x00727F90` with
+With the byte argument set, each tap reads the 24-byte record `0x0077F930` returns for that index, calls `0x00727F90` with
 `-pair * 0.5 + 0.5` and the pair 1/128, 1/128, and keeps the first float v of its answer within 0 to 1¹. The pair then gets the factor `length / (1 - v) / r`, r being the record's float `+0x14`, or
 1.0 when the length is 0, and is put through the matrix into floats 0 and 1; float 2 is the pair's length and float 3
 is `1 - length`².
@@ -4151,8 +4950,65 @@ allocates the definition object `0x02EA3D50`:
 
 </details>
 
-The destructor `0x007693B0` frees both tables and the object¹. `0x00707670` copies a glare type
-by index, but the thunk `0x006DBA00`, which jumps to it, is referenced by no instruction or table.
+`0x0075FC50(record, row)` hands the row's fields to `0x0075F6A0`, which fills one glare record¹.
+`0x0075F6A0` frees the point table `+0x68` the record had and zeroes `+0x48` to `+0x6F`. It stores the name at `+0x00`,
+the dword 4 at `+0x14` and 1.0 at `+0x1C`, and the row's `+0x08`, `+0x0C`, `+0x10`, `+0x14`, `+0x18`, `+0x20`,
+`+0x28`, `+0x2C` and `+0x30` at the record's `+0x08`, `+0x0C`, `+0x18`, `+0x20`, `+0x28`, `+0x2C`, `+0x38`, `+0x3C`
+and `+0x40`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0075FC54`-`0x0075FCC0` |
+| ² | `0x0075F6B4`-`0x0075F7E3` |
+
+</details>
+
+The record's byte `+0x24` is 1 when `+0x20` is at least 0.05¹. The row's float w at `+0x24`
+gives three fields. The record's `+0x10` is `0.8 * |w|`, or 0.4 for a w between -1 and 0. The byte `+0x34` is 1 when
+`|w|` is 1 or more, and `+0x30` is then `0.36 * w`, else w².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0075F6EE`, `0x0075F750` |
+| ² | `0x0075F74D`-`0x0075F7B2`, `0x0075F7DE` |
+
+</details>
+
+The row's dword `+0x1C` is the number of a star-line type, whose `0x28`-byte record `0x0075EFE0(target, source)` copies
+to `+0x48`; for -1 those fields stay 0. When target and source are the same record `0x0075EFE0` does nothing. Otherwise
+it frees the target's own point table `+0x20`, zeroes the target and copies the source's first `0x20` bytes¹. It then copies the points, 12 bytes each and as many as the dword `+0x08` says, into a new
+table when the type's `+0x20` points at one.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0075EFF0`-`0x0075F03C` |
+
+</details>
+
+The types `0x0075F160` builds have none, so `+0x68` stays null¹. `0x0075F6A0` always
+answers 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0075F040`-`0x0075F0C9`, `0x0075F26A` |
+| ² | `0x0075F7E8`-`0x0075F80A`, `0x0075F032`-`0x0075F0C9` |
+
+</details>
+
+The destructor `0x007693B0` frees the glare table, the star-line table and the definition object¹. `0x00707670` copies a glare type by index, but the thunk `0x006DBA00`, which jumps to it, is referenced by no
+instruction or table.
 
 <details>
 <summary>Where in the code</summary>

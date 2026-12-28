@@ -386,7 +386,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00255120`](clan-primer-entries.md) | is called by | [`0x003160C0`](../Steam-And-Achievements/achievements.md) (on achievements) |
+| [`0x00255120`](../Steam-And-Achievements/achievements.md) (on achievements) | is called by | [`0x003160C0`](../Steam-And-Achievements/achievements.md) (on achievements) |
 | [`0x00265270`](clan-primer-entries.md) Field data: get variable0 | is called by | [`0x003154B0`](clan-primer-entries.md)<br>[`0x003161A0`](../Steam-And-Achievements/achievements.md) (on achievements) |
 | [`0x00315420`](clan-primer-entries.md) | is called by | [`0x003154B0`](clan-primer-entries.md)<br>[`0x00315E90`](../Steam-And-Achievements/achievements.md) (on achievements)<br>[`0x003161A0`](../Steam-And-Achievements/achievements.md) (on achievements) |
 | [`0x003154B0`](clan-primer-entries.md) | calls | [`0x00315420`](clan-primer-entries.md) |
@@ -476,7 +476,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00255120`](clan-primer-entries.md) | is called by | [`0x00576A50`](../Game-Files-And-Data-Tables/handbook-files.md) (on handbook files) |
+| [`0x00255120`](../Steam-And-Achievements/achievements.md) (on achievements) | is called by | [`0x00576A50`](../Game-Files-And-Data-Tables/handbook-files.md) (on handbook files) |
 | [`0x00265270`](clan-primer-entries.md) Field data: get variable0 | is called by | [`0x001EDCD0`](../Graphics/model-oscillators-and-pose-sequencer.md) M1126 (on model oscillators and pose sequencer)<br>[`0x003145E0`](../World-Areas-And-Travel/zone-changes-and-mapjump.md) World transition: stage field transition (on zone changes and mapjump)<br>[`0x003EAA70`](../Sound-And-Music/sound-banks.md) (on sound banks) |
 | [`0x002F9920`](clan-primer-entries.md) | is called by | [`0x003C0450`](../Game-Files-And-Data-Tables/menu-map-files.md) (on menu map files)<br>[`0x00576A50`](../Game-Files-And-Data-Tables/handbook-files.md) (on handbook files) |
 | [`0x00307030`](../Enemy-Spawning/enemy-respawning.md) (on enemy respawning) | is called by | [`0x00234590`](../Battle-Actions/quickenings-and-summons.md) Battle system: run field frame orchestrator (on quickenings and summons) |

@@ -6,9 +6,9 @@ address	size	role	evidence
 0x00217610	383	leaf vector/matrix math over a record (fields +0x4..+0x38); no calls	call-signature
 0x0036DD90	11	VU0-bank flag helper: sets bit `0x80` of the dword 0x022D9470 (or at 0x0036DD90), one of the three helpers 0x0036DD80, 0x0036DD90 and 0x0036DDA0	full body (11 B)
 0x0036DDA0	8	VU0-bank flag helper: sets bit `0x40` of the dword 0x022D9470 (or at 0x0036DDA0), one of the three helpers 0x0036DD80, 0x0036DD90 and 0x0036DDA0	full body (8 B)
-0x00380260	420	transform-math helper; two 0x00861F14 calls, fields +0x4..+0x58	call-signature
-0x00380410	575	transform-math helper; calls 0x00861F0E/0x00861F56 family, fields to +0xE0	call-signature
-0x00380650	427	pure math leaf (no calls), fields +0x4..+0x3C	call-signature
+0x00380260	420	turns the rotation part of a 4x4 matrix into a quaternion x, y, z, w	call-signature
+0x00380410	575	mixes two quaternions along the arc by a weight and writes the result over the first; the first stays as it is when their angle's sine is 0 or the absolute dot product is above 1	call-signature
+0x00380650	427	turns a quaternion x, y, z, w into a 4x4 matrix	call-signature
 0x0040AAD0	286	parameter-block setup: 0x0040B3B0 + 0x003D8E50 perturbation pairs + 0x0046D160/0x0046D200 + 0x00202B90 + 0x0040B430	call-signature
 0x0040ACF0	1153	per-frame oscillator driver — bank stores, two phase accumulators, per-entry mode dispatch	body read in full (1153 B)
 0x0040B3B0	118	small record helper, fields +0x4..+0x18, no calls	call-signature

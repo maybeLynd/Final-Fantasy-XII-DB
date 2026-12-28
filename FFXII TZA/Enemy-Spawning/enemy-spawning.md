@@ -944,10 +944,11 @@ Then:
   navigation position (unit `+0xE0`) is within `(+0x4C)^2` of it (`comiss`/`jbe`);
 - any other mode: 0.
 
-Retiring sets the record's flag bit `0x1`¹, tears the unit down with `0x00300E40(unit, 1)`,
-the one call that keeps the record's transient state, and unregisters the member from its group
-with `0x00306E60(unit, 0)`. A NaN distance retires in both modes; a party with no counted focus slot
-never retires a mode-1 unit. A retirement returns 1²; every other path returns 0.
+Retiring sets the record's flag bit `0x1`¹, tears the unit down with `0x00300E40(unit, 1)`, the one call
+that keeps the record's transient state, and calls `0x00306E60(unit, 0)`, which would take the member out of its group
+but does nothing here, because the teardown has already cleared the unit's stats pointer ([Enemy
+respawning](enemy-respawning.md)). A NaN distance retires in both modes; a party with no counted focus slot never
+retires a mode-1 unit. A retirement returns 1²; every other path returns 0.
 
 <details>
 <summary>Where in the code</summary>

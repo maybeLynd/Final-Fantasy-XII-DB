@@ -1918,18 +1918,35 @@ handle and unlinks it.
 
 </details>
 
-On the character's render record (`[0x022C6F28] + id x 0x740`, when its `+0x284` is not 0) that sets the colour
-`+0x220`-`+0x22C` to 1.0 for bit `0x2` without `0x8`, clears `+0x4A0` bit `0x2` for bit `0x10` without `0x20`, and
-calls `0x00428AF0(record, 0, 1, 0x60)` for bit `0x100`, `0x003E5E50(record, 0)` for bit `0x200` and `0x00428CD0(record, 0)`
-for bit `0x400`¹. The free of `+0x23C` follows².
+On the character's render record (`[0x022C6F28] + id x 0x740`, when the id is not -1 and the record's `+0x284` is not 0)
+`0x00465510` sets the colour `+0x220`-`+0x22C` to 1.0 for bit `0x2` without `0x8`, clears `+0x4A0` bit `0x2` for bit
+`0x10` without `0x20`, and makes three calls.
+
+For bit `0x100`, `0x00428AF0(record, 0, 1, 0x60)` changes three values in the record's `+0x304`: bit `0x20000` is
+cleared, bit `0x40000` is set and the bits `0x7F80000` take `0x60`. It also sets bit `0x4000000` of the record's
+`+0x294`, on which `0x004295E0` copies the three values to the model instances of the record and of those attached under
+it¹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00465510`-`0x00465672` |
-| ² | `0x004654D3`-`0x004654DE` |
+| ¹ | `0x00428B17`, `0x004295FC`-`0x00429739` |
+
+</details>
+
+For bit `0x200`, `0x003E5E50(record, 0)` clears bit `0x1` of `+0xC0`. For bit `0x400`, `0x00428CD0(record, 0)` ([Character
+status visuals](character-status-visuals.md)) puts the record and those attached under it back in mode 0. The tests
+are at `0x00465510`-`0x00465672`, the two setters at `0x00428AF0`-`0x00428B17` and `0x003E5E50`-`0x003E5E5A`. The free of `+0x23C`
+follows¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004654D3`-`0x004654DE` |
 
 </details>
 

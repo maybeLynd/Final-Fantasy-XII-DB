@@ -790,8 +790,9 @@ uses the full distance to the look point and the root the horizontal one³.
 
 `0x0032BCC0(camera, out)` places the eye at full distance with no lift and stores the lift `0x0032BB00` gives for it at
 `+0x128`¹. It tests the eye placed with that lift and the distance scale `+0x120` with the wall
-contact `0x00232490`, after which `0x0032BCC0` sets bit `0x20000` on a contact, and the full-distance eye with a ray²; a contact, or a ray shorter than 0.27, widens the polygon mask of the sweep that follows from 4 to
-`0xFFFF`³.
+contact `0x00232490`, after which `0x0032BCC0` sets bit `0x20000` on a contact, and the full-distance eye with a sphere of
+radius 0.27 (`0x00231690` with the axes `0x01EED3E0`); a wall contact, or a sphere contact with a depth above 0 and below
+0.27, widens the polygon mask of the sweep that follows from 4 to `0xFFFF`².
 
 <details>
 <summary>Where in the code</summary>
@@ -799,8 +800,7 @@ contact `0x00232490`, after which `0x0032BCC0` sets bit `0x20000` on a contact, 
 | | Code |
 |---|---|
 | ¹ | `0x0032BD08`-`0x0032BD2D` |
-| ² | `0x00231690` |
-| ³ | `0x0032BD38`-`0x0032BDCA` |
+| ² | `0x0032BD38`-`0x0032BDCA` |
 
 </details>
 
@@ -975,10 +975,22 @@ into `0x02B4E4A0` and raises `0x02B4E4A5`. `0x0032B900` then fetches the point o
 | 1 | the point `0x00290A90` returns from the UI manager `[0x0209BE80]`; |   |
 | 2 | otherwise the actor's position; with no actor the point keeps its last value. Either way only x, y and z of `+0x350` are written. | `0x003588B0`, `0x002E7F70`<br>`0x0032D289`<br>`0x0032D298`-`0x0032D2BA` |
 
-`0x0032CA70` frames it when the pitch from the point to the leader's look point is at most 80° (1.396). The
-eye goes 3.0 out from the leader on the line away from the point, turned by 0.25 rad, and passes the same
-wall, ray and sweep tests; the look point is the point of interest. When it declines, bit `0x80000` stops
-further tries until the cursor closes¹. A sweep hit moves the framing eye `+0x300` to the hit point²; the framing look `+0x310` gets the point of interest and `0x0032CA70` returns 1, or 0 when it declines³.
+`0x0032CA70` frames it when the pitch from the point to the leader's look point is at most 80° (1.396). The eye goes
+3.0 out from the leader on the line away from the point, turned by 0.25 rad, and passes the same wall, sphere and
+sweep tests¹; the look point is the point of interest.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032CB78`, `0x0032CBB4`, `0x0032CC10` |
+
+</details>
+
+When it declines, bit `0x80000` stops further tries until the cursor closes¹. A sweep hit moves the
+framing eye `+0x300` to the hit point²; the framing look `+0x310` gets the point of interest and
+`0x0032CA70` returns 1, or 0 when it declines³.
 
 <details>
 <summary>Where in the code</summary>

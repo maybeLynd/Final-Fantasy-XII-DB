@@ -709,6 +709,35 @@ ends by giving `0x00808B90` a clean-up function: `0x008B6900`, `0x008B68F0`, `0x
 
 </details>
 
+`0x006C0C90` returns the type record `0x02E59EC0`, named `PShadowCasterType`. It builds the record on the first call,
+under the guard `0x02E59F20`, with `0x006B6820`, as a [named semantic
+descriptor](../PhyreEngine/phyre-reflection.md) with the size `0x20` and the alignment 8. It then stores
+the vtable `0x00D83B88` over the one of `0x006B6820` and files the clean-up `0x008B68A0`, which takes the record out of the
+list of named semantic descriptors at exit¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006C0C9F`-`0x006C0D3B`, `0x006B68A0`-`0x006B68CD` |
+
+</details>
+
+The record holds two functions: `0x006C2410` finds a caster type by its name in the list at `0x02E59BB8` and answers 0, or
+`0x13` with a null pointer when the name is null or no entry has it¹, and `0x00876870` gives the
+name of a caster type and its size with the closing 0 byte².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006C2417`-`0x006C246E` |
+| ² | `0x00876870`-`0x00876891` |
+
+</details>
+
 ### The two shadow pools
 
 A render record holds up to two shadow entries, chosen by its shadow kind (record `+0xC0` bits under mask `0x18`).

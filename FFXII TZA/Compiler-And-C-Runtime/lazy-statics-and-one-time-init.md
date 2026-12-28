@@ -624,9 +624,21 @@ The first such call also builds the matrix at `0x02EA16C0` with `0x006E2660`¹. 
 
 </details>
 
-While the seventh argument is 0 each channel is then held between 0 and 1, and a channel above 0 is raised to the
-power `0x3EE8BA2F`¹, about 0.4545, with `powf`². The output is the three channels
-and, as the fourth dword, the dword the fifth argument points to³.
+`0x006E2660` stores the fixed `4x4` matrix that turns XYZ colours into linear red, green and blue; its first float is
+3.2405¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006E2662`-`0x006E26AF` |
+
+</details>
+
+While the seventh argument of `0x007125B0` is 0 each channel is then held between 0 and 1, and a channel above 0 is
+raised to the power `0x3EE8BA2F`¹, about 0.4545, with `powf`². The output is the
+three channels and, as the fourth dword, the dword the fifth argument points to³.
 
 <details>
 <summary>Where in the code</summary>

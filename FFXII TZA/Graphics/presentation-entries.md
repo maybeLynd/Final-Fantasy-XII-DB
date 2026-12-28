@@ -340,9 +340,10 @@ runs `0x0041C410` once. It then goes to the frame in one of two ways²:
 
 - When a playing track in the table form has a channel whose first dword has bit `0x80000000`, it jumps there with
   `0x0041C850`.
-- Otherwise it plays up to the frame: it runs `0x003B5C00` and `0x003AFB30` on the effect handles `+0x35C` and `+0x360`
-  and `0x0041C410`, and adds the current motion's speed `+0x20` divided by its word `+0x1A`, until the frame is reached
-  or the motion ends (`+0x2C8` bit `0x1000`).
+- Otherwise it plays up to the frame: it runs `0x003B5C00` and `0x003AFB30` on the handles `+0x35C` and `+0x360`, which
+  move the running changes of the entry's [shadow slots](character-lighting-and-shadows.md) one step, and `0x0041C410`,
+  and adds the current motion's speed `+0x20` divided by its word `+0x1A`, until the frame is reached or the motion
+  ends (`+0x2C8` bit `0x1000`).
 
 At the end it sets `+0x24` to 0 and gives back the speed and the bits `0x8` and `0x10` of `+0x0C`¹. A motion that ended on the way loses bit `0x8`.
 

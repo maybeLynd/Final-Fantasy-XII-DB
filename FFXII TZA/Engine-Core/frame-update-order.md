@@ -1596,7 +1596,7 @@ For any other n `0x0031B4F0(n)` answers 0¹.
 | `0x200` | `0x00300FC0` when `0x00237260()` (request `0x18`); the `0x18` latch | the latch; `0x002342F0` | every active low-type party member is down |
 | `0x400` | `0x00300FC0` when `0x002372E0()` (request `0x0B`) | `0x002342F0` | the whole roster is down |
 | `0x800` | `0x00300FC0` when `0x002373C0()`; the orchestrator's bit `0x800` test | the orchestrator; `0x002342F0` | the summoner of `0x003137F0()` is out of play |
-| `0x1000` | `0x00238B00(1)`, from `0x002678C0` | `0x00238B00(0)`, from `0x0025D580`, `0x002628B0` and `0x0026C8C0`; `0x002342F0` | brackets a definition load or unload |
+| `0x1000` | `0x00238B00(1)`, from `0x002678C0` | `0x00238B00(0)`, from `0x0025D580`, `0x002628B0` and `0x0026C8C0`; `0x002342F0` | the map-jump lock is on: `0x002678C0` sets it with stop request 19, and `0x0025D580` (`clearmapjumpstatus`) clears it with that request; `0x0030B770` and `0x0046AB10` test it together with `0x80` and `0x2000` (`0x0030B78C`, `0x0046AB42`) |
 | `0x2000` | `0x00238B20(1)`, from `0x0025B740` only | the orchestrator at the top of every step; `0x002342F0` (no caller passes 0 to `0x00238B20`) | |
 | `0x800000` | the verb `btlAtelSetDebugRotControlMode` (`0x0050F2E0`) | the same verb with 0 | a script mode flag |
 | `0x4000000` | the verb `btlSetViewCheckMode` (`0x0050F170`) | the same verb with 0 | a script mode flag |

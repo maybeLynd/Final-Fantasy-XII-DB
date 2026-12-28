@@ -57,16 +57,17 @@ runs `0x0039AF70(object)` and `0x00398F90(out, out)`².
 
 </details>
 
-For value 3 with that bit `0x1` and a non-zero `a3 + 0x48` it runs `0x002F1EC0(out, state + 0x30)`¹. Otherwise `0x003A56F0` gets `sub`, the signed byte `+0x13B` of `[a3 + 8]`, the dword
-`a3 + 0x44`, `state` and a stack vector²; the vector is kept in `state + 0x30` and added to
-`out`³. Any other value changes nothing, and every path stores 1.0 in `out + 0xC`⁴.
+For value 3 with that bit `0x1` and a non-zero `a3 + 0x48` it runs `0x002F1EC0(out, state + 0x30)`, which adds the
+second vector's four floats to the first¹. Otherwise `0x003A56F0` gets
+`sub`, the signed byte `+0x13B` of `[a3 + 8]`, the dword `a3 + 0x44`, `state` and a stack vector²; the vector is kept in `state + 0x30` and added to `out`³. Any other
+value changes nothing, and every path stores 1.0 in `out + 0xC`⁴.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002F33AD`-`0x002F33C4` |
+| ¹ | `0x002F33AD`-`0x002F33C4`, `0x002F1EC0`-`0x002F1F35` |
 | ² | `0x002F33CE`-`0x002F33EA` |
 | ³ | `0x002F33EF`-`0x002F346A` |
 | ⁴ | `0x002F354C` |
