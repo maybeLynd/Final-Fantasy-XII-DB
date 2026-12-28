@@ -1121,7 +1121,7 @@ last measured brightness, to -1.0, so that no new measurement starts until `0x00
 With its third argument, the flag, set it runs `0x00731E80`, a jump to `0x00731DB0`, which puts the drawing state of the
 device object `[utility + 0x28]` back¹: it calls that object's slots `+0x130`, `+0x138` with -1
 and `+0x148` with 0, which set its dword `+0xA04`, the number of the draw state in use, and the twenty dwords from
-`+0xA1C` to -1 and its default draw state `+0xA08` to 0².
+`+0xA1C` to -1 and the draw state chosen last, `+0xA08`, to 0².
 
 <details>
 <summary>Where in the code</summary>
@@ -1244,8 +1244,242 @@ object it calls the object's slot `+0x40`, draws the texture with `0x00738700` a
 
 </details>
 
-`0x00738700(utility, flag, texture, weights)` gets the flag 0 here, for which the draw uses the technique handle
-`+0x22130`, `tech_AnalyzeIntensityTest`. It takes the sum of a pixel's four channels, each with its weight from
+`0x00738700(utility, flag, texture, weights, options)` uses the technique handle `+0x22130`,
+`tech_AnalyzeIntensityTest`, for the flag 0, and `+0x2212C`, `tech_AnalyzeIntensity`, for any other¹. It hands the dword `options` on to the draw `0x007330B0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00738718`-`0x00738731` |
+| ² | `0x007387BC`-`0x00738800` |
+
+</details>
+
+In that draw a clear bit `0x20000` of `options` puts the effect's begin and end calls around it, the begin call with
+the low 16 bits¹. With the bit `0x10000` clear the shape has three
+corners in place of four: one triangle of twice the width and height, which covers the rectangle².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0073312E`-`0x00733158`, `0x00733407`-`0x00733426` |
+| ² | `0x0072FCE7`-`0x0072FDC1` |
+
+</details>
+
+A clear bit `0x40000` of `options` first puts the draw state chosen last, the device's dword `+0xA08`, in use, by the
+device's slot `+0x140` with -1 and 1¹. That is `0x00725340(device, number, skip)`, where -1
+stands for `+0xA08`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00733104`-`0x00733128` |
+
+</details>
+
+`0x00725340` sets the blend state (`OMSetBlendState`) when the low five bits of the number differ from those of the
+number in use, `+0xA04`: the low three pick the blending, the bits `0x18` the channels written. It sets the rasterizer
+state (`RSSetState`) when the bit `0x20`, the scissor test, differs. With -1 at `+0xA04`, which the slot `+0x130` puts
+there, it sets both¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0072534C`-`0x0072547E`, `0x00723CDA`-`0x00723F23` |
+
+</details>
+
+`0x00725340` refuses a number above `0x3F` with `0x80070057` and stores nothing. Any other number it stores at `+0xA08`
+as the one chosen last. With `skip` not 0 and the number already at `+0xA04` it sets nothing and answers 1. Else it
+sets the states that the rule above names, stores the number at `+0xA04` and answers 0. All this holds while the byte
+`0x01F3CBA8` is 1, as it is in the program; with 0 there it would set both states at each call¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00725357`-`0x007253A4`, `0x00725462`-`0x0072547F` |
+
+</details>
+
+`0x00723CA0(device, number)` makes the two states of one number. The device's start-up calls it for every number from 0
+to `0x3F`. The blend state goes to the device's `+0x60`, one entry of `0x10` bytes for each number, and the rasterizer
+state to the qword after it. That one fills the triangles, culls none, has depth clipping off and multisampling on,
+and the scissor test on for the bit `0x20`.
+
+The low three bits pick the blend factors of source and target, whose products are added:
+
+- 0: no blending;
+- 1: `SRC_ALPHA` and `INV_SRC_ALPHA`;
+- 2: `ONE` and `ONE`;
+- 3: `ONE` and `INV_SRC_COLOR`, for the alpha `ONE` and `INV_SRC_ALPHA`;
+- 4: `DEST_COLOR` and `ZERO`, for the alpha `DEST_ALPHA` and `ZERO`;
+- 5: `ONE` and `BLEND_FACTOR`, the four floats at the device's `+0xA0C`.
+
+The value of the bits `0x18` picks the channels: 0 all four, 1 the colour, 2 the alpha.
+
+For 6 and 7 in the low bits, or 3 in the bits `0x18`, `0x00723CA0` answers 1 and makes nothing. It answers `0x80070057`
+for a number above `0x3F`, the negative answer of a create call that fails, and else 0. The blend state is made first;
+when that fails, no rasterizer state is made. Either failure is logged while `0x01F3BA80` and `0x01F3BA90` are at least 1¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00723CC9`-`0x00723F7D`, `0x0072542E` |
+
+</details>
+
+Two functions call `0x00738700`, both with the flag 0. `0x0074D960` passes 0 for `options` as well¹. `0x0074D870` passes its own fourth argument²; the program has no call of
+`0x0074D870` and no pointer to it.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0074DB38`-`0x0074DB51` |
+| ² | `0x0074D903`-`0x0074D912` |
+
+</details>
+
+`0x0074D870(utility, texture, weights, options)` binds the same target `+0x22288` without a depth surface and returns a
+negative answer of that at once. Then it draws the texture once with the given weights, calls the device's slot
+`+0xB8` with 0 and returns the answer of the draw¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0074D893`-`0x0074D929` |
+
+</details>
+
+`0x007330B0(utility, x, y, width, height, start 1, end 1, start 2, end 2, options)` draws the rectangle with two sets of
+texture coordinates, each going from its start pair to its end pair. `0x00738700` gives 0 for the first set, and 0 to 1
+for the second¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00738792`-`0x00738800` |
+
+</details>
+
+`0x007330B0` lets `0x0072FC20` work out the corners and copies them into the vertex buffer `+0x22338` at the position
+`+0x22328`: `0x18` bytes each, the place and the two coordinates. When they would reach the size `+0x2232C` it starts
+again at 0. It draws them as a triangle strip (kind 5) with the device's slot `+0x1D0`¹,
+through the index buffer `+0x22340`, which holds 0, 1, 2 and 3².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00733158`-`0x00733400` |
+| ² | `0x007333CE`-`0x007333DF`, `0x00731847`-`0x00731880` |
+
+</details>
+
+There are three or four of these corners, and a place is only x and y. Behind `+0x22338` stand `0x300` buffers of
+`0xC0` bytes¹. The new start at 0 maps with the kind 6 of `0x00788250`, which goes on to the next
+of them and discards old content when it comes back to the first. Any other draw maps the same one again with the kind
+2, which keeps its content unless the context is a deferred one².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007317F2`-`0x00731840` |
+| ² | `0x00733341`-`0x0073337E` |
+
+</details>
+
+The vertex layout is the one at `+0x22220`, made there when it is still null¹.
+`0x007330B0` tests the answer of none of these calls; when the map gives 0, it copies the corners to the address 0². Its own answer is that of the last one: the effect's end call, slot `+0xF8`, or with the bit
+`0x20000` set the device's slot `+0x1D0`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00733319`, `0x007333AF`-`0x007333C8` |
+| ² | `0x0073337E`-`0x0073338D` |
+| ³ | `0x00733400`-`0x00733426` |
+
+</details>
+
+`0x0072FC20` turns the places from pixels of the device's viewport (slot `+0x80`) into the range -1 to 1, with y 0 at
+-1, and answers 0. The corners come in the order left with y + height, left with y, right with y + height, right with
+y. The start pair of a coordinate set belongs to x and y, the end pair to x + width and y + height¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0072FCB2`-`0x0072FD45`, `0x0073023C`-`0x007302FC`, `0x00730370`-`0x007303B5` |
+
+</details>
+
+With the bit `0x10000` of `options` clear, `0x0072FC20` gives the number of corners as 3 and makes the width, the height
+and each coordinate range twice as large: x away from the left side, y down from y + height. So the coordinates inside
+the rectangle stay the same¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0072FD96`-`0x00730234` |
+
+</details>
+
+For a coordinate set whose pointer at `+0x222D8` (8 bytes each) is not null, `0x0072FC20` also puts the coordinates
+through the inverse of the 4x4 matrix there¹. For that the range which the caller gave first becomes -1 to
+1 on both axes, also for the triangle, with the float `+0x22318` as a factor of x, and afterwards both steps are
+undone. The middle it takes for y is the start and half the size in x, which is the true middle for a range of equal
+sizes².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006F0800` |
+| ² | `0x007303BB`-`0x007306BC` |
+
+</details>
+
+That step has no test for a coordinate range of size 0, nor for a matrix without an inverse, for which `0x006F0800`
+writes nothing¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007303D3`-`0x007304E5` |
+
+</details>
+
+`tech_AnalyzeIntensityTest` takes the sum of a pixel's four channels, each with its weight from
 `afRGBA_Modulate`, and drops the pixel when that sum is below the alpha of the texture `m_pGPUTextureAnalyzer` there¹.
 
 <details>
@@ -1270,7 +1504,9 @@ answers what the draw answers¹.
 
 </details>
 
-`0x00738700` draws a rectangle of the size of that texture, 16 by 16 pixels, whose 256 texels hold the alphas 0 to 255¹. So the number of pixels kept grows with the brightness of the picture.
+`0x00738700` draws over a rectangle of the size of that texture, 16 by 16 pixels, whose 256 texels hold the alphas 0 to
+255¹. So the number of pixels kept grows with the brightness of the
+picture.
 
 <details>
 <summary>Where in the code</summary>
@@ -1813,36 +2049,68 @@ instruction calls it directly. Each of the eight is called only from inside the 
   the first four bytes it gave go to `+0xA2`, `+0xA1`, `+0xA0` and `+0xA3`, in that order⁵;
   `0x0077FFE0` then unmaps the resource (slot `+0x78`, `0x00780095`), calls `0x007804C0(object)`⁶ and returns
   the map's answer.
-- `0x00788430` is `IGPUBuffer::Unmap`. With the mapped byte `+0xC4` clear it only logs "IGPUBuffer::Unmap(): Buffer
-  is not mapped." as a PPFX ERROR line of `GPUInterfaceBuffer.cpp`, line 1001, when the two log levels
-  `0x01F3BA80` and `0x01F3BA90` are 1 or more⁷.
+- `0x00787E40(buffer, size, count, data)` is `IGPUBuffer::BuildBuffer`. It makes `count` D3D11 buffers of `size` bytes
+  with the device's `CreateBuffer`, each filled from `data` when that is not null. The byte `+0x20` becomes 0. The
+  size goes to `+0xB0`, the count to `+0xB4` and the address of the array of their pointers to `+0xB8`
+ ⁷.
+- They are vertex buffers for an 8 at `+0x10` and index buffers for any other value there⁸.
+  Their `D3D11_USAGE` is 1 (immutable) with the flag `0x800` in `+0x24`, else 2 (dynamic) with `0x200` there. With
+  neither flag it is 3 (staging) when `+0x28` has the bit `0x1` and none of `0x6`, else 0 (default). The usages 2 and
+  3 come with write access for the CPU⁹.
+- When `CreateBuffer` fails, `0x00787E40` tries once more with the usage 2 and all else unchanged, so without write
+  access for the CPU when the first usage was 0 or 1. When that fails too, it answers the second error at once and
+  keeps the buffers made so far¹⁰.
+- For such a failure `0x00787E40` logs two warnings before the second try while `0x01F3BA80` and `0x01F3BA8C` are at least
+  1, and an error after it while `0x01F3BA80` and `0x01F3BA90` are¹¹.
+- For each buffer made, `0x00787E40` stores the description at `+0xC8` and adds the size to the device's dword `+0x9F0`
+ ¹². At the end it sets the index `+0xC0` to the count less 1 and the bytes `+0xC4` to `+0xC6`
+  to 0, and answers 0¹³.
+- For a size or a count of 0, `0x00787E40` stores both, sets `+0xB8` to 0 and answers `0x80070057` without making a
+  buffer¹⁴.
+- `0x00788250(buffer, kind, offset)`, which is `IGPUBuffer::Map`, maps one of those equal buffers and answers the
+  address of its content plus the offset. Each call for a buffer not yet mapped first sets the byte `+0xC5` to 0. The
+  bit `0x4` of the kind then moves the index `+0xC0` on by one; after the last it goes back to 0 and the bytes `+0xC5`
+  and `+0xC6` become 1¹⁵.
+- The first call with the bit `0x4` gets the buffer 0, since the index starts at the last one¹⁶.
+- The kinds 1, 2, 3 and 6 stand for the `D3D11_MAP` types 1, 2, 3 and 4 (discard), any other for 5 (no overwrite). A
+  buffer with the flag `0x200` in `+0x24` always takes type 5, except when the index has just gone back to 0: then the
+  kind decides, and the kind 6 discards the old content¹⁷.
+- While the byte `0x01F3D7A8` is not 0, as in the program, a deferred context takes type 4 each time, whatever the kind
+ ¹⁸.
+- `0x00788250` answers 0 for a buffer already mapped (byte `+0xC4`), for the bit `0x4` without the flag `0x200`, both
+  with a log line when the levels `0x01F3BA80` and `0x01F3BA90` are 1 or more, and for a map that fails or gives no
+  address. After such a map the index stays moved on. When the map gives an address, it sets the byte `+0xC4`
+ ¹⁹.
+- `0x00788430` is `IGPUBuffer::Unmap`. With the mapped byte `+0xC4` clear it only logs "IGPUBuffer::Unmap(): Buffer is
+  not mapped." as a PPFX ERROR line of `GPUInterfaceBuffer.cpp`, line 1001, when the two log levels `0x01F3BA80` and
+  `0x01F3BA90` are 1 or more²⁰.
 - With the byte set, `0x00788430` calls slot `+0x78` of the device context at `+0x30` of the object `+0x18`, with
   the buffer the pointer array `+0xB8` holds at index `+0xC0` and subresource 0, and clears the byte
- ⁸. A null `+0x18` skips the `+0x30` load⁹, and the vtable
-  pointer is then read from address 0¹⁰.
+ ²¹. A null `+0x18` skips the `+0x30` load²², and the vtable
+  pointer is then read from address 0²³.
 - `0x00735E40` stages 21 to 32 float vectors in two parts at `0x02EA1C50`, up to eight in the first, picks its technique
-  through slot `+0xD0` and uploads through slot `+0x98` of the same effect at `+0x38`¹¹.
+  through slot `+0xD0` and uploads through slot `+0x98` of the same effect at `+0x38`²⁴.
   `0x00789E40` is a jump to slot `+0x88` of
-  the object at the effect's `+0xE0`¹². `0x0074F740` runs `0x00735E40` twice
- ¹³.
-- `0x00789D50` counts the upload¹⁴ and forwards it through slot `+0x58` of the `PPFX::CTinyEffect` at the effect's `+0xE0`
- ¹⁵; the GPU device's own slots `+0x98` and `+0xD0` (vtable `0x00D9EA30`: `0x00724EA0`, `0x00725090`) only
+  the object at the effect's `+0xE0`²⁵. `0x0074F740` runs `0x00735E40` twice
+ ²⁶.
+- `0x00789D50` counts the upload²⁷ and forwards it through slot `+0x58` of the `PPFX::CTinyEffect` at the effect's `+0xE0`
+ ²⁸; the GPU device's own slots `+0x98` and `+0xD0` (vtable `0x00D9EA30`: `0x00724EA0`, `0x00725090`) only
   return `0x80004001`.
 - `0x007850C0` stores the low byte of its second argument in the buffer `+0x30` at the index its third argument gives.
   For a negative index it uses `d % max([0x02EA1970], 1)`, both unsigned, where `d` is the dword `+0x28` of the object
-  at `+0x18`¹⁶.
-- `0x00741680` runs `0x00740BE0` three times¹⁷.
+  at `+0x18`²⁹.
+- `0x00741680` runs `0x00740BE0` three times³⁰.
 - `0x007651F0`, a stage of `GenerateGlare` (`0x00769C50`, its one caller at `0x00769F12`), returns 0 unless its source at
   `+0x260` is set, `+0x118` is above 0 and the parameter block `P` at `+0x150` has `+0x08` and `+0x18` above 0
- ¹⁸.
+ ³¹.
   - Otherwise it lays out two sets of eight lens-flare ghosts and draws them through `0x0074A550` and then `0x0074B280`
-    with the scratch object `0x007142F0` returns¹⁹; a negative answer of either is
-    returned, and 0 otherwise²⁰.
+    with the scratch object `0x007142F0` returns³²; a negative answer of either is
+    returned, and 0 otherwise³³.
 - The ghosts are the same on every call. Each set reads a xorshift128 sequence whose state `x, y, z, w` is set from
   the constants below. A step is `t = x ^ (x << 11)`, then `x, y, z = y, z, w` and `w = w ^ (w >> 19) ^ t ^ (t >> 8)`,
-  the last shift signed²¹, and gives `u = (w & 0x7FFFFFFF) * 2^-31`.
+  the last shift signed³⁴, and gives `u = (w & 0x7FFFFFFF) * 2^-31`.
 - A ghost is a 16-byte record, `+0x00` its place on the flare line, `+0x04` its size and `+0x08`, `+0x0C` zero; its
-  colour has a fourth lane of 0²²:
+  colour has a fourth lane of 0³⁵:
 
 <details>
 <summary>Where in the code</summary>
@@ -1855,22 +2123,35 @@ instruction calls it directly. Each of the eight is called only from inside the 
 | ⁴ | `0x00780046`-`0x00780048` |
 | ⁵ | `0x00780052`-`0x00780079` |
 | ⁶ | `0x0078009B` |
-| ⁷ | `0x00788436`-`0x00788471` |
-| ⁸ | `0x00788476`-`0x007884A0` |
-| ⁹ | `0x0078848B`-`0x0078848E` |
-| ¹⁰ | `0x00788494` |
-| ¹¹ | `0x00789E40`, `0x00789D50` |
-| ¹² | `0x00789E40`-`0x00789E4A` |
-| ¹³ | `0x0074FDD9`, `0x007502CD` |
-| ¹⁴ | `0x02EA40B8`, `0x02EA40BC` |
-| ¹⁵ | `0x0078FCF0` |
-| ¹⁶ | `0x007850C7`-`0x00785105` |
-| ¹⁷ | `0x00741B5C`, `0x00741D2A`, `0x00741F18` |
-| ¹⁸ | `0x00765219`-`0x00765258` |
-| ¹⁹ | `0x007652B2`, `0x00765CB1`, `0x007665C2` |
-| ²⁰ | `0x00765CB8`, `0x007665C9` |
-| ²¹ | `0x007655B3`-`0x007655D4`, `0x00765DE0`-`0x00765E02` |
-| ²² | `0x007654AF`-`0x007656E8`, `0x00765CBE`-`0x00765EE6` |
+| ⁷ | `0x00787E5D`-`0x00787E7E`, `0x00787F2A`-`0x00787F5B`, `0x00787F8C`-`0x00788006` |
+| ⁸ | `0x00787F79`-`0x00787F89` |
+| ⁹ | `0x00787E96`-`0x00787F26`, `0x00787FBB`-`0x00787FE2` |
+| ¹⁰ | `0x0078800A`-`0x0078809D`, `0x007880D9`-`0x00788114` |
+| ¹¹ | `0x0078800A`-`0x0078809D`, `0x007880D9`-`0x00788114` |
+| ¹² | `0x0078809F`-`0x007880B9` |
+| ¹³ | `0x00788156`-`0x00788179`, `0x00788234` |
+| ¹⁴ | `0x00787E71`-`0x00787E90`, `0x0078823B` |
+| ¹⁵ | `0x007882A5`-`0x0078831D` |
+| ¹⁶ | `0x00788156`-`0x0078816C` |
+| ¹⁷ | `0x0078833D`-`0x00788385` |
+| ¹⁸ | `0x00788388`-`0x007883B2` |
+| ¹⁹ | `0x0078825A`-`0x007882F5`, `0x007883B2`-`0x00788429` |
+| ²⁰ | `0x00788436`-`0x00788471` |
+| ²¹ | `0x00788476`-`0x007884A0` |
+| ²² | `0x0078848B`-`0x0078848E` |
+| ²³ | `0x00788494` |
+| ²⁴ | `0x00789E40`, `0x00789D50` |
+| ²⁵ | `0x00789E40`-`0x00789E4A` |
+| ²⁶ | `0x0074FDD9`, `0x007502CD` |
+| ²⁷ | `0x02EA40B8`, `0x02EA40BC` |
+| ²⁸ | `0x0078FCF0` |
+| ²⁹ | `0x007850C7`-`0x00785105` |
+| ³⁰ | `0x00741B5C`, `0x00741D2A`, `0x00741F18` |
+| ³¹ | `0x00765219`-`0x00765258` |
+| ³² | `0x007652B2`, `0x00765CB1`, `0x007665C2` |
+| ³³ | `0x00765CB8`, `0x007665C9` |
+| ³⁴ | `0x007655B3`-`0x007655D4`, `0x00765DE0`-`0x00765E02` |
+| ³⁵ | `0x007654AF`-`0x007656E8`, `0x00765CBE`-`0x00765EE6` |
 
 </details>
 

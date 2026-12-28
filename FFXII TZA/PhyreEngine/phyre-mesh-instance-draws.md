@@ -112,7 +112,8 @@ is a jump, so its answer is the slot's².
 
 `0x005F2DE0(L)` takes the value off the top of the Lua stack and answers the pointer it holds when its class is
 `0x02CB6D80`, `PMeshInstanceSegmentContext`, or a class under it. An object of another class raises a script error. So
-does a value that is no Phyre object, after `0x0063BC00` has built the default instance of `0x02CB6D80` if there was none¹.
+does a value that is no Phyre object, after `0x0063BC00` has built the default instance of `0x02CB6D80` if there was none,
+and a Phyre object whose descriptor word is null, without that call¹.
 
 <details>
 <summary>Where in the code</summary>

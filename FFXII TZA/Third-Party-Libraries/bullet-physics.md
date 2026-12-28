@@ -211,7 +211,7 @@ stores the vector at the world's `+0x140` and calls `0x00854110(body, gravity)` 
 
 `0x008382D0` stores the two values at `+0x08` and `+0x0A`, the corners at `+0x10` and `+0x20`, and
 `0xFFFF / (max - min)` for each axis at `+0x30`, the scale that turns a place into a 16-bit number¹. For the null pair cache it makes a `btHashedOverlappingPairCache` of
-its own at `+0x88` and sets the byte `+0x98`, which says so².
+its own with `0x00847E60` at `+0x88` and sets the byte `+0x98`, which says so².
 
 <details>
 <summary>Where in the code</summary>
@@ -220,6 +220,38 @@ its own at `+0x88` and sets the byte `+0x98`, which says so².
 |---|---|
 | ¹ | `0x00838306`-`0x00838313`, `0x00838428`-`0x00838494` |
 | ² | `0x00838350`-`0x00838386` |
+
+</details>
+
+`0x00847E60` is the constructor of that pair cache (`0x80` bytes, vtable `0x01CCEEF0`) and answers it. The cache starts
+empty, with room for 2 pairs of `0x20` bytes in the block that `+0x18` points to (count `+0x0C`, room `+0x10`). The
+two callbacks, `+0x28` for the filter and `+0x78` for ghost pairs, start null.
+
+Then `0x00848360` makes the two tables of dwords that `+0x48` and `+0x68` point to, each as long as that room. The first
+gives the number of the first pair for a hash value, the second the number of the next pair after a given one, and -1,
+with which both start, stands for none¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00847E60`-`0x00847F6C`, `0x00848369`-`0x00848531`, `0x00848651`-`0x0084869A` |
+
+</details>
+
+A pair that finds the cache full gets it twice the room, and `0x00848360` runs again¹. It does
+nothing when the first table is already as long as the room or longer. Else it makes both tables at the new length,
+frees the old ones that the cache owns, and puts -1 in every entry. Then it enters as many pairs as the old first
+table had entries, so not the one being added, each by a hash of the ids `+0x18` of its two proxies².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x008486CD`-`0x008487BF` |
+| ² | `0x00848369`-`0x008485C3` |
 
 </details>
 
@@ -233,6 +265,123 @@ overlapping pairs itself when a box is added or moved¹.
 | | Code |
 |---|---|
 | ¹ | `0x0083838D`-`0x00838421`, `0x0084A1BD`, `0x0084A989` |
+
+</details>
+
+`0x0084A740(broadphase, proxy, min, max)` moves a box of that second broadphase. It holds two trees, at `+0x08` and
+`+0x48`, and a proxy of stage 2 (`+0x58`) is in the second: that one goes into the first tree with its new box¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0084A762`-`0x0084A79F` |
+
+</details>
+
+For any other stage a new box that no longer touches the box of its leaf is put into the leaf as it is. One that still
+touches it changes the tree only when it sticks out of that box: `0x00841720` then stores it 0.05 larger on each side.
+It also makes it longer on each axis by half the old box's size times the float `+0xA8`, on the lower side when the
+box moved down that axis and else on the upper¹. The constructor sets that float to 0, so that
+this adds nothing².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0084A7A8`-`0x0084A8E4` |
+| ² | `0x00849B92` |
+
+</details>
+
+`0x00841720(tree, leaf, box, lengthening, margin)` answers 1 for a changed tree, and 0 with nothing written for a box
+that the leaf's box already holds, equal sides included¹. It writes the
+larger box over the caller's box before it changes the tree with `0x008416A0`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00841724`-`0x00841770`, `0x00841829`-`0x0084184C` |
+
+</details>
+
+In each case the proxy gets the exact box at `+0x20` and `+0x30` and the current stage `+0xAC`, and becomes the first
+of that stage's list at `+0x88`¹. When the tree has changed, the byte `+0xDE` becomes 1. With
+the byte `+0xDD` at 0, `0x00848E90` then looks for the boxes of both trees that overlap the moved one and gives each
+pair to the pair cache at `+0xA0`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0084A8ED`-`0x0084A977` |
+| ² | `0x0084A974`-`0x0084A9C3`, `0x008492A4`-`0x008492C3` |
+
+</details>
+
+`0x00848E90(tree, a, b, collector)` does nothing when one of the two nodes is null. Else it works through pairs of nodes
+from a stack whose address the tree keeps at `+0x30`, with room for 128 pairs at first. It gets twice the room shortly
+before it is full, when it takes off a pair¹. A node paired with itself gives its children,
+each with itself and one with the other; a leaf paired with itself gives nothing².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00848FD3`-`0x008490BC` |
+| ² | `0x008490BF`-`0x00849141` |
+
+</details>
+
+Two different nodes whose boxes touch or overlap give new pairs: each child of the one with each child of the other,
+or, when one of them is a leaf, that leaf with each child of the other. For two leaves, their proxies (`+0x28`) go to
+the pair cache of the collector's broadphase. The count `+0xBC` of the broadphase goes up for each such pair, also
+when the cache already has it or refuses it¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00848E90`-`0x00848FB8`, `0x00849146`-`0x008492CB` |
+
+</details>
+
+`0x00849B30(broadphase, cache)` is the constructor of that second broadphase. It makes the two trees with `0x00840F90`,
+empties the three stage lists, sets `+0xDD` to 0 and `+0xDE` to 1, and stores the cache at `+0xA0`.
+
+For a null cache it makes a `btHashedOverlappingPairCache` with `0x00847E60`; without memory for it the cache stays
+null. The byte `+0xDC` is 1 for a cache it had to make and 0 for a given one. Its vtable is `0x01CCF070`. It sets the
+count `+0xBC` and the dword `+0xB0` to 1, `+0xB8` to 10, and the float `+0xA8`, the current stage `+0xAC` and the
+dwords `+0xB4`, `+0xC0` to `+0xCC` and `+0xD0` to `+0xD8` to 0. It answers the broadphase¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00849B4B`-`0x00849C1E` |
+
+</details>
+
+`0x00840F90(tree)` makes an empty tree of `0x40` bytes and answers it. The root `+0x00`, the qwords `+0x08` and `+0x14`,
+the stack's size `+0x24`, room `+0x28` and address `+0x30` are 0, the byte `+0x38` is 1, and `+0x10` is -1.
+`0x008416A0(tree, leaf, box)` first takes a moved leaf out, which gives the lowest node above the leaf whose box stayed
+the same, or else the root. With -1 at `+0x10` it puts the leaf back in from the root; with 0 or more it starts at
+most that many parents above that node¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00840F90`-`0x00840FB3`, `0x008416B8`-`0x008416EC` |
 
 </details>
 

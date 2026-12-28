@@ -380,17 +380,19 @@ gives the kinds of steps its tests choose, and the scripts that use it.
 | story counter and global flags | 1 | `0x0`, `global_flag[256]`: element 0 is the story counter |
 | map-set position | 4 | `getmapdestposbyindex` fills them with a map exit's destination: the angle at `0x900`, then x, y and z at `0x904`, `0x908` and `0x90C` |
 | weather slot | 1 | walk exits store `getweatherslot()` in it before the map jump |
-| conversation counter | 17 | a talk function adds 1 to it and switches or tests on it |
+| conversation counter | 11 | a count of the talks or answers with one person, which picks what is said or written |
 | battle word | 14 | a map's foe setup (`setup.map` or `setup.battle`) tests it |
 | control bit word | 57 | bit tests and bit writes make up at least half of its uses |
-| area state | 329 | its other uses lie in the maps of one area (one three-letter map prefix, such as `rbn`) |
-| game-wide state | 172 | its other uses lie in more than one area |
+| area state | 334 | its other uses lie in the maps of one area (one three-letter map prefix, such as `rbn`) |
+| game-wide state | 173 | its other uses lie in more than one area |
 | debug display | 16 | the debug display (`sysDVAR`) or a developer menu of the controller scripts is all that uses it |
 | declared | 13 | no statement of the story scripts reads or writes it; 12 of them appear in the developer test scripts |
 
 The gates column counts the steps under each test of the variable by kind: map exits, floors and walls, items and gil,
 scenes, messages, requests, stores, map models, battles, music and sound, screen and camera, and actors. A step under
-several tests counts once for each variable it tests. Bits are written as values (`0x4` for `& 4`).
+several tests counts once for each variable it tests. Bits are written as values (`0x4` for `& 4`). For a control bit
+word the values column tells apart the bits the story scripts set, clear and test; `tests together` gives masks of
+several bits.
 
 Two developer menus can also fill every byte `0x000` to `0xFFF` of the global area with 255 or 0: the field debug
 menu's second convenience menu, answers 12 and 13 (`bin/mapctrl` lines 2792 to 2802), and the Battle Plan Menu's

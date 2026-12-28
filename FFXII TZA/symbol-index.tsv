@@ -33669,7 +33669,7 @@ function	0x00623F50	-	Compiler-And-C-Runtime/object-construction-and-destruction
 function	0x00623FA0	-	PhyreEngine/phyre-d3d11-device-and-resources.md	-	9
 function	0x00623FF0	-	PhyreEngine/phyre-d3d11-draws-and-state.md	-	9
 function	0x00624040	-	PhyreEngine/phyre-d3d11-draws-and-state.md	-	8
-function	0x00624090	-	Engine-Core/engine-types-fields.tsv	-	8
+function	0x00624090	-	PhyreEngine/phyre-d3d11-device-and-resources.md	-	10
 function	0x006240E0	-	Engine-Core/engine-types-fields.tsv	-	8
 function	0x00624130	-	Engine-Core/engine-types-fields.tsv	-	8
 function	0x00624180	-	PhyreEngine/phyre-d3d11-draws-and-state.md	-	9
@@ -38528,7 +38528,7 @@ function	0x006EFA50	-	Engine-Core/native-limits.tsv	-	8
 function	0x006F0070	-	Compiler-And-C-Runtime/maths-library-formulas.tsv	-	7
 function	0x006F0310	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	-	6
 function	0x006F04D0	-	Compiler-And-C-Runtime/maths-library-formulas.tsv	-	7
-function	0x006F0800	-	Random-Numbers/random-number-generators.md	-	11
+function	0x006F0800	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	11
 function	0x006F0D60	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	8
 function	0x006F0EF0	-	Compiler-And-C-Runtime/maths-library-formulas.tsv	-	7
 function	0x006F0FA0	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	-	6
@@ -39107,7 +39107,7 @@ function	0x00723420	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	
 function	0x00723440	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	10
 function	0x00723760	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	10
 function	0x00723A90	-	Third-Party-Libraries/yebis-ppfx-post-effects-diagnostic-strings.tsv	-	7
-function	0x00723CA0	-	Third-Party-Libraries/yebis-ppfx-post-effects-diagnostic-strings.tsv	-	7
+function	0x00723CA0	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	8
 function	0x00723FB0	-	Third-Party-Libraries/yebis-ppfx-post-effects-diagnostic-strings.tsv	-	7
 function	0x00724170	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	-	6
 function	0x007241E0	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	-	7
@@ -39163,7 +39163,7 @@ function	0x00725220	-	Third-Party-Libraries/yebis-ppfx-post-effects-unlisted-bod
 function	0x00725270	-	Third-Party-Libraries/yebis-ppfx-post-effects-unlisted-bodies.tsv	-	8
 function	0x00725280	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	8
 function	0x007252A0	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	8
-function	0x00725340	-	Engine-Core/vtable-methods.tsv	-	8
+function	0x00725340	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	9
 function	0x007254A0	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	8
 function	0x007254C0	-	Compiler-And-C-Runtime/generated-function-families-nativeleaf-fielddwordgetter.tsv	-	9
 function	0x007254D0	-	Engine-Core/vtable-methods.tsv	-	8
@@ -39284,7 +39284,7 @@ function	0x0072F920	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	8
 function	0x0072F930	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	8
 function	0x0072F960	-	Compiler-And-C-Runtime/generated-function-families-nativeadapter-memberpointertailcall.tsv	-	6
 function	0x0072F980	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	-	6
-function	0x0072FC20	-	Compiler-And-C-Runtime/maths-library-formulas.tsv	-	8
+function	0x0072FC20	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	9
 function	0x00730700	-	Compiler-And-C-Runtime/static-initialisation-and-teardown-scalar-deleting-destructors-free.tsv	-	7
 function	0x007307A0	-	Graphics/post-processing.md	-	11
 function	0x00731AD0	-	Engine-Core/vtable-methods.tsv	-	8
@@ -39296,7 +39296,7 @@ function	0x00731E80	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	8
 function	0x00731E90	-	Compiler-And-C-Runtime/generated-function-families-nativeleaf-noopreturnstub.tsv	-	6
 function	0x00731EA0	-	Third-Party-Libraries/yebis-ppfx-post-effects-diagnostic-strings.tsv	-	7
 function	0x00732D80	-	Random-Numbers/random-number-generators.md	-	8
-function	0x007330B0	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	-	6
+function	0x007330B0	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	7
 function	0x00733470	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	-	6
 function	0x007338C0	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	-	6
 function	0x00733DE0	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	-	6
@@ -39400,7 +39400,7 @@ function	0x0074D120	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	
 function	0x0074D4C0	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	-	6
 function	0x0074D530	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	-	6
 function	0x0074D5D0	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	-	6
-function	0x0074D870	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	-	6
+function	0x0074D870	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	7
 function	0x0074D960	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	8
 function	0x0074DC40	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	8
 function	0x0074DDF0	-	Compiler-And-C-Runtime/maths-library-formulas.tsv	-	7
@@ -39861,8 +39861,8 @@ function	0x00787CB0	-	Engine-Core/vtable-methods.tsv	-	8
 function	0x00787CF0	-	Engine-Core/vtable-methods.tsv	-	8
 function	0x00787D30	-	Third-Party-Libraries/yebis-ppfx-post-effects-members.tsv	-	6
 function	0x00787D80	-	Compiler-And-C-Runtime/generated-function-families-nativeadapter-vtableinstalltail.tsv	-	8
-function	0x00787E40	-	Third-Party-Libraries/yebis-ppfx-post-effects-diagnostic-strings.tsv	-	7
-function	0x00788250	-	Third-Party-Libraries/yebis-ppfx-post-effects-diagnostic-strings.tsv	-	8
+function	0x00787E40	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	8
+function	0x00788250	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	9
 function	0x00788430	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	8
 function	0x007884E0	-	Third-Party-Libraries/yebis-ppfx-post-effects-unlisted-bodies.tsv	-	7
 function	0x007885A0	-	Third-Party-Libraries/yebis-ppfx-post-effects-diagnostic-strings.tsv	-	8
@@ -41970,7 +41970,7 @@ function	0x00808D4C	-	Compiler-And-C-Runtime/static-initialisation-and-teardown.
 function	0x00808D5C	-	Compiler-And-C-Runtime/static-initialisation-and-teardown.md	-	8
 function	0x00808D78	-	Compiler-And-C-Runtime/static-initialisation-and-teardown.md	-	11
 function	0x00808EE4	-	Compiler-And-C-Runtime/image-hardening.md	-	11
-function	0x00808F10	-	Compiler-And-C-Runtime/runtime-services.md	-	13
+function	0x00808F10	-	Engine-Core/call-signatures.md	-	13
 function	0x00808F64	-	Compiler-And-C-Runtime/exception-handling.md	-	8
 function	0x00808FE4	-	Compiler-And-C-Runtime/exception-handling.md	-	20
 function	0x00809054	-	Compiler-And-C-Runtime/exception-handling.md	-	17
@@ -42895,7 +42895,7 @@ function	0x00840B50	-	Third-Party-Libraries/bullet-physics-members.tsv	-	6
 function	0x00840D70	-	Engine-Core/vtable-methods.tsv	-	8
 function	0x00840D80	-	Engine-Core/vtable-methods.tsv	-	8
 function	0x00840DF0	-	Third-Party-Libraries/bullet-physics.md	-	7
-function	0x00840F90	-	PhyreEngine/phyre-modules-attribution.tsv	-	7
+function	0x00840F90	-	Third-Party-Libraries/bullet-physics.md	-	8
 function	0x00840FC0	-	Third-Party-Libraries/bullet-physics.md	-	8
 function	0x00841010	-	Third-Party-Libraries/bullet-physics.md	-	8
 function	0x008410B0	-	PhyreEngine/phyre-modules-attribution.tsv	-	7
@@ -42905,7 +42905,7 @@ function	0x008414E0	-	Third-Party-Libraries/bullet-physics.md	-	8
 function	0x00841530	-	Third-Party-Libraries/bullet-physics-members.tsv	-	6
 function	0x00841560	-	PhyreEngine/phyre-modules-attribution.tsv	-	7
 function	0x008416A0	-	Third-Party-Libraries/bullet-physics.md	-	8
-function	0x00841720	-	Third-Party-Libraries/bullet-physics-members.tsv	-	6
+function	0x00841720	-	Third-Party-Libraries/bullet-physics.md	-	7
 function	0x00841850	-	Compiler-And-C-Runtime/static-initialisation-and-teardown-scalar-deleting-destructors-free.tsv	-	9
 function	0x00841860	-	Compiler-And-C-Runtime/static-initialisation-and-teardown-scalar-deleting-destructors-free.tsv	-	8
 function	0x00841870	-	PhyreEngine/phyre-modules-attribution.tsv	-	7
@@ -42977,7 +42977,7 @@ function	0x00847980	-	Engine-Core/vtable-methods.tsv	-	9
 function	0x00847C00	-	Engine-Core/vtable-methods.tsv	-	7
 function	0x00847CB0	-	Compiler-And-C-Runtime/exception-handling-cleanup-funclets.tsv	-	7
 function	0x00847D00	-	Engine-Core/vtable-methods.tsv	-	8
-function	0x00847E60	-	PhyreEngine/phyre-modules-attribution.tsv	-	7
+function	0x00847E60	-	Third-Party-Libraries/bullet-physics.md	-	8
 function	0x00847F70	-	Compiler-And-C-Runtime/exception-handling-cleanup-funclets.tsv	-	7
 function	0x00847FC0	-	Compiler-And-C-Runtime/exception-handling-cleanup-funclets.tsv	-	7
 function	0x00848010	-	Compiler-And-C-Runtime/exception-handling-cleanup-funclets.tsv	-	7
@@ -42991,7 +42991,7 @@ function	0x00848230	-	Engine-Core/vtable-methods.tsv	-	8
 function	0x00848270	-	Third-Party-Libraries/bullet-physics.md	-	8
 function	0x00848340	-	Graphics/character-render-object.md	-	9
 function	0x00848350	-	Engine-Core/vtable-methods.tsv	-	12
-function	0x00848360	-	PhyreEngine/phyre-modules-attribution.tsv	-	7
+function	0x00848360	-	Third-Party-Libraries/bullet-physics.md	-	8
 function	0x008485E0	-	Third-Party-Libraries/bullet-physics.md	-	7
 function	0x00848880	-	Third-Party-Libraries/bullet-physics.md	-	9
 function	0x00848910	-	Engine-Core/vtable-methods.tsv	-	8
@@ -43001,11 +43001,11 @@ function	0x00848BE0	-	Engine-Core/vtable-methods.tsv	-	8
 function	0x00848C10	-	Compiler-And-C-Runtime/generated-function-families-nativeleaf-fieldqwordstore.tsv	-	8
 function	0x00848C20	-	Menus-And-HUD/text-drawing.md	-	10
 function	0x00848C30	-	Engine-Core/vtable-methods.tsv	-	8
-function	0x00848E90	-	Third-Party-Libraries/bullet-physics-members.tsv	-	6
+function	0x00848E90	-	Third-Party-Libraries/bullet-physics.md	-	7
 function	0x00849310	-	Third-Party-Libraries/bullet-physics-members.tsv	-	6
 function	0x00849560	-	Third-Party-Libraries/bullet-physics-members.tsv	-	6
 function	0x008497D0	-	Compiler-And-C-Runtime/maths-library-formulas.tsv	-	7
-function	0x00849B30	-	PhyreEngine/phyre-modules-attribution.tsv	-	7
+function	0x00849B30	-	Third-Party-Libraries/bullet-physics.md	-	8
 function	0x00849C30	-	Compiler-And-C-Runtime/static-initialisation-and-teardown-scalar-deleting-destructors-free.tsv	-	7
 function	0x00849CA0	-	Engine-Core/vtable-methods.tsv	-	8
 function	0x00849CE0	-	Engine-Core/vtable-methods.tsv	-	8
@@ -59998,6 +59998,8 @@ data	0x01CCE6E0	-	Third-Party-Libraries/bullet-physics.md	-	0
 data	0x01CCE730	-	Third-Party-Libraries/bullet-physics.md	-	0
 data	0x01CCE778	-	Third-Party-Libraries/bullet-physics.md	-	0
 data	0x01CCE8A8	-	Third-Party-Libraries/bullet-physics.md	-	0
+data	0x01CCEEF0	-	Third-Party-Libraries/bullet-physics.md	-	3
+data	0x01CCF070	-	Third-Party-Libraries/bullet-physics.md	-	3
 data	0x01CCF348	-	Compiler-And-C-Runtime/static-initialisation-and-teardown.md	-	3
 data	0x01CCF768	-	Third-Party-Libraries/bullet-physics.md	-	3
 data	0x01CCF970	-	Saving-Loading-And-Settings/save-file-format.md	-	0
@@ -60719,8 +60721,10 @@ data	0x01F3C514	-	Compiler-And-C-Runtime/lazy-statics-and-one-time-init.md	-	0
 data	0x01F3C5B0	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	1
 data	0x01F3C5F0	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	2
 data	0x01F3C820	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	1
+data	0x01F3CBA8	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	0
 data	0x01F3CF20	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	1
 data	0x01F3D000	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	1
+data	0x01F3D7A8	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	0
 data	0x01F3D9F4	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	0
 data	0x01F3DAB0	-	Controls-And-Input/controllers.md	-	0
 data	0x01F40128	-	Compiler-And-C-Runtime/runtime-services.md	-	0

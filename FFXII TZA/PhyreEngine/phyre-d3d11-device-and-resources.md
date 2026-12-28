@@ -278,7 +278,7 @@ of one of these calls is returned at once: `0x00620F60`³, `0x0060DD70`⁴,
 
 </details>
 
-`0x00620F60` is called for a render target only while the target's qwords `+0x28` and `+0x18` are both 0¹. The answer is 0 only after `0x00628690`².
+`0x00620F60` is called for a render target only while the target's qwords `+0x28` and `+0x18` are both 0¹. The function's answer is 0 only after `0x00628690`².
 
 <details>
 <summary>Where in the code</summary>
@@ -290,9 +290,25 @@ of one of these calls is returned at once: `0x00620F60`³, `0x0060DD70`⁴,
 
 </details>
 
-The function also stores 0 in the dword `+0x1890` before the call of step 4¹, clears bit
-`0x1` of the dwords `+0x48C` and `+0x4DC`² and bit `0x2` of the dword `+0x310`³. Before the viewport call it stores the width in `+0x1864` and `+0x186C`, the height in
-`+0x1868` and `+0x1870` and 0 in the qword `+0x185C`⁴.
+`0x00624090(texture, index)` answers the first qword of element `index` of the texture, the D3D11 texture that
+`0x00620F60` makes its views from¹. The count is the dword `+0x30` without its top
+bit, and an index not below it gives 0. The elements are `0x58` bytes each. With more than one, `+0x38` points to
+them; a single one lies in the texture itself at `+0x38`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00621061`, `0x006210A1`, `0x0062112D` |
+| ² | `0x00624090`-`0x006240D0` |
+
+</details>
+
+The start-up function also stores 0 in the dword `+0x1890` before the call of step 4¹, clears bit `0x1` of
+the dwords `+0x48C` and `+0x4DC`² and bit `0x2` of the dword `+0x310`³. Before the
+viewport call it stores the width in `+0x1864` and `+0x186C`, the height in `+0x1868` and `+0x1870` and 0 in the qword
+`+0x185C`⁴.
 
 <details>
 <summary>Where in the code</summary>
