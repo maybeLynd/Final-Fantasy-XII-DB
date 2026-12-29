@@ -6,8 +6,8 @@
 
 ## What the player sees
 
-Nothing in the game is random in the everyday sense; every roll comes from one of a handful of
-generators that start from a known number and step through a fixed sequence.
+Nothing in the game is random in the everyday sense; every roll comes from one of a handful of generators that start
+from a seed number, which is fixed, taken from a counter or taken from the clock, and step through a fixed sequence.
 
 - Hits, misses, damage spread, status chances and chest contents come from one generator that is
   reseeded from the clock every time a save is loaded, so reloading a save rerolls them.
@@ -710,7 +710,8 @@ RIP-relative. `0x02EB4235` to `0x02EB423F` have no RIP-relative reference.
   on the first roll at best.
 - The LCG seed depends only on how many areas have been initialised since the process started.
 - The presentation generator's draw must be computed in the written float order; the factored form
-  `A × (sample − 1)` differs in the last bit for some inputs.
+  `A × (sample − 1)` gives a different float for some inputs, and close to a sample of 1.0 the difference can be
+  much larger than the last bit.
 
 ## Related
 

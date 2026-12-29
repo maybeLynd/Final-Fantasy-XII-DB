@@ -6,10 +6,10 @@
 
 ## What the player sees
 
-Spell and ability effects fade out with distance: a particle, a mesh piece or a glow drawn far from
-the camera becomes transparent between two distances its effect file authors, and some fade by
-ground distance only. The same colour also fades an effect with the character it belongs to, hides
-it while status display is denied, and dims it while a time stop is running.
+Spell and ability effects can fade out with distance: a particle, a mesh piece or a glow drawn far from the camera
+becomes transparent between two distances that its effect file or the map gives, and some fade by ground distance
+only. The same colour also fades an effect with the character it belongs to, hides it while status display is denied,
+and dims it while a time stop is running.
 
 ## How it works
 
@@ -500,7 +500,8 @@ is non-zero³, but every store to `0x02ADD0F4` writes 0⁴, so only
 - An effect's own fade distances are the four `i16` words of its distance-fade record; setting both of a
   pair equal turns that fade off.
 - Mode 2 ignores the axis in lane 1, so an effect authored with it does not fade as the camera rises.
-- The result is a modulate (128 is unchanged), so the alpha never exceeds the element's own.
+- The result is a modulate, 128 being unchanged. The distance fade alone gives at most 128; the container colour of
+  bit `0x8` raises the alpha when its own alpha is above 128.
 
 ## Related
 

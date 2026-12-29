@@ -164,7 +164,7 @@ The flag banks the story sets are on [Story flags](story-flags.md), with every i
 ## Modding notes
 
 - Writing payload `+0x0` moves the story: every script and native reader sees the new value at its next access.
-- A script cannot hold a reference to the counter: no script pushes it with `PUSHP`.
+- No shipped script holds a reference to the counter: none pushes it with `PUSHP`.
 - The menus and map groups the counter unlocks are the story schedule in `mapjumpgroupflagrom.bin`
   ([Story flags](story-flags.md)).
 

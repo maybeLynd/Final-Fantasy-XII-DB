@@ -6,18 +6,19 @@
 
 ## What the player sees
 
-The window the game draws into, its back buffer and depth buffer, and every texture and constant
-the shaders read are made by the code on this page. The swap chain is created windowed, in
-`R8G8B8A8_UNORM`, and the device is refused unless the adapter reaches Direct3D feature level 11.0.
+The back buffer and depth buffer behind the game's window, and the textures and constants that PhyreEngine's shaders
+read, are made by the code on this page. The swap chain is created windowed, in `R8G8B8A8_UNORM`, and the device is
+refused unless the adapter reaches Direct3D feature level 11.0.
 
 The swap chain starts at the refresh rate of the last mode, on the first output of the first adapter,
 whose size is the screen's current size, or at 60/1 when none matches or the lookup fails
 ([The screen refresh rate](#the-screen-refresh-rate)). Later mode switches are a separate step
 ([Screen mode and aspect](../Graphics/screen-mode-and-aspect.md)).
 
-Each finished frame is shown either in step with the screen's refresh (vsync) or held to the game's frame rate
-by sleeping until the frame is due. With VSync setting 2 in full screen, vsync is dropped while the average GPU
-time per frame is above about 16 ms (33 ms at sync interval 2), so a slow scene tears instead of halving its rate.
+Each finished frame is shown either in step with the screen's refresh (vsync) or held to the game's frame rate by
+sleeping until the frame is due. With VSync setting 2 in full screen, except during most screen fades, in the monster
+viewer and in some scenes, vsync is dropped while the average GPU time per frame is above about 16 ms (33 ms at sync
+interval 2), so a slow scene tears instead of halving its rate.
 
 ## How it works
 

@@ -6,15 +6,15 @@
 
 ## What the player sees
 
-Nothing, in a retail game. The remaster carries the developers' tuning menu: fifteen pages of
-rows such as "Invincible", "Set gill to max", "Shadow Level", "Water Fresnel Factor" and "Enable
-100% successful steal", each a name with a value beside it that a press of left or right would
-step. The code that draws it and the code that runs every row are in the shipped game, but the
+Nothing, in a retail game. The remaster carries the developers' tuning menu: fifteen pages of rows such as
+"Invincible", "Set gill to max", "Shadow Level", "Water Fresnel Factor" and "Enable 100% successful steal", most of
+them a name with a value beside it that a press of left or right would step, the others a label, a value to read or a
+row that does nothing. The code that draws it and the code that runs every row are in the shipped game, but the
 byte that opens the menu is never set, so no button sequence shows it.
 
 What a player does see is the Config screen's graphics rows: brightness, V-sync, anisotropic filtering, shadows, anti
-aliasing, ambient occlusion, depth of field, glare and the rest are the same rows, driven through
-the same dispatcher.
+aliasing, ambient occlusion, depth of field, glare and the rest are the same rows, driven through the same dispatcher.
+Resolution and Screen Mode are the exceptions: they are handled outside it.
 
 When the player changes one of these Config rows, the game turns the row into one of the menu's command numbers, runs
 that command's step on the setting, then reads the new setting back to show beside the row. The other 266 commands
@@ -1485,8 +1485,9 @@ the string's address is taken only at `0x0020AF3E`.
   `0xEA`, `0xED`, `0xE5`, `0xE4`, `0xE3` and `0xE2` into `0x022BE930` from the 16-byte constant `0x00D0F9E0`, and `0x002F8D60` returns the one
   `0x01EEBAF0` selects in place of the concurrence the Quickening chain earned
   ([concurrence list](../Battle-Actions/concurrence-list.md)).
-- The information row's names at `+0xB04` to `+0xBE4` follow the same order. Moving a concurrence to another
-  action row needs both lists changed with it.
+- The information row's names at `+0xB04` to `+0xBE4` follow the same order, by position. A concurrence moved to
+  another action row needs only its word in the constant changed; a new order of the words needs the same new order of
+  the names.
 - The menu is one byte away: a write of 1 to `+0xA70` of the object at `[0x01F81428]` while the
   field frame runs (`0x00358330(1)` must hold, [frame update order](frame-update-order.md)) draws
   page `+0xA88`; the arms then need a caller, since no input code in the image dispatches a row

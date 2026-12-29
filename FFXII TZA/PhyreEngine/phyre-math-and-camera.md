@@ -6,9 +6,9 @@
 
 ## What the player sees
 
-The camera position, the culling boxes of models, the fall-off of point and spot lights and the
-distances at which shadow cascades change all come from the helpers on this page. A spot light's
-edge softness is the gap between its inner and outer cone angles; a point light fades from full
+The camera position and the culling boxes of models come from the helpers on this page. Two more work out the fall-off
+of point and spot lights and the distances at which shadow cascades change, but no shipped shader asks for those
+values. A spot light's edge softness is the gap between its inner and outer cone angles; a point light fades from full
 strength at its inner range to nothing at its outer range.
 
 ## How it works
@@ -425,8 +425,8 @@ and registers the exit stub `0x008B7C90`, which only puts back the `PCameraProje
   larger. The cone angles are nudged by 1e-6, so equal cone angles give a very steep but finite edge.
 - Shadow casters are only accepted on spot and directional lights, and only with the matching shadow
   type.
-- A shadow caster with fewer than four splits reports 100000.0 for the missing far planes, so every
-  distance falls into an existing split.
+- A shadow caster with fewer than four splits reports 100000.0 for the missing far planes, so a distance past its last
+  far plane is still below the next value, up to 100000.0, although that split does not exist.
 
 ## Related
 

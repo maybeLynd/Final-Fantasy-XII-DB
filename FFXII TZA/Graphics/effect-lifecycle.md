@@ -14,7 +14,7 @@ stopped, and disappears when it ends or when the party leaves the area.
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | **Request.** An ability or event names a numbered effect for an owner and its targets, or an event script reads one into a script effect slot ([effects on actors and scripts](effects-on-actors-and-scripts.md)). | `0x003B02A0` |
-| 2 | **Loading.** A battle effect is read into one of the 48 battle effect slots, and other effects into the queue of loaded files, where a file can be shared ([effect file loading](effect-file-loading.md)). |   |
+| 2 | **Loading.** A battle effect is read into one of the 48 battle effect slots, and the effects an event script asks for into the queue of loaded files, where a file can be shared ([effect file loading](effect-file-loading.md)). |   |
 | 3 | **Instance.** `0x0024B270` makes the `0x3B0`-byte effect instance in its kind's list, with an empty emitter list. Its emitters and their elements come later, through `0x003A8AE0`, from the events of its timeline tracks and the spawn slots of its elements ([effect element runtime](effect-element-runtime.md#instances-emitters-and-elements)). | `0x003A8900` |
 | 4 | **Start.** In state 2 or 8 the step starts the instance and moves it to state 1 ([effect element runtime](effect-element-runtime.md#starting-and-ending-an-instance)). `0x003A74F0` also runs from state 4 (step 8) and from the signal `0x0024FE70`. | `0x003A74F0`<br>`0x0024FEC7` |
 | 5 | **Update.** Each simulation step updates the instance: the emitter step, births, the base update, the cull, and child emitters ([effect element runtime](effect-element-runtime.md#the-update-pass)). |   |

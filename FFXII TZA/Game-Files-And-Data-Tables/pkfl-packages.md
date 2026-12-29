@@ -6,14 +6,14 @@
 
 ## What the player sees
 
-Nothing directly. Each area's extra motions, its sound set and its voice clips arrive in PKFL packages,
-and a package is how a script asks for "motion 3" or "voice 5" of the current area without knowing where
-in the file it lies. The `.vpc` and `.vpcjp` packages of an area are the same clips in the chosen voice
-language and in Japanese.
+Nothing directly. The extra motions of a zone or an event, and an event's sound set and voice clips, arrive in PKFL
+packages, and a package is how a script asks for "motion 3" or "voice 5" of the current zone or event without knowing
+where in the file it lies. The `.vpc` and `.vpcjp` packages of an event are the same clips in English and in Japanese,
+and the voice setting picks which of the two plays.
 
-When an area loads, the game reads only the small table at the front of each of its packages. A script step such as
-`motionread`, `eventsoundread` or `voiceread` later names a slot, and the game uses the table to read just that slot's
-data; a play step such as `motionplay` then picks an entry inside the loaded slot.
+When a zone or an event loads, the game reads only the small table at the front of each of its packages. A script step
+such as `motionread`, `eventsoundread` or `voiceread` later names a slot, and the game uses the table to read just
+that slot's data; a play step such as `motionplay` then picks an entry inside the loaded slot.
 
 ## Where it comes from
 

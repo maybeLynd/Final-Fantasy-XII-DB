@@ -6,8 +6,8 @@
 
 ## What the player sees
 
-- Every menu, window, list and gauge is a widget: it opens with a short slide or fade, answers input while it has the
-  focus, and closes with the reverse animation.
+- Every menu, window, list and gauge is a widget: many open and close with a short slide or fade, others appear and
+  disappear at once, and a widget answers input while it has the focus.
 - Animations take the same time at any frame rate setting, because their durations are given in milliseconds.
 
 ## How it works

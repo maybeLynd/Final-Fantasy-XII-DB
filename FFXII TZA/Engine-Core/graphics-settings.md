@@ -12,9 +12,9 @@ shadows, water with reflection and refraction, and a post-processing pass over t
 The options menu can switch several of them on or off or pick a quality level ([game settings](../Saving-Loading-And-Settings/game-settings.md)),
 but no option has a strength slider.
 
-Their strengths are shipped as numbers: each area's scene configuration sets some of
-them, a summon scene's own file can override the depth of field, and the rest stay at the
-values compiled into the game.
+Their strengths are shipped as numbers: each area's scene configuration sets some of them, a cutscene's own
+configuration sets some for its scene, a summon scene's own file or an event script can change the depth of field, and
+the rest stay at the values compiled into the game.
 
 All of these numbers live in one settings block. Every frame the game copies the block, compares the copy with the
 previous frame's, and only when something changed rewrites the list of values the shipped shaders read, so a changed
@@ -334,11 +334,10 @@ tail-jumps to `0x001EB7B0(viewer, n)` on the viewer `0x001EBA40()`⁵.
 
 The same loaders write everything else somewhere other than the block, among others:
 
-- into the post-process parameter object (`0x4A8` bytes, allocated on first use by `0x00193D50`
-  into `0x01F7F5F0`, and cached again at `0x01F81300` by the static initializer `0x0015CAF0`):
-  `EnableAO` at `+0x198`, `mGammaValue` at `+0xF0`¹, the unsharp mask, the glare,
-  the colour correction, `EnableYebis` (`0x00194290`, the post-processing layer's switch at
-  `+0xA0`, `+0xA1`, `+0x1F0`) and the motion blur at `+0x334` to `+0x33C`;
+- into the post-process parameter object (`0x4A8` bytes, allocated on first use by `0x00193D50` into `0x01F7F5F0`, and
+  cached again at `0x01F81300` by the static initializer `0x0015CAF0`): `EnableAO` at `+0x198`, `mGammaValue` at `+0xF0`
+ ¹, the unsharp mask, the glare, the colour correction, `EnableYebis` (`0x00194290`, the YEBIS pass's switch
+  at `+0xA0`, `+0xA1`, `+0x1F0`) and the motion blur at `+0x334` to `+0x33C`;
 - into the same object, the depth of field: `EnableDof`, `mDofApertureFnumber` and `mDofFocusDistance` at `+0x110` to
   `+0x120` through `0x00194250`;
 - a cutscene with a `PresetDof` section selected (the slot in `0x01F81400` is not -1, `0x001C4048`; `0x001C6E20` sets it)
@@ -1484,8 +1483,8 @@ and the string's address is taken only at `0x001C3C80` and `0x001C3EA6`.
   uses it, except `+0x3BC`, `+0x3C0` to `+0x3CC` (written by `0x001F1600`), `+0x3DC`, `+0x3E0` (written by
   `0x001FB310`) and `+0x42D`, which `0x001F0AD0` does not store; `+0x42C` and `+0x438` to `+0x444` hold until the
   next area load.
-- `EnableYebis` is the whole post-processing layer, not one effect; `EnableAO`, `EnableDof`,
-  `EnableShadow` and `EnableIBL` each switch one.
+- `EnableYebis` is the whole YEBIS pass, glare and depth of field together, and not the game's own ambient occlusion
+  and anti-aliasing; `EnableAO`, `EnableDof`, `EnableShadow` and `EnableIBL` each switch one.
 - Depth of field has three authors writing the same `+0x110` to `+0x120`: the area's config through the loaders, event
   scripts through the request slots (above), and `JsonData/CutScenes/<name>.json` through `0x001C5750`, whose one caller
   is the event-slot setter `0x0020AC30` (from the area load `0x0032FCA0`), and only when a slot gets a new event name that

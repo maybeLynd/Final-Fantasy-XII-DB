@@ -763,9 +763,9 @@ Measured from the executable (SHA-256 `73461d08…d89721f8`).
 
 ## Modding notes
 
-- Running Lua against the engine needs a `lua_State` built outside the executable, with tables stored
-  under the three registry keys; without them every push sets a `nil` metatable and every accessor
-  rejects what it is given.
+- Running Lua against the engine needs a `lua_State` built outside the executable, with tables stored under the three
+  registry keys; without them every push sets a `nil` metatable and every accessor rejects the object, vector or
+  matrix it is given. A `nil` still gives a null pointer in the pointer accessors.
 - No engine method is callable from Lua as shipped: a host must push its own C functions that call the
   method-call adapters.
 - Hand a push adapter the object's own pointer: an adapter that pushes the object as one of its bases

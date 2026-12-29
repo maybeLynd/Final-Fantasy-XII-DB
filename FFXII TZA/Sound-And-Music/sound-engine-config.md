@@ -1150,9 +1150,8 @@ The filters compare a sound's whole number, signed, with `0x007B2BD0` and its fl
 
 `0x007ACD30(mixer, index, fade)` applies preset `index` of `epsp`, from the sound command `0x300`¹. An index
 at or above the count logs `[sead][!!error!!]set effect preset number invalid [%d]`². A negative index
-passes that test and resets every bus to its `bus ` chunk values and re-enables every effect³.
-A preset's records set a bus ramp⁴ or switch an effect on or off, and an effect's settings
-come from `eps ` through `0x007ADDC0`, one section per effect type.
+passes that test and resets every bus to its `bus ` chunk values and switches every effect off³. A preset's records set a bus ramp⁴ or switch an effect on or off, and
+an effect's settings come from `eps ` through `0x007ADDC0`, one section per effect type.
 
 <details>
 <summary>Where in the code</summary>
@@ -1558,7 +1557,8 @@ The sum of the positive category sizes, 60, sizes the engine's pools¹:
 
 ## Modding notes
 
-- A category's size is the number of its sounds that can play at once; raising one also grows the shared pools.
+- A category's size, when above 0, is the number of its sounds that can play at once; raising one also grows the two
+  driver pools of 92 and 184 blocks, but the render block's 128 stays as it is.
 - A `ctgr` with no elements stops the engine from starting¹, and a category that shares a missing one
   reads a null pointer².
 - A `copySize` larger than the file reads past the buffer; a smaller one leaves later chunks outside the copy.

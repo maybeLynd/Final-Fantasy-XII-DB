@@ -278,7 +278,8 @@ The `in_sdver` folder holds 54 files: 11 `.mrp`, 4 `.bin` and 39 `.tm2`. [`mrp-m
 - Ship byte `+3` as 0. A file with 1 there is used as is, with its offsets left unrelocated.
 - `nowload.mrp`, `title_fore3.mrp` and the `in_sdver` copies are not loaded by the shipped game; editing them
   changes nothing.
-- A screen draws only the records its code decodes by index, so a new record needs code that asks for it.
+- A screen draws the records its code decodes by index and the records that type 1 and type 8 items of those records
+  name, so a new record needs such an item or code that asks for it.
 - An atlas name must match an atlas the screen registers; `itemgra_c` in `save_load` and `shop_new` is the atlas the
   item pictures are copied into ([.as7](as7-menu-graphics.md)).
 

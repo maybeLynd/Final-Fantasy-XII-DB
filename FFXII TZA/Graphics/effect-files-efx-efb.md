@@ -1507,10 +1507,12 @@ outlives the block it reads from.
 
 ## Modding notes
 
-- The magic must be exactly `EFX0010`, `EFX0009` or `EFX0008` with its NUL; anything else is
-  skipped without a message. Write `+0x0C` as the stream size; the walk stops there.
-- Keep every chunk length a multiple of 16, and keep a stream's `0x600`, `0x610` and `0x620`
-  chunks in one consecutive run: a second run is ignored.
+- The magic must be exactly `EFX0010`, `EFX0009` or `EFX0008` with its NUL; anything else is skipped without a
+  message. Write `+0x0C` as the stream size and make the chunk lengths add up to it exactly: the walk ends only when
+  its cursor equals that end¹. In a `.efb` file the blob's size dword sets the end instead².
+- Keep every chunk length a multiple of 16, and keep a stream's `0x600`, `0x610` and `0x620` chunks in one consecutive
+  run: a second run is ignored, except in type 1 contexts (the magic effects) and type 7 contexts, which take each
+  chunk by itself³.
 - The high nibble of a `0x600` record's `+0x16` is recomputed at load from the eleven bytes at
   `+0x0A`; edit those bytes, not the nibble.
 - A `0x700` record's offsets are relative to the record plus the chunk's bias; set the bias to the
@@ -1520,6 +1522,17 @@ outlives the block it reads from.
 - In an `EFB0002` bank, the row's definition byte `+5` does not choose the lookup key, which is 0,
   but it still sets the instance's `+0x373` to byte `+5` plus 1; every shipped bank is `EFB0002`.
 - A `.efb` larger than `0x43D170` bytes overruns its block.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003EE221` |
+| ² | `0x0026FCEE` |
+| ³ | `0x003EE2D0` |
+
+</details>
 
 ## Related
 

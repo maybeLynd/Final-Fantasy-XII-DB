@@ -569,11 +569,14 @@ lock bytes, the walk toggle and its latch; the context's speed and desired headi
 - The engine applies stick movement to exactly one handle per tick; the four calls it makes
  ¹ are the native way to move any class-3 body the
   way the stick moves the leader, and `0x002681D0` gives a non-focus body mode 1.
-- Scripts and scenes stop the stick through the actor's `+0x13` bit `0x1` and `+0x10C`; a body driven by
-  the four calls directly bypasses that gate and must honour it itself.
+- Scripts and scenes stop the stick through the actor's `+0x13` bit `0x1` and `+0x10C`; a body driven by the four
+  calls directly bypasses that gate and must honour it itself. The calls also bypass the word `0x022C8000` and the lock
+  bytes `0x022C8004`-`0x022C8007`, through which `setuclockstatus`, `setucpcmovelockstatus` and the leader's statuses
+ ² stop the stick.
 - The bands are read from `.data` on every call; a run-time edit of `0x01EF9228` changes the walk
   threshold, but `0x01EF9234` is rewritten to 1.0 each time.
-- The walk toggle only caps the speed at the walk ratio; it is not a run toggle.
+- The walk toggle sets the speed to the walk ratio for every push past the dead zone, a light one included
+ ³; it is not a run toggle.
 - `0x01DFE0B8` scales both the speed context and the animation rate; a frame-rate change moves both.
 
 <details>
@@ -582,6 +585,8 @@ lock bytes, the walk toggle and its latch; the context's speed and desired headi
 | | Code |
 |---|---|
 | ¹ | `0x0026D810`, `0x0026B5A0`, `0x0026A0D0`, `0x002681D0` |
+| ² | `0x0023B040` |
+| ³ | `0x00358AA0`-`0x00358AA9`, `0x00358B03` |
 
 </details>
 

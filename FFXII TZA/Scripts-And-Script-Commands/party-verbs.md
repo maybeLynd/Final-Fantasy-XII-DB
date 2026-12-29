@@ -6,11 +6,10 @@
 
 ## What the player sees
 
-A story scene adds a guest to the party, takes a main character away, or lines up exactly the
-three members the plot needs; the party's shadows and detail level change for a scene; all four
-members strike the same pose at once. Every one of these is a zone script calling a party verb.
-The verbs that change who is in the party wait until the engine has rebuilt the actors, which is
-why a scene pauses for a moment after a character joins or leaves.
+A story scene adds a guest to the party, takes a main character away, or lines up the one to three members the plot
+needs; the party's shadows and detail level change for a scene; all four members strike the same pose at once. Every
+one of these is a zone script calling a party verb. The verbs that change who is in the party wait until the engine
+has rebuilt the actors, which is why a scene pauses for a moment after a character joins or leaves.
 
 ## How it works
 
@@ -511,15 +510,28 @@ two 16-byte stores of 0, and the second store covers slots 2 and 3:
 
 ## Modding notes
 
-- `setbattlemember` is all-or-nothing on availability, on the lock and on free slots, but changes
-  the leader regardless.
+- `setbattlemember` is all-or-nothing on availability, on the lock and on free slots, but even when it refuses it
+  makes the first selector that is not negative the leader, unless the current leader is among the three¹.
 - `setbattlememberone` and `removebattlemember` can never empty the roster.
-- The appearance verbs read the combat set, the motion verbs the live roster array; the two can
-  differ, and nothing reconciles them.
+- The appearance verbs read the combat set, the motion verbs the live roster array; the two can differ while a read-in
+  runs or a party-control level leaves members out. Every party change rebuilds the array and ends in a copy of map 0
+  to map 1².
 - `partyshowshadow` with 1 and `partyshowshadow_411` are the same call; both skip a member whose
   class is not 3.
-- A script that changes the party must wait: the verbs are asynchronous and the actors do not
-  exist until the read-in has run.
+- A party change takes time: the actors do not exist until the read-in has run. The polls of the member verbs hold the
+  calling script until then³, so it needs no wait of its own; a script of another
+  actor does.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0034D56D`, `0x0034D5A0`-`0x0034D5C3` |
+| ² | `0x003261D0`, `0x00233CF0` |
+| ³ | `0x003506A0`, `0x0034C370`, `0x0034CDF0` |
+
+</details>
 
 ## Related
 

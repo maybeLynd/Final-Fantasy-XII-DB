@@ -6,19 +6,18 @@
 
 ## What the player sees
 
-When an enemy dies and its loot roll gives at least one item, a pickup appears where the enemy
-stood and the party collects everything in it, up to seven stacks, by walking the controlled
-character over it. A pickup waits one minute. For the last five seconds it blinks, faster and
-faster, and then it is gone. Only ten pickups can exist at once: an eleventh drop destroys the
-oldest one still on the ground.
+When an enemy dies and its loot roll gives at least one item, a pickup appears where the enemy stood, if that spot
+passes a test for free ground, and the party collects everything in it, up to seven stacks, by walking the controlled
+character over it. A pickup waits one minute. For the last five seconds it blinks, faster and faster, and then it is
+gone. Only ten pickups can exist at once: an eleventh drop destroys the oldest one still on the ground.
 
 An enemy that touches a pickup while it is heading for one (its action
 is `0x4165`, below) destroys it without giving the party anything; other enemies pass over pickups. The game clock has to be running for the minute to pass; while it is stopped, the
 pickups wait.
 
-A pickup holds the items the enemy's drop roll chose. When a party member walks over it, every item is added to the
-inventory, up to the 99 a stack holds, with a notice, and the pickup is counted against the next rise of the chain
-level. Its look is picked from the kinds of equipment inside it.
+A pickup holds the items the enemy's drop roll chose. When the controlled character walks over it, every item is added
+to the inventory, up to the 99 a stack holds, with a notice, and the pickup is counted against the next rise of the
+chain level. Its look is picked from the kinds of equipment inside it.
 
 ## How it works
 

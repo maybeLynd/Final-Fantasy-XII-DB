@@ -8,7 +8,7 @@
 
 - Menu lists move their cursor one row at a time with Up and Down, and one column at a time with Left and Right in
   lists of several columns.
-- Pressing a direction again at the end of a list wraps round to the other end; holding it stops at the end.
+- In most lists, pressing a direction again at the end wraps round to the other end; holding it stops at the end.
 - When the cursor reaches the edge of the shown rows, the list scrolls smoothly; holding a direction for a while
   makes it scroll faster.
 - Some lists have no cursor and only scroll; Triangle with Up or Down turns a whole page.
@@ -45,7 +45,7 @@ content widget with procedure `0x002D1420` that holds the rows¹. From the recor
 | `+0x14` | `+0xEC` | columns |
 | `+0x18` | `+0xEA` | column width |
 | `+0x1C` | `+0x100` | row height |
-| `+0x20` | `+0x120` | the row painter, called for each shown row |
+| `+0x20` | `+0x120` | the row painter, called once for each shown item, so once per column of a row |
 | `+0x28` | `+0xC8` | the owner, who gets the list's notices |
 
 It also copies the confirm and cancel masks `0x01E0C2A0` and `0x01E0C2A4` to `+0x110` and `+0x112`. The message window's
@@ -678,8 +678,18 @@ Nothing else reads or writes these globals. The block's address is taken only by
 
 ## Modding notes
 
-- A row painter is any function the record's `+0x20` names; the list calls it for each shown row.
+- A row painter is any function the record's `+0x20` names; the list calls it once for each shown item, so once per
+  column of a row¹.
 - Setting `+0xE4` bit `0x1000000` stops a list from wrapping round.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002D2837`, `0x002D2C11` |
+
+</details>
 
 ## Related
 

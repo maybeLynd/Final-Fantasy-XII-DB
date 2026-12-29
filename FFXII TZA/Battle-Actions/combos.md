@@ -290,12 +290,22 @@ action is cancelled or reset.
 
 ## Modding notes
 
-- The combo chance is byte `+0x1C` of each weapon's equipment row in `battle_pack.bin`. Shipped values
-  run from 0 to 100; most weapons have 5 to 30.
+- The combo chance is byte `+0x1C` of a weapon's equipment row in `battle_pack.bin`, for weapon recipes 20 to 24, 28,
+  29, 64 and 104; recipes 25 to 27 have no combo and use the byte as their critical chance¹. Shipped
+  values run from 0 to 100; most weapons have 5 to 30.
 - The 0.7 and 1.8 factors are floats at `0x008F3104` (shared with other code) and `0x00908E1C`.
 - The HP bands are the shifts in `0x00388660` (16, 8, 4) and the chances the immediates `0x40`, `0x20`,
   `0x10` and 8; the eleven rolls are `mov r14d, 0xB` at `0x003887DA`, which also caps the count.
 - An enemy's combo cap is byte `+0x20` of its class row, minus one; a value of 1 disables its combos.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00389140` |
+
+</details>
 
 ## Related
 

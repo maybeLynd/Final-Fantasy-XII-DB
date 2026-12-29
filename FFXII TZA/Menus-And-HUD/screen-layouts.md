@@ -6,8 +6,9 @@
 
 ## What the player sees
 
-- Every menu, window, gauge and text line sits where the layout file puts it: list heights, offsets, colours of the
-  HP gauges, fade band heights, the map overlay's scale and colour.
+- The layout file places or sizes many parts of the menus, windows, gauges and text lines, and other parts have layout
+  data of their own. It gives, among others, list heights, offsets, colours of the HP gauges, fade band heights, the
+  map overlay's scale and colour.
 - The layout fits the screen at any resolution, because positions are given in a fixed 1920 x 1080 frame.
 
 ## Where it comes from
@@ -188,9 +189,19 @@ the cell starts at that file's value.
 ## Modding notes
 
 - Edit `uisize.json`; `uisize_sd.json` is not loaded by the shipped game.
-- Keep every key the loader binds in the file, because a missing key sets its cell to 0.
+- Keep every key the loader binds in the file, because a missing key sets its cell to 0. Without `mScrollListHeight`
+  the loader stops before the first key¹, and every cell keeps its value in the image.
 - Values are positions and sizes in the 1920 x 1080 frame; colour keys are 0-255.
 - The three float keys accept fractions; every other key is truncated to an integer.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001CA604`-`0x001CA621` |
+
+</details>
 
 ## Related
 

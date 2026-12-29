@@ -8,14 +8,15 @@
 
 When a character is ready to act:
 
-1. **A command the player gave** is carried out first; the gambits are not looked at.
+1. **A command the player gave** is carried out first; the gambits are looked at only when that command cannot be
+   carried out.
 2. **Confuse**, and **Berserk** on a party member, replace the gambit list with their own behaviour.
 3. Otherwise the **gambit list** is tried from the top. The first line whose target condition finds a
    target and whose action can be carried out is the one that runs; the lines below it are not tried.
    A party member whose record is not marked for gambits only carries out commands (below).
 4. A line that is switched off, or has no condition or no action, is not in the list at all.
-5. A "Foe" condition only picks an enemy that already holds enmity toward someone. An enemy that has not
-   noticed anyone is not a gambit target until something raises its enmity ([Enmity](enmity.md)).
+5. A "Foe" condition only picks an enemy that already holds enmity toward someone. An enemy that holds none is not a
+   gambit target until something raises its enmity ([Enmity](enmity.md)).
 
 Each character has three gambit sets. All three start as copies of the character's preset, and the menu
 chooses which one is used.

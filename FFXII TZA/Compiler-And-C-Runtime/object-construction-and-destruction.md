@@ -430,11 +430,13 @@ compiler and library forms by function address; each was profiled against the im
 
 ## Modding notes
 
-- Keep `edx` intact through a hook on a deleting destructor: bit `0x1` decides whether the storage is
-  freed, and bit `0x4` whether it is kept.
+- Keep `edx` intact through a hook on a deleting destructor: with bit `0x1` clear the storage is kept. With it set,
+  the 331 destructors of the one-bit form free the storage, and the 1,606 of the two-bit form free it only when bit
+  `0x4` is clear.
 - An object built by the game must be freed by the deallocator its destructor names. Memory from
   another heap passed to `0x00584730` or `0x00809950` corrupts the runtime heap.
-- To find a class's size, read the `edx` value its destructor passes to the deallocator.
+- To find a class's size, read the `edx` value its deleting destructor loads: before the call of `0x00809950` in the
+  one-bit form, and before the call of `0x0016D6A0` on the bit `0x4` side in the two-bit form.
 - A counted buffer whose bit `0x80000000` is set is not freed by the game; set it when a record should point at
   memory the game must not release.
 

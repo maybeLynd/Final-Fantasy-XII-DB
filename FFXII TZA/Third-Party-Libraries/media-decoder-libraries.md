@@ -2391,8 +2391,9 @@ and `0x8`, `0x10` and `0x20` for `ecx` bits `0x1`, `0x200` and `0x80000`².
 
 - A replacement movie must be WebM with a VP8 video track; its sound must be a Vorbis track, since
   the player starts libvorbis and nothing else for audio.
-- In a movie with three or more tracks, the audio track is chosen by its language tag: "eng" when
-  the player's flag `+0x538` is 0, any other tag when it is 1.
+- In a movie with three or more tracks, the audio track is chosen by its language tag: "eng" when the player's flag
+  `+0x538` is 0, any other tag when it is 1. Give only one track for each case: of several that match, the last one is
+  taken, and the blocks of all of them go into the one sound queue.
 - A movie whose Vorbis headers do not parse plays without sound.
 - libvpx 1.6.0, libwebm and the Xiph decoders are published source; the functions on this page follow
   that source.

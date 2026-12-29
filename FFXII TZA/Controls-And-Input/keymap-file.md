@@ -469,10 +469,13 @@ no record byte from `+0x80` on. It then sets byte `+0x3B` of the input manager i
 
 ## Modding notes
 
-- Lines may be in any order inside a profile, and blank lines are allowed; a comment line ends the read.
+- Lines may be in any order inside a profile. Blank lines are allowed when the lines end with LF alone; with CR LF
+  line ends a blank line ends the read. A comment line without `=` ends the read, and one with `=` is read as a
+  binding, so text without a number after the `=` stops the game.
 - One repeated code anywhere, one reserved code, or one empty or out-of-range code in profile 1 makes the game
   ignore the whole file.
-- Keep every line under 128 characters and every name under 65: longer ones hang or stop the game.
+- Keep every line under 128 characters and every name under 65: a longer line ends the read, hangs or stops the game,
+  and a longer name stops it.
 - Profile 1 must bind all 28 slots; profiles 2 and 3 may leave slots at 0.
 
 ## Related

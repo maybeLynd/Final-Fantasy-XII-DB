@@ -6,10 +6,11 @@
 
 ## What the player sees
 
-The staff roll's scrolling text is set in six faces, three typefaces each with a drop-shadow companion. The
-`.btm` sheets are the PS2-era pixel cells of those faces. A line with a shadow is drawn twice, the shadow face
-first and the face over it; the quad the remaster puts on screen takes its pixels from the matching `font_stf` font of
-the [font list](../Menus-And-HUD/fonts.md), and the sheet cell goes into the GS packet path beside it.
+The staff roll's text lines are set in six faces, three typefaces each with a drop-shadow companion, but the game
+never runs the function that adds those lines, so they do not appear. The `.btm` sheets are the PS2-era pixel cells of
+those faces. A line with a shadow is drawn twice, the shadow face first and the face over it; the quad the remaster
+puts on screen takes its pixels from the matching `font_stf` font of the [font list](../Menus-And-HUD/fonts.md), and the sheet
+cell goes into the GS packet path beside it.
 
 ## Where it comes from
 
@@ -698,7 +699,8 @@ matrix at `[0x022CBE00] + 0x1E0` with `0x00203170` and passes it to `0x00202F70`
 
 - A replacement sheet must hold every cell its face's glyph table places in it, `roundW x roundH / 2` bytes
   at each record's `sheetOffset`, and its size must match the size table entry the loader allocates from.
-- Edit `fontpack_fs.bin` to add, move or resize a glyph; the sheet itself carries no index.
+- Edit `fontpack_fs.bin` to add, move or resize a sheet cell; the sheet itself carries no index. The character also
+  needs a glyph record in the face's `font_stf` font, which sets its drawn size; without one it is skipped.
 - With the `us` glyph tables (locale ids 1-6), faces 8 to 11 list 49 accented letters whose cells lie past
   the end of the shipped `in` sheets, so drawing one reads beyond the allocation. Extend the sheet and its size
   table entry before using them.

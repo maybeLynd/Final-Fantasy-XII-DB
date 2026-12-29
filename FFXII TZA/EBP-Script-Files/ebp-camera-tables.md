@@ -735,7 +735,7 @@ The word's bits beside an actor field of 0 are never read: such a side keeps the
 - A record's `length` must equal `0x28` + `0x40` per key + `0x2C` per segment + 4; nothing checks it.
 - A segment blends from the last key the walk stored at the channel's `+0xE0`; start a stream
   with a key unless the shot follows another on the same channel.
-- Ease-curve spans must sum to 1.0, and every timing and path word must name an existing curve or
+- Ease-curve spans must sum to 1.0, and every timing or path word with bit `0x8000` set must name an existing curve or
   path; neither is bounds-checked.
 - Keep the three arrays in order: their only boundaries are the lengths.
 

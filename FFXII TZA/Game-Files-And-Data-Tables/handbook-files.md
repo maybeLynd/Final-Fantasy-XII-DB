@@ -6,11 +6,11 @@
 
 ## What the player sees
 
-The Clan Primer's Traveler's Tips and Bestiary pages list entries under section captions. Opening an
-entry shows its text, one line or page at a time, and for the Bestiary a picture page, the monster's name,
-its kill count and the lore lines unlocked so far. Every name, caption, line of text, picture and unlock
-condition comes from the files on this page. Four more families, `story`, `world`, `person` and
-`knowledge`, ship complete but no category opens them ([Clan Primer](../Menus-And-HUD/clan-primer.md)).
+The Clan Primer's Traveler's Tips and Bestiary pages list entries under section captions. Opening an entry shows its
+text, one line or page at a time, and for the Bestiary a picture page, the monster's name, its kill count and the lore
+lines unlocked so far. The lists of entries, the lines of text, the pictures and most unlock conditions come from the
+files on this page; the words of the names and captions come from the game's text tables. Four more families, `story`,
+`world`, `person` and `knowledge`, ship complete but no category opens them ([Clan Primer](../Menus-And-HUD/clan-primer.md)).
 
 ## Where it comes from
 
@@ -1141,16 +1141,18 @@ record in `0x005760A0`, the sheet in `0x00575710`, the picture in `0x00575B80`),
 
 ## Modding notes
 
-- Entry count, page count, section count and `textBundles` in the catalog bound every lookup; keep them equal to
-  what the files hold. The unlock table's `count` must equal `entryCount`, and the text bundles' windows must cover
-  every entry, in order, since an entry is looked up only in the bundle its record names.
+- Entry count, page count and section count in the catalog bound the lookups, and `textBundles` is the number of the
+  first picture file; keep all four equal to what the files hold. The unlock table's `count` must equal `entryCount`,
+  and the text bundles' windows must cover every entry, in order, since an entry is looked up only in the bundle its
+  record names.
 - A page-map value of `0xFFFF` is not treated as missing; it requests file `textBundles + 0xFFFF`.
 - New numbered files need a path in the kind-7 array (`story099`, `world049`, `person029`, `knowledge029`,
   `tutorial049` and `monster299` are the last) and an entry in the language's size table
   ([File size tables](file-size-tables-fst.md)).
 - Bestiary lore appears in slot order and stops at the first locked slot; a slot after a locked one never shows.
 - Set the Bestiary slot-count byte to the bundle record's `slots`; the detail record copies that many thresholds.
-- A line program changes save nibbles and bits each time its line is shown; shipped strings have no line program.
+- A line program changes save nibbles and bits: in the Bestiary only the first time its line is shown, in the other
+  families each time. Shipped strings have no line program.
 - Traveler's Tips pictures are never drawn, whatever the page map says: the only binder, `0x00575B80`, refuses
   family 4¹. Only `tutorial001` is ever loaded (page 0, a 1,024 x 448 parchment); `tutorial002` to
   `tutorial008` hold pages 4 to 29, which the one-page page map cannot name, and all 26 are the same "Dummy"

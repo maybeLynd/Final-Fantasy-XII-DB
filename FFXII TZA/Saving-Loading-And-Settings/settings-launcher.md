@@ -322,8 +322,8 @@ it and what the player sees are given there, and no setting takes effect, becaus
 
 ## Modding notes
 
-- The launcher only edits `GameSetting.ini`; editing the file by hand does the same, and the game reads it on the
-  next start.
+- Apart from its Reset button, which deletes `keymap.ini`, the launcher only edits `GameSetting.ini`; editing the file
+  by hand does the same, and the game reads it on the next start.
 - `Quality` Low, Medium and High overwrite the ten preset settings on every game start whatever the file says
   for them ([Game settings](game-settings.md)); the launcher has no box for those ten.
 - Deleting `keymap.ini` by hand has the same effect as the Reset button.

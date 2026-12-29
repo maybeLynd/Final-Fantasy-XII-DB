@@ -6,10 +6,10 @@
 
 ## What the player sees
 
-Some events show a gauge on the field screen: a count of things gathered or a timer counting up or down.
-The event can colour it, give it warning thresholds and move it toward a new value over a few frames. It
-hides with the rest of the HUD and comes back when the HUD returns. The bars of the boss gauge at the top of a
-boss fight are built from the same counter.
+Some events show a gauge on the field screen: a count of things gathered or a timer counting up or down. The event can
+colour it, give it warning thresholds and move it toward a new value over a few frames. Unless the event tells it to
+stay, it hides with the rest of the HUD and comes back when the HUD returns. The bars of the boss gauge at the top of
+a boss fight are built from the same counter.
 
 ## How it works
 
@@ -257,7 +257,7 @@ keeping one.
 
 | Flags | Format id | Shown as |
 |---|---|---|
-| `+0x130` bit `0x1` clear | `0x4B3C` | hours (value / 216,000), minutes, seconds and hundredths; above 9 hours it shows 99, 59, 59, 99 |
+| `+0x130` bit `0x1` clear | `0x4B3C` | hours (value / 216,000), minutes, seconds and hundredths; from 10 hours on it shows 99, 59, 59, 99 |
 | `+0x130` bit `0x1` set, `+0xD8` bit `0x2` clear | `0x4B3D` | seconds `value / 60` and the hundredths below; when the seconds exceed 999 it shows 999 and 99 (`0x00407774`-`0x004077B5`) |
 | `+0x130` bit `0x1` set, `+0xD8` bit `0x2` set | `0x4B3E` | the same |
 
@@ -589,8 +589,8 @@ and its `+0x00` is 0. Record 0's `+0x00` points to record 2, so records 2 to 31 
 - `initgauge 3` leaves the gauge without a child and reads a null layout record; use kinds 0 to 2. No shipped
   script passes 3: the 268 calls in the `us` scripts push the literal kinds 0 (85), 1 (2) and 2 (181).
 - `resetgaugetimer` does nothing to an open timer; set the timer with `setgaugetimer` instead.
-- The long format shows up to 9:59:59.99 and then a fixed 99:59:59.99 while the value keeps counting; the
-  short one stops at 999.99 seconds.
+- The long format shows up to 9:59:59.98 and then a fixed 99:59:59.99 while the value keeps counting; the short one
+  stops at 999.99 seconds.
 - The thresholds default to the quarters of the maximum each time the maximum is set, so set the conditions
   after the maximum.
 

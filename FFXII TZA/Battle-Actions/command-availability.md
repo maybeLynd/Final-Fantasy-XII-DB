@@ -6,10 +6,11 @@
 
 ## What the player sees
 
-Whether an action can be used is decided by one check, asked by the battle menu, by gambits and enemy
-AI before they pick an action, and again while the action runs. A command the menu greys out is
-refused by gambits for the same reason. The check goes through its tests in order and stops at the
-first that refuses:
+Whether an action can be used is decided by one check, asked by the battle menu, by gambits and enemy AI before they
+pick an action, and again while the action runs. The menu leaves out an action that is not owned, has no license or
+has no item left, and greys out one refused for any other reason; gambits refuse it for the same reason. The menu also
+greys out actions for a character under Confuse or Berserk, which this check does not refuse. The check goes through
+its tests in order and stops at the first that refuses:
 
 1. **The character cannot act at all** - KO, Stone or X-Zone (except in towns, the areas whose town flag is
    set; [Area flags](../World-Areas-And-Travel/area-flags-navimapdata.md)), or not active in battle.
@@ -26,13 +27,13 @@ first that refuses:
 6. **Not owned.** A party member must own the magick, technick, summon or Quickening; guests and
    Espers must have it in their own list; Esper attacks are for Espers only.
 7. **No item left** for an item action.
-8. **No license.** Main party members need the license for the action; guests, Espers and enemies
-   do not.
+8. **No license.** Main party members need the license for every action except Attack and items; guests, Espers and
+   enemies do not.
 9. **Cost.** Not enough MP; not enough Mist charges for summons and Quickenings; not enough gil when
    magicks are paid with gil.
 
-The switches in step 5 are bits of the battle flags. Internal battle orders set and clear them, and AI order lists and
-scripts are what issue those orders.
+The switches in step 5 are bits of the battle flags. Internal battle orders set and clear them, and so do the script
+commands `set_field_effect` and `clear_field_effect`.
 
 ## How it works
 
@@ -211,8 +212,8 @@ A row with bit `0x80000000` of `+0x0C` stores 3 (the item count) instead.
 
 ## Modding notes
 
-- An action's kind is byte `+0x1E` of its row; kinds 1 and 2 decide whether Silence applies (kind 1,
-  or flag bit `0x80000`) and which of the battle's command switches covers it.
+- An action's kind is byte `+0x1E` of its row. Silence applies to kind 1 and to a row with flag bit `0x80000` of
+  `+0x0C`. Kinds 0 to 3 choose which of the battle's command switches covers the action.
 - Bit `0x2000` of `+0x2C` makes an action need no license.
 - The cost byte is `+0x0A` of the row: MP for most kinds, Mist charges for summons and Quickenings.
 

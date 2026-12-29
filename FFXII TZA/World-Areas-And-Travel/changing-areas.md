@@ -6,8 +6,9 @@
 
 ## What the player sees
 
-The screen fades to black, the next area loads, the party appears at its entrance and the screen fades back in.
-Nothing moves while the screen is dark, and a second jump asked for in that time is ignored.
+The screen fades to black, or to white for a crystal teleport, the next area loads, the party appears at its entrance
+and the screen fades back in. Nothing moves while the screen is dark, and a second jump asked for in that time is
+ignored.
 
 ## Steps
 

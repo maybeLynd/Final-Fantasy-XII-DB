@@ -12,8 +12,9 @@
 - Escape Mode switches itself off at several of these moments, among them movies, screen fades, full-screen menus and the pause menu (the table below; [Escape Mode](escape.md)).
 
 Scene commands such as the movie, screen-mask and user-control commands each switch on bits in their own row of one
-shared table of 16 rows. Before a menu opens or a button acts, the game combines all the rows, and anything whose bit
-is on in any row is refused.
+shared table of 16 rows. Before a menu opens or a button acts, the game combines all the rows, and anything whose
+blocking bit is on in any row is refused. One bit works the other way round: event skip is offered only while its bit
+is on.
 
 ## How it works
 
@@ -439,11 +440,11 @@ No other instruction reaches `0x01FD46F8`; only `0x00228922` stores to it.
 
 ## Modding notes
 
-- To keep a menu shut from a script, `setmenudisablestatus` owns row 1 bits `0x7FFFF`; the other rows are rewritten by
-  their holders.
+- To keep a menu shut from a script, `setmenudisablestatus` owns row 1 bits `0x7FFFF`; a field change clears all 16
+  rows, so the script must set the bits again in the next field; the other rows are rewritten by their holders.
 - A row number below 0 passes the signed test and writes below the table at `0x0215F1C0`.
-- In row 0 the movie verbs and the actor and field loads all write the mask `0x139203`, so one holder's clear also
-  removes the bits another holder set there.
+- In row 0 `movieplay` and the map-jump lock `0x002678C0` both set the mask `0x139203`, and `movieend` and
+  `clearmapjumpstatus` both clear it, so one holder's clear also removes the bits another holder set there.
 
 ## Related
 

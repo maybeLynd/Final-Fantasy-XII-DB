@@ -6,10 +6,10 @@
 
 ## What the player sees
 
-When a character joins, leaves or changes job, or a battle starts, each party member briefly
-vanishes, its model, held items and body are swapped for the ones its current definition calls
-for, and it reappears in place. A scene waits while `partyallread` runs. The frames the member is
-invisible are the loads this machine waits on.
+When a character joins or leaves the party or changes equipment, each party member briefly vanishes, its model, held
+items and body are swapped for the ones its current definition calls for, and it reappears in place. Arriving in an
+area does the same, but puts each member at its position there. A scene waits while `partyallread` runs. The frames
+the member is invisible are the loads this machine waits on.
 
 The model a member should have comes from one number: a byte kept for its roster slot in slots 0 to 3, otherwise a
 number in its battle unit's stats record. The number's high byte picks one table, or a second table that leads to a

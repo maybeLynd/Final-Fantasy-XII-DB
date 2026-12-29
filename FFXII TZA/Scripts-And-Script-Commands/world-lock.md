@@ -2,12 +2,12 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| World lock: the stop request that holds the world still for a scene or a talk, the field hold, and event time stop | system | Scripts and script commands | Event scenes | How a talk or a scene holds the rest of the world still: stop request 6 and the counter that takes it, the turn toward the talk partner, the field hold and its bytes, which actors the request releases, and the event time stop request. | 0x0034DC30, 0x00263230, 0x00263050, 0x00263480, 0x00226BE0, 0x00225CD0, 0x00377700, 0x00314A60, 0x02099DE7, 0x02099DB4 |
+| World lock: the stop request that holds the world still for a scene or a talk, the field hold, and event time stop | system | Scripts and script commands | Event scenes | How a talk or a scene holds enemies and other battle units still: stop request 6 and the counter that takes it, the turn toward the talk partner, the field hold and its bytes, which actors the request releases, and the event time stop request. | 0x0034DC30, 0x00263230, 0x00263050, 0x00263480, 0x00226BE0, 0x00225CD0, 0x00377700, 0x00314A60, 0x02099DE7, 0x02099DB4 |
 
 ## What the player sees
 
-While a talk or scene runs, the rest of the world holds still: nobody else starts a conversation, and every actor
-the stop request locks stops moving.
+While a talk or scene runs, nobody else starts a conversation, and enemies and other battle units stop moving, while
+the party leader and, in most cases, ordinary townspeople can keep moving.
 
 ## How it works
 

@@ -6,20 +6,20 @@
 
 ## What the player sees
 
-Three things take a character out of a fight until they are cured: being KO'd, being turned to Stone,
-and being sent to X-Zone. A character in one of those states is treated as absent: no commands, no
-actions, no EXP or LP, no attention from monsters.
+Three things take a character out of a fight until they are cured or, for X-Zone, until the next area is entered:
+being KO'd, being turned to Stone, and being sent to X-Zone. A character in one of those states is treated as absent:
+no commands, no actions, no EXP or LP, no attention from monsters.
 
 Inside a town that rule is switched off. In Rabanastre's streets and shops, the Clan Hall, the Sandsea,
 every Aerodrome, the skyferry's Sky Saloon, Jahara, Eruyt Village, Mt Bur-Omisace, Balfonheim and the
 other safe areas, a fallen party member still walks, talks and shops with the party instead of being
 frozen out. The same character in the same condition behaves differently one zone over.
 
-The town flag does more than that. It ends the kill chain when you enter, it changes who the game
-controls when a scene hands the party back, and the Map screen uses the same per-area record to know
-which page an area belongs to and whether to print its name. A few areas also change how MP comes
-back: in the Pharos, the Great Crystal, the Necrohol of Nabudis and similar places MP recovers three
-times as fast while walking and three times as much from damage.
+The town flag does more than that. It ends the kill chain when you enter, it changes who the game controls when a
+scene hands the party back, and the Map screen uses the same per-area record to know which page an area belongs to and
+whether to print its name. A few areas also change how MP comes back: in the Great Crystal, the Necrohol of Nabudis,
+three places in the Pharos and some other places MP recovers three times as fast while walking and three times as much
+from damage.
 
 None of this is decided by the battle system. It is one three-byte record per area in a shipped data
 file, and this page is that record.
@@ -551,8 +551,9 @@ group owners at `0x0209A210`².
 - The bits under mask `0xE` of the third byte are authored on 638 areas and read by no function: the table pointer `0x02ADD100` is
   loaded by the seven readers above and stored by the two loaders `0x00378540` and `0x00378B80`, and of the seven only
   `0x00377700` (bit `0x1`, `0x00377721`) and `0x00377C70` (bits `0x70`, `0x00377C91`) read the third byte. Changing them does nothing.
-- Area names and the Map pages live in `planmapname.bin`, not here; the record only carries the Map
-  entry id and the name flag.
+- Area names live in `planmapname.bin` and the Map pages in the menumap files ([Map menu
+  files](../Game-Files-And-Data-Tables/menu-map-files.md)), not here; the record only carries the Map entry id and
+  the name flag.
 - A name is reached through a `u16` offset from the start of `planmapname.bin`, so every string must start within the
   first 65,535 bytes; the shipped files are 11,008 to 15,264 bytes. An id past the area or region count, or an entry
   of 0, shows an empty name rather than failing.

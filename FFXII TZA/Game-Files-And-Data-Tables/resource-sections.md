@@ -6,9 +6,9 @@
 
 ## What the player sees
 
-Nothing directly, but every loaded thing, from a zone's script to a model's mesh or a sound bank, is
-reached as a named section inside a larger resource. A hand-edited resource whose section names or
-offsets are off is not found, and whatever needed it does not appear.
+Nothing directly, but many loaded things, such as the parts of models, motions and effects, are each reached as a
+named section inside a larger resource. A hand-edited resource whose section names or offsets are off is not found,
+and whatever needed it does not appear.
 
 An `@FRP` container is a list of sections, each with a four-letter tag and a name of up to 31 characters. The game
 finds a piece by walking the container's offset list for the first section whose tag and name match the ones asked
@@ -25,11 +25,11 @@ for.
 - the name matches when the query name is NULL, or when all eight dwords of the header's 32-byte name
   at `+0x10` equal the query's.
 
-A searcher first copies the query name into the shared buffer `0x02B62E20` with `0x00409210`: it zeroes
-32 bytes, copies at most 32 with `strncpy`, and forces byte `0x1F` to 0. A query is therefore an
-ordinary C string, a stored name must be zero-padded to match, and a name of 32 characters can never
-match, because its last byte is cleared in the query but not in the header. The buffer is a single
-global, so a by-name search is not re-entrant.
+A searcher first copies the query name into the shared buffer `0x02B62E20` with `0x00409210`: it zeroes 32 bytes, copies
+at most 32 with `strncpy`, and forces byte `0x1F` to 0. A query is therefore an ordinary C string, a stored name
+matches only with zeros after its end, which `0x00409A60` writes when the source registers, and a name of 32 characters
+can never match, because its last byte is cleared in the query but not in the header. The buffer is a single global,
+so a by-name search is not re-entrant.
 
 ### Searching a resource
 
@@ -386,10 +386,12 @@ bank blob.
 
 ## Modding notes
 
-- Section names are at most 31 characters and must be zero-padded in the header.
-- `@ALL` is a query wildcard and `@FRP` marks a container; every other tag, `@FEF` included, matches
+- Section names are at most 31 characters and must end in a zero byte; `0x00409A60` fills the rest of the 32 bytes with
+  zeros when the source registers.
+- `@ALL` and a tag of 0 are query wildcards and `@FRP` marks a container; every other tag, `@FEF` included, matches
   only exactly.
-- An entry whose base does not resolve still yields `0 + offset`; test the base, not only the result.
+- `0x004096C0` still yields `0 + offset` for an entry whose base does not resolve, while `0x00409660` gives 0; test the
+  base, not only the result.
 - A relocated mode-1 resource keeps a stale cached base until `0x0041E500` runs.
 
 ## Related

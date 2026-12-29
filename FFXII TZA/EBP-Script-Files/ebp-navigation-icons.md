@@ -6,9 +6,10 @@
 
 ## What the player sees
 
-The markers the minimap shows during play are listed in the field map script's section 4. Each icon names an object of the
-zone, and the minimap draws the icon where that object stands, once the icon's story gate
-passes. The same block lets a script move an actor onto the object an icon names.
+The fixed markers the minimap shows during play, beside those of the actors, are listed in the field map script's
+section 4. The minimap draws an icon where the zone object it names stands, once the icon's story gate passes. Most
+entries are never drawn: they name no object, or their kind, icon number or gate is one the minimap leaves out. The
+same block lets a script move an actor onto the object an icon names.
 
 The object an icon names is an entry in one of the lists of the zone script's image (section 0), and the minimap takes
 the marker's position from that entry, not from the icon itself.
@@ -363,8 +364,18 @@ and `0x0025D540(actor)`, and ends in a jump to `0x0026AE90(actor, 0)`².
 - Use kinds 3, 5 or 8 for minimap markers and for `setposbynaviicon`; kind 6 resolves through `0x003DFAC0`,
   which does not read `FF12POS3` records, and kinds 4, 7 and 9 resolve to nothing.
 - Icon 14, icon 0, gate 1 and a negative icon are never drawn on the minimap.
-- The minimap holds at most 64 icons.
-- Only one block is live: a script loaded later for another manager replaces the field's block.
+- The minimap's list has room for 64 markers and the actors' entries come first in it; section 4's icons are added
+  only while it holds fewer than 64¹.
+- Only one block is live: a script with a section 4 loaded later for another manager replaces the field's block.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00400D50` |
+
+</details>
 
 ## Related
 

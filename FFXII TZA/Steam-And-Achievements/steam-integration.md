@@ -438,7 +438,8 @@ The connection listener at `0x02EACC90`, four `0x20`-byte callback objects, then
 
 ## Modding notes
 
-- A build that must run without Steam needs no patch: the null manager already turns every award off.
+- Without Steam the achievement calls need no patch: with `0x01F83450` at 0 they return at once and nothing reaches
+  Steam. The call of `RestartAppIfNecessary` can still end the process.
 - `RestartAppIfNecessary` is called even when `SteamAPI_Init` fails, and a true result always ends the
   process; patching the `jz` at `0x00798144` keeps it running.
 - Sending an achievement from code works only after the stats receipt; call `0x008632B0(entry)` after

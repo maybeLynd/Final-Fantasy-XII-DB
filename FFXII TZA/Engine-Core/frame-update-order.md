@@ -6,15 +6,14 @@
 
 ## What the player sees
 
-Every frame the pad is read, the world is simulated a whole number of steps, the camera follows,
-sound is mixed, the picture is drawn and the loop waits for the next tick. In ordinary field play every frame runs
+Every frame the pad is read, the picture of the last step is drawn, the world is simulated a whole number of steps,
+the camera follows, sound is mixed and the loop waits for the next tick. In ordinary field play every frame runs
 exactly one step, at 30 and at 60 frames per second alike; at 60 the frame waits one tick instead of two.
 
-A frame in
-which the world does not move comes from special paths only: the frame after the step budget is cleared, a script that
-slows the game, and a few frames of particular cutscenes at 60 frames per second, which are skipped or run twice to keep
-their timing. The camera still moves on such a frame. At 60 frames per second some subsystems run only on alternate
-frames.
+A frame in which the world does not move comes from special paths only: the pause screen, the full menu, a script that
+slows the game, and a few frames of particular cutscenes at 60 frames per second, which are skipped or run twice to
+keep their timing. The camera still moves on a frame that a slowed game leaves without a step, but not on a skipped
+one. At 60 frames per second some subsystems run only on alternate frames.
 
 The high-speed mode
 doubles or quadruples the number of steps a frame earns, but only after a step in which nothing

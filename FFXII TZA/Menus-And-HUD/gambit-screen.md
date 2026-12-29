@@ -11,11 +11,12 @@
 - The set and the character can be changed without leaving the screen; the sets slide in from the side.
 - Choosing a condition or action opens a paged list; locked entries show as a placeholder, and a choice that does not
   fit is refused with a message such as "You do not have the license for this action."
-- Every change is kept at once; there is no confirm on leaving.
+- Every change is kept at once; there is no confirm on leaving. Only a scripted lesson can bring back the set from
+  before it when the screen closes.
 
 Every change is copied straight into the character's selected gambit set in the party data, and the game then rebuilds
 that character's gambit orders from the lines that are on and filled. The condition and action lists come from the
-game's condition and action tables, and an action needs its license before it can be chosen.
+game's condition and action tables. An action that has a license needs it before it can be chosen; items need none.
 
 ## How it works
 

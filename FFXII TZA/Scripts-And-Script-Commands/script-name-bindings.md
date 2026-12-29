@@ -6,10 +6,10 @@
 
 ## What the player sees
 
-A treasure chest stands in a fixed spot facing a fixed way, and some chests are only there some of
-the time. A story scene gives a character a different body, hands an actor a weapon or a prop, or
-attaches a puppet; the scene pauses for a moment while the model loads. Every one of these is a zone
-script naming a model by one number and asking the engine to bind it to an actor.
+A treasure chest stands in a fixed spot facing a fixed way, and some chests are only there some of the time. A story
+scene gives a character a different body, hands an actor a weapon or a prop, or attaches a puppet; the scene pauses
+for a moment while the model loads. Every one of these is a zone script asking the engine to bind a model, named by
+one number, to an actor. For a chest the number comes from the area's map header.
 
 ## How it works
 
@@ -2260,10 +2260,19 @@ sound gates `0x0215FD54` and `0x0215FD55`⁴, the culling mask `0x0215FD56`⁵ a
 - A chest's placement is five bytes of its record: two signed tenths and a facing byte. Height is
   never authored, so a chest cannot be raised through its record.
 - A map can bind at most 128 models at once, and the engine faults rather than refusing a 129th.
-- A handle stops working the moment its entry is retired; a script that keeps one must re-resolve
-  it, as `setuptreasure`'s and `puppetbind`'s polls do.
+- A handle stops working the moment its entry is retired; a script that keeps one must also keep the model id and find
+  or create the entry again from it¹, as `setuptreasure`'s and `puppetbind`'s polls do.
 - `bindp` and `unkCall_5cb` differ only in the body replacement: a model listed in the replacement
   table gets its replacement body attached by `bindp` once the story-progress threshold is met.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002EAE20` |
+
+</details>
 
 ## Related
 

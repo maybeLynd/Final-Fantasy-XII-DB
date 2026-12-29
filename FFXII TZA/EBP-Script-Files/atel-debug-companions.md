@@ -331,8 +331,9 @@ native command `(k << 12) + i`.
 
 - The game reads none of these files; changing a control script means editing its `.ebp`, not its
   companions.
-- The `.dbg` command tables give each native command id a name in the scripts' own source spelling,
-  which is a check on a verb list.
+- The `.dbg` command tables name 1,881 of the 1,960 native command ids in the scripts' own source spelling, which is a
+  check on a verb list. The other 79 have no name there: `0x059C` to `0x05D7`, `0x20D3`, `0x3083` to `0x3092`,
+  `0x5000` and `0x7067`.
 
 ## Related
 

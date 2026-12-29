@@ -11,8 +11,8 @@
 - Every track can start from a chosen bar.
 
 Every shipped music bank holds one music with three sections, and the three sections are the three music versions.
-Changing the version finds the same bar, beat and tick in the new section and moves into it over four seconds, from
-the next sync point.
+Changing the version finds the same bar, beat and tick in the new section and moves into it over the four seconds
+before a coming sync point.
 
 ## How it works
 

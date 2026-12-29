@@ -6,9 +6,10 @@
 
 ## What the player sees
 
-In Licenses the player picks a character and moves over the board. Confirm shows a square's name, cost and
-contents; confirm again asks to obtain it. After yes, the License Points drop, the square lights, the squares
-next to it light one after another, and a notice may announce a new Esper, a new Mist ability or the Second Board.
+In Licenses the player picks a character and moves over the board. Confirm shows a square's name, cost and contents;
+confirm again asks to obtain it. After yes, the License Points drop, the square lights, then the squares next to it
+light all together, and a notice may announce a new Mist ability, or that the character can now summon Espers or
+perform Quickenings. The Second Board square opens the choice of a second board.
 
 ## Steps
 

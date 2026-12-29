@@ -498,8 +498,9 @@ their sentry destructors appear.
 
 ## Modding notes
 
-- Check `+0x19` before treating a node pointer as a tree node of either library: a Microsoft node has
-  a nil byte there, and its parent link is at `+0x08`, where EASTL keeps the left child.
+- The byte `+0x19` does not tell a node of one library from a node of the other: a Microsoft node has its nil byte
+  there, 0 in every real node, and an EASTL node has no member there, so the byte can hold any value. Go by the code
+  that uses the tree: a Microsoft parent link is at `+0x08`, where EASTL keeps the left child.
 - Walking a Microsoft tree ends at the node whose nil byte is 1, which is the head; the head is never
   an element.
 - A buffer of `0x1000` bytes or more that is handed to `0x001DFA10` must come from the matching

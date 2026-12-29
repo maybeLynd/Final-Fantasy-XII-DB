@@ -6,9 +6,9 @@
 
 ## What the player sees
 
-Nothing directly. Every file the game loads by kind and number, from a map's script to a menu image, is
-sized from this table before it is read; a file the table marks absent is never read, and a missing or
-short table stops the game at start-up.
+Nothing directly. Every file the game loads by kind and number, from a map's script to a menu image, is looked up in
+this table before it is read, and the table normally gives its size; a file the table marks absent is never read, and
+a missing or short table stops the game at start-up.
 
 ## Where it comes from
 

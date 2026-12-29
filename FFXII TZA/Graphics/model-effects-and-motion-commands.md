@@ -6,10 +6,10 @@
 
 ## What the player sees
 
-Some monsters, NPCs, summons and gadgets carry an effect authored into their model file. Weapons that
-draw, fire and reload, and treasure chests that open, play short command blocks stored in their own
-`.cm`. Every other motion a model plays comes from its `.ca` files: each motion is a list of bone
-channels with keyed values, plus a command block that runs on the motion's frames.
+Some monsters, NPCs, summons and gadgets carry an effect authored into their model file. Some weapons, as they are
+readied, shot and put away, and most treasure chests, as they open, play short command blocks stored in their own
+`.cm`. The other motions a model plays come from its `.ca` files and from the motion packages that scripts load: each
+motion is a list of bone channels with keyed values, plus a command block that runs on the motion's frames.
 
 ## Where it comes from
 
@@ -1051,8 +1051,7 @@ vector times the matrix's `+0x3C` into its translation row, with or without w.
 - Binding the model row passes the embedded `EFX0010` only to the empty routine `0x0016D6A0`.
 - Keep each `@FMN` paired with an `@FMW` of the same name; the track binds both by name.
 - Keep every `@FMN` record 22 bytes and its mask bits matching the `0x8000` markers.
-- A packed channel's frame count byte equals the motion's duration in every shipped file; keep them
-  equal.
+- A packed channel's frame count byte equals the low byte of the motion's duration in every shipped file; keep it so.
 - In a version-1 `.ca`, the command block for motion n of row r sits at slot `80 × r + n`.
 
 ## Related

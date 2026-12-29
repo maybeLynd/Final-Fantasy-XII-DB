@@ -14720,7 +14720,7 @@ function	0x0018E470	-	Third-Party-Libraries/yebis-ppfx-post-effects.md	-	12
 function	0x0018E4A0	-	Graphics/post-processing.md	-	10
 function	0x0018EE20	-	Random-Numbers/random-number-generators.md	-	9
 function	0x0018EEE0	-	Graphics/post-processing.md	-	21
-function	0x0018F510	-	Graphics/post-processing.md	-	16
+function	0x0018F510	-	Graphics/post-processing.md	-	17
 function	0x0018F6B0	-	Graphics/post-processing.md	-	14
 function	0x0018F8F0	-	Graphics/post-processing.md	-	15
 function	0x0018FD70	-	PhyreEngine/phyre-post-effect-classes.md	-	9
@@ -14729,7 +14729,7 @@ function	0x00190260	-	Menus-And-HUD/text-drawing.md	-	13
 function	0x00190760	-	Graphics/post-processing.md	-	13
 function	0x00191130	-	Graphics/effect-drawing.md	-	14
 function	0x00191560	-	Graphics/post-processing.md	-	13
-function	0x00191DA0	-	Graphics/post-processing.md	-	10
+function	0x00191DA0	-	Graphics/post-processing.md	-	11
 function	0x00191E90	-	Graphics/post-processing.md	-	13
 function	0x001925D0	-	Graphics/post-processing.md	-	12
 function	0x001930F0	-	Graphics/post-processing.md	-	11
@@ -14850,7 +14850,7 @@ function	0x00198750	-	Controls-And-Input/controls.md	-	10
 function	0x00198790	-	Controls-And-Input/controls.md	-	25
 function	0x001987A0	-	Controls-And-Input/keymap-file.md	-	8
 function	0x00198880	-	Controls-And-Input/keymap-file.md	-	8
-function	0x00198960	-	Controls-And-Input/control-remapping.md	-	14
+function	0x00198960	-	Controls-And-Input/control-remapping.md	-	15
 function	0x001989D0	-	Engine-Core/game-application.md	-	8
 function	0x001989E0	-	Compiler-And-C-Runtime/generated-function-families-nativeadapter-nullablefetchbytetail.tsv	-	9
 function	0x001989F0	-	Compiler-And-C-Runtime/generated-function-families-nativeadapter-nullablefetchbytetail.tsv	-	9
@@ -17513,14 +17513,14 @@ function	0x0022A030	-	Compiler-And-C-Runtime/generated-function-families-trivial
 function	0x0022A040	-	Graphics/screen-fades.md	-	8
 function	0x0022A080	-	Compiler-And-C-Runtime/generated-function-families-trivial-global-accessors.tsv	-	8
 function	0x0022A090	-	Engine-Core/game-application.md	-	7
-function	0x0022A0B0	-	Saving-Loading-And-Settings/languages.md	-	49
+function	0x0022A0B0	-	Saving-Loading-And-Settings/languages.md	-	51
 function	0x0022A490	-	Engine-Core/game-application.md	-	11
 function	0x0022A4B0	-	Game-Files-And-Data-Tables/tim2-images.md	-	12
 function	0x0022A4F0	-	Saving-Loading-And-Settings/game-settings.md	-	15
 function	0x0022A540	-	Controls-And-Input/controls.md	-	7
 function	0x0022A550	-	Engine-Core/debug-menu.md	-	8
 function	0x0022A580	-	Engine-Core/frame-update-order.md	-	16
-function	0x0022A770	-	Engine-Core/frame-update-order.md	-	46
+function	0x0022A770	-	Engine-Core/frame-update-order.md	-	47
 function	0x0022AF50	-	Graphics/graphics-thread-handshake.md	-	18
 function	0x0022B000	-	Graphics/graphics-thread-handshake.md	-	16
 function	0x0022B0B0	-	Graphics/effect-drawing.md	-	25
@@ -17602,7 +17602,7 @@ function	0x00233A20	-	Enemy-Spawning/enemy-spawning.md	-	10
 function	0x00233AA0	-	Characters-And-Objects/actor-model-rebuild.md	-	10
 function	0x00233AD0	BattleUnit_ActivateAppliedDefinitionRuntime	Enemy-Spawning/spawn-record-fields.md	-	21
 function	0x00233C10	-	Saving-Loading-And-Settings/save-file-format.md	-	27
-function	0x00233CF0	-	Engine-Core/party-control-modes.md	-	15
+function	0x00233CF0	-	Engine-Core/party-control-modes.md	-	16
 function	0x00233D20	-	Story-Events-And-Hunts/script-censuses.md	-	11
 function	0x00233D50	-	Scripts-And-Script-Commands/verb-table.md	-	7
 function	0x00233D70	-	Scripts-And-Script-Commands/battle-verbs.md	-	16
@@ -18662,7 +18662,7 @@ function	0x00268D10	-	Scripts-And-Script-Commands/script-requests.md	-	77
 function	0x00268EA0	-	Scripts-And-Script-Commands/script-requests.md	-	66
 function	0x00269060	-	World-Areas-And-Travel/save-and-teleport-crystals.md	-	9
 function	0x00269090	-	Scripts-And-Script-Commands/reward-verbs.md	-	8
-function	0x002690D0	-	Scripts-And-Script-Commands/world-lock.md	-	16
+function	0x002690D0	-	Movement-And-Pathfinding/facing-and-steering.md	-	16
 function	0x002693D0	-	Scripts-And-Script-Commands/party-during-scenes.md	-	21
 function	0x00269530	-	Scripts-And-Script-Commands/party-during-scenes.md	-	9
 function	0x002695A0	-	World-Areas-And-Travel/save-and-teleport-crystals.md	-	20
@@ -18691,7 +18691,7 @@ function	0x00269F30	-	Characters-And-Objects/battle-units.md	-	6
 function	0x00269F40	-	Engine-Core/identifier-spaces.md	-	12
 function	0x00269F50	-	Scripts-And-Script-Commands/verb-arguments.tsv	-	9
 function	0x00269F60	-	Characters-And-Objects/actor-record.md	-	9
-function	0x00269F90	-	Scripts-And-Script-Commands/script-binding-lifecycle.md	-	12
+function	0x00269F90	-	Movement-And-Pathfinding/facing-and-steering.md	-	12
 function	0x00269FC0	-	Characters-And-Objects/actor-record.md	-	9
 function	0x00269FE0	-	Engine-Core/identifier-spaces.md	-	12
 function	0x0026A050	-	Compiler-And-C-Runtime/generated-function-families-trivial-global-accessors.tsv	-	6
@@ -19443,7 +19443,7 @@ function	0x00293100	-	Menus-And-HUD/inventory-screen.md	-	9
 function	0x00293110	-	Menus-And-HUD/inventory-screen.md	-	12
 function	0x00293170	-	Game-Files-And-Data-Tables/as7-menu-graphics.md	-	16
 function	0x002932F0	-	Menus-And-HUD/menu-screens.md	-	12
-function	0x00293310	-	Game-Files-And-Data-Tables/as7-menu-graphics.md	-	15
+function	0x00293310	-	Game-Files-And-Data-Tables/as7-menu-graphics.md	-	16
 function	0x00293CE0	-	Menus-And-HUD/text-codes.md	-	6
 function	0x00293E10	-	Game-Files-And-Data-Tables/as7-menu-graphics.md	-	8
 function	0x00293F40	-	Game-Files-And-Data-Tables/as7-menu-graphics.md	-	8
@@ -19651,7 +19651,7 @@ function	0x002A27F0	-	Menus-And-HUD/message-windows.md	-	8
 function	0x002A2830	-	Menus-And-HUD/message-windows.md	-	7
 function	0x002A2860	-	Menus-And-HUD/message-windows.md	-	7
 function	0x002A28B0	-	Menus-And-HUD/message-windows.md	-	7
-function	0x002A28E0	-	Menus-And-HUD/message-windows.md	-	10
+function	0x002A28E0	-	Menus-And-HUD/message-windows.md	-	11
 function	0x002A2940	-	Menus-And-HUD/message-windows.md	-	8
 function	0x002A29A0	-	Menus-And-HUD/message-windows.md	-	10
 function	0x002A2A00	-	Menus-And-HUD/message-windows.md	-	10
@@ -20449,7 +20449,7 @@ function	0x002E10F0	-	Menus-And-HUD/message-windows.md	-	8
 function	0x002E1130	-	Menus-And-HUD/message-windows.md	-	9
 function	0x002E1170	-	Menus-And-HUD/message-windows.md	-	8
 function	0x002E11B0	-	Menus-And-HUD/message-windows.md	-	7
-function	0x002E1290	-	Controls-And-Input/controls.md	-	8
+function	0x002E1290	-	Controls-And-Input/controls.md	-	9
 function	0x002E12B0	-	Controls-And-Input/action-availability.md	-	9
 function	0x002E12D0	-	Status-Effects-And-KO/ko-and-game-over.md	-	11
 function	0x002E12E0	-	Menus-And-HUD/menus.md	-	8
@@ -20461,7 +20461,7 @@ function	0x002E1600	-	Compiler-And-C-Runtime/generated-function-families-trivial
 function	0x002E1610	-	Scripts-And-Script-Commands/verb-arguments.tsv	-	8
 function	0x002E1630	-	Characters-And-Objects/actor-record.md	-	6
 function	0x002E1660	-	Menus-And-HUD/menus.md	-	8
-function	0x002E1690	-	World-Areas-And-Travel/save-and-teleport-crystals.md	-	11
+function	0x002E1690	-	World-Areas-And-Travel/save-and-teleport-crystals.md	-	12
 function	0x002E16A0	-	Scripts-And-Script-Commands/verb-arguments.tsv	-	8
 function	0x002E16B0	-	Menus-And-HUD/message-windows.md	-	68
 function	0x002E1A50	-	Rewards-EXP-Gil-And-Loot/gil.md	-	12
@@ -21041,7 +21041,7 @@ function	0x002F8040	-	Game-Files-And-Data-Tables/battle-text-tables.md	-	14
 function	0x002F8060	BattleUnit_TryTriggerNearbyAuthoredFieldAction	World-Areas-And-Travel/traps.md	-	20
 function	0x002F82F0	-	World-Areas-And-Travel/traps.md	-	10
 function	0x002F83E0	-	Game-Files-And-Data-Tables/battle-text-tables.md	-	13
-function	0x002F8410	BattleAction_ComputeChargeLimitTicks	Random-Numbers/which-roll-uses-which-generator.md	-	16
+function	0x002F8410	BattleAction_ComputeChargeLimitTicks	Battle-Actions/action-phases.md	-	16
 function	0x002F88B0	BattleSpecialSequence_BuildRandomizedCandidateActions	Battle-Actions/quickenings-and-summons.md	-	10
 function	0x002F8B90	-	Menus-And-HUD/menu-screens.md	-	7
 function	0x002F8BB0	Reward_ComputeExperienceForRecipient	Rewards-EXP-Gil-And-Loot/stat-growth-per-level.md	-	23
@@ -21151,7 +21151,7 @@ function	0x002FED60	-	Enemy-Spawning/enemy-spawning.md	-	17
 function	0x002FEDC0	-	Scripts-And-Script-Commands/battle-verbs.md	-	18
 function	0x002FEE20	-	Battle-Actions/area-of-effect.md	-	7
 function	0x002FEEB0	-	Rewards-EXP-Gil-And-Loot/gil.md	-	11
-function	0x002FEF30	BattleStats_RebuildEffectiveStatsAndAffinityState	Enemy-Spawning/bestiary.md	-	45
+function	0x002FEF30	BattleStats_RebuildEffectiveStatsAndAffinityState	Enemy-Spawning/bestiary.md	-	46
 function	0x002FFA60	BattleAction_IsTargetEligibleForCurrentAction	Battle-Actions/target-selection.md	-	19
 function	0x002FFB60	BattleAction_CheckCurrentActionInterruptReason	Battle-Actions/target-selection.md	-	18
 function	0x002FFCF0	BattleAction_CheckActionAvailabilityReason	Engine-Core/force-fight-mode.md	-	31
@@ -22227,7 +22227,7 @@ function	0x0033E310	-	Graphics/character-status-visuals.md	-	9
 function	0x0033E5E0	-	Graphics/character-status-visuals.md	-	12
 function	0x0033E990	-	Graphics/character-status-visuals.md	-	8
 function	0x0033ECE0	-	Graphics/character-status-visuals.md	-	8
-function	0x0033F020	-	Graphics/character-rig-and-look.md	-	10
+function	0x0033F020	-	Engine-Core/startup-constants.md	-	10
 function	0x0033F050	-	Characters-And-Objects/actor-record-fields.tsv	-	8
 function	0x0033F070	-	World-Areas-And-Travel/zone-changes-and-mapjump.md	-	8
 function	0x0033F100	-	World-Areas-And-Travel/treasure-chests.md	-	12
@@ -23278,7 +23278,7 @@ function	0x003505F0	-	Scripts-And-Script-Commands/verb-arguments.tsv	-	8
 function	0x00350600	-	World-Areas-And-Travel/save-and-teleport-crystals.md	-	8
 function	0x00350620	-	Engine-Core/startup-constants.md	-	9
 function	0x00350660	-	Characters-And-Objects/actor-managers.md	-	8
-function	0x003506A0	-	Party/party-members.md	-	10
+function	0x003506A0	-	Scripts-And-Script-Commands/party-verbs.md	-	10
 function	0x003506D0	-	Scripts-And-Script-Commands/world-lock.md	-	10
 function	0x00350700	-	Graphics/effect-file-list.md	-	12
 function	0x003507B0	-	Battle-Actions/weapon-motion-list.md	-	10
@@ -23495,7 +23495,7 @@ function	0x00354110	-	Story-Events-And-Hunts/shared-zone-script-actors.md	-	8
 function	0x00354120	-	Scripts-And-Script-Commands/verb-arguments.tsv	-	8
 function	0x00354190	-	Menus-And-HUD/script-gauges.md	-	10
 function	0x003541B0	-	Story-Events-And-Hunts/opening-setup-scripts.md	-	15
-function	0x00354230	-	World-Areas-And-Travel/treasure-chests.md	-	8
+function	0x00354230	-	Scripts-And-Script-Commands/verb-dispatch.md	-	9
 function	0x003542C0	-	Scripts-And-Script-Commands/party-verbs.md	-	9
 function	0x003542E0	-	Graphics/character-render-object.md	-	9
 function	0x00354300	-	Engine-Core/time-stop-and-freeze.md	-	12
@@ -24846,7 +24846,7 @@ function	0x00388350	BattleFormula_ComputeKnockbackChance	Damage-And-Battle-Formu
 function	0x00388440	-	Damage-And-Battle-Formulas/damage-formula.md	-	14
 function	0x00388490	-	Status-Effects-And-KO/battle-buffs.md	-	10
 function	0x003884F0	BattleFormula_RollGuardParryMode	Damage-And-Battle-Formulas/damage-formula.md	-	13
-function	0x00388550	BattleFormula_ComputeComboChance	Battle-Actions/combos.md	-	12
+function	0x00388550	BattleFormula_ComputeComboChance	Battle-Actions/combos.md	-	13
 function	0x00388660	BattleFormula_RollAndStoreComboCount	World-Areas-And-Travel/treasure-chests.md	-	20
 function	0x003888C0	-	Damage-And-Battle-Formulas/formula-slots.tsv	-	8
 function	0x003888F0	-	Items-Equipment-Shops-And-Licenses/equipment-row.md	-	9
@@ -24862,14 +24862,14 @@ function	0x00388FB0	-	Damage-And-Battle-Formulas/damage-formula.md	-	8
 function	0x00388FE0	-	Damage-And-Battle-Formulas/formula-slots.md	-	8
 function	0x00389040	BattleFormula_LoadHitAvoidGuardThresholds	Damage-And-Battle-Formulas/damage-formula.md	-	12
 function	0x003890C0	-	Damage-And-Battle-Formulas/damage-formula.md	-	8
-function	0x00389140	BattleFormula_RollPrimaryFormulaResourceReactionMode2Chance	Damage-And-Battle-Formulas/weapon-formulas.md	-	13
+function	0x00389140	BattleFormula_RollPrimaryFormulaResourceReactionMode2Chance	Damage-And-Battle-Formulas/weapon-formulas.md	-	14
 function	0x003891F0	-	Damage-And-Battle-Formulas/formula-slots.tsv	-	6
 function	0x00389230	-	Status-Effects-And-KO/battle-buffs.md	-	6
 function	0x00389290	-	Damage-And-Battle-Formulas/formula-slots.tsv	-	6
 function	0x00389310	-	Damage-And-Battle-Formulas/damage-formula.md	-	7
 function	0x00389370	-	Damage-And-Battle-Formulas/damage-formula.md	-	15
-function	0x003895D0	-	Damage-And-Battle-Formulas/weapon-formulas.md	-	11
-function	0x00389610	-	Damage-And-Battle-Formulas/weapon-formulas.md	-	11
+function	0x003895D0	-	Damage-And-Battle-Formulas/weapon-formulas.md	-	12
+function	0x00389610	-	Damage-And-Battle-Formulas/weapon-formulas.md	-	12
 function	0x00389650	-	Damage-And-Battle-Formulas/formula-slots.tsv	-	5
 function	0x00389670	-	Rewards-EXP-Gil-And-Loot/kill-rewards.md	-	10
 function	0x003896B0	BattleFormula_RollAvoidGuardParryOutcome	Damage-And-Battle-Formulas/damage-formula.md	-	15
@@ -25595,7 +25595,7 @@ function	0x003B7C60	-	Engine-Core/subsystem-update-flags.md	-	13
 function	0x003B7D30	-	Scripts-And-Script-Commands/verb-arguments.tsv	-	8
 function	0x003B7D80	-	Scripts-And-Script-Commands/party-during-scenes.md	-	9
 function	0x003B7E00	-	Movement-And-Pathfinding/heading-speed-to-position-delta.md	-	10
-function	0x003B7E10	-	Graphics/effect-element-runtime.md	-	15
+function	0x003B7E10	-	Movement-And-Pathfinding/heading-speed-to-position-delta.md	-	15
 function	0x003B7E20	-	Scripts-And-Script-Commands/party-during-scenes.md	-	13
 function	0x003B7F40	-	Scripts-And-Script-Commands/party-during-scenes.md	-	12
 function	0x003B8030	-	Scripts-And-Script-Commands/party-during-scenes.md	-	6
@@ -25993,7 +25993,7 @@ function	0x003DBAE0	-	Scripts-And-Script-Commands/script-requests.md	-	9
 function	0x003DBB60	-	Scripts-And-Script-Commands/script-requests.md	-	67
 function	0x003DBBE0	-	Scripts-And-Script-Commands/script-requests.md	-	10
 function	0x003DBBF0	-	Scripts-And-Script-Commands/script-requests.md	-	9
-function	0x003DBCF0	ActorResource_AllocateAndSubmitEntry	Scripts-And-Script-Commands/script-requests.md	-	13
+function	0x003DBCF0	ActorResource_AllocateAndSubmitEntry	Scripts-And-Script-Commands/script-requests.md	-	14
 function	0x003DBDC0	ActorResource_StartEntryScriptExecution	Scripts-And-Script-Commands/script-requests.md	-	14
 function	0x003DBEA0	-	Scripts-And-Script-Commands/script-requests.md	-	8
 function	0x003DBF60	ActorResource_FindActiveEntryByIdOrClass	Characters-And-Objects/actor-record.md	-	15
@@ -26325,7 +26325,7 @@ function	0x003E74B0	-	Graphics/character-render-records-character-render-record-
 function	0x003E74C0	-	Graphics/bone-trails.md	-	8
 function	0x003E7500	-	Graphics/character-status-visuals.md	-	11
 function	0x003E75A0	-	Graphics/character-status-visuals.md	-	10
-function	0x003E7650	-	Graphics/character-status-visuals.md	-	13
+function	0x003E7650	-	Graphics/character-status-visuals.md	-	14
 function	0x003E7C70	-	Graphics/character-rig-and-look.md	-	9
 function	0x003E7CC0	-	Graphics/character-status-visuals.md	-	11
 function	0x003E7CD0	-	Graphics/character-status-visuals.md	-	10
@@ -26927,7 +26927,7 @@ function	0x00409780	ResourceEntry_FindSectionIndexAndOffset	Game-Files-And-Data-
 function	0x00409930	-	Graphics/model-effects-and-motion-commands.md	-	9
 function	0x00409960	-	Game-Files-And-Data-Tables/resource-ownership-and-disposal.md	-	11
 function	0x00409A30	-	Graphics/animation-playback.md	-	18
-function	0x00409A60	-	Game-Files-And-Data-Tables/resource-ownership-and-disposal.md	-	14
+function	0x00409A60	-	Game-Files-And-Data-Tables/resource-sections.md	-	15
 function	0x00409C00	-	Graphics/animation-playback.md	-	7
 function	0x00409C30	ResourceSectionHeader_MatchesTagAndName32	Game-Files-And-Data-Tables/resource-sections.md	-	9
 function	0x00409CA0	-	Graphics/character-effects.md	-	11
@@ -28459,7 +28459,7 @@ function	0x0050EA60	-	Scripts-And-Script-Commands/verb-arguments.tsv	-	9
 function	0x0050EA70	-	Scripts-And-Script-Commands/verb-arguments.tsv	-	9
 function	0x0050EA80	-	Graphics/effect-file-list.md	-	10
 function	0x0050EAB0	-	Story-Events-And-Hunts/archades-scripts.md	-	164
-function	0x0050EBA0	-	EBP-Script-Files/ebp-position-entries.md	-	9
+function	0x0050EBA0	-	EBP-Script-Files/ebp-position-entries.md	-	10
 function	0x0050ECD0	-	Saving-Loading-And-Settings/saving-and-loading-transaction.md	-	9
 function	0x0050ED10	-	Scripts-And-Script-Commands/verb-table-inputs.tsv	-	7
 function	0x0050ED50	-	Saving-Loading-And-Settings/saving-and-loading-autosave.md	-	9
@@ -29333,7 +29333,7 @@ function	0x0055E090	-	Menus-And-HUD/license-board-screen.md	-	8
 function	0x0055E230	-	Items-Equipment-Shops-And-Licenses/buying-a-license.md	-	8
 function	0x0055E2C0	-	Items-Equipment-Shops-And-Licenses/license-board.md	-	11
 function	0x0055E3F0	-	Menus-And-HUD/license-board-screen.md	-	8
-function	0x0055E600	-	Items-Equipment-Shops-And-Licenses/license-board.md	-	12
+function	0x0055E600	-	Items-Equipment-Shops-And-Licenses/license-board.md	-	13
 function	0x0055E9E0	-	Menus-And-HUD/license-board-screen.md	-	14
 function	0x0055EF10	-	Items-Equipment-Shops-And-Licenses/buying-a-license.md	-	9
 function	0x0055F010	-	Menus-And-HUD/license-board-screen.md	-	7
@@ -31108,7 +31108,7 @@ function	0x005C51F0	-	Engine-Core/vtable-methods.tsv	-	11
 function	0x005C5200	-	Engine-Core/vtable-methods.tsv	-	9
 function	0x005C5210	-	Compiler-And-C-Runtime/generated-function-families-nativeleaf-taggedstaticaddressaccessor.tsv	-	9
 function	0x005C5220	-	Compiler-And-C-Runtime/generated-function-families-nativeleaf-taggedstaticaddressaccessor.tsv	-	9
-function	0x005C5230	-	Engine-Core/game-application.md	-	112
+function	0x005C5230	-	Engine-Core/game-application.md	-	113
 function	0x005C5240	-	Engine-Core/vtable-methods.tsv	-	9
 function	0x005C5250	-	Compiler-And-C-Runtime/generated-function-families.md	-	11
 function	0x005C52B0	-	PhyreEngine/phyre-animation-binding-panimation-additive-blender-controller-accesses.tsv	-	11
@@ -47982,7 +47982,7 @@ global	0x01F811B8	-	Compiler-And-C-Runtime/memory-and-allocation.md	-	0
 global	0x01F811C4	-	Compiler-And-C-Runtime/memory-and-allocation.md	-	0
 global	0x01F811C8	-	Graphics/map-cubemaps.md	-	7
 global	0x01F811D8	-	Compiler-And-C-Runtime/msvc-containers.md	-	0
-global	0x01F811E0	-	Menus-And-HUD/text-drawing.md	-	7
+global	0x01F811E0	-	Menus-And-HUD/fonts.md	-	7
 global	0x01F811E8	-	Graphics/sprite-batcher.md	-	10
 global	0x01F811F0	-	Graphics/lens-flares.md	-	4
 global	0x01F811F8	-	Menus-And-HUD/fonts.md	-	10
@@ -49194,11 +49194,11 @@ global	0x0209E600	-	Menus-And-HUD/map-screens.md	-	1
 global	0x0209E608	-	Menus-And-HUD/map-screens.md	-	0
 global	0x0209E60A	-	Menus-And-HUD/map-screens.md	-	0
 global	0x0209E60C	-	Menus-And-HUD/map-screens.md	-	0
-global	0x0209E610	-	Menus-And-HUD/hud.md	-	1
+global	0x0209E610	-	Menus-And-HUD/hud.md	-	2
 global	0x0209E611	-	Menus-And-HUD/hud.md	-	0
 global	0x0209E612	-	Menus-And-HUD/hud.md	-	0
 global	0x0209E613	-	Menus-And-HUD/hud.md	-	0
-global	0x0209E614	-	Menus-And-HUD/hud.md	-	0
+global	0x0209E614	-	Menus-And-HUD/hud.md	-	1
 global	0x0209E630	-	Engine-Core/frame-update-order.md	-	2
 global	0x0209E65C	-	Controls-And-Input/controls.md	-	0
 global	0x0209E660	-	Controls-And-Input/controls.md	-	0
@@ -49280,7 +49280,7 @@ global	0x0215F130	-	Game-Files-And-Data-Tables/asset-paths.md	-	0
 global	0x0215F138	-	Game-Files-And-Data-Tables/asset-paths.md	-	0
 global	0x0215F140	-	Game-Files-And-Data-Tables/asset-paths.md	-	0
 global	0x0215F1A0	-	World-Areas-And-Travel/game-over.md	-	13
-global	0x0215F1A1	-	World-Areas-And-Travel/game-over.md	-	6
+global	0x0215F1A1	-	World-Areas-And-Travel/game-over.md	-	7
 global	0x0215F1A2	-	Menus-And-HUD/hud.md	-	3
 global	0x0215F1A3	-	Compiler-And-C-Runtime/generated-function-families-trivial-global-accessors.tsv	-	3
 global	0x0215F1A4	-	World-Areas-And-Travel/game-over.md	-	3
@@ -49493,7 +49493,7 @@ global	0x022C3170	-	Rewards-EXP-Gil-And-Loot/kill-chain.md	-	5
 global	0x022C3174	-	Rewards-EXP-Gil-And-Loot/kill-chain.md	-	3
 global	0x022C3178	-	Rewards-EXP-Gil-And-Loot/kill-chain.md	-	4
 global	0x022C317C	-	Enemy-Spawning/enemy-respawning.md	-	2
-global	0x022C3180	-	Graphics/field-camera.md	-	1
+global	0x022C3180	-	Engine-Core/startup-constants.md	-	2
 global	0x022C3184	-	Graphics/field-camera.md	-	0
 global	0x022C3188	-	Graphics/field-camera.md	-	0
 global	0x022C318C	-	Graphics/field-camera.md	-	0
@@ -58287,10 +58287,10 @@ global	0x02EC0B60	-	Controls-And-Input/vibration.md	-	3
 global	0x02EC0B61	-	Controls-And-Input/vibration.md	-	1
 global	0x02EC0B68	-	Game-Files-And-Data-Tables/small-bin-tables.md	-	2
 global	0x02EC0F60	-	Controls-And-Input/vibration.md	-	1
-global	0x02EC0F80	-	Movement-And-Pathfinding/battle-locomotion.md	-	0
-global	0x02EC0F84	-	Movement-And-Pathfinding/battle-locomotion.md	-	1
+global	0x02EC0F80	-	Movement-And-Pathfinding/battle-locomotion.md	-	1
+global	0x02EC0F84	-	Engine-Core/startup-constants.md	-	1
 global	0x02EC0F88	-	Graphics/effect-element-runtime.md	-	3
-global	0x02EC0F90	-	Graphics/effect-element-runtime.md	-	0
+global	0x02EC0F90	-	Graphics/effect-element-runtime.md	-	1
 global	0x02EC0FA0	-	Rewards-EXP-Gil-And-Loot/loot-pickups.md	-	1
 global	0x02EC0FA4	-	Rewards-EXP-Gil-And-Loot/loot-pickups.md	-	0
 global	0x02EC0FB0	-	Rewards-EXP-Gil-And-Loot/loot-pickups.md	-	0
@@ -61179,6 +61179,7 @@ data	0x022C7CFC	-	Movement-And-Pathfinding/battle-locomotion.md	-	0
 data	0x022C7D0F	-	Movement-And-Pathfinding/battle-locomotion.md	-	0
 data	0x022C7D20	-	Movement-And-Pathfinding/navigation-mesh-and-pathfinding.md	-	2
 data	0x022C7F90	-	PhyreEngine/the-frame.md	-	8
+data	0x022C7F94	-	PhyreEngine/the-frame.md	-	0
 data	0x022C7FA0	-	Movement-And-Pathfinding/player-movement.md	-	3
 data	0x022C8006	-	Party/party-leader.md	-	0
 data	0x022C8007	-	Party/party-leader.md	-	4

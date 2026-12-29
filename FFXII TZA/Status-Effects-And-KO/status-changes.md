@@ -9,15 +9,17 @@
 A status icon appears or goes, and with it:
 
 - the statuses the new one cancels are removed, as its help text says (Haste removes Slow);
-- the unit reacts, when it is near the party leader;
+- the name of the new status pops up at the unit, when the unit is near the party leader; KO, Invisible, HP Critical
+  and X-Zone show no name;
 - a party member turned to stone or sent to X-Zone gets its battle message;
-- KO, Stone and X-Zone end the unit's part in the fight, and an enemy pays out;
+- KO, Stone and X-Zone end the unit's part in the fight, and an enemy that the party brought down usually pays out;
 - losing a Bubble that was applied as a status halves the unit's current HP. Bubble that only equipment gives
   (a Bubble Belt) does not end through this function: taking the item off rebuilds the unit's stats, and current
   HP is then capped at the plain max HP ([Augments](../Damage-And-Battle-Formulas/augments.md#the-clamps));
 - Confuse and Berserk interrupt what the unit was doing.
 
-Some moments refuse every status change, such as while the battle is frozen or a defeat is being handled.
+Some moments refuse most status changes, such as while the battle is frozen or a defeat is being handled; a change
+made with the script verb `setpartybattlestatus` still goes through.
 
 Every status change goes through the same step, whether it comes from an action's result, HP running out, an enemy AI
 order or the script verb `setpartybattlestatus`. When a status lands, that step reads the new status's row in the

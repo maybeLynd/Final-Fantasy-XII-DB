@@ -6,8 +6,8 @@
 
 ## What the player sees
 
-- When the game window goes to the background a pause picture fades in over the screen, the sound pauses and the
-  field ignores the buttons.
+- When the game window goes to the background while the game reads the buttons of the field, a pause picture fades in
+  over the screen, the sound pauses and the field ignores the buttons.
 - Pressing the cancel button closes the pause screen and the game goes on.
 - The pause screen does not appear before the title screen has been shown.
 
@@ -263,8 +263,9 @@ The task is the `0xD0`-byte widget kept at `0x01FD4948` with procedure `0x002284
 - The pause screen is a focus-loss pause only. The overlay is built only while the inactive-window task exists
  ¹, and one call in the executable starts the task, `0x002283AE`, taken when the window is not in
   front.
-- What stops play is the audio mask, the availability bits and the task holding the input; the framework pause byte
-  is set and cleared alongside them.
+- What stops the field is the framework pause byte: while it is set the field frame `0x0022A770` skips most of its
+  passes². The audio mask pauses the sound, the availability bits keep the menus shut and the
+  task holds the input.
 - `0x01FD46FC` makes the opener answer 1 for five calls after a pause screen closes, which keeps the field input off
   for those frames.
 
@@ -274,6 +275,7 @@ The task is the `0xD0`-byte widget kept at `0x01FD4948` with procedure `0x002284
 | | Code |
 |---|---|
 | ¹ | `0x00228435` |
+| ² | `0x0022A8CA`-`0x0022A994` |
 
 </details>
 

@@ -747,8 +747,8 @@ flag, the interaction latch `0x0208CD18`, the presence ledger, and the equipment
 - A chest's contents are decided when it is opened, by the roll in `0x002FAFD0`; its presence is decided each time
   `setuptreasure` runs by `0x002FAED0`, which gives no chest when the opened flag is set and rolls otherwise
  ¹, and the chest code does not read back the ledger that roll writes.
-- Joining the party grants the character's equipment and starting items; leaving takes only the
-  equipment back.
+- Joining the party grants a main character's equipment each time, and the starting items and gil only the first time.
+  Leaving takes only the equipment back, and only from a main character².
 - `additemmes` grants after the message closes, `additem` before it shows.
 - `questresultwindow` pays out when the window opens, not when the player closes it.
 
@@ -758,6 +758,7 @@ flag, the interaction latch `0x0208CD18`, the presence ledger, and the equipment
 | | Code |
 |---|---|
 | ¹ | `0x002FAEF0` |
+| ² | `0x00323540`-`0x0032355C` |
 
 </details>
 

@@ -878,8 +878,8 @@ copies it to `0x0209A380`, the scene colour of the map ambient
 
 ## Modding notes
 
-- Only eight flares can exist at once; a ninth element of type `0xA1` with bit `0x4` of `+0x1B4` gets
-  handle 0, so its visibility and fades read 0 and it draws with intensity 0.
+- Only eight flares can hold a slot at once; a ninth element of type `0xA1` with bit `0x4` of `+0x1B4` gets handle 0,
+  so its visibility and fades read 0 and it draws with intensity 0.
 - The test square's half size is definition `+0x1B6` in GS pixels; a rectangle that covers 10
   back-buffer pixels or less always reads as hidden.
 - Visibility and the fades move 40% of the way a frame, so a hidden light's flare keeps 60% of its brightness

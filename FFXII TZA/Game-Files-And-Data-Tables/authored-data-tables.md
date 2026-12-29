@@ -12,8 +12,9 @@ start-up or each time the party enters a new area. When a table is missing, the 
 back to a default: most lookups read from address 0 and the game crashes, and the few that first
 check an id against the table's count refuse the id instead.
 
-An id such as an item or a spell number also says which table it belongs to: each range of ids belongs to one table,
-and the id less the start of its range is the row. The id is valid only while that row is below the table's row count.
+An id such as an item or a spell number also says which table it belongs to: most ranges of ids belong to one table,
+and the id less the start of its range is the row. The range from `0x8000` is shared by four tables, and the range
+from `0xE000` has none. The id is valid only while that row is below the table's row count.
 
 ## How it works
 
@@ -549,13 +550,15 @@ The 64 slots, the pack pointer `0x0208E680`, the two lookup grids and their exte
 
 - Keep every table's header offsets relative to the table: the binder adds the table's address once
   at load.
-- The id classes take their ranges from each table's row count at `+0x04`; an id is `start + row`.
+- An id class with one table takes its range from that table's row count at `+0x04`; an id is `start + row`. Class 13
+  adds the row counts of four tables, and classes 19, 22 and 23 have fixed ranges.
 - Row bytes `+0x38`/`+0x39` of action_data and `+0x16`/`+0x17` of targetchip_data place the row in
   the menu grids; use `0xFF` to leave a row out.
 - Categories 0–2 of an `.ard` are bound even when their offset is 0, which binds the file header as
   a table and corrupts it; every `.ard` needs all three.
-- Never leave a table out of the pack or an area's `.ard` that a reader needs: a missing table is read
-  at address 0.
+- Never leave a table out of the pack or an area's `.ard` that a reader needs. An empty pack entry gives its slot
+  whatever lies at its offset; an `.ard` category 3 or 4 with offset 0 leaves the slot null, and a reader without a
+  null test then reads at address 0.
 
 ## Related
 

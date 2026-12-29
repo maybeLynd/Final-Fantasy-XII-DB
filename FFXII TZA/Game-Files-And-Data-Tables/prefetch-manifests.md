@@ -6,15 +6,15 @@
 
 ## What the player sees
 
-Shorter loading. At start-up, on entering a map and before an event, a background worker reads the
-next scene's files into the RAM file cache while the game is idle, so they are in memory when the scene
-asks for them. Separately, every character, weapon, monster, map and font in the remastered art is
-assembled from a `.ah` list of its parts; a part the list does not name is never loaded. The few
-menu textures that are not part of a picture, such as the target lines, come from one more list.
+Shorter loading. At start-up, on entering a map and before an event, a background worker reads the files its lists
+name for the next scene into the RAM file cache while the game is idle, so that those the cache accepts are in memory
+when the scene asks for them. Separately, every character, weapon, monster, map and font in the remastered art is
+assembled from a `.ah` list of its parts; a part the list does not name is never loaded. The few menu textures that
+are not part of a picture, such as the target lines, come from one more list.
 
 The list read on entering a map is named after that map's zone script file. The lists read for events are the ones the
-`eventlist.csv` records name for the current story progress, and the worker reloads them whenever that progress
-changes.
+`eventlist.csv` records name for the current story progress and for the next higher one in that file, and the worker
+reloads them whenever that progress changes.
 
 ## Where it comes from
 
@@ -884,10 +884,9 @@ these draws ask for neither.
 
 - A prefetch name only speeds up loading; leaving a file out of every manifest still loads it, just
   later.
-- Comment a prefetch manifest with `##`; a `.ah` has no comments, and a `#` line in it is requested as a
-  file.
-- In a `.ah`, end every line with CRLF, start no line with whitespace, and keep paths to 255
-  characters or fewer.
+- Comment a prefetch manifest with one token that starts with `##` and holds no space, since any further word on the
+  line is read as a name; a `.ah` has no comments, and a `#` line in it is requested as a file.
+- In a `.ah`, end every line with CRLF, start no line with whitespace, and keep paths to 254 characters or fewer.
 - A part not named in its `.ah` is never loaded for that model.
 - In `TexList.txt`, end every line with CRLF (the loader drops each line's last character), keep each
   name under 128 characters, and list at most 1,024 names.

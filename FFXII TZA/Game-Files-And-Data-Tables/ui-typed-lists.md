@@ -6,11 +6,11 @@
 
 ## What the player sees
 
-The fixed parts of the menu screens: the title screen and its menu, save and load, the game-over screen, shops,
-the quest and Clan Primer screens, location titles and the world-map menu. Every frame piece, icon, caption,
-gauge and grid of cells on those screens is an item in an authored list that places a picture cut from a
-texture atlas, a line of text from the string tables, a bar, or a child panel at a fixed position. Changing a
-list moves, recolours or removes those pieces without touching code.
+The fixed parts of the menu screens: the title screen and its menu, save and load, the game-over screen, shops, the
+quest and Clan Primer screens, location titles and the world-map menu. Their frame pieces, icons, captions, gauges and
+grids of cells are items in authored lists. An item places a picture cut from a texture atlas, a line of text from the
+string tables, a bar, or a child panel at a fixed position. Changing a list moves, recolours or removes those pieces
+without touching code.
 
 A picture item names its atlas only through the list's table of atlas names; the game matches that name against the
 pictures the screen has registered, and a name that matches no picture falls back to the first slot. The item's
@@ -850,8 +850,9 @@ slot's descriptor at `+0x30`; slot 63 is never visited, and clearing bit `0x80` 
 - Keep `item[0]` exact: a wrong length desynchronises every later item in the record.
 - Keep each record's item stream where `+0x10` points, relative to the record's own address, and keep the
   item count to 1,023.
-- To blank an item, clear item byte `+3` bit `0x10` rather than retyping it to 3 or 6: a zero-size item aliases the
-  next node, or writes past the block when it is last.
+- To blank an item of type 2, 4, 5, 7 or 9 (a type 1 or type 8 item creates its child widget whatever the bit holds),
+  clear item byte `+3` bit `0x10` rather than retyping it to 3 or 6: a zero-size item aliases the next node, or writes
+  past the block when it is last.
 - A record shown by a type-8 grid is built with no parent, so it must not contain type-1 or type-8 items: the
   attach step reads through the missing parent.
 - Atlas names must match the registered name byte for byte, case included, and stay within 13 characters. An

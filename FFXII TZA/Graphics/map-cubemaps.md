@@ -6,15 +6,15 @@
 
 ## What the player sees
 
-Shiny map surfaces such as polished floors, metal and water reflect a picture of their surroundings, and
-lit surfaces pick up ambient colour from them. The pictures are cubemaps captured at a few points in each
-map, one set per weather slot. A surface blends the probes nearest to it, so the reflection changes as one
-walks from one part of a map to another.
+Shiny map surfaces such as polished floors, metal and water reflect a picture of their surroundings, and lit surfaces
+pick up ambient colour from them. The pictures are cubemaps captured at one or a few points in each map, one set per
+weather slot. A surface takes its picture from probes picked by distance, so in a map with several probes the
+reflection can change as one walks from one part of it to another.
 
 Each map's art carries the probe pictures as textures named by probe number and weather slot, and `cubeMapConfigs.txt`
 in the map's folder gives each probe its position, weight and radius. For every mesh of a map model the game weighs
-the probes by distance from the mesh's centre and hands the best four, in the current weather, to that mesh's
-material.
+the probes by distance from the mesh's centre and hands the reflection pictures of the best four, in the current
+weather, to that mesh's material. The ambient pictures it hands over are those of the map's first four probes.
 
 ## How it works
 
@@ -509,10 +509,14 @@ Measured over the archive. [`map-cubemaps-rows.tsv`](map-cubemaps-rows.tsv) has 
 
 - A map's `cubeMapConfigs.txt` must not list more probes than the map has `cubemap_` textures for, or the
   whole file is ignored and every probe stays at (80, 2, 60).
-- Provide both the environment and the irradiance texture for each probe and weather slot; a probe
-  missing either contributes nothing to a mesh.
-- A radius of 0 makes a probe pull by inverse horizontal distance over the whole map; a radius limits it to
-  that circle and lets it outrank the radius-0 probes.
+- Provide both the environment and the irradiance texture for each probe and weather slot. A probe without its
+  environment texture contributes nothing to a map mesh. The irradiance texture a mesh binds for its pick N (0 to 3)
+  is that of the map's probe N, so a missing one sets the weight of pick N to 0, whichever probe that pick is.
+- A radius of 0 makes a probe pull by horizontal distance over the whole map; a radius limits it to that circle, and
+  the radius-0 probes share what the radius probes leave of 1.
+- A map mesh blends its four picks only when one with both textures has a diameter above the mesh's size in x and in z
+  and no size of the mesh is above 30, or when no radius-0 pick has both textures; otherwise the radius-0 pick with
+  the lowest weight gets weight 1 and the others 0.
 - Height plays no part in the weighting.
 
 ## Related

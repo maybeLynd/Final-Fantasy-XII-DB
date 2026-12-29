@@ -9,10 +9,10 @@
 After a unit commits to an action, the action runs through a fixed sequence of phases, one or more per
 frame.
 
-1. **A short random delay** before anything happens. Enemies wait 1,200 to 2,099 units of
-   progress (progress grows by 100 on each update of the action). Party-side units start at once,
-   except in one case: when the action belongs to one particular kind of action context and the last
-   cancelled action did not, they wait 1,500 to 2,999.
+1. **A short random delay** before anything happens. Enemies wait 1,200 to 2,099 units of progress at 30 fps and 2,400
+   to 4,199 at 60 fps (progress grows by 100 on each update of the action). Party-side units start at once, except in
+   one case: when the action belongs to one particular kind of action context and the last cancelled action did not,
+   they wait 1,500 to 2,999 at 30 fps and 3,000 to 5,999 at 60 fps.
 2. **Setup.** The unit's reach for the action is worked out ([Action range](action-range.md)), the
    charge time is rolled, and **Invisible wears off** - starting any ordinary action removes it.
 3. **Approach and charge.** The unit walks into reach while the charge bar fills. The charge time
@@ -29,7 +29,8 @@ frame.
 7. **Execution.** The targets are gathered ([Area of effect](area-of-effect.md)), the results are worked
    out and the effects are played; summons, Quickenings and other scene actions play their scene
    instead ([Quickenings and summons](quickenings-and-summons.md)).
-8. **The end**, once the animation has signalled that it is done.
+8. **The end**, once the animation has signalled that it is done and the visual effect is over, or, for a scene
+   action, once its scene is over.
 
 While one action is being shown, the game marks a set of menu requests as unavailable in its action-availability
 table, and the menu request handler refuses each request so marked until the shown unit is released.
@@ -739,11 +740,21 @@ A presentation slot is `0x30` bytes; the 32 slots sit at `0x022C17B0`¹.
 
 ## Modding notes
 
-- The charge time base is byte `+0x09` of an action row (or byte `+0x27` of the weapon row for
-  weapon-flag actions with flag bit `0x8000000`); a 0 makes the action instant.
+- The charge time base is byte `+0x09` of an action row (or byte `+0x27` of the weapon row for actions with flag bit
+  `0x8000000`, `0x002F8494`-`0x002F849D`); a 0 gives no charge time, except to a unit with speed 0
+ ¹, but the delay before the charge and the approach stay.
 - The Haste, Slow and Berserk factors are immediates in `0x002F9C00` (`0x96`, `0x32`, the doubling),
   and the Battle Speed factors the table `{100, 120, 140, 160, 180, 200}` built on the stack there.
 - The enemy and party delay ranges are the immediates `0x4B0`/`0x384` and `0x5DC` in `0x002FA1A0`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F86A4`-`0x002F86B2` |
+
+</details>
 
 ## Related
 

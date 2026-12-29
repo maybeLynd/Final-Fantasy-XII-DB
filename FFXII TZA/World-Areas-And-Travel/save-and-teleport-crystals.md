@@ -577,15 +577,28 @@ position, and `facing` gives the heading in radians. All 81 entries carry a spot
 
 ## Modding notes
 
-- To open or close a gate crystal, set or clear bit `0x4` of payload `+0x1062` (or call
-  `setsaveramtelepostatus`); the next use of a crystal rebuilds its menu from the two getters.
-- A new destination needs a key item named in the `talk` switch, an entry in the `telepoeffect`
-  switch of every crystal script and a crystal script answering `getcrystalid(3, 0)` with `n`; the
-  engine side needs no change.
+- To close teleporting at every gate crystal, set bit `0x4` of payload `+0x1062` (or call
+  `setsaveramtelepostatus(0)`); to allow it again, clear the bit (or call it with 1). Entering a field of another
+  persistence group clears it too¹; the next use of a crystal rebuilds its menu from the two getters.
+- A new destination needs a key item named in the `talk` switch, an entry in the `telepoeffect` switch of every
+  crystal script and a crystal script answering `getcrystalid(3, 0)` with `n`. The shipped game has 25 destinations,
+  and each crystal script copies 25 entries into a question with 25 choices and refuses a choice of 25 or more.
+- A 26th therefore also needs both limits raised in both teleport branches of every crystal script, a 26th choice
+  before Cancel in the question's text in every language, and an entry in the `nowmap()` switch that refuses the
+  current zone. `g_menu_telepo_dest` holds at most 31. The engine side needs no change.
 - The Teleport Stone cost, the list and the key items are inventory and script-global writes;
   `mapjump` mode 10 and the `+0x52` entrance are what the destination needs to run its arrival.
 - The heal is `heal(7)`: changing the crystal to cure set-B statuses means `healall(2)` in the
   script, or moving a status into set A by setting bit `0x2000` of its status-table word `+0x06`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026DBFD` |
+
+</details>
 
 ## Related
 

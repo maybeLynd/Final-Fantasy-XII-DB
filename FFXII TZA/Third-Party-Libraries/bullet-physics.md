@@ -923,9 +923,9 @@ Every body not skipped ends with `0x00853B10(body, &next)`¹.
   collision configuration, which no code in the game creates.
 - Set the motion type, mass and inertia before the Bullet body is built; `0x0069FB10` runs once per
   body.
-- A dynamic body with mass 0 is not static: it takes its children's summed mass. With zero inertia
-  as well, its inertia is computed for mass 0 and is zero, so Bullet never rotates it; author the
-  mass or the inertia.
+- A dynamic body with mass 0 is not static: it takes its children's summed mass. With zero inertia as well, its
+  inertia is computed for mass 0 and is zero, so no torque or contact turns it and it rotates only with the angular
+  velocity it is given (`+0x78`); author the mass or the inertia.
 - A body without a material on itself or on any child is never built (return 9).
 - Damping outside 0..1 is clamped by `0x00854080`.
 - Bullet's allocator hooks are four pointers from `0x01F44CE0` (allocate, free, aligned allocate at

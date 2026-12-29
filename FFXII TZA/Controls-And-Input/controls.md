@@ -9,7 +9,8 @@
 - The keyboard, a pad and the mouse all drive the same sixteen buttons and two sticks.
 - Holding a direction in a menu moves once, waits a moment, then repeats.
 - Pressing Up and Down together, or Left and Right together, counts as neither.
-- A small push of a stick does nothing; a larger push of the left stick also works as a direction button.
+- A small push of a stick does nothing; a larger push of the left stick is also recorded as a direction button, but in
+  a second set of buttons that menus and the field do not read for directions.
 - Which of Circle and Cross confirms follows the Config setting.
 
 Each device has a record that says which key or button stands for each of the sixteen buttons and two sticks. On every

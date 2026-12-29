@@ -6,10 +6,11 @@
 
 ## What the player sees
 
-Nothing directly. Every model, texture, shader, animation and scene the game loads from a `.phyre`
-file becomes an object through this layer: the loader finds each class in the file by name, matches
-its fields to the members registered here, and builds instances from the class's default instance.
-A class or field the executable does not register cannot be brought in by editing assets.
+Nothing directly. Every model, texture, shader, animation and scene the game loads from a `.phyre` file becomes an
+object through this layer: the loader finds each class in the file by name, matches its fields to the members
+registered here, and builds instances from the class's default instance. A field that a registered class lacks cannot
+be brought in by editing assets. A class the executable does not register can, when the file marks it as a dynamic
+class with a parent the game can build on; no shipped file does.
 
 ## How it works
 
@@ -2628,8 +2629,8 @@ attribute word `+0x20` is set: `0x008B1B40` the pointer the qword `0x02D3EB38` (
 
 ## Modding notes
 
-- A class's members exist only in code. A new field needs a new registration; a file cannot add one
-  to a static class.
+- The members of a static class exist only in code. A new field needs a new registration; a file cannot add one to a
+  static class.
 - Members are found by exact name, through the class and its ancestors. Names are case-sensitive
   even though their hash is not.
 - New objects start as a copy of the default instance, so bytes no member describes still hold the

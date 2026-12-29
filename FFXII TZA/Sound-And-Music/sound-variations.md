@@ -652,7 +652,8 @@ So every shipped sound is a plain `Sound`, and the random, ordered, cycling and 
 ## Modding notes
 
 - Setting a sound's class byte to 2-5 and giving it more than one candidate turns on the driver's variation rules;
-  the sequence records must carry the weights and groups.
+  for classes 2 to 4 the sequence records must carry the weights and groups, and for class 5 the low and high of the
+  switch range. Class 4 also reads the interval and the group limit in the sound record.
 - A random or cycling sound advances the C runtime's `rand`, which the driver thread alone seeds.
 - More than 32 candidates would walk past the slot array, because the trigger does not check the slot count.
 

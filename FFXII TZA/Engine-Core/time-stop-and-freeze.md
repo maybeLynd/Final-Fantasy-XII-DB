@@ -6,16 +6,17 @@
 
 ## What the player sees
 
-Open the main menu in the field and everyone stops mid-step. When an action is shown on its own,
-the rest of the field holds while the acting unit keeps moving. Enter a
-conversation and the talking actors play while the scene around them waits. Skip a scene and the
-world resumes cleanly. Each of these is a different request to one registry, and the differences
-between them, who keeps moving, whether only scripts freeze or animation too, which sound groups
-mute, come from a small permission record written for each request.
+Open the main menu in the field and everyone stops mid-step. When an action is shown on its own, the rest of the field
+holds while the acting unit keeps moving. Enter a conversation and the talking actors play while enemies and other
+battle units wait; the party leader and most townspeople can keep moving. Skip a scene and the world resumes cleanly.
+Each of these is a different request to one registry, and the differences between them, who keeps moving, whether only
+scripts freeze or animation too, which sound groups mute, come from a small permission record written for each
+request.
 
-Requests stack. While a menu and a Stop are both active, every actor obeys the stricter of the
-two, and when one is released the other still holds. The chocobo's rider, the party leader and
-the actor a cutscene names are the exemptions the records carve out.
+Requests stack. While a menu and a Stop are both active, every actor obeys the stricter of the two, and when one is
+released the other still holds. The chocobo's rider, the party leader, the actor a cutscene names, the unit whose
+action is shown and, in some requests, the other party members and ordinary townspeople are the exemptions the records
+carve out.
 
 ## How it works
 
@@ -851,8 +852,9 @@ masks and the fade ramp; the source bytes.
  ²; at zero it stores the target `0x020926EC` and clears both bits³.
 - Ids 1, 3, 8, 9, 14, 20 and 21 have records and no raiser: a mod that needs a new freeze can call
   `0x00226BE0` with one of them and get the record the case builds.
-- A request that stops movement for a category also keeps that category's gambits from moving the
-  unit, because set 1 writes the movement speed to 0 on the transition.
+- A request that stops movement for a category also keeps that category's gambits from moving the unit, because the
+  battle unit frame `0x00233F70` does not run while set 1 is not empty⁴, and the transition
+  writes the movement speed to 0.
 
 <details>
 <summary>Where in the code</summary>
@@ -862,6 +864,7 @@ masks and the fade ramp; the source bytes.
 | ¹ | `0x0024BFD6`, `0x0024BFE9` |
 | ² | `0x0024BFF8`-`0x0024C007` |
 | ³ | `0x0024C011`-`0x0024C046` |
+| ⁴ | `0x0025E1CE`-`0x0025E1FA` |
 
 </details>
 

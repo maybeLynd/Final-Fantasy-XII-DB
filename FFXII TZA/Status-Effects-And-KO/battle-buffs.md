@@ -6,10 +6,11 @@
 
 ## What the player sees
 
-Many enemies change how they fight partway through a battle: they put up a Paling against physical attacks, a
-Magick Shield against magick or a White Wind against harmful statuses, use Battle Cry or Enrage to hit harder,
-or Shift to move their weakness to one element and absorb all the others. Paling, Magick Shield and White Wind come with a message when they rise and
-when they fall, and last two minutes. The others last until the enemy drops them.
+Many enemies change how they fight partway through a battle: they put up a Paling against physical attacks, a Magick
+Shield against magick or a White Wind against harmful statuses, use Battle Cry or Enrage to hit harder, or Shift to
+move their weakness to one element and absorb all the others. Paling, Magick Shield and White Wind come with a message
+when they rise and when they fall, and last two minutes unless the enemy drops them sooner. The others last until the
+enemy drops them.
 
 Each buff is a numbered extra from the same list that gear and licences use, kept in a second set that battle switches
 on and off. An enemy's AI order or an ability's own row names the extra to switch on. Paling, Magick Shield and White

@@ -2,15 +2,15 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| Phyre frame: from the frame tick to the drawn picture, the per-draw mask and the GS register batch | system | PhyreEngine | Drawing and shaders | What the game's draw does once PhyreEngine's frame tick has handed over: the draw routine and its two draws per frame, the per-draw pass mask at 0x022C7F90 that switches each pass, the PS2 Graphics Synthesizer register batch every frame mode writes, the two 512-record command buffers it is written into and flipped, the menu viewport scaled from 1920 x 1080, and the camera state the GiBeginEff render command copies when it is prepared. | 0x0022B0B0, 0x022C7F90, 0x00358450, 0x00358510, 0x0036D400, 0x003A1D50, 0x004FE420, 0x003A1DB0, 0x0036F360, 0x02EBEFC0, 0x00184460, 0x00864F30, 0x00864E90, 0x00678B50, 0x0016D6A0 |
+| Phyre frame: from the frame tick to the drawn picture, the per-draw mask and the GS register batch | system | PhyreEngine | Drawing and shaders | What the game's draw does once PhyreEngine's frame tick has handed over: the draw routine and its two draws per frame, the per-draw pass mask at 0x022C7F90 that switches the scene and effect passes, the PS2 Graphics Synthesizer register batch every frame mode writes, the two 512-record command buffers it is written into and flipped, the menu viewport scaled from 1920 x 1080, and the camera state the GiBeginEff render command copies when it is prepared. | 0x0022B0B0, 0x022C7F90, 0x00358450, 0x00358510, 0x0036D400, 0x003A1D50, 0x004FE420, 0x003A1DB0, 0x0036F360, 0x02EBEFC0, 0x00184460, 0x00864F30, 0x00864E90, 0x00678B50, 0x0016D6A0 |
 
 ## What the player sees
 
-Each frame the world is drawn in named layers: the scene, ambient occlusion, water, post-processing, a
-PS2-style depth of field, a Gaussian filter and the visual effects. Each layer has an on/off bit, and a
-frame can draw the scene twice with different layers switched on.
-Underneath, every frame mode still starts by writing PlayStation 2 Graphics Synthesizer register
-settings into a command buffer.
+Each frame the world is drawn in named layers: the scene, ambient occlusion, water, post-processing, a PS2-style depth
+of field, a Gaussian filter and the visual effects. The scene and the visual effects have on/off bits, while the
+area's settings choose whether ambient occlusion and water are drawn earlier or later in the frame. A frame can draw
+the scene twice with different layers switched on. Underneath, every frame mode still starts by writing PlayStation 2
+Graphics Synthesizer register settings into a command buffer.
 
 The game writes into one of two command lists of 512 records each while the other is handed on. At each flip the
 finished list's place and length go into a shared command word, and the other list starts again from its beginning as
@@ -33,11 +33,11 @@ time.
 
 ### The draw and its two passes per frame
 
-`0x0022B0B0(draw, alternate)` is called three times: with (0, 0) at `0x0022A82D` and (1, 0) at `0x0022A8B8`
-in the field frame `0x0022A770`, and with (0, 1) at `0x0022AF8A` in the screen-capture state. The field
-frame runs draw 1 only when entry 1 of the pass mask is non-zero (`0x00358330(1)` at `0x0022A83B`); between
-the two it waits on the command-state word, runs `0x00376470` and `0x00375500(7)` when draw 0's
-bit `0x10` is set, and sets the mask's byte `+8` to 1¹.
+`0x0022B0B0(draw, alternate)` is called three times: with (0, 0) at `0x0022A82D` and (1, 0) at `0x0022A8B8` in the field
+frame `0x0022A770`, and with (0, 1) at `0x0022AF8A` in the screen-capture state. The field frame runs draw 1 only when the
+pass bits (the low word) of entry 1 of the pass mask are not 0 (`0x00358330(1)` at `0x0022A83B`); between the two it waits
+on the command-state word, runs `0x00376470` and `0x00375500(7)` when draw 0's bit `0x10` is set, and sets the mask's byte
+`+8` to 1¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -405,9 +405,19 @@ The members below are the ones the code of this page's classes uses or the refle
   `0x00258EE0` calls with 1, 2, 3, 5 and 6 and the `0x00375500` calls with 2, 3, 5 and 6; `0x00258EE0(4)` follows
   bit `0x4`. The routines in the callers table rewrite the mask, so a change can
   be overwritten.
-- A non-zero draw-1 entry makes the field frame draw twice.
+- The field frame draws twice when the pass bits of draw 1, the low word of its mask entry¹, are not 0;
+  the upper word does not count.
 - The 512-record capacity appears twice: in `0x003A1D50` and in `0x0036F360`'s full-buffer test.
 - The menu viewport is given in 1920 × 1080 coordinates; a changed reference size must match `0x01E0C1D8`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x022C7F94` |
+
+</details>
 
 ## Related
 

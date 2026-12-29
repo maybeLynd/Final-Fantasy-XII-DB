@@ -2,7 +2,7 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| Battle log: which result posts which battle message, the repeat limit and the 24-unit visibility rule | system | Battle actions | Battle messages | How a resolved action becomes battle-log lines - the technick failure notices, the healing and status-cure lines for party members off the field, the technick result lines, steal and poach lines - how every message is posted through one function that drops repeats, hides lines about fights more than 24 units from the party leader unless the message is marked always-shown, and fills up to four arguments from the message row. | 0x00385BA0, 0x00469EC0, 0x0046AB10, 0x00469570, 0x002FA3B0, 0x005369C0 |
+| Battle log: which result posts which battle message, the repeat limit and the 24-unit visibility rule | system | Battle actions | Battle messages | How a resolved action becomes battle-log lines - the technick failure notices, the healing and status-cure lines for party members off the field, the technick result lines, steal and poach lines - how every message is posted through one function that drops repeats, hides a line whose acting unit (the target when there is none) is 24 units or more from the party leader unless the message is marked always-shown, and fills up to four arguments from the message row. | 0x00385BA0, 0x00469EC0, 0x0046AB10, 0x00469570, 0x002FA3B0, 0x005369C0 |
 
 ## What the player sees
 
@@ -10,15 +10,15 @@ The battle log shows short lines about what just happened: a technick that faile
 an item used on a party member, a status cured, a steal, a level gained. Each line is one row of the
 battle message table ([Battle message list](battle-message-list.md)).
 
-- **Far-away fights are quiet.** A line about units more than 24 units from the party leader is
-  dropped, unless the message is one of the always-shown ones.
+- **Far-away fights are quiet.** A line is dropped when the acting unit, or the target when no acting unit is on the
+  field, is 24 units or more from the party leader, unless the message is one of the always-shown ones.
 - **No repeats.** Some messages (action cancelled, out of range, the magick field lines) are not
   repeated for the same unit while an earlier copy is less than 450 frames old (450 clock ticks at
   30 fps, 900 at 60) and is still among the last ten messages posted. A dropped repeat does not
   restart the wait.
-- **Healing off the field.** Using an item on a party member who is not on the field gives the menu's
-  lines - HP or MP partially or fully restored, regains consciousness, status cured - and the reserve
-  members' lines for party-wide items.
+- **Healing off the field.** Using an item or a magick on a party member who is not on the field gives the menu's
+  lines - HP or MP partially or fully restored, regains consciousness, status cured - and the reserve members' lines
+  for Cure, Cura, Curaja, Dispelga, Renew, Esunaga and Megalixir.
 
 Most lines start from an action's result, and the game picks the message row from what the result holds. It then fills
 the row's blanks with the names of the units involved and with the amount, status, item, level or action from that

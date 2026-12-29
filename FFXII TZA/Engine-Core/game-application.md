@@ -12,8 +12,9 @@ that the rest of the application waits on. Before it is set the window exists bu
 after it, every frame goes through the same tick: the managers are pumped in a fixed order, the
 game's own state machine advances, the screen fade is stepped, and the frame ends.
 
-Scaling the application's time passes through this object, and so does the pause byte
-that the pause screen sets: while it is set the field frame and the UI tick run only their short paused paths and the loading icon is not drawn.
+Scaling the application's time passes through this object, which can also read and set the pause byte. The pause
+screen sets that byte directly, and while the byte is set the field frame and the UI tick run only their short paused
+paths and the loading icon is not drawn.
 
 ## How it works
 

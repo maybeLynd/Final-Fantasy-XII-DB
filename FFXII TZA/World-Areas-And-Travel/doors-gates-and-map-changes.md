@@ -6,10 +6,10 @@
 
 ## What the player sees
 
-A gate swings open and the corridor behind it can be walked. A locked door, a wall of light or a fallen
-pillar bars the way until a switch is pulled or the story moves on. A bridge appears, a ladder is lowered,
-rubble vanishes. Blocked ground stops the party at an invisible line, and the monsters and townspeople
-that walk the same map stop at the same line.
+A gate swings open and the corridor behind it can be walked. A locked door, a wall of light or a fallen pillar bars
+the way until a switch is pulled or the story moves on. A bridge appears, a ladder is lowered, rubble vanishes.
+Blocked ground stops the party at an invisible line, and the monsters and townspeople that walk the same map stop
+there too if the ground is closed to them as well.
 
 None of this travels with a save. When an area loads, every gate starts in the state the map was built
 with, and whatever the area's script changes during its start-up is what the player finds. A change made
@@ -830,10 +830,12 @@ is rebuilt from the map and its script on every load.
 - A floor group number in a script is the polygon's bits under mask `0x3E000`; a wall group is the same field on a
   type-1 polygon or wall record; an mj group is the bits under mask `0x78`. The `+0x20` and `+0x40` banks are offsets the
   natives add, not separate ids a script would write.
-- `v = 1` opens and `v = 0` closes in every bank, even though the stored bit is inverted between floors
-  and walls. A negative `v` restores the authored bit; the `resetmapid*` verbs restore whole entries.
-- Kind numbers differ between writer and reader: writing kind 7 affects reader kind 5. Kind 4 bodies
-  ignore floor overrides entirely, and kind-6 wall writes affect only kind-4 queries, never walking.
+- `v = 1` opens and `v = 0` closes in every bank, even though the stored bit is inverted between floors and walls. A
+  negative `v` restores the authored bit; verbs `0xF6` to `0xFB` restore whole entries, `0x107` and `0x108` only the
+  ground field, and `0x109` to `0x10B` only one kind's bit.
+- Kind numbers differ between writer and reader: writing kind 7 affects reader kind 5. Kind 4 bodies are never blocked
+  by a floor or mj override, though their ground field and bit `0x1000` still follow it, and kind-6 wall writes affect
+  only kind-4 queries, never walking.
 - An mj override is applied after the floor override, so it can reopen a bit a floor override closed on
   the polygons that carry its group.
 - Collision and models are independent. A gate that should look closed needs both `setmapidfloor` or

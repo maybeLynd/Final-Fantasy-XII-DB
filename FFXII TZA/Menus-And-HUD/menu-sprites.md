@@ -9,7 +9,7 @@
 - A pointing hand marks the chosen row in the battle party list and the Gambits screen; it can also be drawn as an
   open hand.
 - Scrolling lists and message windows show small up and down triangles, the battle menu shows left and right arrows,
-  and message windows carry wing ornaments on both sides.
+  and some message windows carry wing ornaments on both sides.
 - The highlighted row of a list sits on a bar that fades out to the right and slowly dims and brightens.
 - The Gambits row of the battle menu shows ON or OFF.
 

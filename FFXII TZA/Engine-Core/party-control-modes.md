@@ -6,17 +6,17 @@
 
 ## What the player sees
 
-An Esper on the field, a chocobo under the party, a town, and a cutscene that has taken the party
-over are four states the game keeps apart with one number. While an Esper is out, the summoner is
-the character the game follows and the Esper holds the fourth place in the party selection. On a
-chocobo the rider steers the mount and the other members leave the field. In a town the party is
-never out of play from KO, Stone or X-Zone, and the town's own leader row is followed. During an
-event the script owns the party: the gambits, the battle menu and the controls stop answering.
+An Esper on the field, a chocobo under the party, a town, and a cutscene that has taken the party over are four states
+the game keeps apart with one number. While an Esper is out, the summoner is the character the game follows and the
+Esper holds the fourth place in the party selection.
 
-The four states rank. A script's event claim beats the town, the town beats a chocobo ride, and a
-ride beats a summon, so riding into a town keeps the chocobo under the party while every rule that
-asks "is the party riding?" answers no, and a summon that is still running when an event starts
-waits in the background until the event's claim is withdrawn.
+On a chocobo the rider steers the mount and the other members leave the field. In a town the party is never out of
+play from KO, Stone or X-Zone, and the town's own leader row is followed. While a script claims the party for an
+event, at most one member keeps a place in the party selection: the leader, or in a town the town's own character.
+
+The four states rank. A script's event claim beats the town, the town beats a chocobo ride, and a ride beats a summon,
+so riding into a town leaves the ride switched on while most rules that ask "is the party riding?" answer no, and a
+summon that is still running when an event starts waits in the background until the event's claim is withdrawn.
 
 ## How it works
 
@@ -560,8 +560,19 @@ leader; the two source bytes.
   or leaving 5 itself runs nothing.
 - The `…bit` verbs read the mode flags and the `…mode` verbs the level; a script that needs to know
   whether the party is physically mounted inside a town must use the bit.
-- A saved ride forces the chocobo bit on and the summon bit off when restored; a saved summon
-  survives only through the mode flags themselves and loses its bit at the save handover.
+- A saved ride whose flags have bit `0x1` (timers running) forces the chocobo bit on and the summon bit off when
+  restored¹. A saved summon survives only through the mode flags: an ordinary load keeps its
+  bit, and `0x00584210` clears it when the load enters or leaves Trial Mode².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002EF45D`-`0x002EF48C` |
+| ² | `0x005842C4`, `0x0058438C` |
+
+</details>
 
 ## Related
 

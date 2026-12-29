@@ -6,12 +6,13 @@
 
 ## What the player sees
 
-An enemy acts from an authored list of orders, tried top to bottom like a gambit list. The list is split
-into phases, and the enemy's own orders switch it from one phase to another. An enemy can only pick a
-target it has noticed:
+An enemy acts from an authored list of orders, tried top to bottom like a gambit list. The list is split into phases,
+and the enemy's own orders switch it from one phase to another. An enemy can only pick a target it has noticed. The
+Sephira of the final battle notice everyone at any distance, though Lure works on them too; any other enemy notices:
 
 - a unit it can see;
-- a unit inside either of its two detection radii, the second only for a target below 40 % HP;
+- a unit inside its first detection radius with a clear line between them, unless that unit has Veil, or a unit below
+  40 % HP inside its second, unless that unit has Life Cloak;
 - a unit that hit it a short time ago;
 - with Lure on a foe it notices, only the Lure foes, besides its own side.
 
@@ -347,7 +348,9 @@ No other instruction reaches `0x022C2564` or `0x022C2568`.
   the directory's count refuses that order instead².
 - The default and wait records are `.data`: patching `0x01EEC298`'s word changes what every unit does when its
   lists come up empty.
-- An enemy with class row byte `+0x18 & 0x0E` = 4 notices every eligible unit at once, at any distance.
+- An enemy with class row byte `+0x18 & 0x0E` = 4 notices every eligible unit at any distance, without sight or radius
+  tests. Lure still applies: while a unit of another side has it, only units with Lure and units of the enemy's own
+  side or of no side are kept³.
 
 <details>
 <summary>Where in the code</summary>
@@ -356,6 +359,7 @@ No other instruction reaches `0x022C2564` or `0x022C2568`.
 |---|---|
 | ¹ | `0x002FE09F` |
 | ² | `0x002FE073`-`0x002FE077` |
+| ³ | `0x00324E30`-`0x00324ECB` |
 
 </details>
 

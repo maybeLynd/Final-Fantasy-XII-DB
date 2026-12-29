@@ -14,7 +14,9 @@ An enemy can carry up to three items to steal: a common, an uncommon and a rare 
   all three.
 - **Once something has been stolen** from an enemy, every later attempt on it fails with "has nothing
   to steal".
-- **A roll that lands on an item the enemy does not carry** fails with "couldn't steal from".
+- **Without Thief's Cuffs, a roll that lands on an item the enemy does not carry** ends the attempt with "couldn't
+  steal from"; with them, the other items can still be won. An enemy that carries no item at all gives "has nothing to
+  steal".
 
 The three items are words of the enemy's own record, and which of them are still there is set when the enemy is first
 set up from its spawn record. Thief's Cuffs work through their equipment row, whose augment byte gives the wearer

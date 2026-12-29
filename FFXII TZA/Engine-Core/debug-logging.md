@@ -6,10 +6,10 @@
 
 ## What the player sees
 
-Nothing. The shipped game still carries its developers' logging: engine code formats messages
-such as `[FileCache] …` on every load, and the boot prints the name of each step it runs. None of
-it reaches the screen. The only cost a player pays is time: each message is still written out in
-full, up to 16 KB, before it is thrown away unread.
+Nothing. The shipped game still carries its developers' logging: engine code formats messages such as
+`[FileCache] …` when the map changes, and the load steps of the debug load verbs print the name of each step. None
+of it reaches the screen. The only cost a player pays is time: each message is still written out in full, up to 16 KB,
+before it is thrown away unread.
 
 ## How it works
 
@@ -212,11 +212,12 @@ The sink object and its two guards, the two options words, and the standard outp
 - Replacing slot 1 of `0x00D360A0`, or the pointer at `0x02CB6150` after the first log call has built
   it, receives every message with its channel; before the first call the stock sink would be
   built over a replaced pointer, and a pointer replaced after it survives the exit pass.
-- Attaching a console (`AllocConsole` or a redirected standard output) shows the `printf` lines,
-  including the boot step names, without any other change.
+- A standard output redirected before the process starts shows the `printf` lines without any other change. A console
+  attached later (`AllocConsole`) shows them only after the C runtime's `stdout` is reopened on it (`freopen` with
+  `CONOUT$`). The step names of `0x0036FCC0` appear only when one of the two debug load verbs runs it.
 - The 16 KB format on every log call is the cost to remove if a hot path logs.
 
 ## Related
 
-- [Startup constants](startup-constants.md): the boot sequence the step names belong to.
+- [Startup constants](startup-constants.md): the boot sequence.
 - [Lazy statics and the one-time init lock](../Compiler-And-C-Runtime/lazy-statics-and-one-time-init.md): the guard pattern the sink uses.

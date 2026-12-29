@@ -6,14 +6,14 @@
 
 ## What the player sees
 
-A defeated enemy has five normal drop slots and two extra drops. Each slot is a plain percentage
-roll; when it succeeds the slot drops one to four of its item. There is no pity timer and no
-accumulating luck.
+A defeated enemy has five normal drop slots and two extra drops. Each is a plain percentage roll; a normal slot that
+succeeds drops one to four of its item, an extra drop one. There is no pity timer: a failed roll does not raise a
+later one.
 
-The **chain level** (0 to 3, see [the chain](kill-chain.md)) sets the drop
-*chances*: the four rarer slots go from 40 / 25 / 3 / 1 % at level 0 to 55 / 40 / 12 / 5 % at level 3,
-and the fifth slot always drops. Right after a chain break, the chances come from a
-weighted roll instead of the chain level, and the more breaks in a row, the better that roll.
+The **chain level** (0 to 3, see [the chain](kill-chain.md)) sets the drop *chances*: the four rarer slots go from 40
+/ 25 / 3 / 1 % at level 0 to 55 / 40 / 12 / 5 % at level 3, and the fifth slot, which few enemies have, always drops.
+Right after a chain break, the chances come from a weighted roll instead of the chain level, and the more breaks in a
+row, the better that roll.
 
 For quantities, enemies are grouped by a number each enemy's class row carries (`+0x40`, the bestiary's
 `model_family`), not by the model they are drawn with: Wolf and Alpha Wolf share one (`0x01FF`), while Wary
@@ -37,8 +37,8 @@ All of these rolls come from one deterministic generator that restarts from a co
 load, so the same actions after the same area loads produce the same drops.
 
 What drops and how often come from two places. The enemy's own record names the item in each of its five slots and its
-two extras. The chances and quantities come from a four-row table in `battle_pack.bin` that every enemy shares, and
-the chain picks the row.
+two extras, and the chances of the extras. The chances and quantities of the five slots come from a four-row table in
+`battle_pack.bin` that every enemy shares, and the chain picks the rows.
 
 ## How it works
 
@@ -420,9 +420,10 @@ Meteorite (`0x0019`-`0x001C`, 5).
 
 ## Modding notes
 
-- Drop chances and quantities are the four rows of the `battle_pack.bin` table above; editing a chance
-  changes the drop rate linearly. Keep each slot's four quantity weights summing to 100 or less: below
-  100, the remainder becomes a fifth bucket that drops five of the item.
+- The drop chances and quantities of the five normal slots are the four rows of the `battle_pack.bin` table above,
+  while the two extra drops take their chances from bytes `+0x42` and `+0x43` of the enemy's record and give 1;
+  editing a chance changes the drop rate linearly. Keep each slot's four quantity weights summing to 100 or less:
+  below 100, the remainder becomes a fifth bucket that drops five of the item.
 - To change the chain bonus weights, edit `0x01EED3B8` in the executable: that is the copy `0x00319530` reads
  ¹, called at `0x00311146`.
 - An enemy's drops are its record's five item words and two extras; enemies have no drop profile of

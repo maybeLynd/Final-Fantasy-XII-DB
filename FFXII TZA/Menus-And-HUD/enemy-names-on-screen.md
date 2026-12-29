@@ -6,8 +6,8 @@
 
 ## What the player sees
 
-An enemy's name appears in a box over it, in the battle menu's target list and in the battle log. Several
-enemies of the same kind are told apart by a letter after the name.
+An enemy's name appears in a box over it, in the battle menu's target list and in the battle log. Several enemies of
+the same kind are usually told apart by a letter after the name; some kinds never get one.
 
 The name starts as a word in the enemy's row of the area's battle data, which points into the battle text banks. When
 the enemy is placed, the game keeps that text on the unit with a spawn number that becomes the letter. The overhead

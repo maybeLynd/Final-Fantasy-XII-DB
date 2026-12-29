@@ -988,8 +988,8 @@ method, slot 2 the order key and slot 3 the setter of the `FontBorder` classes. 
 
 ## Modding notes
 
-- Draw order is append order. To move a pass, change where its builder runs; changing its class
-  key only changes which walks run it.
+- The main walk draws in append order; the opaque and after-water passes walk the characters in reverse append order.
+  To move a pass, change where its builder runs; changing its class key only changes which walks run it.
 - An entry whose class key is 0 is never executed by any walk. `0x0020E630` files a
   `GeometryInstanceOrderedObject` with key 0 for any mode above 3.
 - Do not free a command object yourself: the owner list frees it at the end of the render body, and

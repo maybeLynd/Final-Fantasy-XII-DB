@@ -6,13 +6,13 @@
 
 ## What the player sees
 
-Nothing directly. An entity is PhyreEngine's container for an object placed in a scene: it owns a
-world matrix and a list of components. The engine uses the registry on this page to answer "which
-entity does this matrix, or this object, belong to", for example when a physics body reports a
-contact.
+Nothing directly. An entity is PhyreEngine's container for an object placed in a scene: it owns a world matrix and a
+list of components. The registry on this page can answer "which entity does this matrix, or this object, belong to"
+for a script, and the shipped game runs no such script.
 
 When a `.phyre` file is loaded, every entity in it that has a world matrix is entered into this registry; an entity
-given a new matrix with `setWorldMatrix` is moved to that matrix in the registry.
+given a new matrix with `setWorldMatrix` is moved to that matrix in the registry. A matrix that is already registered
+keeps the entity it has.
 
 ## How it works
 

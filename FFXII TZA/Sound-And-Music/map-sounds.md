@@ -8,7 +8,8 @@
 
 - Each area has its own set of sound effects: doors, machinery, water, wildlife.
 - A looping ambience plays in many areas and changes when the weather changes.
-- Leaving an area unloads its sounds, except an ambience the next area also uses.
+- Leaving an area unloads its sounds, except an ambience that the next area's weather table also names at the same
+  place.
 
 ## Where it comes from
 
@@ -230,7 +231,8 @@ volume 0 and pan 64². `0x00361810` returns `D`, or 1.0 from the arc path³.
 </details>
 
 The 0.01 stands for the range in this test only. The sound driver gets record `+0x10` as it is, and a range of 0 or
-less is never heard there ([Spatial sound](spatial-sound.md)). In the shipped maps that is so for 69 listed ellipses.
+less is never heard there for shapes 0 to 2 ([Spatial sound](spatial-sound.md)). In the shipped maps that is so for 69
+listed ellipses.
 
 The bearing for the pan is the wrapped `0x00861F02` angle of the same two differences as the distance, and the facing is
 the one `0x00361810` is passed¹. While `0x002DEBF0` answers 2, a sound that is behind, on an

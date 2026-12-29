@@ -6,10 +6,10 @@
 
 ## What the player sees
 
-PhyreEngine's bitmap-font text has one user in the executable: the debug-information overlay, a
-block of white text with a black copy behind it that starts with `Debug Info:`. Menus, dialogue and
-battle messages are drawn by the game's own text code. The overlay draws only while its enable byte
-is set.
+PhyreEngine's bitmap-font text has one user in the executable: the debug-information overlay, a block of white text
+with a black copy behind it. Its text object is made with the words `Debug Info:`, which the game replaces with the
+lines it prints. Menus, dialogue and battle messages are drawn by the game's own text code. The overlay draws only
+while its enable byte is set.
 
 The overlay joins two files: `tuffysdf.fgen.phyre` holds the font, a picture of the characters with a table giving
 each one's place and size in it, and `PhyreText.fx.phyre` holds the shader that draws it. For each character of the
@@ -654,8 +654,9 @@ PBitmapFontCharInfo (`0x30`):
 
 ## Modding notes
 
-- Only characters present in the font's table are drawn; anything else is skipped with a log line
-  and half a line of space, so a replacement font must cover every code the text uses.
+- Only characters present in the font's table are drawn; a line feed starts a new line without a record, and anything
+  else is skipped with a log line and half a line of space, so a replacement font must cover every other code the text
+  uses.
 - The text is decoded as UTF-8, so a multi-byte character is looked up by its code point.
 - Each rebuild writes the next buffer of a ring of `2n` buffers (256 for the overlay);
   `0x0067BE10` waits only when that buffer is still in use.

@@ -6,17 +6,17 @@
 
 ## What the player sees
 
-Monsters appear around you, not on top of you, and usually ahead of you. A zone script asks the
-engine for a spot: a random distance in a band around the party leader, at a random angle inside
-an arc centred on the way the leader faces. The default band is 39 to 42 units and the arc a
-forward half-circle, but almost every zone that cares replaces the band with something much
-tighter, 5 to 12 units being the commonest, so monsters in those zones appear close.
+Monsters appear around you, not on top of you, and usually ahead of you. A zone script asks the engine for a spot: an
+authored point, or a random point in an authored region, whose distance from the party leader lies in a band and whose
+direction lies inside an arc centred on the way the leader faces. The default band is 39 to 42 units and the arc a
+forward half-circle, and most zones keep them. Of the 38 zones outside the test maps that set their own band, 31 set a
+much tighter one, 5 to 12 units being the commonest, so monsters there appear close.
 
-The first monsters you meet on entering a zone can stand anywhere, including right next to you:
-the minimum distance is switched off until the battle unit holding the monster has been activated once. The mark
-stays while the unit stays taken: releasing the unit, as the actor teardown does for every record whose byte `+0x14`
-is at least `0x80`, or taking it for a new monster clears it. Once it is set, or the zone script says so, every later
-placement of that unit is pushed out to the minimum.
+The first monsters you meet on entering a zone can stand at any distance up to the maximum, right next to you
+included: the minimum distance is switched off until the battle unit holding the monster has been activated once. The
+mark stays while the unit stays taken: releasing the unit, as the actor teardown does for every record whose byte
+`+0x14` is at least `0x80`, or taking it for a new monster clears it. Once it is set, or the zone script says so,
+every later placement of that unit is pushed out to the minimum.
 
 Walk far enough from a monster and it vanishes. The default range is 43 units, just outside the
 band it appeared in, and the distance is measured flat on the ground to the character you are
@@ -1282,8 +1282,10 @@ draw.
 - Change the three floats at `0x009146EC`-`0x009146F4` to change the default band and range for every
   zone at once; change a zone's `btlAtelSetSpawnDistance` call, placed after
   `btlAtelSetupActorStart`, for one zone. A call before the reset is overwritten.
-- Keep `retire > max`: with `retire <= max` a monster can satisfy mode-1 retirement on the frame it
-  is placed. `min == max` disables automatic placement, because the generator refuses an empty band.
+- Keep `retire > max`: with `retire <= max` a monster can satisfy mode-1 retirement on the frame it is placed.
+  `min == max` disables automatic placement only for a unit the minimum applies to (flag bit `0x200000000000` or
+  `0x2000000000000`), because the generator refuses an empty band; for any other unit the minimum is 0 and the band
+  runs from 0 to `max`.
 - The minimum distance is per unit and opt-in: without flag bit `0x200000000000` or `0x2000000000000` a monster may appear on
   top of the player. `btlAtelCanselInitialSpawnFlag` on the fresh branch is the only way to
   enforce it before the unit's first activation.

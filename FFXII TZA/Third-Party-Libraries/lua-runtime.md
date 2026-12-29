@@ -917,8 +917,8 @@ and number 0 then gives `calling '%s' on bad self`³.
 - The game never builds a Lua state. Running Lua needs a state created outside the executable and a
   `PScript` object supplied to `PCallerScript` or `PScheduler`, which no shipped asset declares.
 - Plain Lua source is accepted; nothing needs compiling.
-- Precompiled chunks must come from a Lua 5.2 compiler built with a 4-byte float number type. A stock
-  x64 `luac` writes number size 8 and the header check rejects it.
+- Precompiled chunks must come from a 64-bit Lua 5.2 compiler (8-byte `size_t`) built with a 4-byte float number type.
+  A stock x64 `luac` writes number size 8 and the header check rejects it.
 - Numbers are single precision: integers are exact only up to 16,777,216.
 - A compile error is swallowed by `0x00683C30`; the script silently does not load.
 - No standard library is opened, so even `print`, `pairs` and `string` are absent unless the state's

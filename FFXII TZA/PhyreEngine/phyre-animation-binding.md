@@ -1115,10 +1115,10 @@ removed is the one after it.
 - A channel's semantic must point at the shipped descriptor; a copy with the same name is treated as a
   non-transform channel.
 - The matrix's floats 3, 7, 11 and 15 must already hold `0, 0, 0, 1`.
-- A non-transform channel on a data-member or shader-parameter target never receives more than
-  16 bytes. A group with a rotation, scale or translation channel writes the matrix floats 0–2,
-  4–6, 8–10 and 12–14 (up to byte 60) at the record's address, whatever its size; a scene target's
-  size is `0x40`.
+- A non-transform channel on a data-member or shader-parameter target never receives more than 16 bytes. A group with
+  a rotation or scale channel writes the matrix floats 0–2, 4–6 and 8–10 at the record's address, and one with a
+  translation channel writes floats 12–14 (up to byte 60), whatever the record's size; a scene target's size is
+  `0x40`.
 - A misspelt data-member path binds nothing and logs nothing; an out-of-range array index is logged.
 - Setting a target record's kind to 0 disables that channel's group.
 

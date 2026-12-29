@@ -6,9 +6,10 @@
 
 ## What the player sees
 
-Every person, monster and weapon in the field is drawn with this shader. It moves the skin with the bones, swaps
-blinking eyes and talking mouths into the face, adds the light of the place, the shine of metal, the soft red of light
-in skin, the shadow of trees and walls, and at last the haze of the distance.
+Every person, monster and weapon in the field that is a model of its own, not part of the map's model, is drawn with
+this shader. It moves the skin with the bones, swaps blinking eyes and talking mouths into the face, adds the light of
+the place, the shine of metal, the soft red of light in skin, the shadow of trees and walls, and at last the haze of
+the distance.
 
 ## How it works
 
@@ -284,8 +285,9 @@ draw](phyre-mesh-instance-draws.md) and the scene's constant buffer.
 ## Modding notes
 
 - The limit of 120 bones is in the vertex program, not only in the engine; a model with more needs a new program.
-- `spec.z` of the highlight map decides three things at once: skin glow, the skin part of the bright edge and the
-  value 1.0 in the second target. A new highlight map with a bright blue channel makes metal look like skin.
+- `spec.z` of the highlight map decides several things at once: the skin glow, the skin part of the bright edge, the
+  value 1.0 in the second target, how much the camera light uses its `hChr` set and, together with `spec.w`, whether
+  the six lights give spots. A new highlight map with a bright blue channel makes metal look like skin.
 - The factor 2 on the texture means that a lighting value of 0.5 leaves a texture unchanged.
 - `iDebugMode` = 1 turns shadows off, `chrDebugCubemap` shows the light cubes, `drawNormal` the normals and
   `chrDebugTextureDensity` the texture density. The shipped programs still hold these branches.

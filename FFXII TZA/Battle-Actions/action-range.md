@@ -20,12 +20,13 @@ Where the numbers come from depends on one flag of the action:
 
 - Most actions (508 of the 543 shipped action rows) carry their own reach; a value of 100 in the
   action row is a reach of 10.0.
-- Actions with the weapon flag reach as far as the weapon held: every shipped equipment row of kind 2
-  reaches 10.0 to 25.0, and every row of kinds 1, 3, 4 and 5 reaches 1.0 to 3.0.
+- Actions with the weapon flag take the reach of the weapon held, counted from the middle distance when that distance
+  comes from the character's own parameters: every shipped equipment row of kind 2 reaches 10.0 to 25.0, and every row
+  of kinds 1, 3, 4 and 5 reaches 1.0 to 3.0.
 - For weapon-flag actions the near and middle distances come from the character's own parameters for
   that kind of weapon.
-- Equipment kind 2 has no such parameters, and an action whose own near or middle value is 0 has no such parameters
-  either; then near is 60 % of the reach and middle 80 %.
+- Equipment kind 2 has no such parameters, and a near or middle value of 0, the character's or the action's own,
+  counts as none; then near is 60 % of the reach and middle 80 %.
 - An unarmed character holds Unarmed, an equipment entry with a reach of 1.0, so its weapon-flag
   actions take a weapon reach of 1.0, like any other weapon; only a unit with no equipment entry at
   all in its main hand, not even Unarmed, gets a weapon reach of 0.
@@ -34,10 +35,10 @@ A unit further away than its middle distance plus 2.0 (or its reach, if that is 
 unit closer than its near distance may back off. When two units target each other, the one with the
 longer middle distance uses the other's near distance, so they do not push each other away.
 
-A party-side character (a party member or a guest, not an Esper) whose action is still charging
-can pace its approach instead of sprinting to the target and waiting. It aims for a point 70 % of the
-way from its middle distance out to its reach, stands still for the first 30 ticks of the charge (60
-at the 60 fps setting), and then walks in at normal speed so that it arrives about when the charge
+A party-side character (a party member or a guest, not an Esper) whose action is still charging can pace its approach
+instead of sprinting to the target and waiting. It aims for a point 70 % of the way from its middle distance out to
+its reach, stands still for the first 30 ticks of the charge (60 at the 60 fps setting), waits on while the charge has
+more time left than the walk takes, and then walks in at normal speed so that it arrives about when the charge
 completes.
 
 If even its fast speed could not get it there in time, it simply goes. This pacing is skipped when the
@@ -407,9 +408,10 @@ the speed `ctx+0xB0` is non-zero; otherwise it clears bit `0x100` and returns 0Â
 
 ## Modding notes
 
-- The action row's byte `+0x05` is the reach times 10 for actions without bit `0x4000000` of `+0x0C`; bytes
-  `+0x02` and `+0x03` are near and middle times 10, used only when both are non-zero. In the shipped
-  `battle_pack.bin`, 6 action rows set them (`1, 20` three times, `1, 15` twice, `20, 20` once) and
+- The action row's byte `+0x05` is the reach times 10 for actions without bit `0x4000000` of `+0x0C`. Bytes `+0x02`
+  and `+0x03`, used only when both are non-zero, are the near distance and what is added to it for the middle one,
+  both times 10; the reach then becomes the sum of all three bytesÂ¹.
+- In the shipped `battle_pack.bin`, 6 action rows set them (`1, 20` three times, `1, 15` twice, `20, 20` once) and
   none of those has bit `0x4000000`.
 - With bit `0x4000000` set, these functions use the equipment row instead of the action row's `+0x05`,
   `+0x02` and `+0x03`: the reach is the equipment row's byte `+0x18` divided by 10 (`+0x18 / 10.0`,
@@ -422,6 +424,15 @@ the speed `ctx+0xB0` is non-zero; otherwise it clears bit `0x100` and returns 0Â
 - The fallback proportions are the floats at `0x008F3100` (0.6) and `0x008F3108` (0.8); the approach
   margin is `0x01CEBC08` (2.0, a constant shared with other code), the back-off margin `0x008F30E8`
   (0.05), the pacing aim `0x008F3104` (0.7), and the pacing wait the immediate `0x1E` at `0x00337B75`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| Â¹ | `0x002FECD2`-`0x002FECD9` |
+
+</details>
 
 ## Related
 

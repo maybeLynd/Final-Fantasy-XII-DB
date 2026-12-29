@@ -6,11 +6,11 @@
 
 ## What the player sees
 
-The script image is the code of a zone or a cutscene: who stands where, what each person says when
-spoken to, which door opens, how a cutscene's characters move on cue. Each actor in a scene has its
-own entry in the image with a set of named functions (`init`, `main`, `talk` and so on), and the
-[script interpreter](../Scripts-And-Script-Commands/script-interpreter.md) runs those functions a
-few instructions at a time each frame.
+The script image is the code of a zone or a cutscene: who stands where, what each person says when spoken to, which
+door opens, how a cutscene's characters move on cue. Each actor in a scene has its own entry in the image with a set
+of named functions (`init`, `main`, `talk` and so on), and the [script
+interpreter](../Scripts-And-Script-Commands/script-interpreter.md) runs those functions each frame, normally until each
+one waits or ends.
 
 Besides the code, the image header holds values other systems read: three weather chances for the zone, the zone's
 exploration field number, which the game uses to look up the save's map-exploration marks, and the chest model that
@@ -455,16 +455,26 @@ Four more header fields are read as values, not as table offsets:
 
 ## Modding notes
 
-- Only the first byte of the image is checked; keep the version word at 11, since several readers
-  change layout below 9, 8, 7 and 6.
+- Only the first byte of the image is checked; keep the version word at 11, since below 11 `setuptreasure` takes no
+  chest model from the image¹, and other readers change layout or give a default below 9, 8, 7, 6 and 3.
 - Keep the directory sorted by type and the type counts equal to it: the director test compares an
   actor's index with the type-0 count.
-- Out-of-range function ids and jump indices give offset 0, so the actor runs from its code base
-  instead of failing.
+- A request for a function id at or above the actor's count is refused and starts nothing². An
+  out-of-range jump index gives offset 0, so the function continues at the actor's code base instead of failing.
 - Header offsets are not bounded; a bad offset produces a pointer outside the image.
 - Variables, opcodes and requests are on the [script variables](../Scripts-And-Script-Commands/script-variables.md),
   [script interpreter](../Scripts-And-Script-Commands/script-interpreter.md) and
   [script requests](../Scripts-And-Script-Commands/script-requests.md) pages.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026E096` |
+| ² | `0x003DBD0C` |
+
+</details>
 
 ## Related
 

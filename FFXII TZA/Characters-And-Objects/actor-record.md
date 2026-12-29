@@ -13,7 +13,7 @@ with its script entry, its position and steering state and its slots for resourc
 waits. The record stays alive until the manager unloads, when the block is freed.
 
 A handle kept to a record then fails while its slot is unbound. A rebuilt pool starts every discriminator at 1
-again, so a handle kept from the old pool names whichever new record has that index.
+again, so a handle kept from the old pool names the new record with that index when the two discriminators are equal.
 
 ## How it works
 
@@ -726,12 +726,25 @@ Struct ActorResourceEntry size=`0x14`:
 
 ## Modding notes
 
-- A script's actor counts set the pool: adding an actor to a scene means adding it to the payload's
-  sequence table, which sizes the block.
+- A script's actor counts set the pool: adding an actor to a scene means adding it to the payload's sequence table,
+  which sizes the block, and adding its row at the same ordinal of the entry table at payload `+0x18`, which
+  `0x00266530` reads with no bound¹. An actor added to a sequence moves the ordinals of the
+  sequences after it.
 - Only class-3 records carry a secondary context and can be steered; a class-1 record has a
   position but no steering, a class-2 record is a trigger line.
 - A record pointer is dead once the block is freed at unload. A handle resolves to nothing until the slot is bound
-  again; after that it names whichever new record has its index, because every discriminator restarts at 1.
+  again; after that it names the new record with its index whenever that record's discriminator equals the handle's,
+  because every discriminator restarts at 1; with another value it still resolves to nothing².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00266710`-`0x00266734` |
+| ² | `0x00358913`-`0x00358925` |
+
+</details>
 
 ## Related
 

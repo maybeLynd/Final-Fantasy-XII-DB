@@ -1077,7 +1077,7 @@ A row's fields beyond the header and the fade record:
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x0D4` | `u32` | slot | the party slot, from the creation block's +8 (`0x002CA789`-`0x002CA78C`); `0x00282DF0`(slot) is the member's stats record (`0x002CA5EA`, `0x002CA7E2`, `0x002CA84D`, `0x002CA9A0`, `0x002CB913`, `0x002CBA93`, `0x002CBCC3`, `0x002CC359`, `0x002CC3C4`, `0x002CC6E3`) |
+| `+0x0D4` | `u32` | slot | the party slot, from the creation block's +8 (`0x002CA789`-`0x002CA78C`); `0x00282DF0`(slot) is the member's status record (`0x002CA5EA`, `0x002CA7E2`, `0x002CA84D`, `0x002CA9A0`, `0x002CB913`, `0x002CBA93`, `0x002CBCC3`, `0x002CC359`, `0x002CC3C4`, `0x002CC6E3`) |
 | `+0x0D8` | `char[16]` | numText1 | the first difference's number as text, which `0x002CC780` writes through `0x0029FF60` and the number node's `+0x18` points at (`0x002CAB31`, `0x002CAB90`; `0x002A0030`) |
 | `+0x0E8` | `char[16]` | numText2 | the second's (`0x002CAB5E`) |
 | `+0x0F8` | `char[8]` | signText1 | the first difference's sign text, "ex00" and "+" or "-" (`0x00365668`-`0x00365690` through `0x0029CCF0`), which the sign node's `+0x18` points at (`0x002CAB1D`, `0x002CAB85`; `0x002CC864`-`0x002CC86B`) |

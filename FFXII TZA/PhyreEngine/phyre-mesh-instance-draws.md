@@ -6,11 +6,11 @@
 
 ## What the player sees
 
-A PhyreEngine mesh instance is drawn by the routine on this page; 27 routines of the game draw
-through it, among them the bitmap-font text and the FXAA pass. It decides which shader build each
-part of the model uses, poses skinned models from their bone matrices, and hands each shader the
-colour, position, fall-off and shadow matrices of up to four lights. A part whose effect has no
-shader build for the current pass is not drawn.
+A PhyreEngine mesh instance is drawn by the routine on this page; 27 routines of the game draw through it, among them
+the bitmap-font text and the FXAA pass. It decides which shader build each part of the model uses, poses skinned
+models from their bone matrices, and hands each shader the values it lists, such as the world and bone matrices. It
+can also hand over the colour, position, fall-off and shadow matrices of up to four lights, but no shipped shader
+lists them. A part whose effect has no shader build for the current pass is not drawn.
 
 Each part of a model has a material. The material's effect holds one technique per render pass, and each technique
 holds a list of shader builds; the game takes the technique for the current pass and then one build from its list for
@@ -876,10 +876,10 @@ The structures below are the ones the mechanisms above use.
 
 - A shader parameter's light slot has three bits, but only slots 0–3 name lights; slot 4 reads the
   light record's count as a pointer.
-- Parameters are copied only when they fit inside the block's size; a definition whose offset is below
-  4 is never written.
-- A mesh with 128 or more matrices takes its palette from the 2 MiB preprocess ring; a block left
-  busy stalls every later request in 1 ms steps.
+- A parameter is copied only when its offset is at least 4 and its offset plus size fits the block's size. Type `0xD7`
+  makes the same tests, but a failed one leaves it a null destination and its matrices are written from address 0 up.
+- A mesh with 128 or more matrices takes its palette from the 2 MiB preprocess ring; once a block left busy is the
+  oldest in the ring, every later request that would overlap it waits in 1 ms steps.
 - An effect variant with no variant for the current pass type draws nothing for that segment, without
   a log line.
 

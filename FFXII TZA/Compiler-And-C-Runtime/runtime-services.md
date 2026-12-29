@@ -6,11 +6,10 @@
 
 ## What the player sees
 
-When the game crashes it writes a memory dump next to itself or into its working folder and shows
-a box titled `error` that reads "Fatal error encountered." (the text exists in all nine of the
-executable's resource languages). Nothing else here is visible: the sound and post-effect
-libraries still write diagnostic text to the Windows debug channel, which only a debug viewer
-shows.
+When the game crashes it writes a memory dump next to itself or into its working folder. In the second case it also
+shows a box titled `error` that reads "Fatal error encountered." (the text exists in all nine of the executable's
+resource languages). Nothing else here is visible: the sound and post-effect libraries still write diagnostic text to
+the Windows debug channel, which only a debug viewer shows.
 
 Two writers make these dumps. The one wrapped around the game's main code and its PhyreEngine threads saves
 `<executable path>.<date>_<time>.dmp` beside the game; a last-resort handler, for a crash nothing else takes, saves

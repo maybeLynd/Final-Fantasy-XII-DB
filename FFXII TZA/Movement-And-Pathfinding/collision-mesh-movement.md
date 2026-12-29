@@ -759,14 +759,16 @@ by every body.
 
 - A sub-step is either committed whole or dropped; a body pressed into a corner keeps its last
   committed position rather than creeping in by a fraction.
-- The sub-step is 0.8 of the smaller radius, so a body with a tiny radius takes many sub-steps per
-  move; a radius below 0.01 is treated as 0.01 by the frame.
+- The sub-step is 0.8 of the smaller radius, or for a flier 0.8 of the smaller of that radius and half its height
+  `+0x6C`, so a body with a tiny radius takes many sub-steps per move. A radius below 0.01 is treated as 0.01 by the
+  frame only: the sub-step uses the radius as it is, and with a radius of 0 the sweep never ends.
 - Bodies with a radius above 2.0 take one penetration round per sub-step instead of four but test
   every cell their box overlaps, up to 128 cells.
 - A wall's push only acts on a point outside the shape: a body whose centre is already inside a
   wall record gets a zero normal and is not pushed out.
-- The visited and vertex lists and the two matrices are globals; running the sweep for two bodies at
-  once, or from a hook inside it, corrupts both.
+- The visited and vertex lists and the two matrices are globals; running the sweep for two bodies at once corrupts
+  both, and running it from a hook inside a sweep corrupts the interrupted one, which goes on with the other body's
+  matrices and lists.
 
 ## Related
 

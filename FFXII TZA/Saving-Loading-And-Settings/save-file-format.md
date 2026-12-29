@@ -12,9 +12,9 @@ disk because the game compresses and encrypts a much larger image before writing
 - The image carries what the slot list shows (the party, their levels and Mist, the leader, the play time, the gil and
   the area) and everything else that persists.
 - The game keeps that image in memory while you play and copies it when you save.
-- Loading checks a few stamps. An image whose battle-state stamp does not match is not partly
-  accepted but rebuilt from scratch. A block that passes is read at this build's layout, and only
-  the members' gambit banks are rebuilt from it.
+- Loading checks a few stamps. A party block whose stamp does not match is not partly accepted but rebuilt from
+  scratch. A block that passes is read at this build's layout, and only the members' gambit banks are rebuilt from it,
+  when one of four fields differs from the image's second copy of the block's start.
 
 ## Where it comes from
 

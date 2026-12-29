@@ -6,10 +6,10 @@
 
 ## What the player sees
 
-- Menu and dialogue text is drawn in proportional fonts, with tighter spacing for pairs such as "T." and "F,".
+- Menu and dialogue text is drawn in proportional fonts. Fonts that ask for spacing pairs, such as the English
+  subtitle font, set pairs such as "T." and "F," closer together; the main font does so only in the Korean version.
 - Numbers such as HP, gil and counts line up in columns, because every digit takes the same width.
-- The Japanese, Korean and Chinese versions carry extra fonts for subtitles, guides, tutorials, quests and monster
-  names.
+- The Japanese, Korean and Chinese versions carry extra fonts for guides, tutorials, quests and Bestiary texts.
 
 Each language's font folder has a list, `fontlist.ah`, naming its fonts. For each name the game loads `<name>.dat`,
 whose records give each character's rectangle in the picture `<name>.dds.phyre` and its advance. When the header asks,
@@ -241,7 +241,7 @@ All multi-byte fields are little-endian.
 | `+0x0C` | `u32` | atlasH | copied to font record `+0x28` |
 | `+0x10` | `u32` | cellW | equal to every glyph record's cellW |
 | `+0x14` | `u32` | cellH | equal to every glyph record's cellH |
-| `+0x18` | `f32` | scale | divides advances and kerning (`0x001E9C01`) |
+| `+0x18` | `f32` | scale | divides advances and kerning (`0x001E9C01`) while the byte `0x01F811E0` is clear; start-up sets it |
 | `+0x1C` | `u32` | flags | bit `0x1` asks for .ker, bit `0x2` for .fex |
 | `+0x20` | `u32` | metricA | the space width: copied to font record `+0x1C`, which the space token `0x04` reads (below) |
 | `+0x24` | `u32` | metricB | the blank width: copied to font record `+0x20`, which the blank token `0x01` reads (below) |
@@ -503,7 +503,7 @@ drawing, `0x002AC2F0` looks a pair up for every glyph that has a kerning code po
 |---|---|---|
 | 1 | `0x001E9780` passes the previous glyph's code point and the current one to `0x001FDDD0`. | `0x001E9797` |
 | 2 | `0x001FDDD0` looks up `kern[current][previous]` and returns the adjustment, or 0. | `0x001FDDE6`, `0x001FDE24` |
-| 3 | `0x0017F8E0` returns `ceil(adjust / scale)`. | `0x001E9C17`, `0x0017F908` |
+| 3 | `0x0017F8E0` returns `ceil(adjust / scale)`, or the raw adjustment when the byte `0x01F811E0` is set. | `0x001E9C17`, `0x0017F908`<br>`0x001E9BE4`-`0x001E9C1C` |
 | 4 | The draw loop `0x002A9F00` adds it to the pen before the glyph. | `0x002AA0D2`-`0x002AA0E8` |
 
 The lookup takes the previous glyph's code point whatever font it came from¹, so a glyph from another font
@@ -799,7 +799,17 @@ them.
 - To kern a new pair, add `{left, right, adjust}` to the font's `.ker` and set bit `0x1` of the `.dat` flag word.
 - A glyph needs a `kernCp` other than -1 to take part in kerning.
 - A replacement digit glyph should keep the width of `0`, because every digit is spaced by it.
-- The `scale` float divides every advance and kerning value of the font.
+- The `scale` float divides the advance and kerning values of the font only while the byte `0x01F811E0` is clear.
+  Start-up sets the byte¹, and the values are then used undivided.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022A113`-`0x0022A120` |
+
+</details>
 
 ## Related
 

@@ -6,9 +6,9 @@
 
 ## What the player sees
 
-A dynamic mesh whose modifier network names these codes is skinned to its skeleton or blended
-between morph targets by the CPU. The morph codes are what move a face or a shape key between its
-target shapes as their weights change.
+Nothing in the shipped game. A dynamic mesh whose modifier network names these codes would be skinned to its skeleton
+or blended between morph targets by the CPU. Only three shadow models name one, the skinning code `SkinLocalTangent`,
+and they are not drawn. No shipped model names a morph code.
 
 A model file stores each modifier code as its name, and the game looks the name up in its list of fourteen codes. Each
 code pairs a step that gathers its inputs, the morph weights or the bone matrices, with a step that does the blending

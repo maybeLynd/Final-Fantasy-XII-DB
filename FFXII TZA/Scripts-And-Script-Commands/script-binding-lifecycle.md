@@ -7,7 +7,8 @@
 ## What the player sees
 
 When a scene gives a character a different body or hands an actor a prop, the scene can pause a moment while the
-model loads. When nothing uses the model any more it is unloaded, and a later scene that names it loads it again.
+model loads. When nothing uses the model any more it is unloaded, unless it is marked to stay loaded, and a later
+scene that names it loads it again.
 
 ## Stages
 

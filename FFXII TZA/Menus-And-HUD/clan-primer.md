@@ -7,15 +7,18 @@
 ## What the player sees
 
 - Once "Clan Primer has been added to the Party Menu.", the Party Menu's Clan Primer command opens a list of
-  categories: Hunts, Bestiary, Sky Pirate's Den and Traveler's Tips.
+  categories: Hunts, Bestiary, Sky Pirate's Den and Traveler's Tips. Hunts shows only once a hunt is listed, and the
+  Bestiary only once one of its entries is unlocked.
 - Each category lists entries; new ones carry a badge until they are read.
 - A Bestiary entry shows the monster turning in a viewer that the stick rotates, with more of its text appearing as
-  more of that monster are defeated.
+  more of that monster are defeated; 13 entries gain text with the story instead.
 - Sky Pirate's Den shows a statue for each title the clan has earned.
 
 Each category reads its own data files: Traveler's Tips and the Bestiary use the `menuhandbook` files, whose unlock
 tables test story flags, the story counter or kill counts; Hunts use `menuquest.dat`, and Sky Pirate's Den
-`menuhandbook_order.bin`. The save keeps which entries are unlocked and read.
+`menuhandbook_order.bin`. The save keeps which entries are read, which Traveler's Tips and statues are unlocked, and
+how many of each monster have been defeated. Which hunts and Bestiary entries show is worked out from the quests, the
+story counter and those counts.
 
 ## How it works
 

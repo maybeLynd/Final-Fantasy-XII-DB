@@ -14,10 +14,10 @@ comes up. Nothing is reloaded along the way: the field, the party and everything
 since the last save are gone, and play resumes only when the player loads a save from the title
 screen.
 
-The same return happens from the pause screen's "This will return you to the title screen"
-confirmation, and a zone script can ask for it too. Where a load afterwards puts the party is
-the save's business: a save written at a crystal puts the party beside that crystal, an autosave
-puts it at the entrance the party came in by.
+The same return happens from the pause screen's "This will return you to the title screen" confirmation, and a zone
+script can ask for it too. Where a load afterwards puts the party is the save's business: a save written at a crystal
+puts the party beside that crystal (in the Valley of the Dead before story counter 1,345, at the entrance the party
+came in by), an autosave puts it at the entrance the party came in by.
 
 ## How it works
 
@@ -1083,9 +1083,10 @@ actors' halt class `0x16`; `0x022C3158` to `0x022C3178` after a crystal touch.
 - "Respawn at the last crystal" has no native field: the crystal-touch point is the verb handler
   `0x0034AAB0`, run once per crystal confirm and only from the crystal actor; record
   `(+0x1044, -2)` there and request `mapjump(field, -2, mode)` through the zone-change funnel.
-- No shipped script passes a literal negative entrance to `mapjump`: the 59,674 literal entrances in the
-  10,036 listings (every language tree, the developer events and the developer menus) are 0 to 34, and the
-  other 6,640 calls pass a variable or `nowjumpindex()`.
+- No shipped script passes a literal negative entrance to `mapjump`: the 59,674 literal entrances in the 10,036
+  listings (every language tree, the developer events and the developer menus) are 0 to 34, and the other 6,640 calls
+  pass a variable, `nowjumpindex()` or, in 19 calls, `lastjumpindex()`, `gettelepoindex()`, `getsaveindex()` or
+  `getanchorindex()`.
 - "Entrance of the last zone entered" is `(+0x1044, +0x1048)` read at death; scripts rewrite
   `+0x1048` freely and it may hold an alias.
 - Whether a party can get back to a crystal has no native answer: exits are authored scripts,

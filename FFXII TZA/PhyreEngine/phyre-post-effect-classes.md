@@ -699,7 +699,18 @@ The members below are the ones the code of this page's classes uses or the refle
 - No shipped cluster declares a post-effect class, and the descriptor factories have no direct call
   site; the game's `PFXAA` is built directly by game code at `0x0018CFD5`.
 - MLAA and SSAO classes have no render body: an instance would only configure itself.
-- The FXAA arm runs only with `+0x3E8` and `+0x3E9` set and `+0x4A3` clear on the game object.
+- `0x00191DA0` runs FXAA only with `+0x3E8` and `+0x3E9` set and `+0x4A3` clear on the game object. The other FXAA
+  routine, `0x0018FD70`, does not test these bytes, but its call is never reached, since `0x005C5230` always returns 0
+ ¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018848C`-`0x00188493` |
+
+</details>
 
 ## Related
 

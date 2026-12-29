@@ -13,9 +13,10 @@
 - Some keys refuse to be bound, and the screen cannot be left while a first-profile control is unbound.
 - A row restores every default.
 
-Each binding is kept in one of three keyboard profiles laid out like `keymap.ini`. The game does not read the profiles
-for input: after every change it copies them into the records it checks for key presses, and leaving the screen writes
-them back to `keymap.ini`.
+Each binding is kept in one of three keyboard profiles laid out like `keymap.ini`. The game reads L2, R2, the three
+speed keys and the walk key from the first profile itself. It does not read the profiles for the other controls: after
+every change it copies them into the records it checks for key presses, and leaving the screen writes them back to
+`keymap.ini`.
 
 ## How it works
 

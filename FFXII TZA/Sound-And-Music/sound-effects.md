@@ -7,7 +7,8 @@
 ## What the player sees
 
 - Every menu blip, hit and footstep is a sound effect played from a bank ([Sound banks](sound-banks.md)).
-- Some sounds never overlap themselves: a second one fades the first out.
+- Some sounds give way to each other: asking again for the one that plays only changes its volume, and starting
+  another of them fades the playing one out.
 - The Config screen's Volume heading has three rows: Music, Sound Effects and Voice.
 - Sounds are placed around the listener on a ring of eight speaker positions, in front or behind.
 
@@ -619,8 +620,10 @@ No other instruction reaches these three. The queue's addresses are taken by `0x
 ## Modding notes
 
 - A sound's pan byte above `0x7F` puts it behind the listener.
-- Flag bit `0x20` of a slot cross-fades it over 4.8 s against the playing sounds whose flags have bit `0x40`;
-  bit `0x8` keeps it from starting while slot 7 of its bank plays, except for slot 7 itself.
+- Flag bit `0x20` of a slot fades out, over 4.8 s, the playing sounds whose flags have bit `0x40`. A block sound then
+  starts without a fade in, a six-digit bank with one of 4.8 s. When a playing one has the same id, that one goes to
+  the new volume over 4.8 s instead and no new sound starts; bit `0x8` keeps the slot's sound from starting while slot
+  7 of its bank plays, except for slot 7 itself.
 - Changing a voice fade's shape needs a curve argument other than 0 at its `0x007CA560` call; no data selects it for
   voice volume, pan, pitch or stop ramps.
 - Stop a sound by the handle its play call returned.

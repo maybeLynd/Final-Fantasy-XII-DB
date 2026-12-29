@@ -6,10 +6,10 @@
 
 ## What the player sees
 
-Much of the engine's type information and many of its singletons do not exist when the game starts;
-each is built the first time code asks for it, often during a load. If something stops a thread in the
-middle of such a first build without letting it finish or unwind, every later thread that needs the
-same object waits forever: the game sits on a loading screen using little CPU and does not crash. That
+Much of the engine's type information and many of its singletons do not exist when the game starts; each is built the
+first time code asks for it, often during a load. If something stops a thread in the middle of such a first build
+without letting it finish or unwind, every later thread that needs the same object waits forever: when the game
+depends on such a thread it hangs, for example on a loading screen, using little CPU, and does not crash. That
 outcome follows from the code below.
 
 ## How it works
@@ -664,12 +664,12 @@ three channels and, as the fourth dword, the dword the fifth argument points toÂ
 
 - Hook a holder before its gate or after it, never between the header and the footer. Returning early,
   suspending or killing the thread, or leaving by `longjmp` in that span leaves the guard at -1.
-- A guard read from another process tells you the state: 0 never built, -1 being built (a stuck build if
-  it stays there), anything else built. The finished values rise in build order, which gives the order
-  in which the engine first needed each object.
+- A guard read from another process tells you the state: 0 never built, -1 being built (a stuck build if it stays
+  there), anything else built. The finished values rise in the order in which the builds ended: an object built inside
+  the constructor of another has the lower value, although the outer one was needed first.
 - Do not write guards: a built value hands out an unbuilt object, and 0 over a built one constructs it a
   second time.
-- Do not cache a pointer to one of these objects at load time; it exists only after first use.
+- Do not read one of these objects at load time: its address is fixed, but its contents are built only at first use.
 
 ## Related
 

@@ -6,18 +6,17 @@
 
 ## What the player sees
 
-The moment a character or an enemy locks in an action - from the menu, a gambit, its AI, an
-automatic attack or the next hit of a combo - the game records what it is doing and to whom.
-Nothing about damage, cost or timing is decided at that moment.
+The moment a character or an enemy locks in an action - from the menu, a gambit, its AI, an automatic attack or the
+next hit of a combo - the game records what it is doing and to whom. Nothing about damage, cost or timing is decided
+at that moment, except whether the charge kept from a cancelled action still counts.
 
 - **The action and its target** are stored on the unit, and the target becomes the first entry of
   the action's target list.
 - **The leader's target.** When the leader of a group commits to a hostile target, every living
   member of that group records it as the leader's target.
-- **Who is targeting whom.** The target keeps a mask of the units that have committed an action
-  against it, and a count of them; a unit is added once and removed when its action is cancelled or
-  reset. Each such change is posted as a combat-relation event to the acting side's living party
-  members (or to the enemy itself).
+- **Who is targeting whom.** The target keeps a mask of the units that have committed an action on it, helpful or
+  hostile, and a count of them; a unit is added once and removed when its action is cancelled or reset. Each such
+  change is posted as a combat-relation event to the acting side's living party members (or to the enemy itself).
 - **Idle units.** A unit with no action goes into a queue; each pass of the simulation tick that reaches the queue,
   normally one, sends up to 8 queued units that are still able to act back to choose their next action.
 

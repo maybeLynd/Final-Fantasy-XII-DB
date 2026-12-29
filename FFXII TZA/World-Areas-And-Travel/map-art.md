@@ -1351,7 +1351,9 @@ Entering a zone, as the map-art context sees it:
 - `opt.csv` is read once at start-up; only `FlipMapOpaqueOrder` and `ForceNoOpaqueChrFirst` change
   the draw. A missing row leaves both off.
 - A procedural record ends with an optional float. `0x001BF8B0` reads it with `%f`¹; when the read fails it stores 0 and leaves the position on the line², so the next line starts the next record. No shipped record carries it: every file is eight lines per record, and no texture name begins like a number.
-- A texture name that does (a digit, a sign, a point, `inf` or `nan`) would be taken as the previous record's ninth value, and every later record of the file would shift by one line.
+- A texture name that does (a digit, a sign or a point before a digit, `inf` or `nan`) would be taken as the previous
+  record's ninth value, and its own record would be lost: each of its other lines is read as a texture name and
+  skipped, until a line names a texture with an entry.
 - Keep `NoModelGroupMaps.txt` and `proceduralTextureConfigs.txt` CRLF-separated with no leading
   spaces. A procedural record whose texture has no entry in the texture table is skipped.
 - Normal and specular maps are found by name: `<texture>_n.dds.phyre` and `<texture>_spec.dds.phyre`

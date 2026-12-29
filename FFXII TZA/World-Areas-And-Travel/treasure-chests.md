@@ -16,13 +16,14 @@ There are two kinds of chest:
 - **Chests that come back.** Most chests have no flag and can be opened again on a later visit: each time the game
   sets the chest out it has the same chance of being there, whether or not it was opened before, and each opening
   rolls its contents afresh.
-- **One-time chests.** A chest with a flag disappears for good once it has been opened. Until then it is rolled each
-  time it is set out, like the others; once opened, it never appears again in that save.
+- **One-time chests.** A chest with a flag disappears for good once it, or another chest with the same flag, has been
+  opened. Until then it is rolled each time it is set out, like the others; once opened, it never appears again in
+  that save.
 
 The party leader's gear matters when a chest is opened. With the Diamond Armlet (the one piece of gear with the
 Treasure Hunter augment) on the leader, a chest that gives an item picks from a second pair of items with different
-odds, and a chest that gives gil can give a different amount. Many rare weapons only come from that second set:
-the Seitengrat, for example, is a 1% chance in a chest on the Skyferry's Air Deck that is itself there 1% of the
+odds, and a chest that gives gil can give a different amount. Some weapons come out of chests only from that second
+set: the Seitengrat, for example, is a 1% chance in a chest on the Skyferry's Air Deck that is itself there 1% of the
 time, and only with the armlet.
 
 Every chest the game ships is listed in [the treasure chest list](treasure-chest-list.tsv): its map and region,

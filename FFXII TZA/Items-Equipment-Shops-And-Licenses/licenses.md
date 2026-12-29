@@ -412,7 +412,8 @@ Shot, Basch's Mythril Blade and Reks's Mythril Sword are on no square and need n
 - To make an ability free for everyone, set bit `0x2000` of its action row's `+0x2C`; for equipment, bit `0x10` of `+0x07`.
 - A square grants up to eight ids of one kind, set by its category; adding an id to a square's list licenses it.
 - A square's cost is its byte `+0x04`; the menu, not the setter, checks that the LP covers it.
-- `resetJobs` keeps the squares a member started with and refunds the rest.
+- `resetJobs` keeps the squares a member started with and refunds the other squares of the member's two boards, up to
+  99,999 LP. An owned square on neither board stays owned.
 - The license test holds 368 nodes, nodes 0 to 367: the mask and the owned bits at `+0x194` are 46 bytes, and nodes
   368 and up are never compared.
 - A node table of 369 to 384 rows makes `0x002F8FA0` write one or two bytes past the mask, into the two unused stack

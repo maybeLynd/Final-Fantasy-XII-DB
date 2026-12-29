@@ -6,20 +6,20 @@
 
 ## What the player sees
 
-The game has 41 Steam achievements. Most come from running totals the game keeps whether or not Steam is
-present: attacks, magicks and technicks used, items stolen, foes defeated, steps, gil gained and spent,
-loot sold, licence points and clan points. Others test collections (every magick, every technick, every
-Bestiary entry, every map visited), ten rare foes, eight story scenes and two Trial Mode stages. The last,
-Champion of Ivalice, comes when all the others are held.
+The game has 41 Steam achievements. Eleven come from running totals the game keeps whether or not Steam is present:
+attacks, magicks and technicks used, items stolen, foes defeated, steps, gil gained and spent, loot sold, licence
+points and clan points. Others test collections (every magick, every technick, every Bestiary entry, every map
+visited), ten rare foes, eight story scenes and two Trial Mode stages. The last, Champion of Ivalice, comes when all
+the others are held.
 
 Thirty of the achievements, all but the eight story scenes, the two Trial Mode stages and Champion of
 Ivalice, are also kept in the save. The Clan Primer's Sky Pirate's Den shows one statue for each of those
 thirty earned, and the clan rank counts them, so both work without Steam.
 
 Most of the running totals are kept in the save, and each target (50 items stolen, 500 foes defeated and so on) comes
-from the language's copy of `menuhandbook.bin`. Once a total has reached its target, the game sets that achievement's
-bit in the save and passes the award to Steam; an award made before Steam has sent its stats is only marked in the
-game.
+from the `in` copy of `menuhandbook.bin`, or from the `ch` copy for three of the language settings. Once a total has
+reached its target, the game sets that achievement's bit in the save and passes the award to Steam; an award made
+before Steam has sent its stats is only marked in the game.
 
 ## How it works
 

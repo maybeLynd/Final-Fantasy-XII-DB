@@ -517,8 +517,8 @@ goes on after a match¹. Both return at once when the group has no cuts chunk².
 
 - Keep `listOffset = 0x10 + 0x70 × lightCount` and end the chain with a zero size word; the loader
   trusts both and reads `listOffset` as 16 bits.
-- A light is lit only through a type-0 range, a type-2 cut that is on, or a type-7 set; a record no
-  chunk covers never reaches the renderer.
+- A light is lit only through a type-0 range, a type-2 cut that is on, or a type-7 set, which is read only when the
+  section has no type-0 chunk; a record no chunk covers never reaches the renderer.
 - Cut 0 is the one turned on at load. Other cuts start off unless a script turns them on.
 - Priority values 0 to 5 become `0x20` to `0xC0`; write 6 or more to set the byte directly.
 - Light sets in group 0 (the map pack's) get `+0x27` bit `0x20` added at bind; edit the other bits

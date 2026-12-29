@@ -6,17 +6,20 @@
 
 ## What the player sees
 
-Status and Equip open from the Party Menu on the member last shown. Both screens show the party's members down the
-side, the member's stats (Attack Power to Speed) and, at the bottom, the member's row with experience, the points to
-the next level and LP. Status adds the member's status effects as a list with a description of the one under the
-cursor. Equip adds four commands, Equip, Remove, Remove All and Optimize, and a pane with the five slots Weapon,
-Off-hand, Helm, Armor and Accessory.
+Status and Equip open from the Party Menu on the member last shown; when that member is a guest, Equip opens on the
+first main character instead. Both screens show the party's members down the side, the member's stats (Attack Power to
+Speed) and, at the bottom, the member's row with experience, the points to the next level and LP. Status adds the
+member's status effects as a list with a description of the one under the cursor. Equip adds four commands, Equip,
+Remove, Remove All and Optimize, and a pane with the five slots Weapon, Off-hand, Helm, Armor and Accessory.
 
-L1 and R1, and Left and Right while the command list or the slot pane has the cursor, step to the previous or next
-member; at either end only a fresh press wraps round. Status lists every member, guests included; Equip lists only
-the six main characters. On Equip, a member holding a weapon that needs ammunition and wearing none cannot be left:
-stepping away or backing out plays sound `0x25` and shows a notice. After choosing such a weapon the game asks for
-ammunition, and confirming that notice opens the Off-hand list.
+On Equip, L1 and R1, and Left and Right, step to the previous or next member while the command list or the slot pane
+has the cursor, and change the tab while the equipment list has it. On Status, L1 and R1 step to the previous or next
+member; at either end only a fresh press wraps round.
+
+Status lists every member, guests included; Equip lists only the six main characters. On Equip, a member holding a
+weapon that needs ammunition and wearing none cannot be left: stepping away or backing out plays sound `0x25` and
+shows a notice. After choosing such a weapon the game asks for ammunition, and confirming that notice opens the
+Off-hand list.
 
 Choosing Equip, then a slot, then a piece wears it through the same setter the rest of the game uses
 ([Equipping an item](../Items-Equipment-Shops-And-Licenses/equipping-an-item.md)).

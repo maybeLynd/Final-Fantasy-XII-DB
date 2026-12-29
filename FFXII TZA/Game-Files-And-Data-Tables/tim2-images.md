@@ -682,8 +682,8 @@ with `0x003EFDF0(target, pixels, 1, 0, 0, 0, width, height)`¹.
   a 4-bit picture should keep CLUT type 3 as shipped, since `0x41` to `0x43` break its 16-colour palettes.
 - An 8-bit picture gets one palette per 256 CLUT colours and a 4-bit one per 16; `clutColors` must match
   the CLUT that follows the pixels.
-- A glyph sheet for the registry needs `headerSize` above `0x30` and a block whose first dword has low
-  nibble 1; its pixels are uploaded as 4-bit rows at most 640 wide.
+- A glyph sheet for the registry needs the magic `TIM2`, `headerSize` above `0x30` and a block whose first dword has
+  low nibble 1; its pixels are uploaded as 4-bit rows at most 640 wide.
 - At most seven registered sheets fit in slots 1 to 7, fewer when slot 7 is the font pack's. An eighth
   returns 0, the same as a bad header, and the caller gets no image.
 - Registry matches use the low 32 bits of the buffer address¹, and `0x00575710` and

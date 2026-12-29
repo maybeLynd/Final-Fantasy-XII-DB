@@ -6,11 +6,11 @@
 
 ## What the player sees
 
-An enemy that is KO'd, turned to Stone or sent to X-Zone pays out at once: the chain moves, the party
-gets EXP, LP and gil, and loot may drop where it fell. An enemy killed by another enemy pays nothing.
-Enemies finished off by party-applied Poison, or turned to Stone through party-applied Petrify, still
-pay. Every enemy defeat, paying or not, counts toward the **Blood Dancer** achievement (500 defeats),
-and each kind of monster has its own defeat count.
+An enemy that is KO'd, turned to Stone or sent to X-Zone pays out at once: the chain moves, the party gets EXP, LP and
+gil, and loot may drop where it fell. An enemy killed by another enemy pays nothing, and neither does one removed by
+Warp, a Warp Mote, Kill or Poach. Enemies finished off by party-applied Poison, or turned to Stone through
+party-applied Petrify, still pay, but do not move the chain. Every enemy defeat, paying or not, counts toward the
+**Blood Dancer** achievement (500 defeats), and each kind of monster has its own defeat count.
 
 The **Record Breaker** achievement (a score total of
 500,000) grows only for the defeats that pay out, and by the score scripts add with `addclanpoint`

@@ -441,7 +441,7 @@ The shader files decode as below; the linked tables hold every value.
 | effects the executable names | each of the 13 by one path string: `sao` `0x008C66E8`, `unsharpmask` `0x008C6718`, `hbao` `0x008C6750`, `ps2depthoffield` `0x008C6780`, `separablesss` `0x008C67C0`, `gaussianfilter` `0x008C67F8`, `phyrefxaa` `0x008C6830`, `smaa` `0x008C6868`, `depthmask` `0x008C6908`, `brightnessshader` `0x008C6940`, `video` `0x008F8CE0`, `phyretext` `0x0090198F`, `copybuffer` `0x00902DE0` |
 | the six textures | `anisolighting`, `areatexdx10` and `searchtex` are named by executable strings (`0x008F9258`, `0x008C68D0`, `0x008C6898`); `beckmannmap`, `mipmaptest` and `shifttex` are named by no executable path string, no `.ah` or prefetch list, no model import and no other shipped file |
 | program bindings | each of the 5,625 programs is the target of exactly one `PShaderPass` pointer. In every file `PEffectVariant` `+10` points to the render passes; a `PSceneRenderPass` names its pass at `+0` (a `PSceneRenderPassType` user fixup), its one `PShader` at `+5` and one entry-point record per shader pass at `+10`; `PShader` `+8` points to its shader passes; `PShaderPass` `+0`, `+1`, `+2`, `+3` to the vertex, fragment, geometry and compute program (packed offsets, the same in all 93 files). 1,749 render passes, 2,475 shader passes. `0x00608DD0` (`0x00608EC9`) and `0x00608F20` (`0x0060905B`) hand the pass to `0x00629AA0`, which reads the four program pointers at `+0x0`, `+0x8`, `+0x10`, `+0x18` (`0x00629AB8`-`0x00629AC9`) and sets the vertex, geometry, pixel and compute shaders in that order. 149 programs belong to effects no model imports (the 90 of the 13 effects the executable names and the 59 of `phyredefaultlitshader.fx#9aa82ed5…`); 398 to the 13 render passes no pass record names ([program bindings](shader-variant-selection-programs-binding.tsv)) |
-| replacement checks | one row per code: its program objects, files, render passes, entry points, signatures, input-layout formats, constant buffers and bindings, where each bound resource comes from, the meshes, and each check below as passing uses over all uses ([code contract](shader-variant-selection-codes-contract.tsv)) |
+| replacement checks | one row per code: the numbers of its program objects and files, its render passes, entry points, signatures, input-layout formats, constant buffers and bindings, where each bound resource comes from, the meshes, and each check below as passing uses over all uses ([code contract](shader-variant-selection-codes-contract.tsv)) |
 
 </details>
 
@@ -481,7 +481,8 @@ The shader files decode as below; the linked tables hold every value.
 </details>
 
 Replacing a program: each program object is bound by one shader pass, and the 5,625 programs hold 335 codes, so a
-code is replaced in every program the [code contract](shader-variant-selection-codes-contract.tsv) lists for it. A
+code is replaced in every program the [program bindings](shader-variant-selection-programs-binding.tsv) list with its
+`code_sha256`; the [code contract](shader-variant-selection-codes-contract.tsv) gives their number. A
 replacement keeps:
 
 - Its stage and profile word. The creators refuse `vs50`, `ps50`, `gs50` and `cs50` below feature level `0xB000` and

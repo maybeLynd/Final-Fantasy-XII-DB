@@ -1044,9 +1044,11 @@ same way, `0x02EADE8C`, `0x02EADE90` and `0x02EADE98` cleared, the base vtable `
 
 ## Modding notes
 
-- A map emitter's range and shape decide where its sound is heard; a range of 0 or less is never heard.
+- A map emitter's range and shape decide where its sound is heard; with shapes 0 to 2 a range of 0 or less is never
+  heard, and a shape 3 emitter is heard everywhere, whatever its range.
 - `0x002DE800` remaps only shapes 0-4; a shape byte of 5 or more reaches the factory as that type number.
-- A non-linear distance curve needs a new `curv` element and a curve number in the sound's bank record.
+- A non-linear distance curve for one sound needs a new `curv` element and its number in byte `+0x21` of the sound's
+  bank record; a change to curve 0 reaches every shipped sound, as all of them use it.
 - The listener's pull toward the camera is the float at `0x0215EFD0`.
 
 ## Related

@@ -461,9 +461,19 @@ through these.
 ## Modding notes
 
 - The 99 cap is a clamp in the change function; the count word itself has room for 1,023.
-- A bundle id (`0x9xxx`, `0xAxxx`, `0xDxxx`) or a gil id (`0xExxx`) can be given anywhere an item id is accepted,
-  and expands into its grants.
+- A bundle id (`0x9xxx`, `0xAxxx`, `0xDxxx`) or a gil id (`0xExxx`) can be given wherever the count is changed by an
+  amount on channel 1, as `0x00300B80` does, and expands into its grants. Setting a count outright¹ or using
+  another channel gives nothing.
 - The loot sold tallies are cleared whenever the party block is bound.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00300BA0` |
+
+</details>
 
 ## Related
 

@@ -6,8 +6,9 @@
 
 ## What the player sees
 
-An effect piece follows the point it is anchored to: a bone of the character that cast it, a point
-on its target, or a fixed spot in the world.
+An effect piece takes its place from the point it is anchored to, such as a bone of the character that cast it, a
+point on its target, the camera or a fixed spot in the world. Some pieces follow that point, and others keep the place
+it had when they appeared.
 
 ## How it works
 

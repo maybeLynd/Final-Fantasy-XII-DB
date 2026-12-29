@@ -6,11 +6,12 @@
 
 ## What the player sees
 
-Every command that does something in battle is one row of one table: Attack, each magick and
-technick, each item use, each summon, Quickening and Concurrence, each Foecraft move, and the traps.
-The row decides what the action costs, how long it charges, how far it reaches, what it can target,
-how wide its area is, how strong it is, its element, the statuses it inflicts and where it sits in the
-command list. The name and help text are in the text banks, and the row holds their ids.
+Every command that does something in battle is one row of one table: Attack, each magick and technick, each item use,
+each summon, Quickening and Concurrence, each Foecraft move, and the traps. The row decides what the action costs, how
+long it charges, how far it reaches, what it can target, how wide its area is, how strong it is, its element, the
+statuses it inflicts and where it sits in the command list. Some rows leave part of this to the weapon: Attack takes
+its charge time, reach and damage formula from it. The name and help text are in the text banks, and the row holds
+their ids.
 
 ## Where it comes from
 
@@ -466,7 +467,17 @@ The table arrives with the battle data resource:
 - `+0x08` re-routes the whole damage formula; 0 hands it to the equipped weapon.
 - The MP cost is the byte `+0x0A`, before the augment adjustments of `0x002F95D0`.
 - The name is not in the row: `+0x34` points into the text bank, so two rows can share a name.
-- `+0x15` is a working percent boost that no shipped row uses.
+- `+0x15` is a working percent boost that no shipped row uses. Only formula slot 166 reads it¹, so it acts
+  only on a row whose recipe is 64 or 103, or 0 with a weapon of such a recipe.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0038F93B` |
+
+</details>
 
 ## Related
 

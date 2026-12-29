@@ -44,10 +44,10 @@ All multi-byte fields are little-endian.
 Both sections have the same shape. Offsets are from the start of the section.
 
 ```
-+0x00   u32[n]  entry      n = (entry 0 & 0xFFFF) / 4; there is no count field
-                mask 0xFFFF   string offset from the section start
-                bit 0x10000      flag (section 2; see Loader behaviour)
-                mask 0xFFFE0000  0 in every shipped entry; never read
++0x00   u32[n]  entry n = (entry 0 & 0xFFFF) / 4; there is no count field mask
+                0xFFFF string offset from the section start bit 0x10000 flag
+                (section 2; see Loader behaviour) mask 0xFFFE0000 0 in every
+                shipped entry; read only in entry 0, as part of the count
 +4*n    char[]  strings    NUL-terminated, back to back in entry order
                 zero fill to the next 0x40 boundary
 ```
@@ -391,16 +391,26 @@ On both paths `0x002B32D0` ends by setting `+0x90` to the negated signed byte `+
 ## Modding notes
 
 - Keep each section below 64 KiB: an entry holds a 16-bit offset.
-- Add a string by adding an entry and moving the strings; every later offset changes, and the
+- Add a string by adding an entry and moving the strings; every offset grows by at least 4, and the low 16 bits of the
   first entry must still equal four times the entry count.
-- Use only ids inside the table. When entry 0 is flagged, the bound check no longer catches a
-  bad id, and the string comes from whatever lies past the table.
+- Use only ids inside the table. When entry 0 is flagged, the bound check catches only ids from `0x4000` plus the
+  entry count up; for a bad id below that, the string comes from whatever lies past the table.
 - Set bit `0x10000` on a section 2 entry whose string holds a choice list, as the shipped banks do; `mes`
   does not open a window for a flagged entry and `aask_1ff` opens one only for a flagged entry.
-- The bits under mask `0xFFFE0000` of an entry and the bits under mask `0xFF000000` of a script text id have no effect, and section 3's flag is
-  never read.
+- The bits under mask `0xFF000000` of a script text id have no effect, nor do the bits under mask `0xFFFE0000` of an
+  entry after the first or section 3's flag there. In entry 0 all of these bits are part of the string count
+ ¹, so keep them 0; only section 2's flag may be set.
 - Write strings in the language's glyph codes; captions in `ch`, `cn`, `in` and `kr` keep their
   `0x0F` escape.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00264D74`, `0x00264DA4` |
+
+</details>
 
 ## Related
 

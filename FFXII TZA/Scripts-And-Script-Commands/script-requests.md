@@ -6,12 +6,11 @@
 
 ## What the player sees
 
-A door that opens on approach, a townsperson who answers the talk button, a monster that wakes when
-the party crosses a line, a cutscene that one director script starts on another: every scripted
-action is a request. Something, a script or the engine, asks an actor to run one of its functions.
-The actor keeps a short list of such requests, ranks them by channel, runs the most urgent, and
-tells the requester when it has started or finished. When two things happen at once, the channel
-numbers below decide which the player sees first.
+A door that opens on approach, a townsperson who answers the talk button, a monster that wakes when the party crosses
+a line, a cutscene that one director script starts on another: every scripted action is a request. Something, a script
+or the engine, asks an actor to run one of its functions. The actor keeps a short list of such requests, ranks them by
+channel, runs the most urgent, and tells a requester that asked for it when the request has started or finished. When
+two things happen at once, the channel numbers below decide which the player sees first.
 
 ## How it works
 

@@ -9,12 +9,12 @@
 - A pad can be plugged in before the game starts or while it runs.
 - Up to four Xbox-style pads are used; other pads work through DirectInput, and a Steam controller through Steam
   Input.
-- A DirectInput pad stops responding while the game window is not in front.
+- An Xbox-style pad and a DirectInput pad stop responding while the game window is not in front.
 
-At start-up, and again whenever a device is plugged in, the game lists every attached device and builds one controller
-for each pad. It builds a Steam controller when Steam reports one, an XInput controller for each of the first four
-Xbox-style pads, and a DirectInput one for any other pad. The per-frame device update then runs every controller in
-that list.
+At start-up, and again whenever a device is plugged in, the game lists every attached device and builds controllers
+for the pads it does not hold yet. It builds a Steam controller when Steam reports one, and an XInput controller for
+each of the first four Xbox-style pads. Any other pad gets a DirectInput controller, but only while Steam reports
+none. The per-frame device update then runs every controller in that list.
 
 ## How it works
 

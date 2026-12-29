@@ -955,13 +955,23 @@ the two script grant words; the render record's drawn state; `0x022C1F48` and `0
   change the stance. While the party-control level `0x0030D9A0()` is 1, `resetJobs` on the recorded character issues
   command `0x113` to the party-slot-3 unit, and so does `btlAtelSetStatus` when it gives KO, Stone or X-Zone to a
   summoned Esper or, while `0x0030D9A0()` is 1, to the recorded character (`0x00300FC0` → `0x003138D0`).
-- `setemergency` wears off by itself once no target qualifies; `resetemergency` ends it at once,
+- `setemergency` wears off by itself once a target has been found and none is left, or at once in a town or while the
+  party flees¹. With no target from the start it stays; `resetemergency` ends it at once,
   sheathes instantly and reinstalls the default gambit set.
 - `setbattlethinkstatus(0)` freezes a character mid-fight: it cancels the action and stops movement
   in one call.
 - `setforcefight` with a negative argument only draws the weapon; `clearforcefight` returns the
   weapon to whatever the unit's battle state calls for.
 - `battlemotionplay` is inert in this build.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00307D9E`-`0x00307DD8` |
+
+</details>
 
 ## Related
 

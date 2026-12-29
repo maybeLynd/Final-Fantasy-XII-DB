@@ -353,11 +353,23 @@ is compared.
 - Price is `+0x12`; making an item unsellable is `+0x07` bit `0x2`.
 - Changing `+0x24` changes nothing: no code reads it.
 - A weapon's damage formula is `+0x19`; its element `+0x1E`; its on-hit statuses `+0x1F` and `+0x20`.
-- The class `+0x09` decides how the game reads `+0x18`-`+0x1A`: a row moved to another group changes meaning.
+- The class `+0x09` decides how the stats code reads `+0x18`-`+0x1A`: a row moved to another group changes meaning.
+  The attack reach¹ and the damage formula² read `+0x18` and `+0x19` of the main hand without
+  a class test.
 - To let a two-handed weapon take a shield, set its `+0x11` to 18. A value of 23 to 26 makes combat read the element
   and statuses from whatever is in the off hand.
 - Bonuses that every item can carry, stats, held statuses, immunities and elements, live in the bonus record, so
   two rows can share one record.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0030938B` |
+| ² | `0x003861FD` |
+
+</details>
 
 ## Related
 

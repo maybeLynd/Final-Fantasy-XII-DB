@@ -6,9 +6,10 @@
 
 ## What the player sees
 
-Every character, monster, weapon, map, texture, shader and font of the remastered art is drawn from
-`.phyre` files. When one is malformed the game does not crash and does not report it: the asset is
-simply missing, or a texture or model part fails to appear.
+Every character, monster, weapon, map, texture, shader and font of the remastered art is drawn from `.phyre` files.
+When one is malformed the game shows no message: mostly the asset is simply missing, or a texture or model part fails
+to appear, but the game crashes when the refused file is one of the few it uses without a test, such as
+`CopyBuffer.fx.phyre` or `anisolighting.dds.phyre`.
 
 ## Where it comes from
 
@@ -1371,7 +1372,8 @@ pair and `0x00675440` destroys one.
 - Every size and count must match the bytes that follow: the loader reads straight through and a
   wrong size shifts everything after it. Recompute `m_totalDataSize`, each list's `m_size`, and the
   header's fixup counts as the sums over the lists.
-- The namespace must satisfy the size identity, with `+0x18` and `+0x1C` zero.
+- The namespace must satisfy the size identity. `+0x18` takes no part in it, and `+0x1C` is the size of the extra
+  block after the string pool, 0 when there is none.
 - A class or member the file declares and the game does not register is dropped with a log line;
   data in it is lost silently. Flag `0x04` on such a class turns the drop into a refusal.
 - Edit fixup tables only with a decoder for the packed form; their sizes are byte lengths, not entry

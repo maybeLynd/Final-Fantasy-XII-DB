@@ -6,11 +6,11 @@
 
 ## What the player sees
 
-Every door, treasure chest, townsperson, cutscene and boss script in the game is bytecode in the
-area's script file, run by one interpreter a little at a time each frame. When a script tells an
-actor to walk somewhere and wait, the interpreter stops at that instruction, hands the frame back
-to the game, and picks the same instruction up next frame until the walk is done. Nothing a player
-sees is drawn by the interpreter itself; it only decides what the engine is asked to do next.
+Every door, treasure chest, townsperson, cutscene and boss script in the game is bytecode in a script file, the area's
+or a scene's own, run by one interpreter a little at a time each frame. When a script tells an actor to walk somewhere
+and wait, the interpreter stops at that instruction, hands the frame back to the game, and picks the same instruction
+up next frame until the walk is done. Nothing a player sees is drawn by the interpreter itself; it only decides what
+the engine is asked to do next.
 
 ## How it works
 

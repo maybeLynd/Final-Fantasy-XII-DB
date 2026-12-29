@@ -8,13 +8,14 @@
 
 - A talking character flaps its mouth, nods and shakes its head; scripts switch these on and off around message
   windows, and a third of the scripts do so.
-- Heads turn toward a point or a person over a number of frames and relax back; eyes move on their own.
+- Heads turn toward a point or a person over a number of frames and relax back; a script can also turn the eyes apart
+  from the head.
 - A Confused character sways, and stops while it is also Asleep; an Immobilized character has its own motion; a
   Floating character bobs up and down and settles when Float ends.
 - A character hit without dying is shoved for eight frames.
 - Monsters and summons can have bones that spin at a speed that ramps up or down.
-- When another character or the camera aims at a character, it aims at a point the model places, which slides
-  instead of jumping when its source changes.
+- When another character looks at a character, or an effect or an on-screen mark is placed on it, the game can use a
+  point the model places. At 30 fps that point slides instead of jumping when its source changes; at 60 fps it jumps.
 
 ## How it works
 
@@ -1729,8 +1730,19 @@ curve *b*, counting from 0, through the offset `3 × (3 − [0x01DFE0B4]) × fra
 - A script's lip flap, nod or head shake takes effect at the next dirty pass; a timed form ends through the same path
   as the plain off.
 - A staged look is consumed by one pass; staging two requests of one group before the pass keeps the second.
-- The look and status-motion requests reach every attached piece through the record hierarchy.
+- The look, eye, lip flap, nod, head shake and body shake requests reach the attached pieces through the record
+  hierarchy, except a piece `0x00426220` rejects or one without a rig. The Confuse, Immobilize and Float motions switch
+  only the rig of the character's own render record¹.
 - At 60 fps the focus-point slide is skipped, because `8 × 2` does not fit the countdown nibble.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E7650` |
+
+</details>
 
 ## Related
 

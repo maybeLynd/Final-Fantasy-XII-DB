@@ -267,9 +267,19 @@ The value stack `0x02099AC0`, the family array `0x02B57EF0`, and the issuer's wa
 - Arguments are popped last-pushed first.
 - Too few arguments give zeros, too many leave values on the stack, and the 64th push is lost:
   none of it is reported.
-- A reference argument must come from `PUSHP`; the handler writes a raw dword to the resolved
-  address whatever the variable's declared width.
+- A reference argument must come from `PUSHP`; a handler that returns a value through it writes a raw dword to the
+  resolved address whatever the variable's declared width. Others only read there: `waitv` reads the variable by its
+  declared width¹, and `registshape` keeps the address.
 - Every call pushes one value, so a verb used as a statement needs the `CALLPOPA` form.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00354275`-`0x0035427F` |
+
+</details>
 
 ## Related
 

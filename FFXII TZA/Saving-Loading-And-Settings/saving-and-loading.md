@@ -6,22 +6,22 @@
 
 ## What the player sees
 
-Saving at a save crystal opens the slot list. Picking a slot asks for confirmation when the slot is
-empty or already holds a save, shows "Saving" while the file is written, and reports completion or
-failure. Loading from the title screen reads the slot's file, shows "Loading", and continues into
-the saved area with the clock, the gil and the party as they were saved. The game also writes a
-hidden autosave to slot 0 whenever an area changes.
+Saving at a save crystal opens the slot list. Picking a slot asks for confirmation when the slot is empty or already
+holds a save, shows "Saving" while the file is written, and reports completion or failure. Loading from the title
+screen reads the slot's file, shows "Loading", and continues into the saved area with the clock, the gil and the party
+as they were saved. The game also writes a hidden autosave to slot 0 whenever an area changes, except for the area
+changes a shipped list names.
 
 A save that was interrupted part-way through is left on disk with its first eight bytes zeroed: the
 checksum and the mark that is 1 only on a finished save. The slot list does not test that mark: a slot
 whose first `0xA0` bytes read in full is drawn from those bytes, and only a short read shows "Corrupt
 save data." ([the slot scan](saving-and-loading-transaction.md#the-slot-scan)).
 
-Loading does not test the mark or the checksum either
-([what a load checks](save-file-format.md#what-a-load-checks)), so such a save loads. The zeroing write
-rewrites the file at its full length ([the file layer](saving-and-loading-transaction.md#the-file-layer)), so a save stopped before the
-whole image was written (state 7 of [the save transaction](saving-and-loading-transaction.md#the-save-transaction)) loads as the save it
-was replacing, and one stopped after that write loads as the new save.
+Loading does not test the mark or the checksum either ([what a load checks](save-file-format.md#what-a-load-checks)),
+so such a save loads. The zeroing write rewrites the file at its full length ([the file
+layer](saving-and-loading-transaction.md#the-file-layer)), so a save stopped before the whole image was written (state
+7 of [the save transaction](saving-and-loading-transaction.md#the-save-transaction)) loads as the save it was
+replacing (an empty slot stays empty), and one stopped after that write loads as the new save.
 
 The slot list shows each used slot's party, gil, Esper row and clan rank, and marks the others
 "Unused file." or "Corrupt save data."; the load list puts the autosave next to the newest manual

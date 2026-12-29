@@ -6,11 +6,10 @@
 
 ## What the player sees
 
-Everything a map does beyond its scenery comes from one `.ebp` file: the people who walk and talk,
-the doors, chests and save crystals, the weather, the camera cuts and lighting of a cutscene, the
-signs on the map. Each zone has one, each event has one, and entering a zone or starting an event
-loads it. The container is the file's table of contents: it says which of these parts a given zone
-or event carries and where each one starts.
+Most of what a map does beyond its scenery comes from one `.ebp` file: the people who walk and talk, the doors, chests
+and save crystals, the weather, the camera cuts and lighting of a cutscene, the signs on the map. Each zone has one,
+each event has one, and entering a zone or starting an event loads it. The container is the file's table of contents:
+it says which of these parts a given zone or event carries and where each one starts.
 
 ## Where it comes from
 
@@ -503,12 +502,22 @@ per-section frees beside each unbind sit behind `0x005C5230`, which returns 0, s
 
 - The magic, the reserved words and the padding are never read; the slot count is, and lowering it
   disables every slot at or above it.
-- A section added to slot 1, 5, 7, 13, 15 or 18 is never looked at. Slot 17 is live and takes the
-  slot-16 format.
+- A section added to slot 1, 5, 7, 13, 15 or 18 is never looked at. Slot 17 is stored in the slot-16 format as class
+  1, but the readers of position entries ask for class 0; only the debug verb `debug_positioninfo` can name class 1
+ ¹.
 - Keep section offsets multiples of 16 (the shipped files use 64); the low four bits carry the
   manager index.
 - Nothing checks a section's extent against the next offset or the file size.
 - Section 14 has no effect in a zone script, which manager 0 loads.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0050EBD5` |
+
+</details>
 
 ## Related
 

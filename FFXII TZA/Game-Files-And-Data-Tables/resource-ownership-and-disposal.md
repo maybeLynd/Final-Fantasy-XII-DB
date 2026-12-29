@@ -12,7 +12,7 @@ waits in `motionreadsync` while the motion record is armed or its read is in fli
 animation set, and frees it with `motiondispose`. The wait also ends when the read was held back or
 could not be set up, so its end alone does not mean the set loaded ([Script motion slots](#script-motion-slots)).
 
-Underneath, every loaded block has exactly one owner that frees it, and every
+Underneath, every loaded block has exactly one owner; only that owner frees it, if it is freed at all, and every
 renderer, effect and view that uses it is detached before that happens.
 
 ## How it works

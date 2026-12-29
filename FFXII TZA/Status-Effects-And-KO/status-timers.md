@@ -14,9 +14,10 @@
 - Below a fifth of max HP a unit is in HP Critical.
 - An enemy that loses sight of its foes heals back up over time.
 
-Each status's length and beat are numbers in its row of `battle_pack.bin`, written onto the unit when the status
-lands. Every frame the unit's periodic step counts both down: on each beat Poison, Sap or Regen acts, and when the
-length runs out the status is removed.
+Each status's base length and its beat are numbers in its row of `battle_pack.bin`. When the status lands, the length,
+changed by the target's Vitality and by Spellbound, and the beat are written onto the unit; Petrify and Doom have a
+count fixed in the program instead of a length. Every frame the unit's periodic step counts both down: on each beat
+Poison, Sap or Regen acts, and when the length runs out the status is removed.
 
 ## How it works
 
@@ -470,8 +471,9 @@ record (party record absent and `0x0031B860` null, `0x002FA2AB`-`0x002FA2E4`) an
 
 ## Modding notes
 
-- A status's duration and beat are data in its row of `battle_pack.bin` section 15; the code reads 10 off both
-  each frame, so the row values are seconds and tenths of a second.
+- A status's duration and beat are data in its row of `battle_pack.bin` section 15; the code reads 10 off both each
+  frame, so the row values are seconds and tenths of a second. The duration is a base that the target's Vitality and
+  Spellbound change ([Statuses](statuses.md)), and the count of 11 for Petrify and Doom is code.
 - The Poison, Sap and Regen amounts are code; no row holds them.
 
 ## Related

@@ -6,10 +6,10 @@
 
 ## What the player sees
 
-The screen going to black or white between areas, around a cutscene and around a pre-rendered
-movie, and coming back. A fade to the colour stays on screen until something fades back in. A
-skipped cutscene cuts to black at once. Every pre-rendered movie that ships with a schedule row
-opens and closes with its own authored fade, some of them to white.
+The screen going to black or white between areas, around a cutscene and around a pre-rendered movie, and coming back.
+A fade to the colour stays on screen until something fades back in. A skipped cutscene cuts to black at once. Most
+pre-rendered movies open and close with an authored fade of their own, some of them from or to white; a few have only
+one of the two, or none.
 
 ## How it works
 
@@ -747,12 +747,14 @@ this word whenever no record before it matched with a kind that answers.
 
 ## Modding notes
 
-- A fade-out stays on screen until a fade-in on the same layer; leaving one out of a script leaves
-  the screen black. `mapjump` frees all seven layers.
+- A fade-out stays on screen until a fade-in on the same layer; leaving one out of a script leaves the screen black.
+  `mapjump` does not free the layers.
 - Fade lengths are thirtieths of a second at both frame rates.
 - A movie's fades are its schedule row; edit `inStart`, `inLength`, `outLead` and `outLength` there.
   Rows are matched by position; byte `+0` is the row index and the code ignores it.
-- Use `fadetrans` before a fade to change its blend; values above 7 index past the blend table.
+- Use `fadetrans` before a fade to change its blend; a fade-in on a layer that still holds a fade takes that fade's
+  blend instead, unless `fadecolor` set the colour. Only the low four bits of the value count; 8 to 15 index past the
+  blend table.
 - Draw order between overlapping fades follows the stage and priority, not the layer number.
 
 ## Related

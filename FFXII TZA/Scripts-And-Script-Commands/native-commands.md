@@ -6,11 +6,11 @@
 
 ## What the player sees
 
-Some verbs act at once: set a flag, give an item, move an actor to a point. Others take time:
-`wait` counts frames, `move` walks a character to a spot, `camerasync` holds the script until the
-camera finishes, `eventsync` until a scene ends. While a durative verb runs, the script that issued
-it stands still and everything else in the zone keeps going. Skipping a cutscene ends those waits
-early. This page is the machinery that gives every verb those two shapes.
+Some verbs act at once: set a flag, give an item, move an actor to a point. Others take time: `wait` counts frames,
+`move` walks a character to a spot, `camerasync` holds the script until the camera finishes, `eventsync` until a scene
+ends. While a durative verb runs, the script that issued it stands still and everything else in the zone keeps going.
+Skipping a cutscene ends some of those waits early, `wait` and `camerasync` among them. This page is the machinery
+that gives every verb those two shapes.
 
 ## How it works
 

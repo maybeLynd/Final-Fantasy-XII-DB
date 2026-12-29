@@ -15,8 +15,9 @@
 - The key caps follow the Windows keyboard layout (French and German layouts have their own) and the game
   language.
 
-Every panel shows the key bound to its control in the same three keyboard profiles that `keymap.ini` fills and the
-Config screen edits. The Config screen rebuilds the panels after each change, so a new binding shows at once.
+The panels show the keys bound in the same three keyboard profiles that `keymap.ini` fills and the Config screen
+edits; the Character Movement, Camera Movement and Pause Game panels show the first profile only. The Config screen
+rebuilds the panels after each change, so a new binding shows at once.
 
 ## How it works
 

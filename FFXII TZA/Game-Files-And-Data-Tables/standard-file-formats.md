@@ -6,12 +6,12 @@
 
 ## What the player sees
 
-The health warning and the Square Enix logo at start-up are TGA images. The full-motion movies are
-WebM files. Per-map render choices, which effects get soft particles, the remaster's lighting and
-camera tuning for each map and cutscene, the menu font colours and the screen layout come from CSV
-and JSON tables. A handful of files are leftovers of the PlayStation 2 disc: a memory-card icon pair,
-the disc's boot descriptor and six C headers. The game reads the icon pair, holds a path to the boot
-descriptor, and names none of the headers.
+The Square Enix logo at start-up is a TGA image; a second one, a notice about illegal distribution, ships but is never
+shown. The full-motion movies are WebM files. Per-map render choices, which effects get soft particles, the remaster's
+lighting and camera tuning for each map and cutscene, the menu font colours and the screen layout come from CSV and
+JSON tables. A handful of files are leftovers of the PlayStation 2 disc: a memory-card icon pair, the disc's boot
+descriptor and six C headers. The game reads the icon pair, holds a path to the boot descriptor, and names none of the
+headers.
 
 ## Where it comes from
 

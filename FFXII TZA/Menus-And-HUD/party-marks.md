@@ -7,8 +7,8 @@
 ## What the player sees
 
 - In the Status and Equip screen's list, a row of equipment, magicks or technicks carries a mark for each party member.
-- A piece of equipment is marked for a member who cannot wear it, and the member who wears it shows that member's own
-  mark.
+- A piece of equipment other than ammunition is marked for a member who cannot wear it, and the member who wears it
+  shows that member's own mark.
 - A magick or technick shows a member's mark when that member has it and holds its license.
 
 ## How it works

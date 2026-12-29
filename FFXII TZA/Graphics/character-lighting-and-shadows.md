@@ -13,9 +13,10 @@ winner is of the additive sort, in which case the character gets the sum of the 
 shader receives at most six directional lights. Each character also has a shadow whose strength fades
 with the distance from the camera, and scripts can fix that strength or the shadow's alpha.
 
-Every character's lights come from one shared list of up to 128 lights. When the character is drawn, the game picks
-its lights, keeps at most six and scales the ambient by the character's fade and script colour. The character's draw
-object then gives every part of the model an ambient and six lights, adjusted by the map's character-light settings.
+Every character's lights come from one shared list of up to 128 lights and from the light sets of the map and of the
+running scenes. When the character is drawn, the game picks its lights, keeps at most six and scales the ambient by
+the character's fade and script colour. The character's draw object then gives every part of the model an ambient and
+six lights, adjusted by the map's character-light settings.
 
 ## How it works
 
@@ -135,10 +136,11 @@ By type (request `+0`):
   it, scaled by `0x02B3F51C` while `0x02B3F503` is set, then the character's ambient mode applies, an
   additive light (bit `0x1` of `+7` clear) joins the running sum, and a higher priority (`+1`), or equal
   priority and greater strength, makes it the winner.
-- 7: the character's own list, fetched from record `+0x108`¹. Its entries use scope 1 sub 2
-  (id match) and scope 3 with the character's group bits (`0x003AED20`: record `+0x28C`; sub 7 needs a
-  shared bit, sub 6 needs no bit). Ambients are handled as above with the light scale off; the rest are taken.
-  `0x003AED20(index)` answers 0 for an index of −1 and for a record whose dword `+0x284` is 0².
+- 7: the lights of the map and event light sets, which `0x0037AD40`, called with record `+0x108`, lists. Its entries use
+  scope 1 sub 2 (id match) and scope 3 with the character's group bits (`0x003AED20`: record `+0x28C`; sub 7 needs a
+  shared bit, sub 6 needs no bit).
+- Ambients are handled as above with the light scale off; the rest are taken. `0x003AED20(index)` answers 0 for an index
+  of −1 and for a record whose dword `+0x284` is 0¹.
 - anything else is a directional kind and goes to the output list.
 
 <details>
@@ -146,8 +148,7 @@ By type (request `+0`):
 
 | | Code |
 |---|---|
-| ¹ | `0x0037AD40` |
-| ² | `0x003AED20`-`0x003AED44` |
+| ¹ | `0x003AED20`-`0x003AED44` |
 
 </details>
 
@@ -1019,8 +1020,20 @@ A light request (entry `+0x20`):
 ## Modding notes
 
 - The cap is six directional lights per character after priority; a seventh never reaches the shader.
-- An exclusive ambient of the highest priority silences every other ambient on that character.
+- An exclusive ambient silences every other ambient on that character only when it is the winner, the ambient with the
+  highest priority and, at equal priority, the greatest strength¹. A subtype 5 ambient still
+  multiplies the result².
 - Group numbers wrap at 32: group 32 is bit `0x1` again.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003AD175`-`0x003AD1C6` |
+| ² | `0x003AD4EF`-`0x003AD51F` |
+
+</details>
 
 ## Related
 

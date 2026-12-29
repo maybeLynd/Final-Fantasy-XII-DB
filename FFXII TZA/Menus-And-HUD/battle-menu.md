@@ -12,9 +12,9 @@
 - The party list shows each member's name, HP and MP; a boss shows a gauge at the top, and units carry HP gauges
   above their heads.
 
-Each command's name and help line come from the battle command table, which points at texts in `help_menu.bin`.
-Choosing a row opens the next list, opens a target list, or hands the action and its target to the battle's action
-phases.
+Each command's name and help line come from the battle command table, which points at the battle word banks for the
+name and at `help_menu.bin` for the help line. Choosing a row opens the next list, opens a target list, or hands the
+action and its target to the battle's action phases.
 
 ## How it works
 

@@ -6,8 +6,8 @@
 
 ## What the player sees
 
-A weapon's damage depends on its type. Every type adds Attack Power and subtracts the target's Defense,
-then multiplies by a scale built from the wielder's level and one or two stats:
+A weapon's damage depends on its type. Most types take Attack Power less the target's Defense and multiply it by a
+scale built from the wielder's level and one or two stats; the types without Defense in the last column differ:
 
 | Weapon type | Scale built from | Against |
 |---|---|---|
@@ -396,10 +396,12 @@ its committed list:
 
 ## Modding notes
 
-- A weapon's recipe is byte `+0x19` of its equipment row; giving a sword recipe 27 makes it ignore
-  Defense and evasion.
+- A weapon's recipe is byte `+0x19` of its equipment row; giving a sword recipe 27 makes it ignore Defense and
+  evasion. Its damage then uses neither Strength nor level, it never rolls a combo, and its byte `+0x1C` becomes a
+  critical chance.
 - The 12.5 % variance and the 1/256 and 1/218 factors are constants in `.rdata`¹ that other slots share.
-- A weapon's critical chance is byte `+0x1C` of its row; only recipes 25-27 read it.
+- A weapon's critical chance is byte `+0x1C` of its row, for recipes 25-27 only; the other weapon recipes read the
+  same byte as their combo chance².
 - The strong-wind factors are the floats at `0x008F3108` and `0x01CEBB70`, both shared.
 
 <details>
@@ -408,6 +410,7 @@ its committed list:
 | | Code |
 |---|---|
 | ¹ | `0x00915508`, `0x009088D8`, `0x00D112D0` |
+| ² | `0x00388550` |
 
 </details>
 

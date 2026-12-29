@@ -6,12 +6,11 @@
 
 ## What the player sees
 
-Press R2 in the field; once the arming counter has run, the word FLEEING appears on the HUD: the party
-stops answering the enemy, combos stop chaining for anyone who is not Confused or Berserk, and
-most battle commands are refused until the party fights again. Press R2 again and the label is
-gone and the party fights. The ordinary state is the fighting one. Area scripts put the party
-into the fleeing state at map entry and after a teleport, and the game restores the toggle's own
-state a moment later.
+Hold R2 on the pad, or press the keyboard key bound to it, in the field; once the arming counter has run, the word
+FLEEING appears on the HUD: the party stops answering the enemy, combos stop chaining for anyone who is not Confused
+or Berserk, and most battle commands are refused until the party fights again. Release R2, or press the key again, and
+the label is gone and the party fights. The ordinary state is the fighting one. Area scripts put the party into the
+fleeing state at map entry and after a teleport, and the game restores the toggle's own state a moment later.
 
 ## How it works
 
@@ -435,8 +434,9 @@ it.
   which rewrites only a flag at 0¹, write 1 and then 0, so once the party flees
   it can never leave the fleeing state; a flag still at 1 stays 1 under the disengage. Only the debug
   verb could clear one, and no shipped script calls it.
-- The effective reader is UI-only: gameplay never consults the enable, so a flag forced to 1 with
-  the enable clear fights on screen while the menu reports fleeing.
+- The effective reader serves the battle menu only, and the enable itself is otherwise read only by the two writers.
+  With the flag forced to 1 and the enable clear the party fights, but the battle menu does not open
+ ².
 
 <details>
 <summary>Where in the code</summary>
@@ -444,6 +444,7 @@ it.
 | | Code |
 |---|---|
 | ¹ | `0x00252CC8`-`0x00252CCE` |
+| ² | `0x0027668C`-`0x00276693` |
 
 </details>
 

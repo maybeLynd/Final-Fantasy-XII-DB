@@ -12,8 +12,8 @@ menu label and help line is a string looked up by number. The battle names live 
 loads when it first needs them.
 
 A battle name's number splits into a bank and a row of that block. A menu or help line's number is its file's group
-times 1,000 plus its row, and a line whose file is not loaded yet shows as empty text. Each string is a run of glyph
-numbers that the language's font turns into letters.
+times 1,000 plus its row, or a number stored with the line, whose ten-thousands give the group. A line whose file is
+not loaded yet shows as empty text. Each string is a run of glyph numbers that the language's font turns into letters.
 
 ## Where it comes from
 

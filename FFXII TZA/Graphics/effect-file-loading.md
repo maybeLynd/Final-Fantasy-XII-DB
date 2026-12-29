@@ -6,8 +6,8 @@
 
 ## What the player sees
 
-Before an effect can play, its file is read from the archive. Battle effects are read into a small
-set of slots, and other effects into a queue of loaded files that are kept while something uses them.
+Before an effect can play, its file is read from the archive. Battle effects are read into a small set of slots, and
+the effects an event script asks for into a queue of loaded files that are kept while something uses them.
 
 ## How it works
 

@@ -1160,8 +1160,9 @@ pointer, so `+0x58` is 0⁴. It returns the record.
 
 - A file's class and member names must match registered names exactly. A renamed member is skipped
   and only logged, and the log is never shown in the shipped game.
-- File offsets need not match run-time offsets; the loader copies member by member. Keep each
-  member's type and width (`w3`) equal to the registered ones, or its data is dropped.
+- File offsets need not match run-time offsets; the loader copies member by member. Keep each member's type and width
+  (`w3`) equal to the registered ones: with the same type and another width its data is dropped, and with another type
+  it is converted when the loader has a conversion for the two types and dropped when it has none.
 - Setting `w7` bit `0x1` on a class the executable does not have makes the loader build it from the
   file's members, under a parent that is concrete and has a default constructor.
 - The attribute word in a file must equal the registered one apart from bit `0x80000000`; a different word

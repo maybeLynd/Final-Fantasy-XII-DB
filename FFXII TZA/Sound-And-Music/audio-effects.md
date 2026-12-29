@@ -501,8 +501,9 @@ ends a loop over the vectors from `0x02EADF40`¹.
 
 ## Modding notes
 
-- Giving a bus effect records in `sead.win.config` builds these effects on that bus; each record's type byte picks the
-  class from the table above.
+- Giving a bus effect records in `sead.win.config` builds these effects on that bus, each bypassed until an effect
+  preset of the `epsp` chunk, applied by sound command `0x300`, switches it on; the shipped file has no presets. Each
+  record's type byte picks the class from the table above.
 - A compressor that names a side chain finds it only when that effect has type 4; any other leaves it listening to its
   own input.
 - The flanger's delay is capped at 1,023 frames, about 21 ms at 48 kHz.

@@ -6,11 +6,11 @@
 
 ## What the player sees
 
-Some fields hide traps. Walking onto one makes it go off: the party member who stepped on it, or
-everyone near it, takes damage, loses MP, catches a status, loses gil, or is healed, and a line in
-the battle log says that someone triggered a trap. A trap that has gone off stays spent while you
-stay on the map. Each time the map's trap setup runs, every trap's arm chance is rolled afresh, whether or not
-it went off before. With Libra on a party member, the traps show as markers on the ground; without it
+Some fields hide traps. Walking onto one without Float or the Tread Lightly augment makes it go off: the party member
+who stepped on it, or every party member near it, takes damage, loses MP, catches a status, loses gil, or regains HP
+or MP, and a line in the battle log says that someone triggered a trap. A trap that has gone off stays spent while you
+stay on the map. Each time the map's trap setup runs, every trap's arm chance is rolled afresh, whether or not it went
+off before. With Libra on a party member, the traps show as markers on the ground; without it
 they are invisible.
 
 Every trap the game ships is listed in [the trap list](trap-list.tsv): the map and region it is on,
@@ -688,11 +688,11 @@ commonest pairs being 246/247 (43), 248/249 (38), 248/252 (23) and 248/254 (20).
 
 ## Modding notes
 
-- To add a trap, add a twelve-byte record and its offset to the zone script's table (count at
-  most 32) and make sure the script calls `settrapresource`; the coordinates are tenths of a unit
-  and the height is ignored.
-- To make a trap one-shot across saves, give it a flag id below 256 in `+0x04`: the arming walk
-  then skips it once the flag is set. No shipped trap does this.
+- To add a trap, add a twelve-byte record and its offset to the zone script's table (count at most 32; only traps 0 to
+  15 get the marker Libra shows, `0x003EC5CB`) and make sure the script calls `settrapresource`; the coordinates are
+  tenths of a unit and the height is ignored.
+- To make a trap one-shot across saves, give it a flag id below 255 in `+0x04` that no chest or other trap uses
+  (`0xFF` means no flag): the arming walk then skips it once the flag is set. No shipped trap does this.
 - The odds cannot be authored per trap; a trap with one outcome names the same row twice, as 129
   shipped traps do. The arm chance can, and two shipped traps use 60.
 - A trap's effect is an ordinary action row (246 to 261 ship); naming another row works when

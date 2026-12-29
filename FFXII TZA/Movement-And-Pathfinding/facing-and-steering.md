@@ -6,12 +6,13 @@
 
 ## What the player sees
 
-Turn a character toward something behind it and it turns the short way round. The direction,
-left or right, is chosen once when the new heading is set and then spent over the following
-frames: nine degrees a frame for a steered turn, or at the turning animation's own rate when the
-turn is played as an animation. Which way a character is pointing and which way it is travelling are
-separate numbers: a party member can back away from a foe while facing it, and a pivot looks
-like a pivot rather than a slide.
+Turn a character toward something behind it and it turns the short way round. A steered turn follows the wanted
+heading by nine degrees a frame, unless a script sets another step, and takes the shorter side anew each frame.
+
+For a turn in place the direction, left or right, is chosen once when the new heading is set and then spent over the
+following frames, at the turning animation's own rate when the turn is played as an animation. Which way a character
+is pointing and which way it is travelling are separate numbers: a party member can back away from a foe while facing
+it, and a pivot looks like a pivot rather than a slide.
 
 A scripted walk has a speed and, optionally, a ramp: constant, accelerating from the start,
 decelerating into the target, or both. The walk ends when the character is within the distance it
@@ -167,18 +168,18 @@ frees them.
 `0x002627C0` copies slot 0 over slot 1, the selector becomes 1, the cursor is re-selected, and the
 new slot is handed over clean with `0x0026AE90(actor, 0)` and `0x0026C120(actor, 0)`.
 
-`0x002EAAA0(actor)` pops: with the selector at 1 it becomes 0, the cursor is re-selected first, and
-the saved walk is replayed by the shape now under the cursor (slot 0's) in `+0x62` bits `0x7`: shape 0 passes
-the triple at `+0x10` to `0x002EC2C0` by
-address, shape 1 passes `+0x10`, `+0x14`, `+0x18` to `0x002EBFA0` by value, any other shape resumes
-nothing; then `0x002EC3F0` and `0x002E8EE0` run, for every shape¹.
+`0x002EAAA0(actor)` pops: with the selector at 1 it becomes 0, the cursor is re-selected first, and the saved walk
+continues from slot 0 and the look is set again by that slot's shape in `+0x62` bits `0x7`: shape 0 passes the triple
+at `+0x10` to `0x002EC2C0` by address, shape 1 passes `+0x10`, `+0x14`, `+0x18` to `0x002EBFA0` by value, any other shape
+passes nothing here; then `0x002EC3F0`, which sets shapes 2 and 3 again from `+0x10` and `+0x14`¹, and `0x002E8EE0` run, for every shape².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002EAB16`-`0x002EAB21` |
+| ¹ | `0x002EC43D`-`0x002EC4B3` |
+| ² | `0x002EAB16`-`0x002EAB21` |
 
 </details>
 
@@ -1227,11 +1228,10 @@ A scripted move: the verb stores the speed, the target and the start snapshot an
 mode; every frame the steer update aims the yaw and pitch, ramps the speed and tests arrival, the
 movement step moves the actor, and the resolver re-arms the speed.
 
-A turn: the verb writes the
-target heading and the mode, the mode setter chooses the direction, and the integrator advances
-the facing each frame until it meets the target and tears the mode down. An interruption: the
-script start pushes the slot and hands the clean one over in mode 0; the script's end pops it and
-replays the saved walk by its shape.
+A turn: the verb writes the target heading and the mode, the mode setter chooses the direction, and the integrator
+advances the facing each frame until it meets the target and tears the mode down. An interruption: the script start
+pushes the slot and hands the clean one over in mode 0; the script's end pops it and returns to the saved walk,
+setting its look again by its shape.
 
 ## State
 
@@ -1246,19 +1246,39 @@ its staged triple; the globals `0x02164200` and `0x02099DB4`.
 
 ## Modding notes
 
-- Never store an unwrapped heading: every comparison downstream assumes a single turn. Keep the
-  call site's normaliser; the one-pass wrap and the loop disagree on most inputs.
+- Never store an unwrapped heading: the step folds its difference and its result, but turn mode 3 ends only when the
+  new facing equals the target `+0x34`¹, so the step never meets a target outside a single turn. Keep the
+  call site's normaliser; the one-pass wrap and the loop often differ in the last bits of the result.
 - Hooking one facing variant and not the other changes the render commit on class-3 actors only.
 - A steering mode you set may not be the mode that sticks: with `+0x2C` at 0.0 modes 2-4 become 1.
   Call `setaccr` before the move for a ramp.
-- `+0x5C` is a dead store; `+0x58` is both the per-frame cap and the divisor of the untimed turn's
-  frame count.
+- `+0x5C` is a dead store; `+0x58` is the per-frame cap and the divisor of the body turn's word `+0x68`
+ ². It divides the untimed turn's frame count only when `0x002E9B60` finds no render record
+ ³; with one, the count comes from the rate of the record's active entry through `0x003EBF60`
+ ⁴.
 - Mode 4's frame count is doubled at 60 fps through `[0x01DFE0B4]` and `[0x01DFE0BC]`, so a timed turn
   keeps its length in seconds. A walk in ramp mode 1 ends at the same distance from its goal at either frame rate;
   a ramped walk tests arrival with its ramped speed, so that cancellation does not carry over.
-- Writing the selector `+0xDC` directly switches slots; a value above 1 keeps the old cursor.
-  Copying `+0x120` over `+0x1A0` copies a whole steering state.
-- A look-at (shapes 2 and 3) is not resumed by the pop; only a walk (shapes 0 and 1) is.
+- Writing the selector `+0xDC` alone does not switch slots: nearly every access goes through the cursor `+0xF0`, which
+  moves only when `0x00269F90` runs, while a few, such as `0x00269236`-`0x00269242`, index by the selector. `0x00269F90` keeps
+  the old cursor for a value above 1⁵. Copying `+0x120` over `+0x1A0` copies a whole steering
+  state.
+- The pop returns to slot 0, so its walk continues whatever the shape. The shape only decides how the look is set
+  again: shapes 0 and 1 through `0x002EC2C0` and `0x002EBFA0`, shapes 2 and 3 through `0x002EC3F0`⁶.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002E5A59` |
+| ² | `0x00269338`-`0x00269351` |
+| ³ | `0x00269150`-`0x002691BB` |
+| ⁴ | `0x002691C3`-`0x002691D3` |
+| ⁵ | `0x00269F97`-`0x00269F99` |
+| ⁶ | `0x002EC43D`-`0x002EC4B3` |
+
+</details>
 
 ## Related
 

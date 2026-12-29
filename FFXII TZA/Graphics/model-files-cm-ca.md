@@ -6,11 +6,11 @@
 
 ## What the player sees
 
-Every character, monster, NPC, summon, weapon, treasure chest and map object on screen is drawn from
-a `.cm` file: its skeleton, its textures and palettes, which parts it draws, how far away it switches
-to a simpler look, and the radii, heights and turn rates the battle code reads for it. Its motions
-come from `.ca` files. The grey look of a model under a status effect is not a shader: almost every
-palette carries a grey fourth page, and the game switches the model to it.
+Every character, monster, NPC, summon, weapon, treasure chest and map object on screen is drawn from a `.cm` file: its
+skeleton, its textures and palettes, which parts it draws, how far away it switches to a simpler look, and the radii,
+heights and turn rates the battle code reads for it. Its motions come from `.ca` files and from the motion packages
+that scripts load, and some models hold motions in the `.cm` itself. The grey look of a model under a status effect is
+not a shader: almost every palette carries a grey fourth page, and the game switches the model to it.
 
 ## Where it comes from
 
@@ -1545,10 +1545,12 @@ Both walks skip a record whose `+0x38` is 0 while `0x00181DD0()` is non-zero¹; 
 
 ## Modding notes
 
-- Keep every entry's name equal to the container's: the model row finds each entry by tag and name.
-- `@FCP` must be entry 0 and keep version `0x0A`; a lower version byte makes ids with a higher minimum
-  version return the built-in defaults.
-- A model without section 9 gets the built-in defaults for every battle radius and turn rate.
+- Keep the name of every model entry (`@FCP`, `@FTR`, `@FDM`, `@FOR`, `@FTE`, `@FCT` and `@FEF`) equal to the
+  container's: the model row finds each by tag and name. `@FMC`, `@FMN` and `@FMW` entries keep their own names.
+- `@FCP` is entry 0 in every shipped file, but the game finds it by tag and name. Keep its version `0x0A`; a lower
+  version byte makes ids with a higher minimum version return the built-in defaults.
+- A model without section 9 gets the built-in defaults for every property of that section, among them its speeds, turn
+  rates and height. The body radii `0x01002143` and `0x01002244` come from section 1.
 - In `@FTR`, list a parent before its children, keep node 0 the root, and set flag bits `0x100` and `0x200000`
   together with the pool values each bit reads.
 - `@FTR +0x38` must equal the `@FDM` key count; the skeleton reserves exactly that many slots.

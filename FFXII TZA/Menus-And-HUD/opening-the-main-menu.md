@@ -7,8 +7,7 @@
 ## What the player sees
 
 Triangle in the field opens the main menu. Its entries open their screens, and closing the menu returns to the
-field. During scenes and while another menu is open, Triangle
-does nothing.
+field. During scenes and while another menu is open, Triangle does not open it.
 
 ## Steps
 
@@ -33,8 +32,8 @@ does nothing.
 - **A script** opens full-screen menus through `openfullscreenmenu_48d`, which posts, blocks the mailbox and waits
   until a menu closes ([menus](menus.md#the-script-verbs)).
 - **A script mask close** or the area unload also closes the main menu ([menus](menus.md#while-a-menu-is-open)).
-- **When the whole party has fallen** id 24 shows the notice and then opens the main menu
-  ([menus](menus.md#the-requests)).
+- **When the fighting members have fallen and a main character in reserve still stands,** id 24 shows the notice and
+  then opens the main menu ([menus](menus.md#the-requests)).
 
 ## Related
 

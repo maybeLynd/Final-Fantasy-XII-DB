@@ -174,8 +174,8 @@ The 51 item actions are action rows 82-145 except 111-123, one for each item id 
 
 - An action spends an item only when its kind byte is 3; setting another action's kind to 3 and its `+0x22` to an
   item makes it cost that item.
-- The item leaves the inventory when the action starts, so an item count of 1 cannot be queued by two members at
-  once.
+- The item leaves the inventory when the action starts, not when it is ordered. With one item left, two members can
+  both be ordered to use it; the second is refused when its action is checked after the first has started.
 
 ## Related
 

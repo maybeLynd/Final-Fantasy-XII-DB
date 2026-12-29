@@ -6,10 +6,10 @@
 
 ## What the player sees
 
-Particle effects, weapon trails and the other PlayStation 2 era effect drawing look as they did on
-the console. On the PlayStation 2 that drawing was fed to the second vector unit, VU1, as command
-packets for its interface, VIF1, and the unit's microprograms wrote primitives for the Graphics
-Synthesizer.
+Particle effects, weapon trails and the other PlayStation 2 era effect drawing are still drawn from the console's own
+drawing commands. Some of the console's drawing settings are ignored, so an effect can look different from the
+original. On the PlayStation 2 that drawing was fed to the second vector unit, VU1, as command packets for its
+interface, VIF1, and the unit's microprograms wrote primitives for the Graphics Synthesizer.
 
 The remaster keeps the packets and the programs: a decoder reads the same command words, the
 microprograms run as translated x64 functions over an emulated VU memory, and the primitives they
@@ -1135,14 +1135,25 @@ integer words in `.data` at `0x02CA7F40` to `0x02CA7F78` instead of in the index
 
 ## Modding notes
 
-- Only the twenty registers above reach the PC. A packet that relies on FRAME, SCISSOR, XYOFFSET,
-  TEX1 or PRMODE has that part ignored, which is where to look for PS2-versus-PC differences.
-- The templates are immediates in the builders; patching a word changes the packet every draw
-  from that template sends.
+- Only the twenty registers above are stored, and ZBUF_1, ZBUF_2 and FOGCOL among them are never read, so they do not
+  change the PC draw either. A packet that relies on FRAME, SCISSOR, XYOFFSET, TEX1 or PRMODE has that part ignored,
+  which is where to look for PS2-versus-PC differences.
+- The templates are immediates in the builders; patching a word changes the packet every draw from that template
+  sends, when it is patched before the builders run, once at boot¹. After that the word in the
+  built template has to be changed.
 - An MPG word in a hand-built packet needs 4 skipped bytes and then an x64 function pointer, not microcode.
 - `0x0022C930` empties the installed list before each `GiVmax` runs, but not the program table: an MSCAL with no install
   at or below its address calls the table entry for address 0, which keeps the last program installed there by any
   list.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022A12F`, `0x0022A134` |
+
+</details>
 
 ## Related
 

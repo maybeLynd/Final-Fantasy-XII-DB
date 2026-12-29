@@ -2,14 +2,15 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| Image hardening: the executable's load address, DEP, Control Flow Guard and stack cookies as built | system | Compiler and C runtime | Program start-up and memory | What the PE headers and the code of FFXII_TZA.exe say about its protections: a preferred load address with relocations shipped and no ASLR opt-in, so only mandatory ASLR moves it, DEP requested with no writable and executable section, Control Flow Guard instrumentation in the runtime that the loader never switches on, live per-process stack cookies and range checks that fast-fail the process, the shared do-nothing body at 0x0016D6A0, and the teardowns that end in it, including Phyre's 12 by 12 scalar-conversion tree. | 0x00808EE4, 0x00809B8C, 0x00808C40, 0x00809654, 0x00809620, 0x00809728, 0x0080973C, 0x01F44830, 0x01F44838, 0x008C31C0, 0x008C31C8, 0x0016D6A0, 0x00896270, 0x00809958, 0x0059A030, 0x0059D2D0, 0x01F2CDA0, 0x02CA9D91, 0x0067F700, 0x00594EB0, 0x00594350, 0x02D3E880, 0x00165F80, 0x008B1B00 |
+| Image hardening: the executable's load address, DEP, Control Flow Guard and stack cookies as built | system | Compiler and C runtime | Program start-up and memory | What the PE headers and the code of FFXII_TZA.exe say about its protections: a preferred load address with relocations shipped and no ASLR opt-in, so the image moves when mandatory ASLR is forced or its load range is not free, DEP requested with no writable and executable section, Control Flow Guard instrumentation in the runtime that the loader never switches on, live per-process stack cookies and range checks that fast-fail the process, the shared do-nothing body at 0x0016D6A0, and the teardowns that end in it, including Phyre's 12 by 12 scalar-conversion tree. | 0x00808EE4, 0x00809B8C, 0x00808C40, 0x00809654, 0x00809620, 0x00809728, 0x0080973C, 0x01F44830, 0x01F44838, 0x008C31C0, 0x008C31C8, 0x0016D6A0, 0x00896270, 0x00809958, 0x0059A030, 0x0059D2D0, 0x01F2CDA0, 0x02CA9D91, 0x0067F700, 0x00594EB0, 0x00594350, 0x02D3E880, 0x00165F80, 0x008B1B00 |
 
 ## What the player sees
 
-Nothing in normal play. The executable does not ask for address randomisation, so Windows loads it at
-`0x00120000`, and an address in this database is the address in the running game unless mandatory ASLR
-(Exploit Protection's "Force randomization for images", `ForceRelocateImages`), switched on for the system or
-for the game, loads it elsewhere: the image ships its relocations, so that setting can move it.
+Nothing in normal play. The executable does not ask for address randomisation, so Windows loads it at `0x00120000`,
+and an address in this database is the address in the running game unless mandatory ASLR (Exploit Protection's "Force
+randomization for images", `ForceRelocateImages`), switched on for the system or for the game, loads it elsewhere: the
+image ships its relocations, so that setting can move it. Windows also loads it elsewhere when the range at
+`0x00120000` is not free.
 
 Then every address moves by the same amount: an address in the running game is the module base plus
 (address - `0x00120000`). If something overruns a protected stack buffer, the game closes at once with no
@@ -19,12 +20,11 @@ error box and no crash dump of its own.
 
 ### Load address and relocations
 
-The optional header asks for image base `0x00120000`. `DllCharacteristics` is `0x8120`:
-`HIGH_ENTROPY_VA` (`0x0020`), `NX_COMPAT` (`0x0100`) and `TERMINAL_SERVER_AWARE` (`0x8000`).
-`DYNAMIC_BASE` (`0x0040`) is clear, so the image does not opt in to ASLR: the loader maps it at its preferred
-base unless mandatory ASLR is forced, and `HIGH_ENTROPY_VA` has no effect. Every address in this database is
-`0x00120000` plus the RVA; in the running game an RVA lies at the module base plus the RVA, the same address
-while the image is at its preferred base.
+The optional header asks for image base `0x00120000`. `DllCharacteristics` is `0x8120`: `HIGH_ENTROPY_VA` (`0x0020`),
+`NX_COMPAT` (`0x0100`) and `TERMINAL_SERVER_AWARE` (`0x8000`). `DYNAMIC_BASE` (`0x0040`) is clear, so the image does
+not opt in to ASLR: the loader maps it at its preferred base unless mandatory ASLR is forced or that range is not
+free, and `HIGH_ENTROPY_VA` has no effect. Every address in this database is `0x00120000` plus the RVA; in the running
+game an RVA lies at the module base plus the RVA, the same address while the image is at its preferred base.
 
 The file header's `Characteristics` is `0x0022`, so `RELOCS_STRIPPED` is clear, and the base-relocation
 directory (`0x39360` bytes) is shipped: 506 blocks with 114,962 64-bit entries (type 10) and 182 padding
@@ -760,8 +760,8 @@ from `0x00808C90`², `0x00808D78`³ and `0x00809124`⁴.
 - A hook that grows or moves a protected frame must keep its cookie slot intact, and nothing may write
   `0x01F44830` after start-up; every protected function live at that moment would fail its check on
   return. The failure cannot be caught by a structured or vectored exception handler.
-- Setting `GUARD_CF` or wiring `.gfids` would switch Control Flow Guard on with no valid-target table,
-  and every indirect call would fail.
+- Setting `GUARD_CF` does not protect the game's indirect calls: only the eleven runtime call sites of `0x00809958` go
+  through the check slot. The `.gfids` dwords are no RVAs, so they cannot serve as a table of valid targets.
 
 ## Related
 

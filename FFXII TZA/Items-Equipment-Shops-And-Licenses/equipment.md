@@ -7,7 +7,8 @@
 ## What the player sees
 
 - Each character has five slots: weapon, off hand, head, body and accessory.
-- A piece can be equipped only when a spare copy is owned and its license has been bought.
+- A piece can be equipped only when a spare copy is owned and the character holds its license; some pieces, all
+  ammunition among them, need no license.
 - Equipping a two-handed weapon drops the shield; equipping a shield under a two-handed weapon or a bow leaves the
   character unarmed.
 - A bow, crossbow, gun or hand-bomb needs its own ammunition; removing the ammunition also removes the weapon.
@@ -517,9 +518,11 @@ The starting gear of party rows 0-6, set by the record set-up from the party row
 
 ## Modding notes
 
-- Optimise never touches the accessory, and ranks weapons by Attack Power alone.
+- Optimise never touches the accessory, and ranks weapons by Attack Power, to which a bow, crossbow, gun or hand-bomb
+  adds that of its best usable ammunition.
 - A bow left without ammunition loses to Unarmed in Optimise, because its score is -1.
-- To let a class wear a piece, the party row's class mask must leave its bit clear; every shipped mask is 0.
+- The party row's dword `+0x00` forbids equipment classes to that member, bit value `1 << class`; every shipped mask
+  is 0, so there the license test alone decides between classes.
 
 ## Related
 

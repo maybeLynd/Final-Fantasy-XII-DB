@@ -9,14 +9,16 @@
 - Talking to a shopkeeper opens the shop's name with three choices: Buy, Sell and Bazaar.
 - Sell is greyed with "You possess no saleable items." and Bazaar with "No bazaar goods currently available." when
   there is nothing to show.
-- Each choice opens tabs such as WEAPONS, ARMOR and LOOT; a tab with nothing in it is left out.
+- Buy and Sell open tabs such as WEAPONS, ARMOR and LOOT, and Bazaar has one tab of its own; a tab with nothing in it
+  is left out.
 - Picking a row opens a quantity window, and confirming again makes the trade; the gil total rolls to its new value.
-- After buying equipment the shop asks "Equip your purchase now?"; after a bazaar purchase it shows what the good
-  gave.
+- After buying equipment that a member can wear, the shop asks "Equip your purchase now?", but for ranged weapons and
+  their ammunition it says to use the Equip command in the Party Menu instead; after a bazaar purchase it shows what
+  the good gave.
 
-A shop's script opens the screen with only the shop's number. Buy rows come from that shop's current goods list, Sell
-rows from the party's inventory and Bazaar rows from the shop's bazaar list; each sale of loot is counted toward the
-bazaar.
+A shop's script opens the screen with only the shop's number. Buy rows come from that shop's current goods list and
+the lists after it, Sell rows from the party's inventory and Bazaar rows from one bazaar list that all shops share;
+each sale of loot is counted toward the bazaar.
 
 ## How it works
 
@@ -608,7 +610,7 @@ kinds 32 and 19, the kind becomes the tab's category from `0x0057D5E0`, and any 
   WEAPONS, ARMOR, ACCESSORIES and AMMUNITION (categories 8 to 11), list 0 for ITEMS (12) and list 11 for LOOT (15).
 - The Inventory's rows come through `0x00D23960`², except Abilities, kind 5, which reads
   lists 9 and 8³, and the equipment screen's through `0x00D23988`⁴.
-- Bazaar rows come from the shop's bazaar list (`0x002FA920` mode 2, `0x0057D07B`).
+- Bazaar rows come from the bazaar list that all shops share (`0x002FA920` mode 2, `0x0057D07B`).
 
 <details>
 <summary>Where in the code</summary>
@@ -1728,13 +1730,24 @@ The shop window is the `0x268`-byte widget with procedure `0x0057B890` that `0x0
 
 ## Modding notes
 
-- A shop's stock is its lists in the shop table; the screen shows whatever those lists hold for the current story
-  point.
+- A shop's stock is its lists in the shop table; the Buy tabs show the first list whose condition (story progress or
+  clan rank) is met, or the last list when none is, and every list after it¹. The Bazaar rows are the
+  bazaar goods on offer².
 - A new Buy tab needs an entry in tab set 32 at `0x00D23C70` and a goods code in `0x00D23D60`.
 - The sell price is always half the listed price; changing it means changing the `sar` in the row fillers.
 - Raising a kind's limit in `0x00D235F8` lets the party buy more of it at once.
 - A bazaar table of more than 128 goods, with more than 128 on offer at once, makes `0x0057B6F0` write past the shop
   window's 616 bytes; a list of more than 1,000 goods for one tab overruns the 2,000-byte block at `+0x160`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002FAD40` |
+| ² | `0x002FA9C9`-`0x002FAA1C` |
+
+</details>
 
 ## Related
 

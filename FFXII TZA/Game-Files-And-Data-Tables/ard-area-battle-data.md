@@ -574,8 +574,9 @@ The cache's next-entry index:
 
 - Keep slots 0, 1 and 2: they are bound even when their offset is 0, which binds the header itself
   as a table and corrupts it.
-- Slots 5, 6 and 7 may be 0; the tables are then null, and any enemy definition that needs them
-  reads address 0.
+- Slots 5, 6 and 7 may be 0; the tables are then null. A null slot 7 table is passed over. Slots 5 and 6 may be 0 only
+  where no enemy is created: every enemy reads its base and growth stats from them, near address 0 when the table is
+  null¹, which faults.
 - Every offset inside a section is relative to that section; nothing checks it against the file size.
 - The game does not reload the `.ard` when the party re-enters the area it is already in.
 - An override in slot 7 applies only where the global table has no entry for the model and motion.
@@ -584,13 +585,13 @@ The cache's next-entry index:
 - Give a model, motion and weapon class the same motion file size in every area: `0x003DC8D0` keeps the sizes of up to
   sixteen recent motion lookups at `0x02B580B0`, keyed by those three, and a later request reuses the cached size, also
   after an area change. The debug command `debug_clearskillmotioncache` (`0x20A4`) empties the class key of all
-  sixteen entries¹.
-- `pc_skillmotion.bin` is read once at start-up² into a buffer of its kind 9 size from the language's
-  size table³, so a grown file needs its new size in every `.fst`. A size of 0 or less leaves the
-  global table empty, and every lookup goes to the area's tables⁴.
+  sixteen entries².
+- `pc_skillmotion.bin` is read once at start-up³ into a buffer of its kind 9 size from the language's
+  size table⁴, so a grown file needs its new size in every `.fst`. A size of 0 or less leaves the
+  global table empty, and every lookup goes to the area's tables⁵.
 - The global lookup takes the count at `+0x00` and the records from `+0x10` without checking either against the
-  buffer⁵. The first record whose [bound id](../Scripts-And-Script-Commands/script-name-bindings.md#the-bound-id-what-a-script-names) and motion match gives the file
- ⁶, whatever its weapon class, so an entry there wins over every area's slot 7 and the second root's
+  buffer⁶. The first record whose [bound id](../Scripts-And-Script-Commands/script-name-bindings.md#the-bound-id-what-a-script-names) and motion match gives the file
+ ⁷, whatever its weapon class, so an entry there wins over every area's slot 7 and the second root's
   table for that model and motion.
 
 <details>
@@ -598,12 +599,13 @@ The cache's next-entry index:
 
 | | Code |
 |---|---|
-| ¹ | `0x003DC420`-`0x003DC43A` |
-| ² | `0x003DCBC0` |
-| ³ | `0x003DCC59` |
-| ⁴ | `0x003DCC62`, `0x003DCA5D` |
-| ⁵ | `0x003DCA5F`-`0x003DCA88` |
-| ⁶ | `0x003DCA8C` |
+| ¹ | `0x002FF1FC`-`0x002FF22E` |
+| ² | `0x003DC420`-`0x003DC43A` |
+| ³ | `0x003DCBC0` |
+| ⁴ | `0x003DCC59` |
+| ⁵ | `0x003DCC62`, `0x003DCA5D` |
+| ⁶ | `0x003DCA5F`-`0x003DCA88` |
+| ⁷ | `0x003DCA8C` |
 
 </details>
 

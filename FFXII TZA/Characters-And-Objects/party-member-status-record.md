@@ -6,11 +6,10 @@
 
 ## What the player sees
 
-The status screen, the party menu and the HUD name strip show a member's name, level, HP and its
-cap, MP and its bars, experience and the points to the next level, LP, the equipment, the status
-icons with their countdowns, and whether the member is the leader, KO'd, engaged, out of range or
-in the middle of an action. None of those screens reads the party's stats directly: each asks for a
-fresh 192-byte snapshot of the member and reads that.
+The status screen, the party menu and the HUD name strip show a member's name, level, HP and its cap, MP and its bars,
+experience and the points to the next level, LP, the equipment, the status icons, the counts of Petrify and Doom, and
+whether the member is the leader, KO'd, engaged, out of range or in the middle of an action. For these values none of
+those screens reads the party's stats directly: each asks for a fresh 192-byte snapshot of the member and reads that.
 
 The snapshot is built each time from the member's stats record, which gives HP, MP, statuses, level, experience, LP
 and equipment. While the member fights in a battle unit, that unit adds whether it is acting or idle and whether it
@@ -383,12 +382,22 @@ Which screen reads which field of its copy:
 
 ## Modding notes
 
-- The screens never read the stats record directly; a displayed value changed without changing its
-  source field is undone on the next build.
+- The status screen, the party menu and the HUD name strip show the values of this record, so a displayed value
+  changed without changing its source field is undone on the next build. The equipment lists and the licence board
+  also read the stats record itself, among others its licence board bytes `+0x1C3`-`+0x1C5`¹.
 - "Out of range" on the HUD is a circle of 20 units (`400.0` squared) around the focused character.
 - The countdown bytes show only statuses 2 and 6; every other status displays as `0xFE`.
 - A KO'd member is not reported as KO'd in a town: the town flag of the current area masks the
   terminal statuses in flag bit `0x1`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0029379D`, `0x0055E674` |
+
+</details>
 
 ## Related
 

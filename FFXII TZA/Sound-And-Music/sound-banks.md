@@ -7,9 +7,10 @@
 ## What the player sees
 
 - Every sword hit, menu blip, spell and footstep plays from a sound bank; the game ships no loose sound files.
-- Battle voices come from 46 banks per language: the party members, guests and summons the model sound tables
-  name, and the Imperial soldiers, judges and other enemies whose battle records name one. Each bank holds ten
-  lines: three for attacking, three for taking damage, two for a critical and two for being knocked out.
+- Battle voices come from 46 banks per language: the party members, guests and summons the model sound tables name,
+  and the Imperial soldiers, judges and other enemies whose battle records name one. Nine English summon banks hold an
+  eleventh line. Every bank holds these ten: three for attacking, three for taking damage, two for a critical and two
+  for being knocked out.
 - Each language ships 66 voice banks: the game's path lists reach only the first 64, `shout00`-`shout63`, and 18 of
   those are named by no model or battle record (see Files nothing loads).
 - Music plays from much larger bank files, one per track.
@@ -1179,7 +1180,8 @@ The search finds the last point `k` with `x[k] <= x`, or point 0 when there is n
 
 - A block bank is found by its number: `se<n>/se<n>.win.sab`, where `n` is the index file's block number; a
   six-digit bank by `se<id/1000>/se<id>.win.sab`.
-- A bank name of 16 characters or more moves the chunk directory unless `dirDelta` grows with it.
+- A longer bank name moves the chunk directory: with `dirDelta` `0x10`, a name of 16 to 31 characters puts it at
+  `0x30` instead of `0x20`. `dirDelta` is added on top, so raising it moves the directory further.
 - An index with more than 128 slots walks past its offset table; sound slots 128 and up are not reachable by id.
 - Block ids 3-191 give a negative index, 192-199 read the array's first eight entries, and 500-699 land on another
   block's file (500 reads `se300`).

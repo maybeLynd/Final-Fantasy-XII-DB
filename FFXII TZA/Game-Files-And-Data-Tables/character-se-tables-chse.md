@@ -6,13 +6,12 @@
 
 ## What the player sees
 
-Each character, monster, summon and weapon model has its own footsteps, cries and swing sounds. Those
-sounds are played by the model's animations ([Animation sounds](../Sound-And-Music/animation-sounds.md)), but
-the banks they come from are named here: one row per model, giving the sound blocks to load with the model
-and, for 39 models (14 characters, 11 NPC models, 13 summons and the monster model `m1208`), the bank their
-battle shouts come from. A model with an
-empty row loads no sound blocks; background objects, gadgets and treasure chests ship with every row
-empty.
+Character, monster, summon and weapon models have footsteps, cries and swing sounds, many of them shared between
+models. Those sounds are played by the model's animations ([Animation sounds](../Sound-And-Music/animation-sounds.md)), but
+the banks they come from are named here: one row per model, giving the sound blocks to load with the model and, for 39
+models (14 characters, 11 NPC models, 13 summons and the monster model `m1208`), the bank their battle shouts come
+from. A model with an empty row loads no sound blocks; background objects, gadgets and treasure chests ship with every
+row empty.
 
 When a model's file arrives, the game reads its row and loads the named sound blocks with it. An animation sound then
 picks a block by its group: groups 1 and 2, footsteps among them, come from the model's own row, and group 0 from the
@@ -414,8 +413,9 @@ again. Both bytes are 0 until the first script binding:
   [Sound banks](../Sound-And-Music/sound-banks.md): 0, 2, 200-434 and 700-709 load the `.seb` of the same number,
   id 1 loads `se007.seb`, ids 192, 193 and 195 load `se000`, `se007` and `se002`, and ids 500-634 load
   `se300`-`se434`.
-- `block0` sounds only when the model is attached to another model's first attach slot, as weapons are.
-  `block1` is the footstep block; its variant is the ground type.
+- `block0` sounds only when the model is attached to another model's first attach slot, as weapons are. `block1` is
+  the footstep block. For a footstep its variant is the `soundfoottable.bin` entry for the ground type: 0 to 31 in the
+  dry set, and up to 43 in the set used with the weather variant flag ([Small bin tables](small-bin-tables.md)).
 - Keep `voiceBank` from 0 to 63, the length of the kind-33 array; a battle unit with an override word wins
   over it.
 - The magic, version, letter, `+0x0C` and each row's last eight bytes are free; nothing reads them.

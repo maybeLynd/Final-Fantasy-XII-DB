@@ -11,8 +11,9 @@
   depends on its flags (below): an ordinary notice and a tutorial or license announcement stay until the player
   closes them, and some error notices also close by themselves after a few seconds, at any button, or both.
 - The item screen's Sort command opens it with the sort options.
-- Two more screens have a box of their own: the Clan Primer opens on a list of Hunts, Bestiary, Sky Pirate's Den
-  and Traveler's Tips, and the license board chooser shows the name and description of the board under the cursor.
+- Two more screens have a box of their own: the Clan Primer opens on a list of its categories (Hunts, Bestiary, Sky
+  Pirate's Den and Traveler's Tips, each once it is available), and the license board chooser shows the name and
+  description of the board under the cursor.
 
 ## How it works
 
@@ -107,7 +108,7 @@ window's `+0x634` and the list's row⁵.
 | `0x1000` | in notice mode on message 10, once `0x002B3930(+0xE0)` answers 0 and byte `+0x190` is 1 (`0x0057C9A3`-`0x0057C9CB`), the word `+0x63A` counts down by 1 while above 0, and when it is 0 the window sends itself `0x8002`, or `0x8001` with bit `0x10000` (`0x0057C9E1`-`0x0057CA12`); the notice sets 180 |
 | `0x4000` | a dimmed backdrop at `+0xD8` (`0x0057CD77`), released on close (`0x0057C34A`) |
 | `0x8000` | the header label is `0x4B42` instead of `0x4B48` (`0x0057C93E`) |
-| `0x10000` | any button confirms, and the timed close counts as confirm (`0x0057CA09`-`0x0057CA1C`) |
+| `0x10000` | in notice mode any button confirms, and the timed close counts as confirm (`0x0057CA09`-`0x0057CA1C`) |
 | `0x4`, `0x40`, `0x80`, `0x100`, `0x200`, `0x400` | the confirm sound: the list's sound id becomes `0x37`, `0x19`, `0x18`, 3, 4 or `0x45` (`0x0057CB8F`-`0x0057CBD7`); No plays 3 (`0x0057CB85`) |
 
 ### Stages and answers
@@ -698,7 +699,8 @@ No other instruction reaches `0x0208EA68`. The table's address is taken only by 
 ## Modding notes
 
 - A new yes-or-no question goes through `0x002CDF20`'s flags `0xC812`; a notice through `0x002CE370`.
-- Removing `0x2` makes a question impossible to cancel; adding `0x10000` lets any button confirm.
+- Removing `0x2` makes a question impossible to cancel; adding `0x10000` lets any button confirm a notice (bit `0x8`)
+  and does nothing on a question.
 - The Clan Primer menu's labels, help lines and the page kind each option opens are the four records at `0x00D23688`.
 
 ## Related

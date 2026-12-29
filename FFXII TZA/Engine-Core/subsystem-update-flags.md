@@ -6,11 +6,11 @@
 
 ## What the player sees
 
-Nothing changes on screen because of this word: it ships with every bit set and nothing in the
-game clears one. What it describes is the order in which the interface advances each frame: the
-widgets, the menus, the battle display and the message boxes are sixteen update groups run one
-after another by one pump, and every group first asks this word whether it may run. A build that
-cleared a bit would freeze that part of the interface while the rest kept moving.
+Nothing changes on screen because of this word: it ships with every bit set and nothing in the game clears one. What
+it describes is the order in which the battle display advances each frame: its counters, target lines, rings, marks
+and captions belong to sixteen update groups run one after another by one pump, and every group first asks this word
+whether it may run. A build that cleared a bit would freeze that part of the battle display while the rest, and the
+menus, kept moving.
 
 ## How it works
 
@@ -200,8 +200,8 @@ object pointers the gates test.
 
 ## Modding notes
 
-- The word is an authored switch board left fully on; clearing a bit at run time is the only way
-  to use it, since nothing in the game writes it.
+- The word is an authored switch board left fully on; nothing in the game writes it, so a mod has to clear a bit
+  itself, in the image's start value or at run time.
 - A port that iterates the bits under mask `0xFFFF` in order runs the groups in the wrong order; the frame order
   above is the one the handlers were written against.
 - Bit `0x2` is one bit for two groups; a one-bit-per-subsystem design cannot express it.

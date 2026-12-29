@@ -6,11 +6,11 @@
 
 ## What the player sees
 
-Smooth movement and sound. A character turning to face a target eases in: the turn is slow when it
-is nearly facing the right way and full speed from 60 degrees off. Range tests measure across the
-ground and ignore height. Positional sound works out the direction and distance of each source with
-four-wide vector code. Almost every sine, cosine, square root and power in the game is worked out by
-the C runtime that Windows provides, not by code inside the executable.
+Smooth movement and sound. A character turning to face a target eases in: the turn is slow when it is nearly facing
+the right way and full speed from 60 degrees off. Most range tests measure across the ground and ignore height, but
+the reach of a reflected action counts it. Positional sound works out the direction and distance of each source with
+four-wide vector code. Almost every sine, cosine, square root and power in the game is worked out by the C runtime
+that Windows provides, not by code inside the executable.
 
 ## How it works
 

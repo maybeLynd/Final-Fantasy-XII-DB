@@ -20,7 +20,8 @@
   each tick; HP Critical flashes red once a second; Berserk turns red and dark on the side facing the camera.
 - Invisible makes a character see-through, and an enemy more so than a party member. Slow and Immobilize colour the
   character's shadow orange-red and red. These show alongside a colour look.
-- Sleep, Confuse, Immobilize and Float also move the body ([Character rig and look](character-rig-and-look.md)).
+- Confuse, Immobilize and Float also move the body, and Sleep stops the Confuse motion ([Character rig and
+  look](character-rig-and-look.md)).
 - Reverse, Lure, Protect, Shell, Haste, Bravery, Faith, Reflect, Regen and Libra change nothing on the body through this
   mechanism; KO, Bubble and X-Zone only set a flag.
 - While a script or a menu turns the status display off (`setstatuserrordispdenystatus` and its `_by_menu` form), and

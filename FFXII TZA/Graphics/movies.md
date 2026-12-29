@@ -6,12 +6,14 @@
 
 ## What the player sees
 
-The story's pre-rendered cutscenes play as WebM videos with the voice track in the language set in
-the options and the sound at the music volume. A movie asked to stop either ends at once or fades
-its sound out over half a second first. Beside the movie paths the game still carries the PS2
-seek indexes (`.mh`) of the old movie streams; nothing opens them. What each of the 40 shipped movies
-shows, with its length and its first subtitle line, is in [`movies-contents.tsv`](movies-contents.tsv).
-The same table says, for the five ids whose `.webm` does not ship, which script function opens each.
+The story's pre-rendered cutscenes play as WebM videos with the voice track in the language set in the options and the
+sound at the music volume. A movie asked to stop either ends at once or fades its sound out over half a second first.
+Beside the movie paths the game still carries the PS2 seek indexes (`.mh`) of the old movie streams; nothing opens
+them.
+
+What each of the 40 shipped movies shows, with its length and its first subtitle line, is in
+[`movies-contents.tsv`](movies-contents.tsv). The same table names the script functions that open four of the five ids
+whose `.webm` does not ship; no script step names the fifth.
 
 ## Where it comes from
 

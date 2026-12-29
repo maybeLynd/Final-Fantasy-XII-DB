@@ -10,14 +10,15 @@ An attack first has to land: the target may evade, block with a shield or parry 
 damage is the attacker's attack minus the target's defence, times a scale built from level and stats,
 with a little randomness.
 
-- **Weapon attacks** scale with Strength and a second stat that depends on the weapon type
-  ([Weapon formulas](weapon-formulas.md)); Berserk and Bravery raise them, Protect lowers them, and a
-  sleeping target takes 50 % more.
+- **Weapon attacks** scale with Strength, alone or with a second stat, for most weapon types, with Magick Power for
+  maces, and with Attack Power alone for guns and measures ([Weapon formulas](weapon-formulas.md)); Berserk and
+  Bravery raise them, Protect lowers them, and a sleeping target takes 50 % more.
 - **Magicks** scale with Magick Power against Magick Resist; Faith raises them, Shell lowers them, and a
   sleeping target takes 50 % more.
-- **Augments** such as Adrenaline (augment 10) add their own multipliers after the status
-  multipliers, and the element stages apply last, among them Oil's ×3 on fire damage and Float's
-  miss on earth magicks ([Elements](elements.md)).
+- **Augments** such as Adrenaline (augment 10) add their own multipliers after the status multipliers, which include
+  Oil's ×3 on fire damage; Float's miss on earth magicks is tested in the same step. The element stages come after
+  these augments ([Elements](elements.md)), and Attack Boost and Double-Edged multiply the finished HP loss of a
+  weapon attack.
 
 Which steps an action runs is set by its recipe number, read from the action's row or, for recipe 0, from the equipped
 weapon's row: one list of steps lands the hit, a second builds the number. Which of the evade chances a target can use
@@ -862,8 +863,18 @@ The two words of the block that no slot writes:
 - A multiplier lives in its slot; changing Berserk's ×1.5 means editing the constant that slot `0x0038B950`
   loads (`0x00901B3C`, shared with other code).
 - Moving a slot between a recipe's lists moves it from the landing rolls to the damage step or back.
-- The scratch block is global: a slot added to a recipe sees every value the earlier slots of that recipe
-  left.
+- The scratch block is global: a slot added to a recipe sees every value the earlier slots of the same list left. The
+  block is reset before each list¹, so the first list hands on only what it puts in the user's memo
+  record.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003849B0` |
+
+</details>
 
 ## Related
 

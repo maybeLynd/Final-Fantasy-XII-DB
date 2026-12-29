@@ -10,10 +10,10 @@ Nothing, in normal play. When a C++ exception passes through a function, small c
 routines destroy that function's half-built objects, and a catch routine decides where the game
 carries on. None of them shows a message box.
 
-One case leaves a trace. The routine that saves the key bindings to `keymap.ini` has a catch-all
-handler. When the save fails, the handler prints `Catch exception when writing keymap.ini` to
-standard output and the routine carries on. The game keeps running with the bindings it has in
-memory.
+One case leaves a trace. The routine that saves the key bindings to `keymap.ini` has a catch-all handler. When an
+exception is thrown during the save, the handler prints `Catch exception when writing keymap.ini` to standard output
+and the routine ends as usual. A file that cannot be opened throws none, so nothing is printed. The game keeps running
+with the bindings it has in memory.
 
 ## How it works
 
@@ -497,12 +497,13 @@ The IP-to-state map:
 
 - A funclet has no callers. It is reached only through an unwind-map or handler entry, so to change
   what happens when something fails, hook the parent, not the cleanup.
-- Moving or resizing a parent function needs new `.pdata`, IP-to-state and unwind-map entries. Stale
-  entries fail only when an exception is thrown, which normal play rarely does.
+- Moving or resizing a parent function needs new `.pdata` and IP-to-state entries, and a new resume address in its
+  catch funclet when that resumes in it (8 of the 72 do). The unwind map names only states and cleanup funclets, so it
+  changes only when those do. Stale entries fail only when an exception is thrown, which normal play rarely does.
 - A detour placed inside a parent runs under the parent's state numbering. Do not throw through it
   and do not leave the parent's frame by any path the unwinder does not know.
-- The image never catches a specific type. A mod that throws its own exception type through game
-  code is caught by the nearest `catch (...)` and, in 63 of the 72 handlers, thrown again.
+- The image never catches a specific type. A mod that throws its own exception type through game code is caught by the
+  nearest `catch (...)` and, in 64 of the 72 handlers, thrown again.
 - The handlers at `0x007A3770` and `0x005CCBA0` write a crash dump beside the executable. Running under a
   debugger skips them.
 

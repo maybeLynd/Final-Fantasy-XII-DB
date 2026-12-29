@@ -6,7 +6,8 @@
 
 ## What the player sees
 
-- Menu and dialogue text is drawn with a dark border around each letter, in the colour the text's palette entry gives.
+- Menu and dialogue text is drawn with a border around each letter, in the colour and strength the text's palette
+  entry gives. Some entries give a near-black border, others a coloured or a very faint one.
 - A line of text can fade from left to right as it appears.
 - Text keeps its size and place at any window resolution, because glyph positions are given in a fixed
   1920 x 1080 frame and scaled to the window.

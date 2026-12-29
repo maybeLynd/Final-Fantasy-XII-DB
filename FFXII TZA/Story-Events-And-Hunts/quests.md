@@ -6,8 +6,8 @@
 
 ## What the player sees
 
-- Taking on a quest marks it as ordered; finishing it marks it as cleared and adds one to the total of
-  quests cleared.
+- Taking on a hunt marks it as ordered; finishing it marks it as cleared and adds one to the total of quests cleared.
+  Few other quests use these marks.
 - Each quest also keeps a small progress value and a word that records the field where it was ordered.
 - Finishing a quest numbered above 7 also unmarks one of the first eight quests (finishing quest 13 unmarks quest
   5), through a slip in how the game finds the bit. On its own that would leave the finished quest marked as

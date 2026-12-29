@@ -6,9 +6,10 @@
 
 ## What the player sees
 
-Two kinds of menu picture come out of these files. The item pictures that menu list rows show are 64 x 96 pages of the eight `item_gra` sheets, decoded one at a time when a row
-needs one. The large character silhouette behind the Gambits screen is one of six groups of pages in
-`char_silhouette.as7`, picked by the party member being edited.
+Two kinds of menu picture come out of these files. The pictures of equipment that the description box shows are 64 x
+96 pages of the eight `item_gra` sheets, decoded one at a time when the box needs one. The large character silhouette
+behind the Gambits screen is one of six groups of pages in `char_silhouette.as7`, picked by the party member being
+edited.
 
 An item's picture number is its equipment row: the number divided by 64 picks one of the eight `item_gra` sheets and
 the rest picks a page. The game unpacks that page, a grid of colour numbers, into the `itemgra_c` menu picture and

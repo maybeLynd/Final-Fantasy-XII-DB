@@ -3965,9 +3965,20 @@ position at `+0x270` with 1.0 at `+0x27C`².
   for that method, and a draw arm that is `0x0016D6A0` draws nothing.
 - Point and line blending comes from definition byte `+0x49` bits under mask `0xE0`; mode 6 takes the blend word
   from the `+0x30` track, so that track then serves as both alpha percent and blend.
-- A type-`0x05` mesh index of 32 or more falls back to 0, and its definition holds 32 handles.
+- A type-`0x05` definition holds 32 mesh handles. An index of 32 or more from the track at `+0x190` falls back to 0
+ ¹. With bit `0x10` of `+0x590` set the index is a random number below the count byte `+0x591`, which is
+  not compared with 32, so keep that count at 32 or below.
 - The registry holds 128 elements of types `0x40`, `0x41`, `0x42` and `0xD0`; `0x00377190` returns 0
   when it is full.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00449DE9` |
+
+</details>
 
 ## Related
 

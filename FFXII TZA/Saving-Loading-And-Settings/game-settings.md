@@ -8,16 +8,16 @@
 
 Two sets of options exist.
 
-- The launcher-level options (language, resolution, screen mode, graphics quality, VSync, frame
-  limit, confirm button, mouse sensitivity, camera auto-rotation) live in GameSetting.ini in the
-  game's folder under Documents and are written back whenever they change.
-- Picking Low, Medium or High sets ten graphics options at once; Custom leaves them as they are.
-  The 60 fps frame limit does not speed the game up: every authored duration is doubled so that it
-  lasts the same time.
-- The in-game Config screen edits options that travel with the save: battle mode (Active or Wait),
-  battle speed, subtitles, vibration, screen shake, cursor position, camera axes, target lines,
-  the speed-mode multiplier, the voice language, the music version and the three volumes. In Wait
-  mode the battle menu stops the field; in Active mode it does not.
+- The launcher-level options (language, resolution, screen mode, graphics quality, VSync, frame limit, confirm button,
+  mouse sensitivity, camera auto-rotation) live in GameSetting.ini in the game's folder under Documents and are
+  written back when the Graphics Settings or Controls screen is left.
+- Picking Low, Medium or High sets ten graphics options at once; Custom leaves them as they are. The 60 fps frame
+  limit does not speed the game up: authored durations are doubled, or counted on every second frame, so that they
+  last the same time.
+- The in-game Config screen edits options that travel with the save: battle mode (Active or Wait), battle speed,
+  subtitles, vibration, screen shake, cursor position, camera axes, target lines, the speed-mode multiplier, the voice
+  language, the music version and the three volumes. In Wait mode the battle menu stops the field; in Active mode it
+  does not, except while it asks whether to dismiss an Esper.
 
 ## How it works
 
@@ -822,8 +822,8 @@ the record:
 
 ## Modding notes
 
-- Values in GameSetting.ini are matched by name, case-insensitively; a numeric value is accepted
-  only for settings without value names. A key outside the table is ignored and logged.
+- Values in GameSetting.ini are matched by name, case-insensitively; Resolution and WindowSize take `width*height`,
+  and a number alone is read only for the settings without value names. A key outside the table is ignored and logged.
 - Quality Low, Medium and High overwrite the ten preset settings on every load; set Quality to
   Custom to keep edited values.
 - FrameLimit is the only setting that rescales timed behaviour; everything that reads

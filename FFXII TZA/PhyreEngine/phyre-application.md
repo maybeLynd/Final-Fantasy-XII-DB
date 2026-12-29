@@ -6,11 +6,11 @@
 
 ## What the player sees
 
-Everything around the game itself: the one-instance check that refuses a second copy, the window and
-its switches between windowed, borderless and full screen, alt-tab and minimise, the confirmation box
-when the window is closed, and the restart after a display change that needs one. These come from
-PhyreEngine's application framework (`Phyre::PFramework`), which owns the process, the window and the
-frame loop and calls the game through the virtual slots of its application object.
+Everything around the game itself: the one-instance check that refuses a second copy, the window and its switches
+between windowed, borderless and full screen, alt-tab and minimise, the confirmation box when the window is closed
+outside full-screen mode, and the restart after a display change that needs one. These come from PhyreEngine's
+application framework (`Phyre::PFramework`), which owns the process, the window and the frame loop and calls the game
+through the virtual slots of its application object.
 
 ## How it works
 

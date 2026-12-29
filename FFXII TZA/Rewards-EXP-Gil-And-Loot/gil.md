@@ -2,20 +2,22 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| Gil: storage, the gil cap, every way gil changes, and the Plunderer and Spendthrift counters | system | Rewards: EXP, LP, gil and loot | Gil, prices and reward packages | Where gil is stored, the single setter that clamps it to 0-99,999,999 and meters every change, every function that changes gil (kills, chests, shops, quest rewards, script verbs, character joins, presets, action costs, results, debug), the gil-gained and gil-spent totals and the achievements they unlock. | 0x00253690, 0x00254EE0, 0x003004B0, 0x00300500, 0x00316A50, 0x00309060, 0x002F95D0, 0x00312280, 0x003F4AA0, 0x0050FAF0, 0x002524C0 |
+| Gil: storage, the gil cap, every way gil changes, and the Plunderer and Spendthrift counters | system | Rewards: EXP, LP, gil and loot | Gil, prices and reward packages | Where gil is stored, the single setter that clamps it to 0-99,999,999 and meters every change made through it, every function that changes gil (kills, chests, shops, quest rewards, script verbs, character joins, presets, action costs, results, debug), the gil-gained and gil-spent totals and the achievements they unlock. | 0x00253690, 0x00254EE0, 0x003004B0, 0x00300500, 0x00316A50, 0x00309060, 0x002F95D0, 0x00312280, 0x003F4AA0, 0x0050FAF0, 0x002524C0 |
 
 ## What the player sees
 
-Gil goes up from defeated enemies, chests, selling, quest rewards, story scripts and a character's
-first join, and down when buying. It never
-goes below 0 and stops at 99,999,999. A party member with "Enables casting of magicks with gil, rather
-than MP." (the Turtleshell Choker) pays for magicks in gil. A member with "Convert all license points
-earned to gil." (the Cat-ear Hood) turns the LP from each kill into gil. The game keeps two hidden totals, gil gained and gil spent; the
-first unlocks the Steam achievement **Plunderer** and the second **Spendthrift**.
+Gil goes up from defeated enemies, chests, selling, quest rewards, story scripts and a character's first join, and
+down when buying, when a script takes gil and when an action costs gil. It never goes below 0 and stops at 99,999,999.
+A party member with "Enables casting of magicks with gil, rather than MP." (the Turtleshell Choker) pays for magicks
+in gil.
 
-Every change of gil passes through one setter, which adds a gain to the gil-gained total or a loss to the gil-spent
-total before it stores the new amount. The amounts that unlock Plunderer (100,000 gained) and Spendthrift (1,000,000
-spent) are read from the handbook file `menuhandbook.bin`, not from the program.
+A member with "Convert all license points earned to gil." (the Cat-ear Hood) turns the LP from each kill into gil. The
+game keeps two hidden totals, gil gained and gil spent; the first unlocks the Steam achievement **Plunderer** and the
+second **Spendthrift**.
+
+Every change of gil during play passes through one setter, which adds a gain to the gil-gained total or a loss to the
+gil-spent total before it stores the new amount. The amounts that unlock Plunderer (100,000 gained) and Spendthrift
+(1,000,000 spent) are read from the handbook file `menuhandbook.bin`, not from the program.
 
 ## How it works
 
@@ -388,8 +390,8 @@ arguments unchanged, so its answer is `0x003F4C30`'s³. `0x00290130` is reached 
 - The gil price of abilities under the gil-cost effect is `trunc(MP cost × 1.28) × 10`, computed from the
   action row's byte `+0x0A` in `0x002F95D0`. The two id ranges that charge the raw byte are hard-coded
   there.
-- A kill's gil comes from the enemy's two records at `+0xE70` and `+0xE78` (dword `+0x30` of each)
-  and the level difference in its stats.
+- A kill's gil comes from the enemy's two records at `+0xE70` and `+0xE78` (dword `+0x30` of each) and the level
+  difference in its stats, plus `level × LP × 5` for each recipient with the Cat-ear Hood's effect.
 
 <details>
 <summary>Where in the code</summary>

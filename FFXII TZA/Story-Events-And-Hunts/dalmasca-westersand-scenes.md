@@ -16,7 +16,7 @@ them with `eventread` (`0x0E7`, `0x003529E0`) and `eventread_e8` (`0x0E8`, `0x00
 |---|---:|---|---:|---|
 | `wdl_a0600` | `232` | The Western Divide | 13 | story counter 1240 |
 | `wdl_b0100` | `230` | Wyrm's Nest | 1 | scene `wdl_b0101` |
-| `wdl_b0101` | `231` | Wyrm's Nest | 1 | scene `wdl_b0100` |
+| `wdl_b0101` | `231` | Wyrm's Nest | 1 | - |
 
 ### What the scenes give
 
@@ -24,8 +24,9 @@ them with `eventread` (`0x0E7`, `0x003529E0`) and `eventread_e8` (`0x0E8`, `0x00
 - `wdl_a0600` is followed by story counter 1240, the start of the mystery of the Dawn Shard
   ([story counter values](story-counter-values.md)); its lines speak of going on foot
   across the sandsea to the Valley of the Dead.
-- `wdl_b0101` is written with flag `0x0023`, which opens the location map's exits between Dalmasca Estersand and
-  Dalmasca Westersand ([story flag ids](story-flag-ids.md)).
+- `wdl_b01` `常駐監督.main`, which loads the two Wyrm's Nest scenes, sets flag `0x0023` before them when
+  `nowjumpindex() == 2`, with or without the fight; the flag opens the location map's exits between Dalmasca Estersand
+  and Dalmasca Westersand ([story flag ids](story-flag-ids.md)).
 - The single entry of `wdl_b0100` and of `wdl_b0101` is the choice list `もう一度？` (`もう一度`, `やめる`), in Japanese in
   the `us` tree.
 

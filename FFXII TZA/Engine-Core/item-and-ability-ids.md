@@ -11,9 +11,8 @@ Technicks lists, the gambit condition picker, the Key Items tab, the bazaar's go
 licence board's node names, is built by asking one question of one function: here is an id, tell
 me its name, its description and how many the party has.
 
-A treasure that gives gil and two
-items, a bazaar good that grants three things, and a script line that adds an exact amount of gil
-are all ids of the same kind too, and the same function hands them out. The empty slot in every
+A treasure that gives gil and two items, a bazaar good that grants three things, and a script line that adds an exact
+amount of gil are all ids of the same kind too, and one other function hands them out. The empty slot in every
 one of those lists is the number with all its bits set.
 
 ## How it works
@@ -854,15 +853,17 @@ records.
 
 ## Modding notes
 
-- A new id needs three things to agree: a descriptor count that covers its index, an authored
-  table with that many rows for the validator and the filler, and a region wide enough in the
-  state block for the handler.
+- A new id needs three things to agree: a descriptor count that covers its index, an authored table with that many
+  rows for the validator and the filler, and a region wide enough in the state block for the handler. A key item also
+  has to lie in the id range the code fixes for its sub-table: `0x8000` to `0x803F`, `0x8040` to `0x805F` or `0x8060`
+  to `0x81FF`¹.
 - Totals above 99 cannot be stored: the packed word gives the total ten bits and the mutate
   handler clamps at 99 whatever the delta.
 - Granting a reward package or a bazaar good is a grant of its parts: the package's own id never
   appears in an inventory region, so a save shows only the items it gave.
-- Gil ids `0xE000` to `0xEFFE` carry their amount in the low twelve bits; an amount above 4,094
-  needs the gil setter, not an id.
+- Gil ids `0xE000` to `0xEFFE` carry their amount in the low twelve bits; the grant multiplies it by the delta
+ ². An amount above 4,094 needs a delta above 1, a reward package, whose row holds a `u32` gil
+  amount³, or the gil setter.
 - Classes 10, 12 and 16 are holes in the inventory: their descriptors have a count of 0 and no handler, so
   `0x003008A0` refuses any id with top nibble 5, 7 or `0xB` and the party can never own one. The validator and the
   query filler still accept class-10 ids from `0x5000` while gambit_data has rows (40) and class-16 ids from
@@ -870,6 +871,17 @@ records.
 - An encoded id's index is its low twelve bits (`0x00309EC0` at `0x00309F02`, `0x0030AE30` at `0x0030AE72`:
   `and ecx, 0xFFF`), so each of the fifteen classes an id names (5 to 19) reaches at most 4,096 rows, indices 0 to
   `0xFFF`: its table, or for class 13 its four key-item sub-tables together. Rows past that cannot be named by an id.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031D10E`, `0x0031D2B4`, `0x0031D472` |
+| ² | `0x002FD89A`-`0x002FD8B4` |
+| ³ | `0x002FD530` |
+
+</details>
 
 ## Related
 

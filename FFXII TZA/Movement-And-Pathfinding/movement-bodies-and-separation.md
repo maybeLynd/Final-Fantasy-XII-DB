@@ -6,11 +6,11 @@
 
 ## What the player sees
 
-Characters and foes crowding a doorway slide apart instead of standing inside one another, a
-frame late. A heavy body pushes a light one further, two bodies on different layers pass through
-each other, and an actor that stops registering with the world, because it left it, stops
-participating on the very next tick. Every steerable actor stands on the ground at the height the
-field gives it, and the cell it stands on tells the engine what kind of ground that is.
+Characters and foes crowding a doorway slide apart instead of standing inside one another, a frame late. A heavy body
+pushes a light one further, two bodies on different layers pass through each other, and an actor that stops
+registering with the world, because it left it, stops participating on the very next tick. Every steerable actor
+except a flier stands on the ground at the height the field gives it, and the cell it stands on tells the engine what
+kind of ground that is.
 
 ## How it works
 

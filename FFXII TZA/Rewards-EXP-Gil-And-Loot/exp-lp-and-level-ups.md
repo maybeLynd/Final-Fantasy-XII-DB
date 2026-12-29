@@ -23,7 +23,7 @@ the last level is 99. While the script's summon mode is on, the whole EXP goes t
 
 An enemy's EXP, LP and gil come from two reward rows its definition points to: a base amount plus a per-level amount
 times the difference between the enemy's level and a second number in its stats. The EXP is then split among the
-members on the field, while every member not out of play (below) gets the full LP.
+members on the field, while every main character not out of play (below) gets the full LP.
 
 ## How it works
 

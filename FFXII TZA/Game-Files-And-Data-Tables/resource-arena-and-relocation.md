@@ -6,13 +6,14 @@
 
 ## What the player sees
 
-Nothing while it works. Loaded models, effects and tables live in a handful of large memory arenas
-that the game compacts as it goes, moving blocks to close gaps; a block whose header has been
-overwritten makes the game write a memory dump and quit.
+Nothing while it works. Loaded models, effects and tables live in a handful of large memory arenas that the game
+compacts as it goes, moving blocks to close gaps; a block whose header has been overwritten makes the game quit, at
+the latest when it frees that block.
 
 A block keeps its handle when compaction moves it, but an address kept elsewhere still points at the old place.
-Effects keep addresses into their source data, so the game compares the source's current address with the one the
-effect stored and, when they differ, shifts every kept address by the distance moved.
+Effects keep addresses into their source data, so each time a cue of an effect starts, the game compares the source's
+current address with the one the effect stored and, when they differ, shifts most of the kept addresses by the
+distance moved.
 
 ## How it works
 

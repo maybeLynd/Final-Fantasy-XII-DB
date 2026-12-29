@@ -1005,19 +1005,31 @@ and only the autosave's restore brings them back.
   every respawn in the game.
 - The death limit and cooldown are rolled per entry from `base + rand % (range + 1)`; set the range
   to 0 for a fixed value.
-- To make a group complete, set its dead bits; nothing counts deaths. A group id above 32 shares a
-  mask bit with `id - 32` in the teardown helpers, and a slot of 31 or more in a lane map aliases
-  in the group table: keep groups at 1-32 and slots below 31.
+- The dead bits are compared only when an enemy of the group dies, so setting them completes nothing by itself.
+  Setting flag bit `0x1` of the group's entry posts its number to the script without the lock¹.
+- A group id of 32 or more shares a mask bit with `id - 32` in the teardown calls, and id 32 shares it with every
+  enemy that has no group. A slot of 32 or more in a lane map shares a member bit with `slot - 32`. Keep groups at
+  1-31 and slots at 0-31.
 - Range retirement leaves a member on its group's checklist, not ticked, and skips its cooldown on return. Routing
-  retirement through the death path ticks the member and brings the cooldown back; clearing flag bit `0x1` in a
-  teardown brings back only the cooldown.
+  retirement through the death path ticks the member, counts toward its death limit and starts the cooldown. Clearing
+  flag bit `0x1` in a teardown brings back only the cooldown test, and the time still counts from the member's last
+  death, so the cooldown has usually run out already.
 - Completion locks the party through the three on-calls; a mod that raises its own completion must
   issue the off forms or the party stays locked.
-- The return window only applies to the pattern A, B, A. Any other route, and any runtime reset,
-  wipes the live bank; the wipe is one `memset`, so enmity, positions, statuses and the stats page
-  go with it.
+- The live bank comes back only on the pattern A, B, A within the return window of 300 seconds. Any other route, a
+  later return, and the first area entry after a runtime reset copy the live bank to the second bank and wipe it; the
+  wipe is one `memset`, so enmity, positions, statuses and the stats page go with it.
 - The counter restarts at 0 on a reset while committed stamps stay; a stamp from late in a long
   session can hold an entry for hours by script, while the native selector re-admits it at once.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00307030` |
+
+</details>
 
 ## Related
 

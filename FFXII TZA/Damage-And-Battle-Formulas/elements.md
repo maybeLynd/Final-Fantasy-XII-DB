@@ -14,7 +14,7 @@ and other ammunition weapons the element of the ammunition.
   turns the damage into healing.
 - **Potency** (for example the Flame Staff for fire) multiplies the wielder's damage of that element
   by 1.5.
-- **Oil** triples fire damage. **Float** makes earth magicks miss.
+- **Oil** triples fire damage, except that of the item Soleil Fang. **Float** makes earth magicks miss.
 - **The area's conditions and the ground** make some magick elements 20 % stronger or 50 % weaker. A
   character wearing the Agate Ring, or a target with the same augment, is not affected.
 
@@ -361,7 +361,17 @@ ground indices 0-17 and 0 for indices 18-31. Classes 3 and 4 match no rule.
 - An item's affinities are the five bytes of its attribute record; several items can point to one record.
 - Giving a weapon an element is one byte, `+0x1E`. For bows, crossbows, guns and the other ammunition
   weapons the ammunition's byte counts instead.
-- Weather and terrain scaling applies only to the recipes that list slot 94.
+- Weather and terrain scaling of damage happens only in the recipes that list slot 94. Strong wind also scales the hit
+  chance of weapon recipes 25 and 26, through slots 35 and 36¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003895D0`, `0x00389610` |
+
+</details>
 
 ## Related
 

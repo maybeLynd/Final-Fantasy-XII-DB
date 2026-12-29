@@ -2,12 +2,13 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| Staff roll: the ending credits, every line in order, and how the roll script lays them out | system | Menus and HUD | Menu screens | The staff roll after the ending: the script men_z0005 that plays it over movie 42, the recorder that turns its fsroll calls into lines, how a line's value picks a role from menu03.bin or a name from menu04.bin, the two line modes and the logo pictures, every one of the 950 lines in order with its text in the three text sets, and the credit rows no line shows. | 0x0053F0D0, 0x0053DD20, 0x0053E380, 0x00511980, 0x005119A0, 0x005119F0, 0x00511890, 0x00511830 |
+| Staff roll: the ending credits, every line in order, and how the roll script lays them out | system | Menus and HUD | Menu screens | The staff roll after the ending: the script men_z0005 that plays it over movie 42, the recorder that turns its fsroll calls into lines, how a line's value picks a role from menu03.bin or a name from menu04.bin, the two line modes and the logo pictures, the 950 lines of the function that no code runs, with their text in the three text sets, the one picture the game does draw, and the credit rows no line names. | 0x0053F0D0, 0x0053DD20, 0x0053E380, 0x00511980, 0x005119A0, 0x005119F0, 0x00511890, 0x00511830 |
 
 ## What the player sees
 
-- After the ending, the staff roll scrolls up the screen over a movie: roles and the staff under or beside them, in
-  three typefaces, then the middleware and studio logos.
+- After the ending a movie plays, and the roll the game draws over it holds one picture, "The End". The script also
+  holds lines with roles, staff names and the middleware and studio logos, but the game never runs the function that
+  adds them.
 - When the movie has ended, the last picture stays until Start, the cancel button or the confirm button is pressed;
   the screen then fades out.
 
@@ -177,9 +178,9 @@ The faces are the staff-roll fonts of [Staff-roll font bitmaps](../Game-Files-An
 Middleware / "S-FORCE" is a trademark of Sony Corporation.", the THX pm3 Certified Studio logo with its trademark
 line, and "The End".
 
-The roll shows cells 0, 2 and 3 as its last three pictures (order 945, 946 and 950). The picture record's `+0x20` is the file's TIM2 picture header¹, and the recorder reads cell n from the
-eight-byte records of the header's eXt block at file offset `0x70` + 8 x n: u16 u, u16 v, then the width and height
-in the bits under mask `0xFFFFFF` of the next dword².
+The lines of `create` hold cells 0, 2 and 3 as their last three pictures (order 945, 946 and 950); the game draws only
+cell 3, which `staffroll_main` adds itself. The picture record's `+0x20` is the file's TIM2 picture header¹, and the recorder reads cell n from the eight-byte records of the header's eXt block at file offset
+`0x70` + 8 x n: u16 u, u16 v, then the width and height in the bits under mask `0xFFFFFF` of the next dword².
 
 <details>
 <summary>Where in the code</summary>
@@ -294,7 +295,7 @@ each. Their credit files hold three sets of text:
 <details>
 <summary>Show the shipped data</summary>
 
-[staff-roll.tsv](staff-roll.tsv): the 950 lines in the order the roll shows them.
+[staff-roll.tsv](staff-roll.tsv): the 950 lines in the order `create` holds them.
 
 | Column | Meaning |
 |---|---|
@@ -324,8 +325,8 @@ say.
 
 ## Modding notes
 
-- A line's text is a row number, so a roll can be re-credited by editing `menu03.bin` and `menu04.bin` alone;
-  re-ordering needs the script.
+- A line's text is a row number of `menu03.bin` or `menu04.bin`, and the script function `create` records the lines in
+  their order. No code runs `create`, so an edit of the two files shows only when the script is changed to run it.
 - The recorder refuses lines past `0x800`.
 
 ## Related

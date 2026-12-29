@@ -6,9 +6,9 @@
 
 ## What the player sees
 
-Every file the game logic asks for by kind and number, from a map's script set to a menu image, is a request
-in this queue. When more than 64 of them are outstanding, the code asking for the next one stops and services
-the queue until a slot frees up, which can lengthen a load.
+Every file the game logic asks for by kind and number, from a map's script set to a menu image, is a request in this
+queue. When 64 of them are outstanding, the code asking for the next one stops and services the queue until a slot
+frees up, which can lengthen a load.
 
 The remastered assets that `.ah` lists name (models, maps, textures, fonts) do not use this queue: their loader
 files requests with the [asynchronous load manager](async-load-manager.md) directly¹, whose pool

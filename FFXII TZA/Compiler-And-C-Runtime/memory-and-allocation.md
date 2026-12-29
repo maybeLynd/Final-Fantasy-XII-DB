@@ -6,11 +6,10 @@
 
 ## What the player sees
 
-The game's memory use in Task Manager climbs as areas, models and movies load and falls as they are
-released. About 257 MiB is taken in one go at start-up for the resource arenas. The RAM file cache
-may grow to a third of the machine's physical memory, never below 32 MiB and never above 4 GiB, and
-on start the game raises its own process priority and widens its working set to nearly all
-physical memory.
+The game's memory use in Task Manager climbs as areas, models and movies load and falls as they are released. About
+257 MiB is taken at start-up, nearly all of it for the resource arenas. The RAM file cache may grow to a third of the
+machine's physical memory, never below 32 MiB and never above 4 GiB, and on start the game raises its own process
+priority and widens its working set to nearly all physical memory.
 
 The start-up memory is taken as eleven blocks, nine of which become resource arenas. Later arenas, such as the ones
 labelled `EVTMEM` and `SMNMEM`, are cut from an existing arena instead of being taken from the system again.

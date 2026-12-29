@@ -2165,15 +2165,17 @@ fallback path⁴.
 
 ## Modding notes
 
-- A pack is valid when its 32 sizes plus the 0xC0 header and one 0x40 slot per present section add
-  up to the file length; the loader checks nothing else about the container.
+- A pack is valid when its 32 sizes plus the 0xC0 header and one 0x40 slot per present section add up to the file
+  length; the loader also refuses a count above 32, and splits nothing when the arena lacks a free handle for each
+  section.
 - A section placed in an unused slot (2, 3, 5 to 7, 11, 14, 18 to 23) stays allocated with no owner;
   slot 13 is always freed, so an edited embedded effect bank changes nothing and the loose `.efb` is
   the file to edit.
 - A field's `YM00`, navigation, pictures and lights come from its own pack; its sound bank and map
   sound list come from the block pack, so two fields of one block share them.
-- `YM00` must carry its 17 chunks in the tag order the index gives; the parser accepts any order but
-  skips a chunk whose offset equals the next one's.
+- `YM00` should keep its 17 chunks in the shipped index order. The parser takes the entries as they come, but tag 26
+  must stand before a tag 12 that holds records, because `0x00468160` reads the list tag 26 stores at `+0x150`. The
+  parser skips a chunk whose offset equals the next one's.
 - An `ACTL` with a version other than 1 is dropped silently at bind.
 
 ## Related

@@ -8,7 +8,7 @@
 
 When a scene starts the party's bodies vanish, and a scene or a summon can take a party member's body over: the
 character turns, plays a short motion, and control returns. The same "take over the body" step happens on a small
-scale every time the player talks to a townsperson or opens a door.
+scale when the player opens a door, and in about half of the talks that have a spoken line.
 
 ## How it works
 
@@ -809,19 +809,21 @@ word.
 
 ## Modding notes
 
-- `capturepc(−1)` always takes the character the player controls; a script that needs a specific
-  member passes its slot.
+- `capturepc(−1)` takes the character the player controls. It answers 0 and takes nobody when there is no such
+  actor, its party slot is outside 0 to 3 or the bind is refused¹; a script that
+  needs a specific member passes its slot.
 - `hideparty` hides bodies only; the actors keep running and can still be captured.
 - `releasepc` rebuilds the body pointers from the record's sequence (`+0x03` bits `0x1F`, read by
   `0x00266AD0` at `0x00266AD3`), so a capturer that swapped them is not restored to a saved state but to
-  that sequence's default¹.
+  that sequence's default².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002694F8` |
+| ¹ | `0x00352FE0`, `0x00352FF3`, `0x00353005` |
+| ² | `0x002694F8` |
 
 </details>
 

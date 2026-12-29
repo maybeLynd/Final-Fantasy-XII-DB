@@ -8,12 +8,15 @@
 
 - Triangle opens the main menu: Party, Status, Licenses, Equip, World Map, Inventory, Gambits, Clan Primer and Config.
 - Talking to a save crystal, a shopkeeper or a notice board opens its own screen.
-- Menus stay shut during scenes and while another menu is open.
-- When every member of the party has fallen, a notice appears, and then the main menu opens to reform the party.
+- During scenes and while another menu is open, the buttons do not open the main menu, the battle command menu or the
+  map. A scene's script can open screens itself.
+- When the fighting members have fallen and a main character in reserve still stands, a notice appears, and then the
+  main menu opens to reform the party.
 
 These screens open by request: Triangle and the map buttons post one, and a crystal's, shop's or notice board's script
 posts one with `openfullscreenmenu_48d`. Before opening anything the router checks the shared action-availability
-table, so a request is refused while a scene blocks it.
+table, so a request that the table names, such as the main menu's, is refused while a scene blocks it. The requests of
+crystals, shops and notice boards are not in the table.
 
 ## How it works
 
@@ -385,9 +388,19 @@ No other instruction names `0x0209E66C`.
 ## Modding notes
 
 - A script opens a screen with `openfullscreenmenu_48d(selector, parameter)`; bit `0x8000` on the selector skips the fade.
-- Two posts in one tick keep only the second.
+- A second post before the delivery replaces the first. After `openfullscreenmenu_48d` or `openfullscreenmenu` every
+  post is refused until the drain `0x002E09A0` has run, because both set the blocked byte `0x0215F1A1`¹.
 - A request the router refuses during delivery is lost, not retried.
 - A selector above 6 with bit `0x8000` set becomes id `0x8002` and skips the availability bit `0x1` test at `0x002E1AAF`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002E1690` |
+
+</details>
 
 ## Related
 

@@ -25,10 +25,9 @@ for voices."), not the text. It is a bit of the options record in the save, so l
 back. Its default is Japanese when the text language is Japanese, Korean or either Chinese, and English
 otherwise ([Game settings](game-settings.md)).
 
-The text language decides which data folder the text, voices and fonts load from, and a few rules change
-with it: the kill chain counter is capped at 998 and shown one higher, one text parameter differs
-for Korean and the two Chinese languages, and a handful of scripts ask which language is running.
-A separate option, DecideButton, swaps which of two buttons confirms and which cancels.
+The text language decides which data folder the text, voices and fonts load from, and a few rules change with it: one
+text parameter differs for Korean and the two Chinese languages, and a handful of scripts ask which language is
+running. A separate option, DecideButton, swaps which of two buttons confirms and which cancels.
 
 ## How it works
 

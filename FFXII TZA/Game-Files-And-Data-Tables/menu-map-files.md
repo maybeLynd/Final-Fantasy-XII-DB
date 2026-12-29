@@ -1209,7 +1209,8 @@ While the widget's `+0xD0` has bits `0x100` and `0x200`, the maps read the selec
 
 - Every file is read whole into a buffer of its kind 7 size in the file-size tables; a resized file needs its
   entry changed in every table ([File size tables](file-size-tables-fst.md)).
-- Edit the folder each language loads; `in` serves every language without its own folder.
+- Edit the folder each language loads; `in` serves every language without its own folder, except language 6, whose map
+  paths name a `uk` folder that does not ship.
 - A sloc file may hold at most 18 pictures; the slot has room for 18 handles. Keep the picture table's byte
   `+1` at 0, since one reader reads the count as a byte and two as a `u16`.
 - Each sloc picture's key must equal an lmap zone's field id and its flag bits under mask `0x3`, or the zone has no
@@ -1218,8 +1219,9 @@ While the widget's `+0xD0` has bits `0x100` and `0x200`, the maps read the selec
   map's draw paths draw kinds 3 to 9.
 - A new lmap link must name two zones of its own record, or `0x003BCDE0` drops it. A marker's `dest` is a
   sub-location index and `destPoint` a point of that sub-location's record.
-- A guide line is chosen by the schedule in `menumap_common.bin`, not by the guide file; the schedule's
-  `file` byte selects `menumap_guide<file>`, and only `00` to `04` have sizes.
+- A guide line is chosen by the schedule in `menumap_common.bin`, not by the guide file; the schedule's `file` byte
+  selects `menumap_guide<file>`, and only `00` to `04` have sizes: `00` in every table but UK, `01` in every table but
+  DE and UK, and `02` to `04` only in US, FR, IT, ES, KR and CN.
 - A cmap palette byte k requests kind 7 `0xE1` + k, which must exist in every language.
 - The `_e3` sloc copies are never loaded; edit the numbered file.
 

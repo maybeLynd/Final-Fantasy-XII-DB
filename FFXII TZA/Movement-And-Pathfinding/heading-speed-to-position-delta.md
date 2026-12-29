@@ -6,23 +6,21 @@
 
 ## What the player sees
 
-Every character, monster and NPC moves as a sequence of small steps, each computed from a facing,
-a climb angle and a speed. A character the game steers toward a point above or below it aims its
-step at that point: part of the speed goes into the climb, so it covers less ground per frame
-than one steered toward a point at its own height, and the steeper the aim the less of the speed
-goes forward. A creature flagged as a ground mover gets the flat version instead, where the whole
-speed goes forward whatever the aim.
+Every character, monster and NPC moves as a sequence of small steps, each computed from a direction of travel, a climb
+angle and a speed. A character the game steers toward a point above or below it aims its step at that point: part of
+the speed goes into the climb, so it covers less ground per frame than one steered toward a point at its own height,
+and the steeper the aim the less of the speed goes forward. A creature flagged as a ground mover gets the flat version
+instead, where the whole speed goes forward whatever the aim.
 
 Some things never walk. The engine checks an actor's class before it accepts a speed or a heading
 or produces a step, and anything outside that class silently refuses: no error, no movement, a
 zero step.
 
-Animation can take over the step. When a character that has been in one animation state for at
-least one second (30 frames at 30 fps, 60 at 60) is given a speed of 0, the step keeps the facing
-and speed the character had a moment before, shrinking to 0.83 of itself each frame with no
-lower limit, and lets go once that speed is 0.05 or less: the character slides to a halt instead
-of stopping dead, and the facing and speed the game sets meanwhile are
-set aside. Two other animation states lower the speed each frame, and one holds it at 0.
+Animation can take over the step. When a character that has been in one particular animation state for at least one
+second (30 frames at 30 fps, 60 at 60) is given a speed of 0, the step keeps the direction of travel and the speed the
+character had a moment before, shrinking to 0.83 of itself each frame with no lower limit, and lets go once that speed
+is 0.05 or less: the character slides to a halt instead of stopping dead, and the direction of travel and the speed
+the game sets meanwhile are set aside. Two other animation states lower the speed each frame, and one holds it at 0.
 
 ## How it works
 
@@ -661,9 +659,21 @@ mode; the body's `+0x70`, `+0x90`, `+0xC8` and `+0x110`; the render record's `+0
   state `0x0D` forces the speed to 0. If the class gate passes and an actor still will not move, look at its animation state.
 - Which integration path runs is not a caller choice: the driver always passes the controller's
   body, so the plain addition runs only when that pointer is null.
-- Actor byte `+0x08` bit `0x4` changes the reported displacement, not the movement.
-- The flat path can be switched off mid-session by the actor-list rewrite; a creature's flat flag
-  alone does not guarantee flat motion.
+- Actor byte `+0x08` bit `0x4` leaves the step itself alone. It changes the reported displacement, and it makes the
+  steering measure its remaining and start distances in three dimensions¹, which moves the ramp and the arrival.
+- The flat path can be switched off mid-session: `0x003B7E20`, the body of the verb `setpossummonspace`, clears
+  `0x02B40534`², as do `0x003B72F0`, `0x003B6F30` and `0x003B7080`, and `0x003B7E10` with 0 clears `0x02B40530`; a
+  creature's flat flag alone does not guarantee flat motion.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002E475E`-`0x002E4778`, `0x002E4802`-`0x002E481C` |
+| ² | `0x003B7E4C` |
+
+</details>
 
 ## Related
 

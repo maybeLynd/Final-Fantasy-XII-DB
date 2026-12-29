@@ -6,12 +6,11 @@
 
 ## What the player sees
 
-A monster chasing you around a pillar, a party member catching up through a doorway, an enemy
-giving up on a target it cannot reach: all of it runs on a flat mesh of regions the area carries,
-joined by portals. A unit searches for a route once, keeps it while it still leads to the goal,
-remembers the last two goals it could not reach so it does not search for them again, and walks
-from portal to portal, aiming each waypoint afresh as it goes and cutting corners it no longer
-needs.
+A monster chasing you around a pillar, a party member catching up through a doorway, an enemy giving up on a target it
+cannot reach: all of it runs on a flat mesh of regions the area carries, joined by portals. A unit searches for a
+route once, keeps it while it still leads to the goal, remembers the last two pairs of start and goal region without a
+route so it does not search for them again, and walks from portal to portal, aiming each waypoint afresh as it goes
+and cutting corners it no longer needs.
 
 Some portals are doors a zone script opens and closes, per kind of mover, so a gate can be closed
 to monsters and open to the party. Height plays no part in any of it: the mesh is flat, and a
@@ -289,7 +288,7 @@ run from four combat sites¹:
 | 2 | it clears unit flag bit `0x40000` and searches, `0x00383620(unit + 0xD0, unit + 0x100, unit + 0x200, class, r)`, from the start point at `+0xD0` to the goal at `+0x100` into the path record at `+0x200`, with the class byte `+0x1F4` and `r = 1.414 * 0x0030A130(unit)`: the larger of the actor's two collision radii times the `f32` at `0x00D10818`, `0x3FB4FDF4` = 1.4140000343, a decimal literal 0.015 percent below root two; | `0x00265090` |
 | 3 | a non-zero search result passes the unit's stats record pointer `+0x698` to the empty function `0x0016D6A0`, which only returns, and returns false; | `0x00325C2B`-`0x00325C3C` |
 | 4 | otherwise `0x00383670(unit + 0xE0, unit + 0x100, unit + 0xF0, unit + 0x200, r)` reads the mover position from `+0xE0` and writes the next waypoint to `+0xF0`; the step flag word `+0x1F0` takes bit `0x1` and bit `0x2` from the order record's (`[+0x708]`) word `+4` (`0x200`, `0x100`), bit `0x8` from unit flag bit `0x800000`, and bit `0x10` when the action id `+0x714` is below `0x21F` and not `0x96`; |   |
-| 5 | the solver `0x00336CE0(block, block)` runs; bit `0x400` of the flag word zeroes `+0x158` and runs `0x00313500`; bit `0x80` zeroes `+0x158`, clears itself and publishes the facing (`0x003003F0(unit, unit + 0x140, [unit + 0x160], 0, 0)`); the step then returns true. In step 4 a null order record `+0x708` leaves bits `0x1` and `0x2` clear. | `0x00325D61`-`0x00325D72`<br>`0x00325C7C`, `0x00325CA3` |
+| 5 | the solver `0x00336CE0(block, block)` runs; bit `0x400` of the flag word zeroes `+0x158` and runs `0x00313500`; bit `0x80` zeroes `+0x158`, clears itself and places the unit at the point `+0x140` with the facing `+0x160` (`0x003003F0(unit, unit + 0x140, [unit + 0x160], 0, 0)`); the step then returns true. In step 4 a null order record `+0x708` leaves bits `0x1` and `0x2` clear. | `0x00325D61`-`0x00325D72`<br>`0x00325C7C`, `0x00325CA3` |
 
 `0x00313500(unit)` calls `0x003299B0(unit, 0x2002, 0)` and `0x002EACD0(unit dword +0x08, 1, unit + 0x08, 0x83)`, then ORs
 `0x40` into the unit's dword `+0x04`, `0x2000100` into its dword `+0x00` and `0x1000000` into its qword `+0x00`¹.
@@ -961,15 +960,25 @@ obstacle grid's records, occupancy bytes, mask scratch, count and actor list.
 - The route cache is keyed on regions alone; it stays valid only because every override change
   wipes every unit's cache. A reimplementation that changes the mask or the overrides by another
   route must wipe them too.
-- The clearance factor is the decimal 1.414, not root two, and it is applied by the caller; the
-  difference decides waypoints on portals within a fraction of a centimetre of twice the radius.
+- The clearance factor is the decimal 1.414, not root two, and it is applied by the caller; the difference moves a
+  point held off a portal's end by about 0.0002 of the radius¹.
 - Costs are integers of `trunc(100 * distance)`; a port in floating point breaks ties differently.
-- A gated portal defers to the script's override when one exists and to its authored mask
-  otherwise; kind 4 has no bit and its verb calls do nothing.
+- A gated portal defers to the script's override when one exists and to its authored mask otherwise; kind 4 has no bit
+  and its verb calls do nothing, and every gated portal is closed to it².
 - The region lookup admits the rectangle's upper edges and does not bound the cell index; keep
   computed columns and rows inside their counts and cell sizes non-zero.
 - Shaped obstacles (ids 128 and up) are visible to the segment query and invisible to the actor
   query; actors the other way round.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003842E0` |
+| ² | `0x0026E317`, `0x003838DD`-`0x003838E6` |
+
+</details>
 
 ## Related
 

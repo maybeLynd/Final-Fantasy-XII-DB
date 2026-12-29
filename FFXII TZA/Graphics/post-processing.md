@@ -167,10 +167,10 @@ the entry's name pointer `+0x08` less its bit `0x1`, and the first match is the 
 
 </details>
 
-A pass then copies its value
-into the constant block with `memcpy`¹ only when the descriptor's offset (`u16 +0x10`)
-plus its size (`u16 +0x12` masked to 13 bits) fits the block's first dword and the offset is at
-least 4 (`0x001929A7` to `0x001929E1`). A constant the shader does not declare is skipped silently.
+A pass then copies its value into the constant block with `memcpy`¹ only when the descriptor's offset
+(`u16 +0x10`) plus its size (`u16 +0x12` masked to 13 bits) fits the block's first dword and the offset is at least 4
+(`0x001929A7` to `0x001929E1`). Most passes skip a constant the shader does not declare; `0x00191560`, `0x0018FE00` and
+`0x00190260` return without drawing when one of the names they test is missing².
 
 <details>
 <summary>Where in the code</summary>
@@ -178,6 +178,7 @@ least 4 (`0x001929A7` to `0x001929E1`). A constant the shader does not declare i
 | | Code |
 |---|---|
 | ¹ | `0x00861EBA` |
+| ² | `0x001916A1`-`0x001916D4`, `0x0018FED2`-`0x0018FEDE`, `0x0019035A`-`0x00190371` |
 
 </details>
 
@@ -1313,7 +1314,20 @@ device context).
 - HBAO angle biases are authored in degrees, SAO biases in units the pass divides by 600.
 - Turning on a PPFX feature from the table above needs a different initialise flag word at
   `0x006CBE02`; the setters refuse otherwise.
-- A shader that drops a constant name keeps working: the pass skips the missing constant.
+- A shader that drops a constant name keeps working in most passes: the pass skips the missing constant. The
+  depth-of-field¹, single-step² and font-border³ passes need their names: without
+  `ColorBuffer`, for example, they draw nothing.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00191560` |
+| ² | `0x0018FE00` |
+| ³ | `0x00190260` |
+
+</details>
 
 ## Related
 

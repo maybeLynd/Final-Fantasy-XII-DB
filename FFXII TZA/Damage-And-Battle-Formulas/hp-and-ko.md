@@ -10,8 +10,9 @@ Every damage and healing number in battle goes through one rule set:
 
 - **No overheal.** HP cannot rise above the maximum, or twice the maximum under Bubble.
 - **Disease** stops healing: HP can fall, but cannot rise above its current value.
-- **A KO, Stone or X-Zone target takes no more damage.**
-- **A heal on a character at 0 HP revives them.** Healing a living character only changes the number.
+- **A KO, Stone or X-Zone target takes no more damage**, except in towns.
+- **A heal that reaches a character at 0 HP revives them.** Cure, a Potion or an Elixir does nothing to a KO'd
+  character; Raise, Arise, Phoenix Down and Revive work on one. Healing a living character only changes the number.
 - **Reaching the bottom KOs the target**: the attacker is recorded as the killer, an enemy's death
   counts towards its group, and "... has fallen." appears when the one who fell is a party member, an
   Esper or an allied unit.
@@ -305,7 +306,7 @@ A delta of 0 or less that leaves HP at or below the floor runs, in order:
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | the "... has fallen." message: `0x00469BB0(source, target)` posts battle message `0x10` through `0x0046AB10` when `0x002F8E90(target) & 7` is non-zero, unless flag bit `0x2`;<br>• The test is inside `0x00469BB0`, through `0x002FA390(target)`, which answers 1 when `0x002F8E90` has any of its low three bits set.<br>• The message carries a zeroed `0x30`-byte block whose second qword is the target. | `0x0030079C`-`0x003007A8`, `0x00469BDC`-`0x00469BF2`<br>`0x002FA394`-`0x002FA3A0`<br>`0x00469BB6`-`0x00469BD7` |
-| 2 | KO is set: `0x0030E360(target, source, status 0, -1, -1, flags, mode 3)`; | `0x003007AD`-`0x003007CF` |
+| 2 | KO is set, unless the immunity word `+0x38` of the target's stats record holds it: `0x0030E360(target, source, status 0, -1, -1, flags, mode 3)`; | `0x0030E531`<br>`0x003007AD`-`0x003007CF` |
 | 3 | with a target unit and a source, the killer: target unit `+0x30` = source unit `+0x08`; | `0x003007DD`-`0x003007E5` |
 | 4 | for a unit built from the enemy table (byte `+0x05` of the stats record at unit `+0x698` is 1), the spawn record's death count `+0x08` (`u16`) goes up by one and `+0x0C` takes the time in seconds, `0x0032A150() / (int)([0x01DFE0B8] × 30.0)` as an unsigned divide, with the frame base `0x01DFE0B8` 1 as shipped (`0x00300805`-`0x00300829`, [Action phases](../Battle-Actions/action-phases.md)); |   |
 | 5 | `0x00306F00(targetUnit)` records the death in the group ledger and ends the function when it completes the group ([Boss fights](../Battle-Actions/boss-fights.md); `0x0030082F`-`0x00300836`); |   |
@@ -397,8 +398,20 @@ and 41,046; `dgl_n01` 222,462; `dor_b01` 18,247; `dst_a01` 67; `lus_c01` 98,482,
 ## Modding notes
 
 - The cap rule is in `0x00300530` and repeated in `0x0030F340`; a change to one must be made in both.
-- A boss that should survive at a set HP is a `btlAtelSetHpLowLimit` call in its script, not a flag.
+- A `btlAtelSetHpLowLimit` call in a boss's script sets the HP it cannot fall below, and the KO sequence runs when it
+  reaches that HP¹. It does not keep the boss alive. KO in the immunity word `+0x38` of its
+  stats record is what refuses the KO status².
 - Writing HP directly at stats `+0x48` skips the KO sequence, the killer and the group ledger.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00300784`-`0x003007CF` |
+| ² | `0x0030E531` |
+
+</details>
 
 ## Related
 

@@ -6,25 +6,25 @@
 
 ## What the player sees
 
-Some areas are always clear, some are always raining, and some change: the Ozmone Plain between sunshine,
-a sky with no drawn weather and heavy rain with strong wind, the Paramina Rift between sunshine and
-snowstorm. The Giza Plains' Dry and Rains are
-not weather: they are two separate sets of maps, and the exit you take into the plains picks the set
-from the story and the play clock (see [the Giza Plains seasons](#the-giza-plains-seasons)).
+Some areas are always clear, two Trial Mode stages always have a storm (a sandstorm in Stage 19, rain with lightning
+in Stage 30), and some change: the Ozmone Plain between sunshine, a sky with no drawn weather and heavy rain with
+strong wind, the Paramina Rift between sunshine and snowstorm. The Giza Plains' Dry and Rains are not weather: they
+are two separate sets of maps, and the exit you take into the plains picks the set from the story and the play clock
+(see [the Giza Plains seasons](#the-giza-plains-seasons)).
 
 The weather is decided each time you arrive on a map, before you can move, and it never changes while you
 stay there; some cutscenes and one boss ending change the map wind, which sways hair, cloth and hanging
 gear, for the rest of the visit. The sky stays as the weather slot drew it.
 
-Arriving on another map decides again, but not always by chance: 430 maps always use their first
-weather, maps whose script picks the weather choose again only when you arrive from certain maps and
-otherwise keep the weather you came with, and the other maps roll starting from the weather you came
-with. The game remembers one weather, the last map's; it is kept in the save, and loading a save
-normally decides again starting from it.
+Arriving on another map decides again, but not always by chance: 390 maps always use their first weather and 152
+others always their second or third. The scripts of 122 maps can pick the weather themselves, by the story, by the map
+or the weather you came from, or by a draw, and that pick stands. The other maps roll starting from the weather you
+came with, and some of them always keep it. The game remembers one weather, the last map's; it is kept in the save,
+and loading a save normally decides again starting from it.
 
-The weather is more than the sky. Strong wind, rain, snow and sand each change the damage of some
-elements, which is why Fire is weaker in the rain and Wind is stronger in a storm, and the map itself
-changes with the weather: puddles, snow cover and dust appear or vanish, the light and fog change, and
+The weather is more than the sky. Strong wind, rain, snow and sand each change the damage of some elements, which is
+why Fire is weaker in the rain and Wind is stronger in a storm, and the map itself changes with the weather: rain,
+snow and blown sand appear or vanish, some areas draw other shadows, plants or sea, the light and fog change, and
 some map models exist in only one weather.
 
 ## How it works
@@ -967,10 +967,11 @@ in-image routes to `0x0026D910` are the boot setup, the field runtime pass and t
 
 ## Modding notes
 
-- The three slots of an area are authored twice: the probabilities in the zone script's
-  `weatherProbability` option, and the look in `map_ref.bin` (lane per slot) and
-  `gramap_weatherinfo.bin` (9 bits per selector and slot). Changing one without the other gives a
-  weather that never rolls or a roll that never shows.
+- The three slots of an area are authored in several places: the probabilities in the zone script's
+  `weatherProbability` option, the combat class and the terrain flag (footstep sounds) in `map_ref.bin` (lane per
+  slot), the wind in `gramap_weatherinfo.bin` (9 bits per selector and slot), and the look in the slot bits of the
+  map's instances, environment records and effect rows.
+- Each changes alone, so a slot that is to become another weather needs all but the probabilities changed.
 - A probability of 0 does not force a change; it makes the slot ineligible when coming from another
   slot and sends the roll to the alternates when it is current. `{0, 0, 0}` stops the roll. A slot the setup
   script sets stays even at 0, because the roll after it is dropped.
@@ -978,8 +979,9 @@ in-image routes to `0x0026D910` are the boot setup, the field runtime pass and t
   `setweatherslot(9)` slot 3.
 - The strong-wind combat class is any wind preset of 4 or more; editing a preset across that line
   changes damage, not only the sway of hair, cloth and hanging gear.
-- The combat class comes from the requested slot and the sky from the committed one, so a lane edit
-  that changes only one of them shows up as mismatched combat and sky after a forced weather.
+- The combat class `0x02099DA8` comes from the committed slot, like the sky, and only the wind class `0x02099DAC` comes
+  from the requested slot¹. When the restore flag drops the request², the wind
+  class is that of the requested slot, while the sky and the combat class stay with the committed one.
 - `0x02099DB0` (lane byte `+2`) has no reader and is 0 in every shipped lane.
 - A sky piece is a YM00 instance with flag `0x10000000` whose scene holds the mesh instance `nodename<N>`. It
   shows only in the weather slots whose bits it carries (`0x1000000`, `0x2000000`, `0x4000000`), and
@@ -988,8 +990,8 @@ in-image routes to `0x0026D910` are the boot setup, the field runtime pass and t
 - `test_area_ref.bin` restates `map_ref.bin`'s areas: value n is area n's first field. Its block is kept at
   `0x02099D98`, which no instruction reads by its address; keep its values matching `map_ref.bin` when fields are
   added or moved between areas.
-- `map_ref.bin`'s readers take the field number as the row¹ and the row's block word as the
-  block² without a bound. The shipped rows cover fields 0 to 1,314, past the highest field number 1,311
+- `map_ref.bin`'s readers take the field number as the row³ and the row's block word as the
+  block⁴ without a bound. The shipped rows cover fields 0 to 1,314, past the highest field number 1,311
   ([Zone asset list](zone-asset-list.md)), and every row's block is below the 93 blocks, so a replacement that drops
   rows or blocks makes those reads land past its tables.
 
@@ -998,8 +1000,10 @@ in-image routes to `0x0026D910` are the boot setup, the field runtime pass and t
 
 | | Code |
 |---|---|
-| ¹ | `0x00264F26`, `0x0026D987` |
-| ² | `0x0026D9ED` |
+| ¹ | `0x0026DA2C`-`0x0026DA31` |
+| ² | `0x0026D951` |
+| ³ | `0x00264F26`, `0x0026D987` |
+| ⁴ | `0x0026D9ED` |
 
 </details>
 

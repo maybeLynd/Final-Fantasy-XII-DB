@@ -28,7 +28,7 @@ the set loaded ([Script motion slots](resource-ownership-and-disposal.md#script-
 | Step | What happens | Where in the code |
 |---|---|---|
 | 7 | **Disposal.** `0x0041E490` detaches the source in a fixed order: the render records that point at it are cleared, the entry's effect ticket is cancelled with its contexts and instances, and the bank entry is reset and removed ([resource ownership and disposal](resource-ownership-and-disposal.md#disposal-order)). |   |
-| 8 | **Free.** The block's owner frees it; a block whose header lacks the magic ends the game with a dump ([resource arena and relocation](resource-arena-and-relocation.md#blocks)). | `0x00369860` |
+| 8 | **Free.** The block's owner frees it; a block whose header lacks the magic ends the game ([resource arena and relocation](resource-arena-and-relocation.md#blocks)). | `0x00369860` |
 
 ## Across transitions
 

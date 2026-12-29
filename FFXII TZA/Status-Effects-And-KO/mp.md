@@ -11,7 +11,8 @@
 - **Being hit** gives MP to a character with the Martyr license (augment 21), more for a bigger hit.
 - **Hitting** a foe gives MP with Inquisitor (augment 86) or Warmage (augment 20), each only for actions whose
   row carries that augment's mark.
-- **Defeating** a foe gives a quarter of its level in MP with Headsman (augment 23).
+- **Defeating** a foe with a hit that takes HP gives a quarter of its level in MP, at least 1, with Headsman (augment
+  23).
 - In the areas whose `navimapdata.bin` record sets MP regime 2 or 3 (among them Terminus No. 7, the Nabreus
   Deadlands, the Great Crystal, the Necrohol of Nabudis, the Pharos, the Lhusu Mines' Site 7, the Stilshrine of
   Miriam and Giruvegan; [Area flags](../World-Areas-And-Travel/area-flags-navimapdata.md)),
@@ -465,7 +466,8 @@ Augment rows 91, 92 and 93 each carry 10 in word `+4`, so the three together cut
 
 - Both ladders are data in section 3; the code reads exactly 20 damage rows and 5 walking rows, whatever the
   table's count says.
-- An action gives MP on a hit only through the two `+0x2C` bits; setting them on an action row makes it count.
+- An action row gives the attacker MP for damage only with `+0x2C` bit `0x8` and Inquisitor, or bit `0x10` and
+  Warmage. Headsman's MP for a kill needs neither bit.
 - The cost cuts come from augment rows 91-93's word `+4`, so the percentage is data.
 
 ## Related

@@ -6,17 +6,16 @@
 
 ## What the player sees
 
-Two launches of the game roll the same numbers until a save is loaded; loading a save reseeds the
-generator from the system clock, so from then on the two launches roll differently. A player who
-sets the frame limit to 60 sees every authored duration keep its wall-clock length. Whether Circle
-or Cross confirms is set at start into two masks every menu reads, and set again when the Config
-screen's confirm button option changes. The game's whole working memory, a quarter of a gigabyte
-in eleven blocks, is claimed before the first screen appears.
+Two launches of the game roll the same numbers until a save is loaded; loading a save reseeds the generator from the
+system clock, so from then on the two launches roll differently. A player who sets the frame limit to 60 sees most
+authored durations keep their wall-clock length. Whether Circle or Cross confirms is set at start into two masks every
+menu reads, and set again when the Config screen's confirm button option changes. A quarter of a gigabyte of working
+memory, in eleven blocks, is claimed before the first screen appears.
 
-Some of these values change later in the same launch: the Config screen rewrites the two button
-masks, the ticks-per-frame constant is rewritten when an area unloads and by the script command
-`mainloopallsyncv`, the 4 MiB block of arena 11 is freed and taken again at a new size, and arenas
-13 and 14 are freed and registered again each time an area's managers are bound.
+Some of these values change later in the same launch: the Config screen rewrites the two button masks, the
+ticks-per-frame constant is rewritten when an area unloads and by the script command `mainloopallsyncv`, the 4 MiB
+block of arena 11 is freed and taken again at a new size, and arenas 13 and 14 are freed each time an area's managers
+are bound; 14 is registered again unless the area is a town, and 13 unless the area is on the event memory list.
 
 ## How it works
 
@@ -780,18 +779,23 @@ The countdown slots, field by field:
 
 ## Modding notes
 
-- Determinism from boot holds for the Mersenne Twister only; the loot generator is a separate
-  counter-seeded LCG ([which roll uses which generator](../Random-Numbers/which-roll-uses-which-generator.md)),
-  and a save load reseeds the Twister from the clock.
+- From boot both generators start the same on every launch: the Mersenne Twister from its fixed seed, and the loot
+  generator, a separate LCG, from a counter of area entries that starts at 0 ([which roll uses which
+  generator](../Random-Numbers/which-roll-uses-which-generator.md)), and a save load reseeds the Twister from
+  the clock.
 - A port must reproduce the 4537 seed and the exact reload formula to match the shipped stream.
-- The time base is a published triple that over a hundred readers divide or multiply by; changing
-  FrameLimit at run time without rewriting all four cells leaves the engine inconsistent.
-- The masks are read as masks against the pad word; swapping them is the whole of the confirm
-  button setting.
+- The time base is a published triple that over a hundred readers divide or multiply by; changing FrameLimit at run
+  time without rewriting all four cells leaves the engine inconsistent.
+- The values computed from them once have to be computed again too: `0x022C3180`¹, `0x02EC0F90`²,
+  `0x02EC0F80` and `0x02EC0F84`³, `0x0209E610` to `0x0209E614`⁴ and `0x02064ACC`. The curve tables have
+  to match as well: `0x0033F020` stretches them for 60 fps and doubles them again at every call.
+- The masks are read as masks against the pad word; swapping them is only part of the confirm button setting. The
+  setter `0x0017E6E0` also swaps a pair of words in three key maps⁵, and other functions read the setting
+  `0x01FD4A64` itself, for example `0x002E1290` and `0x002A28E0`.
 - Arenas 2 to 9 keep their boot blocks. Arena 11 is re-sized by `0x0037B3D0`. The manager bind `0x0026C8C0` frees arenas
   13 and 14 when it binds slot 0, and registers them again from arena 5 blocks of `0x100000` and `0x19000` bytes:
-  arena 13 by `0x0025A990` only when `0x00377440` does not find the field in the event memory list¹, arena 14
-  by `0x0025AA30` only when `0x00377480` answers 0, the field not being a town².
+  arena 13 by `0x0025A990` only when `0x00377440` does not find the field in the event memory list⁶, arena 14
+  by `0x0025AA30` only when `0x00377480` answers 0, the field not being a town⁷.
 - Arena 12 is registered by the script command `setexpandvoicememory` (`0x0395`, `0x003E9AA0`, `0x003E9AEF`).
 
 <details>
@@ -799,8 +803,13 @@ The countdown slots, field by field:
 
 | | Code |
 |---|---|
-| ¹ | `0x0026CA29` |
-| ² | `0x0026CA39` |
+| ¹ | `0x0032AE70` |
+| ² | `0x003333D0` |
+| ³ | `0x00337A00` |
+| ⁴ | `0x002BDA90` |
+| ⁵ | `0x00198960` |
+| ⁶ | `0x0026CA29` |
+| ⁷ | `0x0026CA39` |
 
 </details>
 

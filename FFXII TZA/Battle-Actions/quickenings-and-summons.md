@@ -472,9 +472,20 @@ The chain's choices and the script's Quickening scene keep three more words:
 ## Modding notes
 
 - The scene flag is bit `0x40000000` of an action row's word `+0x0C`; clearing it makes the action run as an
-  ordinary one (no scene, no wait, no pause).
+  ordinary one, without scene, wait or pause¹. `0x00306760` then never runs², so a
+  summon, Dismiss, Mount or Dismount loses its effect and an Esper attack the results `0x0030EC00` works out for it.
 - The kind is chosen by action id in `0x00306BD0`, not by data, so a new action id only gets the summon,
   Esper-attack or Quickening behaviour inside those id ranges.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00304F54` |
+| ² | `0x00304F3D`-`0x00304F4D` |
+
+</details>
 
 ## Related
 

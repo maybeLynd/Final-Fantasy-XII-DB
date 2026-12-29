@@ -6,7 +6,7 @@
 
 ## What the player sees
 
-- Each area has its own music, and areas next to each other often share a track.
+- Most areas have music, and areas next to each other often share a track.
 - Some areas change their music as the story moves on, or fall silent for a stretch of it.
 - Boss music keeps playing while riding a chocobo or with a summon out; other tracks give way to the chocobo or
   summon music.

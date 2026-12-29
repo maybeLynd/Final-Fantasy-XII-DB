@@ -24,9 +24,10 @@ augment adds the number in its row of the augment table.
 
 No stat goes below 0, and max HP never goes below 1.
 
-On the Equip screen, highlighting a piece that would take another piece off, or that cannot be used with what is
-worn, replaces the help line with a warning such as "Equipping a two-handed weapon will remove your shield." (the
-full list is under [The equipment comparison's warnings](#the-equipment-comparisons-warnings)).
+On the Equip screen, highlighting a piece that the license test accepts and that would take another piece off, or that
+cannot be used with what is worn, replaces the help line with a warning such as "Equipping a two-handed weapon will
+remove your shield." (the full list is under [The equipment comparison's
+warnings](#the-equipment-comparisons-warnings)).
 
 ## How it works
 
@@ -439,11 +440,22 @@ and calls `0x00307D10`¹.
 
 - The caps are immediates in `0x002FEF30`: `0x270F`, `0x3B9ACA00`, `0x7FFF`, `0x3E7`, `0x63`, `0xFF` and
   `0x64`.
-- An item's flat bonuses are its attribute record; several items can share one record.
+- An item's bonuses to HP, MP, Strength, Magick Power, Vitality and Speed are in its attribute record, and several
+  items can share one record. Its Attack Power, Defense, Magick Resist and evades are bytes of its own equipment row
+ ¹.
 - The three augment lists are bytes in the executable at `0x00D10290`, `0x00D102A0` and `0x00D102B0`; the bonus
   sizes are data in the augment table.
 - An enemy's stats grow with the difference between its level and its reference level; the same
   difference sets its reward ([Kill rewards](../Rewards-EXP-Gil-And-Loot/kill-rewards.md)).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002FF3F0`-`0x002FF4A4` |
+
+</details>
 
 ## Related
 

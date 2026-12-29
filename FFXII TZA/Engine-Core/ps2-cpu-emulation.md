@@ -6,11 +6,10 @@
 
 ## What the player sees
 
-Nothing directly. Every particle that is placed, every bone that is multiplied through a matrix,
-every vertex that is projected for the old PlayStation 2 style effects, and the search for the
-sound source nearest the listener all pass through this code. On the PlayStation 2 that work was
-hand-written assembly for the console's vector unit and its 128-bit integer instructions. The
-remaster did not rewrite those routines.
+Nothing directly. Part of the arithmetic behind the picture passes through this code: moving points through a matrix,
+projecting the vertices of the old PlayStation 2 style effects and packing colours into bytes. So does the search for
+the sound source nearest the listener. On the PlayStation 2 that work was hand-written assembly for the console's
+vector unit and its 128-bit integer instructions. The remaster did not rewrite those routines.
 
 It translated them instruction by instruction into x64, and the registers the instructions named
 became ordinary globals. The game boots with the log line

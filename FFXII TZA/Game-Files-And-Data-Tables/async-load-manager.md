@@ -6,15 +6,15 @@
 
 ## What the player sees
 
-The game keeps drawing while it loads. Remastered models, maps, textures, fonts and the text lists that
-name them, and the PS2-era files the game logic asks for, are mostly read on a separate loading thread, and
-the code that asked is told on a later run of the completion pump that the data is there. When a summon, a
-monster or an NPC model is read, the game also reads that model's character effect file and hands both over as one
-block.
+The game keeps drawing while it loads. Remastered models, maps, textures, fonts and the text lists that name them, and
+the PS2-era files the game logic asks for, are mostly read on a separate loading thread, and the code that asked is
+told later that the data is there: by a run of the completion pump, or by the read queue for a PS2-era file. For 144
+models, most of them summons, monsters and NPCs, the game also reads the model's character effect file and hands both
+over as one block.
 
-A request filed with `now` set runs at once on the calling thread instead, and a record with byte `+0x18`
-set calls back on the thread that ran it, not from the completion pump: a PS2-era file the RAM cache already holds
-is read that way, and its callback has run when the read returns¹.
+A request filed with `now` set runs at once on the calling thread instead, and a record with byte `+0x18` set calls
+back on the thread that ran it, not from the completion pump: a PS2-era file the RAM cache already holds is read that
+way only while the loader is idle with an empty queue, and its callback has run when the read returns¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -585,7 +585,8 @@ its pointer `0x01F82CC0` for PS2 file reads.
 - The appendix is fixed in the executable: a model listed there always gets its effect file appended,
   so its size table entry must cover the model, the effect and 4 bytes. A model not listed gets
   nothing appended.
-- Replacing an appended `.efx` changes the total; update that model's size in every `.fst`.
+- Replacing an appended `.efx` changes the total; update the size of every model that takes it in every `.fst`:
+  `h0024.efx` serves seven models, and thirteen other files serve two each.
 - A callback on a queued request with byte `+0x18` clear runs at the first run of `0x001A1310` after the completion is
   queued, not when the file arrives. One frame can hold two such runs.
 

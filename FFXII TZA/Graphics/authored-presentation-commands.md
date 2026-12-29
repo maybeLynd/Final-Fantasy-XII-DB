@@ -12,10 +12,11 @@ between hand and sheath, a sway or a rotator speeding up, and the character's sh
 turning, stretching and fading over a number of frames. These commands are all run by the code on
 this page.
 
-Each command in the motion data carries a number; the game looks it up in a table and runs the handler that the
-character render system or the actor code put there at start-up. The four shadow commands store a target and a number
-of frames, a step once per character update moves the shadow toward it, and the shadow drawing reads the result every
-frame.
+Each command in the motion data carries a number; the game looks it up in a table. Some numbers run a fixed function,
+others a handler that the character render system or the actor code put in place at start-up, and the rest do nothing.
+The four shadow commands store a number of frames and the step that reaches the target in that many frames, or set the
+value at once when the number is 0. The step is added once per character update, and the shadow drawing reads the
+result every frame.
 
 ## How it works
 

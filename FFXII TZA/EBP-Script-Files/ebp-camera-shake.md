@@ -6,11 +6,13 @@
 
 ## What the player sees
 
-When a summon lands, a blade rings off stone or the ground shudders in a cutscene, the camera
-jolts and trembles for a set time and then settles. Each tremble is an authored shake in the
-scene's section 11, with working names such as `シェイク01`, `振動02` and `手ブレ01`; section 10 is
-the list of rows the script's shake verbs pick from. The motion is random within authored limits,
-so the same shake never moves the view twice in exactly the same way.
+When a summon lands, a blade rings off stone or the ground shudders in a cutscene, the camera jolts and trembles for a
+set time and then settles. Each tremble that the scene's script starts, as opposed to one an effect makes, is an
+authored shake in the scene's section 11, with working names such as `シェイク01`, `振動02` and `手ブレ01`;
+section 10 is the list of rows the script's shake verbs pick from.
+
+Of the 299 shakes, 187 have a random part within authored limits, so they do not move the view twice in exactly the
+same way; 111 have none and follow the same motion each time, and one does not move the view.
 
 ## Where it comes from
 

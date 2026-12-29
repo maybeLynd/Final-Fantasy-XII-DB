@@ -6,10 +6,11 @@
 
 ## What the player sees
 
-When a unit takes damage, is healed or loses MP, a number pops up over it, each digit bouncing up one after the
-other before the number fades. Some results show a small picture instead, and a status taking hold shows its name.
-Several popups on the same unit at once are spread apart. Popups far from the camera are drawn smaller and vanish
-beyond a set distance.
+When a unit takes damage, is healed, or gains or loses MP, a number pops up over it, each digit bouncing up one after
+the other before the number fades. Some results show a small picture instead, and most statuses show their name when
+they take hold; KO, Invisible, HP Critical and X-Zone do not. All of these appear only over units near the party
+leader. Several popups on the same unit at once are spread apart. Popups far from the camera are drawn smaller and
+vanish beyond a set distance.
 
 The battle's HP and MP code posts each number popup, drawn as digit pictures from the `battle_4_c` atlas; the result
 reactions post picture popups from `battle_4_p`, and a status taking hold posts a popup that writes the status's name.

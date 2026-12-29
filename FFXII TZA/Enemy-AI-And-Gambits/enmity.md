@@ -20,8 +20,9 @@ Every enemy remembers how much each party member has bothered it.
 - **Enemies act on it.** Enemy AI orders can pick the party member the enemy hates most.
 
 How much an action changes enmity is set in that action's own definition row: one number for the target, one spread to
-other enemies already holding a grudge, and one taken off the target's enmity toward the rest of the party. Among actions, only party members' create enmity; an enemy's own orders `0x4163` and `0x4164` raise its enmity toward
-the active party too. Only enemies hold it.
+other enemies already holding a grudge, and one taken off the target's enmity toward the rest of the party. Among
+actions, only party members' create enmity; an enemy's own order `0x4163` sets its enmity toward the active party to
+1, and `0x4164` adds to it, both with 10 more for a first grudge. Only enemies hold it.
 
 ## How it works
 
@@ -335,8 +336,9 @@ enemy is null or has no table², and when the list is empty³. The relation test
 - An action's enmity is the three bytes `+0x1D`, `+0x1F` and `+0x20` of its row; an action with all three
   at 0 leaves the table alone.
 - The decay step and interval are `-10`¹ and the 30.0 at `0x008F8D80`, shared with other code.
-- Of actions, only a party record's generate enmity; an enemy's orders `0x4163` and `0x4164` raise its own table, and
-  only enemy-table units hold one.
+- Of actions, only a party record's generate enmity; an enemy's own orders change its table too, `0x4163` setting the
+  active party's entries to 1 (an entry at 0 to 11 while none is above 1) and `0x4164` adding its parameter to them,
+  and only enemy-table units hold one.
 
 <details>
 <summary>Where in the code</summary>

@@ -6,16 +6,17 @@
 
 ## What the player sees
 
-A unit closing on its target slows into place rather than halting, and creeps the last fraction
-rather than snapping onto it. Big reversals swing round fast and then visibly ease as the unit
-lines up; small course corrections produce no turn at all, so units in battle drift and strafe
-rather than aim exactly where they walk. Two units never settle on the same spot: each keeps a
-spacing from the other and tests its next step against every moving body before taking it.
+A unit closing on its target slows into place rather than halting, and creeps the last fraction rather than snapping
+onto it. A walking unit turns at a limited rate, small corrections included, and mostly eases as it lines up. A unit
+holding its place at its target, or backing off from it, starts to turn only when it is more than 45 degrees off, and
+then turns until it is lined up. Two units never settle on the same spot: each keeps a spacing from the other and
+tests its next step against the other bodies near its path, its target left out, before taking it.
 
-A unit whose way is blocked tries a sidestep, and which side it picks is not reproducible: the
-choice comes from the C runtime's random generator, shared with everything else in the process.
-A unit that makes no progress for about a second is treated as stuck and looks for a point along
-its own route it can still reach.
+A unit in position at its target now and then sidesteps around it, more often when other bodies stand between the two,
+and neither the moment nor the side is reproducible: the choice comes from the C runtime's random generator, shared
+with everything else in the process. A unit that follows its leader in a battle and gets no nearer for 60 updates
+while the leader stands still is treated as stuck. When it is also off screen and at least 20 units from its goal, it
+is put on the first free point 1 to 20 units ahead on its route.
 
 The order a unit is carrying out sets its goal. Depending on the order, the goal is a randomly drawn walkable point,
 the position kept in its spawn record, the party leader, its current target, or a unit the order names; some orders
@@ -2560,7 +2561,9 @@ passes their addresses to; no image-base-relative reference or disp32 displaceme
 - Avoidance and detours use the CRT generator.
 - The stack arguments of the forward clearance and obstruction probes are at the callee's
   `+0x28`/`+0x30`; every non-zero result is a literal 1 or 2, never a probe's own value.
-- The mode byte is re-read inside the probes; a port that caches it once is not equivalent.
+- The probes read the mover class `+0x174` at each test, but only the unit's activation `0x00239E10` writes it, so one
+  read per step gives the same result. The steering mode is different: `0x00339F00` reads it again after each mode body,
+  so a port must not keep one copy for the step.
 
 ## Related
 

@@ -2,7 +2,7 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| Animation sounds: footsteps, swings and voices authored into animations, the twelve sound types, which variation plays and where it is heard from | system | Sound and music | Sound effects and voices | How an animation makes a sound: the three animation commands and the character's sound emitter, the twelve sound types with what each is authored for, the picker that chooses a variation and its silences from the presentation random stream, the body point each type is heard from, how the sample is found in the character's sound set with the ground type for footsteps, and the play routine's modes and gates. | 0x00520C50, 0x00520D00, 0x0046CC70, 0x0046C250, 0x0046C6E0, 0x0046C8F0, 0x002E9D90, 0x003A6E60 |
+| Animation sounds: footsteps, swings and voices authored into animations, the twelve sound types, which variation plays and where it is heard from | system | Sound and music | Sound effects and voices | How an animation makes a sound: the three animation commands and the character's sound emitter, the twelve sound types with what each is authored for, the picker that chooses a variation and its silences from the presentation random stream, the body point each type is heard from, how the sample is found in the sound set of the character or the weapon or in a battle-voice bank, with the ground type for footsteps, and the play routine's modes and gates. | 0x00520C50, 0x00520D00, 0x0046CC70, 0x0046C250, 0x0046C6E0, 0x0046C8F0, 0x002E9D90, 0x003A6E60 |
 
 ## What the player sees
 
@@ -12,8 +12,9 @@
 - An animation that is cut short never plays its later sounds.
 
 The animation files carry the sound commands, each naming a sound type. When one fires, the character's sound emitter
-picks a variation, finds the sample in the character's own sound set (for a footstep, through `soundfoottable.bin` and
-the ground type underfoot) and plays it from a point on the body.
+picks a variation, finds the sample in the weapon's sound set for a swing or for a weapon drawn or put away, in the
+character's battle-voice bank for a cry when it has one, and otherwise in the character's own sound set (for a
+footstep, through `soundfoottable.bin` and the ground type underfoot) and plays it from a point on the body.
 
 ## How it works
 
@@ -406,7 +407,8 @@ calls `0x0046CC70` on its emitter at `+0x5F0`.
 - The swing sample follows the action's result, and its bank the weapon in the first attach slot; the footstep sample
   follows the ground type and `soundfoottable.bin`.
 - Voices interrupt voices on one character; footsteps and swings overlap.
-- A `0x29` volume that scales to 0 plays nothing.
+- A `0x29` volume that scales the footstep's volume to 0 plays nothing; a volume word of 0 does not scale and plays it
+  unscaled.
 
 ## Related
 

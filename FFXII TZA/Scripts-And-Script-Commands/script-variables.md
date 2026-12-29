@@ -6,10 +6,9 @@
 
 ## What the player sees
 
-Whether a chest has been opened, which line a townsperson says next, how far a quest has come:
-every such fact a script remembers is a variable. Some are kept inside the save file and follow
-the player forever, some live only while the current area's scripts are loaded, and two shared
-banks are wiped on an area change or when the player leaves a group of areas. Which of those a
+Which line a townsperson says next, how far a quest has come: every such fact a script remembers is a variable. Some
+are kept inside the save file and follow the player forever, some live only while the current area's scripts are
+loaded, and two shared banks are wiped on an area change or when the player leaves a group of areas. Which of those a
 script author chose decides what the game forgets.
 
 ## How it works
@@ -709,12 +708,23 @@ image's file and local areas, and the two banks.
 
 ## Modding notes
 
-- A `global` is a save-payload byte; the offsets table says which bytes the shipped scripts
-  already use, and the region is written to the save file verbatim.
-- `scratch2` survives saves and area changes within a persistence group; `scratch1` dies on any
-  area change; `file` and `local` die with the script image.
+- A `global` is a save-payload byte; the offsets table says which bytes the shipped scripts already use, and the
+  region is copied unchanged into the save image, which the [save file](../Saving-Loading-And-Settings/save-file-format.md)
+  holds compressed and encrypted.
+- `scratch2` survives saves and area changes within a persistence group, but a teleport arrival (transition mode bit
+  `0x8`) clears it in the same group too¹; `scratch1` dies on any area change; `file` and
+  `local` die with the script image.
 - An out-of-range array index is clamped, not refused.
 - A value stored through an `s16` variable wraps at 32,768, one step beyond the usual range.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026DC1B`-`0x0026DC2E` |
+
+</details>
 
 ## Related
 

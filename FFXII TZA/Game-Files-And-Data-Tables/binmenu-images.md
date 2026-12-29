@@ -13,9 +13,9 @@ The game pastes these files into three menu pictures at run time:
 - when an area flag is set, the icon `map_efe0N` into `battle_4_c`. Four of these flags are the ones that stop
   the party using Attack, Magicks, Technicks or Items ([command availability](../Battle-Actions/command-availability.md)).
 
-Each of these files is a bare grid of colour numbers with no colours of its own. When a guest joins or an area flag is
-set, the game copies the grid into a fixed rectangle of one of three menu pictures loaded from `tex2pack_ys.bin`, and
-that picture's palette turns each number into a colour.
+Each of these files is a bare grid of colour numbers with no colours of its own. When a menu shows a guest or an area
+flag is set, the game copies the grid into a fixed rectangle of one of three menu pictures loaded from
+`tex2pack_ys.bin`, and that picture's palette turns each number into a colour.
 
 ## Where it comes from
 

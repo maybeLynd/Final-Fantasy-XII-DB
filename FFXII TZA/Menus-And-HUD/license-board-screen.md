@@ -8,9 +8,11 @@
 
 - Licenses asks for a character, then shows that character's license board; a character without a board first picks
   one of the twelve boards ("Choose this license board?").
-- Owned squares are lit, the squares next to them can be obtained, and the rest of the board stays dark.
-- Obtaining a square asks for confirmation, plays an effect, lights the neighbours one after another, and may
-  announce a new Esper, a new Mist ability or the Second Board.
+- Owned squares are lit, the squares next to them can be obtained, and the rest of the board stays dark, except Esper
+  and Second Board squares, whose pictures show before they can be obtained.
+- Obtaining a square asks for confirmation, plays an effect, then lights the neighbours all together, and may announce
+  a new Mist ability, or that Espers can be summoned or Quickenings performed. When the board opens it may announce
+  that an Esper license or the Second Board license has been added.
 - From the board chooser, a board can be previewed without choosing it.
 
 The screen draws the member's chosen board file: each square names a license, whose record gives its LP cost, and the

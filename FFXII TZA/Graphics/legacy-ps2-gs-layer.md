@@ -1238,7 +1238,9 @@ takes `(format & 0xF) << 51` and bit `0x2000000000000000`; the answer is 1².
 
 - The texture budget is the same on every machine: 176 GS pages less the rebuild's two totals,
   rounded up to a page.
-- A texture used by only one instance record never gets a slot, whatever the budget.
+- A texture record that the rebuild counts only once (step 4 above) never gets a slot, whatever the budget. A second
+  instance record raises the count only when it is present in the weather slot and does not repeat the texture index
+  and byte `+0x1D` of the last one counted.
 - Admission follows the bank order of the texture records; moving a large texture later in the bank
   lets smaller ones before it in.
 - To refresh the slots, change the weather slot through `0x0026E8D0`; the next draw rebuilds. Calling

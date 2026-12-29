@@ -12,9 +12,10 @@ soldier lends one once the party has given him a Potion, and the Jahara keeper g
 story counter 1,650 on.
 
 Then the screen fades and the leader is riding, with the chocobo theme playing. The ride lasts three minutes; when the
-time runs out the party is set down where it stands, and the player can also get off by pressing the cancel button,
-which asks "Dismount?", by touching a crystal, by boarding an airship or when a scene needs the party on foot. The
-question becomes "You cannot dismount here." where the chocobo has no room to stand.
+time runs out the party is set down where it stands, as soon as there is room, and the player can also get off by
+pressing the cancel button, which asks "Dismount?". Some exits to other areas and some scenes also put the party on
+foot; a crystal cannot be used while riding. The dismount question becomes "You cannot dismount here." where the
+chocobo has no room to stand.
 
 While riding, the screen shows the time left in seconds and tenths, which changes colour over the last second
 and pulses once the time is up, and up to three marks for the dashes left. The confirm button spends one

@@ -678,7 +678,8 @@ the map.
 - For rows 0-6 a join adds each worn piece to the owned and worn counts and a leave subtracts it, so gear given to
   a member who later leaves goes with them¹. Guest rows 7-25 skip
   both, so a guest's gear never reaches the inventory, while their first-join items and gil do².
-- A guest's seat is the highest free active seat; with seats 1-3 all taken, the guest add fails without a message.
+- A guest is written to the highest free active seat, and the commit then closes up the active seats, so the guest
+  ends right after the members already there; with seats 1-3 all taken, the guest add fails without a message.
 - The catch-up and first-join columns are plain bytes of the party row, so a modded row changes them without code.
 - Locking a member with `setbattlememberlock` keeps `setbattlemember` from moving it out of its fighting seat.
 

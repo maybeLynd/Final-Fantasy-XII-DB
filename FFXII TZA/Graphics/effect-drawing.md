@@ -961,7 +961,17 @@ and `0x02F8F2CE` in `0x02F8F2CE`¹.
 
 - An effect's display layer is the high nibble of its instance word `+0x378`; its group is the
   instance kind. Group 8 is never drawn.
-- More than 40,960 blended primitives in one frame overrun the draw list; nothing checks the count.
+- More than 40,960 entries filed between two drains¹ overrun the draw list; nothing checks the count. Each
+  grouped pass `0x00259030` ends with a drain, so the limit holds for one pass and not for the whole frame.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003A3740` |
+
+</details>
 
 ## Related
 

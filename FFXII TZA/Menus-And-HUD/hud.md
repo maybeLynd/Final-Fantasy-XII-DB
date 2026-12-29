@@ -8,9 +8,10 @@
 
 - In battle a line joins each character to the target it is acting on; the Target Lines option in Config turns these
   lines off.
-- The unit the menu or the cursor points at stands on a spinning ring whose colour depends on what it is.
-- A second, rotating marker sits under a unit chosen outside the party list.
-- The party's HP and MP list, the battle menu, the help line and the gauges all hang off the same HUD object.
+- The unit the battle menu or the party list points at stands on a spinning ring whose colour depends on what it is.
+- A different, rotating marker sits under the unit picked with the field's target cursor.
+- The party's HP and MP list, the battle menu, the help line and the gauges over units' heads all hang off the same
+  HUD object; the boss gauge is separate.
 
 ## How it works
 

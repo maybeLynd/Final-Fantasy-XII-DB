@@ -6,12 +6,11 @@
 
 ## What the player sees
 
-The remaster's glare around bright light and its depth of field come from a bought-in post-effect
-library, Silicon Studio's YEBIS, whose core calls itself PPFX. The game hands it each rendered frame
-and it writes the finished image. The Glare and DepthofField options in the
-settings switch those two effects; the `EnableYebis` configuration key switches the whole pass off,
-and then the frame is shown without post-effects. The library also carries a licence check with an
-expiry message, which the shipped game never prints.
+The remaster's glare around bright light and its depth of field come from a bought-in post-effect library, Silicon
+Studio's YEBIS, whose core calls itself PPFX. The game hands it each rendered frame and it writes the finished image.
+The Glare and DepthofField options in the settings switch those two effects; the `EnableYebis` configuration key
+switches the whole pass off, and then the frame is shown without the library's effects. The library also carries a
+licence check with an expiry message, which the shipped game never prints.
 
 The `EnableYebis` value is read from the scene and map configuration files, where 1 means on. A script command can
 also switch the pass, and can ask for the change to wait a set number of frames.
@@ -1890,7 +1889,7 @@ its capacity is `0x10` or more after that, it is released by `0x001DFA10`³. Bef
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | The six date fields decoded from the signed part (begin and end year, month and day) must equal the plain-text fields one by one (`0x0071DC87` to `0x0071DCDB`); any difference sets status 1. | `0x0071E209` |
+| 1 | The six date fields decoded from the signed part (begin and end year, month and day) must equal the plain-text fields one by one (`0x0071DC87` to `0x0071DCDB`); any difference sets status 1, and so does a `MacAddress` text that differs from the decoded one. | `0x0071E209`<br>`0x0071DCE1`-`0x0071DD4B` |
 | 2 | When all six are 0 it jumps to success (`0x0071E0F4` to `0x0071E11A`, target `0x0071E216`). |   |
 | 3 | Otherwise it builds begin at 00:00:00 and end at 23:59:59, converts both with `_mktime64`, reads `_time64` and sets status 2 when now is before begin or after end. | `0x0071E169`, `0x0071E1EB`<br>`0x0071E176`<br>`0x0071E1FF` |
 
@@ -5509,18 +5508,32 @@ The last group has the dword `+0x408` as its count `n`, and the body skips its l
 
 ## Modding notes
 
-- Setting `EnableYebis` to anything but 1 in a scene or map configuration turns every post-effect
-  off for that scene; the context stays alive and nothing is re-initialised.
-- A non-zero delay through script command `0x05B0` applies the change that many frames later.
+- Setting `EnableYebis` to anything but 1 in a scene or map configuration turns the YEBIS pass off, with its glare and
+  depth of field, until the switch is set again; the context stays alive and nothing is re-initialised. The game's own
+  ambient occlusion¹ and anti-aliasing² do not read the switch.
+- A delay above 0 through script command `0x05B0` applies the change that many frames later; with a negative one the
+  change is never applied.
 - A pending delayed change cannot be cancelled: `0x00194290` compares a request only with the current
   `+0xA0`. With `+0xA0` = 1 and a delayed 0 pending, a later call asking for 1 (with any delay) is
   ignored, and the 0 still lands when the count reaches 0. An immediate change (delay 0) leaves
   `+0x1F0` running, so an older pending value overwrites it later.
 - The "[YEBIS]Yebis Enable Failed!!!" line in the game's log means the pass was switched on.
-- The licence text must stay byte for byte as shipped; a changed date field fails the field match.
+- The licence check compares the six dates and `MacAddress` with what `License` decodes to, so a change to one of them
+  alone fails it. The nine named fields must all be there, but spaces around a name or a value do not count, and the
+  value of `FeatureId` is not compared.
 - The source path a function loads tells which PPFX source file it was compiled from; this is the
   quickest way to find the depth-of-field (`GPUDepthOfField.cpp`) or glare (`GPURenderGlare.cpp`)
   code.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0018F510` |
+| ² | `0x00191DA0` |
+
+</details>
 
 ## Related
 

@@ -6,12 +6,11 @@
 
 ## What the player sees
 
-A battle unit becomes something when a definition is applied to it: Vaan with his level, equipment,
-licences and gambits, or a Wolf with its stats, its one weapon and its loot flags. Party members
-come from one authored table and enemies from the area's enemy table, and every piece of combat
-code can tell the two apart by one byte in the unit's stats record. A narrower split of the party
-side, by the type number, decides who earns experience and licence points and who is only a guest
-or a summoned creature.
+A battle unit becomes something when a definition is applied to it: Vaan with his level, equipment, licences and
+gambits, or a Wolf with its stats, its one weapon and its loot flags. Party members come from one authored table and
+enemies from the area's enemy table, and every piece of combat code can tell the two apart by one byte in the unit's
+stats record. A narrower split of the party side, by the type number, decides who earns what: the main characters earn
+experience and licence points, guests experience only, and Espers neither.
 
 An enemy whose definition names a row past the end of one of the area's battle tables is not installed and does
 not appear. An area without its battle-logic table installs no enemy at all; one without its enemy or class
@@ -575,12 +574,25 @@ Class row¹:
 
 ## Modding notes
 
-- An enemy's statuses and augments are not in its row: the installer writes no status or augment, and the masks
-  the recompute reads come from the enemy's script ([augments](../Damage-And-Battle-Formulas/augments.md)).
+- An enemy's statuses and augments are not in its row: the installer writes no status or augment, and the masks the
+  recompute reads come from the enemy's script ([augments](../Damage-And-Battle-Formulas/augments.md)).
+- The equipment the row names in `+0x16` and `+0x1C` goes through the same recompute as a party member's, so a piece
+  that gives its wearer statuses, immunities or an armor augment gives them to the enemy; no shipped enemy row names
+  such a piece.
 - Giving a party member a starting level sets its experience to exactly that level's threshold
   and strips every status in the two masks; the MP starts at the row's percentage of capacity.
-- A type between 27 and 39 earns nothing and is tested by one predicate (`type - 27 <= 12`)
-  wherever the Espers matter; the Chocobo, type 26, is a separate test with its own rule.
+- A type between 27 and 39 earns nothing and is mostly tested by one predicate (`type - 27 <= 12`); the licence points
+  `0x002F90C0` instead let through types 0 to 6, 26 and 40 and above¹. The Chocobo, type 26, has
+  its own rule.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002F90EB`-`0x002F90F5` |
+
+</details>
 
 ## Related
 

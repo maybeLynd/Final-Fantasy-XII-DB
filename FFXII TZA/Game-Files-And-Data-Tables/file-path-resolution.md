@@ -6,11 +6,10 @@
 
 ## What the player sees
 
-Every model, texture, script or table the game opens by name goes through this path. A file the game
-has read before may come from a RAM cache; otherwise it is read from `FFXII_TZA.vbf`. There are no
-loose files on disk to fall back to: a name the archive does not hold logs
-`[FFXII_ERROR] Big file open failed` and that asset does not load. In play this shows only as load
-time.
+Apart from the loose file size tables, every model, texture, script or table the game opens by name goes through this
+path. A file the game has read before may come from a RAM cache; otherwise it is read from `FFXII_TZA.vbf`. There are
+no loose files on disk to fall back to: a name the archive does not hold logs `[FFXII_ERROR] Big file open failed` and
+that asset does not load. In play this shows only as load time.
 
 ## How it works
 
@@ -584,8 +583,9 @@ flags `0x01F83440` and `0x01F83441`, and each open stream's backing fields.
   name; the RAM cache is filled only from archive hits during a run, so it adds no second place to put
   a file.
 - Any hook on file access has to act at or above `0x0059EE90`.
-- The name filter keeps names with a three- or four-character extension (`.ebp`, `.dat`, `.bin`,
-  `.txt` and the like) and names ending in `b` or `m` out of the cache; `.phyre` files, the largest
+- The name filter keeps names with a three- or four-character extension (`.ebp`, `.dat`, `.bin`, `.txt` and the like)
+  and names ending in `b` or `m` out of the cache. It also keeps out names of 4 characters or fewer and names with `a`
+  or `b` second from the end (such as `.ah`), `m` or `e` third or `w` fourth from the end; `.phyre` files, the largest
   group, pass it.
 
 ## Related

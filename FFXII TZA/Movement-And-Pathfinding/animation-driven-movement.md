@@ -6,13 +6,13 @@
 
 ## What the player sees
 
-When a character attacks, it steps in and swings round to face what it is hitting; when it dodges,
-it slides. None of it is walking or baked into the bone motion. An animation
-asks for it with one authored command that names a profile, a hit asks for the knockback slide
-the same way, and the actor update carries it out
-frame by frame, adding a small clamped step and a small turn toward the target along curves stored
-in the character's own animation container. A lunge covers the same share of the gap whatever the
-gap is, and a swing closes the angle and stops when it is closed.
+When a character attacks, it steps in and swings round to face what it is hitting; when it dodges, it slides. None of
+it is walking or baked into the bone motion. An animation asks for it with one authored command that names a profile,
+a hit asks for the knockback slide the same way, and the actor update carries it out frame by frame, adding a small
+clamped step and a small turn toward the target along curves stored in the character's own animation container.
+
+A lunge covers the same share of the gap whatever the gap is, unless the gap is so wide that the limit on each frame's
+step cuts it short, and a swing closes the angle and stops when it is closed.
 
 ## How it works
 
@@ -898,10 +898,11 @@ each entry's counter, armed bytes and two accumulators.
 - 128 requests exist for the whole scene; a 129th is dropped silently, and the first switch or a
   disabled list refuses requests while the second switch only freezes the step.
 - Only the newest request turns; every older entry's turn byte is cleared at the take.
-- The first turn axis is authored dead (word `+0` is always 0); a port that enables it turns the
-  pitch.
-- Knockback is the second producer; a port that replays only authored commands loses the slide
-  and the turn toward the attacker.
+- The first turn axis never acts: the builders always write 0 to the request's word `+0` and to its angle `+8`. It
+  turns the pitch only when both are non-zero.
+- Knockback is the second producer; a port that replays only authored commands loses the slide and the turn that lines
+  the character up with the attacker: face on for a hit from the front, back on for a hit from behind, and only with a
+  non-zero byte `+0x111` of the block `0x003E56C0` gives⁴.
 - Position changes here are part of combat spacing.
 
 <details>
@@ -912,6 +913,7 @@ each entry's counter, armed bytes and two accumulators.
 | ¹ | `0x0041F311`-`0x0041F317`, `0x0031AE7C` |
 | ² | `0x0031AE6D`-`0x0031AEA7` |
 | ³ | `0x003E6395`-`0x003E63BB` |
+| ⁴ | `0x003E65E0` |
 
 </details>
 

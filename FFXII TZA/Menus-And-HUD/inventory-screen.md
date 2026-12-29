@@ -7,10 +7,12 @@
 ## What the player sees
 
 The Inventory lists Items, Weapons, Armor, Accessories, Ammunition, Abilities, Loot and Key Items, each once the
-party has owned something of that kind. Choosing a category shows its items with their counts and a help line
-for the item under the cursor. Confirming an item picks it up; moving the cursor and confirming again drops it
-there, and the new order is kept. The sort bar offers Auto-sort, By Strength and By Quantity. Returning to a
-category puts the cursor back on the item last looked at.
+party has owned something of that kind. Choosing a category shows its items with their counts and a help line for the
+item under the cursor.
+
+Confirming an item picks it up; moving the cursor and confirming again drops it there, and the new order is kept. The
+sort bar offers Auto-sort in every category, By Strength for Weapons, Armor, Accessories and Ammunition, and By
+Quantity for those four, Items and Loot. Returning to a category puts the cursor back on the item last looked at.
 
 Each category's rows are built by the same list builder the shops use, from the party's item lists in their stored
 order. Moving an item writes its new place into that list.

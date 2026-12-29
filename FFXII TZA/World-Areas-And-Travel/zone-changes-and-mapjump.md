@@ -6,9 +6,9 @@
 
 ## What the player sees
 
-You walk into the glowing edge of an area, or a scene ends and the story moves the party somewhere
-else. The screen fades to black, the next area loads, the party appears at that area's entrance and the
-screen fades back in. While the screen is dark nothing moves and the menu cannot be opened.
+You walk into the glowing edge of an area, or a scene ends and the story moves the party somewhere else. The screen
+fades to black, or to white for a crystal teleport, the next area loads, the party appears at that area's entrance and
+the screen fades back in. While the screen is dark nothing moves and the menu cannot be opened.
 
 The same thing happens when a scene moves the party, when a gate crystal sends you to another region
 and when a save is loaded. A second jump asked for while one is already under way is ignored, and a
@@ -653,11 +653,23 @@ and 10 further branches of those ways. `script_kind` marks the 1,910 developer r
   `0x00355350` is already a wait loop and can be held in state 0 without touching staging.
 - A ready signal that needs no hook: busy bits `0x80`, `0x800` and `0x1000` of `0x022CB720` clear and `0x01EED064` equal
   to -1.
-- The pending mask and the busy mask regenerate themselves every load; writing them breaks the load.
+- The pending mask regenerates itself every load; writing it breaks the load. The busy mask is zeroed by the manager
+  unload¹ and its bits are then set and cleared by the code that owns them; only bit `0x80` is computed
+  again from the pending masks².
 - A second request while one is pending is dropped (`0x00314440` tests `0x01EED064 < 0`).
 - The field id is stable across languages: all ten tables under `0x0215F000` name the same zone for the
   same id, so the `<area><nn>` code from the active language's table is a readable name for any map.
 - `set_ignore_mapjump_func` does nothing in this build.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00262B9E` |
+| ² | `0x003321E0` |
+
+</details>
 
 ## Related
 

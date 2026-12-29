@@ -14,8 +14,9 @@ this page are those answers. Nothing on screen names them; when one is wrong the
 walker that hugs a wall it should clear or a trigger that fires a step early.
 
 The map pack stores sound areas as ellipses, rectangles or chains of line segments. For each area the game moves a
-given point to the nearest spot on it, or leaves the point alone when it already lies inside an ellipse or rectangle.
-A rectangle test of the same kind tells when a party member stands inside the authored rectangles of an actor record.
+given point onto it, to the nearest spot of a rectangle or a chain of segments and straight towards the centre to the
+edge of an ellipse, or leaves the point alone when it already lies inside an ellipse or rectangle. A rectangle test of
+the same kind tells when a party member stands inside the authored rectangles of an actor record.
 
 ## How it works
 
@@ -540,8 +541,8 @@ image and the status word; the emitter record base `0x022CBAF0`.
 
 ## Modding notes
 
-- A shape's size and orientation are its transform pair only. Scaling a wall means rewriting both
-  matrices; the inverse is not recomputed by the engine.
+- A shape's size and orientation are its transform pair only. Scaling a wall means rewriting both matrices; the
+  inverse is not recomputed by the engine. A wall is tested only in the grid cells whose lists name it¹, so one that grows into other cells must be added to their lists.
 - The box test accepts points up to 1.001 of a half-extent outside a face, and the ray cast's
   `-0.001` lower bound accepts a face the segment starts a hair behind.
 - The ray cast stops at the first hit only when the query's `+0x38` is set; `0x002315E0` leaves it
@@ -551,6 +552,15 @@ image and the status word; the emitter record base `0x022CBAF0`.
 - The clamps and the proximity test share one register image. Running either from a second thread,
   or from a hook that re-enters it, corrupts the other's intermediates.
 - The ellipse clamp returns NaN for a point exactly on the centre; a port should return the centre.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022D4B0`, `0x0022F8B0` |
+
+</details>
 
 ## Related
 

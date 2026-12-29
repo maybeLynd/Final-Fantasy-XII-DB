@@ -6,11 +6,10 @@
 
 ## What the player sees
 
-Two casts of the same spell never look quite the same: sparks leave at slightly different angles,
-embers live slightly different times, a glow pulses on its own schedule. Most numbers authored in
-effect data are not flat values but "this much, give or take that much", or a curve over time, and
-they are rolled or sampled each time they are used. The roll comes from the presentation generator,
-so it never touches damage, drops or anything else in play.
+Two casts of the same spell can look slightly different: sparks leave at slightly different angles, embers live
+slightly different times, a glow pulses on its own schedule. Many numbers authored in effect data are not flat values
+but "this much, give or take that much", or a curve over time, and they are rolled or sampled each time they are used.
+The roll comes from the presentation generator, so it never touches damage, drops or anything else in play.
 
 ## How it works
 
@@ -368,7 +367,8 @@ None of its own; each draw advances the presentation generator `0x01EF93E8`.
 
 ## Modding notes
 
-- Start every linear curve at an `x` no larger than the smallest input it will see.
+- Start every linear curve at an `x` no larger than the smallest input it will see. With a period, an input above it
+  wraps and can become 0, so start such a curve at 0.
 - A curve's period only wraps inputs above it; an input equal to the period is not wrapped.
 - Operator 3 with spread `b` gives `a − b` up to just under `a + b`.
 - Operator 5 with `b` = 0 is not a constant: it rolls in `[1, a]` for integers and `(0, a]` for floats.

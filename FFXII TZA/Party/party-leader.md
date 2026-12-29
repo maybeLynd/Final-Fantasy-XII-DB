@@ -8,8 +8,9 @@
 
 - Switching to another character takes effect at once, and the others immediately follow the new leader.
 - The members who are not controlled walk in a formation around the leader.
-- While the leader is KO'd, turned to stone or in X-Zone, the stick stops responding until the leader recovers;
-  areas whose town flag is set waive this ([Area flags](../World-Areas-And-Travel/area-flags-navimapdata.md)).
+- While the leader is KO'd, turned to stone or in X-Zone, the stick stops responding until the leader recovers or
+  another member takes the lead; areas whose town flag is set waive this ([Area
+  flags](../World-Areas-And-Travel/area-flags-navimapdata.md)).
 - Scripts lock the stick (`setuclockstatus`) or only moving, turning or heading
   (`setucpcmovelockstatus`), and the controls lock when the last member of an enemy group falls
   ([Boss fights](../Battle-Actions/boss-fights.md)).
