@@ -291,11 +291,22 @@ in the `ID3D11Device` layout). For every count with a non-zero level count it se
 | 8 | `0x8`, 3 MSAA8X; also `0x10`, 4 CSAA16x, when the level count is above 16 |
 | 16 | `0x20`, 5 CSAA16XQ |
 
-`0x001DF2C0(object, value, forward)` steps from `value` to the next value (or, with `forward` 0, the
-previous one) in 0-4 whose bit is set, wrapping around, and stores it as MSAA (`+0x20`) of the
-object at `0x01F82D20`. Its one caller is the Graphics Settings dispatcher `0x001D1660`¹, which the
-Config screen's Anti-Aliasing row reaches through `0x0017DB90` and `0x001CD040` ([Config screen](../Menus-And-HUD/config-screen.md));
-it then sets byte `+0xDBA` of `0x00189120()` to whether the result is non-zero.
+`0x001DF2C0(object, value, forward)` steps from `value` to the next value (or, with `forward` 0, the previous one) whose
+bit is set and stores it. Forward it takes `(value + 1) % 5`; backward it takes `value - 1`, or 4 from 0¹. The result is in 0-4, except that a step back from 6 gives 5 when bit `0x20` is set.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001DF2C6`-`0x001DF325` |
+
+</details>
+
+It is stored as MSAA (`+0x20`) of the object at `0x01F82D20`. Its one caller is the Graphics Settings dispatcher
+`0x001D1660`¹, which the Config screen's Anti-Aliasing row reaches through `0x0017DB90` and `0x001CD040`
+([Config screen](../Menus-And-HUD/config-screen.md)); it then sets byte `+0xDBA` of `0x00189120()` to whether the result is
+non-zero.
 
 <details>
 <summary>Where in the code</summary>
@@ -501,9 +512,10 @@ Active). `0x00255290(mode)` maps a UI mode to a halt class, -1 meaning no halt:
 | `0x14` | 0 |
 | other | -1 |
 
-`0x00254740(mode)` applies a class other than -1 through `0x00226BE0`, which sets that halt bit on every
-actor, so in Wait mode entering UI mode 1 halts the field and in Active mode it does not. The bit's
-readers are the Config getter, `0x00254740`, `0x00255290`, `0x00225CD0`, `0x00225EB0` and `0x00227680`.
+`0x00254740(mode)` applies a class other than -1 through `0x00226BE0`, which sets that halt bit, in the sets the class's
+record does not exempt, on every actor of manager 0, so in Wait mode entering UI mode 1 halts the field and in Active
+mode it does not. The bit's readers are the Config getter, `0x00254740`, `0x00255290`, `0x00225CD0`, `0x00225EB0` and
+`0x00227680`.
 
 Before the halt, `0x00254740` sets bit `0x1` of `0x02EBDBBC`¹ when the class is not -1 and the UI mode is 3,
 `0x14` or `0x18` (in both battle modes), 1 (Wait mode only: `0x002DDC30` answers 0 at `0x00254775`) or 4 (Active mode

@@ -168,9 +168,9 @@ written by a tail jump⁴.
 ### Anti-aliasing levels from the device
 
 After the device exists, `0x00625830` calls `0x00628690`¹. It asks the device for
-`CheckMultisampleQualityLevels` (vtable `+0xF0`) on format 28 for every sample count 2-32, and for
-each count that reports levels it sets one bit of the settings' MSAA mask at `[0x01F82D20] + 0x44C`
-through `0x0017D9C0` → `0x001DF2B0`:
+`CheckMultisampleQualityLevels` (vtable `+0xF0`) on format 28 for every sample count 2-32, and for the counts 2, 4, 8
+and 16 that report levels it sets the bits below in the settings' MSAA mask at `[0x01F82D20] + 0x44C` through `0x0017D9C0`
+→ `0x001DF2B0`:
 
 <details>
 <summary>Where in the code</summary>
@@ -188,11 +188,20 @@ through `0x0017D9C0` → `0x001DF2B0`:
 | 8 | `0x8` | MSAA8X, and bit `0x10` CSAA16x when more than 16 quality levels |
 | 16 | `0x20` | CSAA16XQ, value 5 (`0x00628714` with `0x0017D9C0(5)`; `0x001DF2B0` sets bit `1 << 5`) |
 
-Bit `0x1` (Off) comes from the settings constructor `0x001DE050`. The Anti-Aliasing row cycles with
-`0x001DF2C0`, which steps the value through 0-4 modulo 5, skipping clear bits, and stores it in setting
-8 (`+0x20`). The constructor's bit `0x1` (`0x001DE075`, never cleared; the probe only adds bits) means the
-skip loop always ends, on Off at worst. Value 5 can be set in the mask but is never reached, and nothing
-sets bit `0x40`.
+Bit `0x1` (Off) comes from the settings constructor `0x001DE050`. The Anti-Aliasing row cycles with `0x001DF2C0`, which
+steps the value through 0-4, skipping clear bits, and stores it in setting 8 (`+0x20`). The constructor's bit `0x1`
+(`0x001DE075`, never cleared; the probe only adds bits) means the skip loop always ends, on Off at worst. Value 5 is
+reached only by a step back from 6, a value GameSetting.ini can hold, when bit `0x20` is set¹;
+nothing sets bit `0x40`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001DF2E4`-`0x001DF2F6` |
+
+</details>
 
 ### Loading NVAPI
 

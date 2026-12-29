@@ -755,7 +755,7 @@ null or that word is 0¹; a handle of −1 makes both return². `0x003E7450(reco
 |---|---|---|
 | authored command `0x1D`, `0x00520D30` | low nibble of byte `+2`, choice byte `+3`, not only if changed (`0x00520DD6`) | byte `+2`'s high nibble is 0 or equals the record's byte `+0x413` plus one, `+0x413 + 1` (`0x00520DB5`-`0x00520DCF`), for a byte `+2` other than `0xFD`, `0xFE` and `0xFF` |
 | `0x0041DD40` (`0x0041DF95`) | 2, random, only if changed | a presentation entry's pending state is activated |
-| `0x0051E3A0` (`0x0051E494`) | 0, choice 0, only if changed | every update with a third argument of 0 while the block's byte `+0x33` is set |
+| `0x0051E3A0` (`0x0051E494`) | 0, choice 0, only if changed | every update with a third and a fourth argument of 0 while the block's byte `+0x33` is set |
 
 Command `0x1E`, `0x00520DF0`, resets the event in byte `+2`'s low nibble with the same filter. Command
 `0x1D` with byte `+2` = `0xFF` stores byte `+3` in the model row's `@FOR` key `+0xB8` and calls

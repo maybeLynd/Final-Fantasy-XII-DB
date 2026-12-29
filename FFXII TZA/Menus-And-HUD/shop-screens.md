@@ -52,9 +52,9 @@ that `0x0024A5A0` finds by name²; a negative number skips both³.
 </details>
 
 `0x0057B780(window)` takes a ticket from `0x00249580()` and has `0x003933F0(ticket, window + 0x158, 0x00D238E0, 1)` load the
-one picture of that list, id `0x96`. It then calls `0x002920C0(ticket)`, `0x002CBD50(ticket, 2)` and `0x00292190(ticket)`;
-when `0x002F8040(0x16)` answers 0 it calls `0x002491B0(ticket, 0x16)` and sets `+0x150` bit `0x1`. It ends in a jump to
-`0x00249410(ticket)`¹.
+one file of that list, the layout file `shop_new.mrp`, id `0x96`. It then calls `0x002920C0(ticket)`,
+`0x002CBD50(ticket, 2)` and `0x00292190(ticket)`; when `0x002F8040(0x16)` answers 0 it calls `0x002491B0(ticket, 0x16)` and
+sets `+0x150` bit `0x1`. It ends in a jump to `0x00249410(ticket)`¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -109,7 +109,7 @@ when `0x002F8040(0x16)` answers 0 it calls `0x002491B0(ticket, 0x16)` and sets `
 
 Message 1 also clears the two qwords at `0x02CA9798` and `0x02CA97A0` with one 16-byte store¹. After the block
 at `+0x160` is taken it calls `0x00282F80()`, `0x00283270(1)` and `0x00254E80()`, saves the menu byte `[0x0209AC30] + 0xDE0`
-at `+0xC1` and calls `0x00285F20(0)`, loads the picture², calls `0x003678F0()`, builds the command rows³ and ends with `0x00292FA0(3)`, `0x002CF8B0(1)` and `0x002839B0()`⁴.
+at `+0xC1` and calls `0x00285F20(0)`, loads the layout file², calls `0x003678F0()`, builds the command rows³ and ends with `0x00292FA0(3)`, `0x002CF8B0(1)` and `0x002839B0()`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -137,9 +137,9 @@ qword `+0x18` of the first row at `+0xD0`, with `0x00291D80(text, 0)`, calls `0x
 
 </details>
 
-Message 18 releases the picture with `0x003938B0(window + 0x158, 1)`, calls `0x00292140()`, `0x002CC5F0()` and `0x002922F0()`,
-releases picture `0x16` when bit `0x1` is set¹, puts the saved menu byte back with `0x00285F20`, frees the
-block at `+0x160` when it is not 0, clears `0x02CA9790` and ends with `0x002814E0(-1)`².
+Message 18 releases the layout file with `0x003938B0(window + 0x158, 1)`, calls `0x00292140()`, `0x002CC5F0()` and
+`0x002922F0()`, releases text group `0x16` when bit `0x1` is set¹, puts the saved menu byte back with
+`0x00285F20`, frees the block at `+0x160` when it is not 0, clears `0x02CA9790` and ends with `0x002814E0(-1)`².
 
 <details>
 <summary>Where in the code</summary>
@@ -464,7 +464,7 @@ measures it with `0x002B3050`. It keeps the largest width, compared as a signed 
 </details>
 
 `0x0057C070(window, row)` answers 0 and stores nothing for a row that is not offered, one whose dword at `+0x138` + 4 *
-row is 0. For an offered row it stores the row at `+0xC4` and sets bit `0x20000` of `+0xE0` in the object at `+0x148`¹. For a row other than 2 it then calls `0x002CBDA0(picture, 0)`, the picture being `+0x158` of
+row is 0. For an offered row it stores the row at `+0xC4` and sets bit `0x20000` of `+0xE0` in the object at `+0x148`¹. For a row other than 2 it then calls `0x002CBDA0(layout, 0)`, the layout file being `+0x158` of
 `[0x02CA9790]` or 0 when that cell is empty, and `0x002CC2A0()`².
 
 <details>
@@ -900,9 +900,9 @@ from `0x00253690`¹. It first stores 0 in `*most` when `most` is given².
 </details>
 
 - Selling: bit `0x8` when the price `+0x10` has bit `0x80000000`¹; bit `0x2` when the
-  sellable count `+0x0C` is 0, a count of -1 standing for the count owned `+0x0E`². With
-  state bit `0x2` it adds bit `0x1` when the count is at most the quantity, and stores the count in `*most`
- ³.
+  sellable count `+0x0C` is 0; a count of -1 stands for the count owned `+0x0E` and never sets bit `0x2`, even with
+  none owned². With state bit `0x2` it adds bit `0x1` when the count is at most the quantity,
+  and stores the count in `*most`³.
 - Buying: bit `0x1` when the count owned is at least the most, a most of `0xFF` skipping this test, so a bazaar good
   is never refused for the count owned⁴; bit `0x4` when the price without bit `0x80000000`
   is above the gil⁵.
@@ -1224,8 +1224,8 @@ and an amount at `+0xD0 + 8i`:
 
 `0x0057A4E0` answers two messages and hands the rest to `0x005C5230`. Message 1 keeps the qword `+0x08` of its creation
 record at `+0xE8`, has `0x0057A300(word +0x00 of the record, self + 0xC0)` build the reward record, and creates the
-grant list with `0x003F47E0(that answer, self + 0xC0, callbacks, picture)`, the picture being the shop window's `+0x158`
-or 0 when `0x02CA9790` is empty; it then attaches itself under `[0x0208EA28]`¹.
+grant list with `0x003F47E0(that answer, self + 0xC0, callbacks, layout)`, the layout file being the shop window's
+`+0x158` or 0 when `0x02CA9790` is empty; it then attaches itself under `[0x0208EA28]`¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -1250,7 +1250,7 @@ and it closes itself with `0x00244F00`¹.
 
 `0x003F4840` answers six messages through its table¹; the rest go to `0x005C5230`. Message 1 also sets its box
 to 0, 0 with the width `0x01E0C1D8` and the height `0x01E0C1DC` and calls `0x00247930(list, 0x62)`. It attaches under
-`[0x0208EA28]` at once only when it was handed a picture; when it loads its own, it sets `+0x120` bit `0x1`², and message 16 makes that attach later³.
+`[0x0208EA28]` at once only when it was handed a layout file; when it loads its own, it sets `+0x120` bit `0x1`², and message 16 makes that attach later³.
 
 <details>
 <summary>Where in the code</summary>
@@ -1263,8 +1263,8 @@ to 0, 0 with the width `0x01E0C1D8` and the height `0x01E0C1DC` and calls `0x002
 
 </details>
 
-Message 15 frees the picture it loaded¹. Message 14 runs `0x003F4690` and closes the list on an
-answer of 0, as message 12 with the argument `0x12` does after dropping a page². Message 18
+Message 15 frees the layout file it loaded¹. Message 14 runs `0x003F4690` and closes the list on
+an answer of 0, as message 12 with the argument `0x12` does after dropping a page². Message 18
 clears `0x02B5F1F8`³.
 
 <details>
@@ -1678,9 +1678,9 @@ and that keeps itself at `0x02B5F1F8`; the grant window `0x0057A4E0` and the que
 | `+0x108` | `void*` | callbacks10 | bytes `0x10`-`0x17` of that block (`0x003F48C0`, `0x003F48D8`): the second function, `0x0057C010` from the grant window `0x0057A4E0` |
 | `+0x110` | `void*` | itemList | the item list page, `0x128` bytes with procedure `0x003F4330` (`0x00244F50` at `0x003F47A4`, stored at `0x003F47AC`, opened at `0x003F47B6`); 0 on construction (`0x003F48E8`) and when message 12 finishes page 1 (`0x003F49CC`) |
 | `+0x118` | `void*` | secondList | the second page, `0xF0` bytes with procedure `0x003F4060`, for the record's single items (`0x00244F50` at `0x003F4730`, stored at `0x003F4738`); 0 on construction (`0x003F48EF`) and when message 12 finishes page 2 (`0x003F49C1`) |
-| `+0x120` | `u32` | ownsPicture | bit `0x1` set when the window loaded its own picture, kind 7 id `0x96` (`0x003F4941`), clear when the caller gave one (`0x003F48FF`); the construct message opens the window at once only without it (`0x003F497A`); the closing message 15 frees the picture only with it (`0x003F49F4`) |
+| `+0x120` | `u32` | ownsLayout | bit `0x1` set when the window loaded its own layout file shop_new.mrp, kind 7 id `0x96` (`0x003F4941`), clear when the caller gave one (`0x003F48FF`); the construct message opens the window at once only without it (`0x003F497A`); the closing message 15 frees the file only with it (`0x003F49F4`) |
 | `+0x124` | `u8[4]` | pad124 | read and written by no function; nothing fixes its width |
-| `+0x128` | `void*` | picture | the picture the item list draws with: the caller's (the creator's fourth argument, from `0x0057A4E0`'s [r9 + `0x158`], `0x003F4906`) or the load request kind 7 id `0x96` (`0x00249320`, `0x003F4935`); handed to the item list (`0x003F477E`); freed and cleared by the closing message 15 when owned (`0x003F49FD`-`0x003F4A17`) |
+| `+0x128` | `void*` | layoutFile | the layout file shop_new.mrp the item list draws with: the caller's (the creator's fourth argument, from `0x0057A4E0`'s [r9 + `0x158`], `0x003F4906`) or the load request kind 7 id `0x96` (`0x00249320`, `0x003F4935`); handed to the item list (`0x003F477E`); freed and cleared by the closing message 15 when owned (`0x003F49FD`-`0x003F4A17`) |
 
 ### The shop window
 
@@ -1703,9 +1703,9 @@ The shop window is the `0x268`-byte widget with procedure `0x0057B890` that `0x0
 | `+0x138` | `u32[3]` | offered | per command row, whether it is offered: `0x0057BD40` stores 1 for row 0 and `0x0056E880`(shop, ...) for rows 1 and 2 (`0x0057BE1E`-`0x0057BE3A`); `0x0057C070` refuses a confirmed row whose entry is 0 (`0x0057C087`). The construct message clears the three (`0x0057B8E1`, `0x0057B8E8`) |
 | `+0x144` | `u8[4]` | pad144 | read and written by no function; nothing fixes its width |
 | `+0x148` | `void*` | commandList | the command list widget, built by `0x002C9BF0` from the rows (`0x0057B47B`, stored at `0x0057B483`), 0 at construction (`0x0057B8D5`); message 10 hands it the input (`0x002D3900`, `0x0057BB00`); its `+0xE0` gets bit `0x20000` when a row is chosen (`0x0057C0A3`-`0x0057C0B1`) and loses it on message 8 (`0x0057BAE0`), and gets bit `0x200000` on sub-command `0x12` (`0x0057BB76`) and loses it on `0xF` (`0x0057BBA9`); message 8 reads its cursor to show the row's help (`0x0057BA8F`) |
-| `+0x150` | `u32` | flags | bit `0x1`: picture `0x16` was loaded here (`0x0057B7E7`) and message 18 releases it (`0x002F83E0`(`0x16`), `0x0057BC8D`); bit `0x2`: the bazaar has new goods, set by `0x0057BD40` when `0x0057B6F0` finds some (`0x0057BDD2`), which makes message 19 and sub-command `0x12` show them (`0x0057B4A0`, `0x0057BA14`) and is cleared by the answers `0x8100`-`0x8102` (`0x0057BBF9`); bit `0x4`: the window is closing for a trade, set by `0x0057B6A0` (`0x0057B6D8`) and taken by message 19 (`0x0057B9F1`-`0x0057B9FE`); bit `0x8`: set by message 15 (closing begins, `0x0057BC18`), cleared by message 14 (`0x0057B9E2`); bit `0x10`: set by message 20 unless bit `0x4` is set (`0x0057BC52`-`0x0057BC5F`), after which each tick waits for `0x00283980` and destroys the window (`0x0057BA31`-`0x0057BA53`); bit `0x20`: sub-command `0xF`'s argument (`0x0057BB8C`-`0x0057BB9E`), cleared by message 8 (`0x0057BAF1`); message 8 does its work only with bit `0x20` set or bit `0x8` clear (`0x0057BA60`-`0x0057BA6C`). The construct message sets it to 0 (`0x0057B900`) |
+| `+0x150` | `u32` | flags | bit `0x1`: text group `0x16` was loaded here (`0x0057B7E7`) and message 18 releases it (`0x002F83E0`(`0x16`), `0x0057BC8D`); bit `0x2`: the bazaar has new goods, set by `0x0057BD40` when `0x0057B6F0` finds some (`0x0057BDD2`), which makes message 19 and sub-command `0x12` show them (`0x0057B4A0`, `0x0057BA14`) and is cleared by the answers `0x8100`-`0x8102` (`0x0057BBF9`); bit `0x4`: the window is closing for a trade, set by `0x0057B6A0` (`0x0057B6D8`) and taken by message 19 (`0x0057B9F1`-`0x0057B9FE`); bit `0x8`: set by message 15 (closing begins, `0x0057BC18`), cleared by message 14 (`0x0057B9E2`); bit `0x10`: set by message 20 unless bit `0x4` is set (`0x0057BC52`-`0x0057BC5F`), after which each tick waits for `0x00283980` and destroys the window (`0x0057BA31`-`0x0057BA53`); bit `0x20`: sub-command `0xF`'s argument (`0x0057BB8C`-`0x0057BB9E`), cleared by message 8 (`0x0057BAF1`); message 8 does its work only with bit `0x20` set or bit `0x8` clear (`0x0057BA60`-`0x0057BA6C`). The construct message sets it to 0 (`0x0057B900`) |
 | `+0x154` | `u8[4]` | pad154 | read and written by no function; nothing fixes its width |
-| `+0x158` | `void*` | picture | the shop's one picture, kind 7 id `0x96` (the list `0x00D238E0`, one entry): `0x0057B780` has `0x003933F0` load it here (`0x0057B792`, `0x00393431`); `0x0057B680` returns it for index 0 (`0x0057B697`); the grant window `0x0057A4E0` (`0x0057A5DD`), the equip offer `0x0057A980` (`0x0057A9B6`) and `0x0057C070` (`0x0057C0D1`) use it; message 18 releases it through `0x003938B0` (`0x0057BC6D`, `0x003938D0`, `0x003938DD`) |
+| `+0x158` | `void*` | layoutFile | the shop's layout file shop_new.mrp, kind 7 id `0x96` (the list `0x00D238E0`, one entry): `0x0057B780` has `0x003933F0` load it here (`0x0057B792`, `0x00393431`); `0x0057B680` returns it for index 0 (`0x0057B697`); the grant window `0x0057A4E0` (`0x0057A5DD`), the equip offer `0x0057A980` (`0x0057A9B6`) and `0x0057C070` (`0x0057C0D1`) use it; message 18 releases it through `0x003938B0` (`0x0057BC6D`, `0x003938D0`, `0x003938DD`) |
 | `+0x160` | `void*` | goodsBlock | the `0x7D0`-byte block of 1,000 good ids taken from arena 2 by the construct message (`0x002497E0`, `0x0057B90B`); `0x0057B500` has `0x002FA920` fill it for each tab and copies it into the tab row (`0x0057B610`, `0x0057B61C`); message 18 frees it (`0x003697F0`, `0x0057BCAC`) |
 | `+0x168` | `u16` | bazaarIds | the first of the 128 bazaar good ids at `+0x168`-`+0x267` that the new-goods check `0x0057B6F0` has `0x002FA920` fill (`0x002FAA10`) and reads back (`0x0057B740`, `0x0057B74C`) |
 | `+0x16A` | `u8[254]` | bazaarIds2 | ids 1-127 of the same array |

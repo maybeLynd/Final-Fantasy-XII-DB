@@ -444,7 +444,7 @@ The distance-fade record (in the container at `+0x2F0`, or in the element defini
 
 | Address | Holds |
 |---|---|
-| `0x02F97348` | the effect container being drawn; written by `0x0024B270`, `0x0024B580`, `0x0024C460`, `0x0024D540`, `0x0024DB80`, `0x0024ED80`, `0x0024EEE0`, `0x0024F4D0` and `0x002F3860` |
+| `0x02F97348` | the effect container being drawn; written by `0x0024B270`, `0x0024B580`, `0x0024C460`, `0x0024D050`, `0x0024D540`, `0x0024DB80`, `0x0024E7D0`, `0x0024ED80`, `0x0024EEE0`, `0x0024F4D0`, `0x002F3860`, `0x003B3CA0`, `0x003B8260`, `0x003B8670` and `0x003BA1F0` |
 | `0x02AEECB0`, `0x02AEEA20` | the depth matrix and the distance matrix |
 | `0x02AED5F0` | the vector distances are measured from |
 | `0x02EBB7E4`, `0x02EBB7E8`, `0x02EBB7EF` | the global fade near, far and floor complement |

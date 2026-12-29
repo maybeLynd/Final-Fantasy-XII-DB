@@ -48,11 +48,11 @@ bit `0x10` is set, and sets the mask's byte `+8` to 1¹.
 
 </details>
 
-The draw opens a `mainLoopDraw` scope¹ and returns at once when `0x01FD4A70` is set (clearing
-it and setting `0x02064AE4`). While `0x02064AE4` is clear it writes the GS register batch (`0x0036D400`,
-below), with both arguments forced to 1 in the alternate draw. It then runs these passes in order, each
-behind one bit of its mask entry. `0x00332420(3)` runs first when bit `0x40` or bit `0x2` is set, then the bit `0x4`
-pass² and the bit `0x1` pass, then `0x00332420(0)` when bit `0x40` or bit `0x2` is set:
+The draw opens a `mainLoopDraw` scope¹, runs the frame's draw setup `0x0024D540`² and then
+returns when `0x01FD4A70` is set (clearing it and setting `0x02064AE4`). While `0x02064AE4` is clear it writes the GS
+register batch (`0x0036D400`, below), with both arguments forced to 1 in the alternate draw. It then runs these passes
+in order, each behind one bit of its mask entry. `0x00332420(3)` runs first when bit `0x40` or bit `0x2` is set, then
+the bit `0x4` pass³ and the bit `0x1` pass, then `0x00332420(0)` when bit `0x40` or bit `0x2` is set:
 
 <details>
 <summary>Where in the code</summary>
@@ -60,7 +60,8 @@ pass² and the bit `0x1` pass, then `0x00332420(0)` when bit `0x40` or bit `0x2`
 | | Code |
 |---|---|
 | ¹ | `0x001EB150` |
-| ² | `0x00377230` |
+| ² | `0x0022B191` |
+| ³ | `0x00377230` |
 
 </details>
 

@@ -420,16 +420,16 @@ request's buffer³, which stays null when the size table gives no positive size.
 
 The slot's procedure `0x00575870` handles four messages:
 
-- `0x10`, the load's completion: state 2 becomes 1, `0x00575710` runs and the owner `+0xC0` gets message `0x10`
-  with the slot number `+0xC8`¹. State 3 frees the buffer²,
+- `0x10`, the load's completion: state 2 becomes 1, `0x00575710` runs and the owner `+0xC0` gets message 12, sub-code
+  `0x10`, with the slot number `+0xC8`¹. State 3 frees the buffer²,
   becomes 0 and reports the slot number plus 3, after refiling a queued request when the queue count `+0xD3` is
   above 0³. Any other state ignores it.
 - `1`, creation: the slot number and owner from the creation record, state 0, `+0xCA` = 0 (2 for slot 1,
   `0x005759E2`), `+0xD0` = `0xFFFF`, and `+0xEC`, `+0xD3`, `+0xF0` and `+0xF8` cleared; it then registers with the
   manager `[0x02CA9738]`⁴.
 - `2`: when bit `0x1` of `+0xEC` is set and the state is 0, it clears the bit and closes the slot⁵.
-- `0x12` goes to the owner with the slot number⁶; every other message goes to `0x005C5230`
- ⁷.
+- `0x12` sends the owner message 12, sub-code `0x12`, with the slot number⁶; every other message goes to
+  `0x005C5230`⁷.
 
 <details>
 <summary>Where in the code</summary>
@@ -536,7 +536,7 @@ completion marks the new load done before the new read has finished:
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | `0x00249210` returns its 40-byte request record: `+0x00` the group, `+0x08` the buffer, bit `0x1` of `+0x20` busy. It drops the id `0x0032E620` returns, and `0x00575C30` returns only the record's `+0x08`, which becomes `+0xF0`. The slot keeps the buffer, not the request. | `0x00249301`<br>`0x002492DE`<br>`0x002492F3`<br>`0x00575CF0`<br>`0x00575B30` |
-| 2 | `0x00575640` frees `+0xF0` through `0x003697F0` and `0x00369860`, which work on the heap alone: the in-use bit `0x1` of the block's `+0x14` is cleared, its size comes off the arena counts and it is merged with free neighbours. The read queue's cancel `0x0032E590` is called only at `0x002FC426`, `0x003B13AF`, `0x003B17BD` and `0x003B199D`.<br>• `0x00575640` does nothing for a slot whose `+0xF0` is null, and with a buffer but the state byte `+0xC9` 0 it only posts message `0x10` with slot + 3.<br>• With the state byte `+0xC9` not 0, slot 1 (byte `+0xC8`) first drops its picture `+0xF8` when it has one: `0x0017FA70(6)` for a kind byte `+0xD2` of 4 or `0x0017FA50` for 5, then `0x0039BB60(picture)` and 0 in `+0xF8`; slot 2 calls `0x00575A10`. After the free it zeroes `+0xF0` and `+0xC9`.<br>• It ends by sending `0x00247510([slot + 0xC0], 0x10, [slot + 0xC8] + 3)`, also when `+0xC9` was 0 and nothing was freed. | `0x005756C7`<br>`0x00369B09`<br>`0x00369B18`, `0x00369B34`<br>`0x00575657`-`0x005756FB`<br>`0x00575646`-`0x005756B5`<br>`0x005756CC`-`0x005756D7`<br>`0x005756DE`-`0x005756FB` |
+| 2 | `0x00575640` frees `+0xF0` through `0x003697F0` and `0x00369860`, which work on the heap alone: the in-use bit `0x1` of the block's `+0x14` is cleared, its size comes off the arena counts and it is merged with free neighbours. The read queue's cancel `0x0032E590` is called only at `0x002FC426`, `0x003B13AF`, `0x003B17BD` and `0x003B199D`.<br>• `0x00575640` does nothing for a slot whose `+0xF0` is null, and with a buffer but the state byte `+0xC9` 0 it only posts message 12, sub-code `0x10`, with slot + 3.<br>• With the state byte `+0xC9` not 0, slot 1 (byte `+0xC8`) first drops its picture `+0xF8` when it has one: `0x0017FA70(6)` for a kind byte `+0xD2` of 4 or `0x0017FA50` for 5, then `0x0039BB60(picture)` and 0 in `+0xF8`; slot 2 calls `0x00575A10`. After the free it zeroes `+0xF0` and `+0xC9`.<br>• It ends by sending `0x00247510([slot + 0xC0], 0x10, [slot + 0xC8] + 3)`, also when `+0xC9` was 0 and nothing was freed. | `0x005756C7`<br>`0x00369B09`<br>`0x00369B18`, `0x00369B34`<br>`0x00575657`-`0x005756FB`<br>`0x00575646`-`0x005756B5`<br>`0x005756CC`-`0x005756D7`<br>`0x005756DE`-`0x005756FB` |
 | 3 | The read keeps the freed block as its destination. `0x0032E870` files at the tail of the pending list and the pump `0x0032E070` serves the head, so the earlier read completes first and writes the earlier file there. |   |
 | 4 | Its completion `0x002495C0` counts it on the earlier group, whose widget is the slot (`0x00249580` at `0x00575C92`, `0x002495B7`), and calls the slot's first word with message `0x10`. That word is `0x00575870`, written at creation. | `0x0024960B`-`0x00249632`<br>`0x00575848`; `0x00244F50`, `0x00246641` |
 | 5 | The new load has set state 2, so `0x00575870` sets state 1, runs `0x00575710` over the new buffer before the new read has written it and reports the slot ready to its owner `+0xC0`. The new read's own message `0x10` then finds state 1 and changes nothing. | `0x00575CC7`<br>`0x005758D3`-`0x005758DA`<br>`0x00575942`-`0x0057594E`<br>`0x005758E9`, `0x005759FD` |
@@ -706,9 +706,9 @@ those catalog tests no longer pass².
 
 </details>
 - `0x00575D10(manager, family, entry)` acts only when slot 1 exists, the catalog is loaded and the entry is below
-  `entryCount`¹. It clears slot 1's bit `0x100` of the manager's `+0x100`²
-  and, when slot 1 already holds that bundle (`0x00575A50` answers 1), sends the manager message `0x10` with 1 at
-  once, the message a finished load sends³.
+  `entryCount`¹. It clears slot 1's bit `0x100` of the manager's `+0x100`² and,
+  when slot 1 already holds that bundle (`0x00575A50` answers 1), sends the manager message 12, sub-code `0x10`, with 1
+  at once, the message a finished load sends³.
 - `0x00575D10` takes slot 0 from the manager at `0x02CA9738`, not from its argument⁴, and
   reads the slot's state byte⁵ ahead of the slot's null test⁶, so a null slot 0 makes
   that a read at address `0xC9`; its one caller `0x005778F0` tests the manager and slot 0 first⁷. The record address is a 32-bit sum of the catalog pointer and `recordsAt`⁸.
@@ -716,8 +716,9 @@ those catalog tests no longer pass².
  ⁹ before the slot's null test¹⁰.
 - `0x00575DD0` bounds the page by `pageCount`, takes `pageMap[page]` as the file number and the page as the
   picture. Its `0xFFFF` test compares the zero-extended word with -1¹¹, so it never matches.
-- `0x00575DD0` acts only when slot 2 exists and the catalog is loaded¹². It clears bit
-  `0x200` of `+0x100`¹³ and, when slot 2 already holds that file, binds the page at once¹⁴ and sends message `0x10` with 2¹⁵.
+- `0x00575DD0` acts only when slot 2 exists and the catalog is loaded¹². It clears bit `0x200` of
+  `+0x100`¹³ and, when slot 2 already holds that file, binds the page at once¹⁴ and
+  sends message 12, sub-code `0x10`, with 2¹⁵.
 - `0x005760A0(record, entry)` fills the 32-byte detail record, which it first zeroes: the name `+0x00`, the
   section `+0x10`, the entry number `+0x12`, the flag `+0x14`, and for the Bestiary the kill count `+0x16` (a
   count of −1 kept as 0, `0x00576233`) and, from the slot-count byte (`+0x15`), each slot's threshold¹⁶.

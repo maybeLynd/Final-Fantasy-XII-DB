@@ -118,7 +118,6 @@ function	name	site	disp	kind	instruction	route	note
 0x0038F9D0	FUN_0038f9d0	0x0038FAAE	0x4	r	mov eax, dword ptr [r8 + 4]	route-seeded PTR 0x02EBF0F8 base+0x0	host: this function
 0x0038F9D0	FUN_0038f9d0	0x0038FAFA	0x4	r	mov ecx, dword ptr [r8 + 4]	route-seeded PTR 0x02EBF0F8 base+0x0	host: this function
 0x00390AB0	BattleFormula_ApplyPreResolutionTargetGates	0x00390C98	0x4	r	mov edx, dword ptr [rcx + 4]	route-seeded PTR 0x02EBF0F8 base+0x0	host: this function
-0x002F8FA0	LicenseData_BuildPrerequisiteNodeMaskForRequirement	0x002F8FD3	0x7	addr	lea r8d, [rax + 7]	route-seeded PTR 0x02EBF038 base+0x0	host: this function
 0x00235AF0	FUN_00235af0	0x00235C40	0x8	r	movzx edi, word ptr [rcx + 8]	route-seeded PTR 0x02EBF130 base+0x0	host: this function
 0x00235AF0	FUN_00235af0	0x00235C9D	0x8	r	movzx edx, word ptr [rcx + 8]	route-seeded PTR 0x02EBF0E0 base+0x0	host: this function
 0x002376F0	FUN_002376f0	0x00237763	0x8	r	movzx ecx, word ptr [rax + 8]	route-seeded PTR 0x02EBF138 base+0x0	host: this function

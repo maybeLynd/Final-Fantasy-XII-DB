@@ -220,10 +220,10 @@ and cancel sounds for each command, below.
 | 1 | Page 0, only while the menu block's `+0x118`, the Party Menu's name panel, exists and `+0x290` is empty: a press of Square or `extra` plays sound `0x38`, opens the name panel and the list panel `+0x120` and goes to page 1. | `0x002C1ACB`<br>`0x002C1C1D`-`0x002C1C2F`<br>`0x002C19E0`, `0x002C3C10`<br>`0x002C1C31`-`0x002C1C58` |
 | 2 | Page 1: the list panel's own buttons first; then Square, confirm or `extra` plays sound `0x38`, closes the list panel, opens the four-pane panel `+0x128` and goes to page 2. | `0x002C2F90`<br>`0x002C5480`<br>`0x002C1AE4`-`0x002C1B3A` |
 | 3 | Page 2: the four-pane panel's buttons; then Square, confirm or `extra` closes every panel with sound 3. | `0x002C4220`<br>`0x002C1B4B`-`0x002C1B77` |
-| 4 | On page 1 or 2, cancel closes the three panels with sound 3 and returns to page 0; L1 and R1 on the repeat word step the member inside them. | `0x002C1B8D`-`0x002C1C13`<br>`0x002C12B0`, `0x002C1320`; `0x002C1C66`-`0x002C1C8B` |
+| 4 | On page 1 or 2, cancel closes the three panels with sound 3 and returns to page 0; L1 and R1, each held without the other and set in the repeat word, step the member inside them. | `0x002C1B8D`-`0x002C1C13`<br>`0x002C12B0`, `0x002C1320`; `0x002C1C66`-`0x002C1C8B` |
 
-While the page is not 0 it answers non-zero¹, and the caller hides its cursor and does
-nothing else that turn².
+While the page is not 0 it answers non-zero¹, and it answers 2 on the turn that closes the
+panels². On a non-zero answer the caller hides its cursor and does nothing else that turn³.
 
 <details>
 <summary>Where in the code</summary>
@@ -231,7 +231,8 @@ nothing else that turn².
 | | Code |
 |---|---|
 | ¹ | `0x002C1C97`-`0x002C1CA0` |
-| ² | `0x002C29A2`-`0x002C29B6`, `0x002C5B53`-`0x002C5B65` |
+| ² | `0x002C1C0C`-`0x002C1C18` |
+| ³ | `0x002C29A2`-`0x002C29B6`, `0x002C5B53`-`0x002C5B65` |
 
 </details>
 

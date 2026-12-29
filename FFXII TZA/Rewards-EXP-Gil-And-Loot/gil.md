@@ -86,19 +86,20 @@ For one call the meter does, in order:
 it, it sets the bit and calls `0x008632B0` with the achievement id from `0x00D10550 + kind*4`: 8 for kind
 6 and 10 for kind 7.
 
-`0x008632B0` unlocks the Steam achievement through `0x0020CE60`, which marks the achievement record
-(`+0x190` = 1) and calls Steam's user-stats interface (vtable `+0x38`, then `+0x50`). Records 8 and
-10 of the achievement descriptor table `0x01DFE410` are `ACH_COUNT_GET_GIL` "Plunderer"¹
-and `ACH_COUNT_USE_GIL` "Spendthrift"²; each record's first dword is its counter kind, 6
-and 7.
+`0x008632B0` unlocks the Steam achievement through `0x0020CE60`, which marks the achievement record (`+0x190` = 1) and,
+once Steam's stats have arrived, calls Steam's user-stats interface (vtable `+0x38`, then `+0x50`); a record already
+marked is left alone¹. Records 8 and 10 of the achievement descriptor table `0x01DFE410` are
+`ACH_COUNT_GET_GIL` "Plunderer"² and `ACH_COUNT_USE_GIL` "Spendthrift"³; each record's first
+dword is its counter kind, 6 and 7.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x01DFF0D0` |
-| ² | `0x01DFF400` |
+| ¹ | `0x0020CE79`, `0x0020CE99` |
+| ² | `0x01DFF0D0` |
+| ³ | `0x01DFF400` |
 
 </details>
 
@@ -314,7 +315,7 @@ Every function that changes gil: the callers of the setter and of its two wrappe
 | `0x0032A800` | via `0x00300500` (`0x0032A802`, jump) | `0x00300500(n)`; called by the script verb `debug_setgill` (`0x0A3` in family 2, `0x0050DEF2` in `0x0050DEE0`) |
 | `0x002FEEB0` | `0x002FEEF3` | shop purchase: adds the item through `0x003008A0(item, count, 0, 1, flags)`, then gil = max(gil - price, 0); notifies when flags bit `0x1` is set |
 | `0x00310870` | `0x003108BD` | shop sale: removes the item through `0x003008A0(item, -count, 0, 1, flags)`, gil = max(gil + price, 0), notifies when flags bit `0x1` is set, then records the sale with `0x003008A0(item, count, 0, 3, 0)` |
-| `0x002FD530` | `0x002FD5C0` | inventory class 14 (id nibble 9, ids `0x9000`+; descriptor record 9, handler slot `0x01EEC020`): on a mode-1 add, gil += row dword `+0` × count from table `[0x02EBF070]` row `id - 0x9000`, then notifies `new - old` when the flags argument has bit `0x1` set (`0x00469E80`), then grants the row's items at `+4` and `+8` |
+| `0x002FD530` | `0x002FD5C0` | inventory class 14 (id nibble 9, ids `0x9000`+; descriptor record 9, handler slot `0x01EEC020`): on a mode-1 add, gil += row dword `+0` × count from table `[0x02EBF070]` row `id - 0x9000`, then, when the flags argument has bit `0x1` set, notifies the sum, floored at 0, less the old gil (`0x002FD5CE`-`0x002FD5D3`, `0x00469E80`); the sum is taken before the setter caps the stored gil at 99,999,999, so the notified amount can exceed the gil gained, then grants the row's items at `+4` and `+8` |
 | `0x002FD880` | `0x002FD8B4` | inventory class 19 (id nibble `0xE`; descriptor record 14, handler slot `0x01EEC1D8`): on a mode-1 add, gil += `(id & 0xFFF)` × count |
 | `0x003F4AA0` | `0x003F4AC1` | applies a reward record: when bit `0x1` of byte `+0` is set, gil += dword `+4` (not floored before the setter; the setter's clamp applies); then grants the `+0x08`-counted `{item, count}` list at `+0x0C` and the `+0x0A`-counted single items at `+0x1C` through `0x00300B80` |
 | `0x0030EF20` | `0x0030EFD8` | reserves an action's gil cost: stores `0x00309060`'s result at unit `+0xE58` (`0x0030EFC0`), then gil = max(gil - cost, 0) |
@@ -350,7 +351,7 @@ verb `questresultwindow` (`0x37C`).
 | `[0x020927C0] + 0x3860` | `i32` | gil gained, saturating at `0x7FFFFFFF` | `0x00316BF0` for kind 6 |
 | `[0x020927C0] + 0x3864` | `i32` | gil spent, saturating at `0x7FFFFFFF` | `0x00316BF0` for kind 7 |
 | `[0x020927C0] + 0x3844` | bits | counters whose achievement has fired (bit `1 << kind`) | `0x00316A50`, `0x00315E90` |
-| unit `+0xE58` | `i32` | gil reserved for the action being carried out | `0x0030EFC0`; cleared by `0x00300280`, `0x00305640` |
+| unit `+0xE58` | `i32` | gil reserved for the action being carried out | `0x0030EFC0`; put back by `0x00308270` from the reservation saved at `0x022C1DB0` (`0x003082C0`); cleared by `0x00300280`, `0x00305640` |
 | unit `+0xE54` | `i32` | gil amount from the action's last result evaluation, deducted on consume and kept until the next evaluation or a reset | `0x00303954`, `0x00303B2E` |
 
 </details>

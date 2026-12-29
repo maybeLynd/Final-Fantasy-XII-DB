@@ -196,11 +196,13 @@ dword `+0` is a unit id and its word `+4` an action id:
 
 - a unit id that `0x0031B7E0` does not resolve returns 1¹;
 - action ids `0xF2`, `0xF3` and `0xF4` hand 1, 2 or 3 times the unit's max MP (stats `+0x28`) to
-  `0x00300BC0(stats, amount, 0x10)`, which adds it to the stats `+0x06` pool², and return 1
- ³;
-- any other action that `0x002FFCF0(id, unit)` refuses returns 1⁴;
+  `0x00300BC0(stats, amount, 0x10)`, which adds it to the stats `+0x06` pool, up to the pool's limit
+ ², only when the low 16 bits of `0x0030B770()` and of `0x0030B7F0(unit, 0)` are both 0
+ ³, and return 1
+ ⁴;
+- any other action that `0x002FFCF0(id, unit)` refuses returns 1⁵;
 - an available one stores the unit id at `0x022C218C`, id − `0xD0` (-1 for `0xFFFF`) at `0x022C2178` and `f` at
-  `0x022C2184`, and returns 0⁵.
+  `0x022C2184`, and returns 0⁶.
 
 <details>
 <summary>Where in the code</summary>
@@ -209,9 +211,10 @@ dword `+0` is a unit id and its word `+4` an action id:
 |---|---|
 | ¹ | `0x0030DB97` |
 | ² | `0x00300C10`-`0x00300C6A` |
-| ³ | `0x0030DBA5`-`0x0030DC24` |
-| ⁴ | `0x0030DBBE`-`0x0030DBC5` |
-| ⁵ | `0x0030DBC7`-`0x0030DBF3`, `0x0030DC8B`-`0x0030DC98` |
+| ³ | `0x00300BE5`-`0x00300C0E` |
+| ⁴ | `0x0030DBA5`-`0x0030DC24` |
+| ⁵ | `0x0030DBBE`-`0x0030DBC5` |
+| ⁶ | `0x0030DBC7`-`0x0030DBF3`, `0x0030DC8B`-`0x0030DC98` |
 
 </details>
 

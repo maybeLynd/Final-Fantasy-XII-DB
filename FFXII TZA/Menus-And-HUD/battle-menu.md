@@ -1055,10 +1055,10 @@ row whose id is the remembered one³.
 
 </details>
 
-`0x00249110(out, matrix, points, n)` runs `0x0024AD00`, which stores, for each point p with `q = matrix * p`, the integers
-`(int)(16.0 * q.xyz / q.w)` and, in the fourth dword, 16¹. It then turns the first two dwords
-of each of the `n` results into frame coordinates, `((v - 0x8000) >> 4) + (0x01E0C1D8 >> 1)` for the first and the same
-with `0x01E0C1DC` for the second².
+`0x00249110(out, matrix, points, n)` runs `0x0024AD00`, which stores, for each point p with `q = matrix * p`, four
+integers, `(int)(16.0 * (q * (1.0 / q.w)))`, the fourth of which is 16, or 15 when `q.w * (1.0 / q.w)` rounds below
+1.0¹. It then turns the first two dwords of each of the `n` results into frame coordinates,
+`((v - 0x8000) >> 4) + (0x01E0C1D8 >> 1)` for the first and the same with `0x01E0C1DC` for the second².
 
 <details>
 <summary>Where in the code</summary>
@@ -2048,7 +2048,7 @@ the high byte; any kind other than 0, 1 and 2, a negative one too, answers 0¹.
 | Part | Keys |
 |---|---|
 | panel | `BattleMenuLRCursorMoveX` (`0x002776CB`) |
-| list size | `BattleCommandGillTagOffset`, `BattleCommandNumTagWidth`, `BattleCommandScrollTableOffsetX`, `mCommandTitleFontHeight` (`0x0027DED0`) |
+| list size | `BattleCommandGillTagOffset`, `BattleCommandNumTagWidth`, `BattleCommandScrollTableOffsetX`, `mBtlCommandScrollTableOffsetY`, `mCommandTitleFontHeight` (`0x0027DED0`) |
 | list page | `mScrollListHeight` (`0x0027AE79`) |
 | command rows | `mGambitPositionOffsetX/Y`, the ON/OFF mark on the Gambits row (`0x00276BE0`) |
 | action rows | `BattleCommandNumPosX`, `BattleCommandMistPosX/Y`, `BattleMistCount0Offset`-`BattleMistCount3Offset`, `BattleMistIconWidth` (`0x0027CE70`) |

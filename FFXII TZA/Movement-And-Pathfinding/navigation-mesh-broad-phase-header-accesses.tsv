@@ -17,6 +17,7 @@ function	name	site	disp	kind	instruction	route	note
 0x00383F10	Navigation_FindRegionForPointXZ	0x00383F7D	0x6	r	movsx r8d, word ptr [rbx + 6]	route-seeded PKREF 0x0020E600 NavRunStateBlock +0x20 <- PTR 0x02AEDFB0 base+0x0	host: this function
 0x00383F10	Navigation_FindRegionForPointXZ	0x00383FDB	0x6	r	movsx ecx, word ptr [rbx + 6]	route-seeded PKREF 0x0020E600 NavRunStateBlock +0x20 <- PTR 0x02AEDFB0 base+0x0	host: this function
 0x00383F10	Navigation_FindRegionForPointXZ	0x00383FD3	0x8	r	mov ecx, dword ptr [rbx + 8]	route-seeded PKREF 0x0020E600 NavRunStateBlock +0x20 <- PTR 0x02AEDFB0 base+0x0	host: this function
+0x00384160	Navigation_BindAndRebaseDataset	0x00384240	0x8	r	mov ecx, dword ptr [rax + 8]	route-seeded PKREF 0x0020E600 NavRunStateBlock +0x20 <- PTR 0x02AEDFB0 base+0x0	host: this function
 0x00384160	Navigation_BindAndRebaseDataset	0x00384267	0x8	w	mov dword ptr [rax + 8], ebx	route-seeded PKREF 0x0020E600 NavRunStateBlock +0x20 <- PTR 0x02AEDFB0 base+0x0	host: this function
 0x00383F10	Navigation_FindRegionForPointXZ	0x00383F2E	0xC	r	mov ecx, dword ptr [rax + 0xc]	route-seeded PKREF 0x0020E600 NavRunStateBlock +0x20 <- PTR 0x02AEDFB0 base+0x0	host: this function
 0x00384160	Navigation_BindAndRebaseDataset	0x00384279	0xC	r	mov ecx, dword ptr [rax + 0xc]	route-seeded PKREF 0x0020E600 NavRunStateBlock +0x20 <- PTR 0x02AEDFB0 base+0x0	host: this function

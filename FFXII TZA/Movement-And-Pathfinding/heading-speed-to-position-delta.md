@@ -120,18 +120,19 @@ default:
   non-zero, the controller is null or has `+0x14F` bit `0x1` clear and a body at `+0x138`, and actor
   byte `+0x09` has bit `0x1`.
 
-`0x003B7730` is `0x02B40530 != 0 && 0x02B40534 != 0`. Both are zero in the image. `0x003B6ED0`, the actor
-module's reset, sets both to 1; `0x02B40530` also has the setter `0x003B7E10`, called with 1 from
-`0x0024C6B0`, `0x0024C870` and `0x00262870` and with 0 from `0x0024B6F0` and twice from `0x003B8670`; and
-`0x02B40534` is cleared at the head of the bulk actor walk `0x003B7E20` and set again by `0x003B7BB0`
-and `0x003B7C60`, with four more writers in `0x003B7E00`, `0x003B72F0`, `0x003B6F30` and `0x003B7080`. So
-the flat path is switched off mid-session while the actor list is being
-rewritten, not only before bring-up.
+`0x003B7730` is `0x02B40530 != 0 && 0x02B40534 != 0`. Both are zero in the image. `0x003B6ED0`, the actor module's reset, sets
+both to 1; `0x02B40530` also has the setter `0x003B7E10`, called with 1 from `0x0024C6B0`, `0x0024C870` and `0x00262870` and
+with 0 from `0x0024B6F0` and twice from `0x003B8670`; and `0x02B40534` is cleared at the head of the bulk actor walk
+`0x003B7E20` and set again by `0x003B7BB0` and `0x003B7C60`, with four more writers in `0x003B7E00`, `0x003B72F0`, `0x003B6F30`
+and `0x003B7080`.
 
-The reset `0x003B6ED0` sets `0x02B40534` first¹ and `0x02B40530` last². Between them it zeroes
-the 32 bytes at `0x02EBCA80` and `0x02EBCA90`³, the dword `0x02EBCAA0`, the summon group's
-unique count `0x02EBCBC0`, its 32 handles at `0x02EBCBE0`⁴, its requested count `0x02EBCC60` and the leader
-handle `0x02EBCC70`.
+So the flat path is switched off mid-session (for example from the move of the summon group into summon space,
+`0x003B7E20`, until its poses are restored, `0x003B7BB0`), not only before bring-up.
+
+The reset `0x003B6ED0` sets `0x02B40534` first¹ and `0x02B40530` near its end²; only the 16 bytes at
+`0x02EBCA90` are zeroed after that³. Between the two it zeroes the 16 bytes at `0x02EBCA80`⁴, the
+dword `0x02EBCAA0`, the summon group's unique count `0x02EBCBC0`, its 32 handles at `0x02EBCBE0`⁵, its requested
+count `0x02EBCC60` and the leader handle `0x02EBCC70`.
 
 <details>
 <summary>Where in the code</summary>
@@ -140,8 +141,9 @@ handle `0x02EBCC70`.
 |---|---|
 | ¹ | `0x003B6ED7` |
 | ² | `0x003B6F1A` |
-| ³ | `0x003B6F12`, `0x003B6F24` |
-| ⁴ | `0x003B6EF9` |
+| ³ | `0x003B6F24` |
+| ⁴ | `0x003B6F12` |
+| ⁵ | `0x003B6EF9` |
 
 </details>
 
@@ -199,9 +201,10 @@ new position:
   `0x200` and leaves `+0x1C0` as it was⁴;
 - the measure is planar, `dx^2 + dz^2`, when `0x00264460` is 0 and actor byte `+0x08` bit `0x4` is clear,
   else three-dimensional;
-- the context's position `+0x00`-`+0x08` becomes the candidate through three stores before the return⁵: the commit of each record the per-frame driver `0x002E5030` does not refuse⁶, and
-  of each record that `0x002E5180` (from `0x002623A0` or `0x0025E400`) runs on whose `+0x18` is not 1, whose `+0xC0` context
-  is of class 3 and whose body `+0x138` has a non-zero `+0xEC`⁷.
+- the context's position `+0x00`-`+0x08` becomes the candidate before the return⁵:
+  the commit of each record the per-frame driver `0x002E5030` does not refuse⁶, and of each record that
+  `0x002E5180` (from `0x002623A0` or `0x0025E400`) runs on whose `+0x18` is not 1, whose `+0xC0` is not null, whose class
+  byte `+0x03` gives 3 and whose body `+0x138` has a non-zero `+0xEC`⁷.
 
 <details>
 <summary>Where in the code</summary>

@@ -178,7 +178,7 @@ procedure	size	installer	install site	parent	screen	screen text id	resources	pag
 0x00407590	273	0x00406E80	lea 0x0040700C / ctor 0x00407102	0x00406E80	no screen	-	LAYOUT src=qword ptr [rdx + 8] rec=0x0	-	child of 0x00406E80
 0x004079A0	464	0x00406E80	lea 0x00406FEF / ctor 0x00407102	0x00406E80	no screen	-	LAYOUT src=qword ptr [rbx + 8] rec=0x0	-	child of 0x00406E80
 0x00474100	404	0x00474070	lea 0x004740A4 / ctor 0x004740D3	top (no parent)	no screen	-	-	-	TalkingMessage endpoint (message-window readers page)
-0x0053E380	506	0x0053ED10	lea 0x0053ED3F / ctor 0x0053ED4F	top (no parent)	no screen	-	-	-	logo widget 0x02CA8A80, built by 0x0053ED10 from 0x00511540
+0x0053E380	506	0x0053ED10	lea 0x0053ED3F / ctor 0x0053ED4F	top (no parent)	no screen	-	-	-	staff roll object 0x02CA8A80, built by 0x0053ED10 from 0x00511540
 0x0053EB90	383	0x0053ED10	lea 0x0053ED21 / ctor 0x0053ED2D	top (no parent)	no screen	-	RES 0x7:0x47['sf_logo_c'] {sf_logo_c.tm2}	-	logo widget sf_logo_c.tm2, built by 0x0053ED10 from 0x00511540
 0x0053EEA0	273	0x0053EB30	lea 0x0053EB41 / ctor 0x0053EB4D	top (no parent)	no screen	-	-	-	logo widget, built by 0x0053EB30 from 0x00511580
 0x00551E00	245	0x005528C0	lea 0x005530DA / ctor 0x005530E6	0x005528C0	World Map	menu_command.bin 0x4B7	-	-	confirm 'Leave the Strahl?' (menu_message 0x800) pane

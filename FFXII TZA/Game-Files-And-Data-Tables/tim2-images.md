@@ -513,12 +513,12 @@ A script container (`.ebp`) can carry a glyph sheet in directory slot 6
 
 </details>
 
-1. stores it at `0x022C6CF0[g]` and in the area record (`0x0026C860`, `0x02098EC0 + g × 0x288`);
-2. clears pending bit `0x40` of `0x022C6E48[g]`;
-3. hands it to the text layer (`0x0017F790` → `0x001B47A0`, which gives it to the first waiting font entry whose
-   id matches the packed value; when no entry matches it attaches nothing, and its failure message goes to the
-   no-op `0x0016D6A0`, so nothing is logged);
-4. registers it through `0x0029CAC0`.
+| Step | What happens | Where in the code |
+|---|---|---|
+| 1 | stores it at `0x022C6CF0[g]` and in the area record (`0x0026C860`, `0x02098EC0 + g × 0x288`); |   |
+| 2 | clears pending bit `0x40` of `0x022C6E48[g]`; when no bit but `0x1` is left it clears bit `0x8` of the area record's `+0x11`, and when the word went from non-zero to zero it runs the finaliser `0x0032F1B0`; | `0x003300CB`<br>`0x003300DB` |
+| 3 | hands it to the text layer (`0x0017F790` → `0x001B47A0`, which gives it to the first waiting font entry whose id matches the packed value; when no entry matches it attaches nothing, and its failure message goes to the no-op `0x0016D6A0`, so nothing is logged); |   |
+| 4 | registers it through `0x0029CAC0`. |   |
 
 `0x001B4590(font, entry)` is that attach¹: it places the entry in the first empty of the font's
 16 slots at `+0x278` (nothing happens when all are taken) and registers the slot with the text renderer
@@ -730,5 +730,7 @@ Calls between the functions this page cites and code in other parts of the progr
   [mpk map pack](../World-Areas-And-Travel/mpk-map-pack.md).
 - Rewards progression economy: `0x00229E40` is called by `0x00317ED0`; those functions are documented on
   [bestiary](../Enemy-Spawning/bestiary.md).
+- Actor entity: `0x0032F1B0` calls `0x0037AA90`; those functions are documented on
+  [event scenes](../Scripts-And-Script-Commands/event-scenes.md).
 
 </details>

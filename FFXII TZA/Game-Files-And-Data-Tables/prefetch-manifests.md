@@ -304,11 +304,10 @@ When a file is missing:
 ### The prefetch manager
 
 `0x001DAD60` builds the manager once, `0x1C0` bytes at `0x01F82CF0`, with `0x001D9400`; with a null block it skips the
-constructor and stores the null¹. The constructor sets up
-the lists and their locks, stores itself as the file cache's owner (`[0x0020C700()] + 0x18`, so the
-cache's group word `+0xE8` is the manager's), and picks the language folder from `0x0017E270()`: 0 and
-10 give `jp`, 2 `fr`, 3 `de`, 4 `it`, 5 `es`, 7 `kr`, 8 `ch`, 11 `cn`, and any other value `us`. The
-paths are built by inserting that code and `/PrefetchData/` in front of the file name².
+constructor and stores the null¹. The constructor sets up the lists and their locks, stores itself as the
+file cache's owner (`[0x0020C700()] + 0x18`, so the cache's group word `+0xE8` is the manager's), and picks the language
+folder from `0x0017E270()`: 0 and 10 give `jp`, 2 `fr`, 3 `de`, 4 `it`, 5 `es`, 7 `kr`, 8 `ch`, 11 `cn`, and any other
+value `us`.
 
 <details>
 <summary>Where in the code</summary>
@@ -316,7 +315,19 @@ paths are built by inserting that code and `/PrefetchData/` in front of the file
 | | Code |
 |---|---|
 | ¹ | `0x001DAD89` |
-| ² | `0x001DAB30` |
+
+</details>
+
+The paths of `common.txt`, `eventList.csv` and the map lists are built by inserting that code and `/PrefetchData/` in
+front of the file name¹; the event list names are formatted whole².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001DAB30` |
+| ² | `0x001D9E31`, `0x001D9E6B` |
 
 </details>
 
@@ -367,10 +378,10 @@ whole into the RAM cache when it misses, and the hit or new entry is stamped by 
 it kind 5, which eviction never frees; selector 3 stamps its group word;
 selector 4 stamps the current map number.
 
-Eviction¹ first frees only entries of neither the current map (`+0x80`) nor the previous one
-(`+0x84`); when that frees too little it calls `0x0020B840` with its third argument 1², which keeps
-only the current map's entries³. Both passes keep kind 5 entries and entries whose
-group word is the manager's `+0xE8`⁴.
+Eviction¹ first frees only entries of neither the current map (`+0x80`) nor the previous one (`+0x84`);
+when that frees too little it calls `0x0020B840` with its third argument 1², which keeps only the current
+map's entries³. Both passes keep entries with an open view (byte `+0x10` not 0), kind 5 entries
+and entries whose group word is the manager's `+0xE8`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -658,37 +669,38 @@ test too², so the 192 list records bound the lists held at once.
   - `0x00199F10(manager)` takes the lock at `+0x68`, takes a free job record from the pool at `+0x90` with `0x001BA860`,
     releases the lock and returns the record³. `0x0019A000(manager, job)` queues nothing for a
     job whose first qword is 0⁴.
-  - Under the lock at `+0x28` it takes an `0x18`-byte node from the allocator at `+0x60`, keeps the job at the node's
-    `+0x10` and links the node in front of the list anchor at `[+0x50]`⁵.
+    - Under the lock at `+0x28` it takes an `0x18`-byte node from the allocator at `+0x60`, keeps the job at the
+      node's `+0x10` and for the worker `0x0019A1A0`, which takes the last node⁵, links the node
+      at the head of the list, in front of its first node `[+0x50]`⁶.
 - `0x0019EE50` runs `0x0063DA50` and then `0x0063B010` on each entry's loaded cluster and sets the list's
   done byte `+0x128`. `0x00796350` runs the same two passes over an array of clusters.
 - `0x0063DA50` walks the cluster chain (`+0x98`), skipping a cluster whose `+0x80` bit `0x1` is set,
   hands every `PAssetReferenceImport` object (descriptor `0x02D3E780`) to `0x00677CE0`, and sets that bit.
   `0x0063B010` runs `0x0063B040` on each cluster of the chain until one returns non-zero.
 - In a cluster, `0x0063DA50` takes each node of the list at `+0x38` whose type `+0x50` is `0x02D3E780` or reaches it
-  through the types' `+0x78` links and whose count `+0x74` is above 0⁶.
+  through the types' `+0x78` links and whose count `+0x74` is above 0⁷.
   It visits that many objects from `+0x60`, `[type + 0x38]` bytes apart, skipping each slot that is the next entry
-  of the node's `+0x10` chain⁷.
-- It passes object + `[type + 0xF8]` to `0x00677CE0`⁸. It sets the bit on a cluster with no
-  import too⁹, and returns 0, at once for a null chain¹⁰.
-- `0x00677CE0` looks the import's name up among the registered assets¹¹. A miss logs
-  `Failed to find asset %s of type %s, using fallback` and takes the type's fallback¹²; a
+  of the node's `+0x10` chain⁸.
+- It passes object + `[type + 0xF8]` to `0x00677CE0`⁹. It sets the bit on a cluster with no
+  import too¹⁰, and returns 0, at once for a null chain¹¹.
+- `0x00677CE0` looks the import's name up among the registered assets¹². A miss logs
+  `Failed to find asset %s of type %s, using fallback` and takes the type's fallback¹³; a
   hit of another type logs `Found asset %s of wrong type, wanted %s, got %s`. Every pointer chained to
   the import is then set to the asset.
-- An import whose chain `+0x10` is null returns 0 with no lookup¹³. The name is `+0x08` with bit `0x1`
+- An import whose chain `+0x10` is null returns 0 with no lookup¹⁴. The name is `+0x08` with bit `0x1`
   cleared and the wanted type is `+0x00`; a hit counts as the wanted type when its type `+0x40` is that type or
-  reaches it through `+0x78`¹⁴, and a hit of another type still gives its asset `+0x38`. Both
+  reaches it through `+0x78`¹⁵, and a hit of another type still gives its asset `+0x38`. Both
   messages go to `0x005CDAA0` with level 2.
-- The value stored is the asset or fallback less the wanted type's i32 `+0xF4`¹⁵. Each
-  pointer's old value names the next one¹⁶; `+0x10` is then zeroed¹⁷ and it
+- The value stored is the asset or fallback less the wanted type's i32 `+0xF4`¹⁶. Each
+  pointer's old value names the next one¹⁷; `+0x10` is then zeroed¹⁸ and it
   returns 0.
 - A token whose file does not open leaves its entry's cluster null: `0x0019CB20` returns 0 when `0x00637C50`
-  fails¹⁸, the kind 1 request stores that 0 and still sets the done byte
- ¹⁹, and both passes of `0x0019EE50` return at once for a null cluster²⁰, so the list is still marked done. An import elsewhere that names an asset of that file takes
+  fails¹⁹, the kind 1 request stores that 0 and still sets the done byte
+ ²⁰, and both passes of `0x0019EE50` return at once for a null cluster²¹, so the list is still marked done. An import elsewhere that names an asset of that file takes
   the type's fallback as above.
 - A list file that does not open leaves the list record's text null: the kind 4 request stores 0 when the
-  open fails²¹, and the parser then empties the list's entries and sets its done byte
- ²², so the list completes with no entries.
+  open fails²², and the parser then empties the list's entries and sets its done byte
+ ²³, so the list completes with no entries.
 
 <details>
 <summary>Where in the code</summary>
@@ -699,24 +711,25 @@ test too², so the 192 list records bound the lists held at once.
 | ² | `0x0019E750` |
 | ³ | `0x00199F27`-`0x00199F51` |
 | ⁴ | `0x0019A024` |
-| ⁵ | `0x0019A03C`-`0x0019A06F` |
-| ⁶ | `0x0063DAB6`-`0x0063DADD`, `0x0063DB82`-`0x0063DBA4` |
-| ⁷ | `0x0063DB15`-`0x0063DB29`, `0x0063DB4B`-`0x0063DB59` |
-| ⁸ | `0x0063DB30`-`0x0063DB36` |
-| ⁹ | `0x0063DBEB` |
-| ¹⁰ | `0x0063DA5C`, `0x0063DC26` |
-| ¹¹ | `0x00676BD0` |
-| ¹² | `0x0063BC00` |
-| ¹³ | `0x00677CF4` |
-| ¹⁴ | `0x00677D50`-`0x00677D6C` |
-| ¹⁵ | `0x00677D9E`-`0x00677DB2` |
-| ¹⁶ | `0x00677DC0`-`0x00677DCC` |
-| ¹⁷ | `0x00677DCE` |
-| ¹⁸ | `0x0019CC20`-`0x0019CC36` |
-| ¹⁹ | `0x001A0822`-`0x001A083D` |
-| ²⁰ | `0x0063DA5C`, `0x0063B019` |
-| ²¹ | `0x001A0FB4`-`0x001A0FC4` |
-| ²² | `0x0019E7EC`, `0x0019EA03`-`0x0019EA11` |
+| ⁵ | `0x0019A1FF`-`0x0019A21C` |
+| ⁶ | `0x0019A03C`-`0x0019A06F` |
+| ⁷ | `0x0063DAB6`-`0x0063DADD`, `0x0063DB82`-`0x0063DBA4` |
+| ⁸ | `0x0063DB15`-`0x0063DB29`, `0x0063DB4B`-`0x0063DB59` |
+| ⁹ | `0x0063DB30`-`0x0063DB36` |
+| ¹⁰ | `0x0063DBEB` |
+| ¹¹ | `0x0063DA5C`, `0x0063DC26` |
+| ¹² | `0x00676BD0` |
+| ¹³ | `0x0063BC00` |
+| ¹⁴ | `0x00677CF4` |
+| ¹⁵ | `0x00677D50`-`0x00677D6C` |
+| ¹⁶ | `0x00677D9E`-`0x00677DB2` |
+| ¹⁷ | `0x00677DC0`-`0x00677DCC` |
+| ¹⁸ | `0x00677DCE` |
+| ¹⁹ | `0x0019CC20`-`0x0019CC36` |
+| ²⁰ | `0x001A0822`-`0x001A083D` |
+| ²¹ | `0x0063DA5C`, `0x0063B019` |
+| ²² | `0x001A0FB4`-`0x001A0FC4` |
+| ²³ | `0x0019E7EC`, `0x0019EA03`-`0x0019EA11` |
 
 </details>
 

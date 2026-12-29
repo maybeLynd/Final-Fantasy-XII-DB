@@ -383,8 +383,8 @@ the ids fixes the three sub-ranges in immediates of its own:
   stays null and the fill returns 0.
 - The description line `0x00292B70` returns nothing for a kind-10 entry outside `0x8060`-`0x81FF`
   (`0x00292C3A`-`0x00292C4A`, [text codes](../Menus-And-HUD/text-codes.md)).
-- The Key Items list builders `0x0057CF20` and `0x0057D620` hand `0x0057DAD0` a `{u32 end, u32 start}` pair for list
-  kinds 20, 21 and 22², and `0x0057DAD0` keeps an id only when
+- The Key Items list builders `0x0057CF20` and `0x0057D620` hand `0x0057DAD0` a `{u32 end, u32 start}` pair for list kind 7
+  with the category 20, 21 or 22², and `0x0057DAD0` keeps an id only when
   `start <= id < end`³.
 - The class-13 descriptor holds 512 ids and a 32-word bitset, so the owned bits end at `0x81FF` too.
 

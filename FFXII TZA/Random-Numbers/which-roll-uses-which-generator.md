@@ -61,7 +61,7 @@ its three steps. Every draw, inline or not, advances the same word.
 | spawn placement: candidate position, random candidate, position inside an authored region, keep entries | `0x00234AF0` (2 sites), `0x002355A0`, `0x00236450` (6 sites), `0x002395A0` (2 sites) | `0x00328370` |
 | enemy level at spawn: `draw % (range + 1) + base` through `0x0030C470` | `0x002398F0` | `0x0023991D` |
 | spawn height term for an enemy with record flag bits | `0x00236210` | `0x002362B6` |
-| spawn status seeding: per status, authored value 1 applies on `draw & 1`, value 2 always applies, value 3 sets the bit in `+0xE90` | `0x002394C0` | `0x00239547` |
+| spawn status seeding: per status, authored value 3 sets the bit in `+0xE90`; only while bits `0x1` and `0x4` of the spawn record's first dword are both clear (`0x0023953E`), value 1 draws and applies on `draw & 1`, and value 2 applies without a draw | `0x002394C0` | `0x00239547` |
 | random facing: `draw % 360` degrees when the requested angle is negative | `0x00239210` | `0x00239243` |
 | random heading goal `0x4150`: `draw % 340 + 10` degrees | `0x00312B40` | `0x00312C93` |
 | random point within `±r` of a target, up to nine tries | `0x00312DF0` | `0x00312E50`, `0x00312E6B` |

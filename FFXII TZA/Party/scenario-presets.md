@@ -156,6 +156,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002527B0`](../Menus-And-HUD/dialogs.md) (on dialogs) | is called by | [`0x00579420`](../Menus-And-HUD/status-and-equip-screen.md) (on status and equip screen) |
+| [`0x002527B0`](../Menus-And-HUD/dialogs.md) (on dialogs) | is called by | [`0x00579420`](../Menus-And-HUD/clan-primer.md) (on clan primer) |
 
 </details>

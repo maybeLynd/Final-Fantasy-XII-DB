@@ -547,7 +547,8 @@ The tab strip at `+0xC8` of a screen is shared with the shop, equipment and gamb
 - the current button is the one whose word `+0xD4` equals the signed byte `+7` of `current`; it gets
   `0x002D04F0(button, 0x80, 1, 1, 100)` and `0x00566B70([strip + 0xC0], i, x, 1, 100)`, the others `0x40`. With a null
   `current` no button is coloured and the marker does not move⁵;
-- the call ends in `0x00566FE0(strip, w)`, also with no buttons⁶;
+- the call ends in `0x00566FE0(strip, w)`⁶; with no buttons w is not loaded⁷, and
+  `0x00566FE0` does not use it for fewer than two buttons⁸;
 - `0x00567690(strip, current)` only recolours them; `0x005670F0` and `0x00566FE0` show the two arrows when there are at least
   two tabs, the latter also offsetting the strip by its width;
 - `0x00566B70(marker, tab, x, curve, ms)` starts the marker's move to `x` over `ms x 60 / 1000` frames.
@@ -563,6 +564,8 @@ The tab strip at `+0xC8` of a screen is shared with the shop, equipment and gamb
 | ⁴ | `0x00567570`-`0x00567605` |
 | ⁵ | `0x00567588`-`0x00567630` |
 | ⁶ | `0x0056766C`-`0x00567677` |
+| ⁷ | `0x005674D7` |
+| ⁸ | `0x00566FF0` |
 
 </details>
 

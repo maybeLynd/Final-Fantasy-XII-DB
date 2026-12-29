@@ -376,12 +376,11 @@ The same loaders write everything else somewhere other than the block, among oth
 
 ### The map-art context's keys
 
-Several area keys land in the map-art context `[0x01F81168]` (getter `0x001A9930`) through its own
-setters. The three `m2dBgNpcAnimRotation` keys, authored in degrees, are converted with
-`v / 180 × π`: `…Speed` by `0x001A9AA0` to `+0x480`, `…Limit` by `0x001A9A70` to `+0x484`,
-`…SpeedMargin` by `0x001A9AD0` to `+0x488`. A setter that changes its field calls `0x001A7770`, which resets every entry
-of the map at `+0x498`: angle `+0x30` = 0, limit `+0x28` = `+0x484`, speed `+0x24` = `+0x480` plus a `rand()` offset
-inside ±`+0x488`. The load `0x001A5B30` also calls it¹.
+Several area keys land in the map-art context `[0x01F81168]` (getter `0x001A9930`) through its own setters. The three
+`m2dBgNpcAnimRotation` keys, authored in degrees, are converted with `v / 180 × π`: `…Speed` by `0x001A9AA0` to
+`+0x480`, `…Limit` by `0x001A9A70` to `+0x484`, `…SpeedMargin` by `0x001A9AD0` to `+0x488`. A setter that changes its
+field calls `0x001A7770`, which resets every entry of the map at `+0x490`: angle `+0x30` = 0, limit `+0x28` = `+0x484`,
+speed `+0x24` = `+0x480` plus a `rand()` offset inside ±`+0x488`. The load `0x001A5B30` also calls it¹.
 
 <details>
 <summary>Where in the code</summary>

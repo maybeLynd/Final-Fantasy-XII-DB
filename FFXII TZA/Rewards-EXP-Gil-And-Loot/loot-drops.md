@@ -343,7 +343,7 @@ identical in all nine language copies.
 |---|---|---|---|
 | `+0x00` | `i8[5]` | chance | drop chance per slot, percent (`0x003185D0`) |
 | `+0x05` | `i8` | runLimit | quantity-group run limit for the quantity row (`0x003181C7`); -1 ends the list |
-| `+0x06` | `i8[20]` | qtyWeights | four cumulative quantity weights per slot (`0x003186F0`) |
+| `+0x06` | `i8[20]` | qtyWeights | four quantity weights per slot, summed in order by the roll (`0x003186F0`) |
 | `+0x1A` | `u8[7]` | bonusCopy | the same values as the chain-bonus row at `0x01EED3B8`; the code reads the EXE copy |
 | `+0x21` | `i8` | breakLimit | breaks-in-a-row limit for the weighted chance profile (`0x00318960`); -1 ends the list |
 | `+0x22` | `i8[3]` | profileWeights | weights of chance profiles 0-2 (`0x00318820`) |

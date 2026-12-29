@@ -477,8 +477,8 @@ window with sub-selector 7, beside kinds 4, 6 and 7 with sub-selectors 3, 5 and 
   `0x01E0C2A4`¹⁴, Circle and Cross ([controls](../Controls-And-Input/controls.md)).
 - **Scenes shown.** Scene 5 is "Sort" on the inventory¹⁵. Scenes 6 to 8 pair "Log" or "Previous" with
   "Next", "Close" or "Confirm" on the message window's signal¹⁶. Scene 11 is "View Hunt Map" on
-  the quest list¹⁷, and scene 12 is "Sprint" and "Dismount" on the chocobo control window¹⁸,
-  also built by the pause task¹⁹ and the pause overlay²⁰.
+  the Hunts detail pane¹⁷, and scene 12 is "Sprint" and "Dismount" on the chocobo control window
+ ¹⁸, also built by the pause task¹⁹ and the pause overlay²⁰.
 - **Scenes shown, continued.** Scene 13 is "Toggle Zoom" on the map pages²¹ and the License
   Board²². Scene 14 is "Shuffle" on the special-attack window²³. Scenes 15 to 18 are "Skip",
   "Exit to Title Menu", "Quit Game" and "Back" from the pause task, and scene 19 is "Toggle Board" on the License
@@ -512,7 +512,7 @@ window with sub-selector 7, beside kinds 4, 6 and 7 with sub-selectors 3, 5 and 
   bit `0x1` colour 3, bit `0x2` colour 7, bit `0x8` colour `0x106`, else 0⁴⁰; unless bit `0x8000` is set
   it scales the alpha by the pane's `+0x140` / 128, `a = (a * [pane + 0x140]) >> 7`⁴¹.
 - `0x0029E770(a, b)` writes the two words at `[0x0209C498] + 0xC0` and `+0xC2`; the location map `0x002BA700`, the
-  special-attack window `0x002D5EB0`, the quest list `0x005789D0` and `0x0055E9E0` call it.
+  special-attack window `0x002D5EB0`, the Hunts detail pane `0x005789D0` and `0x0055E9E0` call it.
 
 <details>
 <summary>Where in the code</summary>
@@ -577,11 +577,11 @@ it. With no host or no open pane it does nothing¹.
 
 ### Quest window texts
 
-`0x00473C90(n)` returns `0xA000 +` entry n's text index, and `0x00473B90(n)` entry n's value A; both return
-−1 when n is not below the count, with a signed compare. The begin native of the script verb
-`questresultwindow` (`0x37C`, `0x00344C60`) falls back to entry 0 on −1 and opens the window with that
-text id through `0x00290130`. Value A is read by `queststartwindow`'s begin `0x003456E0` and by the
-hunt-list row builder `0x0037E8D0`, which stores it in the row.
+`0x00473C90(n)` returns `0xA000 +` entry n's text index, and `0x00473B90(n)` entry n's value A; both return −1 when n is
+not below the count, with a signed compare. The begin native of the script verb `questresultwindow` (`0x37C`,
+`0x00344C60`) falls back to entry 0 on −1 and opens the window with that text id through `0x00290130`. Value A is read
+by `queststartwindow`'s begin `0x003456E0` and by the Hunts detail pane's `0x0037E8D0`, which stores it at `+0x02` of the
+pane's record.
 
 `0x003456E0` pops n, reads value A with `0x00473B90(n)`, runs `0x002E1CD0(0, 3)`, reads entry 0's value A instead when the
 first was negative¹, runs `0x003601B0(0xD)` and ends in a jump to `0x0017E7D0(n, value A)`².

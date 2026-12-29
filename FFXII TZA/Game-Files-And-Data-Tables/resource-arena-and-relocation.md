@@ -338,8 +338,8 @@ leftover block with the rest less `0x40` as its size¹. The leftover block has b
 </details>
 
 On the address chain the first new block goes after the old previous block¹ or, without one, before the
-old next block²; with neither, the two free-list ends are zeroed³. The leftover block then joins the free chain after the old previous
-free block⁴ or before the old next one⁵ and passes through `0x0036B210(record, leftover)`⁶. Last the aligned size is added to the tag's total and the payload returned⁷.
+old next block²; with neither, the two free-list ends are zeroed, except when a top allocation leaves a
+free block³.
 
 <details>
 <summary>Where in the code</summary>
@@ -348,11 +348,22 @@ free block⁴ or before the old next one⁵ and passes through `0x0036B210(recor
 |---|---|
 | ¹ | `0x0036B7F0` |
 | ² | `0x0036B8B0` |
-| ³ | `0x0036BEB9`-`0x0036BEE4`, `0x0036BF01`-`0x0036BF4C`, `0x0036BF7B`-`0x0036BFA6` |
-| ⁴ | `0x0036B670` |
-| ⁵ | `0x0036B730` |
-| ⁶ | `0x0036BF1C`-`0x0036BF74` |
-| ⁷ | `0x0036BFAD`-`0x0036BFC9` |
+| ³ | `0x0036BF36`-`0x0036BF39`; `0x0036BEB9`-`0x0036BEE4`, `0x0036BF01`-`0x0036BF4C`, `0x0036BF7B`-`0x0036BFA6` |
+
+</details>
+
+The leftover block then joins the free chain after the old previous free block¹ or before the old next one² and passes through `0x0036B210(record, leftover)`³. Last the aligned size is added
+to the tag's total and the payload returned⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0036B670` |
+| ² | `0x0036B730` |
+| ³ | `0x0036BF1C`-`0x0036BF74` |
+| ⁴ | `0x0036BFAD`-`0x0036BFC9` |
 
 </details>
 

@@ -78,7 +78,7 @@ an 8-byte record `x, y, w:12, h:12`):
 |---|---|---|---|
 | `mini_face_c` | `0x0000` | `0x0035C487` | 64 x 128 at (0, 0) |
 | `partytop_8_c` | `0x0003` | `0x002CE9E6` | 400 x 102 at (550, 800) |
-| `battle_4_c` | `0x0C00` | `0x003C9E50` | 128 x 64 at (0, 256) |
+| `battle_4_c` | `0x0C00` | `0x003C9EAA` | 128 x 64 at (0, 256) |
 
 ## Shipped data
 

@@ -729,6 +729,21 @@ source word `+0x50`. When that row's byte `+0x11` is `0x17` to `0x1A` it is the 
 
 </details>
 
+Slot 92 applies source Faith, target Sleep and target Shell in this order, then the factor 3.0 for a target with Oil
+when the action row's element byte `+0x13` has bit `0x1`¹. A target with Float (status bit
+`0x4000000`) and an element byte with bit `0x8`, earth, instead sets the failed dword `0x02AEDFBC` and the stop dword
+`0x02AEDFB8` to 1².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0038B076`-`0x0038B0DB` |
+| ² | `0x0038B0E3`-`0x0038B131` |
+
+</details>
+
 No row is read, and the factor is not applied, when the main-hand id is not below `0x1000` plus the table's count¹, or when the `+0x52` id is `0x1000` or not below that bound².
 
 <details>

@@ -333,7 +333,7 @@ arguments (`PUSHII`, a pooled int or a pooled float):
 |---|---|---|
 | `btlAtelSetUnit(row)` | `0x00510160` → `0x0023A3B0` | installs definition *row* OR `0x100` (`bts` at `0x0023A3E1`; `0x100` + *row* for a row below `0x100`), or `0xFFFF` for row `0xFF` (`0x0023A3D9`-`0x0023A3E7`), with `0x0023A570`, after `0x002355A0` (`0x0023A3D4`); an actor without a battle unit gets nothing (`0x0031B760`, `0x0023A3C4`-`0x0023A3CF`) |
 | `btlAtelSetLevel(base, range)` | `0x0050F910` → `0x002398F0` | level `base + rand % (range + 1)` and reference level `+0x88` = `base`, through `0x0030C470`, returning 0 (`0x00239939`); the draw is the LCG `0x00328370`; refused with −1 when the actor has no unit (`0x0023990F`) or byte `[[unit + 0x6A0]]` has bit `0x1` or `0x4` set (`0x00239918`); the spawn record `+0x6A0` is read with no null test (`0x00239911`), so a unit without one faults there; `range` = −1 divides by zero at `0x00239926` and faults |
-| `btlAtelSetStatus(table)` | `0x005103B0` → `0x002394C0` | 32 two-bit codes: 3 immune, 2 added at a fresh spawn, 1 added when an LCG draw is odd ([Augments](../Damage-And-Battle-Formulas/augments.md)); `+0xE90` is zeroed first (`0x002394FC`), and an actor without a battle unit gets nothing (`0x002394D9`) |
+| `btlAtelSetStatus(table)` | `0x005103B0` → `0x002394C0` | 32 two-bit codes: 3 immune, 2 added at a fresh spawn, 1 added at a fresh spawn when an LCG draw is odd ([Augments](../Damage-And-Battle-Formulas/augments.md)); `+0xE90` is zeroed first (`0x002394FC`), and an actor without a battle unit gets nothing (`0x002394D9`) |
 | `btlAtelSetAbility(a, b)` | `0x00510440` → `0x002390B0` | the enemy augment mask `+0xE80`: bit *j* of `a` sets augment 31 - *j*, bit *j* of `b` sets augment 63 - *j*; an actor without a battle unit gets nothing (`0x002390CA`) |
 
 The status table argument is an msp reference (tag 3, resolved by `0x002650B0`): 8 bytes at the script image's
@@ -531,7 +531,7 @@ The model rebuild hands them on as
 |---|---|---|
 | 1 | `0x0026D610` stores variant and colour at the actor's secondary `+0x14C` and `+0x14D`. | `0x002E6090` |
 | 2 | The presentation set-up `0x002E28E0` passes both to `0x0042FB80`, whose initialiser `0x00420480` keeps the variant at render record `+0x5C`, 1 when it is 0, and the colour at `+0x5D`. | `0x002E2986`-`0x002E2998`<br>`0x00420557`-`0x00420568`<br>`0x0042056C`-`0x00420576` |
-| 3 | The bind `0x0041F340` hands both to the model row. `0x00504F00` matches the variant against the model's `@FOR` record keys (`+0xB8`; the first record's key when no key matches, 0 with no record or a first key of `0xFF`, `0x005050A2`-`0x005050C8`) ([model files](../Graphics/model-files-cm-ca.md)). | `0x0041F641`-`0x0041F69E`, `0x004780C0` |
+| 3 | The bind `0x0041F340` hands both to the model row. `0x00504F00` matches the variant against the model's `@FOR` record keys (`+0xB8`; the first record's key when no key matches, 0 with no `@FOR` entry or a first key of `0xFF`, `0x005050A2`-`0x005050C8`) ([model files](../Graphics/model-files-cm-ca.md)). | `0x0041F641`-`0x0041F69E`, `0x004780C0` |
 | 4 | `0x00504F00` keeps the colour as the option number `+0xB9` while it is below the `@FOR` option count `+0x33` and not negative, else 0. | `0x005050DB`-`0x0050510B` |
 | 5 | The variant also picks the `@FOR` scale (`0x00504840`, record `+0x26C`) and the pose sequencer entry (`0x004772E0`, record `+0x450`). |   |
 
@@ -566,7 +566,7 @@ chocobo definition has variant 0 and one of these colours:
 | `+0x04` | `u8` | type, unit `+0x55`, named by word bank 13 (word `0x6800` + type: 0 Hume, 1 Humanoid, 2 Giant, 3 Dragon, 4 Beast, 5 Insect, 6 Plant, 7 Avion, 8 Amorph, 9 Fiend, 10 Elemental, 11 Warmech, 12 ???, 13 Undead, 14 Construct, 15 Ichthian); when the source unit's is 13, the Drain slot `0x0038D400` exchanges the target's HP loss and gain with the source's (`0x0038D4D9`-`0x0038D50B`), and its final block then rewrites part of them; when the target's is 13 (the slot context `+0x18`) the slot gives the amount to the target and takes it from the source (`0x0038D481`-`0x0038D4BF`, `0x0038D561`-`0x0038D5B8`); the other slots that test the target's 13 are listed below the class row ([Formula slots](../Damage-And-Battle-Formulas/formula-slots.md)) | `0x0023A570` |
 | `+0x05` | `u8` | class, unit `+0x56`, the kill chain's class ([Kill chain](../Rewards-EXP-Gil-And-Loot/kill-chain.md)), named by word bank 14 (word `0x7000` + class, 64 names; class 34 is Skeleton) | `0x0023A570` |
 | `+0x06` | `u16` | unit `+0x52`; 0 in every row | `0x0023A570` |
-| `+0x10` | `i16` | push weight: a positive value divided by 10 is the weight the separation tick gives the body, as the party table's `+0x7A` ([Party table](../Party/party-table.md)); any other value goes over unchanged, and the -1 of 188 class rows (221 definitions use them) makes the body one an overlap never moves (`0x00314E10` gives a negative weight a share of 0) | `0x00238BF0` (`0x00238CEB`) → `0x0026DAC0` ([Movement bodies](../Movement-And-Pathfinding/movement-bodies-and-separation.md)) |
+| `+0x10` | `i16` | push weight: a positive value divided by 10 is the weight the separation tick gives the body, as the party table's `+0x7A` ([Party table](../Party/party-table.md)); any other value goes over unchanged, and the -1 of 188 class rows (221 definitions use them) makes the body one that an overlap with a body of weight 0 or more never moves (`0x00314E10` gives a negative weight a share of 0); two negative weights are both negated first (`0x0031501D`-`0x00315049`), so two such bodies share the push | `0x00238BF0` (`0x00238CEB`) → `0x0026DAC0` ([Movement bodies](../Movement-And-Pathfinding/movement-bodies-and-separation.md)) |
 | `+0x12` | `u8` | flags: mask `0x7` the effect column; bit `0x10` actor `+0x09` bit `0x40`; bit `0x20` the view query; bit `0x40` actor `+0x08` bit `0x8` and `+0x09` bit `0x40`; bit `0x80` the pair clearance | below |
 | `+0x18` | `u8` | bits `0xE` a movement group; mask `0x70` the placement height | `0x00239E10`, `0x003247F0`, the locomotion functions below |
 | `+0x20` | `u8` | combo cap: hits at most this value minus 1 | `0x00388660` (`0x00388845`, [Combos](../Battle-Actions/combos.md)) |
@@ -622,7 +622,7 @@ The `+0x12` and `+0x18` bits, by their readers:
  ⁹, and `0x00233EA0`, `0x00233F70`, `0x0031E880` and `0x00325260` test it too.
 - `+0x18` bits `0xE`, other values: the locomotion functions `0x003357B0`, `0x00336710`, `0x00336CE0`, `0x00337470`,
   `0x003377C0`, `0x00337C10`, `0x00337D90`, `0x00338490`, `0x0033A240`, `0x0033C310` and `0x0033E1F0` compare the group with 0, 1,
-  2, 4 and 5.
+  2, 3, 4 and 5.
 - `+0x18` bits under mask `0x70`: the placement height byte `+0x1F6` (`0x00239E10`, [Enemy spawning](enemy-spawning.md)).
 
 <details>

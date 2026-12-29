@@ -94,7 +94,7 @@ No divisor is tested: a range of 0, equal kind-4 values or equal kind-5 vectors 
 `0x003ABD20` returns the request block of the first light on the list whose scope byte (request
 `+0x03`) is 5, or null; `0x002F4520` uses it. The mask `0x02B3F520` that the light walk tests is set and
 cleared bit by bit through `0x003ACA60` and `0x003ACA70`: `0x0036FBB0` sets bit `0x8` when it loads the
-five multipliers at `0x0209A3C0`–`0x0209A3D8` from the 10-byte rows at `0x02AD9B60`, and clears it when it
+six multipliers at `0x0209A3C0`–`0x0209A3D8` from the 10-byte rows at `0x02AD9B60`, and clears it when it
 resets them to 1.0.
 
 ### Choosing a character's lights

@@ -26,10 +26,11 @@ and `_set_new_mode` `0x008C2B78`. The image imports no `VirtualAlloc`, `HeapAllo
 `MapViewOfFile`, and no `operator new`, `operator delete` or `_callnewh` from `VCRUNTIME140.dll` or
 `MSVCP140.dll`.
 
-Every other memory system on this page, and the arenas on the
-[resource arena page](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md), sits on
-top of these imports. The remaining allocating imports serve narrow jobs: `GlobalAlloc` has one call¹, filling a clipboard buffer before `SetClipboardData`; `LocalAlloc` has sixteen, in
-`0x00159420` to `0x0015B6CD`, the first of which sizes a buffer for a `GetSystemDirectoryW` path.
+Every other memory system on this page, and the arenas on the [resource arena
+page](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md), sits on top of these imports. The remaining
+allocating imports serve narrow jobs: `GlobalAlloc` has one call¹, filling a clipboard buffer before
+`SetClipboardData`; `LocalAlloc` has sixteen, in `0x00159420` to `0x0015B5F0`, the first of which sizes a buffer for a
+`GetSystemDirectoryW` path.
 
 <details>
 <summary>Where in the code</summary>

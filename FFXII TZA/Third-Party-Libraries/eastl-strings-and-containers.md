@@ -99,7 +99,7 @@ is one site):
 2. when `n` is below 2, point end and capacity end at the shared byte `0x02EBA2E0` and `0x02EBA2E1`
    without allocating;
 3. otherwise allocate `n` bytes through slot `+0x10` and set capacity end to the block plus `n`;
-4. copy the text with `memmove`, set end to the last character and write the terminator.
+4. copy the text with `memmove`, set end just past the last character and write the terminator there.
 
 A string built empty points at the shared byte. A string emptied after it held text keeps its block
 instead. `0x0020A760` empties the event-slot names, which the pusher `0x0020AF10` fills through `0x001A5760`

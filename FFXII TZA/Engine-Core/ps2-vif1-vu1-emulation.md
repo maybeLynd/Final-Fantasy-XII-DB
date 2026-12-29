@@ -309,15 +309,17 @@ TEX0_1, ALPHA_1 and TEST_1 to 0 and PRIM to `0x5D`.
 The vertex block is nine quadwords: (0, 0, `0xFFFFFF`, 0), (0, 0, 256.0, 224.0), (1.0, 1.0, 1.0, 0),
 (1.0, 1.0, 0, 0), (0, 0, 1.0, 1.0) and four quadwords of the integers (128, 128, 128, 128).
 
-The payload ends with the register pairs ST, CLAMP_1, RGBAQ, XYZF2 = 0 as its last four quadwords (`+0x400` to `+0x43F`); then come MSCALF 0
-(`0x15000000` at `+0x440`), FLUSHA (`0x13000000` at `+0x444`) and the zero words at `+0x448` and `+0x44C`¹.
+The payload ends with four quadwords (`+0x400` to `+0x43F`) whose first qword is 2, 8, 1 and 4 and whose second is 0¹, the masks the microprogram tests the clip bits of the vertices with²; then come MSCALF 0 (`0x15000000` at `+0x440`), FLUSHA (`0x13000000` at `+0x444`) and the zero
+words at `+0x448` and `+0x44C`³.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00476E57`, `0x00476E62` |
+| ¹ | `0x00476E05`-`0x00476E46` |
+| ² | `0x004764BF`, `0x004766CA`-`0x004766CE` |
+| ³ | `0x00476E57`, `0x00476E62` |
 
 </details>
 
@@ -481,7 +483,7 @@ One row per boot template, 77 rows, decoded from the stores each builder makes.
 | `mpg_addr` | the VU address `0x008631E0` is handed (its third argument): 0 on all 37 rows that have one |
 | `command_sequence` | every VIF command the builder stores, as object offset and decoded command (BASE, OFFSET, NOP, STCYCL, UNPACK with format, count and address, DIRECT, MSCALF, FLUSH, FLUSHA, SUBHDR for a sub-header), separated by ` ; ` |
 | `gif_writes` | the GS register writes of the A+D data in the packet a DIRECT command carries: `CLAMP_1=0x0` on `startup/28` (`0x004C2040`); empty on the other 76, among them the 28 other rows whose command sequence holds a DIRECT command |
-| `tail_reg_pairs` | the register and value pairs the builder stores after its looped blocks, just before MSCALF: `ST`, `CLAMP_1`, `RGBAQ` and `XYZF2` set to 0 on `0x00476C80` (`+0x400` to `+0x43F`) and `0x0047BAF0`; empty on the other 75 |
+| `tail_reg_pairs` | the four constant quadwords the builder stores just before MSCALF, each as its first and second qword: (2, 0), (8, 0), (1, 0) and (4, 0) on `0x00476C80` (`+0x400` to `+0x43F`) and `0x0047BAF0` (`+0x120` to `+0x15F`); empty on the other 75 |
 | `unattributed_stores` | the builder's stores that fall in no command and no payload: 0 on all 77 rows |
 | `payload_stores` | how many store instructions of the builder and its callees put a non-zero value inside the UNPACK payloads or a DIRECT packet, immediate or register, each instruction counted once (30 for `0x004B0B70`: 28 immediates and two stores of `rax` = `0x8000000080` at `0x004B0BB3` and `0x004B0BB7`; its four other register stores write a zeroed register) |
 

@@ -385,8 +385,10 @@ It ends with `0x00247950(task, 0)`⁵.
 
 </details>
 
-`0x00249580` returns 0 when its twelve records at `0x02090790` are all taken¹, and `0x0053EB90` passes that
-to `0x002493D0` and `0x00249410` without a test; `0x00249410` sets bit `0x2` of the dword at the group's address², which faults for 0.
+`0x00249580` returns 0 when its twelve records at `0x02090790` are all taken¹, and `0x0053EB90` passes that to
+`0x002493D0` and `0x00249410` without a test; for 0 the first of them faults at address `0x18` when it counts the file on
+the group². Only for a file with no size, which is not counted, does the fault come in `0x00249410`, which
+sets bit `0x2` of the dword at the group's address³.
 
 <details>
 <summary>Where in the code</summary>
@@ -394,7 +396,8 @@ to `0x002493D0` and `0x00249410` without a test; `0x00249410` sets bit `0x2` of 
 | | Code |
 |---|---|
 | ¹ | `0x002495A0` |
-| ² | `0x00249425` |
+| ² | `0x002492F8` |
+| ³ | `0x00249425` |
 
 </details>
 

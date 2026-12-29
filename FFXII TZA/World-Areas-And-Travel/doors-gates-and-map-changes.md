@@ -462,8 +462,20 @@ override entry, whose `+5` is an override entry and whose `+6` is the authored k
 
 - usable when the answer is 1 (the gate was opened with `v = 1`, even where the authored mask forbade
   the kind);
-- unusable when the answer is 2 (`0x00383850` returns the cost `0x7FFFFFFF`);
-- decided by the authored kind bitmask when the answer is 0 or the edge has no entry.
+- unusable when the answer is 2 or -1 (`0x00383850` returns the cost `0x7FFFFFFF`);
+- decided by the authored kind bitmask when the answer is 0. `0x00383850` also goes by the bitmask, without asking, when
+  `+4` is -1¹; `0x0033D3E0` does not read `+4` and asks about the entry `+5` of every edge
+ ².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003838CC` |
+| ² | `0x0033D4FE`-`0x0033D503` |
+
+</details>
 
 So a `setmapidfloor(g, kind, 0)` closes both the polygons of group `g` and every route-graph edge
 tagged with entry `g` for that kind.
@@ -731,7 +743,7 @@ Eighty entries: floors 0x00-0x1F, walls 0x20-0x3F, mj groups 0x40-0x4F.
 | `+0x04` | `i8` | hasEntry | -1 when the edge has no override entry (`0x00383850`) |
 | `+0x05` | `u8` | entry | override table entry passed to `0x0026E300` (`0x00383850`, `0x0033D3E0`) |
 | `+0x06` | `u8` | kinds | authored kind bitmask, bit k means kind k may use the edge |
-| `+0x07` | `u8` | pad | read by no function: the edge table [graph + `0x14`] is reached by `0x00383850` (`+0x04` to `+0x06`), `0x0033D3E0` (`+0x05`, `+0x06`), `0x00382FF0` and `0x00383C90` (`+0x00`, `+0x02`) and the relocation `0x00384160`, and none of the ten byte reads at +7 of an 8-byte-stride record in the image belongs to a function that reaches the graph; nothing fixes its width |
+| `+0x07` | `u8` | pad | read by no function: the edge table [graph + `0x14`] is reached by `0x00383850` (bytes 0, 2 and 4 to 6), `0x0033D3E0` (bytes 0, 2, 5 and 6), `0x00382FF0` and `0x00383C90` (`+0x00`, `+0x02`) and the relocation `0x00384160`, and none of the ten byte reads at +7 of an 8-byte-stride record in the image belongs to a function that reaches the graph; nothing fixes its width |
 
 The edge table is `[graph + 0x14]` and the node-pair adjacency table `[graph + 0x1C]`, both resolved
 through `0x0020E600`; `graph + 0xA` is the node count.

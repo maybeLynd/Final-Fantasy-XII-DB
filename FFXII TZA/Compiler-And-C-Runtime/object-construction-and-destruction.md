@@ -199,11 +199,10 @@ returns the u64 at `+0x08` of element `index`².
 
 </details>
 
-`0x00627750(record, count)` sets a new count, with the count word at `+0x00` and the field at `+0x08`. A count
-equal to the whole stored word returns 0 at once¹. Otherwise `0x0061CF20` gives the new storage: 0
-for a count of 0, the field itself for a count of 1, and for a larger count a block of `count * 0x28` bytes
-from `0x0017D260` called with `edx = 8`. It zeroes every element of the new storage². The
-old elements are not copied.
+`0x00627750(record, count)` sets a new count, with the count word at `+0x00` and the field at `+0x08`. A count equal to
+the whole stored word returns 0 at once¹. Otherwise `0x0061CF20` gives the new storage: 0 for a count of 0,
+the field itself for a count of 1, and for a larger count a block of `count * 0x28` bytes from `0x0017D260` called with
+`edx = 8`. It zeroes `+0x00` to `+0x23` of every element of the new storage and does not write `+0x24` to `+0x27`². The old elements are not copied.
 
 <details>
 <summary>Where in the code</summary>

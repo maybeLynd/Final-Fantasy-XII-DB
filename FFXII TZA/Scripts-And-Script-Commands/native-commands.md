@@ -98,8 +98,8 @@ actor in this order:
   bit `0x1` of the entry's `+0x20`⁸; the entry pointer goes to scratch `+8`
  ⁹. With the free list empty `0x002E25E0` returns null, and that holder-bit store writes
   address `0x20`, which faults;
-- `0x002EB9D0(entry, −1)`¹⁰ claims a free lane, and a lane of 0 or more is requested with
-  `0x002EB490(entry, lane)`¹¹;
+- `0x002EB9D0(entry, −1)`¹⁰ picks the first lane from 1 up whose file has a size, in use or not, and a lane
+  of 0 or more is requested with `0x002EB490(entry, lane)`¹¹;
 - the begin ends in `0x002EC6B0(target, lane)`¹² whether or not the claim succeeded; that
   call stores the lane's low byte at context `+0x12`¹³ when the target has a context.
 

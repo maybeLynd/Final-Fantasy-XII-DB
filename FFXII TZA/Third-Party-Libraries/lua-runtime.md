@@ -207,7 +207,7 @@ at entry `+0x08` and runs the script on the state at entry `+0x20`.
 | 3 | When `0x00683C30` fails it returns 0. It runs the chunk with `lua_pcall` with no arguments and no results. | `0x00684DD8`<br>`0x00810340`<br>`0x00684DDE`-`0x00684DF2` |
 | 4 | On a failure it passes `0x005CDAA0` the level 3, the text `0x00D6FEB0`, the code and the message, pops the message and returns 0. | `0x00811530`<br>`0x00684DFE`-`0x00684E30` |
 | 5 | It pushes the global of that name and returns 0 when its type is 0, nil. | `0x0080FB20`<br>`0x008119F0`, `0x00684E68` |
-| 6 | It hands the function the values of the argument state, n of them, n being that state's top at this point. On the argument state itself it pushes copies of indices 1 to n; on a pool state it copies them over with `0x00682AA0`. | `0x0080FD00`, `0x00684E38`<br>`0x00810730`, `0x00684E75`-`0x00684E92`<br>`0x00684EA5` |
+| 6 | It hands the function the values of the argument state, n of them, n being that state's top before the push of step 5, read at that point. On the argument state itself it pushes copies of indices 1 to n; on a pool state it copies them over with `0x00682AA0`. | `0x0080FD00`, `0x00684E38`<br>`0x00810730`, `0x00684E75`-`0x00684E92`<br>`0x00684EA5` |
 | 7 | It calls the function with n arguments and one result; a failure is logged and popped as in step 4. On a pool state it copies the result back to the argument state. | `0x00684EB4`-`0x00684ECA`<br>`0x00684EDF`-`0x00684EE6`<br>`0x00682AA0`, `0x00684F00` |
 | 8 | It returns `gettop(argument state) - n`. Every exit after step 1 first gives the pool entry back as below. | `0x00684F05`-`0x00684F0F`<br>`0x00684F12`-`0x00684F37` |
 
@@ -764,8 +764,9 @@ The precompiled-chunk header `0x0082E490` compares, 18 bytes:
 | `+0x0B` | `u8` | integralNumbers | 00 |
 | `+0x0C` | `u8[6]` | tail | 19 93 0D 0A 1A 0A  (`0x01CCD300`) |
 
-It reads 17 bytes after the signature byte the parser has already taken¹ and compares all
-18 with the expected header it builds from immediates (`0x0082E4C7` to `0x0082E4EA`).
+It reads 17 bytes after the signature byte the parser has already taken¹ and compares all 18 with the
+expected header: its first 12 bytes are immediates² and its tail is loaded from
+`0x01CCD300` and `0x01CCD304`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -773,6 +774,8 @@ It reads 17 bytes after the signature byte the parser has already taken¹ and co
 | | Code |
 |---|---|
 | ¹ | `0x0082E4CC` |
+| ² | `0x0082E4C7`, `0x0082E4D6`, `0x0082E4DE` |
+| ³ | `0x0082E4AE`, `0x0082E4B9` |
 
 </details>
 

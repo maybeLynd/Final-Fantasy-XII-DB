@@ -94,7 +94,6 @@ function	name	site	disp	kind	instruction	route	note
 0x006515C0	FUN_006515c0	0x0065182E	0x4080	r	movss xmm0, dword ptr [rbx + 0x4080]	route-seeded VTABLE 0x00D61F40 base+0x0	host 0x0065B400
 0x006515C0	FUN_006515c0	0x00651954	0x4080	r	mov eax, dword ptr [rbx + 0x4080]	route-seeded VTABLE 0x00D61F40 base+0x0	host 0x0065B400
 0x0065A960	FUN_0065a960	0x0065AF32	0x4080	addr	lea r10, [rbx + 0x30]	route-seeded VTABLE 0x00D61F40 base+0x4050	host 0x0065B400
-0x0065A960	FUN_0065a960	0x0065AF3B	0x4081	addr	lea eax, [r10 + 1]	route-seeded VTABLE 0x00D61F40 base+0x4080	host 0x0065B400
 0x006515C0	FUN_006515c0	0x00651843	0x4084	r	movss xmm0, dword ptr [rbx + 0x4084]	route-seeded VTABLE 0x00D61F40 base+0x0	host 0x0065B400
 0x006515C0	FUN_006515c0	0x0065195C	0x4084	r	movss xmm0, dword ptr [rbx + 0x4084]	route-seeded VTABLE 0x00D61F40 base+0x0	host 0x0065B400
 0x006515C0	FUN_006515c0	0x00651850	0x4088	r	movss xmm0, dword ptr [rbx + 0x4088]	route-seeded VTABLE 0x00D61F40 base+0x0	host 0x0065B400

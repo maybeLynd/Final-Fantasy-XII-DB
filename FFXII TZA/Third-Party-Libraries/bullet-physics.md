@@ -729,10 +729,10 @@ The construction info `0x0069FB10` fills, as `0x008542B0` reads it:
 | `+0x94` | `f32` | additionalAngularDampingThresholdSqr | 0.01 |
 | `+0x98` | `f32` | additionalAngularDampingFactor | 0.01 |
 
-`PPhysicsWorld`'s default instance¹: gravity (0, -9.8, 0) at `+0x00`, 1.0 at `+0x10`, and
-the broadphase box from (-5000, -5000, -5000) at `+0x14` to (5000, 5000, 5000) at `+0x24`. It also
-zeroes `+0x34` to `+0x5F`² and leaves `+0x0C`, `+0x20` and `+0x30` as they are.
-With a null instance pointer it writes nothing³, and it returns 1 on both paths⁴.
+The default instance of `PPhysicsWorldBase`¹: gravity (0, -9.8, 0) at `+0x00`, 1.0 at `+0x10`, and the
+broadphase box from (-5000, -5000, -5000) at `+0x14` to (5000, 5000, 5000) at `+0x24`. It also zeroes `+0x34` to
+`+0x5F`² and leaves `+0x0C`, `+0x20` and `+0x30` as they are. With a null instance pointer it
+writes nothing³, and it returns 1 on both paths⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -743,6 +743,20 @@ With a null instance pointer it writes nothing³, and it returns 1 on both paths
 | ² | `0x0068BA24`-`0x0068BA37` |
 | ³ | `0x0068B9E3` |
 | ⁴ | `0x0068BA3B` |
+
+</details>
+
+`PPhysicsWorld` has its own construct slot `0x006886D0`: it zeroes all `0xE8` bytes and writes the same gravity, 1.0 and
+box through `0x00691490`¹. `0x00691490` also fills the 15 words at `+0x78`, the collision mask of
+each group: `0xFFFD` for group 1, 3 for group 2 and `0xFFFF` for every other group².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006886E9`, `0x006886F1` |
+| ² | `0x0069154B`-`0x00691561` |
 
 </details>
 

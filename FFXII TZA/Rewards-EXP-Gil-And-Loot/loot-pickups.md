@@ -529,7 +529,7 @@ Each of the seven entries at `+0x20` of a pickup slot is 8 bytes.
 | `0x02EC1360` / `0x02EC1368` | `void*` | live-list head and tail | the same five |
 | `0x022BE7F0` | 10 × `0x20` | presence records | `0x002FB2D0`, `0x002FB2A0`, `0x002FB250` |
 | `0x0208D45C` | `u32` | frame counter, advances only while the battle clock runs | `0x0032A100`, reset by `0x0032A160` |
-| `0x022C3174` | `i32` | pickups collected since the last chain level rise | `0x00319920`; reset on a rise (`0x003184EC`) and by `0x003183A0` |
+| `0x022C3174` | `i32` | pickups collected since the last chain level rise | `0x00319920`; reset on a rise (`0x003184EC`), on a chain break (`0x00318091`) and by `0x003183A0` |
 | `0x02F973B8` | `f32` | +inf, the search ceiling | `0x002368D0` (`0x002368F0`) |
 
 The pool reset `0x00319B10` and the presence clear `0x002FB250` are unrolled, so they write every slot and every record at

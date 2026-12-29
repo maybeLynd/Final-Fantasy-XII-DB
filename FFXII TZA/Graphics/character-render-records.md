@@ -74,8 +74,18 @@ array, each next one by the signed word `+0x04`, until -1, and calls `0x00422A30
 
 </details>
 
-`0x0041E3A0(root, 10, 10, 5, 5, 0x13, 0x2A00, 0x16000)` points each bank at storage inside the root and
-initialises it. It forwards only three of its counts; the reference container always takes 64 nodes.
+`0x0041E3A0(root, 10, 10, 5, 5, 0x13, 0x2A00, 0x16000)` points each bank at storage inside the root and initialises it.
+It passes on the first 10, both 5s and the `0x13`¹, but `0x0051B9D0` replaces the `0x13` with 64,
+so the reference container always takes 64 nodes.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041E440`-`0x0041E470` |
+
+</details>
 
 In order¹:
 
@@ -1787,7 +1797,7 @@ are the ones the functions on this page use:
 | `+0x290` | `u32` |  | dirty word 1 |
 | `+0x294` | `u32` |  | dirty word 2 |
 | `+0x400` | `void*` |  | the model's @FCP data |
-| `+0x408` | `i16` |  | @FCP section index |
+| `+0x408` | `i16` |  | index of the model's entry in the render resource bank, the entry that holds its @FCP section; -1 for no entry |
 | `+0x414` | `f32` |  | 1/6, from the tail at promotion |
 | `+0x4C0` | `u8[10][8]` |  | fade channels, 8 bytes each (character-fades.md) |
 | `+0x610` | `f32[4]` |  | live heading, speed, accumulator, flags (the coast-down latch) |
@@ -1797,7 +1807,8 @@ are the ones the functions on this page use:
 
 The access tables beside this page list every instruction found touching each structure. In the record table and
 the tail table, a row whose `route` is `seed` is in a function that loaded the record array's pointer at
-`0x022C6F28` itself, and a row whose `route` is `argN+0xK<F@S` is in a function a record was passed to:
+`0x022C6F28` itself or got a record from `0x003326C0` or `0x003EC580`, a row whose `route` is `[stream+0x2E0]` read the
+record out of a command stream, and a row whose `route` is `argN+0xK<F@S` is in a function a record was passed to:
 
 - [the record](character-render-records-character-render-record-accesses.tsv);
 - [the root](character-render-records-render-resource-root-accesses.tsv);
@@ -1815,7 +1826,7 @@ The record bytes between the fields the store names, by range; `+0x411` and `+0x
 | `+0x0D4` | `u8[4]` | span00D4 | the four bytes between the byte +0xD3 and the resource reference +0xD8; the walks of the eight-word table +0x90 in 0x0042F4C0, 0x0042F6C0 and 0x0042F880 (count: the word +0xC2, compared at 0x0042F5DC) address it only as word 34 of that table (0x0042F5FD, 0x0042F818, 0x0042FA88) |
 | `+0x0EC` | `u8[4]` | span00EC | the four bytes between the signed resource displacement +0xE8 (-1 for no resource) and the resource reference +0xF0 |
 | `+0x104` | `u8[4]` | span0104 | the four bytes between the second signed resource displacement +0x100 and the bound source pointer +0x108 |
-| `+0x11C` | `u8[4]` | span011C | the four bytes between the tween entry index +0x118 and the rotation's x angle +0x120 |
+| `+0x11C` | `u8[4]` | span011C | the four bytes between the second-pool shadow handle +0x118 and the rotation's x angle +0x120 |
 | `+0x24E` | `u8[2]` | span024E | the two bytes between the word +0x24C and the previous rotation x angle +0x250 |
 | `+0x298` | `u8[8]` | span0298 | the eight bytes between the dirty mask +0x294 and the kind selector +0x2A0 |
 | `+0x2CC` | `u8[4]` | span02CC | the four bytes between the word +0x2CA and the projected origin +0x2D0 |

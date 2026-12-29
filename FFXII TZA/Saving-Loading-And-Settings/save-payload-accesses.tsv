@@ -46,6 +46,11 @@ function	name	site	disp	kind	instruction	route	note
 0x00233C10	FUN_00233c10	0x00233C91	0x53F9A	w	mov byte ptr [rax + 0x5b0e], bl	seed	
 0x00233C10	FUN_00233c10	0x00233C9E	0x53F8C	w	mov dword ptr [rax + 0x5b00], ebx	seed	
 0x00233C10	FUN_00233c10	0x00233CA6	0x4E490	rw	and dword ptr [rax + 4], 0xffffefff	seed	
+0x00234ED0	FUN_00234ed0	0x00234EEE	0x557FC	r	movsxd rcx, dword ptr [r9 + r8 - 4]	seed	idx
+0x00234ED0	FUN_00234ed0	0x00234F47	0x55800	r	movsxd rcx, dword ptr [r9 + r8]	seed	idx
+0x00234ED0	FUN_00234ed0	0x00234F9F	0x55804	r	movsxd rcx, dword ptr [r9 + r8 + 4]	seed	idx
+0x00234ED0	FUN_00234ed0	0x00234FF8	0x55808	r	movsxd rcx, dword ptr [r9 + r8 + 8]	seed	idx
+0x00234ED0	FUN_00234ed0	0x00235051	0x5580C	r	movsxd rcx, dword ptr [r9 + r8 + 0xc]	seed	idx
 0x00235AF0	FUN_00235af0	0x00235B00	0x2000	addr	lea rdx, [rax + 0x2200]	seed	
 0x00235AF0	FUN_00235af0	0x00235B19	0x4E48C	r	mov ecx, dword ptr [r8]	seed	
 0x00235AF0	FUN_00235af0	0x00235B1C	0x2000	r	cmp dword ptr [rdx], ecx	seed	
@@ -55,6 +60,7 @@ function	name	site	disp	kind	instruction	route	note
 0x00235AF0	FUN_00235af0	0x00235B31	0x7B42	r	cmp byte ptr [rdx + 0x5b42], al	seed	
 0x00235AF0	FUN_00235af0	0x00235B39	0x53F9E	r	movzx eax, word ptr [r8 + 0x5b12]	seed	
 0x00235AF0	FUN_00235af0	0x00235B41	0x7B12	r	cmp word ptr [rdx + 0x5b12], ax	seed	
+0x00235AF0	FUN_00235af0	0x00235BAF	0x557FC	w	mov dword ptr [rdx + rax], 0	seed	idx
 0x00235AF0	FUN_00235af0	0x00235BCC	0x53F9C	w	movups xmmword ptr [rcx + 0x5b10], xmm0	seed	
 0x00235AF0	FUN_00235af0	0x00235BDB	0x53FAC	w	movups xmmword ptr [rcx + 0x5b20], xmm1	seed	
 0x00235AF0	FUN_00235af0	0x00235BEA	0x53FBC	w	movups xmmword ptr [rcx + 0x5b30], xmm0	seed	
@@ -71,6 +77,7 @@ function	name	site	disp	kind	instruction	route	note
 0x00236760	FUN_00236760	0x00236767	0x4E490	r	mov eax, dword ptr [rax + 4]	seed	
 0x00236780	FUN_00236780	0x00236787	0x4E490	r	mov eax, dword ptr [rax + 4]	seed	
 0x002370C0	FUN_002370c0	0x002370DF	0x4E48C	w	mov dword ptr [rax], 0x5071901	seed	
+0x002370C0	FUN_002370c0	0x00237107	0x53ED4	w	mov word ptr [rcx + rax], dx	seed	idx
 0x002370C0	FUN_002370c0	0x00237121	0x53F58	w	mov dword ptr [rax + 0x5acc], ecx	seed	
 0x002370C0	FUN_002370c0	0x0023712E	0x53F54	w	mov dword ptr [rax + 0x5ac8], ecx	seed	
 0x002371B0	FUN_002371b0	0x00237214	0x4E499	r	cmp byte ptr [rax + 5], 0	seed	
@@ -272,7 +279,6 @@ function	name	site	disp	kind	instruction	route	note
 0x00304770	FUN_00304770	0x00304777	0x53F6C	r	xor ecx, dword ptr [rax + 0x5ae0]	seed	
 0x00304770	FUN_00304770	0x00304780	0x53F6C	rw	xor dword ptr [rax + 0x5ae0], ecx	seed	
 0x00305080	BattleUnit_AdvanceExtendedActionState	0x003050BA	0x53F6C	r	test byte ptr [rax + 0x5ae0], 2	seed	
-0x003064F0	FUN_003064f0	0x00306511	0x4E4C0	addr	lea ecx, [rax + 0x2c]	seed	
 0x00306760	BattleAction_UpdateSpecialPresentationSequence	0x003067EC	0x53F60	r	movzx r8d, byte ptr [rax + 0x5ad4]	seed	
 0x00306760	BattleAction_UpdateSpecialPresentationSequence	0x00306938	0x53F90	r	mov ecx, dword ptr [rdx + 0x5b04]	seed	
 0x00306760	BattleAction_UpdateSpecialPresentationSequence	0x00306949	0x53F90	w	mov dword ptr [rdx + 0x5b04], ecx	seed	
@@ -1257,7 +1263,6 @@ function	name	site	disp	kind	instruction	route	note
 0x00322A80	FUN_00322a80	0x00322B6F	0x4E4F8	r	or eax, dword ptr [rsi + 0x64]	arg1+0x4E494<0x0031EB20@0x0031F4C2	
 0x00322A80	FUN_00322a80	0x00322B7A	0x4E4D0	r	mov eax, dword ptr [rsi + 0x3c]	arg1+0x4E494<0x0031EB20@0x0031F4C2	
 0x00322A80	FUN_00322a80	0x00322B7D	0x4E4F8	r	or eax, dword ptr [rsi + 0x64]	arg1+0x4E494<0x0031EB20@0x0031F4C2	
-0x00306480	BattleAction_CheckUnitActionAvailability	0x00306495	0x4E4C0	addr	lea eax, [rdx + 0x2c]	arg1+0x4E494<0x0031EB20@0x0031F941	
 0x00329220	FUN_00329220	0x003293AF	0x4E4DC	r	mov eax, dword ptr [r14 + 0x48]	arg0+0x4E494<0x0031FE70@0x0031FEBA	
 0x00329220	FUN_00329220	0x003293BB	0x4E4F8	r	mov eax, dword ptr [r14 + 0x64]	arg0+0x4E494<0x0031FE70@0x0031FEBA	
 0x00329220	FUN_00329220	0x003293BF	0x4E4D0	r	or eax, dword ptr [r14 + 0x3c]	arg0+0x4E494<0x0031FE70@0x0031FEBA	
@@ -1323,7 +1328,6 @@ function	name	site	disp	kind	instruction	route	note
 0x003202F0	FUN_003202f0	0x0032035E	0x4E4E6	r	cmp word ptr [rbx + 0x52], ax	arg0+0x4E494<0x00320230@0x003202CE	
 0x003202F0	FUN_003202f0	0x00320364	0x4E4FD	r	test byte ptr [rbx + 0x69], 2	arg0+0x4E494<0x00320230@0x003202CE	
 0x003202F0	FUN_003202f0	0x0032036A	0x4E50D	r	test byte ptr [rbx + 0x79], 2	arg0+0x4E494<0x00320230@0x003202CE	
-0x00323D10	BattleStats_CheckLicenseNodeAcquireReason	0x00323D31	0x4E49A	addr	lea eax, [rcx + 6]	arg0+0x4E494<0x00323910@0x0032396D	
 0x00323D10	BattleStats_CheckLicenseNodeAcquireReason	0x00323E13	0x4E624	r	cmp eax, dword ptr [rbp + 0x190]	arg0+0x4E494<0x00323910@0x0032396D	
 0x00316DF0	DefinitionRuntime_ActivateAndApplyConfiguredSideEffects	0x00316DFE	0x4E494	r	test byte ptr [rcx], 0x10	arg0+0x4E494<0x00326110@0x003261A6	
 0x00316DF0	DefinitionRuntime_ActivateAndApplyConfiguredSideEffects	0x00316E2E	0x4E494	r	test byte ptr [rdi], 8	arg0+0x4E494<0x00326110@0x003261A6	
@@ -1433,6 +1437,18 @@ function	name	site	disp	kind	instruction	route	note
 0x002534C0	InventoryDerivedIndex_CompactCategoryList	0x00253594	0xC7B8	r	cmp edi, dword ptr [r14 + 0x47b8]	seed	idx
 0x002534C0	InventoryDerivedIndex_CompactCategoryList	0x0025359F	0xC7B8	w	mov dword ptr [r14 + 0x47b8], edi	seed	idx
 0x002535D0	InventoryDerivedIndex_RemoveAbsentItem	0x0025363E	0xC7B8	r	mov edx, dword ptr [r14 + 0x47b8]	seed	idx
+0x003170E0	PartyConfiguration_AddSelector07To25ToAvailablePrimaryIndex	0x00317149	0x53F10	r	cmp byte ptr [rdi + rax], 0xff	seed	idx
+0x0031AC00	FUN_0031ac00	0x0031AC39	0x53EE6	r	movzx eax, byte ptr [rdi + rdx]	seed	idx
+0x0031B510	FUN_0031b510	0x0031B55E	0x53F0A	r	movzx ecx, byte ptr [rsi + rax]	seed	idx
+0x0031B5A0	FUN_0031b5a0	0x0031B5F4	0x53EE6	r	movzx eax, byte ptr [rsi + rax]	seed	idx
+0x00320800	FUN_00320800	0x0032084E	0x53F0A	r	movzx ecx, byte ptr [rsi + rax]	seed	idx
+0x00321100	FUN_00321100	0x00321139	0x53F12	r	cmp byte ptr [rdi + rax], 0xff	seed	idx
+0x00326500	PartyFocus_SelectAndRequestDefaultActor	0x0032659D	0x53EE6	r	movzx eax, byte ptr [rsi + rax]	seed	idx
+0x003266C0	BattleGroup_RefreshFourActorDefinitions	0x00326B59	0x53EE6	r	movzx eax, byte ptr [rdi + rdx]	seed	idx
+0x00326BB0	FUN_00326bb0	0x00326C5D	0x53EE6	r	movzx eax, byte ptr [r14 + rax]	seed	idx
+0x00328DB0	PartyConfiguration_ReconcileRuntimeRosterFirstThreeFromRequestedSelectors	0x00328E3D	0x53EE6	r	movzx eax, byte ptr [r14 + rax]	seed	idx
+0x00329CC0	BattleSlotMap_InitializeMappingClasses	0x00329D2C	0x53ED4	r	movzx eax, byte ptr [rsi + rdx]	seed	idx
+0x00329CC0	BattleSlotMap_InitializeMappingClasses	0x00329D9E	0x53ED4	w	mov word ptr [rsi + rax], bp	seed	idx
 0x002EF3C0	SaveTransitionMetadata_CaptureToRecord	0x002EF3C9	0x4E464	w	mov dword ptr [rcx + 4], eax	arg0+0x4E460<0x00584580@0x005845B6	
 0x002EF3C0	SaveTransitionMetadata_CaptureToRecord	0x002EF3DA	0x4E468	w	movups xmmword ptr [rcx + 8], xmm0	arg0+0x4E460<0x00584580@0x005845B6	
 0x002EF3C0	SaveTransitionMetadata_CaptureToRecord	0x002EF3EC	0x4E478	w	movups xmmword ptr [rcx + 0x18], xmm0	arg0+0x4E460<0x00584580@0x005845B6	

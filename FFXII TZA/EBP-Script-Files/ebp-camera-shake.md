@@ -74,7 +74,7 @@ SHK1 (section 11):
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `char[4]` | magic | "SHK1"; anything else and nothing is stored |
+| `+0x00` | `char[4]` | magic | "SHK1"; with anything else the loader `0x0037DA90` stores nothing |
 | `+0x04` | `u16` | records | 0 = no curve table is built |
 | `+0x06` | `u16` | curves |  |
 | `+0x08` | `u16` | dataOffset | first curve, from the section start |

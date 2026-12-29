@@ -449,9 +449,9 @@ or write the transition record:
 | `0x576` `fadeout_check_nextmap(map)` | `0x00343710` | when `0x0026DEF0(map)` is negative, `0x00361200(-1, 1, 1)` fades the four music slots at `0x022CB9F0` |
 | `0x4EA` `set_ignore_mapjump_func(v)` | `0x00510720` | pops its argument and tail-jumps to `0x0016D6A0`, a `ret 0` stub: a no-op |
 
-`0x00377AB0(i, out)` looks entrance `i` up in the field data through `0x00264B50`; when there is no such
-entrance it takes `[[0x0209A678]] + 0x28` and `+0x2C` when `0x02ADD0D8` is set, else zero, and passes the
-angle through `0x003A1C50`.
+`0x00377AB0(i, out)` looks entrance `i` up in the field data through `0x00264B50`; when there is no such entrance it takes
+`[[0x0209A678]] + 0x28` and `+0x2C` when `0x02ADD0D8` is set and neither `0x0209A670` nor `[[0x0209A678]]` is null, else zero,
+and passes the angle through `0x003A1C50`.
 
 `0x00264B90(table, manager, i, …)` is the reader under both: table 0 is
 the list whose offset is at `+0x54` of the manager's header¹, table 1 the list at `+0x84`². Each list starts with a count, and entry `i` has x, y, z and the angle at

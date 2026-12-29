@@ -861,9 +861,9 @@ reads `xmm0` or `xmm1`.
 
 </details>
 
-Its pair-bit index advances once per
-bit stepped inside a non-zero byte, so remembered bits past byte 0 are written at the wrong
-indices (candidate 9 alone is resolved against body 9 but remembered at index 1).
+Its pair-bit index advances once per bit stepped inside a non-zero byte, so remembered bits past byte 0 are written at
+the wrong indices unless every lower byte has its bit `0x80` set (candidate 9 alone is resolved against body 9 but
+remembered at index 1).
 
 A remembered bit is therefore visited only below the highest candidate of a non-zero byte, and a
 pair whose candidate has a high index can go untested. The resolver re-tests whatever pair it is

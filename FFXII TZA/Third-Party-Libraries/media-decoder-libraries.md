@@ -149,10 +149,10 @@ The reader and the segment calls of steps 3 and 4:
   `+0x10`⁵ and returns 1 when it is null.
 - It then stores the stream's 32-bit `+0x00`, read by `0x001FDF70`, at `+0x08`⁶ and
   returns 1 when that is 0 and 0 otherwise⁷. The open gives up on any result but 0⁸.
-- `0x00801210(reader, 0, &segment)` (call at `0x0067A5D0`, the segment pointer at the player's `+0x288`) clears the
-  segment pointer⁹ and returns -1 for a null reader or a negative position¹⁰.
-  It asks the reader's slot `+0x08` for the total and available lengths¹¹ and returns a negative
-  status as it is, or -1 when the available length is negative or above a known total¹².
+- `0x00801210(reader, 0, &segment)` (call at `0x0067A5D0`, the segment pointer at the player's `+0x288`) returns -1 for a
+  null reader or a negative position⁹ and otherwise clears the segment pointer¹⁰.
+  It asks the reader's slot `+0x08` for the total and available lengths¹¹ and returns a negative status as
+  it is, or -1 when the available length is negative or above a known total¹².
 - It walks the top-level elements from the position, reading each ID¹³ and size¹⁴ with
   their lengths from `0x00802910`. An element other than Segment `18538067` is skipped by its size¹⁵.
 - For such an element a size of all ones, `(1 << 7 * len) - 1`¹⁶, or an end past the
@@ -188,8 +188,8 @@ The reader and the segment calls of steps 3 and 4:
 | ⁶ | `0x006CCB6E`, `0x006CCB73` |
 | ⁷ | `0x006CCB7A` |
 | ⁸ | `0x0067A59E` |
-| ⁹ | `0x00801245` |
-| ¹⁰ | `0x00801226`, `0x0080122F` |
+| ⁹ | `0x00801226`, `0x0080122F` |
+| ¹⁰ | `0x00801245` |
 | ¹¹ | `0x00801250` |
 | ¹² | `0x00801284` |
 | ¹³ | `0x00807E20` |

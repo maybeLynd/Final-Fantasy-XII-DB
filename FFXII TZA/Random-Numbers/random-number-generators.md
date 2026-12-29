@@ -386,10 +386,9 @@ restore.
 
 </details>
 
-`0x00259180` seeds it: `0x01EF93E8` = `0x022D92E0` = `0x458DC800` and `0x022D9138` = 1¹;
-it runs from the boot frame mode `0x0022A0B0`². Ten functions touch the state directly:
-the two above, the seed, and seven that step the recurrence inline³. `0x003D8E50` has 220 call sites in 49
-functions.
+`0x00259180` seeds it: `0x01EF93E8` = `0x022D92E0` = `0x458DC800` and `0x022D9138` = 1¹; it runs from the boot
+frame mode `0x0022A0B0`². Ten functions touch the state directly: the two above, the seed, and seven that
+step the recurrence inline³.
 
 <details>
 <summary>Where in the code</summary>
@@ -399,6 +398,19 @@ functions.
 | ¹ | `0x00259216` |
 | ² | `0x0022A406` |
 | ³ | `0x003CCC20`, `0x003A6E60`, `0x00515DA0`, `0x004010A0`, `0x0044B960`, `0x0044BAC0`, `0x00515FE0` |
+
+</details>
+
+`0x0044BAC0` also sets the enable word to 1 and the state to the dword `+0x458` of its argument converted to a float¹, and at its end puts back the value it took first², except on the
+exits at `0x0044BF75` and `0x0044BFA5`. `0x003D8E50` has 220 call sites in 49 functions.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0044BBE1`, `0x0044BBF7` |
+| ² | `0x0044C6E3`-`0x0044C700` |
 
 </details>
 
@@ -431,8 +443,9 @@ state = (((state & 0x003FFFFF) | 0x1FC00000) << 1) | feedback;  # 0x004B9808-0x0
 ```
 
 `0x004B97F0` returns the new state read as a float, in [1.0, 2.0). While the switch `0x02064AFC` is 0 it returns 1.0¹ and leaves the state as it is². `0x004B9C50`, `0x004B9CA0` and `0x004B9CF0` do the
-same and store the result in lane x, y or z of their argument. The VU1 programs store to the switch at `0x0047C6B4`,
-`0x004884F3`, `0x00482B24` and `0x004EC23A`.
+same and store the result in lane x, y or z of their argument. 26 VU1 programs also step the register inline and store
+start values of their own in it, for example at `0x0047C6E5`. Each of them stores to the switch, at 37 places in all,
+among them `0x0047C6B4`, `0x004884F3`, `0x00482B24` and `0x004EC23A`.
 
 <details>
 <summary>Where in the code</summary>
@@ -618,8 +631,9 @@ last call³.
 | `+0x000` | `u32[624]` | state | the MT19937 state vector; `0x00866D60` (seed), `0x00866B90` (twist) |
 | `+0x9C0` | `i32` | index | next word to draw, 624 = refill needed; `0x00866D60`, `0x00866B90`, `0x00863BF0`, `0x00863C80` |
 
-The byte after the index, the seeded flag `0x02EB4234`, is a global of its own: `0x00863BF0`, `0x00863C80` and
-`0x00863D30` test it and set it to 1 by its address¹. Every access of the five gameplay functions to the state, the index and the flag is
+The byte after the index, the seeded flag `0x02EB4234`, is a global of its own: `0x00863BF0`, `0x00863C80` and `0x00863D30`
+test it and set it to 1 by its address¹. Every
+access of the five gameplay functions to the state, the index and the flag starts from an address that is
 RIP-relative. `0x02EB4235` to `0x02EB423F` have no RIP-relative reference.
 
 <details>
@@ -677,9 +691,9 @@ RIP-relative. `0x02EB4235` to `0x02EB423F` have no RIP-relative reference.
 | `0x01F7F600` | `0x9D0` | graphics-noise MT block | `0x0018D740`, `0x0018EE20`, `0x001946E0` |
 | `0x01F7FFD0` | `u32` | graphics seed call counter | `0x0018D680` |
 | `0x01EF93E8` | `u32` | presentation generator state | `0x00259180`, the ten functions above |
-| `0x022D9138` | `u32` | presentation generator enable | `0x00259180` |
-| `0x01E02828` | `u32` | emulated VU1 generator state, 1.0 in the image | `0x004B97F0`, `0x004B9C50`, `0x004B9CA0`, `0x004B9CF0` |
-| `0x02064AFC` | `u32` | emulated VU1 generator switch: 0 leaves the state and gives 1.0 | `0x0047C6B4`, `0x004884F3`, `0x00482B24`, `0x004EC23A` |
+| `0x022D9138` | `u32` | presentation generator enable | `0x00259180`, `0x0044BAC0` (`0x0044BBE1`, `0x0044C6F6`) |
+| `0x01E02828` | `u32` | emulated VU1 generator state, 1.0 in the image | `0x004B97F0`, `0x004B9C50`, `0x004B9CA0`, `0x004B9CF0`, and 26 VU1 programs inline, for example at `0x0047C6E5` and `0x0047C85E` |
+| `0x02064AFC` | `u32` | emulated VU1 generator switch: 0 leaves the state and gives 1.0 | 37 stores in 26 VU1 programs, among them `0x0047C6B4`, `0x004884F3`, `0x00482B24` and `0x004EC23A` |
 | `0x02E50260` | `u32` | counter hash counter | `0x006B05E0` |
 | `0x01F3CD6C` | `u32` | PPFX kernel counter | `0x0074BDE0` |
 

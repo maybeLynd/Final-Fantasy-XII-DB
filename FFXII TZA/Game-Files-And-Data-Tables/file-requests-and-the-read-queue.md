@@ -434,7 +434,8 @@ index and size, whether it tests the size before filing, and what follows when t
 - `0x0032EB40` requests a file only when its size is above `0x800` bytes.
 - The model binding's `0x002EAD50` is reached only through `0x002E6700`'s positive-size test².
 - Six fixed requests file without a test but name entries every table sizes: `0x00291C80`, `0x002C8EE0`, `0x003658F0`,
-  `0x0039C3F0`, `0x003B53C0`, `0x002FC860`.
+  `0x0039C3F0`, `0x003B53C0`, and `0x002FC860` for its fallback ids 0, 120 and 138 (the size of the record's own id is
+  tested, `0x002FC8E0`).
 - `debug_fileread`³ passes the script's values. Of the five values it pops⁴ it drops the first and passes the second as the byte count, the third, sign-extended, as
   the destination, the fourth as the index and the fifth as the kind, with a null descriptor and no test
  ⁵.
@@ -461,7 +462,7 @@ The requests that do meet a −1 in a shipped table:
 | `0x002EF300` | kind 1, indices 117-132 (`0x75` + slot) | JP, CH, ASIA, IN | no callback; the caller `0x0050D9A0` pumps the queue (`0x0032E520(0)`) and goes on with the save buffer `0x02164280` as it was |
 | `0x0051ED10` from `0x003EAC40` | kind 9, index `0x1F` | UK | the caller's callback, through `0x0051EDB0`, runs on a zero-length block nothing wrote |
 | `0x00324510` | kind 26, its own list of 301 at `0x022C27B8` | every table sizes only 166 kind-26 entries | `0x003244F0` counts the request done with its part of `[0x022C27B0]` unwritten |
-| `0x003DC5B0` | the caller's | any | `0x003DC8D0` returns the −1 size and a flag `0x003DC5B0` never tests; the callback `0x003DC340` binds the block unwritten |
+| `0x003DC5B0` | kind 30, the index `0x003DCA30` finds for the entry's model, motion and class | any | `0x003DC8D0` returns the −1 size and a flag `0x003DC5B0` never tests; the callback `0x003DC340` binds the block unwritten |
 
 The BGM stream reader (`0x0032E780`'s two sites) never files in story play. Only `0x003EB100` arms the record `0x02B5E0E0`¹, and its one caller is the verb `bgmstreamread` (`0x448`, `0x00354690`), which only the developer menu
 `bin/ctrl` calls ([music](../Sound-And-Music/music.md#the-script-music-stream)). The reset `0x003EB050` leaves `+0x31` at 0, so
@@ -630,10 +631,10 @@ way whatever the bits say.
 through a register, one of a closed set (`0x002FC96F`: `0xB` or `0x26`; `0x0032FCA0`: 5, 8, 1 or `0x25`),
 or a kind from `0x002ED6F0`'s class table, none of them `0xFF`. Nine pass a caller's parameter.
 
-Three pass a word of a record, which the site's only caller writes just before it calls: `0x003DD4C0` stores 1,
-8 or 5 from `0x0032F170`¹, `0x003DF440` 8 or 5, as its slot is at most 3², and
-`0x003E9F80` `0x25` for entry 0 or 8³.
-`debug_fileread` (`0x2007`, `0x0050DFE0`) passes a kind popped from the script.
+Three pass a word of a record, which the site's only caller writes just before it calls: `0x003DD4C0` stores 8 or 5 from
+`0x0032F170`¹, as slot 4, the one with kind 1, has no size and is dropped before the store², `0x003DF440` 8 or 5, as its slot is at most 3³, and `0x003E9F80` `0x25`
+for entry 0 or 8⁴. `debug_fileread` (`0x2007`, `0x0050DFE0`) passes a kind popped
+from the script.
 
 <details>
 <summary>Where in the code</summary>
@@ -641,8 +642,9 @@ Three pass a word of a record, which the site's only caller writes just before i
 | | Code |
 |---|---|
 | ¹ | `0x003DD609` |
-| ² | `0x003DF46F`, `0x003DF4EA` |
-| ³ | `0x003E9FED`-`0x003EA005`, `0x003EA06B` |
+| ² | `0x0032F290`, `0x003DD574`-`0x003DD57B` |
+| ³ | `0x003DF46F`, `0x003DF4EA` |
+| ⁴ | `0x003E9FED`-`0x003EA005`, `0x003EA06B` |
 
 </details>
 

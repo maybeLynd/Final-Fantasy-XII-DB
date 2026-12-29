@@ -55,11 +55,10 @@ action table `[0x02EBF138]`¹. A null `row` gives the item `0xFFFF`². The cost 
 
 ### Keeping it spent
 
-`0x00305640(unit, row, flag)` runs when the action goes off. For a party unit it clears both reservations,
-`+0xE58` to 0 and `+0xDC8` to `0xFFFF`, without giving anything back¹. For every unit it
-then charges the MP and Mist costs, with `0x10` plus `flag` as the change reason², and takes a
-second gil amount, unit `+0xE54`, floored at 0³. That amount is set when the action's
-result is worked out⁴ and cleared by the unit reset⁵.
+`0x00305640(unit, row, flag)` runs when the action goes off. For a party unit it clears both reservations, `+0xE58` to 0
+and `+0xDC8` to `0xFFFF`, without giving anything back¹. For every unit it then charges the MP
+and Mist costs, with `0x10` plus `flag` as the change reason², and takes a second gil amount,
+unit `+0xE54`, floored at 0³. That amount is set when the action's result is worked out⁴ and cleared by the unit reset⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -67,7 +66,7 @@ result is worked out⁴ and cleared by the unit reset⁵.
 | | Code |
 |---|---|
 | ¹ | `0x00305695`-`0x003056BA` |
-| ² | `0x003056E3`-`0x003056F4` |
+| ² | `0x003056E3`-`0x0030570D` |
 | ³ | `0x00305712`-`0x0030572B` |
 | ⁴ | `0x00303954`, `0x00303B2E` |
 | ⁵ | `0x00236AE5` |

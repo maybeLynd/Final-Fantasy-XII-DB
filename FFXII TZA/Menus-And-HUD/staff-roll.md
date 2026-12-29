@@ -42,11 +42,11 @@ Each `fsroll` verb pops its arguments and calls the recorder `0x0053F0D0(kind, a
 and returns at once when the object is missing, running (`+0xFC`) or holds
 `0x800` lines (`+0xC8`). It dispatches on the kind through the table `0x0053F3B0`:
 
-| Verb | Begin | Kind | Effect |
+| Verb | Result callback | Kind | Effect |
 |---|---|---|---|
 | `fsroll_speed(n)` | `0x00511810` | 1 | the speed `+0xFF` = n (`0x0053F138`); the roll object starts at 1 (`0x0053E4D9`). Each frame of the roll moves the scroll `+0xEC` on by n (`0x0053E94F`-`0x0053E960`) |
 | `fsroll_linedisp(n)` | `0x00511830` | 2 | the line mode `+0x102` = n, at least 1 and at most 3; the slot `+0x103` = 0 (`0x0053F14B`-`0x0053F16D`) |
-| `fsroll_layout(a, b)` | `0x00511890` | 3 | the begin pops b, then a (`0x005118A0`, `0x005118AA`); the alignment byte `+0x100` = a and the offset word `+0xF4` = the low 16 bits of b, and the cursor `+0xF0` gets the 0 in r9d added (`0x0053F181`-`0x0053F18E`) |
+| `fsroll_layout(a, b)` | `0x00511890` | 3 | the callback pops b, then a (`0x005118A0`, `0x005118AA`); the alignment byte `+0x100` = a and the offset word `+0xF4` = the low 16 bits of b, and the cursor `+0xF0` gets the 0 in r9d added (`0x0053F181`-`0x0053F18E`) |
 | `fsroll_blank(n)` | `0x00511900` | 4 | moves the cursor `+0xF0` down n times `0x01DFE0B4`; slot 0 (`0x0053F19C`-`0x0053F1AA`) |
 | `fsroll_nameA(v)`, `fsroll_nameB(v)`, `fsroll_nameC(v)` | `0x00511980`, `0x005119A0`, `0x005119F0` | 5, with font 0, 1 or 2 | adds a text line through `0x0053DD20` (below) and moves the cursor by its height (`0x0053F1B9`-`0x0053F1DE`) |
 | `fsroll_data(n)` | `0x00511A40` | 6 | adds cell n of the picture `sf_logo_c`, centred on the screen width `0x01E0C1D8`, and moves the cursor by its height; slot 0 (`0x0053F1EA`-`0x0053F2AB`) |

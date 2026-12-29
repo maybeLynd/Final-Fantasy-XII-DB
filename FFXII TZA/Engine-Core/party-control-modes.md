@@ -76,10 +76,9 @@ it rewrites a set bit, and for bit `0x1` runs `0x0035C620` again, for bit `0x2` 
 
 </details>
 
-- bit `0x1` on: `summonread` (`0x0034E1F0`: `0x00313550(1)`, `0x00314D40(1)` sets `0x022C253D`, then the task
-  installer `0x0037CA80`); `btlAtelSetSummonMode` (`0x0050FFB0`: pops the Esper's row into `+0x5AD4`
-  through `0x003139C0`, then pops the on/off argument; the script's first argument is the one popped
-  last); the summon stage of the special sequence
+- bit `0x1` on: `summonread` (`0x0034E1F0`: `0x00313550(1)`, `0x00314D40(1)` sets `0x022C253D`, then the task installer
+  `0x0037CA80`); `btlAtelSetSummonMode` (`0x0050FFB0`: stores the Esper's row in `+0x5AD4` through `0x003139C0`, runs
+  `0x00313550(on/off)`; the script's first argument is the one popped last); the summon stage of the special sequence
   `0x00306760` ([quickenings and summons](../Battle-Actions/quickenings-and-summons.md)).
 - bit `0x1` off: `summontopartyread` (`0x0034FE80`: `0x00313550(0)`, `0x00314D40(1)`, `0x0037CA00`); the
   sequence's end; the party-row clear `0x00328BD0(row)` when the row is the summoner's `+0x5AD5`
@@ -306,36 +305,36 @@ thunks; the level-1 predicate has 7 direct and 9 through its thunk. The ones rea
     level 5 does the same after restoring the third map and rewrites only the first two;
   - each changed entry goes through `0x0023A570`, then `0x00326500` runs on every path¹⁰ and the active count
     `0x022C2670` is recounted.
-- the field frame orchestrator `0x00234590` sets battle-state bit `0x800` at level 1 unless the summoner's
-  unit is in play; the unit teardown `0x00300FC0` at level 1 runs `0x003138D0(0)` and the lock
+- the field frame orchestrator `0x00234590` sets battle-state bit `0x800` at level 1 unless the summoner's unit is in
+  play; the unit teardown `0x00300FC0`, called with mode 0¹¹, at level 1 runs `0x003138D0(0)` and the lock
   evaluator when the torn-down unit is the summoner's ([frame update order](frame-update-order.md)).
 - the lock evaluator `0x0023B040` tests level 2, and at level 1 tests the summoner's unit
   (`0x0031B770(0x003137F0())`: no record, or status words holding `0x80000003` without the town flag,
   raises every lock bit); the input arbiter `0x00253C70` tests level 2.
   - At level 2 the evaluator skips the leader's derivation and publishes its start mask (all ones under
     `0x02089340` bit `0x40`, else 0; `0x0023B050`-`0x0023B06C`); at level 1 a missing summoner unit leaves the mask
-    as it is¹¹.
+    as it is¹².
 - `0x00309A90`, the approach distance ([battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md)): 24.0 while the party is fighting (`0x00253B90()` = 0, [force fight
   mode](force-fight-mode.md)), else 3.8 at level 1 and 2.2 at any other level while fleeing.
-- `0x00303CC0`: at level 2 only, the walkable-ground test `0x00336390` at the mount's position¹²
-  with the larger of the rider's two `0x00265090` radii¹³, which allows a dismount; it
-  returns 0 at any other level and when the mount or the rider has no actor¹⁴.
+- `0x00303CC0`: at level 2 only, the walkable-ground test `0x00336390` at the mount's position¹³
+  with the larger of the rider's two `0x00265090` radii¹⁴, which allows a dismount; it
+  returns 0 at any other level and when the mount or the rider has no actor¹⁵.
 - `0x00303F00` grants a turbo at level 2 only and with a non-zero charge count (bits `0xC` of `+0x5AE0`,
   `0x00303F82`-`0x00303F92`), lowering that two-bit count by one, or refilling it to 3 while `0x0017D3A0()`
-  holds¹⁵.
-- the ride's frame step `0x00304440` runs only while `+0x5AE0` bit `0x1` is set¹⁶;
+  holds¹⁶.
+- the ride's frame step `0x00304440` runs only while `+0x5AE0` bit `0x1` is set¹⁷;
   it refreshes `+0x5AE4` from channel 1 (`0x003EBA90(1)`, or 180.0
   while `0x0017D380()` holds) and `+0x5AE8` from channel 2, then ends the ride (`0x00311E20`,
   `0x0035CFA0(1)`) only when `0x00303CC0()` passes, channel 1 has expired (`0x003EBB70(1)`), `0x0017D380()`
   is 0, the level is 2 and `0x0031B8C0(3)` is non-null.
 - after that the same step ends the turbo when channel 2 has expired (`0x003EBB70(2)`) and `+0x5AE0` bit `0x2`
-  is on: presentation request 3 on the roster entry-3 actor¹⁷, `+0x5AEC` = 0, event `0x2001` to
-  that actor (`0x002EB030`, skipped when there is no actor) and that bit cleared¹⁸.
+  is on: presentation request 3 on the roster entry-3 actor¹⁸, `+0x5AEC` = 0, event `0x2001` to
+  that actor (`0x002EB030`, skipped when there is no actor) and that bit cleared¹⁹.
 - `0x00313590`: at level 1, `0x0031E860(3)`, the actor handle of roster slot 3 (the Esper): `0x00263750(3)`, then
   `0x003589B0` of that actor, or 0 when the slot is empty ([identifier spaces](identifier-spaces.md)); at any other
   level 0.
 - `0x00303E90` returns `0x0031E860(3)`, the handle of the mount in slot 3, when `0x0030D9A0()` is 2 and 0 otherwise;
-  `0x003200A0` calls it¹⁹.
+  `0x003200A0` calls it²⁰.
 
 <details>
 <summary>Where in the code</summary>
@@ -352,15 +351,16 @@ thunks; the level-1 predicate has 7 direct and 9 through its thunk. The ones rea
 | ⁸ | `0x003272F0` |
 | ⁹ | `0x0032683F`-`0x003268EE` |
 | ¹⁰ | `0x00326B1E` |
-| ¹¹ | `0x0023B191`-`0x0023B194` |
-| ¹² | `0x00265020` |
-| ¹³ | `0x00303D21`-`0x00303D6C` |
-| ¹⁴ | `0x00303D06`, `0x00303D1F` |
-| ¹⁵ | `0x00303FCD`-`0x00303FFD` |
-| ¹⁶ | `0x0030444B`-`0x00304452` |
-| ¹⁷ | `0x002E73C0` |
-| ¹⁸ | `0x003044EC`-`0x00304584` |
-| ¹⁹ | `0x00320116` |
+| ¹¹ | `0x003010F6` |
+| ¹² | `0x0023B191`-`0x0023B194` |
+| ¹³ | `0x00265020` |
+| ¹⁴ | `0x00303D21`-`0x00303D6C` |
+| ¹⁵ | `0x00303D06`, `0x00303D1F` |
+| ¹⁶ | `0x00303FCD`-`0x00303FFD` |
+| ¹⁷ | `0x0030444B`-`0x00304452` |
+| ¹⁸ | `0x002E73C0` |
+| ¹⁹ | `0x003044EC`-`0x00304584` |
+| ²⁰ | `0x00320116` |
 
 </details>
 

@@ -824,6 +824,7 @@ function	name	site	disp	kind	instruction	route	note
 0x0062B430	FUN_0062b430	0x0062B49E	0x708	w	mov qword ptr [rbx], r14	route-seeded STATIC 0x02CC0410 base+0x708 zeroclear	host 0x0079EDD0
 0x0062B5A0	FUN_0062b5a0	0x0062B69C	0x708	addr	lea rcx, [rbx + 0x708]	route-seeded STATIC 0x02CC0410 base+0x0	host 0x0079EDD0
 0x00615840	FUN_00615840	0x006159C5	0x710	w	mov qword ptr [rbp + 0x710], r14	route-seeded STATIC 0x02CC0410 base+0x0 zeroclear	host 0x005FD050
+0x00624F70	FUN_00624f70	0x00625006	0x710	r	cmp qword ptr [rdi], 0	route-seeded STATIC 0x02CC0410 base+0x710	host 0x0079F150
 0x0062B430	FUN_0062b430	0x0062B490	0x710	r	mov rcx, qword ptr [rbx]	route-seeded STATIC 0x02CC0410 base+0x710	host 0x0079EDD0
 0x0062B430	FUN_0062b430	0x0062B49E	0x710	w	mov qword ptr [rbx], r14	route-seeded STATIC 0x02CC0410 base+0x710 zeroclear	host 0x0079EDD0
 0x00615840	FUN_00615840	0x006159CC	0x718	w	mov qword ptr [rbp + 0x718], r14	route-seeded STATIC 0x02CC0410 base+0x0 zeroclear	host 0x005FD050
@@ -831,6 +832,7 @@ function	name	site	disp	kind	instruction	route	note
 0x0062B430	FUN_0062b430	0x0062B4A1	0x718	r	mov rcx, qword ptr [rbx + 0x10]	route-seeded STATIC 0x02CC0410 base+0x708	host 0x0079EDD0
 0x0062B430	FUN_0062b430	0x0062B4B0	0x718	w	mov qword ptr [rbx + 0x10], r14	route-seeded STATIC 0x02CC0410 base+0x708 zeroclear	host 0x0079EDD0
 0x00615840	FUN_00615840	0x006159D3	0x720	w	mov qword ptr [rbp + 0x720], r14	route-seeded STATIC 0x02CC0410 base+0x0 zeroclear	host 0x005FD050
+0x00624F70	FUN_00624f70	0x0062502A	0x720	r	cmp qword ptr [rdi + 0x10], 0	route-seeded STATIC 0x02CC0410 base+0x710	host 0x0079F150
 0x0062B430	FUN_0062b430	0x0062B4A1	0x720	r	mov rcx, qword ptr [rbx + 0x10]	route-seeded STATIC 0x02CC0410 base+0x710	host 0x0079EDD0
 0x0062B430	FUN_0062b430	0x0062B4B0	0x720	w	mov qword ptr [rbx + 0x10], r14	route-seeded STATIC 0x02CC0410 base+0x710 zeroclear	host 0x0079EDD0
 0x00615840	FUN_00615840	0x006159DA	0x728	w	mov qword ptr [rbp + 0x728], r14	route-seeded STATIC 0x02CC0410 base+0x0 zeroclear	host 0x005FD050
@@ -866,6 +868,7 @@ function	name	site	disp	kind	instruction	route	note
 0x0062B4E0	FUN_0062b4e0	0x0062B55E	0x760	w	mov qword ptr [rbx], r14	route-seeded STATIC 0x02CC0410 base+0x760 zeroclear	host 0x0079EDD0
 0x0062B5A0	FUN_0062b5a0	0x0062B6A8	0x760	addr	lea rcx, [rbx + 0x760]	route-seeded STATIC 0x02CC0410 base+0x0	host 0x0079EDD0
 0x00615840	FUN_00615840	0x00615A12	0x768	w	mov qword ptr [rbp + 0x768], r14	route-seeded STATIC 0x02CC0410 base+0x0 zeroclear	host 0x005FD050
+0x006250C0	FUN_006250c0	0x00625190	0x768	r	cmp qword ptr [rdi], 0	route-seeded STATIC 0x02CC0410 base+0x768	host 0x0079F150
 0x0062B4E0	FUN_0062b4e0	0x0062B550	0x768	r	mov rcx, qword ptr [rbx]	route-seeded STATIC 0x02CC0410 base+0x768	host 0x0079EDD0
 0x0062B4E0	FUN_0062b4e0	0x0062B55E	0x768	w	mov qword ptr [rbx], r14	route-seeded STATIC 0x02CC0410 base+0x768 zeroclear	host 0x0079EDD0
 0x00615840	FUN_00615840	0x00615A19	0x770	w	mov qword ptr [rbp + 0x770], r14	route-seeded STATIC 0x02CC0410 base+0x0 zeroclear	host 0x005FD050
@@ -875,6 +878,7 @@ function	name	site	disp	kind	instruction	route	note
 0x0062B4E0	FUN_0062b4e0	0x0062B561	0x770	r	mov rcx, qword ptr [rbx + 0x10]	route-seeded STATIC 0x02CC0410 base+0x760	host 0x0079EDD0
 0x0062B4E0	FUN_0062b4e0	0x0062B570	0x770	w	mov qword ptr [rbx + 0x10], r14	route-seeded STATIC 0x02CC0410 base+0x760 zeroclear	host 0x0079EDD0
 0x00615840	FUN_00615840	0x00615A20	0x778	w	mov qword ptr [rbp + 0x778], r14	route-seeded STATIC 0x02CC0410 base+0x0 zeroclear	host 0x005FD050
+0x006250C0	FUN_006250c0	0x006251B0	0x778	r	cmp qword ptr [rdi + 0x10], 0	route-seeded STATIC 0x02CC0410 base+0x768	host 0x0079F150
 0x0062B4E0	FUN_0062b4e0	0x0062B561	0x778	r	mov rcx, qword ptr [rbx + 0x10]	route-seeded STATIC 0x02CC0410 base+0x768	host 0x0079EDD0
 0x0062B4E0	FUN_0062b4e0	0x0062B570	0x778	w	mov qword ptr [rbx + 0x10], r14	route-seeded STATIC 0x02CC0410 base+0x768 zeroclear	host 0x0079EDD0
 0x00615840	FUN_00615840	0x00615A27	0x780	w	mov qword ptr [rbp + 0x780], r14	route-seeded STATIC 0x02CC0410 base+0x0 zeroclear	host 0x005FD050

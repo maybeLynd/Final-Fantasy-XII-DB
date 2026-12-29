@@ -14,7 +14,7 @@ steel, and a handful of areas change the order in which scenery and characters a
 
 Each new model carries in its name the number of one object in the area's original world data, and the game attaches
 the model to that object; a model whose number matches no object is never drawn. The original palette pictures are
-still rebuilt from the PlayStation 2 data, and the game refreshes their palettes every frame.
+still rebuilt from the PlayStation 2 data, and the game refreshes their palettes in its simulation steps.
 
 ## How it works
 
@@ -108,7 +108,7 @@ clears the first-pass byte `0x022BE7E0`. The swaps are `dst0109` to `dst0103`, `
 |---|---|---|
 | 1 | While an asset list is held (`+0x78`), the same name as `+0x241` returns at once; another name first unloads the old map with `0x001A92C0`. |   |
 | 2 | `0x001A7CB0` files a whole-file read of `.\GameData\D3D11\ArtData\map\NoModelGroupMaps.txt` with the completion `0x001A9A30`, but only while the name set `+0x3A0` is empty. |   |
-| 3 | The loaded byte `+0x80` is cleared, the name is copied to `+0x241` and to the probe manager's `+0x16C`. The copy at `+0x241` keeps at most 31 characters (`0x001A1EA0`, whose cap is 32). | `0x001AD780` |
+| 3 | The loaded byte `+0x80` is cleared, the name is copied to `+0x241` and to the probe manager's `+0x16C`. The copy at `+0x241` has room for 31 characters (`0x001A1EA0`, `sprintf_s` with the size 32): a longer name is not cut but calls the C runtime's invalid parameter handler. | `0x001AD780` |
 | 4 | The map part of the name is hashed and looked up in the `opt.csv` table `+0x3E0`: `+0x418` and `+0x419` get bytes 1 and 3 of the entry, or both 0 without one. The render manager's byte `+0xDB9` is cleared and the post-process object's byte `+0x3E8` set to 1.<br>• The map part is the text after the name's first `\` (`strchr`, `0x001A7AE3`); a name with no `\` makes the hash read from address 1.<br>• `+0x3E8` would get 0 only when `0x005C5230()` answered non-zero with the settings' `+0xD50` at 0, and `0x005C5230` always answers 0. | `0x00674A00`<br>`0x00193D50`<br>`0x001A7B58`-`0x001A7B6E` |
 | 5 | The asset list `.\GameData\D3D11\ArtData\map\<area>\<map>\<map>_D3D11_srm.ah` is requested when `0x0019EAA0` can open it, else `<map>_D3D11.ah`, through `0x0019EB60`; the handle goes to `+0x78`. Every shipped map folder has its `_srm` list, so none of the 456 plain `<map>_d3d11.ah` lists of the map folders is requested. |   |
 | 6 | The texture-animation prefix `.\GameData\D3D11\ArtData\map\<area>\<map>\<map>_anime_` is written to `+0x141`. |   |
@@ -380,11 +380,10 @@ procedural-texture context `[0x01F81258]` keyed by the name. Its completion runs
 finds the entry whose name equals the map-art context's `+0x241`, removes it and hands the text to
 `0x001BF8B0`.
 
-`0x001BF8B0` reads records of eight CRLF-separated values until the text ends or a value fails to read:
-the texture name, the detail kind, five floats, an integer (1 when missing) and an optional float (0
-when missing). It resolves the texture through `0x001A6FF0` (the map's `tex` folder, or its
-`phyremaps.txt` value) and skips a record whose texture has no `+0x448` entry¹. The kind
-is looked up by name in the procedural context (`+0x78`); `0x001A9CD0` stores the record in the entry.
+`0x001BF8B0` reads records of eight CRLF-separated values until the text ends or a value fails to read: the texture
+name, the detail kind, five floats, an integer (1 when missing) and an optional float (0 when missing). It resolves
+the texture through `0x001A6FF0` (the map's `tex` folder, or its `phyremaps.txt` value) and skips a record whose texture
+has no `+0x448` entry¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -395,9 +394,21 @@ is looked up by name in the procedural context (`+0x78`); `0x001A9CD0` stores th
 
 </details>
 
-`0x001A9CD0` resolves the texture name again¹ and takes its `+0x448` entry through
-`0x001A2F70`². It stores the kind at `+0x18`, the five floats in file order at `+0x20` to `+0x30`, the
-optional float at `+0x34` and the integer at `+0x38` (`0x001A9D1E`-`0x001A9D5A`; arguments from `0x001C0013`-`0x001C001E`).
+The kind is looked up by name in the procedural context (`+0x78`); `0x001A9CD0` stores the record in the entry. A record
+whose kind name is not found is stored too, with the kind of the last record whose kind was found, or a null kind when
+there is none before it¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001BF92D`, `0x001BFC67`, `0x001BFD5E`, `0x001BFD92` |
+
+</details>
+
+`0x001A9CD0` resolves the texture name again¹ and takes its `+0x448` entry through `0x001A2F70`². It stores the kind at `+0x18`, the five floats in file order at `+0x20` to `+0x30`, the optional float
+at `+0x34` and the integer at `+0x38` (`0x001A9D1E`-`0x001A9D5A`; arguments from `0x001BFFD1`-`0x001C001E`).
 
 <details>
 <summary>Where in the code</summary>
@@ -525,7 +536,8 @@ when the vector is full (`+0x2A8` at `+0x2B0`), `0x001A40B0` inserts it instead,
 
 The record holds the id at `+0x00`, the palette data pointer at `+0x08`, the two sizes at `+0x10` and `+0x12` and
 the two format values at `+0x14` and `+0x18`: the values the palette builder got, which `0x001AA120` hands to `0x00183320`
-each frame¹. With room, the record is copied to the old end and the end moves on 0x20 bytes².
+at each refresh¹. With room, the record is copied to the old end and the end moves on 0x20
+bytes².
 
 <details>
 <summary>Where in the code</summary>
@@ -886,16 +898,20 @@ PS2 state:
 - The copy takes the count as it is: a count above `0x40` only selects the argument of the return stub `0x0016D6A0`
  ¹¹ and writes past the array into the cookie. Without the array the pass hands the qword
   `+0x60` of the instance's own entry to `0x00180990`¹².
-- `0x00180730`¹³ passes a mode from 0 to 4, chosen from bits `0x80`, `0x100`, `0x8000` and `0x20000000` of the
-  record's flag word, with its vectors and matrices. `0x001A9B70` passes 1 to 4 through and any other
-  value as 0; `0x001E5790` stores it at `+0xD8` and copies the data the mode uses (layout below).
-- `0x00180650`¹⁴ draws the object at once (its vtable slot `+0x08`), or stores it in the
-  draw map `+0x4E8` under its key from `+0x4C8`¹⁵. An object whose `+0xB8` is set and whose
-  `+0xBC` is 0 is also appended to the list `+0x90`¹⁶, which `0x00180A30` draws through
+- `0x00180730`¹³ passes a mode from 0 to 4, chosen from bits `0x80`, `0x100`, `0x8000` and `0x20000000` of
+  the record's flag word, with its vectors and matrices. Bit `0x8000` gives mode 1 only when `0x003ABD20` returned a
+  record and the first dword of the instance's entry in the table at the world object's `+0x180` is 0
+ ¹⁴.
+- Otherwise bit `0x100` gives mode 2 when that dword is 0 and bit `0x20000000` is set, and mode 3 when not; with bit
+  `0x100` clear, bit `0x80` gives mode 4, and no bit gives 0¹⁵. `0x001A9B70` passes 1 to 4 through
+  and any other value as 0; `0x001E5790` stores it at `+0xD8` and copies the data the mode uses (layout below).
+- `0x00180650`¹⁶ draws the object at once (its vtable slot `+0x08`), or stores it in the
+  draw map `+0x4E8` under its key from `+0x4C8`¹⁷. An object whose `+0xB8` is set and whose
+  `+0xBC` is 0 is also appended to the list `+0x90`¹⁸, which `0x00180A30` draws through
   `0x001A8F80` while `+0x2E5` is set.
-  - `0x00180650(queued, key, object, flag)` first stores `flag` in the object's byte `+0xC0`¹⁷. With `queued`
-    not 0 it stores the object in the draw map¹⁸; with 0 it calls the object's vtable slot `+0x08` with a
-    second argument of 0¹⁹. The list test follows on both paths²⁰.
+  - `0x00180650(queued, key, object, flag)` first stores `flag` in the object's byte `+0xC0`¹⁹. With `queued`
+    not 0 it stores the object in the draw map²⁰; with 0 it calls the object's vtable slot `+0x08` with a
+    second argument of 0²¹. The list test follows on both paths²².
 
 <details>
 <summary>Where in the code</summary>
@@ -915,13 +931,15 @@ PS2 state:
 | ¹¹ | `0x002F5055`-`0x002F5063` |
 | ¹² | `0x002F50B2`-`0x002F50B9` |
 | ¹³ | `0x002F5149` |
-| ¹⁴ | `0x002F5225` |
-| ¹⁵ | `0x001A94C0` |
-| ¹⁶ | `0x001A4FE0` |
-| ¹⁷ | `0x0018065A` |
-| ¹⁸ | `0x001A94C0` |
-| ¹⁹ | `0x00180666`-`0x00180686` |
-| ²⁰ | `0x00180689`-`0x001806AC` |
+| ¹⁴ | `0x002F4983`-`0x002F499A`, `0x002F50C4`-`0x002F50CF` |
+| ¹⁵ | `0x002F50D6`-`0x002F5102` |
+| ¹⁶ | `0x002F5225` |
+| ¹⁷ | `0x001A94C0` |
+| ¹⁸ | `0x001A4FE0` |
+| ¹⁹ | `0x0018065A` |
+| ²⁰ | `0x001A94C0` |
+| ²¹ | `0x00180666`-`0x00180686` |
+| ²² | `0x00180689`-`0x001806AC` |
 
 </details>
 
@@ -973,8 +991,7 @@ command vector `[0x01F7F5E8]`.
 </details>
 
 `0x001809A0` returns at once while `0x01F7F50D` is set, or while `[0x01F7F5E8]`¹ is null, which leaves the byte
-clear². Otherwise it sets the byte³ and tail-jumps to `0x0018C3C0` with the vector⁴. That allocates the 0x18-byte command⁵, constructs it with `0x001F1D30` when the
-block is non-null⁶ and appends the pointer, 0 when the allocation failed, to the vector⁷.
+clear². Otherwise it sets the byte³ and tail-jumps to `0x0018C3C0` with the vector⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -985,9 +1002,22 @@ block is non-null⁶ and appends the pointer, 0 when the allocation failed, to t
 | ² | `0x001809A4`-`0x001809B5` |
 | ³ | `0x001809B7` |
 | ⁴ | `0x001809CA` |
-| ⁵ | `0x0085E730`, `0x0018C3E0` |
-| ⁶ | `0x0018C3F7` |
-| ⁷ | `0x0018C408`-`0x0018C42C` |
+
+</details>
+
+That allocates the 0x18-byte command¹, constructs it with `0x001F1D30` when the block is
+non-null² and appends the pointer, 0 when the allocation failed, to the vector³. It
+then appends the same pointer to the ordered command list that `0x0018B4E0` returns, through `0x0018AFF0`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0085E730`, `0x0018C3E0` |
+| ² | `0x0018C3F7` |
+| ³ | `0x0018C408`-`0x0018C42C` |
+| ⁴ | `0x0018C436`-`0x0018C44B` |
 
 </details>
 
@@ -1201,7 +1231,7 @@ offset, its asset lists and the zones that draw the map.
 | `+0x30` | `f32` | value5 | fifth float; 1.0 by default |
 | `+0x34` | `f32` | value7 | the optional last float |
 | `+0x38` | `i32` | value6 | the integer; 1 by default |
-| `+0x40` | `char[32]` | baseName | base texture name |
+| `+0x40` | `eastl::basic_string<char>` | baseName | base texture name: pointers to its begin (`+0x40`), its end (`+0x48`) and the end of its capacity (`+0x50`), and the allocator (`+0x58`) |
 
 ### The MapRenderObject fields the bridge writes
 
@@ -1283,7 +1313,7 @@ Entering a zone, as the map-art context sees it:
 | 2 | The YM00 parser stores the instance count and builds the paletted pairs. | `0x001806F0`<br>`0x001801A0`, `0x001A4DB0` |
 | 3 | `0x001A9ED0` sees the list loaded and posts `0x001A3160`; `0x001A5B30` builds the models and requests the procedural configuration; `+0x80` is set. |   |
 | 4 | The first draw-list build binds the paletted pairs and sets `0x022BE7E0`. | `0x001807A0` |
-| 5 | Every frame the build culls with `0x00180560`, the pass fills each object and draws it, and `0x001AA120` refreshes the palettes. |   |
+| 5 | Every frame the build culls with `0x00180560`, the pass fills each object and draws it, and `0x001AA120` refreshes the palettes when a simulation step of the frame runs `0x001808D0`. |   |
 
 ## State
 

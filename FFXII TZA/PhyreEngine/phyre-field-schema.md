@@ -27,9 +27,10 @@ the namespace through `0x0059A6F0`¹, and `0x0059E070` reads neither itself.
 
 </details>
 
-The other half is the executable's own registrations: every reflected member is registered by one
-of four constructors (`0x00632960` plain, `0x00632A10` array, `0x00632A70` fixed-size array, `0x00632BE0`
-enum), each passing the class descriptor, the member's type, name, byte offset and attribute word.
+The other half is the executable's own registrations: apart from the members of the core reflection classes, whose
+registrars fill the member record themselves (`0x00634540`, for example), every reflected member is registered by one of
+four constructors (`0x00632960` plain, `0x00632A10` array, `0x00632A70` fixed-size array, `0x00632BE0` enum), each passing the
+class descriptor, the member's type, name, byte offset and attribute word.
 
 ## Layouts
 
@@ -45,7 +46,7 @@ Packed namespace (at m_size):
 | `+0x0C` | `u32` | nClasses |  |
 | `+0x10` | `u32` | nMembers |  |
 | `+0x14` | `u32` | stringPoolSize |  |
-| `+0x18` | `u8[4]` |  | 0 in every shipped file; read by no function on a shipped file: the validator `0x0059E070` sums `+0x08`, `+0x0C`, `+0x10`, `+0x14` and `+0x1C` against `+0x04` (`0x0059E173`-`0x0059E191`) and reads nothing else of the header, the binders take the counts and the records, and the byte swap `0x0059C180` (`0x0059C1B7`-`0x0059C1BC`) runs only when `0x0059A3B0` finds the cluster marker byte-reversed (`0x0059A3FF`-`0x0059A437`), which no shipped file is; nothing fixes its width |
+| `+0x18` | `u8[4]` |  | 0 in every shipped file; read by no function on a shipped file: the validator `0x0059E070` sums `+0x08`, `+0x0C`, `+0x10`, `+0x14` and `+0x1C` against `+0x04` (`0x0059E173`-`0x0059E191`), checks the byte-order mark `+0x00` (`0x0059E167`) and reads nothing else of the header, the binders take the counts and the records, and the byte swap `0x0059C180` (`0x0059C1B7`-`0x0059C1BC`) runs only when `0x0059A3B0` finds the cluster marker byte-reversed (`0x0059A3FF`-`0x0059A437`), which no shipped file is; nothing fixes its width |
 | `+0x1C` | `u32` |  | size of an optional block, 0 in every shipped file |
 | `+0x20` | `u32` |  | string-pool offset of each type name [nTypes] ...  class records, 9 u32 each [nClasses] ...  member records, 6 u32 each [nMembers] ...  NUL-separated string pool [stringPoolSize] |
 
@@ -934,7 +935,7 @@ It stores nothing at `+0x44`, `+0x64`, `+0x74`, `+0x84`, `+0x94` or `+0xB4`, and
 | class names with a registered descriptor of that name | 177 of 177 (`PBase` and `PClassDescriptor` from `0x006318A0` and `0x00631C40`: `0x006318A0` builds `PBase` at `0x02CF8270` with size 1, alignment 1 and no parent (`0x00631913`-`0x0063194A`); `0x00631C40` builds `PClassDescriptor` at `0x02CF8470` with size `0x100`, alignment `0x10`, the parent and adjustment its initialiser `0x00163E30` gives, `PBase` and `0x30`, after which `0x00163E30` sets the mask `0x2` in the descriptor's dword `+0xFC` (`0x00163E4D`), stores `0x02CF7F60`, `0x02CF8060` and `0x02CF8160` at its `+0xC0`, `+0xC8` and `+0xD0` and the vtable `0x00D56768` at `+0x00` (`0x00163E54`-`0x00163E8C`), and registers the exit routine `0x008AF0B0` through `0x00808B90` (`0x00163E62`, `0x00163E97`); both store the name, the default namespace `0x01F2E330` at `+0x70` and the next index from `0x02CF8260`, building that namespace first when its guard `0x02CF94EC` shows it unbuilt (`0x006319E4`, `0x00631DA6`)) |
 | pairs registered statically under that class | 527 of 527 |
 | member records whose `w4` & `0x7FFFFFFF` equals the run-time attribute word | 2,192,621 of 2,192,621 |
-| static member registrations in the executable | 895 (680 plain, 165 array, 29 fixed-size, 21 enum) over 278 descriptors |
+| static member registrations through the four constructors | 895 (680 plain, 165 array, 29 fixed-size, 21 enum) over 278 descriptors |
 
 `PArray<T>` and `PSharray<T>` appear in files under their full instantiation names
 (`PArray<PAnimationChannel *>`); each is registered by its own template descriptor.

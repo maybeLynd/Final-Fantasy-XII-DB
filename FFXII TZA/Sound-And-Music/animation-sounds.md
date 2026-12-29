@@ -169,14 +169,13 @@ one.
 
 ### Where it is heard from
 
-`0x0046C6E0` and `0x0046C8F0` find the point by type from one table, and the source's radius is half the character's
-parameter `0x9001D1E`. `0x0046C6E0` runs first and can refuse the sound. `0x0046C8F0` builds the spatial source, scales
-its volume byte by `volume / 128`, keeps the low 8 bits of the result, plays nothing when that is 0, caps it at
-`0x7F` and calls the play routine
-([Spatial sound](spatial-sound.md)).
+`0x0046C6E0` and `0x0046C8F0` find the point by type from one table, and both work out half the model height, the
+character's parameter `0x9001D1E`. `0x0046C6E0` runs first and can refuse the sound. `0x0046C8F0` builds the spatial
+source, scales its volume byte by `volume / 128`, keeps the low 8 bits of the result, plays nothing when that is 0,
+caps it at `0x7F` and calls the play routine ([Spatial sound](spatial-sound.md)).
 
-The radius is `0.5 * param`, or 0 when `0x002EDBD0` returns null for the emitter's word `+8`¹. Each reads its own copy of the twelve-entry jump table²: types 1 and 8 ask `0x00421E20` for `0x101`, types 2 and 3 ask `0x00426770` for `0x200`,
-types 4-7 ask for bone `0x0C`, and types 9-12 for `0x100`, which is also the fallback of `0x200` and `0x0C`³.
+The half height is `0.5 * param`, or 0 when `0x002EDBD0` returns null for the emitter's word `+8`¹. Each reads its own copy of the twelve-entry jump table²: types 1 and 8 ask `0x00421E20` for `0x101`, types 2 and 3 ask `0x00426770` for `0x200`, types 4-7 ask for
+bone `0x0C`, and types 9-12 for `0x100`, which is also the fallback of `0x200` and `0x0C`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -222,10 +221,11 @@ third argument of `0x00361BF0` and `0x00361CF0` is that buffer + `0x30`².
 
 </details>
 
-For types 2 and 3 `0x00426770` gets the record again from the emitter's word `+8`, and a null record, a
-record whose `+0x284` is 0 or a null answer falls back to `0x00421E20` with `0x100`¹. For types 4 to 7 a null answer of `0x00421E20` for `0x0C` does the same². The answers for `0x101` and `0x100` are not tested³.
-`0x00361BF0` gets the radius as its fourth argument; `0x00361CF0` gets the footstep float as its fourth
-and the radius as its fifth⁴.
+For types 2 and 3 `0x00426770` gets the record again from the emitter's word `+8`, and a null record, a record whose
+`+0x284` is 0 or a null answer falls back to `0x00421E20` with `0x100`¹. For types 4 to 7 a null
+answer of `0x00421E20` for `0x0C` does the same². The answers for `0x101` and `0x100` are not
+tested³. `0x00361BF0` gets the half height as its fourth argument, the height allowance of the
+distance; `0x00361CF0` gets the footstep float as its fourth and the half height as its fifth⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -254,8 +254,9 @@ The footstep also passes the float at `0x01F004D0 + 4 * b`, with `b` the byte `+
 `0x003E56C0` returns (shipped values 25.0, 35.0, 45.0 and 55.0 for `b` 0 to 3; `0x0046C825`-`0x0046C842`,
 `0x0046CAE5`-`0x0046CB0A`).
 
-`0x0046C8F0` refuses as `0x0046C6E0` does except for the footstep volume test¹, and builds the source with `0x003617B0` and the `0x01F004D0` float for a footstep, with
-`0x00361750` for the other types².
+`0x0046C8F0` refuses as `0x0046C6E0` does except for the footstep volume test¹, and builds the
+source with `0x003617B0` and the `0x01F004D0` float for a footstep, with `0x00361750` for the other types². The half height reaches the source only for a footstep, at `+0x1C`³; `0x00361750` does not read
+it.
 
 <details>
 <summary>Where in the code</summary>
@@ -264,6 +265,7 @@ The footstep also passes the float at `0x01F004D0 + 4 * b`, with `b` the byte `+
 |---|---|
 | ¹ | `0x0046C92B`-`0x0046C970` |
 | ² | `0x0046CB1D`, `0x0046CA4F` |
+| ³ | `0x003617F6` |
 
 </details>
 

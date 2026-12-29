@@ -167,9 +167,11 @@ output buffer, used to count. Mode 2 lists the bazaar goods on offer instead³.
 | gambits, the gambit conditions `0x6000`-`0x6FFF` | 9 |
 | class 12 ids, `0x7000`-`0x7FFF`, which no table holds | 10 |
 
-The answers come from two eight-entry tables the function builds on its stack¹. An id that
-is not equipment takes entry `id >> 12` of the second, 4, -1, 7, 6, 5, 8, 9, 10². Equipment takes entry
-`slot` of the first, 0, 1, 1, 1, 2 for slots 0-4³, the slot being bits `0xE0` of row byte `+7`⁴; an off-hand row of class 23-26, byte `+9`, answers 3 instead⁵.
+The answers come from two tables the function builds on its stack, one of five dwords by slot and one of eight by id
+nibble¹. An id that is not equipment takes entry `id >> 12` of the second, 4, -1, 7, 6, 5, 8,
+9, 10². Equipment takes entry `slot` of the first, 0, 1, 1, 1, 2 for slots 0-4³, the slot
+being bits `0xE0` of row byte `+7`⁴; an off-hand row of class 23-26, byte `+9`, answers 3
+instead⁵.
 
 <details>
 <summary>Where in the code</summary>

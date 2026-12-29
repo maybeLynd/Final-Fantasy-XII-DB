@@ -239,9 +239,11 @@ through `0x001A1220` and `0x001A0BB0`) with the completion `0x001AD450`, which r
 
 </details>
 
-`0x001ACF80(manager)` does nothing without a map-art context `0x001A9930()`¹. It walks the pending
-entries of the map at `+0x08` in order², passes over an entry whose request has no text yet (request
-`+0x100`, `0x001ACFBF`) and stops at the first whose name (entry `+0x20`) equals the map name³. With no such entry, or one without a request, it changes nothing⁴.
+`0x001ACF80(manager)` does nothing without a map-art context `0x001A9930()`¹. It walks the pending entries of
+the map at `+0x08` in order², passes over an entry whose request has no text yet (request `+0x100`,
+`0x001ACFBF`) and stops at the first whose name (entry `+0x20`) equals the map name³. With no
+such entry it changes nothing⁴. It reads through each entry's request pointer (entry `+0x40`) without a
+null test⁵, so the later null test at `0x001AD00E` never finds one missing.
 
 <details>
 <summary>Where in the code</summary>
@@ -251,7 +253,8 @@ entries of the map at `+0x08` in order², passes over an entry whose request has
 | ¹ | `0x001ACFA4` |
 | ² | `0x0016D6D0` |
 | ³ | `0x001ACFE0`-`0x001ACFF5` |
-| ⁴ | `0x001ACFB5`, `0x001AD00E` |
+| ⁴ | `0x001ACFB5` |
+| ⁵ | `0x001ACFBB`-`0x001ACFBF` |
 
 </details>
 

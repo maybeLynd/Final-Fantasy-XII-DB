@@ -511,10 +511,10 @@ whose answer it does not test³.
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `u32[2]` | back | LocaBack_c.tm2 (kind 7 `0xBA`) |
-| `+0x08` | `u32[2]` | atlas | Loca_8_c.tm2 (`0xB9`) |
-| `+0x10` | `u32[2]` | line | w_line01.tm2 (`0xB0`), the texture of the page's line quad |
-| `+0x18` | `u32[2]` | mrp | Loca.mrp (`0xBF`) |
+| `+0x00` | `void*` | back | LocaBack_c.tm2 (kind 7 `0xBA`) |
+| `+0x08` | `void*` | atlas | Loca_8_c.tm2 (`0xB9`) |
+| `+0x10` | `void*` | line | w_line01.tm2 (`0xB0`), the texture of the page's line quad |
+| `+0x18` | `void*` | mrp | Loca.mrp (`0xBF`) |
 
 ### The map-data widget
 

@@ -70,7 +70,7 @@ than copying them:
 | sum of the positive category sizes | `i32` | `0x02EAD3E8` | `0x007B0F90` (`0x007B1047`-`0x007B108A`) | `ctgr` sizes |
 | category table, one pointer per element | 8 × count | `0x02EAD008`, count `0x02EAD000` | `0x007AAA40` (`0x007AAA60`-`0x007AAAA2`) | `ctgr` count |
 | `Driver::Category` | `0x88` | a slot of the category table | `0x007AAA40`, `0x007A96F0`, `0x007AA110` | a `ctgr` element, the `ctgl` count |
-| a category's volume and pitch ramps | 8 + `0x30` × n | category `+0x38`, `+0x40` | `0x007AA110` | the `ctgl` count |
+| a category's volume and pitch ramps | 8 + `0x30` × n | category `+0x38`, `+0x40` | `0x007AA110` | volume: the `ctgl` count plus one; pitch: always 2 (`0x007AA15E`) |
 | a category's handle-list nodes | 8 + `0x28` × size | category `+0x18` | `0x007AA010` | the category size |
 | bus table, one pointer per bus | 8 × count | `Driver::Audio` `+0x08`, count `+0x10` | `0x007AC4F0` (`0x007AC55D`-`0x007AC59D`) | `bus ` count |
 | bus | `0x128` | a slot of the bus table | `0x007AC4F0` | a `bus ` element |

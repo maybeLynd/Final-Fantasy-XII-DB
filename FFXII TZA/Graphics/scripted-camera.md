@@ -53,13 +53,24 @@ channel's dword `+0x110 + 0x18 × channel` and the channel number².
 ([game settings](../Saving-Loading-And-Settings/game-settings.md)), so a shot plays at the same speed at
 either frame rate.
 
-The shake tick `0x003DCFB0(slot)` keeps one shake table per manager, `0x3D0` bytes from `0x02ADDA78` for the manager
-`+0x28`, with a `0xF0`-byte row per channel:
+The shake tick `0x003DCFB0(slot)` does nothing without a shake list at `+0xF0`¹. It works on one shake table
+per manager, `0x3D0` bytes from `0x02ADD980` for the manager `+0x28`, with a `0xF0`-byte row per channel from its
+`+0x10`:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003DCFCE` |
+
+</details>
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | For each of the two frames whose channel `+0x1C[frame]` is set and running, it stores `0x003DA190` of the channel's `+0x174` word through `0x0037DB40(manager, channel, value)`, the dword at `0x02ADDA7C + manager × 0x3D0 + channel × 0xF0`. | `0x003DD026` |
-| 2 | For each of the four running channels, it reads the dword at `0x02ADDA78 + manager × 0x3D0 + channel × 0xF0` through `0x0037DCC0(manager, channel)`; a value of 2 marks the channel finished. | `0x003DD075` |
+| 1 | For each of the two frames whose channel `+0x1C[frame]` is set and running, it stores `0x003DA190` of the channel's `+0x174` dword through `0x0037DB40(manager, channel, value)`, the dword at `0x02ADDA7C + manager × 0x3D0 + channel × 0xF0`. | `0x003DD026` |
+| 2 | For each of the four channels that is not idle, it evaluates the shake at the channel's clock with `0x0037D1F0`, after `0x0037DD50` when the skip byte `+0x201` is set. | `0x003DD06B`<br>`0x003DD058` |
+| 2 | It then reads the dword at `0x02ADDA78 + manager × 0x3D0 + channel × 0xF0` through `0x0037DCC0(manager, channel)`; a value of 2 marks the channel finished. Otherwise the clock of a channel not yet finished grows by `0x02B58190 × rate × 0x01DFE0BC`. | `0x003DD075`<br>`0x003DD085`-`0x003DD0A5` |
 
 ### Publishing a shot
 
@@ -1360,7 +1371,7 @@ Both return `0x3F` when the flag of the middle point is not 0 and 0 otherwise¹.
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 6 calls with 4 other topics</summary>
+<summary>Show the 7 calls with 5 other topics</summary>
 
 **Gameplay** (explained on [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md))
 
@@ -1393,5 +1404,13 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00265020`](../Scripts-And-Script-Commands/party-during-scenes.md) Actor: get world position (on party during scenes) | is called by | [`0x00234AF0`](../Enemy-Spawning/enemy-spawning.md) (on enemy spawning)<br>[`0x00234DA0`](../Party/party-slots.md) Spawn: validate candidate distance to players (on party slots)<br>[`0x002350C0`](../Enemy-Spawning/enemy-spawning.md) Spawn lifecycle: check and retire by native range (on enemy spawning) |
+
+**Random numbers** (explained on [random number generators](../Random-Numbers/random-number-generators.md))
+
+Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x0037D1F0`](../Random-Numbers/which-roll-uses-which-generator.md) (on which roll uses which generator) | calls | [`0x00379CE0`](../Random-Numbers/random-number-generators.md) (on random number generators) |
 
 </details>

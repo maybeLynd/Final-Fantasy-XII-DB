@@ -725,7 +725,10 @@ n at `+0x3F0`³; it starts each part hidden, with colour `0x80808080` and scale 
 | `setshapecolor_18a` | `0x18A` | `0x003E94D0` → `0x002A2650` → `0x002A7C70` | sets the colour, or tweens it over n ticks with a curve |
 | `setshapescale_187` | `0x187` | `0x003E9690` → `0x002A26A0` | sets the scale, or tweens it over n ticks with a curve |
 
-`0x003E9320` uses `0x002A3830` when the slot's `+0x4C` is set¹ and clears `+0x4C` on every path², so the stored animation serves only the `setshapeanime` call that stored it³; a later `setshape` takes `0x002A3650`.
+`0x003E9320` uses `0x002A3830` when the slot's `+0x4C` is set¹ and clears `+0x4C` on every path², so the stored animation serves only the `setshapeanime` call that stored it³; a
+later `setshape` takes `0x002A3650`. While a skip freezes the window's parts (bit `0x80` of `+0x3F3`), both store the
+picture pointer and leave the part's group and frame as they are⁴;
+`0x003E9320` still puts the part at 0, 0 and shows it.
 
 <details>
 <summary>Where in the code</summary>
@@ -735,6 +738,7 @@ n at `+0x3F0`³; it starts each part hidden, with colour `0x80808080` and scale 
 | ¹ | `0x003E9377` |
 | ² | `0x003E9417`, `0x003E941D` |
 | ³ | `0x0034016B`-`0x0034017F` |
+| ⁴ | `0x002A367E`-`0x002A3681`, `0x002A386E`-`0x002A3871` |
 
 </details>
 
@@ -1011,7 +1015,7 @@ The window, `0x410` bytes from `0x002A2C00`, holds these fields:
 |---|---|---|---|
 | `+0x1A0` | `void*` | speakerActor | the actor the window speaks for, the creation request's `+0x00` that `0x002E16B0` fills with its actor (`0x002A2D0F`); passed to the text set-up by `0x002A3250` (`0x002A3451`), `0x002A6A80` (`0x002A6ACD`) and `0x002A6C40` (`0x002A6D07`, `0x002A6DA6`); the caption build `0x002A70B0` asks `0x0028F750` whether it is the HUD's actor (`0x002A71D2`) and reads its byte `+0x107` (`0x002A71FD`) |
 | `+0x3BD` | `u8` | unused3BD | read and written by no function; nothing fixes its width |
-| `+0x3D0` | `u32` | heightOrListX | the window's text height: compared and stored by the resize `0x002A69E0` (`0x002A6A19`, `0x002A6A4C`), saved by `0x002A6C40` (`0x002A6E2B`), stored by the caption build `0x002A70B0` (`0x002A734C`); in a window with a choice list an `f32`, the first of four floats `0x003FFDF0` returns (`0x002A5704`), read by the row painter `0x002A1B00` (`0x002A1C29`, `0x002A1C5C`, `0x002A1C98`) |
+| `+0x3D0` | `u32` | heightOrTextSize | the window's text height: compared and stored by the resize `0x002A69E0` (`0x002A6A19`, `0x002A6A4C`), saved by `0x002A6C40` (`0x002A6E2B`), stored by the caption build `0x002A70B0` (`0x002A734C`); in a window with a choice list an `f32`, the text size `+0x34` of the text state as it stands at the list, the first of the four floats `+0x34`, `+0x38`, `+0x3C` and `+0x4C` that `0x002A5590` copies from it (`0x002A56EC`-`0x002A5726`), read by the row painter `0x002A1B00` (`0x002A1C29`, `0x002A1C5C`, `0x002A1C98`) |
 | `+0x3EC` | `u8[4]` | unused3EC | read and written by no function; nothing fixes their width |
 | `+0x3F2` | `u8` | partSortRequest | set to 1 by `0x003E95E0` (`0x003E961E`) when it changes a part's priority; tested and cleared by the part sort `0x002A5BC0` (`0x002A5BC2`, `0x002A5CB6`) |
 

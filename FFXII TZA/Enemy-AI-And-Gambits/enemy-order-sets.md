@@ -327,7 +327,7 @@ The checks of opcodes 34 and 35:
 | 27 | targeting combatant `v` | `0x00302AE3` |
 | 28, 29 | within `v` degrees of the deciding unit's facing (28) or within `v` of the deciding unit (29) | `0x00302B18`, `0x00302BC0` |
 | 30, 31 | a status of set A `0x0208D320` other than bit `0x20000000` (30), or of set B `0x0208D324` (31) | `0x00302C35`, `0x00302C59` |
-| 32 | holding a bow, crossbow, gun or hand-bomb (equipment class 7, 8, 9 or 17, group 4 of `0x0031E9F0`) | `0x00302C77` |
+| 32 | holding a bow, crossbow, gun or hand-bomb (equipment class 7, 8, 9 or 17, category 4 of `0x0031E9F0`) | `0x00302C77` |
 | 5-7, 14, 15, 22, 23 | no unit is kept | `0x00303567` |
 
 A check that needs a unit which is absent ends the whole test with no unit kept: no

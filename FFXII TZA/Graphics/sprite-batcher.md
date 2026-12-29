@@ -332,10 +332,8 @@ text painter's byte `+0x1103`. Then it sets `0x0215E6D0` to 1.
 
 </details>
 
-The second, `0x002DD420`, also closes the current buffer with the packet word `0x11000000` and flips it
-once¹, then clears both: the painter byte through `0x002B4700`² and
-`0x0215E6D0`³. `0x002DD4B0` returns `0x0215E6D0`, and the emitters that test it
-draw nothing outside the bracket. `0x002DD4A0` clears it alone.
+The second, `0x002DD420`, also closes the current buffer with the packet word `0x11000000` and flips it once¹, then clears both: the painter byte through `0x002B4700`² and `0x0215E6D0`³. `0x002DD4B0` returns `0x0215E6D0`, and the emitters that test it draw nothing outside the bracket.
+`0x002DD4A0` clears the same two without writing or flipping the buffer⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -345,6 +343,7 @@ draw nothing outside the bracket. `0x002DD4A0` clears it alone.
 | ¹ | `0x003A1DB0`, `0x002DD476` |
 | ² | `0x002DD47B` |
 | ³ | `0x002DD485` |
+| ⁴ | `0x002DD4A0`-`0x002DD4AA` |
 
 </details>
 
@@ -521,12 +520,12 @@ Three more emitters set state around them:
 
 ### Soft windows
 
-`0x00392A10(widget, rect, colours)`, entered through `0x00392A00`, draws a rectangle whose edges fade out. `rect`
-is eight `s16`: x, y, width, height, then left, right, top and bottom border sizes. It builds a 4 × 4 grid
-of colours: the four given colours on the inner corners and the same colours with alpha 0 on the outer ring.
+`0x00392A10(widget, rect, colours)`, entered through `0x00392A00`, draws a rectangle whose edges fade out. `rect` is eight
+`s16`: x, y, width, height, then left, right, top and bottom border sizes. It builds a 4 × 4 grid of colours: the
+four given colours on the inner corners and the same colours with alpha 0 on the outer ring.
+
 In sprite mode it opens an untextured packet¹, draws each non-empty cell of the 3 × 3 grid with
-`0x002DC7F0`, and closes with `0x002DD090`. Outside sprite mode it calls `0x00392CE0`, which draws the nine cells
-through `0x002DC290`.
+`0x002DC7F0`, and closes with `0x002DD090`. Outside sprite mode nothing is drawn, since `0x002DC290` returns at once there²: `0x00392A10` calls `0x00392CE0`, which sends the non-empty cells through `0x002DC290`.
 
 <details>
 <summary>Where in the code</summary>
@@ -534,6 +533,7 @@ through `0x002DC290`.
 | | Code |
 |---|---|
 | ¹ | `0x002DD1E0` |
+| ² | `0x002DC2AF`-`0x002DC2BC` |
 
 </details>
 

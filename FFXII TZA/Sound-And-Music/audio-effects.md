@@ -124,7 +124,7 @@ coefficients by shape:
 | `8` | all-pass | `0x007D0D30` |
 
 Each coefficient function stores `a1, a2, b0, b1, b2` in that order, from `alpha = sin(w) * 0.5 * (1/Q)`. All but the
-all-pass, the peaking filter and the low shelf take `(1 + alpha) / 0.9999` as the divisor of every entry, so their
+all-pass, the peaking filter and the two shelves take `(1 + alpha) / 0.9999` as the divisor of every entry, so their
 poles sit just inside the unit circle:
 
 | Function | `b0` | `b1` | `b2` | `a1` | `a2` |
@@ -135,17 +135,20 @@ poles sit just inside the unit circle:
 | `0x007D1280` | 1 | `-2 cos w` | 1 | `-2 cos w` | `1 - alpha` |
 | `0x007D1330` | `1 + alpha * A` | `-2 cos w` | `1 - alpha * A` | `-2 cos w` | `1 - alpha / A` |
 | `0x007D1140` | `A * ((A + 1) - (A - 1) cos w + s)` | `2A * ((A - 1) - (A + 1) cos w)` | `A * ((A + 1) - (A - 1) cos w - s)` | `-2 * ((A - 1) + (A + 1) cos w)` | `(A + 1) + (A - 1) cos w - s` |
+| `0x007D0F60` | `A * ((A + 1) + (A - 1) cos w + s)` | `-2A * ((A - 1) + (A + 1) cos w)` | `A * ((A + 1) + (A - 1) cos w - s)` | `2 * ((A - 1) - (A + 1) cos w)` | `(A + 1) - (A - 1) cos w - s` |
 | `0x007D0D30` | `1 - alpha` | `-2 cos w` | `1 + alpha` | `-2 cos w` | `1 - alpha` |
 
 `A` is the gain; the peaking filter's divisor is `1 + alpha / A` instead. The shelves `0x007D1140` and `0x007D0F60` use
-the same `A` with `s = 2 * sqrt(A) * alpha`, and the low shelf's divisor is `((A + 1) + (A - 1) cos w + s) / 0.9999`¹. The bodies receive `w` and the ramped values from `0x007D1C80`.
+the same `A` with `s = 2 * sqrt(A) * alpha`, and the high shelf's divisor is `((A + 1) - (A - 1) cos w + s) / 0.9999`¹, the low shelf's `((A + 1) + (A - 1) cos w + s) / 0.9999`². The bodies
+receive `w` and the ramped values from `0x007D1C80`.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x007D1183`-`0x007D1274` |
+| ¹ | `0x007D0FDC`-`0x007D100E` |
+| ² | `0x007D1183`-`0x007D1274` |
 
 </details>
 

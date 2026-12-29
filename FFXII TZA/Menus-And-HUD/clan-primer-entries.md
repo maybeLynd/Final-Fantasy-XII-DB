@@ -41,7 +41,8 @@ that entry.
 ### How an entry unlocks
 
 The word unused covers these families' pages. The four records at `0x00D23688` hold kinds 6, 5, 7 and 4, so no category
-opens families 0 to 3. Their files still load and their unlock tables are still bound¹.
+opens families 0 to 3. Their unlock tables still load and are bound¹; their catalogs, texts and pictures
+are not requested.
 
 <details>
 <summary>Where in the code</summary>

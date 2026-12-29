@@ -234,8 +234,10 @@ member's record is used as it stands.
 
 </details>
 
-The installer's own first read of the record is at `0x0023AC35`, in the common stores. Before it,
-`0x00237040(unit)` at `0x0023AC1C` reads the record through `0x00308010(unit, 1)`: the kind byte `+0x05`¹ and, for kind 0, the status words `+0x64` and `+0x3C`².
+The installer's own first read of the record is at `0x0023AC35`, in the common stores. Before it, `0x00237040(unit)` at
+`0x0023AC1C` reads the record through `0x00308010(unit, 1)`: the kind byte `+0x05`¹ and, for kind 0, where
+`0x00308130` first runs the engagement update `0x00307D10`², the byte `+0x04`³ and the status
+words `+0x64` and `+0x3C`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -243,7 +245,9 @@ The installer's own first read of the record is at `0x0023AC35`, in the common s
 | | Code |
 |---|---|
 | ¹ | `0x00308021` |
-| ² | `0x0030814C` |
+| ² | `0x0030813D` |
+| ³ | `0x00307D31` |
+| ⁴ | `0x00307D55`, `0x0030814C` |
 
 </details>
 

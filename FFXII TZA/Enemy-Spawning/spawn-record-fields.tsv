@@ -256,7 +256,6 @@ function	name	site	disp	kind	instruction	route	note
 0x0030F5A0	BattleStats_ReconcileResourcesToEffectiveCapacity	0x0030F645	0x86	r	movsx r8d, word ptr [rbx + 6]	arg0+0x80 from 0x0030C470 at 0x0030C5AD	
 0x0030FED0	BattleStats_RecomputeDerivedStateAndAutoStatuses	0x00310566	0x86	r	movsx eax, word ptr [rbx + 6]	arg0+0x80 from 0x0030C470 at 0x0030C602	
 0x0030FED0	BattleStats_RecomputeDerivedStateAndAutoStatuses	0x00310594	0x86	w	mov word ptr [rbx + 6], r14w	arg0+0x80 from 0x0030C470 at 0x0030C602	
-0x00323D10	BattleStats_CheckLicenseNodeAcquireReason	0x00323D31	0x86	addr	lea eax, [rcx + 6]	arg0+0x80 from 0x00323910 at 0x0032396D	
 0x002FEF30	BattleStats_RebuildEffectiveStatsAndAffinityState	0x002FF078	0x88	r	mov ecx, dword ptr [rdi + 8]	arg0+0x80 from 0x0030FED0 at 0x003103AD	
 0x002FEF30	BattleStats_RebuildEffectiveStatsAndAffinityState	0x002FF245	0x88	r	movsx eax, word ptr [rdi + 8]	arg0+0x80 from 0x0030FED0 at 0x003103AD	
 0x0030C470	FUN_0030c470	0x0030C500	0x88	w	mov dword ptr [rbx + 8], eax	arg0+0x80 from 0x0023AC80 at 0x0023AD96	

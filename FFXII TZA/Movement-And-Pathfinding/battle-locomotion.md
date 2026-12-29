@@ -1389,11 +1389,10 @@ distance `0x004686D0`, `w[r]` the route's x and z at `+0x210 + 8 × r` and the n
 
 </details>
 
-`0x0033BD70` fires at 60: with the goal at least 20 units away and the unit off screen, it samples the route at 1,
-2, ... 20 units ahead¹ and takes the first point on the mesh as a detour (`+0xCC` bit `0x80`,
-`+0x50`). It answers 0 without a unit, outside a battle, below 60 or for an order other than `0x4124` and
-`0x4022`²; off screen is `0x00322360(unit)` = 0³, the box test of
-[gambit conditions](../Enemy-AI-And-Gambits/gambit-conditions.md).
+`0x0033BD70` fires at 60: with the goal at least 20 units away and the unit off screen, it samples the route at 1, 2,
+... 20 units ahead¹ and takes the first point `0x003377C0` accepts (free of other bodies, on the mesh and
+walkable) as a detour (`+0xCC` bit `0x80`, `+0x50`). It answers 0 without a unit, outside a battle, below 60 or for an
+order other than `0x4124` and `0x4022`²; off screen is `0x00322360(unit)` = 0³, the box test of [gambit conditions](../Enemy-AI-And-Gambits/gambit-conditions.md).
 
 <details>
 <summary>Where in the code</summary>
@@ -1406,8 +1405,8 @@ distance `0x004686D0`, `w[r]` the route's x and z at `+0x210 + 8 × r` and the n
 
 </details>
 
-A taken point also zeroes the stall counter `+0x14` and answers 1¹; a sample whose x and
-z equal the destination `+0x30` ends the search with 0².
+A taken point also zeroes the stall counter `+0x14` and answers 1¹; a sample that `0x003377C0`
+refuses and whose x and z equal the destination `+0x30` ends the search with 0².
 
 <details>
 <summary>Where in the code</summary>
@@ -1976,7 +1975,7 @@ The solver context's fields, from the context builder `0x00336710` and the solve
 | `+0xA4` | `f32` | targetRadius | the target's radius: 0 from `0x00336710` (`0x00336984`), then the larger of the two floats `0x00265090` returns for the target actor (`0x00336A25`-`0x00336A42`); the stop distance adds it (`0x00336A8A`) and `0x00334E00` uses radius + targetRadius + 0.1 as its reach (`0x00334E39`-`0x00334E4F`) |
 | `+0xA8` | `f32` | targetBearing | the bearing from the unit to the target: `0x004687F0` on target position minus position (`0x00336A3D`-`0x00336A5D`); `0x0033BAA0` turns the limited heading `+0xBC` toward it with `0x00334120` (`0x0033BC26`-`0x0033BC39`) |
 | `+0xAC` | `f32` | stopDistance | the stop distance: radius + targetRadius + 0.1 when the block's `+0x40` is 1 (`0x00336A7C`-`0x00336A9A`), otherwise the block's `+0xD0` (`0x00336AA4`-`0x00336AAA`); `0x0033A570` compares the horizontal distance to the destination with it (`0x0033A5B5`) |
-| `+0xB0` | `f32` | speed | the solver's output speed: 0 from `0x00336710` (`0x003367D2`), the step distance `0x00339BF0` from the default solver (`0x0033BF2A`) and from the class solver `0x003394A0` (`0x003394D3`), 0 from the class solver when the goal kind `+0x40` is not 0 (`0x003394BF`-`0x003394C3`, `0x003395DF`), 0 when `0x0033C870` claims a detour (`0x0033C989`); `0x00336CE0` writes it to the block's `+0xD8` (`0x00336D7C`-`0x00336D95`) |
+| `+0xB0` | `f32` | speed | the solver's output speed: 0 from `0x00336710` (`0x003367D2`), the step distance `0x00339BF0` from the default solver (`0x0033BF2A`) and from the class solver `0x003394A0` (`0x003394D3`), the smaller of it and the distance to the goal from `0x0033DFD0` (`0x0033E117`), 0 from the class solver when the goal kind `+0x40` is not 0 (`0x003394BF`-`0x003394C3`, `0x003395DF`), 0 when `0x0033C870` claims a detour (`0x0033C989`); `0x00336CE0` writes it to the block's `+0xD8` (`0x00336D7C`-`0x00336D95`) |
 | `+0xB4` | `f32` | desiredHeading | the desired heading: the block's `+0xDC` on entry (`0x003367E1`-`0x003367E7`); the class solver sets 0 (`0x0033953B`); `0x00336CE0` writes it back to `+0xDC` (`0x00336D85`-`0x00336DA6`) |
 | `+0xB8` | `f32` | pitch | the pitch: the block's `+0xF4` on entry (`0x003367ED`-`0x003367F3`); the class solver `0x003394A0` sets pi/2 (`0x00339545`) or the pitch toward the step point (`0x003395C4`); `0x00336CE0` writes it back to `+0xF4` (`0x00336D9D`-`0x00336DB7`) |
 | `+0xBC` | `f32` | limitedHeading | the limited heading: the block's `+0xE0` on entry (`0x003367F9`-`0x003367FF`); `0x0033BAA0` turns it toward the target bearing (`0x0033BC3E`), `0x0033C870` sets it to the detour bearing (`0x0033C8D6`) and the class solver stores the heading `0x003364D0` limits toward the goal (`0x0033960F`); `0x00336CE0` writes it back to `+0xE0` (`0x00336DAE`-`0x00336DC5`) |
@@ -2562,9 +2561,21 @@ passes their addresses to; no image-base-relative reference or disp32 displaceme
 - [Random number generators](../Random-Numbers/random-number-generators.md): the CRT stream.
 - [`navigation-mesh-corridor-agent-accesses.tsv`](navigation-mesh-corridor-agent-accesses.tsv): every access to the
   solver context, followed from its builder `0x00336710`, one row per instruction (67 rows).
-- [`battle-locomotion-angle-accesses.tsv`](battle-locomotion-angle-accesses.tsv): the accesses to the
-  locomotion block (unit `+0x80`) and the solver context in the navigation step, the builder and the solvers, one
-  row per instruction (490 rows).
+- [`battle-locomotion-angle-accesses.tsv`](battle-locomotion-angle-accesses.tsv): the accesses to the locomotion block
+  (unit `+0x80`) and the solver context in the navigation step, the builder and the solvers, one row per instruction
+  (490 rows).
+- It does not hold every access: `0x00339F00` lacks those through the context's `+0x100`¹,
+  `0x0033A720` has only its first one, and `0x0033BD70`, `0x0033BFB0`, `0x0033C200`, `0x0033C310`, `0x0033C870` and `0x0033CC80`,
+  for example, have no row.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00339F27`-`0x0033A0E8` |
+
+</details>
 
 In the corridor table, `function`, `name` and `site` give the function, its name and the instruction's address,
 `disp` the offset the instruction reaches from the start of the solver context, `kind` a read (`r`), a write (`w`)

@@ -8,7 +8,8 @@
 
 A battle unit is the `0xF50`-byte combat record every fighting actor holds in the pool of 32
 ([battle units](battle-units.md)). This page lays the record out by region and names the fields
-that a final page has established; the companion table [`battle-unit-fields.tsv`](battle-unit-fields.tsv) lists every access to a unit:
+that a final page has established; the companion table [`battle-unit-fields.tsv`](battle-unit-fields.tsv) lists the
+accesses to a unit:
 through the pool `0x0208E688`, the accessors `0x00236820`, `0x00263E30`, `0x0031B7E0`, `0x0031B760`, `0x0031B860`, `0x0031B770`,
 `0x002367A0`, `0x00321170`, `0x0031B810` and `0x0031B8C0`, the actor's `+0x30` pointer, and the pointers passed on from
 them, with the clears as `set` rows.
@@ -107,7 +108,7 @@ ten test the pointer for null and the other six are in the table.
 |---|---|---|
 | 1 | when flag bit `0x10` is set it first runs `0x003105D0`; |   |
 | 2 | it writes `0xFFFF` at `+0x695` and `0xFF` at `+0x694`, and clears flag bits `0x4`, `0x8`, `0x10`, `0x100`, `0x200`, `0x400`, `0x800` and `0x4000` (`and dword +0, 0xFFFFB0E3`), bits `0x400000000`, `0x4000000000` and `0x10000000000000` (`and dword +4, 0xFFEFFFBB`) and bits `0x2`, `0x80000`, `0x100000`, `0x200000000` and `0x800000000000` (the register mask `0xFFFF7FFDFFE7FFFD`); |   |
-| 3 | it zeroes `+0x698`, `+0x6A0`, `+0xE60`, `+0xE68`, `+0x24`-`+0x33`, `+0x5C`-`+0x63`, the dword `+0xE54`, `+0xEA4`, `+0xEA8`, `+0xDD0`, `+0x64`-`+0x6F`, and sets `+0x74` to all ones, `+0x55`-`+0x56` to `0xFFFF`, `+0x52` to 0 and `+0x54` to `0xFF`; |   |
+| 3 | it zeroes `+0x698`, `+0x6A0`, `+0xE60`, `+0xE68`, `+0x24`-`+0x33`, `+0x5C`-`+0x63`, the dword `+0xE54`, `+0xEA4`, the byte `+0xEA8`, the dword `+0xDD0`, `+0x64`-`+0x6F`, and sets `+0x74` to all ones, `+0x55`-`+0x56` to `0xFFFF`, `+0x52` to 0 and `+0x54` to `0xFF`; |   |
 | 4 | it resets the perception cache at `+0xBC0` with `0x00316D30`, which forces header bit `0x1` on before its `0x208`-byte clear and restores it after, and takes the resource accumulator `0x00320450`, which returns the dword `+0x70` (only for a unit with flag bit `0x10`, a stats record and no terminal status outside a town) and zeroes it; |   |
 | 5 | it zeroes `+0xE80`-`+0xE8F`, `+0xE90`, `+0x714` to `0xFFFF`, `+0x6B5`, `+0x6D0`, `+0x6E0`-`+0x6FF`, `+0x748`-`+0x757`, `+0xB90`, the low byte of `+0x6B0`, `+0x708`-`+0x713`, `+0x760`-`+0x773`, and sets `+0x758` and `+0xDC8` to all ones and the dword `+0x774` to all ones; the commit copy `+0x718`-`+0x72F` and the cancelled record `+0x730`-`+0x747` take the `+0x700`-`+0x717` bytes as they stand after those stores; | `0x00236BE6` |
 | 6 | it zeroes the `0x610` bytes from `+0x80`, resets the navigation state (`0x003839F0` fills `+0x210`-`+0x28F` with `0xFF`, `0x003839C0` sets `+0x20C`-`+0x20F` to `0xFFFF`) and ends in `0x003176C0`, which zeroes the 32 dwords at `+0xDD4`-`+0xE53`. |   |
@@ -305,8 +306,9 @@ the restore then leaves `+0xB88` at that earlier slot, whose bit in `0x022BEFB0`
 - [`battle-target-result-entry-accesses.tsv`](battle-target-result-entry-accesses.tsv): the accesses that reach the
   entries at unit `+0x988`, by offset from `+0x988`: four in the code that uses the entries and twelve moves at the
   end of a block copy of unit `+0x6B0` to `+0xB9F`, which their `note` names (16 rows).
-- [`navigation-path-state-accesses.tsv`](navigation-path-state-accesses.tsv): every access to the
-  navigation path state at unit `+0x200`, by its offset in the state (14 rows).
+- [`navigation-path-state-accesses.tsv`](navigation-path-state-accesses.tsv): the accesses to the navigation path
+  state at unit `+0x200`, by its offset in the state, except those of `0x00382FF0`, which builds the route, and
+  `0x00383C90`, which adjusts a waypoint (16 rows).
 
 In these access tables, `function`, `name` and `site` give the function, its name and the instruction's address,
 `disp` the offset the instruction reaches from the start of the embedded object, `kind` a read (`r`), a write (`w`),

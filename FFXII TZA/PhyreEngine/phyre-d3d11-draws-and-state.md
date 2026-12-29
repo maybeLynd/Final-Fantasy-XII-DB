@@ -806,7 +806,7 @@ four parameter blocks at `+0x38`–`+0x50`:
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | With no current pass it takes the new one whole. With the same shader pass it marks only the parameter blocks that differ, bits `0x1`, `0x2`, `0x4` and `0x8` for blocks 0–3; with another shader pass all four. |   |
-| 2 | `0x0060B860` unbinds the old pass's marked blocks through `0x00627160`, which hands each stage's resource records for that block to `0x006272C0` to clear their pending slots. |   |
+| 2 | `0x0060B860` unbinds the old pass's marked blocks through `0x00627160`, which hands each stage's resource records for that block to `0x006272C0`. It zeroes their pending view and constant-buffer slots, puts the render context's sampler `+0x1840` in their sampler slots and, for a UAV parameter, stores its view again in the old program's array at `+0x30`. |   |
 | 3 | When the shader pass changes it also clears the old one and binds the new one: `0x00629AA0` creates the four stage programs' Direct3D shaders as needed and sets each through a one-entry cache; `0x00629C70` builds the shader pass's state at `+0x30` and applies it with `0x0061D260`.<br>• `0x00627140` stores 0 in five qwords of its second argument, `+0x28`, `+0x30`, `+0x38`, `+0x40` and `+0x48`, and answers 0. | `0x00627140`<br>`0x01F2DE98`, `0x01F2DEA8`, `0x01F2DEB8`, `0x01F2DEC8`<br>`0x0061DE20`<br>`0x00627140`-`0x00627156` |
 | 4 | `0x0060EC80` binds the marked blocks of the new pass: `0x00629970` writes the value parameters and `0x00629CD0` the resource parameters, stage by stage; block 3 also runs `0x00629CB0`, which calls `0x00629E50` when a vertex shader is bound. | `0x00628B40`<br>`0x0062A0A0` |
 | 5 | `0x00623180` applies the shaders, and the pass becomes current. |   |

@@ -96,12 +96,12 @@ kind test. The row is 0 when the action table slot `0x02EBF138` is 0 or `0x0020E
 
 ### Action kinds
 
-Byte `+0x1E` of an action row is its kind; the names come from the members of each kind in
-`battle_pack.bin`: 0 Attack, 1 Magicks,
-2 Technicks, 3 Items, 5 summons, 6 Quickenings, 7 Foecraft, 8 traps, 9 Esper attacks, 10 Concurrences,
-and 255 for 56 rows: 47 placeholders named `NOT USED` or Reserve, and nine named rows, Do nothing. (`0x92`),
-Mount (`0x94`), Dismount (`0x95`), `sousachange` (`0x98`), three Mist Charge rows (`0xF2`-`0xF4`), Chain Bonus
-(`0xF5`) and Dismiss (`0x113`) ([Action list](action-list.md)).
+Byte `+0x1E` of an action row is its kind; the names come from the members of each kind in `battle_pack.bin`: 0
+Attack, 1 Magicks, 2 Technicks, 3 Items, 5 summons, 6 Quickenings, 7 Foecraft, 8 traps, 9 Esper attacks, 10
+Concurrences, 13 three Reserve rows, 14 `actstop`, 16 `escape`, 17 `escapestop`, and 255 for 56 rows: 47 placeholders
+named `NOT USED` or Reserve, and nine named rows, Do nothing. (`0x92`), Mount (`0x94`), Dismount (`0x95`),
+`sousachange` (`0x98`), three Mist Charge rows (`0xF2`-`0xF4`), Chain Bonus (`0xF5`) and Dismiss (`0x113`) ([Action
+list](action-list.md)).
 
 ### Ownership
 
@@ -124,9 +124,9 @@ pass. Kinds 1,
 </details>
 
 Kind 3 with `flag` 0: `0x003037A0` (below), for the unit `0x0031B860` finds for the stats record¹.
-Kind 3 with `flag` non-zero: a row `+0x22` of `0xFFFF` passes, and any other passes when `0x00309B60(+0x22, 0)` is
-above 0, else `0x0F`². Kind 9: only an Esper passes. Kind 4 and every kind from 7 to 254
-other than 9 return 5, among them the shipped kinds 7, 8 and 10³.
+Kind 3 with `flag` non-zero: a row `+0x22` of `0xFFFF` passes, and any other passes when `0x00309B60(+0x22, 0)` is above
+0, else `0x0F`². Kind 9: only an Esper passes. Kind 4 and every kind from 7 to 254 other than 9
+return 5, among them the shipped kinds 7, 8, 10, 13, 14, 16 and 17³.
 
 <details>
 <summary>Where in the code</summary>

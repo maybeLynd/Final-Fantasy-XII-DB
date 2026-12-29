@@ -100,9 +100,9 @@ the edge byte `0x020927E4` was clear, is forced to 1 by the device poll path (`0
 `0x00252B60(state, flag)` re-decides the state before the write:
 
 - it returns at once when the input snapshot `0x02F97362` has bit `0x200`;
-- `0x002E0FA0()` bit `0x40` forces the state to 0 with `flag` = 1; else bit `0x200` does the same and runs
-  `0x00366950`; else bit `0x400` or `0x00237260()` (every active party member down) does the same; then
-  `0x020927CC` = 1 does the same;
+- `0x002E0FA0()` bit `0x40` forces the state to 0 with `flag` = 1; else bit `0x200` does the same and runs `0x00366950`;
+  else bit `0x400` or `0x00237260()` (every active party member other than a guest, party type `0x07` to `0x19`, down)
+  does the same; then `0x020927CC` = 1 does the same;
 - the mode register `0x0035C6F0()`¹: with bits `0x4` and `0x8` clear and bit `0x1` set the state
   is its bit `0x2`; with bit `0x4` or `0x8` set the state is the snapshot's bit `0x200` (`0x02F97360`, 0 under policy
   bit `0x400`), `0x0035C880(0xC, (register & 4) × 2)` and, for state 0, `0x0035C880(0xC, 0)`, then
@@ -174,7 +174,7 @@ functions:
 | `0x002FFCF0` | refuses every command with reason `0x24` for a party-side unit without Confuse or Berserk (status `0x08000020`), except Dismiss (`0x113`) and Dismount (`0x95`) ([command availability](../Battle-Actions/command-availability.md)) |
 | `0x00308610`, `0x0030C010` | the combat frame skips the combo continuation `0x0030FA00` for a unit without Confuse or Berserk, and `0x0030C010` answers "no" to the same question ([combos](../Battle-Actions/combos.md)) |
 | `0x00307D10` | the engagement update, below the table: `0x022C1F48`, `0x022C1F40`, `0x00307CE0`, `0x0030BF20`, `0x0030B050` |
-| `0x00307D10` | runs on a status change (`0x0030E360`, at `0x0030E7AC`) and a stats recompute (`0x002FEF30`) |
+| `0x00307D10` | runs when Confuse or Berserk is added to or removed from a battle unit (`0x0030E360`, at `0x0030E7AC`), on a stats recompute (`0x002FEF30`, at `0x002FFA40`) and at the start of `0x00308130` (`0x0030813D`) |
 | `0x00307FF0` | does not read the predicate itself: it makes the fleeing arm's two global writes alone (`0x022C1F48 &= 0xF9`, `0x022C1F40` = 0), run by the area initialisation `0x002342F0` and by `0x002348E0`, which first tears down every enemy unit (`0x00300E40`) |
 | `0x00308130` | "may the unit engage", after running `0x00307D10`, answers false for a unit with the two statuses clear; otherwise true for unit `+4` bit `0x10000`, and false when `0x022C1F48` bit `0x1` is clear. With bit `0x1` set it first arms the clock through `0x003081E0` (`0x00308192`): when unit `+0` bit `0x800000` is clear and `+0xDCC` is 0, `+0xDCC = trunc(0x0032A150() + trunc([0x01DFE0B8] * 30) * ((0x00328370() & 3) * 0.25 + 0.5))`, the sum stored as an integer. It then answers true when unit `+0x698` is null or that block's byte `+5` is non-zero (`0x003081A1`, `0x003081A9`), and otherwise when the clock `0x0032A150()` is at or past `+0xDCC` (`0x003081B2`) |
 | `0x00309A90` | the approach distance is 3.8 at party-control level 1 or 2.2 otherwise, instead of the fighting value 24.0 ([party control modes](party-control-modes.md)) |
@@ -250,9 +250,18 @@ the lines of the two order sets for Confuse and Berserk, `0x01EEC320` and `0x01E
 
 </details>
 
-It runs when a status is added or removed (`0x0030E360`, at `0x0030E7AC`, [status
-changes](../Status-Effects-And-KO/status-changes.md)) and when the stats block is recomputed (`0x002FEF30`,
-[stats](../Damage-And-Battle-Formulas/stats.md)).
+`0x00307D10` runs at the start of `0x00308130`¹, when Confuse or Berserk is added to or removed from a battle
+unit (`0x0030E360`, at `0x0030E7AC`, [status changes](../Status-Effects-And-KO/status-changes.md)) and when the
+stats block is recomputed (`0x002FEF30`, [stats](../Damage-And-Battle-Formulas/stats.md)).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0030813D` |
+
+</details>
 
 `0x00311F50(actor)` sets bits `0x200` and `0x400` of the actor's unit `+4` (`or [+4], 0x600`, `0x00311F5E`), and does
 nothing for an actor without a unit¹; the verbs `setemergency_one` (`0x0546`, `0x003460C0`) and
@@ -290,6 +299,18 @@ fleeing against `d / 3` while fighting², and, when it measures from the leader 
 for a party unit on order `0x4022` the turn class is `0xA0` instead of `0xC0` and the search flag 4 instead of 2,
 while a fighting party unit on `0x4022` gets speed `+0xFC` outright in `0x00339BF0` ([battle
 locomotion](../Movement-And-Pathfinding/battle-locomotion.md)).
+
+For a mover class (block byte `+0x174`) of 2 or more the curve of `0x00339BF0` makes no such difference: it takes a
+seventh of the distance, fleeing or not¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00339D27`-`0x00339D38` |
+
+</details>
 
 ## Layouts
 

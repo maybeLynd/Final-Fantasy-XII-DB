@@ -571,7 +571,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002D45C0`](control-remapping.md) | is called by | [`0x00579420`](../Menus-And-HUD/status-and-equip-screen.md) (on status and equip screen) |
-| [`0x002D48C0`](control-remapping.md) | is called by | [`0x00578450`](../Game-Files-And-Data-Tables/quest-menu-files.md) (on quest menu files)<br>[`0x00579420`](../Menus-And-HUD/status-and-equip-screen.md) (on status and equip screen) |
+| [`0x002D45C0`](control-remapping.md) | is called by | [`0x00579420`](../Menus-And-HUD/clan-primer.md) (on clan primer) |
+| [`0x002D48C0`](control-remapping.md) | is called by | [`0x00578450`](../Game-Files-And-Data-Tables/quest-menu-files.md) (on quest menu files)<br>[`0x00579420`](../Menus-And-HUD/clan-primer.md) (on clan primer) |
 
 </details>

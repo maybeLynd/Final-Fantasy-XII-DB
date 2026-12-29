@@ -241,7 +241,7 @@ then copy the listed device's description, `0x244` bytes, into `+0x1D0`², so it
 | | Code |
 |---|---|
 | ¹ | `0x00792A89`-`0x00792A96` |
-| ² | `0x00792AD7`-`0x00792AF1`, `0x00792CF4`-`0x00792D11` |
+| ² | `0x00792AD7`-`0x00792B59`, `0x00792CF4`-`0x00792D74` |
 | ³ | `0x00792CB0` |
 
 </details>

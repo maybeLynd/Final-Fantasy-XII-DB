@@ -466,7 +466,9 @@ a jump to `0x003676B0(1)`³. The drain:
 | 3 | A widget with bit `0x400` set is released, and the walk goes on at its next sibling, or at its parent when it has no next sibling or that sibling is already stamped. | `0x00248086`-`0x00248097`<br>`0x0024809C`-`0x002480D6` |
 | 4 | Every other widget gets bit `0x4` set and message 2 unless bit `0x40000` is set or it has no procedure, and its generation bit is restamped from the parity. | `0x002480DB`<br>`0x002480E1`-`0x002480F9`<br>`0x00248101`-`0x00248110` |
 
-`0x002284F0` also runs the drain¹. So message 2 reaches every live widget once per UI tick.
+`0x002284F0` also runs the drain¹. So a tick sends message 2 once to each widget in the trees of the roots
+it drains, except those that steps 3 and 4 leave out. `0x002506D0` drains only `0x0208EA48`² and
+`0x00250730` only `0x0208EA28`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -474,6 +476,8 @@ a jump to `0x003676B0(1)`³. The drain:
 | | Code |
 |---|---|
 | ¹ | `0x0022865C` |
+| ² | `0x002506ED`-`0x002506F4` |
+| ³ | `0x0025076E`-`0x00250775` |
 
 </details>
 
@@ -1004,7 +1008,7 @@ are drawn with `0x0029F5D0`.
 | `+0x28` | `u8[8]` | qword0028 | the first two of the four vertex colours `+0x28`-`+0x37` (`0x0029F543`-`0x0029F54C`), which the drawer passes to `0x002D8D10` by address (`0x0029F67A`) |
 | `+0x30` | `u8[9]` | copied30 | `+0x30`-`+0x37` the third and fourth vertex colours (`0x0029F552`-`0x0029F558`), passed with the first two (`0x0029F67A`); `+0x38` is 0 from the node constructor (`0x0029F53F`) and read by nothing |
 | `+0x39` | `u8` | byte39 | the palette selector (`0x0029F53C`): its high nibble indexes the atlas's palette byte table and its low nibble is added; the sum is the draw's palette `+0x5C` (`0x0029F65E`-`0x0029F6BC`) |
-| `+0x3A` | `u8[6]` | unobservedSpan3A | `+0x3A` the first colour's fourth byte and `+0x3B` `0x80` from the node constructor (`0x0029F55B`-`0x0029F562`), `+0x3C`-`+0x3F` nothing; copied with the template and read by no function; nothing fixes their width |
+| `+0x3A` | `u8[6]` | unobservedSpan3A | `+0x3A` the first colour's fourth byte and `+0x3B` `0x80` from the node constructor (`0x0029F55B`-`0x0029F562`), `+0x3C`-`+0x3F` nothing; copied with the template; `+0x3A` is read from the first node by `0x0029F6E0`, which writes a number into a run of sprite nodes, when its mask has bit `0x10` or 8 (`0x0029F747`, `0x0029F768`); `+0x3B`-`+0x3F` are read by no function and nothing fixes their width |
 
 ### The battle-menu panel's fields
 
@@ -1111,7 +1115,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | [`0x002778C0`](widgets.md) | calls | [`0x00311B20`](battle-menu.md) Battle unit: issue command by focus handles with optional party fanout (on battle menu)<br>[`0x00311CD0`](../Engine-Core/call-signatures.md) (on call signatures) |
 | [`0x0027AA70`](widgets.md) | calls | [`0x00311CD0`](../Engine-Core/call-signatures.md) (on call signatures) |
 | [`0x002D5EB0`](../Battle-Actions/concurrence-list.md) (on concurrence list) | calls | [`0x00309C00`](../Battle-Actions/quickenings-and-summons.md) (on quickenings and summons)<br>[`0x00309C40`](../Battle-Actions/quickenings-and-summons.md) (on quickenings and summons)<br>[`0x0030DB70`](menu-screens.md) (on menu screens) |
-| [`0x0031EB20`](battle-menu.md) Battle menu: build command entry list (on battle menu) | calls | [`0x002F95D0`](../Status-Effects-And-KO/battle-buffs.md) Battle action: compute modified resource cost amount (on battle buffs)<br>[`0x002F9820`](../Rewards-EXP-Gil-And-Loot/gil.md) Battle unit: uses gil action cost channel (on gil)<br>[`0x002FFCF0`](../Engine-Core/force-fight-mode.md) Battle action: check action availability reason (on force fight mode)<br>[`0x00306480`](../Battle-Actions/command-availability.md) Battle action: check unit action availability (on command availability)<br>[`0x00317BC0`](battle-menu.md) (on battle menu) |
+| [`0x0031EB20`](battle-menu.md) Battle menu: build command entry list (on battle menu) | calls | [`0x002F95D0`](../Status-Effects-And-KO/battle-buffs.md) Battle action: compute modified resource cost amount (on battle buffs)<br>[`0x002F9820`](../Rewards-EXP-Gil-And-Loot/gil.md) Battle unit: uses gil action cost channel (on gil)<br>[`0x002FFCF0`](../Engine-Core/force-fight-mode.md) Battle action: check action availability reason (on force fight mode)<br>[`0x00306480`](../Battle-Actions/command-availability.md) (on command availability)<br>[`0x00317BC0`](battle-menu.md) (on battle menu) |
 
 **Status effects and KO** (explained on [frame update order](../Engine-Core/frame-update-order.md))
 

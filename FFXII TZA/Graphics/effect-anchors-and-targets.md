@@ -235,15 +235,16 @@ so the last record in that order with the point gives it.
 
 For kind 9 `0x003E5FA0` picks the matrix: the record's own, `+0x180`, unless the dword `+0x6A8` is 1. With a 1 and an
 `@FCP` block of version 3 or higher it is the matrix of the first bone among that block's words `+0x3A`, `+0x3C` and
-`+0x3E` that is not `0xFFFF`, or the unit matrix when the record has no skeleton¹. The matrix's
-position is set to 0 first².
+`+0x3E` that is not `0xFFFF`, or the unit matrix when the record has no skeleton; without such a block, or with
+`0xFFFF` in all three words, it is the record's own again¹. The matrix's position is set to 0
+first².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x003E5FB9`-`0x003E6049` |
+| ¹ | `0x003E5FB9`-`0x003E604C` |
 | ² | `0x003E5846`-`0x003E5854` |
 
 </details>

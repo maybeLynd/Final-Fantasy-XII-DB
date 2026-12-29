@@ -133,7 +133,7 @@ statuses by what they stop:
 | `0x80000003` | KO, Stone, X-Zone | 127 | taking HP damage (`0x00300530`), and, outside a town, publishing a placed unit's position (`0x00233AD0`) and keeping an enemy's position and facing when its unit is released (`0x00234200`); the other steps of both run anyway |
 | `0x00010000` | Disease | 44 | HP recovery and the HP checks of gambits and targeting (`0x0030F340`, `0x00385B10`, `0x00301AD0`, `0x003083B0`) |
 | `0x08000020` | Confuse, Berserk | 7 | following orders: stance, engagement and moving under the player's control (`0x00307D10`, `0x00308130`, `0x00325D90`) |
-| `0x8800203B` | KO, Stone, Stop, Sleep, Confuse, Disable, Berserk, X-Zone | 3 | issuing a command (`0x00311CF0`, `0x00307E70`) |
+| `0x8800203B` | KO, Stone, Stop, Sleep, Confuse, Disable, Berserk, X-Zone | 3 | issuing a command (`0x00311CF0`), and an engaged party unit setting bit `0x4` of `0x022C1F48`, which marks the party as engaged (`0x00307E70`) |
 | `0x8000001B` | KO, Stone, Stop, Sleep, X-Zone | 2 | continuing or queueing an action (`0x002FFB60`, `0x00313CD0`) |
 | `0x8000201B`, `0x8000401B` | the same with Disable, or with Immobilize | 3 | stance and movement queries (`0x00307DF0`, `0x0030BFB0`, `0x00325D90`) |
 | `0x00010010` | Sleep, Disease | 1 | the periodic HP credit (`0x00386860`) |

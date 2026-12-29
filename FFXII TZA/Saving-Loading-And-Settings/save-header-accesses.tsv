@@ -17,14 +17,6 @@ function	name	site	disp	kind	instruction	route	note
 0x00229B40	WorldTransitionSnapshot_CaptureRuntimeState	0x00229C91	0x60	w	movups xmmword ptr [rax - 0x20], xmm0	seed	
 0x00229B40	WorldTransitionSnapshot_CaptureRuntimeState	0x00229C95	0x70	r	movups xmm1, xmmword ptr [rbx - 0x10]	seed	
 0x00229B40	WorldTransitionSnapshot_CaptureRuntimeState	0x00229C99	0x70	w	movups xmmword ptr [rax - 0x10], xmm1	seed	
-0x00229B40	WorldTransitionSnapshot_CaptureRuntimeState	0x00229CA3	0x80	r	movups xmm0, xmmword ptr [rbx]	seed	
-0x00229B40	WorldTransitionSnapshot_CaptureRuntimeState	0x00229CA6	0x80	w	movups xmmword ptr [rax], xmm0	seed	
-0x00229B40	WorldTransitionSnapshot_CaptureRuntimeState	0x00229CA9	0x90	r	movups xmm1, xmmword ptr [rbx + 0x10]	seed	
-0x00229B40	WorldTransitionSnapshot_CaptureRuntimeState	0x00229CAD	0x90	w	movups xmmword ptr [rax + 0x10], xmm1	seed	
-0x00229B40	WorldTransitionSnapshot_CaptureRuntimeState	0x00229CB1	0xA0	r	movups xmm0, xmmword ptr [rbx + 0x20]	seed	
-0x00229B40	WorldTransitionSnapshot_CaptureRuntimeState	0x00229CB5	0xA0	w	movups xmmword ptr [rax + 0x20], xmm0	seed	
-0x00229B40	WorldTransitionSnapshot_CaptureRuntimeState	0x00229CB9	0xB0	r	movups xmm1, xmmword ptr [rbx + 0x30]	seed	
-0x00229B40	WorldTransitionSnapshot_CaptureRuntimeState	0x00229CC2	0xB0	w	movups xmmword ptr [rax + 0x30], xmm1	seed	
 0x00253690	GameState_GetGil	0x00253697	0x8	r	mov eax, dword ptr [rax + 8]	seed	
 0x002536B0	FUN_002536b0	0x002536B7	0x18	r	movzx eax, word ptr [rdx + 0x18]	seed	
 0x002536B0	FUN_002536b0	0x002536BE	0x1A	r	movzx eax, byte ptr [rdx + 0x1a]	seed	
@@ -74,8 +66,6 @@ function	name	site	disp	kind	instruction	route	note
 0x0057E310	SaveWrite_PrepareAndSubmitFullImage	0x0057E391	0x60	w	movups xmmword ptr [rdx - 0x20], xmm0	seed	
 0x0057E310	SaveWrite_PrepareAndSubmitFullImage	0x0057E395	0x70	r	movups xmm1, xmmword ptr [rax - 0x10]	seed	
 0x0057E310	SaveWrite_PrepareAndSubmitFullImage	0x0057E399	0x70	w	movups xmmword ptr [rdx - 0x10], xmm1	seed	
-0x0057E310	SaveWrite_PrepareAndSubmitFullImage	0x0057E3A3	0x80	r	movups xmm0, xmmword ptr [rax]	seed	
-0x0057E310	SaveWrite_PrepareAndSubmitFullImage	0x0057E3A6	0x80	w	movups xmmword ptr [rdx], xmm0	seed	
 0x0057E310	SaveWrite_PrepareAndSubmitFullImage	0x0057E3AE	0x8	addr	lea rcx, [rax + 8]	seed	
 0x0057E310	SaveWrite_PrepareAndSubmitFullImage	0x0057E3BF	0x0	w	mov dword ptr [rsi], eax	seed	
 0x0057E310	SaveWrite_PrepareAndSubmitFullImage	0x0057E3C7	0x4	w	mov dword ptr [rsi + 4], 1	seed	
@@ -110,10 +100,6 @@ function	name	site	disp	kind	instruction	route	note
 0x00583C00	SaveUI_RestoreActiveHeaderFromControllerBackup	0x00583C69	0x50	w	movups xmmword ptr [rax - 0x30], xmm1	seed	
 0x00583C00	SaveUI_RestoreActiveHeaderFromControllerBackup	0x00583C71	0x60	w	movups xmmword ptr [rax - 0x20], xmm0	seed	
 0x00583C00	SaveUI_RestoreActiveHeaderFromControllerBackup	0x00583C79	0x70	w	movups xmmword ptr [rax - 0x10], xmm1	seed	
-0x00583C00	SaveUI_RestoreActiveHeaderFromControllerBackup	0x00583C86	0x80	w	movups xmmword ptr [rax], xmm0	seed	
-0x00583C00	SaveUI_RestoreActiveHeaderFromControllerBackup	0x00583C8D	0x90	w	movups xmmword ptr [rax + 0x10], xmm1	seed	
-0x00583C00	SaveUI_RestoreActiveHeaderFromControllerBackup	0x00583C95	0xA0	w	movups xmmword ptr [rax + 0x20], xmm0	seed	
-0x00583C00	SaveUI_RestoreActiveHeaderFromControllerBackup	0x00583C9D	0xB0	w	movups xmmword ptr [rax + 0x30], xmm1	seed	
 0x00583CB0	SaveUI_BackupActiveHeaderToControllerCache	0x00583CE7	0x0	r	movups xmm0, xmmword ptr [rax]	seed	
 0x00583CB0	SaveUI_BackupActiveHeaderToControllerCache	0x00583CEA	0x80	addr	lea rax, [rax + 0x80]	seed	
 0x00583CB0	SaveUI_BackupActiveHeaderToControllerCache	0x00583CF5	0x10	r	movups xmm1, xmmword ptr [rax - 0x70]	seed	
@@ -123,10 +109,6 @@ function	name	site	disp	kind	instruction	route	note
 0x00583CB0	SaveUI_BackupActiveHeaderToControllerCache	0x00583D15	0x50	r	movups xmm1, xmmword ptr [rax - 0x30]	seed	
 0x00583CB0	SaveUI_BackupActiveHeaderToControllerCache	0x00583D1D	0x60	r	movups xmm0, xmmword ptr [rax - 0x20]	seed	
 0x00583CB0	SaveUI_BackupActiveHeaderToControllerCache	0x00583D25	0x70	r	movups xmm1, xmmword ptr [rax - 0x10]	seed	
-0x00583CB0	SaveUI_BackupActiveHeaderToControllerCache	0x00583D33	0x80	r	movups xmm0, xmmword ptr [rax]	seed	
-0x00583CB0	SaveUI_BackupActiveHeaderToControllerCache	0x00583D39	0x90	r	movups xmm1, xmmword ptr [rax + 0x10]	seed	
-0x00583CB0	SaveUI_BackupActiveHeaderToControllerCache	0x00583D41	0xA0	r	movups xmm0, xmmword ptr [rax + 0x20]	seed	
-0x00583CB0	SaveUI_BackupActiveHeaderToControllerCache	0x00583D49	0xB0	r	movups xmm1, xmmword ptr [rax + 0x30]	seed	
 0x00583D60	SaveImage_FinalizeHeaderAndChecksum	0x00583DBA	0x23	addr	lea rbx, [rdi + 0x23]	seed	
 0x00583D60	SaveImage_FinalizeHeaderAndChecksum	0x00583DE4	0x20	w	mov byte ptr [rbx - 3], al	seed	
 0x00583D60	SaveImage_FinalizeHeaderAndChecksum	0x00583DEE	0x21	w	mov byte ptr [rbx - 2], al	seed	

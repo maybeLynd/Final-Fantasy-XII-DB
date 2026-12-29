@@ -1091,7 +1091,7 @@ selection and returns 0². A refused file that follows a loaded bank therefore l
 </details>
 
 For each blob it fills a zeroed template with type 2, flags `|= 0x0C` (so the `0x800` and `0xA00` runs are borrowed
-from the file's block) and the blob's index in the word `+0x24`¹, builds the context with `0x0024B3A0`,
+from the file's block) and the blob's index in the word `+0x04`¹, builds the context with `0x0024B3A0`,
 makes it current with its record tables, and parses the stream at blob `+0x10` with the blob's `+0` as its size². The next blob starts `0x10` plus that size further on³.
 
 <details>
@@ -1418,7 +1418,8 @@ queues the read³. The block is the size of the largest shipped `.efb`.
 </details>
 
 With no `\` or `/` in the pack name the read is queued with an empty name¹, and
-with four characters or fewer after the last one the path is not built either².
+with exactly four characters after the last one the name is empty too². With fewer than four the closing
+zero is stored before the name buffer, so the read is queued with the pack's own path³.
 
 <details>
 <summary>Where in the code</summary>
@@ -1427,6 +1428,7 @@ with four characters or fewer after the last one the path is not built either².
 |---|---|
 | ¹ | `0x00377E58`, `0x00377E7C`, `0x00377F12` |
 | ² | `0x00377E88` |
+| ³ | `0x00377E20`-`0x00377E2E`, `0x00377F12` |
 
 </details>
 

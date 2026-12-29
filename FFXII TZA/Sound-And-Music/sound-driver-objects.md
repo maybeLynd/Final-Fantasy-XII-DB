@@ -1014,7 +1014,7 @@ zero-filled tail of `.data`) until the static initialisers and the driver start 
 
 | | Code |
 |---|---|
-| ¹ | `0x00210855`-`0x0021087B` |
+| ¹ | `0x00210818`-`0x00210873` |
 
 </details>
 

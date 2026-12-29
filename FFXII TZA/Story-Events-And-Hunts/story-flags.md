@@ -53,9 +53,11 @@ compare only¹ and split the id with a signed divide by 8², so a negative id is
 
 Nothing outside the twelve accessors reads or writes these offsets from the payload base.
 
-Payload bytes `+0xCF6`-`+0xFFF`, between the script variables ([Script variables](../Scripts-And-Script-Commands/script-variables.md),
-which end at `+0xCF5`) and the quest fields at `+0x1000` ([Quests](quests.md)), are read and written by no function on their own;
-nothing fixes their width. Only the payload clears¹ and the whole-image copies² cover them.
+Payload bytes `+0xCF6`-`+0xFFF`, between the script variables ([Script
+variables](../Scripts-And-Script-Commands/script-variables.md), which end at `+0xCF5`) and the quest fields at
+`+0x1000` ([Quests](quests.md)), are read and written by no function on their own; nothing fixes their width. Only the
+payload clears¹ and the image copies (`0x00229B40`, `0x00583C00` and `0x00583CB0` for
+the first `0xE240` bytes, `0x002EF570`, `0x002EF690` and `0x0057E310` for the whole image) cover them.
 
 <details>
 <summary>Where in the code</summary>
@@ -63,7 +65,6 @@ nothing fixes their width. Only the payload clears¹ and the whole-image copies�
 | | Code |
 |---|---|
 | ¹ | `0x002EF2E8`, `0x002EF603`, `0x002EF663` |
-| ² | `0x00229B40`, `0x002EF570`, `0x00583C00`, `0x00583CB0` |
 
 </details>
 

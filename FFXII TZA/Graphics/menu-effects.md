@@ -31,7 +31,7 @@ screen's effect file into it², with the file's `+0x0C` as the size³.
 
 Clearing a record zeroes its id `+0x00`, instance `+0x08` and kind `+0x1C` and clears bit `0x1` of its flags `+0x20`;
 `x`, `y` and `z` are kept¹. The whole body runs with arena 2 selected, taken twice and popped
-twice². The context's word `+0x24` is 0, and the parse follows the
+twice². The context's word `+0x04` is 0, and the parse follows the
 build without testing it: `0x0024B3A0` answers null only for a null template, and it makes the new context current
 itself³.
 

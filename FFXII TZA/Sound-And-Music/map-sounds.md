@@ -579,8 +579,8 @@ Both need state 1 or 5 and an entry below the count, store the entry's `i16` fro
 
 `eventsounddispose` `0x154` (`0x00347470` -> `0x003DEC90`) waits out a read or bank load and then releases the slot: in
 state 5 it releases every listed id¹ and calls `0x002DEB40` for each of the list's `+0x10` words from
-`+0x12`; in state 1 `0x003DEFC0` only frees the blocks and the mask bit. When a list's `+0x10` is set, `0x003DF2C0` also
-passes the slot's byte `+0x11` and `mapNo % 10` to `0x0032F3A0`².
+`+0x12`; in state 1 `0x003DEFC0` frees the blocks, sets the state to 0 and clears the mask bit, and releases no id. When
+a list's `+0x10` is set, `0x003DF2C0` also passes the slot's byte `+0x11` and `mapNo % 10` to `0x0032F3A0`².
 
 <details>
 <summary>Where in the code</summary>

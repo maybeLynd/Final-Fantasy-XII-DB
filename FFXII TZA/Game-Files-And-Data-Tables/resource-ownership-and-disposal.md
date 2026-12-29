@@ -44,11 +44,11 @@ its source is not replaced and its data is not parsed again.
 
 </details>
 
-Otherwise it takes a new slot (`0x0051FBB0`; with no free slot it returns that call's −1 and registers
-nothing, `0x0040A03D`), resets the entry (`0x00409710`: `+0x00` to `0xFFFF` and `+0x44` to −1, `+0x04`,
-`+0x30` and `+0x40` to 0, the inline buffer set up with `0x0051EE10`) and fills it with `0x00409A60`,
-which picks the mode from the source value (`0x003AB860`: 0 for a null value or one with its low two
-bits clear, 1 otherwise). It then writes the slot number to `+0x00`¹:
+Otherwise it takes a new slot (`0x0051FBB0`; with no free slot it returns that call's −1 and registers nothing,
+`0x0040A03D`), resets the entry (`0x00409710`: `+0x00` to `0xFFFF` and `+0x44` to −1, `+0x04`, `+0x30` and `+0x40` to 0,
+the inline buffer set up with `0x0051EE10`) and fills it with `0x00409A60`, passing it the mode that `0x00409FE0` picks from
+the source value (`0x003AB860`, `0x0040A046`: 0 for a null value or one with its low two bits clear, 1 otherwise). It then
+writes the slot number to `+0x00`¹:
 
 <details>
 <summary>Where in the code</summary>

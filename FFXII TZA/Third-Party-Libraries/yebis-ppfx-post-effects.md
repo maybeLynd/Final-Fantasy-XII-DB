@@ -792,10 +792,11 @@ whose work is `0x00193DA0`:
 | 6 | Depth of field: with the DepthofField option on, `0x006CC090` passes the enable byte, a picture height of 35 mm for the lens (divided by 1000) and the focus values; off, it passes the effect disabled.<br>• `0x006CC090` calls `0x006DBC20(target, enable)` and does the rest only while the byte is set.<br>• While enabled it first passes its auto-focus byte, its sixth argument, through `0x006DC600(target, 0, byte)`; with that byte set it calls `0x006DC760(target, 0, seventh, eighth)` and `0x006DC700(target, 0, 0.1, 100.0)`, and the float `0x006DC650(target, -1)` returns replaces the focus distance.<br>• Last it calls `0x006DBC60(target, focus distance, fourth argument, fifth argument / 1000)`. | `0x006CC0B8`<br>`0x006CC0BF`<br>`0x006CC0CB`-`0x006CC0D8`<br>`0x006CC0DF`<br>`0x006CC0E1`-`0x006CC131`<br>`0x006CC134`-`0x006CC150` |
 | 7 | `0x006CBEA0` passes the three render targets the command holds and runs `CPostEffect::ApplyEffects` (`0x0070BA00`, through `0x006DB660`).<br>• In `0x006CBEA0` a target whose byte `+0x08` is set counts as null. The first target's texture and size (`+0x90`, `+0x94`) go to `0x0070D360` through `0x006DD5F0`, and the second's to `0x007116A0` through `0x006DD700`.<br>• `0x007116A0` sets the byte `+0x6FD` to 1 and looks its third argument, the texture, up in the map `+0xC8`. The object found there goes to `SetDepthFactorSource` as its texture: `0x007114F0(this, kind, texture, 0, parameter, float, float)`, the kind being `0x007116A0`'s second argument and the last three its seventh, eighth and ninth. `0x007116A0` returns that call's answer.<br>• With no object there, a texture for which the map `+0xB8` holds a non-null entry is passed on as no source at all, both pointers null. Any other texture is first made through `0x006F1F60(object, texture, the fourth, fifth and sixth arguments, two stack addresses)`; a negative answer of it is returned, and otherwise the pointer it left goes on as the texture.<br>• The third target's `+0x28`, or `+0x20` while its byte `+0x09` is set, goes to `0x0070D270` through `0x006DD570`. The shim's `+0x08` and `+0x10` both take the first target.<br>• After the run `0x006CBEA0` takes the context lock, calls the state reset `0x0061C2B0` on the device context at `+0x110` of the object `0x00624670` returns and releases the lock. It ignores the result of `ApplyEffects`. | `0x006CBECF`, `0x006CBF3B`, `0x006CBFCC`<br>`0x006CBF2E`<br>`0x006CBFC7`<br>`0x007116AC`-`0x0071170E`<br>`0x00711798`-`0x007117C9`<br>`0x00711714`-`0x00711758`<br>`0x0071175A`-`0x00711793`<br>`0x006CBFDA`-`0x006CC01A`<br>`0x006CBF37`, `0x006CC023`<br>`0x00615BC0`, `0x006CC03E`<br>`0x006CC04C`-`0x006CC058`<br>`0x00616700`, `0x006CC066` |
 
-After building the command, `0x001F3300` compares its object's `+0x18` with the screen index `0x01F82EC0`¹.
-When they match and the device byte `+0xD48` of `0x00796E20()` is set, it calls `0x00189530(manager, 0)` on the render
-manager `0x00189120()`². Otherwise it hands `0x001EE8E0` the manager's targets from `0x001867C0`, `0x001867B0` and
-`0x00186660`³. Whether or not it built the command, it then calls `0x00188730(manager)`⁴.
+Before it builds the command, `0x001F3300` compares its object's `+0x18` with the screen index `0x01F82EC0`¹
+and passes the result to the builder `0x0018EEE0` as the fifth argument². After the build, when they match
+and the device byte `+0xD48` of `0x00796E20()` is set, it calls `0x00189530(manager, 0)` on the render manager
+`0x00189120()`³. Otherwise it hands `0x001EE8E0` the manager's targets from `0x001867C0`, `0x001867B0` and
+`0x00186660`⁴. Whether or not it built the command, it then calls `0x00188730(manager)`⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -803,9 +804,10 @@ manager `0x00189120()`². Otherwise it hands `0x001EE8E0` the manager's targets 
 | | Code |
 |---|---|
 | ¹ | `0x001F3351` |
-| ² | `0x001F33A9` |
-| ³ | `0x001F33C1`-`0x001F3408` |
-| ⁴ | `0x001F3415` |
+| ² | `0x001F3375` |
+| ³ | `0x001F33A9` |
+| ⁴ | `0x001F33C1`-`0x001F3408` |
+| ⁵ | `0x001F3415` |
 
 </details>
 
@@ -2343,11 +2345,11 @@ The library's global block, `CPostEffect`, is `0xD40` bytes at `[0x02EA0B70]`: t
 | `+0x098` | `u32` | glareModulatorKind | the source kind of SetGlareModulatorSource (`0x0070D40E`, `0x0070D461`): a kind above 5 answers `0x80070057` with nothing stored, after the ERROR line when the levels `0x01F3BA80` and `0x01F3BA90` are both at least 1 (`0x0070D409`-`0x0070D40C`, `0x0070D488`-`0x0070D4B7`); a non-zero kind while `+0x143` is 0 is stored as 0 with the answer 1, after the WARNING line (line `0x7A9B`) when `0x01F3BA80` and `0x01F3BA8C` are both at least 1 (`0x0070D427`-`0x0070D46E`); every other call answers 0; with a kind and no source texture the internal process uses m_pGlareModulatorWork (`+0x128`) instead (`0x006F9174`-`0x006F9185`, `0x006F9260`) |
 | `+0x0A0` | `void*` | glareModulatorTexture | the glare-modulator texture of the current frame: EndPostEffectScene_InternalProcess sets it (`0x006F9304`-`0x006F9548`) and UpdateParameters_Base clears it (`0x006F825F`) |
 | `+0x0A8` | `void*` | mapA | the header of the map built by `0x00714800` (`0x006FF643`-`0x006FF648`), keyed by texture: `0x0070D270` looks a source texture up in it for its view (`0x0070D276`-`0x0070D2BE`) and on a miss calls `0x006F1E00`(this, texture, its third to seventh arguments, &view), returning a negative answer with nothing stored (`0x0070D2C7`-`0x0070D2FB`); `0x006FF840` walks it at shutdown (`0x006FF8B7`) |
-| `+0x0B0` | `u64` | mapASize | the second word of the `+0xA8` map, cleared by the constructor (`0x006FF63C`) |
+| `+0x0B0` | `u64` | mapASize | the element count of the `+0xA8` map, set to 0 by the constructor (`0x006FF63C`), by Uninitialize (`0x007058B7`) and, through `0x00714C60` (`0x00714CC6`), by Initialize (`0x006FFAEE`) and the shutdown `0x006FF840` (`0x006FF8D0`) |
 | `+0x0B8` | `void*` | mapB | the header of the map built by `0x007147A0` (`0x006FF661`-`0x006FF666`); walked by `0x006FF840` (`0x006FF88B`) |
-| `+0x0C0` | `u64` | mapBSize | the second word of the `+0xB8` map, cleared by the constructor (`0x006FF65A`) |
+| `+0x0C0` | `u64` | mapBSize | the element count of the `+0xB8` map, set to 0 by the constructor (`0x006FF65A`), by Uninitialize (`0x00705977`) and, through `0x00714BE0` (`0x00714C46`), by Initialize (`0x006FFAFA`) and the shutdown `0x006FF840` (`0x006FF8A4`) |
 | `+0x0C8` | `void*` | mapC | the header of the map built by `0x00714740` (`0x006FF67F`-`0x006FF684`); walked by `0x006FF840` (`0x006FF85F`) |
-| `+0x0D0` | `u64` | mapCSize | the second word of the `+0xC8` map, cleared by the constructor (`0x006FF678`) |
+| `+0x0D0` | `u64` | mapCSize | the element count of the `+0xC8` map, set to 0 by the constructor (`0x006FF678`), by Uninitialize (`0x00705A64`) and, through `0x00714B60` (`0x00714BC6`), by Initialize (`0x006FFB06`) and the shutdown `0x006FF840` (`0x006FF878`) |
 | `+0x0D8` | `void*` | effectSourceView | the effect source as a view, set by `0x0070D270` (`0x0070D325`); `0x006FD070` uses it first (`0x006FD076`-`0x006FD085`); cleared by `0x0070D240` (`0x0070D249`) |
 | `+0x0E0` | `void*` | effectSourceTexture | the effect source as a texture; `0x006FD070` asks it for a view through its vtable `+0xA0` when `+0xD8` is null (`0x006FD094`-`0x006FD0BF`): a negative answer is returned as it is (`0x006FD0B7`), otherwise the view the call wrote stays in `+0xD38` and `0x006FD070` calls slot `+0x08` of that view (`0x006FD0B9`-`0x006FD0BF`) and returns 0; cleared by `0x0070D240` and `0x0070D270` |
 | `+0x0E8` | `void*` | effectSourceBuffer | the effect source as a render buffer, set by `0x0070D240` (`0x0070D242`); `0x006FD070` takes its current texture when `+0xD8` and `+0xE0` are null (`0x006FD0CA`-`0x006FD0E8`); cleared by `0x0070D270` (`0x0070D30F`) |

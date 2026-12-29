@@ -97,12 +97,11 @@ sink `0x007A5570` fetches the options word through `0x0016D670` ([Sound engine](
 the sprite batcher `0x001B0A20` builds `%s_clut_%d` texture names with it
 ([Sprite batcher](../Graphics/sprite-batcher.md)).
 
-`0x0017D280(format, …)` is a plain `printf`: `__stdio_common_vfprintf(options, stdout, format, 0,
-args)`. 40 functions reach it at 62 sites (49 calls, 13 tail jumps): the PS2 emulation start-up lines in
-`0x0036D990` and `0x0022CB90` ([PS2 CPU emulation](ps2-cpu-emulation.md)), the boot step list in `0x0036FCC0`
-(`AtelMapJumpByLoad()`, `YsConfig_Load()` and five more), the loader's `load failed!` in
-`0x0017D9D0`, two lines in the field start `0x00314020`, and the script verbs of the `0x0050C670` to
-`0x00510870` family that print their arguments.
+`0x0017D280(format, …)` is a plain `printf`: `__stdio_common_vfprintf(options, stdout, format, 0, args)`. 40 functions
+reach it at 62 sites (49 calls, 13 tail jumps): the PS2 emulation start-up lines in `0x0036D990` and `0x0022CB90` ([PS2
+CPU emulation](ps2-cpu-emulation.md)), the after-load step list in `0x0036FCC0` (`AtelMapJumpByLoad()`,
+`YsConfig_Load()` and five more), the loader's `load failed!` in `0x0017D9D0`, two lines in the field start `0x00314020`,
+and the script verbs of the `0x0050C670` to `0x00510870` family that print their arguments.
 
 `0x0017D9D0` prints `load failed!` when the resource loader's open `0x001D6F20` returns null, and
 the archive open `0x001F4340` prints `BigFile head wrong!`

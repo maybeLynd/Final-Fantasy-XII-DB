@@ -141,17 +141,22 @@ otherwise, and answers, as 0 or 1, that call's answer exclusive-or unit bit `0x8
 </details>
 
 Besides those two stores of `0x4022`, `0x414D` writes the unit through `0x00308130`, the engagement test of [force fight
-mode](../Engine-Core/force-fight-mode.md#what-fleeing-changes), which tells its paths. Its first call, the
-engagement update `0x00307D10(unit)`, sets or clears bit `0x10000` of the unit's dword `+0x04` on every path, and each
-path that clears it first clears bits `0x200` and `0x400`; the fleeing path also clears bits `0x2` and `0x4` of
-`0x022C1F48` and zeroes the qword `0x022C1F40` and the unit's dword `+0xDCC`¹.
+mode](../Engine-Core/force-fight-mode.md#what-fleeing-changes), which tells its paths.
+
+Its first call, the engagement update `0x00307D10(unit)`, sets or clears bit `0x10000` of the unit's dword `+0x04` on
+every path, and each path that clears it first clears bits `0x200` and `0x400`; with bit `0x200` set and a hostile
+unit in the perception list¹, it clears bit `0x400` alone and sets bit `0x10000`²;
+the fleeing path also clears bits `0x2` and `0x4` of `0x022C1F48` and zeroes the qword `0x022C1F40` and the unit's dword
+`+0xDCC`³.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00307D1D`-`0x00307DE2` |
+| ¹ | `0x0030B050` |
+| ² | `0x00307D95`-`0x00307DA5` |
+| ³ | `0x00307D1D`-`0x00307DE2` |
 
 </details>
 

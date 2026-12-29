@@ -94,17 +94,17 @@ fields are zeroed when a unit is reset for reuse⁵ and by `0x00322050` and `0x0
 </details>
 
 `0x002FEAD0(unit)` works out the unit's flag bit `0x100000` of dword `+0x04` (`0x0030C2C0` reads it, [Party member status
-record](../Characters-And-Objects/party-member-status-record.md)). It changes nothing for a unit with no stats record, or
-with KO, Stone or X-Zone outside a town¹. Otherwise the bit is set when one of these holds, and
-cleared when none does²:
+record](../Characters-And-Objects/party-member-status-record.md)). A null unit is left alone¹. For a unit with no
+stats record, or with KO, Stone or X-Zone outside a town, it clears the bit². Otherwise the bit is set when one of these holds, and cleared when none does³:
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002FEAE8`-`0x002FEB01` |
-| ² | `0x002FEB03`-`0x002FEB5E` |
+| ¹ | `0x002FEAD3` |
+| ² | `0x002FEAE8`-`0x002FEB01`, `0x002FEB67`-`0x002FEB73` |
+| ³ | `0x002FEB03`-`0x002FEB5E` |
 
 </details>
 

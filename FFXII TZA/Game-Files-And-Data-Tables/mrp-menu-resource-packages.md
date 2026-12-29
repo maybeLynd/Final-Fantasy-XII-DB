@@ -69,9 +69,10 @@ The header, with the values of all 116 shipped files:
 | `+0x28` | `u32` | the row table's offset, from the file start | the file size | rewritten by `0x002A00F0` |
 | `+0x2C` | `u32` | | 0 | |
 
-The load checks only byte `+3`: when it is 1, `0x002A00F0` returns at once and the offsets stay as they are.
-Otherwise it rewrites `+0x08`, `+0x20` (through `0x002A1A80`) and `+0x28` into the engine's 32-bit encoded
-addresses¹, then the `+0x08` of each of the `+0x24` rows, an offset from the row table's start², and sets byte `+3` to 1³. No count or offset is compared with the file size.
+The load checks only byte `+3`: when it is 1, `0x002A00F0` returns at once and the offsets stay as they are. Otherwise
+it rewrites `+0x08`, `+0x20` (through `0x002A1A80`) and `+0x28` into the engine's 32-bit encoded addresses¹.
+`0x002A1A80` also rewrites the `+0x10` of each list record, an offset from that record's start².
+`0x002A00F0` then rewrites the `+0x08` of each of the `+0x24` rows, an offset from the row table's start³, and sets byte `+3` to 1⁴. No count or offset is compared with the file size.
 
 <details>
 <summary>Where in the code</summary>
@@ -79,8 +80,9 @@ addresses¹, then the `+0x08` of each of the `+0x24` rows, an offset from the ro
 | | Code |
 |---|---|
 | ¹ | `0x0020E620` |
-| ² | `0x002A0145`-`0x002A014E` |
-| ³ | `0x002A016A` |
+| ² | `0x002A1AC7`-`0x002A1AD9` |
+| ³ | `0x002A0145`-`0x002A014E` |
+| ⁴ | `0x002A016A` |
 
 </details>
 
@@ -209,10 +211,11 @@ address `0x18`², and closing it writes at address 0³.
 
 </details>
 
-`0x00249410` sets bit `0x2` of `+0x00`, the closed bit. Each completion increments the group's `+0x1A`; once the
-group is closed and the count matches `+0x18`, at the close¹ or at the completion that reaches it², the widget gets message `0x10` (or the group's function at `+0x10` runs). A screen therefore
-sees its `.mrp` relocated before it is told its files are ready: `0x002495C0` runs the record's completion
-before it raises the group count.
+`0x00249410` sets bit `0x2` of `+0x00`, the closed bit. Each completion increments the group's `+0x1A`; once the group
+is closed and the count matches `+0x18`, at the close¹ or at the completion that reaches it (`0x002495FA`
+for a file, `0x00249519` in `0x002494F0` for a text group, `0x00248746`, and for the licence boards, `0x00558BFF`), the widget
+gets message `0x10` (or the group's function at `+0x10` runs). A screen therefore sees its `.mrp` relocated before it
+is told its files are ready: `0x002495C0` runs the record's completion before it raises the group count.
 
 <details>
 <summary>Where in the code</summary>
@@ -220,7 +223,6 @@ before it raises the group count.
 | | Code |
 |---|---|
 | ¹ | `0x00249434` |
-| ² | `0x002495FA` |
 
 </details>
 
@@ -238,10 +240,10 @@ is cleared².
 
 </details>
 
-`0x002486B0(function)` takes a group the same way for a function instead of a widget (`+0x04` = 1, the
-function at `+0x10`), and returns null with all 12 taken¹. A function group is never released: both
-sites call the function and return without clearing bit `0x1`². The two functions given
-to `0x002486B0`, by `0x00556500` and `0x00563520`, only store 1 in a flag³.
+`0x002486B0(function)` takes a group the same way for a function instead of a widget (`+0x04` = 1, the function at
+`+0x10`), and returns null with all 12 taken¹. A function group is never released: all three sites call
+the function and return without clearing bit `0x1`². The two functions given to
+`0x002486B0`, by `0x00556500` and `0x00563520`, only store 1 in a flag³.
 
 <details>
 <summary>Where in the code</summary>
@@ -249,7 +251,7 @@ to `0x002486B0`, by `0x00556500` and `0x00563520`, only store 1 in a flag³.
 | | Code |
 |---|---|
 | ¹ | `0x002486D0` |
-| ² | `0x00249440`, `0x00249606` |
+| ² | `0x00249440`, `0x00249525`, `0x00249606` |
 | ³ | `0x00556560`, `0x00563550` |
 
 </details>

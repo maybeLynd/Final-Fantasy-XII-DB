@@ -338,7 +338,8 @@ by the distance `0x003BD6F0` weighted by `0x01F2CB50 + 16 x direction`; `0x00573
 
 ### The hunt list
 
-The hunt host `[0x02CA9748]`¹ shows two lists, open and cleared:
+The hunt host `[0x02CA9748]`¹ shows one list, the quest group in its byte `+0xC0`. The Clan Primer opens it
+with 1, the hunts², and open and cleared hunts stand in it together:
 
 <details>
 <summary>Where in the code</summary>
@@ -346,28 +347,34 @@ The hunt host `[0x02CA9748]`¹ shows two lists, open and cleared:
 | | Code |
 |---|---|
 | ¹ | `0x00579AF0` |
+| ² | `0x0056EEEF`-`0x0056EEF1` |
 
 </details>
 
-- `0x00579FA0(list)` counts the list's hunts from `0x0037E760(list, 4)`, `(list, 2)` and `(list, 0)`
-  ([Quest menu files](../Game-Files-And-Data-Tables/quest-menu-files.md)); `0x005791B0(host, row)` gives a row's
-  quest through `0x0037EAA0` and `0x0037E5B0`, counting cleared lists from the bottom.
-- `0x005792F0` paints a row¹, or "no hunts" `0x868`/`0x869` for an empty list; `0x00579230` gives a row's
-  position, and `0x00577E10` slides the cursor marker there over 200 ms².
-- `0x005780D0(row)` selects a row and fills the detail pane³; `0x00578860(host, list)` switches
-  between the two lists; `0x005790D0` closes the panes.
+- `0x00579FA0(list)` counts the list's hunts from `0x0037E760(list, 4)`, `(list, 2)` and `(list, 0)` ([Quest menu
+  files](../Game-Files-And-Data-Tables/quest-menu-files.md)); `0x005791B0(pane, row)` gives a row's quest through
+  `0x0037EAA0` and `0x0037E5B0`. The list pane `0x00579420` keeps the quest group in its byte `+0xC4`; list 1, the hunts,
+  counts from the top and every other list from the bottom¹.
+- `0x005792F0` paints a row², or "no hunts" `0x868`/`0x869` for an empty list; `0x00579230` gives a row's
+  position, and `0x00577E10` slides the cursor marker there over 200 ms³.
+- `0x005780D0(row)` selects a row and fills the detail pane⁴; `0x00578860(pane, page)` shows page
+  0 or 1 of the detail pane `0x005789D0` and hides the other⁵; a hunt has only page 0
+ ⁶. `0x005790D0` closes the panes.
 - `0x00578120(text, parts)` splits a hunt text at code 2 and counts the parts.
 - `0x00578F50` returns 0 and writes nothing when `0x0037ED80()` is 2. Otherwise it keeps the host's place at
-  `+0x130`-`+0x13F` (the lists, rows and selection), sets `+0xD0` bit `0x8` and returns 1.
+  `+0x130`-`+0x13F` (the quest, its list, the page, the rows and the selection), sets `+0xD0` bit `0x8` and returns 1.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00577C30` |
-| ² | `0x002468A0` |
-| ³ | `0x00577C30`, `0x00D23888` |
+| ¹ | `0x005791BE`-`0x005791D4` |
+| ² | `0x00577C30` |
+| ³ | `0x002468A0` |
+| ⁴ | `0x00577C30`, `0x00D23888` |
+| ⁵ | `0x005788A0`-`0x005788D3` |
+| ⁶ | `0x00578A1C`-`0x00578A20`, `0x00578B3B`-`0x00578B44` |
 
 </details>
 
@@ -414,7 +421,7 @@ root at `0x0208EA28`².
 </details>
 
 Message 2 counts the word `+0xC2` down while it is not 0 and calls `0x002CC9C0(0xC8)` when it reaches 0¹. Message `0x10` goes by its value: 0 sets bit `0x1` of `+0xD0` and goes on when bit `0x2` is
-set; 8 sets bit `0x2`, calls `0x003800A0(1)` and, for list 1, `0x0037FE40(1, host)` and stops there; 8 for the other list
+set; 8 sets bit `0x2`, calls `0x003800A0(1)` and, for list 1, `0x0037FE40(1, host)` and stops there; 8 for any other list
 and 2 go on when bit `0x1` is set; 9 closes the host with `0x00244F00`². Any other value does
 nothing³.
 
@@ -432,7 +439,7 @@ nothing³.
 Going on sets bit `0x4`. With bit `0x10` it calls `0x00578920` with the kept place,
 `0x00577F00(list, +0xD8, [+0x110], 1)`, `0x005780D0(byte +0x13E)` and `0x00579130`; then, when the pane exists, `0x002D47C0`
 on its `+0xC8` with the byte `+0x13F` and a row that is the byte `+0x13E` for list 1 and
-`0x00579FA0(list, 0, 0) - [+0x13E] - 1` for the other list; and last `0x003678F0`¹.
+`0x00579FA0(list, 0, 0) - [+0x13E] - 1` for any other list; and last `0x003678F0`¹.
 
 <details>
 <summary>Where in the code</summary>

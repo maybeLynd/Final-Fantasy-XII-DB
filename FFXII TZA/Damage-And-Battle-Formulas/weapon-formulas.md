@@ -148,7 +148,8 @@ plain hit roll as slot 44.
 ### Axes, hammers and hand-bombs
 
 Recipe 23 uses slot 126¹ in place of 125; slots 165, 171, 176 and 182 still follow. It works like
-`0x0038D280` but replaces the scale with a random share of it²:
+`0x0038D280` but replaces the scale with a random share of it (`0x0038DC78`-`0x0038DCCE`, and `0x0038DBEE`-`0x0038DC44` for an
+absorbed element):
 
 <details>
 <summary>Where in the code</summary>
@@ -156,7 +157,6 @@ Recipe 23 uses slot 126¹ in place of 125; slots 165, 171, 176 and 182 still fol
 | | Code |
 |---|---|
 | ¹ | `0x0038DB50` |
-| ² | `0x0038DBF7`-`0x0038DC48` |
 
 </details>
 

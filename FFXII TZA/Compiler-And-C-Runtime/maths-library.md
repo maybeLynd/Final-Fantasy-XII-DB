@@ -104,9 +104,9 @@ The code section has four `sqrtss` instructions and no `sqrtsd`, `rsqrtss` or `r
 
 ### The sound engine's vector routines
 
-Fourteen `sqrtps` and ten `rsqrtps` sit in `0x007EF1E0` to `0x007F74E0`, in virtual functions of the
-sound engine's source classes: `0x007F25E0` is slot 34 of `SQEX::Sd::Lay::PolygonSound`¹
-and `0x007F1EC0` slot 7 of `SQEX::Sd::Lay::DirectionSound`². `0x007EF1E0` shows the pattern:
+Fourteen `sqrtps` and ten `rsqrtps` sit in `0x007EF1E0` to `0x007F74E0`, in the listener's setters and matrix builders and
+in the sound engine's source classes: `0x007F25E0` is slot 34 of `SQEX::Sd::Lay::PolygonSound`¹ and
+`0x007F1EC0` slot 7 of `SQEX::Sd::Lay::DirectionSound`². `0x007EF1E0` shows the pattern:
 
 <details>
 <summary>Where in the code</summary>

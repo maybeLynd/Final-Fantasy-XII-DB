@@ -1130,10 +1130,19 @@ it steps the frame sequence¹ and picks the row with `0x00502EA0`.
 
 ### Track values in other units
 
-A track is 16 bytes: two key arrays (offsets `+0x00` and `+0x04`, counts `+0x0C` and `+0x0D`) of
-8-byte keys whose value is at `+4`. `0x004314E0(track, frame)` reads it: 0 for an empty array, the one
-key's value for a count of 1, `0x00431080` otherwise, and with both arrays the two results combined
-by `0x00431350`.
+A track is 16 bytes: two key arrays (offsets `+0x00` and `+0x04`, counts `+0x0C` and `+0x0D`) of 8-byte keys whose
+value is at `+4`. `0x004314E0(track, frame)` reads it: 0 for an empty array, the one key's value for a count of 1,
+`0x00431080` otherwise. With an empty second array the result is the first array's value; with a filled one `0x00431350`
+combines the two values, the first being 0 when its array is empty¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x004314FC`, `0x0043151B`-`0x0043156E` |
+
+</details>
 
 A setup can rescale the stored values once. `0x00430A60(track, f)` multiplies every key value of
 both arrays by `f`, `0x00431040(group, f)` does so for the three tracks of a group (`+0x00`, `+0x10`,
@@ -3574,7 +3583,8 @@ template `+0x18` and its length to a registrar. The rows of
 
 The arms of `0x8C`, `0x92`, `0x94` and `0x95` call `0x003A2F70` when the blend mode of the draw-source block at
 definition `+0x1A0` (`0x8C`, `0x94`, `0x95`) or `+0x1B0` (`0x92`) is 0, and `0x003A33B0` with a draw-list key
-otherwise¹.
+otherwise¹; in that second case they submit nothing when bit `0x1` of
+the definition byte `+0x4B` is clear and `0x00399600`, which computes the key, returns non-zero².
 
 <details>
 <summary>Where in the code</summary>
@@ -3582,6 +3592,7 @@ otherwise¹.
 | | Code |
 |---|---|
 | ¹ | `0x00455C04`, `0x0045A964`, `0x0045B15F`, `0x0045B542` |
+| ² | `0x00455C66`-`0x00455C7E`, `0x0045A9B6`-`0x0045A9CA`, `0x0045B1B4`-`0x0045B1CC`, `0x0045B597`-`0x0045B5AF` |
 
 </details>
 

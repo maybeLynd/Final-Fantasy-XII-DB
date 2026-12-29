@@ -150,18 +150,19 @@ record is absent or its byte `+5` is set and `0x00263C20(actor)` does not return
 
 ### Ageing
 
-`0x003BBA60` runs once per 60 fps tick from the subsystem pump
-([Subsystem update flags](../Engine-Core/subsystem-update-flags.md)).
-With no ring `[0x02B457D0]` it does nothing, the alpha included¹.
-While bit `0x2` of the update word `0x01EFE31C` is set (`0x003BBF90`, from `0x002547C0`), it steps each live popup with
-`0x00505500` and frees it when that returns 1:
+`0x003BBA60` runs from the subsystem pump on each of its runs while the 60 fps flag `0x01F82E38` is 0 or the suppressor
+`0x01DFE0C0` is set, and otherwise only when the frame parity plus the steps already run in the pass is not 0¹ ([Subsystem update flags](../Engine-Core/subsystem-update-flags.md)). With no ring
+`[0x02B457D0]` it does nothing, the alpha included². While bit `0x2` of the update word
+`0x01EFE31C` is set (`0x003BBF90`, from `0x002547C0`), it steps each live popup with `0x00505500` and frees it when that
+returns 1:
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x003BBA64`-`0x003BBA6E` |
+| ¹ | `0x00250896`-`0x0025089F` |
+| ² | `0x003BBA64`-`0x003BBA6E` |
 
 </details>
 

@@ -191,10 +191,10 @@ of another field.
 
 ### Who reaches a unit through a pointer
 
-[`native-limits-battle-unit-consumers.tsv`](native-limits-battle-unit-consumers.tsv) has the 444 functions of
+[`native-limits-battle-unit-consumers.tsv`](native-limits-battle-unit-consumers.tsv) has the 465 functions of
 [`battle-unit-fields.tsv`](../Characters-And-Objects/battle-unit-fields.tsv), with the route each reaches a unit by and how
-many fields it uses. 378 of them are not in the site table: they depend on the record's layout and not on the count.
-43 read the slot number.
+many fields it uses. 399 of them are not in the site table: they depend on the record's layout and not on the count.
+44 read the slot number.
 
 ### Columns of native-limits-battle-unit-dependencies.tsv
 

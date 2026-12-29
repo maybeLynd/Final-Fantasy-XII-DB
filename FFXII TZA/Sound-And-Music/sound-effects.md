@@ -19,7 +19,7 @@ The play calls sit in `0x002DEE80`-`0x002DF530` and reach the audio manager thro
 
 | Call | Arguments | Does |
 |---|---|---|
-| `0x002DF220` | id, pan, volume | plays from a block bank; answers 0 for id -1 (`0x002DF236`-`0x002DF244`), else a play handle |
+| `0x002DF220` | id, pan, volume | plays from a block bank; answers 0 for id -1 and while `0x022CB726` is set (`0x002DF236`-`0x002DF244`), else a play handle |
 | `0x002DEF40` | id, pan, volume | answers 0 without playing while `0x022CB726` is set (`0x003603C0`, `0x002DEF56`; [Game over](../World-Areas-And-Travel/game-over.md)); otherwise plays through `0x001DBDB0` from a block bank when id bit `0x80000000` is set and from a six-digit bank when it is clear (`0x002DEF77`-`0x002DEF83`) |
 | `0x002DF010` | id | as `0x002DEF40` with pan `0x40` and volume `0x7F` (`0x002DF02B`) |
 | `0x002DEE80` | handle | answers whether the sound with that handle still plays, for a sound of a six-digit or a block bank; 0 for a battle voice, a spoken line or music (`0x00210A90`) |

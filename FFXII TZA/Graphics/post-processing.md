@@ -2,7 +2,7 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| Post-processing: the game's passes and their shader constants, the post-process command, the PPFX features and effect techniques, and the registries of named render passes | system | Graphics | Screen effects and movies | The game's own post-process chain: the twelve pass functions with the shader constants and pass records each names, how ambient occlusion and anti-aliasing pick their pass, the post-process command block and where its values come from, which PPFX features the game's initialisation leaves off, the PPFX effect catalogue with its handle layout, the two registries of named render passes, and the GPU frame-marker table. | 0x0018D240, 0x0018E4A0, 0x0018F6B0, 0x0018F8F0, 0x0018FE00, 0x00190260, 0x00190760, 0x00191130, 0x00191560, 0x00191E90, 0x001925D0, 0x001930F0, 0x001EE8E0, 0x0018F510, 0x00191DA0, 0x0018EEE0, 0x00193D50, 0x01F7F5F0, 0x00194310, 0x00194250, 0x006FF900, 0x006CBD20, 0x007142F0, 0x007307A0, 0x0072D820, 0x0072A320, 0x0072DCF0, 0x02EA1590, 0x01F2D6A0, 0x02CBF998, 0x005DC6F0, 0x005FDCB0, 0x005DDD60, 0x01F82C80, 0x001D62D0, 0x001D6000 |
+| Post-processing: the game's passes and their shader constants, the post-process command, the PPFX features and effect techniques, and the registries of named render passes | system | Graphics | Screen effects and movies | The game's own post-process chain: the twelve pass functions with the shader constants and pass records each names, how ambient occlusion and anti-aliasing pick their pass, the post-process command block and where its values come from, which PPFX features the game's initialisation leaves off, the PPFX effect catalogue with its handle layout, the two sets of named render-pass records and the one list that links them, and the GPU frame-marker table. | 0x0018D240, 0x0018E4A0, 0x0018F6B0, 0x0018F8F0, 0x0018FE00, 0x00190260, 0x00190760, 0x00191130, 0x00191560, 0x00191E90, 0x001925D0, 0x001930F0, 0x001EE8E0, 0x0018F510, 0x00191DA0, 0x0018EEE0, 0x00193D50, 0x01F7F5F0, 0x00194310, 0x00194250, 0x006FF900, 0x006CBD20, 0x007142F0, 0x007307A0, 0x0072D820, 0x0072A320, 0x0072DCF0, 0x02EA1590, 0x01F2D6A0, 0x02CBF998, 0x005DC6F0, 0x005FDCB0, 0x005DDD60, 0x01F82C80, 0x001D62D0, 0x001D6000 |
 
 ## What the player sees
 
@@ -1015,25 +1015,24 @@ family row fetches several names under one count and suffix table.
 
 ### The render-pass registries
 
-Two sets of named pass records exist side by side:
+Two sets of named pass records are linked into one list at start-up, headed at `0x02CBF998`:
 
-- The static array at `0x01F2D6A0`: 56 records of `0x20` bytes, `{ name, 0, 0, 0xFFFFFFFF }`, the last
-  one named `NULL`. It holds `Opaque`, `OpaqueRGB`, `Transparent`, `DeferredRender`, the map passes
-  (`DefaultMapRenderPass…`, `AteGequalFbonly…`, `WaterPassFor…`), the character passes
-  (`ChrOpaque…`) and the twelve game passes' records above.
-- The runtime registry headed at `0x02CBF998`: 60 static initialisers each call
-  `0x005DC6F0(record, name, 0)`, which fills the record (name, next 0, flag, `+0x18` = -1) and calls
-  `0x005FDCB0`.
+- The static array at `0x01F2D6A0`: 56 records of `0x20` bytes, `{ name, 0, 0, 0xFFFFFFFF }`, the last one named `NULL`.
+  It holds `Opaque`, `OpaqueRGB`, `Transparent`, `DeferredRender`, the map passes (`DefaultMapRenderPass…`,
+  `AteGequalFbonly…`, `WaterPassFor…`), the character passes (`ChrOpaque…`) and the twelve game passes' records
+  above. 56 static initialisers, `0x00162430` to `0x00162B10`, each pass one of these records to `0x005FDCB0`.
+- The 60 records built at start-up: 60 static initialisers each call `0x005DC6F0(record, name, 0)`, which fills the
+  record (name, next 0, flag, `+0x18` = -1) and calls `0x005FDCB0`.
   - `0x005FDCB0` returns `0x11` for a null name and `0x12` for a duplicate name; otherwise it pushes
     the record at the head and returns 0. `0x005DDD60` unlinks a record at exit.
   - The 60 names are PhyreEngine's passes, from `ShadowRender` and `RenderFXAA` to the atmosphere
     precompute and `RenderText_*` passes
     ([registry](post-processing-runtime-render-pass-registry.tsv),
     [teardown wrappers](post-processing-render-pass-registry-60.tsv)).
-- `0x005F05F0` (`PNamedSemanticDynamic::FindOrCreateDynamic`) returns the registry record of a name. For a name the
-  registry lacks it logs "Performance warning - allocating freelist on demand" and creates one: a record from the
-  pool `0x02CC0388`, a name buffer from `0x02CC03B0`, the record set to `{name, next 0, flag 1, +0x18 = -1}` and
-  registered with `0x005FDCB0`.
+- `0x005F05F0` (`PNamedSemanticDynamic::FindOrCreateDynamic`) returns the listed record of a name. For a name the list
+  lacks it logs "Performance warning - allocating freelist on demand" and creates one: a record from the pool
+  `0x02CC0388`, a name buffer from `0x02CC03B0`, the record set to `{name, next 0, flag 1, +0x18 = -1}` and registered
+  with `0x005FDCB0`.
 - It copies the name with its terminator¹ and takes the name's whole length, so a name of 64 bytes or
   more runs past its 64-byte buffer.
 
@@ -1257,7 +1256,7 @@ The render-parameter block fields this page uses (`0x4A8` bytes, kept at `0x01F7
 | shader-constant names in the twelve passes | 89 calls of `0x0018D240` |
 | `0x0072A320` | 379 string references, 325 `tech_` names, 36 uniforms; 358 direct calls to 22 targets |
 | static pass array | 56 records, `0x01F2D6A0` to the `NULL` record at `0x01F2DD80` |
-| runtime pass registry | 60 registration sites, 60 names, 60 records |
+| list of named render passes | 116 records with 116 names after start-up: the 60 that `0x005DC6F0` builds and the 56 of the static pass array |
 | access tables | [CPostEffect](post-processing-cposteffect-accesses.tsv), [its initialise descriptor](post-processing-ppfx-init-descriptor-accesses.tsv), [the frame-marker object](post-processing-frame-marker-singleton-accesses.tsv) |
 
 </details>
@@ -1272,7 +1271,7 @@ The render-parameter block fields this page uses (`0x4A8` bytes, kept at `0x01F7
 | `0x01F7F5F0` | the render-parameter block (also cached at `0x01F81300`) |
 | `0x02EA0B70` | the `CPostEffect` object the PPFX calls run on |
 | `0x02EA1590`, `0x02EA1598` | the `CTextureUtil` singleton and its reference count |
-| `0x02CBF998` | the head of the runtime render-pass registry |
+| `0x02CBF998` | the head of the list of named render-pass records |
 | `0x01F82C80` | the frame-marker table |
 | `0x02CC0388` | the pool of `0x20`-byte pass records for passes created at run time: built by `0x00162330` (`0x0067FFB0`: 256 records, alignment 8, named `PSceneRenderPassType`), its free list filled by `0x00680150` when empty, reset by `0x005FDDF0` (`0x006803D0`), destroyed at exit by `0x008AB790` |
 | `0x02CC03B0` | the pool of `0x40`-byte name buffers for those records: built by `0x001623D0` (256, alignment 1), filled, reset and destroyed in the same way (`0x008AB7B0` at exit) |

@@ -108,8 +108,14 @@ Three key items have no source, and their `sources` cells say so with `no source
 `used_for` lists what takes, tests or reads each key item, one part per kind of use, the parts separated by `;`:
 
 - `map screens:` for an area map, the area whose points and locations the map screens show once the map is owned. `menumap_area.bin` lists one map key item per persistence group, and `0x002543F0` answers whether it is owned ([Map screens](../Menus-And-HUD/map-screens.md), "What is shown"; [Menu map files](../Game-Files-And-Data-Tables/menu-map-files.md)).
-- `location map:` for the five Candles, the zones of their dungeon that the location map shows only while the Candle is held: `menumap_location.bin` gives each such zone the Candle as its gate, and `0x003C18A0` passes a key-item gate only while `0x00309EC0` reports the item owned ([Menu map files](../Game-Files-And-Data-Tables/menu-map-files.md), "lmap").
-- `World Map:` for a teleport destination, the World Map area whose key item it is: `0x003BD480` marks the area owned while the item is held, and in the map's screen mode 4 `0x003C08B0` shows the area only then (`0x003C0BE0`, [Menu map files](../Game-Files-And-Data-Tables/menu-map-files.md), "wmap").
+- `location map:` for the five Candles, the zones of their dungeon that the location map shows while the Candle is
+  held, or once visited: `menumap_location.bin` gives each such zone the Candle as its gate, and `0x003C18A0` passes a
+  key-item gate for an owned item and for the current or a visited area¹ ([Menu map
+  files](../Game-Files-And-Data-Tables/menu-map-files.md), "lmap").
+- `World Map:` for a teleport destination, the World Map area whose key item it is: `0x003BD480` marks the area owned
+  while the item is held, and in the map's screen mode 4 `0x003C08B0` shows the area then², and without the
+  item only when it is the current area or one of its persistence groups passes the group test `0x003C0D70` ( [Menu map
+  files](../Game-Files-And-Data-Tables/menu-map-files.md), "wmap").
 - `taken:` each map (region) and script whose script takes it from the player (`subitem`, [Scene rewards](../Story-Events-And-Hunts/scene-rewards.md)).
 - `trophy trade:` for the 30 trophies, the three hunters at the Hunters' Camp who take them, and whose counts open the Outfitters' sales ([Equipment list](equipment-list.md), "Where each piece of equipment comes from").
 - `tested:` each map (region) and script whose script tests whether the player holds it (`haveitem`, with the id written in the script or stored in a variable by the same function), and what the test decides:
@@ -120,6 +126,16 @@ Three key items have no source, and their `sources` cells say so with `no source
 - `named in messages:` each map (region) and script whose script puts the item's name into a message (`setmesmacro` with the id written in the script).
 - `teleport:` for a teleport destination, the number of map scripts whose gate crystal tests it to build its teleport list ([Shared zone-script actors](../Story-Events-And-Hunts/shared-zone-script-actors.md)).
 - `monograph:` for a monograph or the Canopic Jar, the monsters whose monograph slot needs it, each name once, then the definitions no map script places with their area and row ([Bestiary](../Enemy-Spawning/bestiary.md)).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003C18F7`-`0x003C1915` |
+| ² | `0x003C0BE0` |
+
+</details>
 
 Every `used_for` part names every use; a long cell moves its longest parts to [`item-sources.tsv`](item-sources.tsv)
 as `sources` does. A key item with none of these parts gets the number of zone and event scripts read here and what

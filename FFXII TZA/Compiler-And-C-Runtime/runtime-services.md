@@ -33,10 +33,10 @@ A slot with no `call` is not unused. `memset`, `memcpy` and `sqrtf` have no `cal
 all; their stubs have 865, 637 and 570 direct `call` or `jmp` sites. `MiniDumpWriteDump` is reached
 only through the stub `0x0080F2BC`, and `GetAdaptersInfo` only through `0x0078A968`.
 
-The functions in `0x00158DE0`-`0x0015B5F0` load DLLs and resolve functions themselves, through
-`LoadLibraryExW` (`0x008C2368`, 11 callers there) and `GetProcAddress`¹, with buffers
-from `LocalAlloc`² and `LocalFree`³; `GetLastError` is `0x008C20A8` and
-`SHGetFolderPathW` `0x008C27E8`.
+The functions in `0x00158DE0`-`0x0015B5F0` load DLLs and resolve functions themselves, through `LoadLibraryExW`
+(`0x008C2368`, 12 callers there, `0x0015B070` by a tail jump) and `GetProcAddress`¹, with buffers from
+`LocalAlloc`² and `LocalFree`³; `GetLastError` is `0x008C20A8` and `SHGetFolderPathW`
+`0x008C27E8`.
 
 <details>
 <summary>Where in the code</summary>
@@ -369,9 +369,10 @@ The game's own threads are made by the start-up step `0x00368ED0`, which keeps `
 </details>
 
 - `0x00368C80` creates a worker thread with the start `0x00368C10` and a `0x4000`-byte stack at `0x022D3F20`.
-  `0x00368C10` waits on the semaphore `[0x022D7F68 + 8 x n]`¹, runs the job at `0x022D7F70 + 8 x n` when
-  one is set, clears it and lowers its priority to `0x24`, without end. `0x00368F30(n)`, for `0x0046DD50`, answers
-  whether job n, or any job for a negative n, is pending.
+- `0x00368C10` waits on the semaphore `[0x022D7F68 + 8 x n]`¹, runs the job at `0x022D7F70 + 8 x n` when one is
+  set, clears it and calls `0x00863520` with the thread holder `[0x022CFEF4 + 4 x n]` and `0x24`, without end; the holder
+  is not the thread's handle, and the result is dropped. `0x00368F30(n)`, for `0x0046DD50`, answers whether job n, or any
+  job for a negative n, is pending.
 - `0x00368F70` creates, when `0x003692C0` reports bit `0x4`, a thread with the start `0x00368AE0` and stores the stub
   call `0x005C5230(0x00368AD0, ...)` at `0x022CFF18`; `0x00368AD0` releases the semaphore it is given².
   `0x00368AE0` waits on its semaphore and calls `0x00368B00`, whose calls all reach `0x005C5230`, which returns 0, so its
@@ -391,10 +392,7 @@ The game's own threads are made by the start-up step `0x00368ED0`, which keeps `
 </details>
 
 `0x00368C80`, after it creates the worker, and `0x00369080`, which `0x00369170` calls¹ before it waits on the
-semaphore `0x022D7F90`, both take a worker index from `0x022D7FB4` and store 0 there. When the index they took is not 0,
-they wait for the job word `0x022D7F70`, give that worker's thread (`0x022CFEF4 + 4 x n`) priority `0x24` and worker 0's
-thread priority `0x22`². Every store that names `0x022D7FB4` writes 0, so the index they take is 0 and
-both skip that step.
+semaphore `0x022D7F90`, both take a worker index from `0x022D7FB4` and store 0 there.
 
 <details>
 <summary>Where in the code</summary>
@@ -402,9 +400,13 @@ both skip that step.
 | | Code |
 |---|---|
 | ¹ | `0x00369174` |
-| ² | `0x00863520` |
 
 </details>
+
+When the index they took is not 0, they load the job word `0x022D7F70` once and loop without end when it is 0; otherwise
+they call `0x00863520` with that worker's thread holder (`[0x022CFEF4 + 4 x n]`) and `0x24`, then with worker 0's holder
+and `0x22`. A holder is not the thread's handle, and the results are dropped. Every store that names `0x022D7FB4` writes
+0, so the index they take is 0 and both skip that step.
 
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
@@ -782,10 +784,10 @@ through slot `+0x18` of the allocator `0x02EB37E8`².
 
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
-| `0x02EB37C0` | `void*` | 0 (zero-filled tail of `.data`) | `+0x08`, the anchor's right link: the rightmost node, the map's last entry (nodes link right at `+0x00`, left at `+0x08`, parent at `+0x10`); the initialiser points it at the anchor `0x02EB37C0` itself | `0x0016A2C0` (`0x0016A2DA`, `0x0016A321`); `0x0016D840` (`0x0016D870`, `0x0016D878`) | `0x0016D720` (`0x0016D733`); `0x0016D840` (`0x0016D873`); `0x001AEC30` (`0x001AEC46`) |
-| `0x02EB37C8` | `void*` | 0 (zero-filled tail of `.data`) | `+0x10`, the anchor's left link: the leftmost node, the map's first entry (`begin()`); the initialiser points it at the anchor | `0x0016A2C0` (`0x0016A2E1`, `0x0016A328`); `0x0016D840` (`0x0016D855`, `0x0016D86A`) | `0x0016D720` (`0x0016D737`); `0x0016D840` (`0x0016D864`); `0x001AEB00` (`0x001AEB6A`) |
-| `0x02EB37D0` | `void*` | 0 (zero-filled tail of `.data`) | `+0x18`, the root node; 0 while empty | `0x0016A2C0` (`0x0016A2E8`, `0x0016A30F`); `0x0016D840` (`0x0016D85E`, `0x0016D912`, `0x0016D9E5`, `0x0016DA3D`) | `0x0016D720` (`0x0016D720`); `0x0016D840` (`0x0016D87B`, `0x0016D8CD`, `0x0016D926`, `0x0016D9A3`, `0x0016D9F8`, `0x0016DA41`, `0x0016DA4B`); `0x001AE550` (`0x001AE574`); `0x001AEB00` (`0x001AEB19`); the teardown `0x008B9110` (`0x008B9124`) |
-| `0x02EB37D8` | `u8` | 0 (zero-filled tail of `.data`) | `+0x20`, the anchor's colour byte, 0 | `0x0016A2C0` (`0x0016A2EF`, `0x0016A32F`) | `0x0016D720` (`0x0016D72D`) |
+| `0x02EB37C0` | `void*` | 0 (zero-filled tail of `.data`) | `+0x08`, the anchor's right link: the rightmost node, the map's last entry (nodes link right at `+0x00`, left at `+0x08`, parent at `+0x10`); the initialiser points it at the anchor `0x02EB37C0` itself | `0x0016A2C0` (`0x0016A2DA`, `0x0016A321`); `0x0016D840` (`0x0016D878`) | `0x0016D840` (`0x0016D873`); `0x001AEC30` (`0x001AEC46`) |
+| `0x02EB37C8` | `void*` | 0 (zero-filled tail of `.data`) | `+0x10`, the anchor's left link: the leftmost node, the map's first entry (`begin()`); the initialiser points it at the anchor | `0x0016A2C0` (`0x0016A2E1`, `0x0016A328`); `0x0016D840` (`0x0016D855`, `0x0016D86A`) | `0x0016D840` (`0x0016D864`); `0x001AEB00` (`0x001AEB6A`) |
+| `0x02EB37D0` | `void*` | 0 (zero-filled tail of `.data`) | `+0x18`, the root node; 0 while empty | `0x0016A2C0` (`0x0016A2E8`, `0x0016A30F`); `0x0016D840` (`0x0016D85E`, `0x0016D912`, `0x0016D9E5`, `0x0016DA3D`) | `0x0016D840` (`0x0016D87B`, `0x0016D8CD`, `0x0016D926`, `0x0016D9A3`, `0x0016D9F8`, `0x0016DA41`, `0x0016DA4B`); `0x001AE550` (`0x001AE574`); `0x001AEB00` (`0x001AEB19`); the teardown `0x008B9110` (`0x008B9124`) |
+| `0x02EB37D8` | `u8` | 0 (zero-filled tail of `.data`) | `+0x20`, the anchor's colour byte, 0 | `0x0016A2C0` (`0x0016A2EF`, `0x0016A32F`) | no instruction; the predecessor step `0x0016D720` tests a colour byte (`0x0016D72D`), but this map never calls it on the anchor |
 | `0x02EB37E0` | `u32` | 0 (zero-filled tail of `.data`) | `+0x28`, the number of entries | `0x0016A2C0` (`0x0016A2F6`, `0x0016A336`); `0x001AEB00` (`0x001AEBC9`, `0x001AEBF8`); `0x001AEC30` (`0x001AECAD`, `0x001AED09`); `0x001AEF70` (`0x001AEFD2`) | `0x001AE550` (`0x001AE5A3`); `0x001AEB00` (`0x001AEB7D`, `0x001AEB8B`, `0x001AEB9C`, `0x001AEBC9`, `0x001AEBF8`); `0x001AEC30` (`0x001AECAD`, `0x001AECC7`, `0x001AED09`); `0x001AEF70` (`0x001AEFD2`) |
 
 No other instruction reaches these words: no other RIP-relative, image-base-relative or disp32 reference names them,

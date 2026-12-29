@@ -142,21 +142,25 @@ An empty list keeps a content widget one row high, though its row count is 0¹.
   row when it is above or left of the view, so that it is the last shown row when it is below. It answers 1 when the
   view moved, and resets the view for an empty list: with no items it stores 0 in the dword at `+0xF2`, the top row
   and the cursor row, and answers 1¹.
-- An item past the last becomes the last². Its rows, with `s` the shown rows and `r` the item's row
- ³: when the top row plus `s` passes the row count `+0xF0`, the view goes back to row 0 with
-  the cursor on row `r`; an item above the view with `r` below `s` does the same.
+- An item past the last becomes the last².
+- Its rows, with `s` the shown rows and `r` the item's row³: when the top row plus `s` passes
+  the row count `+0xF0`, the view goes back to row 0 with the cursor on row `r`, and the answer is 1 even when the top
+  row was 0 already, as in a list with fewer rows than the view shows⁴; an item above the view
+  with `r` below `s` also puts the view at row 0 and the cursor on row `r`.
 - An item above the view with `r` of `s` or more makes `r` the top row and the cursor row the word `+0xF6`; one
   below makes `r - (s - 1)` the top row and `s - 1` the cursor row; else the cursor row is `r` less the top row.
-- Its columns, with `t` the shown columns and `c` the item's column⁴: when the left column
+- Its columns, with `t` the shown columns and `c` the item's column⁵: when the left column
   `+0xED` plus the column count `+0xEC` passes `t`, the view goes back to column 0 with the cursor column `+0xEE` on
   `c`; the other cases follow the rows, except that an item left of the view with `c` of `t` or more puts the cursor
-  column on 0. A column move answers 1; with no column move it answers whether the rows moved.
+  column on 0.
+- A column move answers 1, and so does a column count above `t` with the view at column 0 already
+ ⁶; otherwise it gives the answer of the rows.
 - `0x002D4D60(list, first, last)` makes the view start at `first`'s row and column, moves it back only as far as needed
   to keep `last` shown, and puts the cursor on `last`'s row, or on the last shown row when the view is held at the end
   of the list.
 - `0x002D46F0(list, item)` runs `0x002D4B70` and, when the view moved, places the content at once at
   `(-left x column width, -top x row height)`; it then posts `0x8000` with the item to the owner.
-- `0x002D4840(list, first, last, notify)` runs `0x002D4D60`, scrolls there with animation 4⁵ and posts `0x8000`
+- `0x002D4840(list, first, last, notify)` runs `0x002D4D60`, scrolls there with animation 4⁷ and posts `0x8000`
   when `notify` is set.
 
 <details>
@@ -167,8 +171,10 @@ An empty list keeps a content widget one row high, though its row count is 0¹.
 | ¹ | `0x002D4BB9`-`0x002D4BCC` |
 | ² | `0x002D4BE4` |
 | ³ | `0x002D4B76`-`0x002D4C8E` |
-| ⁴ | `0x002D4C96`-`0x002D4D5A` |
-| ⁵ | `0x002D4A40` |
+| ⁴ | `0x002D4C0B`-`0x002D4C19` |
+| ⁵ | `0x002D4C96`-`0x002D4D5A` |
+| ⁶ | `0x002D4CA6`-`0x002D4CC2` |
+| ⁷ | `0x002D4A40` |
 
 </details>
 

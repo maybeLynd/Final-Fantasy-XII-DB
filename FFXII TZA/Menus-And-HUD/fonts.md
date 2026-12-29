@@ -289,8 +289,8 @@ reads `12 - size % 12` bytes past the end, up to 11.
 </details>
 
 Its two messages, `Font data Load over buffer end data!!!` when the position does not land on the end and
-`Failed Load Kerning data` when no font has the key¹ or the font entry's `+0x28` pointer is null², go to the bare `ret` `0x0016D6A0` and are never shown³. A request whose data
-pointer at `+0x20` is null skips the walk and both messages⁴. It then frees the file⁵.
+`Failed Load Kerning data` when no font has the key¹ or the font entry's `+0x28` pointer is null², go to the bare `ret` `0x0016D6A0` and are never shown³. When the font is found, a
+request whose data pointer at `+0x20` is null skips the walk and both messages⁴. It then frees the file⁵.
 
 <details>
 <summary>Where in the code</summary>

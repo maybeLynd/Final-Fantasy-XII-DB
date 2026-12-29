@@ -36,8 +36,9 @@ stopped, and disappears when it ends or when the party leaves the area.
 - **The rest of the teardown.** `0x0024E910` also sets the group mask `0x02092160` to `0x3FF`, releases the time-stop hold
   of the model effects and the numbered requests¹, and ends in the motion blur and cut-in
   clears (`0x0024E96B`–`0x0024EA0B`; [effect element runtime](effect-element-runtime.md#the-effect-teardown)).
-- **A loaded file kept by its flag** (`+0x20` bit `0x1`) survives the teardown
-  ([effect file loading](effect-file-loading.md#filing-sharing-and-releasing-a-loaded-file)).
+- **A loaded file kept by its flag** (`+0x20` bit `0x1`) survives the teardown `0x0024E910`, but a return to the title
+  releases it before that call² ([effect file
+  loading](effect-file-loading.md#filing-sharing-and-releasing-a-loaded-file)).
 - **A time stop's end** releases every held instance, so all of them move again at once
   ([effect element runtime](effect-element-runtime.md#the-effect-teardown)).
 
@@ -47,6 +48,7 @@ stopped, and disappears when it ends or when the party leaves the area.
 | | Code |
 |---|---|
 | ¹ | `0x003B3B50`, `0x003B1130` |
+| ² | `0x0036DF30`, `0x00360328` |
 
 </details>
 

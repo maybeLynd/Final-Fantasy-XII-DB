@@ -401,8 +401,8 @@ default arm `0x00254C2D`, which runs `0x0028F970()` (clears bits `0x10` and `0x4
 Around that dispatch `0x00254B50` does more:
 
 - It first returns 0 without opening anything while `0x02092734` is 1¹ or when the combined action
-  availability mask holds bit `1 << (id & 31)`². No word of that mask's table `0x01E0C2C0`
-  holds bit `0x800`, so id 11 is refused only by the latch.
+  availability mask has a bit whose word in `0x01E0C2C0` holds bit `1 << (id & 31)`². No word of
+  that mask's table `0x01E0C2C0` holds bit `0x800`, so id 11 is refused only by the latch.
 - Before it reads the byte table it calls `0x0017E7D0`, `0x0035DA80` and `0x003C8990`³. `0x0035DA80`
   does nothing unless `0x002904B0()` answers 1, the qword `+0x10F78` of the object `[0x0209BE80]` being set; then it calls
   `0x00290450(1)`, stores 0 in the dword `0x022C8380`, calls `0x00290500(0)` and `0x00252D90()`, and ends in a jump to
@@ -888,10 +888,9 @@ answers 1.
 
 </details>
 
-`0x00377AB0(entrance, out)` resolves through `0x00264B50`, which is `0x00264B90(0, 0, entrance, ...)`, into
-`out + 0` to `out + 0x0C`¹. Its fallback writes `+0x28` to `x` and `+0x2C` to `z`
-only while a map is bound² and `[[0x0209A678]]` is non-null, and 0 otherwise; `y` and the angle
-are 0³. On every path the angle goes through `0x003A1C50`⁴.
+`0x00377AB0(entrance, out)` resolves through `0x00264B50`, which is `0x00264B90(0, 0, entrance, ...)`, into `out + 0` to
+`out + 0x0C`¹. Its fallback writes `+0x28` to `x` and `+0x2C` to `z` only while `0x02ADD0D8` is
+not 0, a map is bound² and `[[0x0209A678]]` is non-null, and 0 otherwise; `y` and the angle are 0³. On every path the angle goes through `0x003A1C50`⁴.
 
 <details>
 <summary>Where in the code</summary>

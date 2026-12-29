@@ -539,18 +539,21 @@ After each manager's records, when its list is non-empty:
   `0x0024FBF0(list, n, 0.0, fade + 1)` (the global ramp `0x020926E8` toward `0x020926EC` = 0.0
   over `0x020926E6` = fade + 1 frames, stepped by `0x0024BFD0`), then `0x002E8B10(actor, 0.0, fade +
   1)` for each listed actor;
-  - `0x0024FBF0` also raises bit `0x4` of `+0x368` on every kind-1 active effect¹ and, by a
-    tail jump to `0x003B1050(list, n)`², on the kind-5 effects owned by the listed actors;
-  - it writes the value 1 into bits `0x100` and `0x200` of `0x020926E4`³ and the step
-    `0x020926F0` = (target - `0x020926E8`) / frames⁴, a frame count of 0 or less becoming 1⁵;
+    - `0x0024FBF0` also raises bit `0x4` of `+0x368` on every kind-1 active effect¹ and, by a
+      tail jump to `0x003B1050(list, n)`², on kind-5 effects;
+  - these are the kind-5 effects of the numbered requests³: every one of request kind 0 (bits `0x6` of the
+    request's byte `+0x13`), and those of request kinds 1 and 3 whose owner is a listed actor (request byte `+0x11` at
+    0) or the value `0x002E9B80` returns for one (`+0x11` at 1)⁴;
+  - it writes the value 1 into bits `0x100` and `0x200` of `0x020926E4`⁵ and the step
+    `0x020926F0` = (target - `0x020926E8`) / frames⁶, a frame count of 0 or less becoming 1⁷;
 - with `allExempt` set: `0x0024FC80` (mask `0x3FF`), `0x0024FB90(1.0, fade + 1)` and `0x002E8B10(actor,
   1.0, fade + 1)`;
   - `0x0024FB90` writes the same ramp with the value 2 in those bits (`and` with `0xFEFF`, then `or` with `0x200`,
-    `0x0024FBAD`-`0x0024FBD2`), with the same frame clamp and step, `n = frames <= 0 ? 1 : frames`⁶ and
-    `0x020926F0` = (target - `0x020926E8`) / n⁷;
+    `0x0024FBAD`-`0x0024FBD2`), with the same frame clamp and step, `n = frames <= 0 ? 1 : frames`⁸ and
+    `0x020926F0` = (target - `0x020926E8`) / n⁹;
   - when a value-2 ramp ends, `0x0024BFD0` clears bit `0x4` of `+0x368` again: on every kind-1 active effect
-   ⁸ and on the instance `+0x08` of each of the 36 request entries at `0x02EBEC00`, up to the first
-    whose dword `+0` is 0⁹, called at `0x0024C037` and `0x0024C03C`.
+   ¹⁰ and on the instance `+0x08` of each of the 36 request entries at `0x02EBEC00`, up to the first
+    whose dword `+0` is 0¹¹, called at `0x0024C037` and `0x0024C03C`.
 
 <details>
 <summary>Where in the code</summary>
@@ -559,13 +562,15 @@ After each manager's records, when its list is non-empty:
 |---|---|
 | ¹ | `0x002FD090`, `0x0024FC58` |
 | ² | `0x0024FC6C` |
-| ³ | `0x0024FC23`-`0x0024FC45` |
-| ⁴ | `0x0024FC50` |
-| ⁵ | `0x0024FC15` |
-| ⁶ | `0x0024FBAA` |
-| ⁷ | `0x0024FBD9`-`0x0024FBDD` |
-| ⁸ | `0x002FD060` |
-| ⁹ | `0x003B1000` |
+| ³ | `0x02EBEC00` |
+| ⁴ | `0x003B1098`-`0x003B10F8` |
+| ⁵ | `0x0024FC23`-`0x0024FC45` |
+| ⁶ | `0x0024FC50` |
+| ⁷ | `0x0024FC15` |
+| ⁸ | `0x0024FBAA` |
+| ⁹ | `0x0024FBD9`-`0x0024FBDD` |
+| ¹⁰ | `0x002FD060` |
+| ¹¹ | `0x003B1000` |
 
 </details>
 

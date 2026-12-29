@@ -626,11 +626,11 @@ first, which clears both.
 
 </details>
 
-`0x0036F4D0` runs `0x00382910`, which clears the first word of 8 records at `0x02AED700` (stride `0xE0`), sets the
-four-float vectors `0x02AEDF70` and `0x02AEDF80` to (0, 0, 0, 1.0) and the words `0x02AEDF90`, `0x02AEDF98` and `0x02AEDF9C` to
-0¹, and builds two view records with `0x004679C0(record, width, height)`: `0x02AED4A0` for the
-frame size `[0x022D8EAC]` × `[0x022D8EB4]` and `0x02AED500` for 2000 × 2000. Last it sets the focus render index `0x02AEDFA0`
-to -1 (`0x003829A4`; [post-processing](../Graphics/post-processing.md)).
+`0x0036F4D0` runs `0x00382910`, which clears the dword `+0xD0`, the submitted flag, of the 8 camera slots at `0x02AED630`
+(stride `0xE0`; `0x0038292A`-`0x00382954`), sets the four-float vectors `0x02AEDF70` and `0x02AEDF80` to (0, 0, 0, 1.0) and
+the words `0x02AEDF90`, `0x02AEDF98` and `0x02AEDF9C` to 0¹, and builds two view records with
+`0x004679C0(record, width, height)`: `0x02AED4A0` for the frame size `[0x022D8EAC]` × `[0x022D8EB4]` and `0x02AED500` for 2000
+× 2000.
 
 <details>
 <summary>Where in the code</summary>
@@ -640,6 +640,9 @@ to -1 (`0x003829A4`; [post-processing](../Graphics/post-processing.md)).
 | ¹ | `0x0038295A`-`0x00382980` |
 
 </details>
+
+Last it sets the focus render index `0x02AEDFA0` to -1 (`0x003829A4`;
+[post-processing](../Graphics/post-processing.md)).
 
 A view record holds the integer size at `+0x44` / `+0x48`, the depth limits `near` = 1024 and `far` = 16,776,191 at
 `+0x4C` / `+0x50`, and `0x00229D20()` at `+0x40`. It sets `+0x00 = width × 0.5` and `+0x14 = height × -0.5`¹, the depth scale `+0x28 = (far - near) × -0.5` and offset `+0x38 = (far + near) × 0.5`², 2048 at `+0x30` / `+0x34` as the screen offset and 1.0 at `+0x3C`, and zeroes `+0x04` to

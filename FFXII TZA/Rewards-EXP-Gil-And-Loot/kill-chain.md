@@ -443,19 +443,21 @@ the chain level.
 
 ### The coin and loot share one generator
 
-The coin's three LCG steps advance the same state
-`0x022C256C` the loot rolls use, so the two are correlated through that state. The clock-based seed
-computed when a save loads (`0x00584210`, see [boot fixups](../Engine-Core/startup-constants.md))
-goes to a different generator, the Mersenne Twister whose state starts at `0x02EB3870` (624 words, index
-`0x02EB4230`), seeded through `0x00863D30` (reached by the thunk `0x00379CF0`): its first use seeds 5489 and
-then the clock value¹. It does not touch `0x022C256C`.
+The coin's three LCG steps advance the same state `0x022C256C` the loot rolls use, so the two are correlated through
+that state.
+
+The clock-based seed computed when a save loads (`0x00584210`, see [boot
+fixups](../Engine-Core/startup-constants.md)) goes to a different generator, the Mersenne Twister whose
+state starts at `0x02EB3870` (624 words, index `0x02EB4230`), seeded through `0x00863D30` (reached by the thunk `0x00379CF0`):
+the start-up seed 4537¹ has already set the seeded flag `0x02EB4234`, so only the clock value is seeded². It does not touch `0x022C256C`.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00863D4D`-`0x00863D6A` |
+| ¹ | `0x0022A410` |
+| ² | `0x00863D36`-`0x00863D6A` |
 
 </details>
 

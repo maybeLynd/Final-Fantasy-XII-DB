@@ -11,5 +11,7 @@ function	name	site	disp	kind	instruction	route	note
 0x003839C0	FUN_003839c0	0x003839D7	0xE	addr	lea rax, [rax + 2]	embed BattleUnit+0x200	
 0x003839F0	Navigation_ResetPathPredecessors	0x003839F2	0x10	addr	lea rax, [rcx + 0x10]	embed BattleUnit+0x200	
 0x003839F0	Navigation_ResetPathPredecessors	0x00383A02	0x10	w	mov byte ptr [rax], 0xff	embed BattleUnit+0x200	
+0x00383670	Navigation_SelectNextWaypointXZ	0x003836B0	0x10	r	movzx ebx, byte ptr [rsi + r9 + 0x10]	embed BattleUnit+0x200	
+0x00383670	Navigation_SelectNextWaypointXZ	0x003836C9	0x10	r	movzx ebx, byte ptr [rbx + rdi + 0x10]	embed BattleUnit+0x200	
 0x003839F0	Navigation_ResetPathPredecessors	0x00383A05	0x11	addr	lea rax, [rax + 1]	embed BattleUnit+0x200	
 0x00383670	Navigation_SelectNextWaypointXZ	0x003836F8	0x90	r	mov rdx, qword ptr [rdi + rcx*8 + 0x90]	embed BattleUnit+0x200	

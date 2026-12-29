@@ -170,7 +170,7 @@ Nothing reads `size`, the first seven magic bytes or the trailing zero dwords.
 | `0x002350C0` | range retirement mode 2: entry `+0x51` of the spawn record |
 | `0x003394A0` (`0x003394DB`) | the class steering solver tests the distance from entry 8 |
 | `0x0033DB60` (`0x0033DB90`) | steers relative to a point 11.0 units from entry 32 |
-| `setentrypos` (`0x00354FB0`) | pushes the entry's x, y, z and heading and runs `0x00350510` |
+| `setentrypos` (`0x00354FB0`) | pushes the entry's x, y, z and heading and runs `0x00350510`; does nothing when the entry is absent (`0x00354FEF`) |
 | `btlAtelGetPositionDataX`, `Y`, `Z` (`0x0050F960`, `0x0050F9B0`, `0x0050FA00`) | one coordinate to a script |
 | `debug_positioninfo` (`0x0050EBA0`) | the accessor with a class from its argument |
 

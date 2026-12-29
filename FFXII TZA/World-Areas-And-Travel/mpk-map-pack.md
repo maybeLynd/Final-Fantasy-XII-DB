@@ -909,7 +909,7 @@ The chunk holds one 16-byte entry per tag-0 transform row, from its first byte (
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `i16` | attachSlot | 0 to 31: `0x002F5550` stores the instance's number at `0x0209A71C` + 2 x slot (`0x002F6527`-`0x002F6554`), which `0x003A6FC0` reads (`0x003A6FDA`) to hand `0x003A4290` and `0x003A56F0` the instance; -1 no slot; set in 710 entries of 126 sections |
+| `+0x00` | `i16` | attachSlot | 0 to 31: `0x002F5550` stores the instance's number at `0x0209A71C` + 2 x slot (`0x002F6527`-`0x002F6554`), which `0x003A6FC0` reads (`0x003A6FDA`) to hand `0x003A4290` and `0x003A56F0` the instance's matrix; -1 no slot; set in 710 entries of 126 sections |
 | `+0x02` | `i16` | bgNpc | with instance flag `0x40000000`, the tag-33 entry whose fade entry [`+0x1D8`] gives the alpha (`0x002F4BE0`, `0x002F4C0D`; `0x002F5E9B`, `0x002F5EC6`); -1 no entry; set in 36,463 entries of 43 sections, each below its section's tag-33 count |
 | `+0x04` | `u8[12]` | pad | 0 in all 390,136; read by none of `0x002F4520` and `0x002F5550`, the readers of [`+0x1B0`] |
 
@@ -1023,7 +1023,7 @@ that section neither part is filled, and both keep the zeroes `0x002F6AB0` clear
 | `+0x08` | `i32` | cols | the column bound of the cell lookup `0x00233050` (`0x002330A7`) and of `0x0022E340` (`0x0022E4F5` for rows); `0x00232380` multiplies it (`0x002323E2`) |
 | `+0x0C` | `i32` | rows | the row bound (`0x002330B0`, `0x0022E4F5`) |
 | `+0x10` | `i32` | cellW | the column divide (`0x00233086`, `0x0022E4C6`) and the cell rectangle (`0x00231E51`) |
-| `+0x14` | `i32` | cellH | the row divide and the half-row stagger of odd columns (`0x00233091`, `0x002330A1`, `0x00231E71`) |
+| `+0x14` | `i32` | cellH | the row divide (`0x002330A1`), the half-row stagger of odd columns (`0x00233091`, `0x00231E96`) and the cell rectangle (`0x00231E71`, `0x00231EE2`) |
 | `+0x18` | `i32` | cells | cols * rows in all 892; stored at the part's `+0x40` (`0x00232413`), the bank stride minus one |
 | `+0x1C` | `u32` | word1C | 0 in all |
 | `+0x20` | `u32` | poolSlots | the id pool's length rounded up to 8 entries in all; read by none of `0x00232380`, `0x00233050`, `0x0022E340`, `0x00231E40`, `0x0022F430`, `0x0022FFE0`, `0x00230C10`, `0x002327D0` and `0x0026E960` |
@@ -1319,10 +1319,10 @@ when no source is.
 | `+0x1A` | `u16` | reserved1A | 0 |
 | `+0x1C` | `u32` | reserved1C | 0 |
 
-`0x003631B0(listener, list, index, current)` walks a list of index entries, resolves each through the
-index into a record at `0x022CBAF0 + recordOffset`, dispatches on the record's shape byte `+9`
-(`& 0x7F`: 0, 1, 2, other), evaluates the volume through `0x00361810` and starts or updates the voice
-through `0x003638B0`. The emitter record itself is on the map sound list page.
+`0x003631B0(listener, list, index, current)` walks a list of index entries, resolves each through the index into a
+record at `[0x022CBAF0] + recordOffset`, dispatches on the record's shape byte `+9` (`& 0x7F`: 0, 1, 2, other),
+evaluates the volume through `0x00361810` and starts or updates the voice through `0x003638B0`. The emitter record itself
+is on the map sound list page.
 
 A null list returns `current` at once¹. An entry's low 15 bits are its index; an index at or above the
 index table's `u16` bound is skipped², and the entry with bit `0x8000` set is the last one

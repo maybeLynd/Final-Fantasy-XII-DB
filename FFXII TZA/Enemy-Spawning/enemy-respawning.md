@@ -301,12 +301,14 @@ actor's battle unit (`0x0031B760`, else returns -1) and writes unit `+0xE98` = t
 
 </details>
 
-`0x00306E60(unit, add)` is the only writer of the member mask. It returns without effect when the unit
-is null, its stats record `+0x698` is null or not kind 1, or its group byte `+0xE98` is 0. It
-resolves the unit's slot as `0x002360D0(map at +0x40, 0x00263D30(actor at +0x10))` and rejects a
-negative. The bit is `(int64)(int32)(1 << (slot & 31))`: a 32-bit shift, sign-extended, so slot 31
-covers the bits under mask `0xFFFFFFFF80000000` and slots 32 and above alias onto `slot & 31`. With `add` set the member mask
-gains the bit, otherwise it loses it; the dead bit is cleared either way¹.
+`0x00306E60(unit, add)` and the reset `0x00307090`, which stores 0, are the only writers of the member mask. `0x00306E60`
+returns without effect when the unit is null, its stats record `+0x698` is null or not kind 1, or its group byte
+`+0xE98` is 0. It resolves the unit's slot as `0x002360D0(map at +0x40, 0x00263D30(actor at +0x10))` and rejects a
+negative.
+
+The bit is `(int64)(int32)(1 << (slot & 31))`: a 32-bit shift, sign-extended, so slot 31 covers the bits under mask
+`0xFFFFFFFF80000000` and slots 32 and above alias onto `slot & 31`. With `add` set the member mask gains the bit,
+otherwise it loses it; the dead bit is cleared either way¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -746,13 +748,23 @@ parity and the counter are in no save.
 
 ### Killing or tearing down by group
 
-Four helpers walk the 32 battle-unit slots through `0x00321170` and act on kind-1 units:
-`0x00234880` tears down every unit whose group byte is non-zero, `0x00234990(mask)` those whose
-`mask >> (group & 31) & 1` is set (`0x00300E40(unit, 0)`), and `0x00234A10`/`0x00234A80(mask)` set or
-clear unit flag `0x800` (the script's hide bit) on the masked subset. `0x002352E0` runs
-`0x00300520(stats, 0, 0, 0)` on every kind-1 unit, which goes through the HP modifier and therefore
-records a death for each. The mask test keeps 5 bits of the group id, so ids above 32 share a bit
-with `id - 32`.
+Four helpers walk the 32 battle-unit slots through `0x00321170` and act on kind-1 units: `0x00234880` tears down every
+unit whose group byte is non-zero, `0x00234990(mask)` those whose `mask >> (group & 31) & 1` is set
+(`0x00300E40(unit, 0)`), and `0x00234A10`/`0x00234A80(mask)` set or clear unit flag `0x800` (the script's hide bit) on the
+masked subset.
+
+`0x002352E0` runs `0x00300520(stats, 0, 0, 0)` on every kind-1 unit, which goes through the HP modifier and therefore
+records a death for each unit it does not refuse¹. The mask test keeps 5
+bits of the group id, so ids from 32 up share a bit with `id - 32`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0030060F`-`0x00300635`, `0x00300740`-`0x0030078E` |
+
+</details>
 
 `0x00234A10(mask)`, which sets bit `0x800` of the unit's dword `+0x00`, and `0x00234A80(mask)`, which clears it, take the
 slot count from the dword `0x0208E6A0`¹.

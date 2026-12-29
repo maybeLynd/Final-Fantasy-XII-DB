@@ -45,6 +45,7 @@ function	name	site	disp	kind	instruction	route	note
 0x00383A30	Navigation_IsPointInsideRegionPolygonXZ	0x00383BAF	0xC	r	mov ecx, dword ptr [rax + 0xc]	route-seeded PTR 0x02AEDFB0 base+0x0	host: this function
 0x00383C90	Navigation_AdjustPortalWaypointForClearance	0x00383D31	0xC	r	mov ecx, dword ptr [rax + 0xc]	route-seeded PTR 0x02AEDFB0 base+0x0	host: this function
 0x00383C90	Navigation_AdjustPortalWaypointForClearance	0x00383D5C	0xC	r	mov ecx, dword ptr [rax + 0xc]	route-seeded PTR 0x02AEDFB0 base+0x0	host: this function
+0x00384160	Navigation_BindAndRebaseDataset	0x00384174	0xC	r	mov ecx, dword ptr [rcx + 0xc]	route-seeded PTR 0x02AEDFB0 base+0x0	host: this function
 0x00384160	Navigation_BindAndRebaseDataset	0x00384196	0xC	w	mov dword ptr [rcx + 0xc], eax	route-seeded PTR 0x02AEDFB0 base+0x0	host: this function
 0x00335180	FUN_00335180	0x003352A5	0x10	r	mov ecx, dword ptr [r14 + 0x10]	route-seeded PTR 0x02AEDFB0 base+0x0	host: this function
 0x00335180	FUN_00335180	0x003352AE	0x10	r	mov ecx, dword ptr [r14 + 0x10]	route-seeded PTR 0x02AEDFB0 base+0x0	host: this function

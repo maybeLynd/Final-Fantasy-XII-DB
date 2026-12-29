@@ -84,7 +84,7 @@ spawn-records	0x00321E40	BattleEnmity_ClampAndStore	arg0+0x19	1	0	2	0	no
 spawn-records	0x00323790	FUN_00323790	arg0+0x80	1	1	2	0	no
 spawn-records	0x00323910	BattleStats_SetLicenseNodeStateAndApplySideEffects	arg0+0x80	4	4	2	0	no
 spawn-records	0x00323C60	BattleStats_HasRequiredLicenseForEquipment	arg0+0x80	2	2	0	0	no
-spawn-records	0x00323D10	BattleStats_CheckLicenseNodeAcquireReason	arg0+0x80	2	1	0	1	no
+spawn-records	0x00323D10	BattleStats_CheckLicenseNodeAcquireReason	arg0+0x80	1	1	0	0	no
 spawn-records	0x003247F0	BattleUnit_RebuildPerceptionCandidateCache	unit +0x6A0	1	1	0	0	no
 spawn-records	0x00327CB0	GambitConfig_LoadAuthoredPresetAndRebuildRuntimeOrders	arg0+0x80	6	3	5	1	no
 spawn-records	0x00327DE0	GambitRuntime_RebuildOrderSetForStatsRecord	arg0+0x80	1	1	0	0	no

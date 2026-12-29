@@ -11,14 +11,14 @@ address	size	role	evidence
 0x00380650	427	turns a quaternion x, y, z, w into a 4x4 matrix	call-signature
 0x0040AAD0	286	parameter-block setup: 0x0040B3B0 + 0x003D8E50 perturbation pairs + 0x0046D160/0x0046D200 + 0x00202B90 + 0x0040B430	call-signature
 0x0040ACF0	1153	per-frame oscillator driver — bank stores, two phase accumulators, per-entry mode dispatch	body read in full (1153 B)
-0x0040B3B0	118	small record helper, fields +0x4..+0x18, no calls	call-signature
+0x0040B3B0	118	stores the wind preset byte 0x02CA4390 and, for a preset other than 0, copies the dwords +0x00 to +0x18 of row preset - 1 of 0x01EFFA30 to 0x02CA4380-0x02CA438C and 0x02CA4394-0x02CA439C; no calls	call-signature
 0x0040B430	416	record math helper; 0x00861F14 ×2, 0x00202E10, 0x00808C40	call-signature
 0x0040B780	8458	per-node apply — blend variant (called when 0 < entry+0x20 < 1); VU0-translated, node-matrix loads into bank rows	head + call shape
 0x0040D890	610	sub-stepped driver twin of 0x0040ACF0 — same preamble, runs heavy triple count times, applies on pass 0xB	body read in full (610 B)
 0x0040DBB0	4557	per-node apply — direct variant; loads 4x4 at 0x290-record +0x80..+0xB0 into VU rows 1-4, second matrix +0x150..+0x180 into rows 5-8, delta vectors into 0x022D9310	head + store map
 0x0040ED80	5	flag thunk on record +0x3F (the [obj+6]==0 path of 0x003DFFE0)	full body (5 B)
 0x0040EE70	21	flag thunk on record +0x3F (0x003DFFE0 prologue)	full body
-0x0040F390	2900	entry init/reset pass: per entry sets +0x20 = 1.0 if +0x2A bit `0x1` else 0, clears +0x29/+0x3F low nibbles	head + call shape
+0x0040F390	2900	entry init/reset pass: per entry sets +0x20 = 1.0 if +0x2A bit `0x1` else 0 (0x0040F40F..0x0040F41F) and clears bits `0xF` of +0x29 (0x0040F422); before the loop it clears bits `0xF0` of the block's +0x3F (0x0040F396)	head + call shape
 0x0040FEF0	53	wrapper — calls the heavy triple 0x0040FF30 -> 0x00413C80 -> 0x00411650 once	full body
 0x0040FF30	5919	heavy path stage 1 (VU0-translated): iterates [entry+8]-resolved array at +0x28 by [entry] count; constants 6.28319, +/-32768, 0.2	head + call shape + the float constants it loads: 32768.0 (0x00D10820), 6.2831855 (0x01CEBC78, 0x008C5F74), 0.2 (0x008F30F8)
 0x00411650	7405	heavy path stage 3 (VU0-translated): iterates [entry+4]-counted list, 0x0036DD80 vf00 reloads, 0x00861F14	head + call shape
@@ -36,5 +36,5 @@ address	size	role	evidence
 0x0046D160	147	param helper inside 0x0040AAD0 (with 0x00202C70)	call-signature
 0x0046D200	149	param helper inside 0x0040AAD0 (with 0x00202C70)	call-signature
 0x0046FAE0	84	easing-curve weight sampler — pure leaf: returns entry (int)(t x (count - 1)), clamped, of curve a x 3 + b at 0x01F20E60 (count 0x01F20A98) and writes nothing; the caller 0x0040ACF0 maps the rig nibble 0->0, 1->2, 2->1 into its curve arguments (0x0040B0BC-0x0040B0D9)	full body (84 B)
-0x0054B1F0	423	parameter-install API — writes amplitude/speed floats into 0x50-stride arrays + record +0x20/+0x24/+0x28, runs 0x0040AA20 and conditionally 0x0040FEF0	body read in full (423 B)
+0x0054B1F0	423	parameter-install API — writes the parameter block into the first entry's first chain (+0x30, +0x38), its 0x50-byte links (+0x2C, +0x3C, +0x40, +0x4C), the first link's +0x20/+0x24/+0x28 and +0x18 of the entry's 0x20-byte records, runs 0x0040AA20 and conditionally 0x0040FEF0	body read in full (423 B)
 0x00861F56	6	data row inside the 0x00861F14 math family (not a function)	non-function

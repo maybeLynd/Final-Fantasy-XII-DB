@@ -465,8 +465,8 @@ Calls between the functions this page cites and code in other parts of the progr
   [force fight mode](../Engine-Core/force-fight-mode.md).
 - Story event quest hunt: `0x00583D60` calls `0x0032A8A0`; those functions are documented on
   [identifier spaces](../Engine-Core/identifier-spaces.md).
-- UI: `0x00237DF0` calls `0x00313840`; `0x0023FBE0` calls `0x0023ED80`, `0x00291D80`; `0x002B9FD0` is called by `0x0027FB70`,
-  `0x0028F8B0`.
+- UI: `0x00237DF0` calls `0x00313840`; `0x0023FBE0` calls `0x0023ED80`, `0x00291D80`; `0x002B9FD0` is called by `0x0027F5D0`,
+  `0x0027FB70`, `0x0028F8B0`.
 - UI: those functions are documented on [party control modes](../Engine-Core/party-control-modes.md),
   [config screen](../Menus-And-HUD/config-screen.md), [stats](../Damage-And-Battle-Formulas/stats.md),
   [resource arena and relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md); and on

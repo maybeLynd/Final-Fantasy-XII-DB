@@ -46,7 +46,7 @@ file, and a load reads it back in one piece.
 | `+0x02000` | 24576 | a copy of the party block's first `0x6000` bytes | `0x00229B40`, `0x005844A0` (called at `0x003147DF` and `0x0027F953`) | `0x00235AF0`; `0x002EF4A0` copies the span out to `0x021B290C` |
 | `+0x08000` | 18456 | the image-backed state block, `*(0x020927C0)` | see its table below | |
 | `+0x0E000` | 4 | the plain CRC of image `+0x8`-`+0xE1FF` (`0x003BB220`), whose complement the header carries at `+0x00`; computed over the active buffer `0x002EF640()` but stored into the buffer `0x00583D60`'s third argument selects (the staging buffer when it is not 0, as `0x003145E0` passes through `0x005844A0`) | `0x00583D60` | |
-| `+0x0E040` | 512 | group persistent bank A, a copy of `0x02099FF0` | `0x0025D8E0` from `0x00229B40` and `0x00584580` | `0x00269A20` from `0x005843E0` and `0x00584210`; `0x005844A0`; `0x002EF7C0` copies the bank out to `0x021C8B80` |
+| `+0x0E040` | 512 | group persistent bank A, a copy of `0x02099FF0` | `0x0025D8E0` from `0x00229B40` and `0x00584580`; cleared by `0x005844A0` (`0x005844E9`) | `0x00269A20` from `0x005843E0` and `0x00584210`; `0x002EF7C0` copies the bank out to `0x021C8B80` |
 | `+0x0E240` | 131088 | spawn-keep image A | `0x00233440` from `0x00229B40` and `0x00584580` | `0x00233550` from `0x005843E0`; `0x002EF740` copies all `0x20010` bytes out to `0x021C8D80` (`0x002EF747`-`0x002EF7B6`) |
 | `+0x2E250` | 512 | group persistent bank B | `0x0025D8E0` from `0x00229B40` (`0x00229CCA`-`0x00229CD1`, when its argument is non-zero; bank A when it is 0) and `0x00584580` (`0x005845CE`-`0x005845D5`, when `0x00236760()` is non-zero; bank A when it is 0) | `0x00269A20` from `0x005843E0` (`0x0058444B`-`0x00584452`); `0x00229B40` writes this bank through `0x0025D8E0` and does not read it |
 | `+0x2E450` | 131088 | spawn-keep image B | `0x00233440` from `0x00229B40` (`0x00229CD6`, `0x00229CF2`, when its argument is non-zero; image A when it is 0) and `0x00584580` (`0x005845DA`-`0x005845E1`, in the same branch as bank B) | `0x00233550` from `0x005843E0` (`0x00584457`-`0x0058445E`, after bank B); `0x00229B40` writes this image through `0x00233440` and does not read it |
@@ -450,13 +450,13 @@ the save layer itself does to it:
 - [`image-backed-state-block-accesses.tsv`](image-backed-state-block-accesses.tsv): every access to the image-backed
   state block through its pointer `[0x020927C0]`, one row per instruction (52 rows).
 - [`save-payload-accesses.tsv`](save-payload-accesses.tsv): accesses to the payload, one row per instruction, offset
-  and way the payload's address reached it (1,551 rows).
+  and way the payload's address reached it (1,567 rows).
 - [`spawn-keep-image-accesses.tsv`](spawn-keep-image-accesses.tsv): every access to the spawn-keep image at
   payload `+0xE240`, by its offset in the image (37 rows).
 
 [`save-payload-accesses.tsv`](save-payload-accesses.tsv) and [`save-data-fields.tsv`](save-data-fields.tsv) overlap:
-429 rows of each are the same accesses (site, offset, kind and instruction). The access table's other 1,122 rows reach
-the party block (`+0x4E48C` to `+0x5589B`, 1,117 sites), which the companion table gives as one `range` row. The
+429 rows of each are the same accesses (site, offset, kind and instruction). The access table's other 1,138 rows reach
+the party block (`+0x4E48C` to `+0x5589B`, 1,133 sites), which the companion table gives as one `range` row. The
 companion table's other 15 rows are ten block moves (six at the buffer `0x02164280`, four through the slot file) and
 five reads at `0x02164280`, which the access table does not follow.
 

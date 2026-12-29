@@ -226,12 +226,13 @@ and, with `0x00394450()` = 3, calls `0x00238A30(1)`, else `0x00238A30(0)`, then 
 
 </details>
 
-On message 1 `0x00582790` loads the screen's two layouts into `+0x100` and `+0x108` and, unless byte
-`+0xC1` is set, the two icon resources (kind 7, ids `0x2C` and `0x2D`) into `+0x110` and `+0x118`,
-with `0x00393600(2)` at `+0x120`. `0x00582FC0`, on message `0x12`, releases them, and the buffers at
-`+0x588` and `+0x590` are freed after it. `0x00581310(pane)`, run on sub-commands `0x8100`-`0x8102` and
-on sub-command `0xF` with value 4¹, closes the pane and calls `0x00291D40` and `0x002CA110`, then
-`0x002CC9C0(0x002CC9B0())` when bit `0x8` of `+0xC4` is set.
+On message 1 `0x00582790` loads the picture `dataface_c` (kind 7, id `0x7F`) into `+0x100`, the layout file
+`save_load.mrp` (id `0x6F`) into `+0x108` and, unless byte `+0xC1` is set, the two icon resources (kind 7, ids `0x2C`
+and `0x2D`) into `+0x110` and `+0x118`, with `0x00393600(2)` at `+0x120`.
+
+`0x00582FC0`, on message `0x12`, releases them, and the buffers at `+0x588` and `+0x590` are freed after it.
+`0x00581310(pane)`, run on sub-commands `0x8100`-`0x8102` and on sub-command `0xF` with value 4¹,
+closes the pane and calls `0x00291D40` and `0x002CA110`, then `0x002CC9C0(0x002CC9B0())` when bit `0x8` of `+0xC4` is set.
 
 <details>
 <summary>Where in the code</summary>

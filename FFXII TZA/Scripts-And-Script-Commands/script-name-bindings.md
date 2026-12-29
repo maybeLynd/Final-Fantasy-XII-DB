@@ -93,10 +93,9 @@ link and the nodes of records 0 and 31 are not written.
 </details>
 
 `0x002EA320` (called from `0x00266D10`) also clears the other heads (`0x0215FD88`, `0x0215FD78`, `0x0215FD90`, `0x0215FD80`,
-then `0x0215FD58` and `0x0215FD68`) and the stored callback `0x0215FD98`¹, loads the ten character SE tables
-through `0x002EA530` (`0x002EA34F`;
-[character SE tables](../Game-Files-And-Data-Tables/character-se-tables-chse.md)), and fills the entries and
-the lane records.
+then `0x0215FD58` and `0x0215FD68`) and the stored callback `0x0215FD98`¹, loads the eight character SE tables
+through `0x002EA530` (`0x002EA34F`; [character SE tables](../Game-Files-And-Data-Tables/character-se-tables-chse.md)),
+and fills the entries and the lane records.
 
 <details>
 <summary>Where in the code</summary>
@@ -298,11 +297,11 @@ drops them all. Such an entry comes from a load the request pump could not file.
 
 </details>
 
-`0x002E6D60`, which arenas 6 and 10 call when an allocation in them fails, unloads
-the oldest queued lane record (`0x002E6900(0)`; with a non-zero argument `0x002E6900` runs the whole
-queue), then releases the single oldest retired entry the same way, and runs the queue once more
-when there was no retired entry. While the oldest retired entry has `+0x10` = 0 and is not alone on the list,
-`0x002E6D60` picks it on every call and makes no progress.
+`0x002E6D60`, which arenas 6 and 10 call when an allocation in them fails, unloads the oldest queued lane record
+(`0x002E6900(0)`; with a non-zero argument `0x002E6900` runs the whole queue), then releases the single oldest retired
+entry the same way, and unloads one more queued lane record (`0x002E6900(0)`, `0x002E6E19`) when there was no retired
+entry. While the oldest retired entry has `+0x10` = 0 and is not alone on the list, `0x002E6D60` picks it on every call
+and releases no retired entry; it still unloads one queued lane record per call.
 
 `0x002E6D60` returns 0 on every path¹. Its early return for a non-zero `0x002E6900(0)` result² is never taken, because `0x002E6900` returns 0 on every path³.
 
@@ -1550,7 +1549,7 @@ non-zero)², and in either case zeroes the actor's `+0xEC`³.
 | `stdmotionreadsync` | `0x119` | poll `0x0034B8D0` | waits for the actor's motion lane |
 | `charcachedispose` | `0x146` | `0x00340450`, `0x00340800` | releases this script's holds |
 | `charcachedisposeall` | `0x3C8` | `0x00340EC0`, `0x00340800` | releases every hold |
-| `debug_bindp` | `0x2000` | `0x0050D660`, `0x0050D710`, `0x0050D810` | binds a model with a free lane, sets `+0xF0` = `0x1001` |
+| `debug_bindp` | `0x2000` | `0x0050D660`, `0x0050D710`, `0x0050D810` | binds a model with its first lane from 1 up that has a file, sets `+0xF0` = `0x1001` |
 
 The result callback `0x00342640` of `bindp`, `bindp2_d4` and `unkCall_5cb` ends the same way after its bind: it
 refreshes the lane index¹ after either bind, and on every path, bound or not, it reads the
@@ -1972,12 +1971,13 @@ when the entry is not ready. `modelreadsync(model)` stores the handle of the mod
 no entry exists); its poll waits until the entry is ready, counting the waits in `args[2]`, and ends at
 once for a handle of 0 or one that no longer resolves.
 
-`stdmotionreadsync`'s poll `0x0034B8D0` reads the actor's motion lane, the signed byte
-`[actor + 0xC0] + 0x12` (`0x002E9C00`, −1 without a context), and tests it on the main entry with
-`0x002E4C30` (the lane's `+0x24` bit; 1 for a negative lane; −1 without a matching lane record). A
-loaded lane ends the poll after `0x002EAC90` (and `0x002EB380` when actor `+0x0D` bit `0x80` is set).
-Otherwise it claims the lane with `0x002EB9D0`, raises the loading flag and waits¹; it ends
-at once when the claim fails² or the context has no main entry³.
+`stdmotionreadsync`'s poll `0x0034B8D0` reads the actor's motion lane, the signed byte `[actor + 0xC0] + 0x12`
+(`0x002E9C00`, −1 without a context), and tests it on the main entry with `0x002E4C30` (the lane's `+0x24` bit; 1 for a
+negative lane; −1 without a matching lane record).
+
+A loaded lane ends the poll after `0x002EAC90` (and `0x002EB380` when actor `+0x0D` bit `0x80` is set). Otherwise it
+claims the lane with `0x002EB9D0`, raises the loading flag and waits¹; it ends at once when the lane is
+negative², when the claim fails³ or the context has no main entry⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -1985,8 +1985,9 @@ at once when the claim fails² or the context has no main entry³.
 | | Code |
 |---|---|
 | ¹ | `0x0034B953` |
-| ² | `0x0034B94C` |
-| ³ | `0x0034B907` |
+| ² | `0x0034B93E` |
+| ³ | `0x0034B94C` |
+| ⁴ | `0x0034B907` |
 
 </details>
 
@@ -2037,10 +2038,10 @@ and `0x0042F210(index, 1)` with the index's low 16 bits².
 
 </details>
 
-`debug_bindp(model)`¹ finds or creates the model with `0x002EAE20` (holder bit `0x1`), stores
-the entry pointer itself rather than a handle, claims a free lane (`0x002EB9D0(entry, −1)`), requests
-it with `0x002EB490` and stores it with `0x002EC6B0`. Its poll `0x0050D710` waits for the entry to be
-ready and the lane loaded.
+`debug_bindp(model)`¹ finds or creates the model with `0x002EAE20` (holder bit `0x1`), stores the entry
+pointer itself rather than a handle, picks the first lane from 1 up whose file has a size, in use or not
+(`0x002EB9D0(entry, −1)`), requests it with `0x002EB490` and stores it with `0x002EC6B0`. Its poll `0x0050D710` waits for
+the entry to be ready and the lane loaded.
 
 <details>
 <summary>Where in the code</summary>

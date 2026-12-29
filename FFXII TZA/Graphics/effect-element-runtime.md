@@ -578,9 +578,11 @@ call it:
 | 6 | `0x02EBEF68` bit `0x1`, bits `0x400` and `0x800` of `0x020926E4`, the low three bits of `0x02F8F29E` and bit `0x1` of `0x02EBDBBC` are cleared, and `0x003AF330(0)` runs; |   |
 | 7 | with `0x020926E4` bit `0x40` set it drops the bit and queues the target `0x020926D0` for release; last come the motion blur clear `0x0024EB20` and the cut-in clear `0x0024CEB0`. |   |
 
-Bit `0x2` of `+0x368` holds an instance: on such a step `0x0024B9B0` runs only `0x003A7EE0` and
-`0x003A93F0` for it. The time stop sets it on the instances whose owner is a stopped actor
-(`0x003B3BA0`, `0x003B1180`, through `0x0024FCA0`), and `0x0024FC80` releases them all with step 5 alone.
+Bit `0x2` of `+0x368` holds an instance: on such a step `0x0024B9B0` runs only `0x003A7EE0` and `0x003A93F0` for it. The
+time stop sets it on the model-effect instances whose owner is a stopped actor and, among the kind-5 instances of the
+numbered requests, on every one of request kind 0 (bits `0x6` of the request's byte `+0x13`) and on those of request
+kinds 1 and 3 whose owner is a stopped actor (request byte `+0x11` at 0) or the value `0x002E9B80` returns for one
+(`+0x11` at 1) (`0x003B3BA0`, `0x003B1180`, through `0x0024FCA0`), and `0x0024FC80` releases them all with step 5 alone.
 
 ### Keeping the path objects
 
@@ -607,10 +609,10 @@ The emitter block (instance `+0x1B8`, published at `0x02EBEF88`) keeps, from `+0
   first free one with a count of 1.
 - `0x003A9070(id, kind)` removes a matching entry whose count is 0 and closes the gap, returning 0;
   with a count left it sets the pending bit and returns 1. No match returns 1.
-- `0x003A87B0(tag)` releases every emitter whose byte `+0x13A` equals the tag, and `0x003A9160` every
-  emitter. Each emitter is unlinked, its `+0x110` object handed to `0x003A92D0` and freed, and its use
-  count lowered; when a pending entry reaches 0 it is removed and the path objects with the
-  emitter's id and kind are freed¹.
+- `0x003A87B0(tag)` releases every emitter whose byte `+0x13A` equals the tag, and `0x003A9160` every emitter. Each
+  emitter is unlinked, its pool `+0x110`, when set, freed after `0x003A92D0(emitter)` has released the active elements
+  of the types it covers, and its use count lowered; when a pending entry reaches 0 it is removed and the path objects
+  with the emitter's id and kind are freed¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -690,11 +692,7 @@ the half-rate cadence¹. It then calls
 
 </details>
 
-An emitter whose step returns 0 is released at once; the walk goes on from the next node it read
-before the step¹. The emitter is unlinked from the block's list², its
-pool `+0x110`, when set, is handed to `0x003A92D0` and freed³, and its use count is
-lowered: the first entry with its id `+0x1C` and kind `+0x13B` loses one, and when that leaves 0 on a
-pending entry, the later entries move down one place and `0x003A8130(id, kind)` frees the path objects⁴. The emitter itself is then freed⁵.
+An emitter whose step returns 0 is released at once; the walk goes on from the next node it read before the step¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -702,10 +700,23 @@ pending entry, the later entries move down one place and `0x003A8130(id, kind)` 
 | | Code |
 |---|---|
 | ¹ | `0x003A83D6` |
-| ² | `0x003A83F4`-`0x003A8422` |
-| ³ | `0x003A8426`-`0x003A843F` |
-| ⁴ | `0x003A8444`-`0x003A84DC` |
-| ⁵ | `0x003A84E4` |
+
+</details>
+
+The emitter is unlinked from the block's list¹, its pool `+0x110`, when set, is freed after
+`0x003A92D0(emitter)` has released the active elements of the types it covers², and its use
+count is lowered: the first entry with its id `+0x1C` and kind `+0x13B` loses one, and when that leaves 0 on a
+pending entry, the later entries move down one place and `0x003A8130(id, kind)` frees the path objects³. The emitter itself is then freed⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003A83F4`-`0x003A8422` |
+| ² | `0x003A8426`-`0x003A843F` |
+| ³ | `0x003A8444`-`0x003A84DC` |
+| ⁴ | `0x003A84E4` |
 
 </details>
 
@@ -1261,7 +1272,7 @@ element is gone, not hidden.
 |---:|---|
 | 0 | never |
 | 1 | once, on any trigger, when unfired (last firing −1) and the whole age has reached the start frame; the whole age becomes the last firing (`0x003A8A4A`–`0x003A8A56`) |
-| 2 | on trigger 2 only, not on odd frames in the half-rate cadence (bit `0x1` of the whole age `+0x40`): first at the start frame, then whenever the time since the last firing reaches the integer track at the indexed emitter record's `+0x10`, sampled at the whole age (`0x004314E0`); each firing stores the whole age as the last firing (`0x003A89DF`–`0x003A8A46`) |
+| 2 | on trigger 2 only, not on odd frames in the half-rate cadence (bit `0x1` of the whole age `+0x40`): first at the start frame, then whenever the time since the last firing reaches the integer track at the indexed emitter record's `+0x10`, sampled at the whole age (`0x004314E0`); that time is the age `+0x3C` less the last firing (`0x003A8A19`-`0x003A8A1C`), but once a tag-1 slot has fired earlier in the same call the fraction of the age takes the place of the age (`0x003A8A5E`-`0x003A8A68`); each firing stores the whole age as the last firing (`0x003A89DF`)–`0x003A8A46`) |
 | 3 | on trigger 3 only, the element's ending; the last firing is left as it is |
 | other | on every call; the last firing is left as it is |
 
@@ -2242,11 +2253,11 @@ PS2 register state: `v0`¹ takes the bits of `s` sign-extended to 64 bits²,
 | `0x02F8F320` | `u32` | 0 (zero-filled tail) | set to 1 by the field step `0x00258D70` and the menu step `0x00258E40` before they update the effects | `0x00258D70`, 1 (`0x00258DC1`, `edi` = 1 from `0x00258D95`); `0x00258E40`, 1 (`0x00258E74`) | no instruction names it |
 
 The kind lists `0x020910F0[kind]` are eight-byte heads, cleared with the rest of `0x020910A0`-`0x0209270F` by `0x0024C970`
-(`0x0024C983`, and the 8-byte stores `0x0024C9F0`-`0x0024CA05`). The head of kind 3 is also read by name:
+(`0x0024C983`, and the 8-byte stores `0x0024C9F0`-`0x0024CA2F`). The head of kind 3 is also read by name:
 
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
-| `0x02091108` | `void*` | 0 (zero-filled tail) | the head of the kind-3 list, `0x020910F0[3]`; the frame's draw setup `0x0024D540` takes its first instance, makes that instance's context `+0x340` current at `0x02F97340` and the instance itself `0x02F97348` (`0x0024D573`-`0x0024D5A0`) | `0x0024C970` (`0x0024CA05`, `0x0024C983`); as the head of kind `kind`: `0x0024B270` (`0x0024B35A`), `0x0024C3C0` (`0x0024C3FB`), `0x0024C460` (`0x0024C531`), `0x0024DB80` (`0x0024DBF1`), `0x0024E7D0` (`0x0024E841`), `0x0024F4D0` (`0x0024F540`), each through `0x020910A0` + `0x50`; the unlinks `0x0024EE10` (`0x0024EE32`) and `0x0024EE60` (`0x0024EEA5`, through the head's address `0x0024EE72`) | `0x0024D540` (`0x0024D573`); as the head of kind `kind`: `0x0024B270` (`0x0024B324`), `0x0024C3C0` (`0x0024C3CD`), `0x0024C460` (`0x0024C47A`), `0x0024DB80` (`0x0024DBAA`), `0x0024E7D0` (`0x0024E7FA`), `0x0024F4D0` (`0x0024F4FA`), through `0x020910A0` + `0x50`; `0x0024B9B0` (`0x0024BA12`), `0x0024D050` (`0x0024D070`, walking every head from `0x0024D05F`), `0x0024D370` (`0x0024D38B`), `0x0024E210` (`0x0024E225`), `0x0024E2F0` (`0x0024E313`), `0x0024E6D0` (`0x0024E6F6`), `0x0024EE60` (`0x0024EE76`), `0x0024F680` (`0x0024F696`), `0x0024F8D0` (`0x0024F8E1`), `0x0024F920` (`0x0024F938`), `0x0024FDA0` (`0x0024FDBF`) |
+| `0x02091108` | `void*` | 0 (zero-filled tail) | the head of the kind-3 list, `0x020910F0[3]`; the frame's draw setup `0x0024D540` walks it in draw 0 and makes each instance's context `+0x340` current at `0x02F97340` and the instance itself at `0x02F97348` in turn (`0x0024D573`-`0x0024D690`) | `0x0024C970` (`0x0024CA05`, `0x0024C983`); as the head of kind `kind`: `0x0024B270` (`0x0024B35A`), `0x0024C3C0` (`0x0024C3FB`), `0x0024C460` (`0x0024C531`), `0x0024DB80` (`0x0024DBF1`), `0x0024E7D0` (`0x0024E841`), `0x0024F4D0` (`0x0024F540`), each through `0x020910A0` + `0x50`; the unlinks `0x0024EE10` (`0x0024EE32`) and `0x0024EE60` (`0x0024EEA5`, through the head's address `0x0024EE72`) | `0x0024D540` (`0x0024D573`); as the head of kind `kind`: `0x0024B270` (`0x0024B324`), `0x0024C3C0` (`0x0024C3CD`), `0x0024C460` (`0x0024C47A`), `0x0024DB80` (`0x0024DBAA`), `0x0024E7D0` (`0x0024E7FA`), `0x0024F4D0` (`0x0024F4FA`), through `0x020910A0` + `0x50`; `0x0024B9B0` (`0x0024BA12`), `0x0024D050` (`0x0024D070`, walking every head from `0x0024D05F`), `0x0024D370` (`0x0024D38B`), `0x0024E210` (`0x0024E225`), `0x0024E2F0` (`0x0024E313`), `0x0024E6D0` (`0x0024E6F6`), `0x0024EE60` (`0x0024EE76`), `0x0024F680` (`0x0024F696`), `0x0024F8D0` (`0x0024F8E1`), `0x0024F920` (`0x0024F938`), `0x0024FDA0` (`0x0024FDBF`) |
 | `0x020910B0` | `void*` | 0 (zero-filled tail) | `0x020910A0[2]`, the head of the kind-2 context list (a context's kind is its byte `+0`) | `0x0024C970`, 0 (`0x0024C983`, the `0x1670`-byte clear; `0x0024C9B8`); `0x0024B3A0` (`0x0024B457`); `0x0024F410` (`0x0024F438`); `0x0024C550`, 0 (`0x0024C5C1`) | `0x0024B3A0` (`0x0024B438`); `0x0024F610` (`0x0024F61F`); `0x0024C550` (`0x0024C5A0`); `0x0024C640` (`0x0024C658`, which walks kinds 1 to 7 and 9) |
 | `0x020910B8` | `void*` | 0 (zero-filled tail) | `0x020910A0[3]`, the head of the kind-3 context list (a context's kind is its byte `+0`) | `0x0024C970`, 0 (`0x0024C983`, the `0x1670`-byte clear; `0x0024C9BF`); `0x0024B3A0` (`0x0024B457`); `0x0024F410` (`0x0024F438`); `0x0024C550`, 0 (`0x0024C5C1`) | `0x0024B3A0` (`0x0024B438`); `0x0024F610` (`0x0024F61F`); `0x0024C550` (`0x0024C5A0`); `0x0024C640` (`0x0024C658`, which walks kinds 1 to 7 and 9) |
 | `0x020910C0` | `void*` | 0 (zero-filled tail) | `0x020910A0[4]`, the head of the kind-4 context list (a context's kind is its byte `+0`) | `0x0024C970`, 0 (`0x0024C983`, the `0x1670`-byte clear; `0x0024C9C6`); `0x0024B3A0` (`0x0024B457`); `0x0024F410` (`0x0024F438`); `0x0024C550`, 0 (`0x0024C5C1`) | `0x0024B3A0` (`0x0024B438`); `0x0024F610` (`0x0024F61F`); `0x0024C550` (`0x0024C5A0`); `0x0024C640` (`0x0024C658`, which walks kinds 1 to 7 and 9) |

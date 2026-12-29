@@ -131,11 +131,11 @@ subtracting 1².
 
 </details>
 
-A row starts with two zero bytes. `0x002B58B0(row, k)` skips them and then `k` strings and returns the
-string it reaches; a row without the two zero bytes is returned as it is. Of its 59 callers, 14
-are interface code reading a row's strings: the gambit screen¹, the licence screens², the battle menu's title `0x0027D480`
-and the party list `0x002986E0` among them ([gambit screen](../Menus-And-HUD/gambit-screen.md),
-[battle menu](../Menus-And-HUD/battle-menu.md), [party list](../Menus-And-HUD/party-list.md)).
+A row starts with two zero bytes. `0x002B58B0(row, k)` skips them and then `k` strings and returns the string it
+reaches; a row without the two zero bytes is returned as it is. Its 59 callers include much of the interface code that
+shows a name: the gambit screen¹, the licence screens²,
+the battle menu's title `0x0027D480` and the party list `0x002986E0` among them ([gambit
+screen](../Menus-And-HUD/gambit-screen.md), [battle menu](../Menus-And-HUD/battle-menu.md), [party list](../Menus-And-HUD/party-list.md)).
 
 <details>
 <summary>Where in the code</summary>

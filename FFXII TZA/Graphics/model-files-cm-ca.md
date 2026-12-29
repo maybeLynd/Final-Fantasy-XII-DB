@@ -384,7 +384,7 @@ default otherwise. No property slot reads past its section in shipped data.
 site does to it. The same property read through `0x004FE270` is not scaled: `0x09001D1E` is scaled at
 `0x002E2EC9` and not at `0x0046C7EE`.
 
-`0x003204E0(unit, index, out)` reads a property chosen by index, 0 to `0x21`. The id comes from the table at
+`0x003204E0(actor, index, out)` reads a property chosen by index, 0 to `0x21`. The id comes from the table at
 `0x01EED320` and the handling from the byte table at `0x003205F0`: a float through `0x002ECE50`, the same float
 multiplied or divided by the third output of `0x00265240`, or an integer through `0x002ECE80`. Index `0x1C` holds
 `0x40000000`, the one id `0x004FE2F0` answers with payload byte `+0x01`¹. `0x003045CA` calls

@@ -69,7 +69,7 @@ enough to exist: with only guests in the four, `0x00237260` and `0x00237140` ans
 |---|---|
 | ¹ | `0x0031B810` |
 | ² | `0x00320AB0` |
-| ³ | `0x002371D3`, `0x00237283` |
+| ³ | `0x00237283`, `0x00237163` |
 
 </details>
 
@@ -180,11 +180,8 @@ and none follows by this route.
 
 </details>
 
-`0x0035C7B0(0x0B)` has one other caller, for a wipe that lands outside the field frame: `0x0027EFA0`, run from the
-main loop through `0x00254E50`¹. It posts Game Over when `0x002805D0` allows it: Game Over is
-armed (`0x022C83E8` bit `0x2`, `0x0035C740`), the screen object's `+0xD4` is 0, and the mode `0x02092730` is 6, 10,
-`0x0F`, `0x11`, `0x12` or `0x13`, or 2 with its `+0xC4` state outside `0x40` to `0x42`².
-For mode 2 that state is the screen parameter: 0 for Triangle, `0x21` for Select or L3.
+`0x0035C7B0(0x0B)` has one other caller, for a wipe that lands outside the field frame: `0x0027EFA0`, run from the main
+loop through `0x00254E50`¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -192,7 +189,23 @@ For mode 2 that state is the screen parameter: 0 for Triangle, `0x21` for Select
 | | Code |
 |---|---|
 | ¹ | `0x0022AC73`, `0x00254E61` |
-| ² | `0x00280630`-`0x0028063C` |
+
+</details>
+
+It posts Game Over when `0x002805D0` allows it: Game Over is armed (`0x022C83E8` bit `0x2`, `0x0035C740`), the area
+controller `[0x0209AC30] + 0xC0` is set¹, the mode-screen task `[0x0209AC30] + 0xB8` is set and its
+`+0xD4` is 0², and the mode `0x02092730` is 6, 10, `0x0F`, `0x11`, `0x12` or `0x13`, or 2 with
+its `+0xC4` state outside `0x40` to `0x42`³. For mode 2 that state is the screen parameter: 0
+for Triangle, `0x21` for Select or L3.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002805E4`-`0x002805F3` |
+| ² | `0x002805F5`-`0x00280601` |
+| ³ | `0x00280630`-`0x0028063C` |
 
 </details>
 

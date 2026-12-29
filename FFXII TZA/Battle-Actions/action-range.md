@@ -194,6 +194,19 @@ and multiplies it by the float at `+0x26C` of that character's `0x740`-byte reco
 
 </details>
 
+The float applies to the ids of a fixed list¹ and, in the opposite sense, to `0x09001E1F`². `0x003E6150` returns any other id as read³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003E61AF`-`0x003E62E1` |
+| ² | `0x003E62F4` |
+| ³ | `0x003E62FC` |
+
+</details>
+
 ### The gap to the near value
 
 `0x00320E10(unit, target)` answers how far the unit stands beyond its near value for the current action. Its one direct

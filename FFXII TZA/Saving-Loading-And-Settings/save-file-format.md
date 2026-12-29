@@ -624,10 +624,11 @@ file of the kind.
 - [`save-image-accesses.tsv`](save-image-accesses.tsv): every access through a register holding the address
   of one of the four image buffers¹ or loaded from `[0x02092758]`, one
   row per instruction (689 rows).
-- [`save-header-accesses.tsv`](save-header-accesses.tsv): every access to the header fields at the start of
-  the image (`+0x0` to `+0xB0`), one row per instruction, by 25 functions (199 rows). Its columns are those of the
-  access tables on [Save data fields](save-data-fields.md#related), with `disp` measured from the start of the image;
-  17 of its sites are also rows of `save-image-accesses.tsv`, with the same offset, kind and instruction.
+- [`save-header-accesses.tsv`](save-header-accesses.tsv): every access to the header fields at the start of the image
+  (`+0x0` to `+0x90`), one row per instruction, by 25 functions (181 rows), with a copy loop given at its first pass.
+- Its columns are those of the access tables on [Save data fields](save-data-fields.md#related), with `disp` measured
+  from the start of the image; 152 of its sites are also rows of `save-image-accesses.tsv`, with the same offset, kind
+  and instruction.
 
 <details>
 <summary>Where in the code</summary>

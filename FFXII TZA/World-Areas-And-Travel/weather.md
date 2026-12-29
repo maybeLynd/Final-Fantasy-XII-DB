@@ -176,8 +176,8 @@ roll is 0, 1 or 2 depending on the branch, and a reimplementation must draw the 
 | 8 | The tail jump `0x002E3D40(0, 0, 0, 0)` refreshes the map wind ([below](#the-map-wind)). | `0x0026DAAD` |
 
 Two slots can be in play inside one call. The gameplay wind class of step 6 is extracted with the requested slot
-`req + 1`¹, while the model selection of step 5 and the two table lookups use the committed
-slot re-read from the payload.
+`req + 1`¹, while the shadow parameter set of step 5 and the two table lookups use the
+committed slot re-read from the payload.
 
 <details>
 <summary>Where in the code</summary>

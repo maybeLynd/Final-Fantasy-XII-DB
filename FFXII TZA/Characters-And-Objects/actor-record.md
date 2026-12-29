@@ -296,11 +296,20 @@ address 1.
 non-zero byte `+0x11` from channel 1 and then from channel 0 (`0x003DB420(record, channel, 3)`, which
 walks only that channel and only when its bit in `+0x06` is set), then runs `0x00269640`.
 
-While
-`0x02099DE1` is set, `0x00269640` issues on channel 1 the `+0xC8` id (the payload row's word `+0x02`
-when `+0xC8` is `0xFFFF` and the row's count is positive) when `+0x1C` bit `0x1` is set, and on channel
-0 the `+0xDE` id (row word `+0x18` when the count exceeds 11) when `+0x1C` bit `0x800` is set, both
-through `0x003DBB60(record, channel, id, 0, 0)`. A record whose `+0x18` is 1 issues neither.
+While `0x02099DE1` is set, `0x00269640` issues on channel 1 the `+0xC8` id (the payload row's word `+0x02` when `+0xC8` is
+`0xFFFF` and the row's count is positive) when `+0x1C` bit `0x1` is set, and on channel 0 the `+0xDE` id (row word
+`+0x18` when the count exceeds 11) when `+0x1C` bit `0x800` is set, both through
+`0x003DBB60(record, channel, id, 0, 0)`. A negative id is not issued¹, and a record whose
+`+0x18` is 1 issues neither.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002696EB`, `0x0026974E` |
+
+</details>
 
 ### The handle
 

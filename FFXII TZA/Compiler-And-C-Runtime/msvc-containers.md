@@ -138,7 +138,7 @@ One row per routine, 22 rows.
 | `role` | what it does to the tree: `insert+rebalance` (2 rows), `erase node+rebalance` (3), `erase range` (5), `tidy`, the clear that empties the tree and resets the head (5), `destroy subtree` (3), `rotation` (3) and `payload destructor` (1) |
 | `callers` | how many other functions call or jump to it directly; a destroy-subtree routine's calls to itself are not counted |
 | `callees` | the functions it calls or jumps to directly, outside its own body, separated by commas; empty for the three rotations |
-| `write_profile` | its `mov` stores to the node fields: for each offset `+00`, `+08`, `+10` and `+18` (the colour byte) through a register other than `rsp`, `rbp` and `rip`, the offset and the number of such stores; empty for the three destroy-subtree routines, which store no field |
+| `write_profile` | its `mov` stores at the offsets `+00`, `+08`, `+10` and `+18` through a register other than `rsp`, `rbp` and `rip`: each offset and the number of such stores. Most go to node fields, where `+18` is the colour byte; the others go to the tree object, whose `+08` is the element count, to the iterator an insert or erase returns, and in `0x0071EE70` to its two strings. The cell is empty for the three destroy-subtree routines, which store no field |
 | `note` | for the routines read whole, what the reading added: the node size of each insert, the rotation pair an erase calls (`pair A`, `pair C`) and which rotation of the pair is the mirror; empty on 13 rows |
 
 ### Three instantiations
@@ -153,30 +153,31 @@ One row per routine, 22 rows.
   calls `_invalid_parameter_noinfo_noreturn`² when the allocation fails³. It stores the
   tree's head pointer `[tree]` in the node's three links `+0x00`, `+0x08` and `+0x10` and returns the node
  ⁴.
-- A is cleared by `0x006FF840`, which erases each map's whole range⁵ and frees its head. All three use the one insert `0x00712F60` and the one node erase
+- The maps of A are emptied by `CPostEffect::Initialize` (`0x006FFAE7`-`0x006FFB06`, through `0x00714C60`, `0x00714BE0` and
+  `0x00714B60`) and by `0x00705520`⁵. `0x006FF840` erases each map's whole range⁶ and frees its head. All three maps use the one insert `0x00712F60` and the one node erase
   `0x00714DC0`.
-- `0x006FF840` first calls `CPostEffect::Uninitialize` `0x00705520` with 0⁶. It then erases
-  and frees `+0xC8`⁷, `+0xB8`⁸ and `+0xA8`
- ⁹, whose head it frees by a tail jump to `0x00210EB0`¹⁰.
+- `0x006FF840` first calls `CPostEffect::Uninitialize` `0x00705520` with 0⁷. It then erases
+  and frees `+0xC8`⁸, `+0xB8`⁹ and `+0xA8`
+ ¹⁰, whose head it frees by a tail jump to `0x00210EB0`¹¹.
 - `0x006FF5D0` zeroes each map's head pointer and count, then stores the head that `0x00714800`,
-  `0x007147A0` or `0x00714740` returns¹¹.
+  `0x007147A0` or `0x00714740` returns¹².
 - B is the parsed licence of the post-effect library. `0x006DFF40` calls the checker `0x0071CD10`, which
   calls `0x0071D170`. That routine parses the text into the map (`0x0071CE10`, inserting through
-  `0x0071EA80` and `0x0071E500`) and looks fields up by name: `FeatureId`¹², `BeginYear`
- ¹³ and the other date fields, `MacAddress`¹⁴ and `License`.
+  `0x0071EA80` and `0x0071E500`) and looks fields up by name: `FeatureId`¹³, `BeginYear`
+ ¹⁴ and the other date fields, `MacAddress`¹⁵ and `License`.
 - `0x0071EE70` destroys a B element: two strings, the mapped one at `+0x20` of the pair first, then the
   key at `+0x00`.
 - C is built by the dynamic initialiser `0x00169270` (head from `0x00799B20`, `0x28` bytes) and its
-  destructor `0x008B7940` is registered with `atexit`¹⁵. Only those two routines refer to
+  destructor `0x008B7940` is registered with `atexit`¹⁶. Only those two routines refer to
   `0x02EA5550` and `0x02EA5558`.
-- `0x00169270` calls the return-this stub `0x0016D680` with `0x02EA5550`¹⁶, zeroes `0x02EA5550`
-  and `0x02EA5558`¹⁷, stores the head from `0x00799B20` at `0x02EA5550`
- ¹⁸ and registers `0x008B7940` by a tail jump to `0x00808B90`¹⁹. `0x00799B20` calls
+- `0x00169270` calls the return-this stub `0x0016D680` with `0x02EA5550`¹⁷, zeroes `0x02EA5550`
+  and `0x02EA5558`¹⁸, stores the head from `0x00799B20` at `0x02EA5550`
+ ¹⁹ and registers `0x008B7940` by a tail jump to `0x00808B90`²⁰. `0x00799B20` calls
   `_invalid_parameter_noinfo_noreturn` (slot `0x008C2DA8`) when the allocation returns null
- ²⁰.
-- `0x008B7940` erases the whole range with `0x0079B930`²¹, calls the empty stub `0x0016D6A0`
-  with `0x02EA5550` and the addresses of the head's three links²² and frees the
-  head by a tail jump to `0x00210EB0`²³.
+ ²¹.
+- `0x008B7940` erases the whole range with `0x0079B930`²², calls the empty stub `0x0016D6A0`
+  with `0x02EA5550` and the addresses of the head's three links²³ and frees the
+  head by a tail jump to `0x00210EB0`²⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -187,25 +188,26 @@ One row per routine, 22 rows.
 | ² | `0x008C2DA8` |
 | ³ | `0x0071F1A9` |
 | ⁴ | `0x0071F1B0`-`0x0071F1D4` |
-| ⁵ | `0x00714CE0`, `0x00715110`, `0x007151F0` |
-| ⁶ | `0x006FF859` |
-| ⁷ | `0x006FF878`, `0x006FF885` |
-| ⁸ | `0x006FF8A4`, `0x006FF8B1` |
-| ⁹ | `0x006FF8D0` |
-| ¹⁰ | `0x006FF8E7` |
-| ¹¹ | `0x006FF639`-`0x006FF648`, `0x006FF657`-`0x006FF666`, `0x006FF675`-`0x006FF684` |
-| ¹² | `0x00D9B190` |
-| ¹³ | `0x00D9B19C` |
-| ¹⁴ | `0x00D9B1E4` |
-| ¹⁵ | `0x00808B90` |
-| ¹⁶ | `0x0016927B` |
-| ¹⁷ | `0x00169289`, `0x00169290` |
-| ¹⁸ | `0x001692A3` |
-| ¹⁹ | `0x001692AE` |
-| ²⁰ | `0x00799B46` |
-| ²¹ | `0x008B795F` |
-| ²² | `0x008B7975`-`0x008B7995` |
-| ²³ | `0x008B79A2` |
+| ⁵ | `0x00705873`-`0x00705A64` |
+| ⁶ | `0x00714CE0`, `0x00715110`, `0x007151F0` |
+| ⁷ | `0x006FF859` |
+| ⁸ | `0x006FF878`, `0x006FF885` |
+| ⁹ | `0x006FF8A4`, `0x006FF8B1` |
+| ¹⁰ | `0x006FF8D0` |
+| ¹¹ | `0x006FF8E7` |
+| ¹² | `0x006FF639`-`0x006FF648`, `0x006FF657`-`0x006FF666`, `0x006FF675`-`0x006FF684` |
+| ¹³ | `0x00D9B190` |
+| ¹⁴ | `0x00D9B19C` |
+| ¹⁵ | `0x00D9B1E4` |
+| ¹⁶ | `0x00808B90` |
+| ¹⁷ | `0x0016927B` |
+| ¹⁸ | `0x00169289`, `0x00169290` |
+| ¹⁹ | `0x001692A3` |
+| ²⁰ | `0x001692AE` |
+| ²¹ | `0x00799B46` |
+| ²² | `0x008B795F` |
+| ²³ | `0x008B7975`-`0x008B7995` |
+| ²⁴ | `0x008B79A2` |
 
 </details>
 

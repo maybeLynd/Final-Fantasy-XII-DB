@@ -148,10 +148,10 @@ the init registers.
 |---|---|---|
 | `PSerialization` | `PStream`, `PStreamReaderFile`, `PStreamWriterFile`, the `PBinary` cluster header types | 1 type and 4 helper calls (`0x005983E0`, `0x00598C50`, `0x00639450`, `0x00598DF0`), three of which register one more type each (`0x02CA9FA0`, `0x02CA9DA0`, `0x02CA9EA0` at `0x005983FB`, `0x00598C6B`, `0x00598E0B`); it then sets `0x02CA9D90` to 1 (`0x0059D57D`) and returns 0; shutdown frees the list at `0x02CA9D88` |
 | `PScene` | `PNode` | one call, `0x006B41A0` |
-| `PAnimation` | animation sets, clips, channels, channel target binds, blender and time controllers, animation events | 4 types and 47 helper calls |
+| `PAnimation` | animation sets, clips, channels, channel target binds, blender and time controllers, animation events | 4 types, 47 helper calls and 3 calls of the finaliser `0x00639450` |
 | `PRendering` | shaders and shader passes, D3D11 textures (2D, 3D, cube), render targets, constant and structured buffers, materials, lights, shadow casters, mesh instances, context switches, the renderer | 22 types, then the render set-up (`0x0062D0D0`, `0x005FD2A0`) |
 | `PPostProcessing` | atmospherics, cel shading, deferred lighting, depth of field, FXAA, glow, low-resolution particles, MLAA, motion blur, SSAO, screen-space reflection, each with a D3D11 class | 26 types |
-| `PGeometry` | meshes and mesh segments, vertex streams, index and data blocks, skin bone remaps, skeleton joint bounds, material sets | 4 types and 40 helper calls |
+| `PGeometry` | meshes and mesh segments, vertex streams, index and data blocks, skin bone remaps, skeleton joint bounds, material sets | 4 types, 40 helper calls and 3 calls of the finaliser `0x00639450` |
 | `PScripting` | `PScript`, `PScheduler`, the asynchronous process batches | calls five member registrars (`0x006822E0`, `0x00681F30`, `0x006827C0`, `0x00681C50`, `0x00681D80`; `0x00685AC4`-`0x00685AD8`), then registers four script library openers by name through `0x006844C0`: `math`, `bit32`, `string`, `coroutine` (`0x00685ADD`-`0x00685B24`); returns 0 (`0x00685B29`) |
 | `PPhysics` | box, capsule, cylinder, mesh, plane and sphere shapes, each with a Bullet class; a character camera | 21 types |
 | `PDynamicGeometry` | modifier networks, morph weights, render streams | 1 type and 30 helper calls |
@@ -269,9 +269,10 @@ vtable it installs. Its `route` column says which of the two ties the function t
 - `neither`: the function sits in no vtable and installs no `Phyre::` class's vtable, and both class columns are
   empty.
 
-[phyre-modules-phyre-module-utility-registrars.tsv](phyre-modules-phyre-module-utility-registrars.tsv)
-lists the thirteen registrars whose bodies are the same 86 bytes ending in a jump to `0x00808B90`; the other two,
-`PScripting`'s `0x00166210` and `PText`'s `0x00167B90`, have bodies of their own.
+[phyre-modules-phyre-module-utility-registrars.tsv](phyre-modules-phyre-module-utility-registrars.tsv) lists the
+thirteen registrars whose bodies are the same 86 bytes ending in a jump to `0x00808B90`; of the other two,
+`PScripting`'s `0x00166210` has the same body and is not listed, and `PText`'s `0x00167B90` is a 32-byte body that calls
+the constructor `0x006CCC10`.
 
 ### Reflected members
 

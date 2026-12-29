@@ -357,20 +357,21 @@ that record².
 
 </details>
 
-`summongethertarget(d)` (`0x0370`, `0x00340DA0` → `0x003B8140`) pops a float. It first has `0x003B7D80`
-put back the body `+0x20` floats from the snapshot of every non-null slot of the requested count,
-onto that slot's capturer or the slot actor itself¹, skipping a slot whose
-snapshot record is null², then calls `0x00505240(count, 0x02EBCAC0, d)` over all the
-followers. `summongethertarget_one(d)`
-(`0x0572`, `0x003410A0` → `0x003B8170`) does the same with a count of 1, the first follower only.
+`summongethertarget(d)` (`0x0370`, `0x00340DA0` → `0x003B8140`) pops a float. It first has `0x003B7D80` put back, for
+class-3 actors only¹, the body `+0x20` floats from the snapshot of every non-null slot of the requested
+count, onto that slot's capturer or the slot actor itself², skipping a slot whose snapshot
+record is null³, then calls `0x00505240(count, 0x02EBCAC0, d)` over all the followers.
+`summongethertarget_one(d)` (`0x0572`, `0x003410A0` → `0x003B8170`) does the same with a count of 1, the first follower
+only.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00263F40`, `0x003B7DB1` |
-| ² | `0x003B7DC4` |
+| ¹ | `0x0026B720` |
+| ² | `0x00263F40`, `0x003B7DB1` |
+| ³ | `0x003B7DC4` |
 
 </details>
 

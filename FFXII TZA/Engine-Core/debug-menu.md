@@ -903,9 +903,8 @@ both hand the text to the object³ and mark it visible⁴:
 
 - kind 0, from `0x00181F20` (the character-name printer `0x0053AB50`): taken only while the mode is
   non-zero and fewer than 32 fixed lines are queued (`+0x4610`);
-- in mode 2 kind 0 drops lines that start with `W`; in mode 3 it keeps only lines that start with
-  `C`, `M` or `N` (either case); a kind-0 line that starts with `H` or `M` gets 1 added to its y,
-  one with `G` gets 2;
+- in mode 2 kind 0 drops lines that start with `W` or `w`; in mode 3 it keeps only lines that start with `C`, `M` or
+  `N` (either case); a kind-0 line that starts with `H` or `M` gets 1 added to its y, one with `G` gets 2;
 - kind 1, from `0x00181E70`: taken only while `+0x463C` is set, appended to the vector at `+0x4618`
   (count `+0x4638`). The vector grows through `0x001C2D50` and `0x001C2790`, which copy records with
   `0x001C1B00`, `0x001C1C80`, `0x001C2230`, `0x001C1E70` and `0x0067ACF0`.

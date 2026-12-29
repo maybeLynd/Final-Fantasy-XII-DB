@@ -1039,9 +1039,9 @@ for `se000` and 92 for `se007`, and each names a playable sound that has a slot.
 </details>
 
 The 228 native rows are the call and jump sites of `0x003A1180`, `0x003A11F0`, `0x003A1100`, `0x003A1070`, `0x00249C60` and
-`0x00249CA0`. Of those, 152 load a constant into `ecx` on the one path to the call; all are `se000` and each names a
-playable sound that has a slot. The other 76 compute the number, or reach the call by another path, and have `-` in
-`sound`. Two of the 76 are jumps in code with no unwind record, `0x002D2D5F` and `0x002D2D9C`.
+`0x00249CA0`. Of those, 167 load a constant into `ecx` on the one path to the call; all are `se000` and each names a
+playable sound that has a slot. The other 61 compute the number, or reach the call by another path, and have `-` in
+`sound`. One of the 61 is a jump in code with no unwind record, `0x002D2D9C`.
 
 A six-digit bank has no index and no sound number to choose: `bank_named_by` gives what opens it, one `SeSep` record
 or more, and `bank_used` the state from the bank tables.

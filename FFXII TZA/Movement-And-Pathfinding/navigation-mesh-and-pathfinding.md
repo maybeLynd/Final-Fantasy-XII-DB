@@ -978,7 +978,7 @@ obstacle grid's records, occupancy bytes, mask scratch, count and actor list.
 - [Battle unit fields](../Characters-And-Objects/battle-unit-fields.md): the unit's class byte and blocks.
 - [Movement bodies and separation](movement-bodies-and-separation.md): the collision radii.
 - [`navigation-mesh-run-state-block-accesses.tsv`](navigation-mesh-run-state-block-accesses.tsv): every access to the
-  navigation dataset's header through its pointer `[0x02AEDFB0]` (96 rows).
+  navigation dataset's header through its pointer `[0x02AEDFB0]` (97 rows).
 - [`navigation-mesh-vertex-accesses.tsv`](navigation-mesh-vertex-accesses.tsv): every access to its
   vertices (from `+0x0C`) (40 rows).
 - [`navigation-mesh-triangle-accesses.tsv`](navigation-mesh-triangle-accesses.tsv): every access to its
@@ -988,7 +988,7 @@ obstacle grid's records, occupancy bytes, mask scratch, count and actor list.
 - [`navigation-mesh-region-record-accesses.tsv`](navigation-mesh-region-record-accesses.tsv): every access
   to its regions (from `+0x18`) (3 rows).
 - [`navigation-mesh-broad-phase-header-accesses.tsv`](navigation-mesh-broad-phase-header-accesses.tsv): every
-  access to its grid (from `+0x20`) (22 rows).
+  access to its grid (from `+0x20`) (23 rows).
 - [`navigation-mesh-slot-pointer-array-accesses.tsv`](navigation-mesh-slot-pointer-array-accesses.tsv): every
   access to the obstacle grid's 128-slot actor list `0x02AEE0C0` (6 rows).
 

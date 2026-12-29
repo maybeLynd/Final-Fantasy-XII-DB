@@ -768,7 +768,7 @@ The slot's other fields, from the take `0x003B56D0`, the builder `0x003B62D0`, t
 | `+0x14` | `f32` | fade | the shadow's fade level, 0 to 1: 1.0 at take (`0x003B572E`); `0x00426340` sets it through `0x003B6B80` (`0x003B6B96`) to record `+0x27C` or the camera-distance fade `0x003B5980`; the builder interpolates the shadow record's level ranges and size with it (`0x003B63A2`-`0x003B6404`) |
 | `+0x18` | `f32` | offsetBias | an offset added to the anchor offset's first axis before the facing rotation (`0x003B6789`-`0x003B678C`, `0x003B67C2`); 0 from the take's qword store at `+0x14` (`0x003B572E`) |
 | `+0x20` | `u32` | colourR | first component of the shadow colour: `0x003B6B30` copies it from its argument (`0x003B6B48`-`0x003B6B4A`); the builder copies it to out `+0x60` (`0x003B64C0`-`0x003B64C3`); 0 at take (`0x003B575F`) |
-| `+0x24` | `u32` | colourG | second component of the shadow colour (`0x003B6B51`; to out `+0x64` at `0x003B64C6`); 0 at take (`0x003B575F`) |
+| `+0x24` | `u32` | colourG | second component of the shadow colour (`0x003B6B51`; to out `+0x64` at `0x003B64C6`); 0 at take (`0x003B5765`) |
 | `+0x28` | `u32` | colourB | third component of the shadow colour (`0x003B6B58`; to out `+0x68` at `0x003B64CC`); 0 at take (`0x003B5765`) |
 | `+0x2C` | `f32` | strengthScale | a factor of the strength term out `+0x28` (`0x003B650C`); `0x003B6BB0` sets it (`0x003B6BC6`), called by `0x0042D050`; 1.0 at take (`0x003B5769`) |
 | `+0x38` | `u16` | anchorBone | the anchor bone in use, `+0x3C` or `+0x3E`: `0x003B5CE0` picks it (`0x003B5D22`-`0x003B5D32`) and the take starts it at `+0x3C` (`0x003B583D`-`0x003B5841`); while the cross-fade runs the builder blends from the previous anchor's bone to this one (`0x003B65FB`-`0x003B6662`) |

@@ -2,7 +2,7 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| Phyre entities and components: PEntity, its component list, the world-matrix registry and the hooks that run on loaded components | system | PhyreEngine | Engine framework | PhyreEngine's gameplay layer in the executable: the 0x38-byte PEntity with its singly linked list of PComponent objects and its world matrix, the ordered tree at 0x01F2EB40 that maps a world matrix back to its entity, the script methods PEntity publishes (addComponent, removeComponent, getComponent, setWorldMatrix, FindEntityForWorldMatrix, FindEntityForObj), and the hooks that fix up entities and components when a cluster is loaded. | 0x006AB7E0, 0x006AC300, 0x006ACA70, 0x006ACAC0, 0x006ABEC0, 0x006ABF40, 0x006AB600, 0x006ABFA0, 0x006AB410, 0x006AADD0, 0x006AFF00, 0x006AF4F0, 0x0069ECE0, 0x01F2EB40, 0x01F2EB78, 0x02E4EAF0, 0x02E4E720, 0x0067F6F0 |
+| Phyre entities and components: PEntity, its component list, the world-matrix registry and the hooks that run on loaded components | system | PhyreEngine | Engine framework | PhyreEngine's gameplay layer in the executable: the 0x38-byte PEntity with its singly linked list of PComponent objects and its world matrix, the ordered tree at 0x01F2EB40 that maps a world matrix back to its entity, the script methods PEntity publishes (addComponent, removeComponent, getComponent, setWorldMatrix, FindEntityForWorldMatrix, FindEntityForObject), and the hooks that fix up entities and components when a cluster is loaded. | 0x006AB7E0, 0x006AC300, 0x006ACA70, 0x006ACAC0, 0x006ABEC0, 0x006ABF40, 0x006AB600, 0x006ABFA0, 0x006AB410, 0x006AADD0, 0x006AFF00, 0x006AF4F0, 0x0069ECE0, 0x01F2EB40, 0x01F2EB78, 0x02E4EAF0, 0x02E4E720, 0x0067F6F0 |
 
 ## What the player sees
 
@@ -36,7 +36,7 @@ function sits `0x30` bytes in, and the member `m_firstComponent`:
 | `addComponent` | `0x006AC300` | adds a component at the front of the list |
 | `removeComponent` | `0x006ACA70` | unlinks a component |
 | `FindEntityForWorldMatrix` | `0x006ABF40` | looks a matrix up in the registry |
-| `FindEntityForObj` | `0x006ABEC0` | finds the matrix of any object, then its entity |
+| `FindEntityForObject` | `0x006ABEC0` | finds the matrix of any object, then its entity |
 
 ### Adding and removing components
 
@@ -178,9 +178,10 @@ and the count at `+0x70`; a count of zero skips the walk¹:
   untouched¹. Every other node is set up as in `0x006ACAC0` before the search (`0x006AC006`
   to `0x006AC037`), the skipped duplicate's included², and the function returns 0
  ³.
-- Components: `0x006AADD0` sets each component's class pointer `+0x10` to the list's descriptor. It is
-  slot `+0x70` itself for `PTriggerReceiverComponent` (through `0x006ADD70`) and is called first by
-  the `PAnimatableComponent` hook `0x005B80E0` (through `0x005A2610`) and by `0x006AFF00`.
+- Components: `0x006AADD0` sets each component's class pointer `+0x10` to the list's descriptor. It is slot `+0x70`
+  itself for `PInstancesComponent`, `PQuarryComponent`, `PScriptableComponent` and `PTriggerReceiverComponent`
+  (through `0x006ADD70`) and is called first by the `PAnimatableComponent` hook `0x005B80E0` (through `0x005A2610`) and by
+  `0x006AFF00`.
 - `0x006AADD0` returns 0⁴, so the exits of `0x005B80E0` and `0x006AFF00` on a nonzero result
  ⁵ are not taken. A null first object with a nonzero count faults at its
   first store (`0x006AADF0`, address `0x10`).

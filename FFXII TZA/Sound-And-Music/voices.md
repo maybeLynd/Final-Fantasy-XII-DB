@@ -33,15 +33,15 @@ Slot `k` always holds sub-file `k` of the calling event's pack:
 ### The packs
 
 `0x003E9F80` loads a slot only for event managers 1-3: `0x0032F360` refuses managers 4 and up, and manager 0 answers -1
-because `0x0032FCA0` loads it as kind 5 and blanks its directory¹, so field maps load no voice
-pack. The event's pack directories, `0x208` bytes each, are read by `0x0032FCA0`²:
+because `0x0032FCA0` loads it as kind 5 and blanks both its directories¹, so field maps load no voice pack. The event's pack directories, `0x208` bytes each, are read by
+`0x0032FCA0`²:
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0032FFAA`, `0x0032FFFC` |
+| ¹ | `0x0032FF3D`, `0x0032FF98`, `0x0032FFA8`, `0x00330004` |
 | ² | `0x0032FF3A`-`0x0032FFE2` |
 
 </details>
@@ -62,10 +62,11 @@ from the `in` folder, or the `ch` folder for the Korean and Chinese builds².
 
 </details>
 
-`0x003EA0D0(manager, slot, allocator)` first frees the slot with `0x003E98B0`¹. A slot that the free leaves
-in state 2, 4 or 5 loads nothing, and the call answers 0². Otherwise it frees
-it again and loads the `.vpc`, table 1, then the `.vpcjp`, table 0, through `0x003E9F80`³,
-and answers 1 when either load answered 1⁴.
+`0x003EA0D0(manager, slot, allocator)` first frees the slot with `0x003E98B0`¹. It then stores the language's
+table at the slot's `+0x30`². A slot that the free leaves in state 4 or 5 loads nothing, and
+the call answers 0³; the free turns state 2 into 4⁴. Otherwise it
+frees it again and loads the `.vpc`, table 1, then the `.vpcjp`, table 0, through `0x003E9F80`⁵,
+and answers 1 when either load answered 1⁶.
 
 <details>
 <summary>Where in the code</summary>
@@ -73,9 +74,11 @@ and answers 1 when either load answered 1⁴.
 | | Code |
 |---|---|
 | ¹ | `0x003EA0F0` |
-| ² | `0x003EA10B`, `0x003EA11B`, `0x003EA163` |
-| ³ | `0x003EA139`, `0x003EA14B` |
-| ⁴ | `0x003EA150`-`0x003EA15A` |
+| ² | `0x003EA106`-`0x003EA117` |
+| ³ | `0x003EA10B`, `0x003EA11B`, `0x003EA163` |
+| ⁴ | `0x003E9954` |
+| ⁵ | `0x003EA139`, `0x003EA14B` |
+| ⁶ | `0x003EA150`-`0x003EA15A` |
 
 </details>
 

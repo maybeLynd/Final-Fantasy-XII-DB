@@ -466,7 +466,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x002527B0`](../Menus-And-HUD/dialogs.md) (on dialogs) | is called by | [`0x00579420`](../Menus-And-HUD/status-and-equip-screen.md) (on status and equip screen) |
+| [`0x002527B0`](../Menus-And-HUD/dialogs.md) (on dialogs) | is called by | [`0x00579420`](../Menus-And-HUD/clan-primer.md) (on clan primer) |
 | [`0x00300E40`](equipping-an-item.md) Battle unit: teardown and despawn (on equipping an item) | calls | [`0x003125E0`](../Scripts-And-Script-Commands/party-during-scenes.md) Battle unit: compute presentation suppression mask (on party during scenes) |
 
 **Steam and achievements** (explained on [frame update order](../Engine-Core/frame-update-order.md))

@@ -29,7 +29,7 @@ address	name	evidence
 0x00810290		
 0x00810340	lua_pcallk	errfunc 0 test, index2addr for it, then the 16-bit L->nny test at +0x44 before the continuation; six-argument callers (L, nargs, nresults, errfunc, ctx, k) (code, not a string)
 0x00810450		
-0x00810470	lua_pushcclosure	named on 22 ../PhyreEngine/phyre-lua-bindings.md (called only by the library openers)
+0x00810470	lua_pushcclosure	named on 22 ../PhyreEngine/phyre-lua-bindings.md (called only inside the interpreter)
 0x00810540		
 0x00810580		
 0x008105A0		

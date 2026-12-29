@@ -83,12 +83,12 @@ rows named Reserve.
 
 | Offset | Type | Field | Read by | Meaning |
 |---|---|---|---|---|
-| `+0x00` | `u16` | stride | `0x003202F0`, `0x00325A20`, `0x00325AD0` | the row size, 1 |
-| `+0x02` | `u16` | count | no instruction | 23 |
-| `+0x04` | `u8[23]` | sets | `0x003202F0`, `0x00325A20`, `0x00325AD0` | the animation set of each motion class |
+| `+0x00` | `u16` | stride | `0x003202F0`, `0x003203B0`, `0x00325A20`, `0x00325AD0` | the row size, 1 |
+| `+0x02` | `u16` | count | `0x003203B0` (high byte only, as row -1) | 23 |
+| `+0x04` | `u8[23]` | sets | `0x003202F0`, `0x003203B0`, `0x00325A20`, `0x00325AD0` | the animation set of each motion class |
 
-The slot is loaded by `0x00320376` and `0x0032042D`¹, `0x00325A50`² and `0x00325AF5`³,
-and stored once by the loader⁴; none of them reads the count.
+The slot is loaded by `0x00320376`¹, `0x0032042D`², `0x00325A50`³ and `0x00325AF5`⁴, and stored once by the loader⁵. None of them tests a row against the count; row -1 of
+`0x003203B0` reads its high byte⁶.
 
 <details>
 <summary>Where in the code</summary>
@@ -96,9 +96,11 @@ and stored once by the loader⁴; none of them reads the count.
 | | Code |
 |---|---|
 | ¹ | `0x003202F0` |
-| ² | `0x00325A20` |
-| ³ | `0x00325AD0` |
-| ⁴ | `0x00236C74` |
+| ² | `0x003203B0` |
+| ³ | `0x00325A20` |
+| ⁴ | `0x00325AD0` |
+| ⁵ | `0x00236C74` |
+| ⁶ | `0x0032043C` |
 
 </details>
 

@@ -127,7 +127,7 @@ Each tick (message 2) moves the overlay through its states:
 
 | State | Waits for | Then |
 |---:|---|---|
-| `0` | `0x01FD4954`, which `0x00229AE0` sets for the movie player (`0x001B7690`, `0x001B7F30`, `0x001B82A0`, `0x001B8400`) and `0x002CEB40` | clears it, opens layer 3 with `0x00908B50`, sets `+0xC8` to 1, state 1 |
+| `0` | `0x01FD4954`, which `0x00229AE0` sets to 1 for the movie player (`0x001B7690`, `0x001B7F30`, `0x001B8400`) and `0x002CEB40`; the start of play `0x001B82A0` sets it to 0 (`0x001B82AF`) | clears it, opens layer 3 with `0x00908B50`, sets `+0xC8` to 1, state 1 |
 | `1` | layer 3's widget reports `+0xE8` (`0x002CCC70(3)`) | pauses, below; state 2 |
 | `2` | message 15, the close | state 3 |
 | `3` | nothing | resumes, below; closes layer 3 (`0x002CCBC0(3)`), state 4 |
