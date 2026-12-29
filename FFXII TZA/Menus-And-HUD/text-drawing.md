@@ -302,14 +302,14 @@ type 2, the result of slot 1 and the count³.
 </details>
 
 - `Shadow` sets blend `(6, 7, 6, 7)` with last argument 9¹.
-- `Final` would replace row 0 of the matrix with `(height x 16/9 / width, 0, 0, 0)`²,
+- `Final` replaces row 0 of the matrix with `(height x 16/9 / width, 0, 0, 0)`²,
   1.0 at 1920 x 1080. Its gate `0x00182F50` needs the first word of the display object `[0x01F82D18]` to be 1
  ³.
-  - The constructor writes 0 there⁴ and nothing else stores it: the 72 calls of the getter
-    `0x001DDAB0` and the 25 functions they hand the object to never write its `+0x00`, and only the creator stores
-    the pointer⁵. The row is therefore left at the identity.
-- `ShadowFinal`⁶ does not use the shared body: it draws layer 0 alone as a triangle strip, blend last argument 10
- ⁷.
+    - The constructor writes 0 there⁴ and the fit `0x001DDAC0` stores it for each size set: 0 for a size up
+      to 16:9⁵ and 1 for a wider one⁶. The row is therefore left at the identity
+      up to 16:9 and replaced on a wider screen.
+- `ShadowFinal`⁷ does not use the shared body: it draws layer 0 alone as a triangle strip, blend last argument 10
+ ⁸.
 
 <details>
 <summary>Where in the code</summary>
@@ -320,9 +320,10 @@ type 2, the result of slot 1 and the count³.
 | ² | `0x0021425C`-`0x0021427B`, `0x00183280` |
 | ³ | `0x001DD8C4` |
 | ⁴ | `0x001DC5D6` |
-| ⁵ | `0x001DDAA4` |
-| ⁶ | `0x002143E0` |
-| ⁷ | `0x0021446D`, `0x0021453C` |
+| ⁵ | `0x001DDB0D` |
+| ⁶ | `0x001DDB47`, `0x001DDB5C` |
+| ⁷ | `0x002143E0` |
+| ⁸ | `0x0021446D`, `0x0021453C` |
 
 </details>
 

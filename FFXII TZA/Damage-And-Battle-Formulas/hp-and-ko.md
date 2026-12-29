@@ -167,11 +167,10 @@ a floor above the cap stores the floor.
 
 </details>
 
-`0x0030F340` sets current HP to the same cap, up or down: it computes the cap¹, returns
-when HP already equals it², and writes the delta `cap - HP` through this function with flags
-`0x217`³. From 0 HP that write revives. For an Esper record (party type
-`0x1B`-`0x27`) at 0 HP or below it first calls `0x003243F0(unit)`⁴. Its callers are
-the level setter `0x0030C470`⁵ and the two party and guest loops `0x0030F3F0` and `0x0030F4D0`⁶.
+`0x0030F340` sets current HP to the same cap, up or down: it computes the cap¹, returns when HP
+already equals it², and writes the delta `cap - HP` through this function with flags `0x217`³. From 0 HP that write revives. For an Esper record (party type `0x1B`-`0x27`) at 0 HP or below
+it first calls `0x003243F0(unit)`, when `0x0031B860(record)` finds a unit⁴. Its callers are the
+level setter `0x0030C470`⁵ and the two party and guest loops `0x0030F3F0` and `0x0030F4D0`⁶.
 
 <details>
 <summary>Where in the code</summary>

@@ -28,7 +28,7 @@ opcode	handler	commands	operands_read	calls	action
 27	0x003B8A30	142	+4:u16 +4:u32 +8:u8 +9:u8 +A:u16 +C:u16	0x003B99D0	sound through 0x003A1070 with operand +4, played by 0x003B99D0; operand +8 is the position source (1, 2, 3)
 29	0x003B93B3	1110	+4:u32	0x00333520	with operand +4 below 2 acts as 0x00333430 does for 0x08; otherwise stores the current track's key at +0x37C, the frames at +0x358 and +0x35A, 1.0 at +0x35C, and sets bit 0x1000 of +0x368, clearing 0x2000
 2A	0x003B87B3	110	-	0x003A8660 0x003A7F60	frees every emitter (0x003A8660(-1)) and the path objects whose byte +0x100 is neither instance +0x388 nor the track's key (0x003A7F60)
-2B	0x003B94D4	19	+4:u32	0x003BA020	makes the instance's render target +0x380 when it has none (0x00182B40). With operand +4 of 0 or 2 and 0x020926D0 set it calls 0x0017F2A0(target, 0x020926D0) and 0x001E0580; otherwise it files a kind-3 request through 0x00375900 with the target at +0x38 and byte +0x1E = 1 (operand 0 or 2), 2 (operand 1) or 0 (any other)
+2B	0x003B94D4	19	+4:u32	0x003BA020	makes the instance's render target +0x380 when it has none (0x00182B40) and does nothing more when that gives 0 (0x003BA0CA). With operand +4 of 0 or 2 and 0x020926D0 set it calls 0x0017F2A0(target, 0x020926D0) and 0x001E0580; otherwise it files a kind-3 request through 0x00375900 with the target at +0x38 and byte +0x1E = 1 (operand 0 or 2), 2 (operand 1) or 0 (any other)
 2C	0x003B94EB	14	-	0x003B9FE0	hands the instance's render target +0x380 back (0x0024B240) and zeroes the field
 2D	0x003B9502	1692	-	-	sets bit 0x2 of word +0x36A of the effect program block 0x02F97348
 2F	0x003B92BD	157	+4:u32 +8:u32 +C:u32	0x003333B0	as 0x26, but each element first runs its eight firing slots (0x003A8DD0 with flag 1)

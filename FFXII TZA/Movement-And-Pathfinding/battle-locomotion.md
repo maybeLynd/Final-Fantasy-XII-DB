@@ -273,13 +273,8 @@ that slot holds.
 
 ### The default solver
 
-`0x0033BED0(ctx)`: when `0x00336040()` is 0 it calls `0x00469A50([ctx+0xF0], [ctx+0xF8])`, the unit and its target, and
+`0x0033BED0(ctx)`: when `0x00336040(ctx)` is 0 it calls `0x00469A50([ctx+0xF0], [ctx+0xF8])`, the unit and its target, and
 zeroes the speed `+0xB0`¹.
-Otherwise it sets the speed `+0xB0` from the step distance, clears `+0xCC` bit `0x80`, and runs in order
-the detour recovery `0x0033C870` and the stall recovery `0x0033C200`; when neither claims the step and
-the flag word's countdown bits (`0x7FE0`) are clear, it runs the spacing pass `0x00338140` for goal
-kind 1 or the heading constraint `0x0033A570` otherwise; with a countdown running it runs the
-steering dispatcher `0x00339F00` instead.
 
 <details>
 <summary>Where in the code</summary>
@@ -289,6 +284,11 @@ steering dispatcher `0x00339F00` instead.
 | ¹ | `0x0033BEE4`-`0x0033BF00` |
 
 </details>
+
+Otherwise it sets the speed `+0xB0` from the step distance, clears `+0xCC` bit `0x80`, and runs in order the detour
+recovery `0x0033C870` and the stall recovery `0x0033C200`; when neither claims the step and the flag word's countdown bits
+(`0x7FE0`) are clear, it runs the spacing pass `0x00338140` for goal kind 1 or the heading constraint `0x0033A570`
+otherwise; with a countdown running it runs the steering dispatcher `0x00339F00` instead.
 
 Those three paths end in `0x0033BFB0`; a step claimed by
 `0x0033C870` or `0x0033C200`, and the `0x00336040` = 0 path, return without it.
@@ -487,7 +487,7 @@ mode 6 gets no heading argument, and a mode outside 1-6 runs no body.
 | 2 | `0x0033D200` | the rate is `+0xE4` when the speed `+0xB0` is above 0 and above the threshold `+0x104`, else `+0xE8` (`0x0033D23A`-`0x0033D277`); when no countdown runs and `0x00334220` allows, a straight approach by the rate and returns 5: `+0xBC` takes one `0x00334120` step from the current heading `+0xE0` toward the target and `+0xB4` the target (`0x0033D27F`-`0x0033D2BA`); else the rate scales by `20 + 80 * a / 45deg` percent inside 45 degrees, with `a = \|wrap(+0xBC - target)\|` (`0x0033D2C7`-`0x0033D312`), snaps to the current heading within `5 * speedA` of the step point `+0x10` (flat distance, `0x0033D321`-`0x0033D340`, `0x0033D392`), and farther out steps the current heading toward the target by that rate, or takes the target within it, storing the result in `+0xBC` and `+0xB4` alike (`0x0033D342`-`0x0033D39E`); a snap leaves `+0xB4` at the target; arms a countdown of 10 when no countdown runs and returns 2 (`0x0033D3A6`-`0x0033D3BB`); the unit it fetches through `0x00236820` (slot byte `+0x177`, `0x0033D235`) is not used |
 | 3 | `0x0033CE60` | stop and turn: speed 0 (`0x0033CE7B`), both headings approach the target by the slow rate `+0xEC`: one `0x00334120` step from the current heading `+0xE0` goes to `+0xB4` and `+0xBC` (`0x0033CE8D`-`0x0033CEAA`); countdown 10 when no countdown runs (`0x0033CEB2`-`0x0033CEC5`), cleared on arrival, when the step result equals the target exactly, a countdown already running included (`0x0033CEC7`-`0x0033CED2`) |
 | 5 | `0x0033CDE0` | turn while moving at `+0xE4` or `+0xE8` without stopping: `+0xE4` when the speed `+0xB0` is above 0 and above the threshold `+0x104`, else `+0xE8` (`0x0033CDE6`-`0x0033CE2C`); `+0xB4` takes the target and `+0xBC` one `0x00334120` step from the current heading `+0xE0` toward it (`0x0033CE34`-`0x0033CE4E`); the speed, the mode and the countdown are left as they are |
-| 6 | `0x0033BAA0` | orbit: the orbit heading `0x00334AB0` is probed (`0x00335B60(ctx, heading, 0, 1.0, 0.8, 0)`); when the probe rejects and the pair clearance `0x0033D660` returns 0, the countdown is cleared and the speed zeroed; else `+0xB4` takes the orbit heading, the pitch 0, the speed `speedA`, `0x0033BC80` runs on the position plus the stack slot `rsp + 0x30`, which `0x0033BAA0` never writes (the 0.1-long forward vector it builds at `rsp + 0x40` is not used, `0x0033BB5E`-`0x0033BBC9`), and the limited heading `+0xBC` approaches the target bearing `+0xA8` by `1.5 * (speedA / circumference) * 2pi`, a rate of 0 when `speedA` exceeds the circumference (`0x0033BC0D`); the pair clearance is `0x0033D660(ctx, unit, target unit)` (`0x0033BB0E`-`0x0033BB1F`) |
+| 6 | `0x0033BAA0` | orbit: the orbit heading `0x00334AB0` is probed (`0x00335B60(ctx, heading, 0, 1.0, 0.8, 0)`); when the probe rejects and the pair clearance `0x0033D660` returns 0, the countdown is cleared and the speed zeroed; else `+0xB4` takes the orbit heading, the pitch 0, the speed `speedA`, `0x0033BC80` runs on the position plus the stack slot `rsp + 0x30`, which `0x0033BAA0` has not written before that sum (the 0.1-long forward vector it builds at `rsp + 0x40` is not used, `0x0033BB5E`-`0x0033BBC9`), and the limited heading `+0xBC` approaches the target bearing `+0xA8` by `1.5 * (speedA / circumference) * 2pi`, a rate of 0 when `speedA` exceeds the circumference (`0x0033BC0D`); the pair clearance is `0x0033D660(ctx, unit, target unit)` (`0x0033BB0E`-`0x0033BB1F`) |
 
 ### The heading search
 
@@ -989,12 +989,22 @@ target's target is this unit and its `+0x1A4` is below `+0x124`) and `0x003341A0
 
 Then:
 
-- bit `0x2`: `0x00337A50`, the heading constraint `0x0033A720`, and the countdown cleared on success;
-- bit `0x4`: the bearing from the step point back to the position (away from it) is probed with
-  `0x00335B60(ctx, bearing, 0, 0.1, 0.8, 0)`; when clear the speed is `speedA`, `+0xB4` that reverse
-  bearing and `+0xBC` the limiter's result for the forward bearing; else bit `0x4` is cleared;
+- bit `0x2`: `0x00337A50`, the heading constraint `0x0033A720`, and the countdown cleared when `0x00337A50` answered
+  non-zero¹;
+- bit `0x4`: the bearing from the target position `+0x40` back to the position (away from the target) is probed with
+  `0x00335B60(ctx, bearing, 0, 0.1, 0.8, 0)`; when clear the speed is `speedA`, `+0xB4` that reverse bearing and `+0xBC`
+  the limiter's result for the forward bearing; else bit `0x4` is cleared;
 - neither: the randomised manoeuvre `0x003343D0`, then `0x0033BAA0` when it starts;
 - with neither bit and no countdown: speed 0, the limiter, and `0x0033BC80`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0033831E`-`0x00338326` |
+
+</details>
 
 `0x0033D660(ctx, a, b)` is the pair clearance: with both radii from `0x00265090` it takes `a.+0x1A8 - (ra + rb)`, halved
 for a party unit `a` and divided by 3 otherwise, and returns 1 when the distance to `b` is below `a.+0x1A8` and either
@@ -1672,7 +1682,7 @@ Five predicates test a step. Every non-zero exit returns a literal small integer
 
 | Probe | Returns |
 |---|---|
-| `0x0033D3E0(A, B, class)` (the straight walk) | 0 when `A` is off the mesh or the walk reaches `B`'s region through portals open to `class` (`0x0026E300` 1, or 0 with the mask bit) and the segment crosses each portal (`0x00468880`); 1 when `B` is off the mesh or a region has no crossable portal: blocked |
+| `0x0033D3E0(A, B, class)` (the straight walk) | 0 when `A` is off the mesh or the walk reaches `B`'s region through portals open to `class` (`0x0026E300` 1, or 0 with the mask bit) and the segment crosses each portal (`0x00468880`), and also 0 when 128 portals have been crossed without reaching it (`0x0033D605`-`0x0033D612`); 1 when `B` is off the mesh or a region has no crossable portal: blocked |
 | `0x00335E50(A, B, w, class)` (the width walk) | 1 when the walk offset by `+w`, the walk offset by `-w`, or the lateral segment across `B` from `+w` to `-w` is blocked |
 | `0x00335B60(ctx, angle, pitch, distance, tolerance, flags)` (forward step clearance) | 0 at once for a zero distance; otherwise 0 usable; 1 rejected by the obstruction query returning 1, the class-3 segment test `0x00318CA0`, the width walk at `0.9 * +0x10C` (or the straight walk with flags bit `0x8`), the grid query `0x00391410`, or the terrain test `0x0026E100`; 2 only when the obstruction query returned 2 |
 | `0x003357B0(A, B, radius, unit, exclude, flags)` (dynamic obstruction) | 0 at once unless `flags` bit `0x20` is set or the asker's actor is active (`0x002EA7F0`); otherwise 0 nothing in the corridor; 1 a candidate accepted as blocking; 2 candidates counted but no blocker. The candidates come from the grid's actor list (`0x00391D10` for a point, `0x003920F0(..., 32, ~(flags >> 4) & 8 \| 0x14)` for a segment, at most 32); a unit of definition mode 1 against a mode-4 asker, the excluded unit and the asker itself are skipped; the rest pass the kind filters of `flags` bits under mask `0x5E`, then `0x00314EB0` and `0x00313F80` decide blocking (results 1-3 count as candidates, others as blockers) |
@@ -1975,10 +1985,10 @@ The solver context's fields, from the context builder `0x00336710` and the solve
 | `+0xA4` | `f32` | targetRadius | the target's radius: 0 from `0x00336710` (`0x00336984`), then the larger of the two floats `0x00265090` returns for the target actor (`0x00336A25`-`0x00336A42`); the stop distance adds it (`0x00336A8A`) and `0x00334E00` uses radius + targetRadius + 0.1 as its reach (`0x00334E39`-`0x00334E4F`) |
 | `+0xA8` | `f32` | targetBearing | the bearing from the unit to the target: `0x004687F0` on target position minus position (`0x00336A3D`-`0x00336A5D`); `0x0033BAA0` turns the limited heading `+0xBC` toward it with `0x00334120` (`0x0033BC26`-`0x0033BC39`) |
 | `+0xAC` | `f32` | stopDistance | the stop distance: radius + targetRadius + 0.1 when the block's `+0x40` is 1 (`0x00336A7C`-`0x00336A9A`), otherwise the block's `+0xD0` (`0x00336AA4`-`0x00336AAA`); `0x0033A570` compares the horizontal distance to the destination with it (`0x0033A5B5`) |
-| `+0xB0` | `f32` | speed | the solver's output speed: 0 from `0x00336710` (`0x003367D2`), the step distance `0x00339BF0` from the default solver (`0x0033BF2A`) and from the class solver `0x003394A0` (`0x003394D3`), the smaller of it and the distance to the goal from `0x0033DFD0` (`0x0033E117`), 0 from the class solver when the goal kind `+0x40` is not 0 (`0x003394BF`-`0x003394C3`, `0x003395DF`), 0 when `0x0033C870` claims a detour (`0x0033C989`); `0x00336CE0` writes it to the block's `+0xD8` (`0x00336D7C`-`0x00336D95`) |
-| `+0xB4` | `f32` | desiredHeading | the desired heading: the block's `+0xDC` on entry (`0x003367E1`-`0x003367E7`); the class solver sets 0 (`0x0033953B`); `0x00336CE0` writes it back to `+0xDC` (`0x00336D85`-`0x00336DA6`) |
-| `+0xB8` | `f32` | pitch | the pitch: the block's `+0xF4` on entry (`0x003367ED`-`0x003367F3`); the class solver `0x003394A0` sets pi/2 (`0x00339545`) or the pitch toward the step point (`0x003395C4`); `0x00336CE0` writes it back to `+0xF4` (`0x00336D9D`-`0x00336DB7`) |
-| `+0xBC` | `f32` | limitedHeading | the limited heading: the block's `+0xE0` on entry (`0x003367F9`-`0x003367FF`); `0x0033BAA0` turns it toward the target bearing (`0x0033BC3E`), `0x0033C870` sets it to the detour bearing (`0x0033C8D6`) and the class solver stores the heading `0x003364D0` limits toward the goal (`0x0033960F`); `0x00336CE0` writes it back to `+0xE0` (`0x00336DAE`-`0x00336DC5`) |
+| `+0xB0` | `f32` | speed | the solver's output speed: 0 from `0x00336710` (`0x003367D2`), the step distance `0x00339BF0` from the default solver (`0x0033BF2A`) and from the class solver `0x003394A0` (`0x003394D3`), the smaller of it and the distance to the goal from `0x0033DFD0` (`0x0033E117`), 0 from the class solver when the goal kind `+0x40` is not 0 (`0x003394BF`-`0x003394C3`, `0x003395DF`), 0 when `0x0033C870` starts a detour (`0x0033C989`); in the later passes 0 or the block's `+0xF8` from the spacing pass `0x00338140` (`0x0033839C`, `0x003383F0`, `0x00338475`), its pacing step `0x00337A50` (`0x00337BB4`, `0x00337BD7`) and the orbit `0x0033BAA0` (`0x0033BB2E`, `0x0033BB58`), 0 from the stops in `0x0033A570` (`0x0033A5F7`), `0x0033A720` (`0x0033B3C6`), `0x0033C310` (`0x0033C60B`) and `0x0033CE60` (`0x0033CE7B`), 0 from the default solver when `0x00336040` answers 0 (`0x0033BF00`), the block's `+0xE8` from the ground check `0x0033BC80` (`0x0033BD48`), and the speeds set by the formation solvers `0x0033D890` (`0x0033D8E9`, `0x0033DA99`, `0x0033DAC3`) and `0x0033DB60` (`0x0033DD66`-`0x0033DED9`); `0x00336CE0` writes it to the block's `+0xD8` (`0x00336D7C`-`0x00336D95`) |
+| `+0xB4` | `f32` | desiredHeading | the desired heading: the block's `+0xDC` on entry (`0x003367E1`-`0x003367E7`); the class solver sets 0 (`0x0033953B`); the steering bodies `0x0033CEF0` (`0x0033D0EA`, `0x0033D165`), `0x0033D200` (`0x0033D2BA`, `0x0033D39E`), `0x0033CE60` (`0x0033CEA2`), `0x0033CDE0` (`0x0033CE41`) and `0x0033BAA0` (`0x0033BB40`), the heading search `0x0033A720` (`0x0033B4E2`), the back-off of `0x00338140` (`0x003383A5`), the stall step `0x0033C310` (`0x0033C7CA`), the finalise step `0x0033BFB0` (`0x0033C16B`) and the formation solvers `0x0033D890` (`0x0033D8E3`, `0x0033DAEB`), `0x0033DB60` (`0x0033DC70`) and `0x0033DFD0` (`0x0033E135`) set it too; `0x00336CE0` writes it back to `+0xDC` (`0x00336D85`-`0x00336DA6`) |
+| `+0xB8` | `f32` | pitch | the pitch: the block's `+0xF4` on entry (`0x003367ED`-`0x003367F3`); the class solver `0x003394A0` sets pi/2 (`0x00339545`) or the pitch toward the step point (`0x003395C4`); the steering dispatcher `0x00339F00` (`0x0033A01B`, `0x0033A031`), the heading search `0x0033A720` (`0x0033B323`), the orbit `0x0033BAA0` (0, `0x0033BB48`), the ground check `0x0033BC80` (pi/2 or -pi/2, `0x0033BD25`, `0x0033BD31`) and the formation solvers `0x0033D890` (`0x0033D8EF`, `0x0033DAFB`) and `0x0033DB60` (0, `0x0033DC7A`) set it too; `0x00336CE0` writes it back to `+0xF4` (`0x00336D9D`-`0x00336DB7`) |
+| `+0xBC` | `f32` | limitedHeading | the limited heading: the block's `+0xE0` on entry (`0x003367F9`-`0x003367FF`); `0x0033BAA0` turns it toward the target bearing (`0x0033BC3E`), `0x0033C870` sets it, for goal kind 1, to the bearing from the detour point to the target (`0x0033C8D6`) and the class solver stores the heading `0x003364D0` limits toward the goal (`0x0033960F`); the stop in `0x0033A570` (`0x0033A67D`, `0x0033A6AB`), the spacing pass `0x00338140` (`0x003383B2`, `0x0033841C`), the heading search `0x0033A720` (`0x0033B4EB`), the steering bodies `0x0033CEF0` (`0x0033D09F`, `0x0033D108`, `0x0033D15D`), `0x0033D200` (`0x0033D2AD`, `0x0033D388`, `0x0033D398`), `0x0033CE60` (`0x0033CEAA`) and `0x0033CDE0` (`0x0033CE4E`), the finalise step `0x0033BFB0` (`0x0033C188`), the stall step `0x0033C310` (`0x0033C80C`) and the formation solvers `0x0033D890` (`0x0033DB26`), `0x0033DB60` (`0x0033DF93`) and `0x0033DFD0` (`0x0033E1BC`) set it too; `0x00336CE0` writes it back to `+0xE0` (`0x00336DAE`-`0x00336DC5`) |
 | `+0xC0` | `f32` | stepScale | the step scale: the height above the ground at which the probes place points: the block's `+0x108` (`0x00336870`-`0x00336878`), raised to 2.0 below 2.0 unless the unit's definition byte `+0x18` has mode 2 (`0x0033689F`-`0x003368AC`); `0x0033A720` sets a point's y to the ground height `0x003208C0` plus this (`0x0033A97C`-`0x0033A990`), as does `0x00335180` (`0x0033552F`-`0x00335541`) |
 | `+0xC8` | `f32` | goalDistance | the horizontal distance from the position to the route goal `+0x20` (Vector3_ComputeXZDistance `0x004686D0`, `0x00336942`-`0x0033694E`), replaced by the distance to the target position when a target is resolved (`0x00336A59`-`0x00336A6D`) |
 | `+0xCC` | `u32` | flags | the block's flag word `+0x170` on entry (`0x00336827`-`0x00336834`), written back by `0x00336CE0` (`0x00336D8E`-`0x00336DD3`); bit `0x80` is set when `0x0033BD70` stores a detour point at `+0x50` (`0x0033BEBE`-`0x0033BEC8`) and cleared by the default solver `0x0033BED0` (`0x0033BF1D`); bit `0x400` is the detour in progress, tested by `0x0033C870` (`0x0033C889`), cleared with bit `0x80` set when it ends (`0x0033C8DE`-`0x0033C8EF`) and set when it starts one (`0x0033C97F`) |
@@ -2089,7 +2099,7 @@ Solver context (stack, `0x110` bytes):
 | 5.0 (`0x009146E4`), 0.5 (`0x01CEBB70`), 3.0 (`0x008F311C`) | | the detour range and the pair margins |
 | `0x3FB4FDF4` = 1.414 | | the navigation radius factor |
 | `move_support` (`0x02EBF010`) | 120 rows; caps 1.5 (6 rows), 2.0 (102), 2.5 (12); one narrow row (map 311); map 290 listed twice, the first row (1.5) wins; every row is in [move-support.tsv](move-support.tsv) | the heading search field row |
-| `0x01EED4C0`, by byte `+0x175` | 0: above 120 degrees mode 3, below 90 (45 in the fast band) mode 2, else 1; 1: always 1; 2 and 4: always 2; 3: above 45 mode 3, else 2; 5: below 30 mode 1, else 2; 6: above 0.01 rad mode 3, else 2; 7: 2, or 1 in the slow band; the halves for flag bit `0x8` are identical | the steering mode table |
+| `0x01EED4C0`, by byte `+0x175` | 0: above 120 degrees mode 3, below 90 (45 in the fast band) mode 2, else 1; 1: always 1; 2 and 4: mode 2 below 180 degrees, 1 at exactly 180; 3: above 45 mode 3, else 2 (1 at exactly 45 in the fast band); 5: below 30 mode 1, else 2; 6: above 0.01 rad mode 3, else 2; 7: 2 (1 at exactly 180), or always 1 in the slow band; the halves for flag bit `0x8` are identical | the steering mode table |
 
 ### Columns of move-support.tsv
 

@@ -194,10 +194,9 @@ A ticket id is the slot in bits `0x3F`, a 22-bit counter¹ in the bits under mas
 
 </details>
 
-The record is found by the id's low six bits, `0x02EBCD80 + 0x38 × (id & 0x3F)`¹. An id whose slot bits hold 32 or more would land in the instance-handle records at `0x02EBD480`, which
-follow the tickets, but every ticket id carries a slot below 32.
-`0x003B38B0` returns 0 with no context when the free list is empty, and `0x00409FE0` stores that 0 in the
-entry's `+0x44`². Otherwise it:
+The record is found by the id's low six bits, `0x02EBCD80 + 0x38 × (id & 0x3F)`¹.
+An id whose slot bits hold 32 or more would land in the instance-handle records at `0x02EBD480`, which follow the
+tickets, but every ticket id carries a slot below 32.
 
 <details>
 <summary>Where in the code</summary>
@@ -205,7 +204,20 @@ entry's `+0x44`². Otherwise it:
 | | Code |
 |---|---|
 | ¹ | `0x003B33D2`, `0x003B37EE`, `0x003B3B12` |
-| ² | `0x0040A17C` |
+
+</details>
+
+`0x003B38B0` returns 0 with no context when the free list is empty, and `0x00409FE0` stores that 0 in the entry's `+0x44`¹; for a path with `chara\h` it still calls `0x003B3B10` with that 0, which compares only the slot bits and
+so stores the parsed effect number, or −1, in the ticket of slot 0². Otherwise
+`0x003B38B0`:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0040A17C` |
+| ² | `0x0040A1C4`, `0x003B3B26`-`0x003B3B2C` |
 
 </details>
 
@@ -436,8 +448,34 @@ slot) act by state:
 
 </details>
 
-An armed record (state 2) survives the unload with its pending bit, and the next sweep takes the file
-from whatever area the slot then holds, so the motion is read from the next area's `.mot`.
+An armed record (state 2) survives the unload with its pending bit, but its motion is never read from the next area's
+`.mot`. The next load clears the slot's enable byte¹, so a sweep during it fails the record to state 0.
+The load's completion `0x0032F850` sets the byte again² and calls the bind `0x0026C8C0`³, which
+resets the slot's sixteen records and its pending mask⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032F10D` |
+| ² | `0x0032F8B6` |
+| ³ | `0x0032F966` |
+| ⁴ | `0x0026CDE3`, `0x003DD790` |
+
+</details>
+
+Only a sweep that runs before the byte is cleared still reads the motion, from the old area's `.mot`; the unload of
+slot 0 runs two when `0x003603C0` is not 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00262AFC`, `0x00262B12` |
+
+</details>
 
 ### Borrowed views
 
@@ -941,6 +979,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0026C8C0`](character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) | calls | [`0x00377440`](../Story-Events-And-Hunts/event-memory.md) (on event memory) |
+| [`0x0026C8C0`](character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) | calls | [`0x00377440`](../Engine-Core/startup-constants.md) (on startup constants) |
 
 </details>

@@ -222,7 +222,7 @@ puts back the base vtables of the voice's embedded filter when the voice is torn
 `0x007D9C60` reads the copy at:
 
 ```python
-read = write - delay + sin(phase) * depth          ; wrapped into 0..2047
+read = write - delay + sin(phase) * depth          ; cut to a whole frame, then wrapped into 0..2047
 out  = dry * x + wet * ring[read]
 phase += step                                       ; 5.1415925 is subtracted once it passes pi
 ```

@@ -151,8 +151,8 @@ The achievement ids come from `0x00D10550 + kind*4`, and each record's first dwo
 | unit `+0xE9A` bit `0x4` | bit | hit by a periodic drain result | `0x003113BF` |
 | unit `+0xE9A` bit `0x8` | bit | pays no rewards | `0x0031138D` |
 | `[0x020927C0] + 0x3404 + species` | `u8` | species defeat count plus one | `0x00315820` |
-| `[0x020927C0] + 0x3854` | `i16` | enemies defeated (kind 4) | `0x00316BF0` |
-| `[0x020927C0] + 0x3868` | `i32` | score (kind 17) | `0x00316BF0` |
+| `[0x020927C0] + 0x3854` | `i16` | enemies defeated (kind 4) | `0x00316BF0`; on a load `0x00316810` changes `0x7FFF` to `0x7FFE` (`0x003168FC`) |
+| `[0x020927C0] + 0x3868` | `i32` | score (kind 17) | `0x00316BF0`; on a load `0x00316810` changes `0x7FFFFFFF` to `0x7FFFFFFE` (`0x0031689D`) |
 
 </details>
 

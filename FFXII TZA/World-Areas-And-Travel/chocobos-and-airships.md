@@ -379,12 +379,14 @@ and, when the bit changes:
 
 </details>
 
-The count is written only by the mounts (`0x00303DC6` and the special presentation's `0x00306A23`, both `or 0xC`),
-by turbo, by the reset `0x00304680` (`0x00304726`, cleared) and by the transition restore `0x002EF410` (below), so a ride
-has three dashes and gets no dash back. While turbo is on the chocobo's speed is doubled, `speed * 2`: `0x003045A0`
-computes `speed * [0x01CEBC08]`, the chocobo definition's speed times `[0x01CEBC08]` = 2.0, when bit `0x2` is set
-(`0x003045D5`-`0x003045DA`;
-[player movement](../Movement-And-Pathfinding/player-movement.md)).
+Apart from the functions that load or clear the party block in bulk (`0x002EF4A0` copies its first `0x6000` bytes from
+the save image; `0x002370C0`, `0x002EF5F0` and `0x002EF650` zero all of it), the count is written only by the mounts
+(`0x00303DC6` and the special presentation's `0x00306A23`, both `or 0xC`), by turbo, by the reset `0x00304680` (`0x00304726`,
+cleared) and by the transition restore `0x002EF410` (below), so a ride has three dashes and gets no dash back.
+
+While turbo is on the chocobo's speed is doubled, `speed * 2`: `0x003045A0` computes `speed * [0x01CEBC08]`, the chocobo
+definition's speed times `[0x01CEBC08]` = 2.0, when bit `0x2` is set (`0x003045D5`-`0x003045DA`; [player
+movement](../Movement-And-Pathfinding/player-movement.md)).
 
 `0x003045A0` works on roster entry 3, the actor `0x0031ABF0(3)` returns (a jump to `0x00263750`, `0x003045AD`-`0x003045CA`). Its
 speed `0x003204E0(actor, 1)` is the model parameter `0x09000202`¹ times the time base
@@ -849,7 +851,7 @@ Every later frame (message 2) runs the state machine `0x0035CA70`:
 | 10 | waits for `0x002F1A30(1)` = 0, then `0x002DEDE0(slot)` | 11, or 12 for a negative slot |
 | 11 | waits for `0x001DBBF0(slot)` = 0 | 12 |
 | 12 | `0x00360D70` or `0x00360E50`; `0x0026DE00(0)` picks the field's track | 13 or 14, or 2 with no track |
-| 13 | `0x00360C20(track)` = 5 restarts the field music (`0x002DEC00`, `0x002DECE0`); stays in 13 until then | 2 |
+| 13 | once `0x00360C20(track)` = 5, starts the field music with `0x002DECE0` unless the track is already the current one (`0x002DEC00`, `0x0035CCBD`-`0x0035CCCC`); stays in 13 until then | 2 |
 | 14 | `0x00361630(track)`, repeated while it returns a negative value | 13 |
 | 2 | `0x00282F80`, `0x00283270(1)`, `0x002839B0`: rebuild the party status records | 3 |
 | 3 | builds the slot list from the roster (`0x00282DF0`, the `0x0209AC30 + 0xB10` membership bytes) and applies it (`0x00283870`, `0x003273D0(unit, 1)`, `0x00283840(0)`) | 4 |
@@ -1015,7 +1017,8 @@ rider sits where slot 15 of the chocobo's model puts it
 
 The verb's handler `0x00355D20` ends in a jump to `0x0026A140(actor, index, address)`¹, which stores the
 address at `+0x120 + 8 x index` of the secondary context `+0xC0` and sets bit `0x4` of its byte `+0x14F`²; a null actor or a null context stores nothing³, and the index is not
-tested. `0x0025D480` is the clear: it stores 0 in the three slots and then clears bit `0x4`⁴.
+tested. `0x0025D480` is the clear: it stores 0 in the three slots and then clears bit `0x4`⁴, and
+does nothing for a null actor or a null context⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -1026,6 +1029,7 @@ tested. `0x0025D480` is the clear: it stores 0 in the three slots and then clear
 | ² | `0x0026A154`-`0x0026A163` |
 | ³ | `0x0026A143`, `0x0026A14F` |
 | ⁴ | `0x0025D491`-`0x0025D4BD` |
+| ⁵ | `0x0025D483`, `0x0025D48F` |
 
 </details>
 
@@ -1295,7 +1299,7 @@ Counts over the 1,114 `us` zone and event scripts. Five scripts spend the Gysahl
 | `0x01EECFC0` row 2 | ptr[4] | the chocobo level's transition handlers `0x00304180`, `0x00304400`, `0x00304060`, `0x00304140` |
 | `0x02064AB0` | f32[4] | the rider's angles after the tie: uninitialised, read only |
 | `0x022CA468` | ptr | the running dismount task, 0 when no dismount runs (set on the task's open, `0x0035C9E6`; cleared when it is destroyed, `0x0035C997`) |
-| `0x022CA45C` | u32 | cleared when a timer dismount starts; 1 after a refused Dismount (`0x0035D010`), read by `0x0035CF50`; cleared again when the dismount task is destroyed (`0x0035C9BE`) |
+| `0x022CA45C` | u32 | cleared when a timer dismount starts (`0x0035C9FC`), when the Dismount dialog opens (`0x0035CF19`) and on a confirmed Dismount (`0x0035D010`); 1 after a refused Dismount (`0x0035D010`), read by `0x0035CF50`, which clears it when it releases the holds (`0x0035CF83`); cleared again when the dismount task is destroyed (`0x0035C9BE`) |
 | `0x01CEBC08` | f32 | 2.0, the restore floor for slot 1 |
 | `0x01DFE0B8` | f32 | the frame base the turbo length multiplies, image value 1.0 |
 | `[0x001D50D0()] + 0xE1D`, `+0xE1E` | u8 | debug-menu rows 229 and 230: endless ride, turbo charges refilled to 3 |

@@ -194,11 +194,8 @@ draws, or one in those two cases. A first kill and a breaking kill draw nothing
 
 ### The chain bonus from pickups
 
-`BattleUnit_RunPeriodicCombatMaintenance`¹, the periodic unit tick, collects a world
-loot pickup the unit overlaps (`0x002FB150` finds it, `0x00319A00` collects it, `0x00311105`-`0x00311141`).
-Every pickup adds 1 to the chain's pickup count `0x022C3174`, which slows the next chain level rise
-unless the coin is up. For a party unit (`[unit+0x698]+5 == 0`, `0x00311130`) the tick then rolls the
-bonus:
+`BattleUnit_RunPeriodicCombatMaintenance`¹, the periodic unit tick, looks for a world loot pickup the unit
+overlaps² when the unit is the controlled character or its action word `+0x714` is `0x4165`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -206,6 +203,23 @@ bonus:
 | | Code |
 |---|---|
 | ¹ | `0x00310DB0` |
+| ² | `0x002FB150`, `0x00311105` |
+| ³ | `0x003110DC`-`0x003110F4` |
+
+</details>
+
+A party unit (`[unit+0x698]+5 == 0`, `0x00311130`) collects it through `0x00319A00`¹; any other unit removes
+it through `0x00319830` without a grant or a count². Every collected pickup adds 1 to the chain's pickup
+count `0x022C3174`, which slows the next chain level rise unless the coin is up. After a collection the tick rolls the
+bonus:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00311141` |
+| ² | `0x00311284` |
 
 </details>
 

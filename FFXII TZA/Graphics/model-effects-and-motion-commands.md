@@ -432,9 +432,9 @@ and `reason`.
 
 ### The record's effect handle
 
-The handle at record `+0x288` names a `0x38`-byte slot at `0x02EBD480 + (handle & 0x3F) × 0x38`; every
-helper below first checks that the slot's id equals the handle and does nothing otherwise. The slot's
-`+0x10` is the effect instance and its byte `+0x30` holds three flags.
+The handle at record `+0x288` names a `0x38`-byte slot at `0x02EBD480 + (handle & 0x3F) × 0x38`; every function below
+that takes a handle first checks that the slot's id equals it and does nothing otherwise. The slot's `+0x10` is the
+effect instance and its byte `+0x30` holds three flags.
 
 - `0x003B3400`, from `0x003B3550`, takes the head of the free list `0x02EBDBA0`, appends the slot to the
   used list (`0x02EBDB98` / `0x02EBDBA8`) and writes a new serial¹ into the bits under mask `0xFFFFFC0` of the id.

@@ -83,8 +83,8 @@ the parent without a null test; `0x0059AC00` skips a class whose parent has no d
 </details>
 
 It installs its vtable `0x00D58380`, zeroes the two words at `+0x100` and the three pairs at `+0x108`, stores the
-parent's size at `+0x104`, copies the name with `0x001C26B0` into `+0x138` (0 for a null name), points `+0x30` at the
-copy with bit `0x1` cleared and sets flag bit `0x1`¹.
+parent's size at `+0x104`, copies the name with `0x001C26B0` into `+0x138` (0 for a null name or when the copy's
+allocation fails), points `+0x30` at the copy with bit `0x1` cleared and sets flag bit `0x1`¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -573,7 +573,7 @@ and `0x0063C0C0` read the array kind through it.
 
 | | Code |
 |---|---|
-| ¹ | `0x00632AF2`-`0x00632B0C` |
+| ¹ | `0x00632AF2`-`0x00632B16` |
 | ² | `0x0016D680` |
 | ³ | `0x005C5230` |
 

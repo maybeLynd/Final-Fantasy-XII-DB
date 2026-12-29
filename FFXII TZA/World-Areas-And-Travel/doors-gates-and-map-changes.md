@@ -36,7 +36,7 @@ a polygon and at `+4` of a wall record. Its fields, with the functions that read
 
 | mask | field | written by a verb | read by |
 |---|---|---|---|
-| `0x7` | polygon type: 0 floor, 1 wall, 2 and 4 marker polygons, 3 camera region | no verb | `0x00230A40`, `0x0022D4B0`, `0x0022CC50`, `0x00231A90`, `0x002321D0`, `0x00233230` |
+| `0x7` | polygon type: 0 floor, 1 wall, 2 and 4 marker polygons, 3 camera region | no verb | `0x00230A40`, `0x00232090`, `0x0022D4B0`, `0x0022CC50`, `0x0022DE60`, `0x0022D7E0`, `0x00231A90`, `0x002321D0`, `0x00233230` |
 | `0x78` | mj group 0-15; selects override entry `0x40 + group` | no verb | `0x00232020`, `0x00230A40`, `0x00232090`, `0x00231F80`, `0x002321D0`, `0x00231A90` |
 | `0x1000` | copied into bit `0x4` of the body's flag word | `setmapidfloor` kind 9 | `0x003808A0` |
 | `0x3E000` | floor group 0-31; the wall group on type-1 polygons and wall records | no verb | every override reader below |

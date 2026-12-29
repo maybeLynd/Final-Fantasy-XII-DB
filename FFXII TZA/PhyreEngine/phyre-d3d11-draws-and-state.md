@@ -538,9 +538,10 @@ head, and `+0x18`, the byte `+0x20` and the count `+0x28` at 0².
 
 </details>
 
-`0x005A08E0` allocates the queue's `0xE0` bytes¹, builds them with `0x0062EA20` and stores their address
-in `0x01F7F5B8`². A teardown calls `0x0062EAF0` on it, frees it and zeroes
-the pointer³. `0x00674610` and `0x00186610` load the pointer with no null test⁴; while it is 0 the set address is below `0x10000` and the first read of it faults⁵.
+`0x005A08E0` allocates the queue's `0xE0` bytes¹, builds them with `0x0062EA20` unless the allocation returned
+null², and stores their address, or that null, in `0x01F7F5B8`³. The teardown `0x005A0840` calls
+`0x0062EAF0` on a non-null queue and frees it⁴, and zeroes the pointer in either case⁵. `0x00674610` and `0x00186610` load the pointer with no null test⁶; while it is 0 the
+set address is below `0x10000` and the first read of it faults⁷.
 
 <details>
 <summary>Where in the code</summary>
@@ -548,10 +549,12 @@ the pointer³. `0x00674610` and `0x00186610` load the pointer with no null test�
 | | Code |
 |---|---|
 | ¹ | `0x005A0901` |
-| ² | `0x005A0919` |
-| ³ | `0x005A08A3`-`0x005A08BA` |
-| ⁴ | `0x006747A5`, `0x00186613` |
-| ⁵ | `0x00199DC9`, `0x0062EBD8` |
+| ² | `0x005A090E` |
+| ³ | `0x005A0919` |
+| ⁴ | `0x005A089E`-`0x005A08B0` |
+| ⁵ | `0x005A08BA` |
+| ⁶ | `0x006747A5`, `0x00186613` |
+| ⁷ | `0x00199DC9`, `0x0062EBD8` |
 
 </details>
 
@@ -612,15 +615,18 @@ node's `+0x08`, frees the `0x28` bytes through slot `+0x18` of the allocator at 
 
 ### Unbinding
 
-- `0x0061C8A0(context, n, buffers, strides, offsets)` binds `n` vertex buffers from slot 0 and binds
-  null buffers to the slots from `n` up to the count left by the previous call, kept in `0x02CED880`.
-  Its `context` is the immediate device context, whose `IASetVertexBuffers` (`+0x90`) it calls¹.
-- The second `0x0061C8A0` call runs only when `n` is below the kept count, compared unsigned². It
-  passes the zeroed `0x02CED890` as the buffers and `0x02CED990` as both strides and offsets³; then
-  `n` becomes the kept count⁴.
+- `0x0061C8A0(context, n, buffers, strides, offsets)` binds `n` vertex buffers from slot 0 and binds null buffers to the
+  slots from `n` up to the count in `0x02CED880`.
+- That is the count of the last vertex-buffer binding, by this function, `0x00629E50`¹ or `0x006227D0` (3,
+  `0x00622B44`), or 0 after `0x006187A0`, the state reset `0x0061C2B0`² or a `0x00629E50` without a layout
+ ³. Its `context` is the immediate device context, whose `IASetVertexBuffers` (`+0x90`) it calls
+ ⁴.
+- The second `0x0061C8A0` call runs only when `n` is below the kept count, compared unsigned⁵. It
+  passes the zeroed `0x02CED890` as the buffers and `0x02CED990` as both strides and offsets⁶; then
+  `n` becomes the kept count⁷.
 - `0x006187A0` unbinds all of those slots and sets the count to 0. It takes the same immediate device context,
-  binds from slot 0 with the same two arrays⁵, and makes no call when the count is already 0
- ⁶.
+  binds from slot 0 with the same two arrays⁸, and makes no call when the count is already 0
+ ⁹.
 - `0x00618740` unbinds the compute stage's unordered-access views once (byte `0x01F2DE88`):
   `CSSetUnorderedAccessViews` (`+0x220`) from slot 0 with null views, 8 slots, or 1 when the feature
   level at context `+0x168` is below `0xB000`. The scene begin `0x006CA7B0` and `0x006CA8D0` call it.
@@ -630,12 +636,15 @@ node's `+0x08`, frees the `0x28` bytes through slot `+0x18` of the allocator at 
 
 | | Code |
 |---|---|
-| ¹ | `0x0061C8C9` |
-| ² | `0x0061C8DA` |
-| ³ | `0x0061C8FF` |
-| ⁴ | `0x0061C905` |
-| ⁵ | `0x006187CD` |
-| ⁶ | `0x006187AE` |
+| ¹ | `0x00629FE9` |
+| ² | `0x0061C532` |
+| ³ | `0x0062A03E` |
+| ⁴ | `0x0061C8C9` |
+| ⁵ | `0x0061C8DA` |
+| ⁶ | `0x0061C8FF` |
+| ⁷ | `0x0061C905` |
+| ⁸ | `0x006187CD` |
+| ⁹ | `0x006187AE` |
 
 </details>
 
@@ -1307,7 +1316,7 @@ Render context¹, fields used here:
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x04` | `u32` | IndependentBlendEnable | cleared by `0x00627F10` (context `+0xA24`) |
+| `+0x04` | `u32` | IndependentBlendEnable | 0 from the set-up `0x00615ED0` (`0x00615F39`), and cleared again by the blend handlers `0x00627F10` (`0x00627F1A`) and `0x00627F80` (`0x00627F8A`) (context `+0xA24`) |
 | `+0x08` | `u32` | BlendEnable | render target 0 (context `+0xA28`) |
 | `+0x0C` | `u32` | SrcBlend | (context `+0xA2C`) |
 | `+0x10` | `u32` | DestBlend | (context `+0xA30`) |
@@ -1412,7 +1421,7 @@ Compare functions¹ and stencil operations²:
 |---|---|
 | `0x01F2DEF8` | last primitive topology set |
 | `0x01F2DEF0` | topology setter, `0x00616F00` |
-| `0x02CED880` | number of vertex-buffer slots bound by `0x0061C8A0` |
+| `0x02CED880` | number of vertex-buffer slots bound last; stored by `0x0061C8A0`, `0x00629E50` and `0x006227D0`, set to 0 by `0x006187A0`, `0x0061C2B0` and a `0x00629E50` without a layout |
 | `0x02CED890`, `0x02CED990` | zeroed arrays passed when unbinding |
 | `0x01F2DE88` | set once the unordered-access views are unbound |
 | `0x02CF6C3C` | set once the fan warning is logged |

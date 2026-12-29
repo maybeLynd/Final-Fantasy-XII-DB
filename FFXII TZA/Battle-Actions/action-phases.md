@@ -546,15 +546,16 @@ while either is 0, and returns 2 when both are 2, 0 when either is 0, and 1 othe
 
 </details>
 
-- The animation answer is `0x00325A20(unit, event)`: the same cache asked without loading
- ¹, which for a motion not yet held that would fit still releases the ready entries without
-  users when no entry is free², giving 0 for no room, 2 for `0x80000000` or `0x80000001`, and 1
-  for any other result
- ³.
+- The animation answer is `0x00325A20(unit, event)`: the same cache asked without loading¹, which for a
+  motion not yet held that would fit still releases the ready entries without users when no entry is free
+ ².
+- It gives 0 for no room, for a unit without an actor, for the animation set -1 and when `0x002E96B0(actor)` answers 0
+  or less³, 2 for `0x80000000` or `0x80000001`, and 1 for any other result
+ ⁴.
 - The effect answer is `0x0031A230(id)`: 2 for id -1, else 1 when `0x002FCAC0(id)` agrees and 0 when it
-  does not⁴. `0x002FCAC0` refuses when the effect pool's free list `0x02EC3D70` is
+  does not⁵. `0x002FCAC0` refuses when the effect pool's free list `0x02EC3D70` is
   empty, and otherwise adds the weights of every pool entry in state 1, 2, 3 or 5 and the new
-  effect's weight, and agrees when the sum is at most 24⁵.
+  effect's weight, and agrees when the sum is at most 24⁶.
 
 <details>
 <summary>Where in the code</summary>
@@ -563,9 +564,10 @@ while either is 0, and returns 2 when both are 2, 0 when either is 0, and 1 othe
 |---|---|
 | ¹ | `0x003DC410` |
 | ² | `0x003DCE5E` |
-| ³ | `0x00325A78`-`0x00325AB5` |
-| ⁴ | `0x0031A230`-`0x0031A24D` |
-| ⁵ | `0x002FCAC0`-`0x002FCB2B` |
+| ³ | `0x003DCD22`-`0x003DCD53` |
+| ⁴ | `0x00325A78`-`0x00325AB5` |
+| ⁵ | `0x0031A230`-`0x0031A24D` |
+| ⁶ | `0x002FCAC0`-`0x002FCB2B` |
 
 </details>
 
@@ -657,10 +659,13 @@ then²:
 |---|---|---|
 | 1 | `0x00325A00(+0x28)` releases the animation through `0x003DC780` when the value has any of bits `0x7FFFFFFE` set or is 1. |   |
 | 2 | `0x00317EC0(+0x24)` stops the effect through `0x0042FCC0` unless the handle is -1 or 0; the stop is counted at `0x02CA4ED8` and done by `0x002FCB60`. |   |
-| 3 | When the scene state `+0x18` is not 0, `0x00306570` clears the scene for the slot's unit, the unit `0x0031B7E0` finds for the unit id `+0x20`. | `0x0030CA09`-`0x0030CA14` |
+| 3 | When the scene state `+0x18` is not 0, `0x00306570` is called with the slot's unit, the unit `0x0031B7E0` finds for the unit id `+0x20`. It clears the scene only while scene manager 3 is idle, and only when that unit is the scene's owner `0x022C2168` or one of the two is null. | `0x0030CA09`-`0x0030CA14`<br>`0x00306574`-`0x00306596` |
 | 4 | The slot is reset: flags `0x1F` cleared, action id `0xFFFF`, effect handle -1, animation `0x80000000`, states and unit id 0. |   |
 
-Phase 3 releases the unit's three slot bytes `+0x694`-`+0x696`¹; the reset `0x003105D0` and `0x00310780` release them too², as do `0x00300060`, `0x003065D0`, `0x00308270` and `0x00309990`.
+Phase 3 releases the unit's three slot bytes `+0x694`-`+0x696`¹; the reset
+`0x003105D0` releases `+0x695` and `+0x696` itself and `+0x694` through `0x00310780`².
+Four more functions release a single byte: `0x00300060` releases `+0x694`³, `0x00308270` and `0x00309990`
+release `+0x695`⁴, and `0x003065D0` releases `+0x696`⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -669,6 +674,9 @@ Phase 3 releases the unit's three slot bytes `+0x694`-`+0x696`¹; the reset `0x0
 |---|---|
 | ¹ | `0x00304B75`, `0x00304B86`, `0x00304B97` |
 | ² | `0x00310618`, `0x0031062B`, `0x00310819` |
+| ³ | `0x00300107` |
+| ⁴ | `0x00308290`, `0x00309A50` |
+| ⁵ | `0x003066DF` |
 
 </details>
 

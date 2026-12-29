@@ -215,11 +215,11 @@ receipt⁴, and otherwise StoreStats' result through its tail jump⁵.
 
 ### The connection listener and closing the window
 
-`0x007A0810` builds the listener once and registers `0x008B7DB0` with `atexit` to unregister it¹.
-`0x00865510` returns 1 when its `+0x80` is 1, `+0x84` is 0 and `+0x88` is at most 1. The close handler
-`0x00798FF0`, for an ordinary close request: in full-screen mode (setting 2 = 1) it quits at once; otherwise
-the first close request while `0x00865510` returns 1 is ignored², and any other asks for
-confirmation with a message box (texts `0x7836` and `0x7835`).
+`0x007A0810` builds the listener once and registers `0x008B7DB0` with `atexit` to unregister it¹. `0x00865510`
+returns 1 when its `+0x80` is 1, `+0x84` is 0 and `+0x88` is at most 1. The close handler `0x00798FF0`, for an ordinary
+close request: it ignores the request while the dwords `0x02B40E00` and `0x02CA99B0` are both non-zero²; in full-screen mode (setting 2 = 1) it then quits at once; otherwise the first close request
+while `0x00865510` returns 1 is ignored³, and any other asks for confirmation with a message box (texts
+`0x7836` and `0x7835`).
 
 <details>
 <summary>Where in the code</summary>
@@ -227,7 +227,8 @@ confirmation with a message box (texts `0x7836` and `0x7835`).
 | | Code |
 |---|---|
 | ¹ | `0x00865490` |
-| ² | `0x02EACD28` |
+| ² | `0x0079919A`-`0x007991AA` |
+| ³ | `0x02EACD28` |
 
 </details>
 

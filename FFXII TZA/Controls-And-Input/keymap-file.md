@@ -279,8 +279,8 @@ So:
   - Up and Right: the pause byte's pointer `0x01F810F0`;
   - Down and Left: the first AsyncJobManager `0x01F810F8`; L2 and R2: the second, at `0x01F81100`;
   - Triangle and Circle: the archive manager `0x01F81110`;
-  - Speed1 and Speed2: the word `0x01F81140`, read by `0x0019B8C0`, `0x0019B990`, `0x0019C031` and `0x00202930`;
-  - Speed3 and WalkMode: the object pointer `0x01F81148` that `0x0019B2F0` publishes³.
+    - Speed1 and Speed2: the word `0x01F81140`, read by `0x0019B8C0`, `0x0019B990`, `0x0019BFF0`³ and `0x00202930`;
+  - Speed3 and WalkMode: the object pointer `0x01F81148` that `0x0019B2F0` publishes⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -289,7 +289,8 @@ So:
 |---|---|
 | ¹ | `0x001980DC`, `0x00199486` |
 | ² | `0x00195028` |
-| ³ | `0x0019B3C8` |
+| ³ | `0x0019C0A8` |
+| ⁴ | `0x0019B3C8` |
 
 </details>
 

@@ -123,10 +123,10 @@ first through the same setter and the second as the HUD draw word `0x01E0C2AC` (
 [HUD](../Menus-And-HUD/hud.md)).
 
 Script verbs call `0x0036D840`: `setmenuhptargetshowstatus` (`0x2A7`, `0x0034D700`); `0x003B7080`, the body of
-`duplicatepartyinfo_spattack` (`0x2A3`, `0x0034CF80`), with 0; and `0x003B7BB0`, `0x003B7C60` and `0x003B7E20`, the
-bodies of `resumeposbattletarget` (`0x195`), `resumepartyinfo_spattack` (`0x2A4`) and `setpossummonspace`
-(`0x191`, `0x003482E0`); `0x003B7C60` is also the begin step of `changetosummonparty` (`0x205`, `0x0034EA30`)
-([party during scenes](../Scripts-And-Script-Commands/party-during-scenes.md)).
+`duplicatepartyinfo_spattack` (`0x2A3`, `0x0034CF80`), with 0; and `0x003B7BB0` and `0x003B7C60`, with 1, and `0x003B7E20`,
+with 0, the bodies of `resumeposbattletarget` (`0x195`), `resumepartyinfo_spattack` (`0x2A4`) and `setpossummonspace`
+(`0x191`, `0x003482E0`); `0x003B7C60` is also the begin step of `changetosummonparty` (`0x205`, `0x0034EA30`) ([party during
+scenes](../Scripts-And-Script-Commands/party-during-scenes.md)).
 
 ## Layouts
 

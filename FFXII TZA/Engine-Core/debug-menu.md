@@ -85,9 +85,9 @@ passes is rendered by the filter itself, `0x001CD0E0(ctx, id, buffer)`, and the 
 </details>
 
 - ids 1, 2, 6, 9, 102, 204, 221, 222 and 290 always;
-- 7 only while an event slot holds queued events (`0x01DFE40C`, the slot of the most recent
-  `startscene` push, at most 4 and its counter at `0x01F832B0` non-zero; `0x0020AF10` sets it and
-  `0x0020AC30` leaves it at -1);
+- 7 only while an event slot holds queued events (`0x01DFE40C`, the marked event slot, at most 4 and its counter at
+  `0x01F832B0` non-zero; the pusher `0x0020AF10`, `0x001EC680` of the `eventplay` verbs and the cutscene preset calls
+  `0x001EC520`, `0x001EC540` and `0x001EC620` store a slot in it, and `0x0020A760` and `0x0020AC30` leave it at -1);
 - 8 only while the procedural-texture context `0x001C0DA0()` (`[0x01F81258]`,
   [map art](../World-Areas-And-Travel/map-art.md)) is not 0 and has its byte `+9` set¹;
 - 10 only while `0x0022A550()` holds (main-loop state 2 with `0x00358330(1)`);
@@ -233,10 +233,9 @@ are the shared byte `0x02EBA2E0` and the capacity end `0x02EBA2E1`¹; otherwise 
 
 </details>
 
-The setter first clears both classification bytes¹ and marks the slot². It
-compares the new name with the slot's (length, then `memcmp` at `0x0020ACCB`) and stops when they are equal, so a
-repeated name leaves both bytes at 0. A new name is copied into the slot³, and a `sum_`
-name also has `<name>.json` loaded through `0x001C5750`⁴ before its `0001` test.
+The setter first clears both classification bytes¹ and marks the slot². For a slot
+above 4 (unsigned) or a path that `0x0020A800` does not match it then only sets the marker back to -1³. Otherwise it compares the new name with the slot's (length, then `memcmp` at `0x0020ACCB`) and
+stops when they are equal, so a repeated name leaves both bytes at 0. A new name is copied into the slot⁴, and a `sum_` name also has `<name>.json` loaded through `0x001C5750`⁵ before its `0001` test.
 
 <details>
 <summary>Where in the code</summary>
@@ -245,8 +244,9 @@ name also has `<name>.json` loaded through `0x001C5750`⁴ before its `0001` tes
 |---|---|
 | ¹ | `0x0020AC56`, `0x0020AC5D` |
 | ² | `0x0020AC64` |
-| ³ | `0x001A5760`, `0x0020AD07` |
-| ⁴ | `0x0020AD6A` |
+| ³ | `0x0020AC6D`, `0x0020AC7D`, `0x0020AE48` |
+| ⁴ | `0x001A5760`, `0x0020AD07` |
+| ⁵ | `0x0020AD6A` |
 
 </details>
 
@@ -839,8 +839,8 @@ object's constructor `0x001E9F40` at `+0x108`; `0x001C2110` is the matching dest
 </details>
 
 That loads `PhyreText.fx` and the font `tuffysdf.fgen` (the two paths at `0x01DFDE00`), binds the technique
-`RenderText_SoftEdges` (`0x006CCCE0` looks it up by name from the table at `0x00D89BE0` and caches it), writes `"Debug
-Info:"`.
+`RenderText_SoftEdges` (`0x006CCCE0` returns its entry of the table `0x02E5BE50`, which `0x006CCC10` fills at start-up),
+writes `"Debug Info:"`.
 
 `0x006CCCE0(i)` returns the cached entry `[0x02E5BE50 + i × 8]` when it is non-zero. Otherwise it takes the name at
 `0x00D89BE0 + i × 16` and walks the list from `[0x02CBF998]` (name pointer at `+0x00`, next node at `+0x08`) for the
@@ -856,11 +856,10 @@ in the cache¹ and returns it, so a miss is searched again on the next call.
 
 </details>
 
-It sizes the glyph arrays for 128 entries (`0x0067C310`, which
-grows them with `0x00672B80` and `0x00672C70`). The constructor then calls, on each, `0x001EAC30(object, 1)` (1 into
-the object's `+0xFC`), `0x001EAA90(object, 1280, 720)` and `0x001EAC40(object, 1)` (the visible byte `+0xEA`), sets
-the fixed count `+0x4610` and the mode `+0x0C` to 0¹, leaves the overlay byte `+0x463C` at
-0², and sets the scales `+0x4664 = -5.5` and `+0x4668 = -10.0`³.
+It gives the text's two vertex blocks and its index block 256 buffers each (`0x0067C310` with 128, which resizes a block
+of another count with `0x00672B80` or `0x00672C70`). The constructor then calls, on each, `0x001EAC30(object, 1)` (1 into
+the object's `+0xFC`), `0x001EAA90(object, 1280, 720)` and `0x001EAC40(object, 1)` (the visible byte `+0xEA`), sets the
+fixed count `+0x4610` and the mode `+0x0C` to 0¹, leaves the overlay byte `+0x463C` at 0², and sets the scales `+0x4664 = -5.5` and `+0x4668 = -10.0`³.
 
 <details>
 <summary>Where in the code</summary>

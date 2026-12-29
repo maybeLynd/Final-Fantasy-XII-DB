@@ -422,7 +422,7 @@ else the default 0) and byte 3 of dword `0x2D`¹ for state 7, and falls back:
 | 5 | `0x61070D30` | 0 | 1 | kept |
 | 11 | `0x61070D30` | 2 | 2 | kept |
 | 7 | `0x63070B2D` | 0 | 1 | kept |
-| 6 | `0x60070C30` | 0 | 1 | 2: 1 when the low six bits of byte `+2` of the actor's resource block (`0x00422D90` of entry `+0x310`, `+0x318`) are below 16; 3 and 5 kept; 4: 1 when those bits are non-zero |
+| 6 | `0x60070C30` | 0 | 1 | 2: 1 when the low six bits of byte `+2` of the actor's resource block (`0x00422D90` of entry `+0x310`, `+0x318`) are below 16; 3: 1 when those bits are 0; 4: 1 when they are non-zero; 5 kept |
 
 Over the 1,066 shipped models the forward byte is 0 in 626 (343 of them by default), 1 in 129, 2 in 10 and 3 in
 301; the sideways and backward bytes are 0, 1 or 2; the turn byte runs 0 to 5.

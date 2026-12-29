@@ -492,7 +492,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0026C8C0`](character-se-tables-chse.md) Actor manager: bind loaded definition payload | calls | [`0x00377440`](../Story-Events-And-Hunts/event-memory.md) (on event memory) |
+| [`0x0026C8C0`](character-se-tables-chse.md) Actor manager: bind loaded definition payload | calls | [`0x00377440`](../Engine-Core/startup-constants.md) (on startup constants) |
 
 **Menus and HUD** (explained on [action definition row](../Battle-Actions/action-definition-row.md))
 

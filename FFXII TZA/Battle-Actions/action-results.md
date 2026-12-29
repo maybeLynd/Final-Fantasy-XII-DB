@@ -125,12 +125,12 @@ above that pass one. In order:
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
 | `+0x000` | `u32` | flags0 | left to the caller by `0x003848E0`; stored whole by `0x00303A00` (`0x00303A85`), `0x00307300` (`0x00307527`) and `0x00310DB0` (`0x00311241`); bit `0x20` tested and cleared by the resolver (`0x00386029`, `0x00386082`) |
-| `+0x004` | `u8` | outcome | 1-5 the evade/guard outcome of slot 41 (`0x003896B0`); 6 at `0x00386347` and `0x003858A2`; 9 at `0x0038588A`; 10 at `0x00386303` |
+| `+0x004` | `u8` | outcome | 1-5 the evade/guard outcome of slot 41 (`0x003896B0`), of slot 42 (`0x00389820`: 1, 3, 5) and of slot 43 (`0x00389950`: 1, 3); 6 at `0x00386347` and `0x003858A2`; 9 at `0x0038588A`; 10 at `0x00386303`; 11, a blocked magick, at `0x0038823B` |
 | `+0x005` | `u8[3]` | pad05 | written only by the clears (below); read by no instruction; nothing fixes its width |
 | `+0x008` | `u32` | gilCost | subtracted from the party's gil (step 13) |
 | `+0x00C` | `u8[4]` | zero0C | written only by the clears (below); read by no instruction; nothing fixes its width |
 | `+0x010` | `void*` | otherUnit | a battle unit that `0x00384F40` returns, stored by the handler `0x00390AB0` (`0x00390E39`-`0x00390E42`); the preview `0x00303A00` then previews the action again for that unit's stats record (`0x00303B45`-`0x00303B90`) |
-| `+0x018` | `u32` | flagsB | bit `0x2`: continue a combo (`0x00388660`); bit `0x4`: guard decision (`0x00385A1C`-`0x00385A2D`); bit `0x8`: knockback (`0x003896B0`); `0x00307300` copies bits `0xF` to target entry bits `0x800`, `0x400`, `0x200`, `0x100` |
+| `+0x018` | `u32` | flagsB | bit `0x2`: continue a combo (`0x00388660`); bit `0x4`: guard decision (`0x00385A1C`-`0x00385A2D`); bit `0x8`: knockback, set by the outcome rolls of slots 41 to 44 (`0x003896B0`, `0x00389820`, `0x00389950`, `0x00389A50`); `0x00307300` copies bits `0xF` to target entry bits `0x800`, `0x400`, `0x200`, `0x100` |
 | `+0x01C` | `u8` | resolved | 1: post the battle-message events (`0x00385BA0`) |
 | `+0x01D` | `i8` | mpUnits | whole max-MP units added to the target's secondary resource (step 8) |
 | `+0x01E` | `u8[2]` | zero1E | written only by the two clears (below); read by no instruction; nothing fixes its width |

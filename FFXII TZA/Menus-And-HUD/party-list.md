@@ -52,9 +52,10 @@ factory does not answer 0.
 
 </details>
 
-On a chocobo ride¹ it closes both, and while action availability bit `0x400` is set it closes the list
-and shows the widget `0x0029C530` at `[0x0209C300]` instead². `0x00290E10` closes the list and `0x00296A70` the widget beside it;
-`0x002970C0` closes `[0x0209C300]`. Each close first sets bit `0x10000` of the widget's `+0x40` when `0x002544B0` answers 1.
+On a chocobo ride¹ it closes both and the widget `0x0029C530` at `[0x0209C300]`². Off
+the ride, while action availability bit `0x400` is set, it closes both and shows the widget at `[0x0209C300]` instead³; with the bit clear it closes `[0x0209C300]`⁴. `0x00290E10` closes the list and,
+through `0x00296A70`, the widget beside it; `0x002970C0` closes `[0x0209C300]`. Each close first sets bit `0x10000` of the
+widget's `+0x40` when `0x002544B0` answers 1.
 
 <details>
 <summary>Where in the code</summary>
@@ -62,7 +63,9 @@ and shows the widget `0x0029C530` at `[0x0209C300]` instead². `0x00290E10` clos
 | | Code |
 |---|---|
 | ¹ | `0x00303EC0` |
-| ² | `0x00297100` |
+| ² | `0x0028FD8F`, `0x0028FD94` |
+| ³ | `0x0028FDB8`, `0x00297100` |
+| ⁴ | `0x0028FDCC` |
 
 </details>
 
@@ -81,8 +84,9 @@ when `0x002544B0` answers 1 and open it with `0x00246AC0`³.
 
 </details>
 
-`0x0028FD70` also calls `0x003CA1E0`¹, which, when the object at `[0x02B47758]` exists, clears bit `0x2` and sets
-bit `0x1` of its `+0xA90`.
+On the ride `0x0028FD70` also calls `0x003CA1E0`¹, which, when the object at `[0x02B47758]` exists, clears bit
+`0x2` and sets bit `0x1` of its `+0xA90`. Off the ride it calls `0x003CA1C0`², which clears bit `0x1` and
+sets bit `0x2` there.
 
 <details>
 <summary>Where in the code</summary>
@@ -90,6 +94,7 @@ bit `0x1` of its `+0xA90`.
 | | Code |
 |---|---|
 | ¹ | `0x0028FD99` |
+| ² | `0x0028FDA8` |
 
 </details>
 
@@ -1582,7 +1587,7 @@ through `0x002A1DC0`.
 | `+0xF4` | `u8` | caption | from the creation record's `+0x10` (`0x002A2595`; 2 from `0x002A1D40`): non-zero hides layout item 14 and puts message `0x4B55` (for 1) or `0x4B56` (otherwise) in item 5 (`0x002A213E`-`0x002A217E`), and lets the tick slide the window back to its layout y (`0x002A24D4`); `0x002A1DC0` refuses a count while it is non-zero (`0x002A1DD9`) |
 | `+0xF5` | `u8` | placedUnderMask | 1 once the window has been put under the conversation window's mask widget [`0x0209C610`]: set when the window opens with that widget present (`0x002A206F`) and by the tick's first placement under it (`0x002A243E`, `0x002A2457`); while it is 1 the tick slides the window to the mask's y less the window's height (`0x002A246A`-`0x002A24AB`) |
 | `+0xF6` | `u8` | maskHold | set to 1 every tick the mask widget [`0x0209C610`] exists (`0x002A24B0`); once the mask is gone the tick counts it down (`0x002A24BC`-`0x002A24C9`) and slides the window back to its layout y only after it is 0 |
-| `+0xF7` | `u8` | bottomAnchor | from the creation record's `+0x11` (`0x002A259F`; 0 from `0x002A1D40`): non-zero places the window at the screen height `0x1C0` less its height less `0x002C9430`(`0x81`) plus 12 when it opens (`0x002A209F`-`0x002A20F4`), and with `0x002C9430`(1) each tick while it is not running (`0x002A23EB`-`0x002A2426`) |
+| `+0xF7` | `u8` | bottomAnchor | from the creation record's `+0x11` (`0x002A259F`; 0 from `0x002A1D40`): non-zero places the window at the screen height [`0x01E0C1DC`], 1080, less its height less `0x002C9430`(`0x81`) plus 12 when it opens (`0x002A209F`-`0x002A20F4`), and with `0x002C9430`(1) each tick while it is not running (`0x002A23EB`-`0x002A2426`) |
 
 `0x002A1D40` creates the window through `0x00244F50(0xF8, 0x002A1FB0, record)` only while `[0x0209C4C8]` is null and otherwise
 does nothing¹. `0x002A1DC0` does nothing when `[0x0209C4C8]` is null². The

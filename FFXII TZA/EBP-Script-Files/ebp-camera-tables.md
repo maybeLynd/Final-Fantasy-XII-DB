@@ -669,7 +669,16 @@ actor" `+0x08`, the attach mode `+0x0C`, "attached" `+0x14`, "hold height" `+0x1
 | 4 | writes the point as the position, except that "hold height" keeps the old y and "hold ground position" keeps the old x and z once the side is attached; | `0x00258278`-`0x002582C0` |
 | 5 | with bit `0x200` or bit `0x400` of the word, finds the joint's node and reads the node's record: bit `0x200` puts its `+0x198` in `angleSub`, bit `0x400` its `+0x194` in `fovAdd`. A node of `0xFFFF` or a null record leaves both untouched. | `0x002ED130`<br>`0x002EA890`<br>`0x002582E5`, `0x002582F5` |
 
-The view's angle is then the pose's angle minus `angleSub`, and its fov `fov * π / 180 + fovAdd`.
+The view's angle is then the pose's angle minus `angleSub`, or 0 while a segment of kind 5 plays¹, and its fov `fov * π / 180 + fovAdd`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002586C5`-`0x002586D2`, `0x002588E7` |
+
+</details>
 
 The two joint modes look in different places:
 

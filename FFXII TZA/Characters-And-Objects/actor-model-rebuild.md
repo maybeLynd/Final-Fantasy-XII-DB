@@ -474,12 +474,11 @@ call also rewrites the 16 bytes at the body's `+0x50`.
 | `btlAtelSetUnit` (`0x3001`), begin `0x00510160`, poll `0x005101B0` | the verb's | the begin applies the unit (`0x0023A3B0`, with the value `0x00267E10` pops, `0x00510173`-`0x0051017D`) and, when `0x00237650(actor)` is non-zero, fills the record with `0x0037CF50` (slot −1, bit `0x80` clear); the poll runs the machine while `0x00237650` stays non-zero, answering 1 while it waits and 0 once it returns 1, and answers 0 when `0x00237650` is 0 (`0x005101BC`-`0x005101DA`) |
 | the scene step `0x00359880` | `0x022C8018` | for each scene actor with `+0x14` bit `0x80` set, `0x002647B0` = 0 and context `+0x11` bit `0x1`, `0x0037CE80(record, actor, −1)` and the machine |
 
-`0x0037C730` fills the record for the current slot (actor from `0x00263750`, state 0, bit `0x80` clear,
-counter 0, `+0x0B` from `0x002DEBD0`, `0x002DEB90(1)`, actor `+0x23` = 0), runs the machine until it
-returns 1, adds the step to the slot, and repeats until `0x0037CB50` reports the walk finished: the task
-pointer `0x02EBF400` is 0, or the slot is 4 or more with a step above 0, or below 0 with a step of 0 or
-less¹. It then calls `0x00233AA0` (`0x0030D8B0(1)`, `0x00326500`,
-`0x00311E10(0)`, `0x00311E20`) and clears the task pointer `0x02EBF400`.
+`0x0037C730` fills the record for the current slot (actor from `0x00263750`, state 0, bit `0x80` clear, counter 0, `+0x0B`
+from `0x002DEBD0`, `0x002DEB90(1)`, actor `+0x23` = 0 for a non-null actor), runs the machine until it returns 1, adds the
+step to the slot, and repeats until `0x0037CB50` reports the walk finished: the task pointer `0x02EBF400` is 0, or the
+slot is 4 or more with a step above 0, or below 0 with a step of 0 or less¹. It then calls
+`0x00233AA0` (`0x0030D8B0(1)`, `0x00326500`, `0x00311E10(0)`, `0x00311E20`) and clears the task pointer `0x02EBF400`.
 
 <details>
 <summary>Where in the code</summary>

@@ -128,8 +128,9 @@ steps table described under [Every step](#every-step).
 - The stages are `tri_a01` to `tri_t05`: the letter is the block of five stages and the digit the stage in it, so
   `tri_k04` is stage 54. Each block takes eight field ids and uses five: stages 1 to 5 are fields 1155 to 1159, stages
   6 to 10 fields 1163 to 1167, and stages 96 to 100 fields 1307 to 1311.
-- A Trial Mode start loads stage 1: with load mode 3 the save handover `0x00584210` stores `0x483`, field 1155, as the
-  destination field ([save data fields](../Saving-Loading-And-Settings/save-data-fields.md)).
+- A Trial Mode start loads stage 1: with load mode 3 and bit `0x1` of the save header byte `+0x57` clear, the save
+  handover `0x00584210` stores `0x483`, field 1155, as the destination field ([save data
+  fields](../Saving-Loading-And-Settings/save-data-fields.md)).
 - Every stage script runs the same `トライアル監督` code and branches on the current field. `main` waits on the variable
   `scratch1_var_1` (`waitv`), fades out over 15 frames, removes every foe and jumps to the next stage: the current
   field plus 1, or plus 4 after the fifth stage of a block.

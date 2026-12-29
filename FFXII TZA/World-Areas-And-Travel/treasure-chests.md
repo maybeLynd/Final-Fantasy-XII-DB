@@ -104,8 +104,9 @@ play sets.
  ², which no shipped script calls.
 - The getter `0x0032AA60` has three callers: the trap arming `0x002FA740`, this presence roll, and the verb
   `istreasurebattleflag`³, which no shipped script calls either. The trap arming skips the test for flag
-  `0xFF`, which every shipped trap has ([traps](traps.md)), so in shipped play a bit of this set is tested only
-  when a chest is placed.
+  `0xFF`, which every shipped trap that can arm has ([traps](traps.md)).
+- In 246 of the shipped trap tables the only record is all zero, so its flag id is 0 and the arming tests the flag of
+  id 0⁴. In shipped play every other test of a bit of this set is made when a chest is placed.
 
 <details>
 <summary>Where in the code</summary>
@@ -115,6 +116,7 @@ play sets.
 | ¹ | `0x002F8247`, `0x002FAFF0` |
 | ² | `0x00353750`, `0x00353BD0` |
 | ³ | `0x00354540` |
+| ⁴ | `0x002FA7E8`-`0x002FA7F3` |
 
 </details>
 
@@ -179,10 +181,11 @@ then stores mask `0xFF`, value 0 and the field at the cursor and moves the curso
 
 </details>
 
-`0x002F7FA0(ring, field)` takes the entries below the count in index order. For each whose field matches, it
-swaps that entry with the entry one place after it and then two places after it, modulo 3, `j = (i + k) % 3` for
-`k = 1, 2`, stopping at an index that is the cursor or at or past the count, `j == +0x24` or `j >= +0x28`¹. An entry moved to a later index is tested
-again when the walk reaches it.
+`0x002F7FA0(ring, field)` takes the entries below the count in index order. For each whose field matches, it exchanges
+what place `i` holds with the place after it and then, `i` now holding the entry that the first exchange brought, with
+the place two after it, modulo 3, `j = (i + k) % 3` for `k = 1, 2`, stopping at an index that is the cursor or at or
+past the count, `j == +0x24` or `j >= +0x28`¹. An entry moved to a later index is tested again
+when the walk reaches it.
 
 <details>
 <summary>Where in the code</summary>
@@ -303,7 +306,7 @@ Struct PresenceLedger base=`0x02EC3E60` size=`0x2C`:
 |---|---|---|---|
 | `+0x00` | `i32` | field0 | the field of entry 0 |
 | `+0x04` | `u32` | value0 | bit i: 1 when chest i was placed, 0 when it was not placed or has been opened (`0x002FB4F6`); an entry `0x002FB430` takes over ORs the new bit in, keeping the replaced entry's bits (`0x002FB488`) |
-| `+0x08` | `u32` | mask0 | bit i = chest i has a value (`0x002FB430`) |
+| `+0x08` | `u32` | mask0 | bit i = chest i has a value (`0x002FB430`); `0xFF`, with value 0, in an entry `0x002FA470` adds for the field being left |
 | `+0x0C` | `i32` | field1 |  |
 | `+0x10` | `u32` | value1 |  |
 | `+0x14` | `u32` | mask1 |  |

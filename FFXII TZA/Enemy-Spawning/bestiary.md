@@ -530,7 +530,7 @@ The model rebuild hands them on as
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | `0x0026D610` stores variant and colour at the actor's secondary `+0x14C` and `+0x14D`. | `0x002E6090` |
-| 2 | The presentation set-up `0x002E28E0` passes both to `0x0042FB80`, whose initialiser `0x00420480` keeps the variant at render record `+0x5C`, 1 when it is 0, and the colour at `+0x5D`. | `0x002E2986`-`0x002E2998`<br>`0x00420557`-`0x00420568`<br>`0x0042056C`-`0x00420576` |
+| 2 | The presentation set-up `0x002E28E0` passes both to `0x0042FB80`, whose initialiser `0x00420480` keeps the variant at render record `+0x5C`, 1 when it is 0 or negative, and the colour at `+0x5D`. | `0x002E2986`-`0x002E2998`<br>`0x00420557`-`0x00420568`<br>`0x0042056C`-`0x00420576` |
 | 3 | The bind `0x0041F340` hands both to the model row. `0x00504F00` matches the variant against the model's `@FOR` record keys (`+0xB8`; the first record's key when no key matches, 0 with no `@FOR` entry or a first key of `0xFF`, `0x005050A2`-`0x005050C8`) ([model files](../Graphics/model-files-cm-ca.md)). | `0x0041F641`-`0x0041F69E`, `0x004780C0` |
 | 4 | `0x00504F00` keeps the colour as the option number `+0xB9` while it is below the `@FOR` option count `+0x33` and not negative, else 0. | `0x005050DB`-`0x0050510B` |
 | 5 | The variant also picks the `@FOR` scale (`0x00504840`, record `+0x26C`) and the pose sequencer entry (`0x004772E0`, record `+0x450`). |   |
@@ -616,8 +616,7 @@ The `+0x12` and `+0x18` bits, by their readers:
 - `+0x12` bit `0x20`: the view builder `0x0031ADB0` reports kind 1 instead of 2 for a target with it,
   except a target whose `+0x698` record has byte `+5` = 0, which gets kind 2 without the test
  ⁵.
-- `+0x12` bit `0x80`: `0x003879C0`, `0x00390AB0`⁶ and the pair clearance `0x0033D660`⁷
-  ([Battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md)).
+- `+0x12` bit `0x80`: `0x003879C0`, `0x00390AB0`⁶ and the pair clearance `0x0033D660`⁷ ([Battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md)).
 - `+0x18` bits `0xE`, the value 4: the target list notices every unit⁸, actor `+0x13` bit `0x80` is set
  ⁹, and `0x00233EA0`, `0x00233F70`, `0x0031E880` and `0x00325260` test it too.
 - `+0x18` bits `0xE`, other values: the locomotion functions `0x003357B0`, `0x00336710`, `0x00336CE0`, `0x00337470`,
@@ -636,7 +635,7 @@ The `+0x12` and `+0x18` bits, by their readers:
 | ⁴ | `0x0032A02E`-`0x0032A045` |
 | ⁵ | `0x0031B379`-`0x0031B3A1` |
 | ⁶ | `0x00390B93`, `0x00390C16` |
-| ⁷ | `0x0033D794` |
+| ⁷ | `0x0033D794`, `0x0033D7BD` |
 | ⁸ | `0x003248F8` |
 | ⁹ | `0x00238E23` |
 

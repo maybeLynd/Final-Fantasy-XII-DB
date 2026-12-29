@@ -419,7 +419,7 @@ compiler and library forms by function address; each was profiled against the im
 | `malloc-record-emplace-adapters` | 14 bodies that `malloc` a record and append it to a vector |
 | `nativeadapter-lazysingletonallocinit` | 4 null-checked singletons allocated through `0x00210EC0` |
 | `nativeadapter-multirecordvtableinit` | 4 constructors building EASTL containers |
-| `nativeadapter-containerpopfront`, `-countedemberloop`, `-boundedrangecopycompare` | 4 each: container pops, loops and keyed lookups |
+| `nativeadapter-containerpopfront`, `-countedemberloop`, `-boundedrangecopycompare` | 4 each: container pops, loops and keyed inserts |
 | `nativeadapter-flaggedteardownchain` | 4 teardowns that close an event record only when its flag is set |
 | `intrusive-virtual-node-dispose-loop`, `nativeleaf-listwalkvcallslot3` | 12 and 4 list clears through the allocator's slot `+0x18` |
 | `nativeleaf-vectorbufferrelease`, `-vectordestroydeallocloop` | 5 and 5 vector releases, the second destroying each element first |
@@ -467,8 +467,9 @@ compiler and library forms by function address; each was profiled against the im
   functions that allocate a `0x18`-byte record with `malloc`, initialise it when the type needs it and push it into
   the caller's container (growth `0x001AB570`, member fetch `0x0018B4E0`), ending with a jump to `0x0018AFF0` (14 rows).
 - [`object-construction-and-destruction-nativeadapter-boundedrangecopycompare.tsv`](object-construction-and-destruction-nativeadapter-boundedrangecopycompare.tsv):
-  404-byte functions that copy and compare a bounded range into storage anchored at `[rcx+8]` through `0x0016D720`,
-  `0x0016D840` and `0x001A3100`, checked with `memcmp`¹ (4 rows).
+  404-byte inserts into the ordered map whose end node is at `[rcx+8]`, keyed by the byte range at `[r8]`. Keys
+  compare by `memcmp`¹, then length; `0x0016D720` steps to the previous node and `0x0016D840` links a new
+  one when the key is missing (4 rows).
 - [`object-construction-and-destruction-nativeadapter-containerpopfront.tsv`](object-construction-and-destruction-nativeadapter-containerpopfront.tsv):
   functions that, when the count at `+0x48` is not 0, take the head node from `+0x30`, lower the count, run
   `0x0016D6D0` and `0x0016DA60` on the node, call slot 3 of the object at `+0x50` with `0x28` and run `0x00199DB0` on

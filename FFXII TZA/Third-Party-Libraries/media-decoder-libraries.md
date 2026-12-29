@@ -350,9 +350,8 @@ byte `+0x250` zeroed, and `0x006CC730(+0x150, 0)` and `0x00679F40` follow¹. Las
 
 `0x006CCA70` does nothing when the stream pointer `+0x10` is 0 or `0x0059BD80` answers 0 for it¹.
 Otherwise the stream goes through the empty `0x0016D6A0` and the sized release `0x00809950` with `0x30`, and `+0x10` is
-zeroed². `0x0059BD80` releases the object at the stream's `+0x10` through `0x002150D0` and zeroes
-the field, closes a handle `+0x20` above 0 through `0x001D6AA0(dword +0x28, handle)` and sets it to -1, and always
-answers 1³.
+zeroed². `0x0059BD80` releases the object at the stream's `+0x10`, when there is one³, through `0x002150D0` and zeroes the field, releases a file cache view `+0x20` above 0 through
+`0x001D6AA0(dword +0x28, view)` and sets it to -1, and always answers 1⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -361,7 +360,8 @@ answers 1³.
 |---|---|
 | ¹ | `0x006CCA79`-`0x006CCA89` |
 | ² | `0x006CCA90`-`0x006CCAB3` |
-| ³ | `0x0059BD89`-`0x0059BDB8` |
+| ³ | `0x0059BD8D` |
+| ⁴ | `0x0059BD89`-`0x0059BDB8` |
 
 </details>
 

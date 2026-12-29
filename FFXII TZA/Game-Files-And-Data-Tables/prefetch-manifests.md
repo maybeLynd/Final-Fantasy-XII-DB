@@ -372,11 +372,22 @@ before opening a name. The asynchronous loader raises counter `+0x24` around eve
 
 </details>
 
-Opening a name is what loads it. In the resolver a name that passes the cache's name filter is read
-whole into the RAM cache when it misses, and the hit or new entry is stamped by its selector, a hit by
-`0x0020C300` and a new entry by `0x0020B680`, which takes the selector as the entry's kind: selector 5 makes
-it kind 5, which eviction never frees; selector 3 stamps its group word;
-selector 4 stamps the current map number.
+Opening a name is what loads it. In the resolver a name that passes the cache's name filter is read whole into the RAM
+cache when it misses and the archive holds it. That needs selector 5 or a 0 in the byte `0x01F83441`, and for selector 1
+also the manager's byte `+0x88` set¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0059EFAB`-`0x0059EFCE`, `0x0059F1AB` |
+
+</details>
+
+The hit or new entry is stamped by its selector, a hit by `0x0020C300` and a new entry by `0x0020B680`, which takes the
+selector as the entry's kind: selector 5 makes it kind 5, which eviction never frees; selector 3 stamps its group
+word; selectors 1, 2 and 4 stamp the current map number.
 
 Eviction¹ first frees only entries of neither the current map (`+0x80`) nor the previous one (`+0x84`);
 when that frees too little it calls `0x0020B840` with its third argument 1², which keeps only the current

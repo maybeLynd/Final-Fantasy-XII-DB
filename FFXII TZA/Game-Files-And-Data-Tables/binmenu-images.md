@@ -220,8 +220,8 @@ and 6).
   `+0x1E` is 0, 1, 2 or 3 while bit `0x4`, `0x8`, `0x10` or `0x20` is set, with codes `0x16` to `0x19`.
 - `0x0031A7B0` first returns 4 when `0x00322C50(0x14, id, 1)` rejects the id¹², and 0 for a stats record
   whose kind byte `+0x05` is 1¹³ or a row kind above 3; a null stats record goes on to the kind test.
-  The row is 0 when the action table slot `0x02EBF138` is 0 or `0x0020E600` resolves its `+0x0C` to null
- ¹⁴, and the kind read at `0x0031A839` then faults.
+  While the action table slot `0x02EBF138` is 0 every id is rejected. The row is 0 only when `0x0020E600` resolves the
+  table's `+0x0C` to null¹⁴, and the kind read at `0x0031A839` then faults.
 
 <details>
 <summary>Where in the code</summary>
@@ -313,12 +313,7 @@ texture, or an image type other than 4 and 5, does no work: the body calls the n
 
 </details>
 
-Both copiers map the texture¹ and write nothing when the map fails². Each
-rounds the width and the height up to a power of two in 16 bits, `x = w - 1`, then `x |= x >> 1`, `x |= x >> 2`,
-`x |= x >> 4`, `x |= x >> 8` and `p = x + 1` (`0x00180CBF`-`0x00180D2D` in the first), except that a size one below
-its power stays as it is, `p - w == 1 ? w : p`³; when either rounded size differs, it
-first zeroes the mapped buffer (`memset` `0x00861EC0`, `0x00180DB9`, `0x00180BAD`). With a null mapped pointer it
-skips the copy.
+Both copiers map the texture¹ and write nothing when the map fails².
 
 <details>
 <summary>Where in the code</summary>
@@ -327,7 +322,22 @@ skips the copy.
 |---|---|
 | ¹ | `0x0017EBD0` |
 | ² | `0x00180D57`, `0x00180B4E` |
-| ³ | `0x00180D3A`, `0x00180B31` |
+
+</details>
+
+Each rounds the width and the height up to a power of two in 16 bits, `x = w - 1`, then `x |= x >> 1`, `x |= x >> 2`,
+`x |= x >> 4`, `x |= x >> 8` and `p = x + 1` (`0x00180CBF`-`0x00180D2D` in the first), except that a size one below its
+power stays as it is, `p - w == 1 ? w : p`¹; when either rounded size differs, it first zeroes
+the mapped buffer (`memset` `0x00861EC0`, `0x00180DB9`, `0x00180BAD`). With a null mapped pointer it skips the zeroing and
+the copy².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00180D3A`, `0x00180B31` |
+| ² | `0x00180D6A`, `0x00180B59` |
 
 </details>
 
@@ -376,7 +386,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x002367A0`](../Party/party-members.md) (on party members)<br>[`0x0023A570`](../Characters-And-Objects/battle-unit-construction.md) Battle unit: apply unit definition (on battle unit construction)<br>[`0x0031B810`](../Enemy-AI-And-Gambits/enmity.md) Battle unit: find mapped definition selector by index (on enmity)<br>[`0x003266C0`](../Party/party-slots.md) Battle group: refresh four actor definitions (on party slots)<br>[`0x00329CC0`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle slot map: initialize mapping classes (on strong and weak mode) |
+| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x002367A0`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x0023A570`](../Characters-And-Objects/battle-unit-construction.md) Battle unit: apply unit definition (on battle unit construction)<br>[`0x0031B810`](../Enemy-AI-And-Gambits/enmity.md) Battle unit: find mapped definition selector by index (on enmity)<br>[`0x003266C0`](../Party/party-slots.md) Battle group: refresh four actor definitions (on party slots)<br>[`0x00329CC0`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle slot map: initialize mapping classes (on strong and weak mode) |
 
 **Damage and battle formulas** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
 

@@ -583,10 +583,9 @@ fade time is left, so a running fade finishes first.
 
 ### The script side
 
-`0x0035B740` polls the state through `0x00184860`: in state 1 it calls `0x001B7D30` (through `0x00184880`)
-and returns 1; it returns 2 and 3 for those states and 0 otherwise. `0x0035B7D0` calls `0x001B82A0`
-(through `0x001848C0`, its tail jump `0x0035B834`), which starts play only when `+0x08` is set. `0x0035B840` starts a
-movie and `0x0035B8D0` stops it.
+`0x0035B740` polls the state through `0x00184860`: in state 1 it calls `0x001B7D30` (through `0x00184880`) and returns 1; it
+returns 2 and 3 for those states and 0 otherwise. `0x0035B7D0` calls `0x001B82A0` (through `0x001848C0`, its tail jump
+`0x0035B834`), which starts play only when `+0x08` is set. `0x0035B840` opens a movie and `0x0035B8D0` stops it.
 
 Each also switches field state ([event scenes](../Scripts-And-Script-Commands/event-scenes.md) lists every call).
 `0x0035B7D0` first switches the field systems off (`0x00358750` and its siblings, `0x002E1CD0(0, 0)`, `0x002E1C40(0, 4)`,

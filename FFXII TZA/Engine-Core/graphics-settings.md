@@ -339,11 +339,14 @@ The same loaders write everything else somewhere other than the block, among oth
   `EnableAO` at `+0x198`, `mGammaValue` at `+0xF0`¹, the unsharp mask, the glare,
   the colour correction, `EnableYebis` (`0x00194290`, the post-processing layer's switch at
   `+0xA0`, `+0xA1`, `+0x1F0`) and the motion blur at `+0x334` to `+0x33C`;
-- into the same object, the depth of field: `EnableDof`, `mDofApertureFnumber` and
-  `mDofFocusDistance` at `+0x110` to `+0x120` through `0x00194250`; a cutscene with a `PresetDof`
-  entry reads the pair from its `Common` section instead; `0x00194250(object, enable, focus, aperture, a, b)`
-  stores `+0x11C` = a, `+0x120` = b, `+0x114` = focus, `+0x118` = aperture and the byte `+0x110` = enable
- ², with no test;
+- into the same object, the depth of field: `EnableDof`, `mDofApertureFnumber` and `mDofFocusDistance` at `+0x110` to
+  `+0x120` through `0x00194250`;
+- a cutscene with a `PresetDof` section selected (the slot in `0x01F81400` is not -1, `0x001C4048`; `0x001C6E20` sets it)
+  reads the pair from that section, which stands in its `Common`, and stores the enable 1 without reading `EnableDof`
+ ²; the area loader also stores the enable 1³ and fills `+0x11C` from
+  `mDofSpecialApertureFnumber`⁴;
+- `0x00194250(object, enable, focus, aperture, a, b)` stores `+0x11C` = a, `+0x120` = b, `+0x114` = focus, `+0x118` =
+  aperture and the byte `+0x110` = enable⁵, with no test;
 - into the shadow object (`0xB08` bytes, constructor `0x001EF2D0`, allocated on first use by
   `0x001F0850` into `0x01F82EA8` and cached again at `0x01F812C8` by `0x0015CC00`): `ShadowBias` at
   `+0x898`, `ShadowValueR/G/B` at `+0xEC` to `+0xF4`, `mCascadePartition*` at `+0x870`,
@@ -367,7 +370,10 @@ The same loaders write everything else somewhere other than the block, among oth
 | | Code |
 |---|---|
 | ¹ | `0x00194300` |
-| ² | `0x0019425C`-`0x0019427C` |
+| ² | `0x001C41E0` |
+| ³ | `0x001C7B86` |
+| ⁴ | `0x001C7B88` |
+| ⁵ | `0x0019425C`-`0x0019427C` |
 
 </details>
 
@@ -1480,16 +1486,16 @@ and the string's address is taken only at `0x001C3C80` and `0x001C3EA6`.
   next area load.
 - `EnableYebis` is the whole post-processing layer, not one effect; `EnableAO`, `EnableDof`,
   `EnableShadow` and `EnableIBL` each switch one.
-- Depth of field has three authors writing the same `+0x110` to `+0x120`: the area's config
-  through the loaders, event scripts through the request slots (above), and `JsonData/CutScenes/<name>.json` through `0x001C5750`, whose one caller
-  is the event-slot setter `0x0020AC30` (from the area load `0x0032FCA0`), and only for a slot whose
-  path contains `sum_`, the summon scenes.
-- `0x001C5750(name)` builds the path as the 19 bytes `JsonData/CutScenes/`⁴ followed by the
-  name it is given⁵; the caller has already appended `.json`⁶.
+- Depth of field has three authors writing the same `+0x110` to `+0x120`: the area's config through the loaders, event
+  scripts through the request slots (above), and `JsonData/CutScenes/<name>.json` through `0x001C5750`, whose one caller
+  is the event-slot setter `0x0020AC30` (from the area load `0x0032FCA0`), and only when a slot gets a new event name that
+  contains `sum_`, the summon scenes⁴.
+- `0x001C5750(name)` builds the path as the 19 bytes `JsonData/CutScenes/`⁵ followed by the
+  name it is given⁶; the caller has already appended `.json`⁷.
   It parses the file into a local document (`0x001FE8B0`; `0x00200BF0` at `0x001C5841`; freed by `0x001FEA00`).
 - `0x001C5750` reads `mDofApertureFnumber` and `mDofFocusDistance` of the document's `Common` section with no
   absence test, so a missing key gives 0.0, and calls `0x00194250([0x01F81300], 1, focus, aperture, w, 35.0)`
- ⁷, w being `+0x11C` of `0x00193D50()`⁸.
+ ⁸, w being `+0x11C` of `0x00193D50()`⁹.
 
 <details>
 <summary>Where in the code</summary>
@@ -1499,11 +1505,12 @@ and the string's address is taken only at `0x001C3C80` and `0x001C3EA6`.
 | ¹ | `0x00608870` |
 | ² | `0x001A97F0` |
 | ³ | `0x001BD9D0` |
-| ⁴ | `0x001C5802`-`0x001C581C` |
-| ⁵ | `0x001A52A0`, `0x001C582A` |
-| ⁶ | `0x001B31E0`, `0x0020AD61` |
-| ⁷ | `0x001C58C7` |
-| ⁸ | `0x001C584B` |
+| ⁴ | `0x0020ACD2`, `0x0020AD37`-`0x0020AD6A` |
+| ⁵ | `0x001C5802`-`0x001C581C` |
+| ⁶ | `0x001A52A0`, `0x001C582A` |
+| ⁷ | `0x001B31E0`, `0x0020AD61` |
+| ⁸ | `0x001C58C7` |
+| ⁹ | `0x001C584B` |
 
 </details>
 

@@ -121,7 +121,7 @@ and `+0xBDC0`, and flips between them:
 | 3 | The next frame's step builds a page in the other slot, flips bit `0x4`, attaches the page and sends it `0x21`. | `0x00245000`, `0x002B6474`<br>`0x002B6526`-`0x002B6541` |
 | 4 | That build is `0x002B6350` again, which the step calls with the container's word `+0x179D0` and byte `+0x179D8` while bit `0x200` is clear, clearing the request on a non-null answer. It answers 0 while the other slot still holds a page. | `0x002B77DB`-`0x002B77FD`<br>`0x00273A20`, `0x002B640E`-`0x002B6415` |
 | 5 | The page has the procedure `0x002B7B80` and a create record of 0, a and the low 32 bits of the container + `0x190`, sign-extended. Its `+0xBBF0` is the container, which then gets message `0x29`. | `0x002B63DC`-`0x002B63F1`, `0x002B6427`<br>`0x002B6483`-`0x002B64B0` |
-| 6 | The page's `+0xBBEE` takes `[0x01E0C1DC]` (`0x1C0`), `+0xBBE0` takes b and `+0xBBE2` the container's old `+0x179DA`, which then takes a. `0x00244960` attaches the page, and the call returns it. | `0x002B64B9`-`0x002B6513`<br>`0x002B651B` |
+| 6 | The page's `+0xBBEE` takes `[0x01E0C1DC]` (1080 from start-up), `+0xBBE0` takes b and `+0xBBE2` the container's old `+0x179DA`, which then takes a. `0x00244960` attaches the page, and the call returns it. | `0x002B64B9`-`0x002B6513`<br>`0x002B651B` |
 
 The location map's builder `0x002B9D30` does the same with four differences: the page procedure is `0x002BAF80`¹; `+0xBBEE` takes `[0x01E0C1DC]` less `0x002C9430(0x81)` when `0x002C9430(0x80)` plus the container's
 answer to message `0x29` (0 when the container or its procedure is null) is not 0²;
@@ -718,20 +718,20 @@ heights¹.
 
 </details>
 
-`0x002B6B50` gives the icon scale from the display aspect A¹ and the floats S = `0x01E0CE50`, W = `0x01E0CE58`
-and T = `0x01E0CE5C` / 16, 1.5 for an aspect below one third²:
+`0x002B6B50` gives the icon scale from the 16:9 factor A (`0x0017FFD0`, 1.0 up to 16:9 and 16/9 divided by the display
+aspect on a wider screen) and the floats S = `0x01E0CE50`, W = `0x01E0CE58` and T = `0x01E0CE5C` / 16, 1.5 for a factor
+below one third¹:
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0017FFD0` |
-| ² | `0x002B6B5A`-`0x002B6C61` |
+| ¹ | `0x002B6B5A`-`0x002B6C61` |
 
 </details>
 
-| Aspect | Scale |
+| 16:9 factor A | Scale |
 |---|---|
 | A at or above 1.0 | S |
 | A at or above T | `S / A * W` |
@@ -746,9 +746,10 @@ element list `+0xBBC0`; mode 6 also runs `0x00402BF0`. `0x002B9A20` draws each e
 passing the highlight to the selected one.
 
 `0x002B8EE0(x, y, record, marker, res, zoom, t, mode, p9, p10, p11, p12)` paints one element. For a kind other than 1 it
-needs a map point at the marker's qword `+0x40`, or it paints nothing more. With bit `0x20` of the marker's dword
-`+0x28` set and the mode 6, the pulse amount v is `0x100`¹. With bit `0x8000` clear the
-record's word `+0x5A` becomes `128 + sinf(f * pi / 30) * ((v * 16) >> 8)`, f being the frame counter `0x0208F570`².
+needs the picture of its map point at the marker's qword `+0x40`, or it paints nothing more. With bit `0x20` of the
+marker's dword `+0x28` set and the mode 6, the pulse amount v is `0x100`¹. With bit `0x8000`
+clear the record's word `+0x5A` becomes `128 + sinf(f * pi / 30) * ((v * 16) >> 8)`, f being the frame counter
+`0x0208F570`².
 
 <details>
 <summary>Where in the code</summary>
@@ -806,7 +807,7 @@ Every other picture is in the three colour bytes `0x01E0CE60`, `0x01E0CE64` and 
 
 With bit `0x8000` clear a second pass follows, in the blend¹ of `0x6D` (`0x6F` after the `0x00404730` branch
 above) and `0x70` by v. With bit `0x1` set and bit `0x100` clear it is the small map view
-`0x00404120(record, x, y, map point, atlas, zoom, 2)`; in every other case it is `0x00404730` again².
+`0x00404120(record, x, y, picture, atlas, zoom, 2)`; in every other case it is `0x00404730` again².
 
 <details>
 <summary>Where in the code</summary>
@@ -835,7 +836,7 @@ Last come the labels, with the record's word `+0x58` at `0x50` for the call:
 
 With bit `0x40` set and `0x003BC160()` not negative, each of the `0x003BDCD0(q, marker byte +1)` entries that `0x003BDB30`
 accepts is painted by `0x00403BC0` with the answers of `0x003BE2D0`, `0x003BECA0` and `0x003BEC50` on the marker's word
-`+0x1C`. The record's dword `+0x90` is put back last¹.
+`+0x1C`, `0x003BEC50` also taking the word `+0x1E`. The record's dword `+0x90` is put back last¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -920,10 +921,10 @@ is, for the draw, `a + sinf(f * pi / 30) * (((a >> 1) * v) >> 8)`, a being its o
 
 </details>
 
-Any other kind needs a map point at the marker's qword `+0x40`, or nothing more is painted. With bit `0x20` of the
-marker's dword `+0x28` set and the mode 6, v is `0x100`. With bit `0x8000` clear the record's word `+0x5A` becomes
-`128 + sinf(f * pi / 30) * ((v * 16) >> 8)`¹. Unless bit `0x2000` is set, the point's picture
-is painted at a quarter of its size times the zoom, with the record's byte `+0x5C` at 1².
+Any other kind needs the picture of its map point at the marker's qword `+0x40`, or nothing more is painted. With bit
+`0x20` of the marker's dword `+0x28` set and the mode 6, v is `0x100`. With bit `0x8000` clear the record's word
+`+0x5A` becomes `128 + sinf(f * pi / 30) * ((v * 16) >> 8)`¹. Unless bit `0x2000` is set, the
+point's picture is painted at a quarter of its size times the zoom, with the record's byte `+0x5C` at 1².
 
 <details>
 <summary>Where in the code</summary>
@@ -964,8 +965,8 @@ The record's four fields are then put back¹.
 
 With bit `0x8000` clear a second pass follows inside the clip, in the blend of `0x6D` (`0x6F` after the `0x00404730`
 branch above) and `0x70` by v: with bit `0x1` set and bit `0x100` clear it is the small map view
-`0x00404120(record, x, y, map point, atlas, zoom, 1)`; in every other case it is `0x00404730` again¹. Last come the labels,
-`0x00403970(record, x, y, 0, 0, marker, zoom, 1.0, res, p8, p9, p10, p11)`².
+`0x00404120(record, x, y, picture, atlas, zoom, 1)`; in every other case it is `0x00404730` again¹.
+Last come the labels, `0x00403970(record, x, y, 0, 0, marker, zoom, 1.0, res, p8, p9, p10, p11)`².
 
 <details>
 <summary>Where in the code</summary>
@@ -979,7 +980,7 @@ branch above) and `0x70` by v: with bit `0x1` set and bit `0x100` clear it is th
 
 With bit `0x40` set and `0x003BC160()` not negative, each of the `0x003BDCD0(q, marker byte +1)` entries that `0x003BDB30`
 accepts is painted by `0x00403BC0` with the answers of `0x003BE2D0`, `0x003BECA0` and `0x003BEC50` on the marker's word
-`+0x1C`¹. The record's dword `+0x90` is put back².
+`+0x1C`, `0x003BEC50` also taking the word `+0x1E`¹. The record's dword `+0x90` is put back².
 
 <details>
 <summary>Where in the code</summary>
@@ -2505,7 +2506,7 @@ A marker, `0x70` bytes, 24 in a page's list at `+0xB140`:
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x40` | `void*` | mapPoint | the map point it stands for, `0x003BF520(record +0x1C, record +0x1E)`, 0 for no map point (`0x00402CA8`); read by the marker painters `0x002B8EE0` (`0x002B91CF`, `0x002B925C`, `0x002B956D`, `0x002B96CF`) and `0x002BCB00` (`0x002BCE90`, `0x002BCF0C`, `0x002BD160`, `0x002BD2D2`) and by `0x00403970` (`0x00403A3A`), `0x00403F90` (`0x00403FF7`, `0x00404007`) and `0x00404730` (`0x0040476D`, `0x00404840`) |
+| `+0x40` | `void*` | mapPointPicture | the registered picture of its map point, the handle `0x003BF520(record +0x1C, record +0x1E)` returns, 0 when it finds none (`0x00402CA8`); read by the marker painters `0x002B8EE0` (`0x002B91CF`, `0x002B925C`, `0x002B956D`, `0x002B96CF`) and `0x002BCB00` (`0x002BCE90`, `0x002BCF0C`, `0x002BD160`, `0x002BD2D2`) and by `0x00403970` (`0x00403A3A`), `0x00403F90` (`0x00403FF7`, `0x00404007`) and `0x00404730` (`0x0040476D`, `0x00404840`) |
 | `+0x4E` | `u16` | markerFlags | bit `0x1` the page's selected marker (`0x002B7F57`, `0x002B80D1`, `0x002BB3B3`, `0x002BB52A`, `0x002BBC1C`), which loses bits `0x6`; bits `0x6` set on a kind-1 marker (`0x00402CBE`, `0x002BBC04`); `0x00402BF0` clears bits `0x6` and sets bits `0x1` and `0x8` on every kind-1 marker (`0x00402C06`-`0x00402C0A`), and gives each the scale `+0x38` 1.0 and the word `+0x4C` `0x80` (`0x00402C0F`-`0x00402C16`); read by `0x00403180` (`0x00403200`-`0x00403211`: bit `0x2` picks colour `0x40`, and `0x80` without it) and the labels `0x004044D0` (`0x00404624`, bit `0x8`) |
 
 ### The location sprite pane

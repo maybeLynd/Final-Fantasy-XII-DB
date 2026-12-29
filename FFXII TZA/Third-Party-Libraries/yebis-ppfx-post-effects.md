@@ -286,17 +286,19 @@ address `0x18`, which faults¹.
 
 </details>
 
-`0x006DAA70` is `IPfxBaseContext::Initialize`. It runs the licence verifier once (flag `0x01F3BB28`) and
-keeps the result at `0x02EA0B90`; with a negative result it returns that result and creates nothing.
-Otherwise it allocates the `0xD40`-byte global block (constructor `0x006FF5D0`), stores it at
-`0x02EA0B70` and runs `CPostEffect::Initialize`¹ on it.
+`0x006DAA70` is `IPfxBaseContext::Initialize`. It runs the licence verifier once (flag `0x01F3BB28`) and keeps the result
+at `0x02EA0B90`; with a negative result it returns that result and creates nothing. Otherwise, when `0x02EA0B70` holds no
+block yet¹, it allocates the `0xD40`-byte global block (constructor `0x006FF5D0`, skipped when
+the allocation fails, `0x006DABAA`) and stores it at `0x02EA0B70`; an existing block is kept. `0x006DAA70` then runs
+`CPostEffect::Initialize`² on it.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x006FF900` |
+| ¹ | `0x006DAB76`-`0x006DAB7D` |
+| ² | `0x006FF900` |
 
 </details>
 
@@ -2307,7 +2309,25 @@ returns 0:
 <details>
 <summary>Show the memory layouts</summary>
 
-The library's global block, `CPostEffect`, is `0xD40` bytes at `[0x02EA0B70]`: the constructor `0x006FF5D0` clears it and `CPostEffect::Initialize`¹ builds its members and stores the parameter defaults by calling the library's own setters. The member names are the allocation names Initialize passes to `0x006DA880`; the init flags are the word `0x20001` the game passes².
+The library's global block, `CPostEffect`, is `0xD40` bytes at `[0x02EA0B70]`: the constructor `0x006FF5D0` zeroes the
+byte `+0x00`, many of its pointers and counts and the custom glare fields `+0xC78` to `+0xCBF`¹, makes the heads of its three maps², fills the two init descriptors at
+`+0x210` and `+0x328` with their defaults through `0x006CBBC0`³ and leaves the other fields as
+the allocator gave them.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x006FF7DE`-`0x006FF816` |
+| ² | `0x006FF643`-`0x006FF684` |
+| ³ | `0x006FF744`-`0x006FF7A1` |
+
+</details>
+
+`CPostEffect::Initialize`¹ builds its members and stores the parameter defaults by calling the library's
+own setters. The member names are the allocation names Initialize passes to `0x006DA880`; the init flags are the word
+`0x20001` the game passes².
 
 <details>
 <summary>Where in the code</summary>
@@ -4050,7 +4070,7 @@ The integration object at `0x02D38540`, `0x10` bytes from `0x0065E5D0`:
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
 | `+0x00` | `void*` | record | the `0x78`-byte integration record built by `0x006CBAA0` (`0x0065E553`-`0x0065E56D`); every wrapper of `0x00193DA0` loads it first |
-| `+0x08` | `u8` | ready | the ready flag: 0 from the constructor `0x0065E530` (`0x0065E54C`), 1 from `0x0065E580` after `0x006CBD10` (`0x0065E591`, called at `0x0062549D`), which only stores its second argument's low byte at `+0x74` of the record (`0x006CBD10`); `0x0018E470` reads the flag through `0x001976E0` (`0x0018E481`) and builds the post-process command only while it and the render parameter block's `+0xA0` are set |
+| `+0x08` | `u8` | ready | the ready flag: 0 from the constructor `0x0065E530` (`0x0065E54C`), 1 from `0x0065E580` after `0x006CBD10` (`0x0065E591`, called at `0x0062549D`), which only stores its second argument's low byte at `+0x74` of the record (`0x006CBD10`); `0x0018E470` reads the flag through `0x001976E0` (`0x0018E481`) and returns it combined by AND with the render parameter block's `+0xA0` (`0x0018E486`); the frame routine builds the post-process command only when the answer is not 0 |
 | `+0x09` | `u8[7]` | pad009 | written and read by no function; nothing fixes its width |
 
 The render parameter block's switch fields (the block is `0x4A8` bytes; the rest is on
@@ -4062,15 +4082,15 @@ The render parameter block's switch fields (the block is `0x4A8` bytes; the rest
 | `+0x0A1` | `u8` |  | the pending value of a delayed change |
 | `+0x1F0` | `i32` |  | frames left before the pending value is applied |
 
-The library's global block, `0xD40` bytes at `[0x02EA0B70]`, as far as its constructor `0x006FF5D0`
-lays it out:
+The three map headers and the custom glare fields of the library's global block, `0xD40` bytes at `[0x02EA0B70]`, as its
+constructor `0x006FF5D0` sets them up:
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
 | `+0x0A8` | `u8[16]` |  | map header, built by `0x00714800` |
 | `+0x0B8` | `u8[16]` |  | map header, built by `0x007147A0` |
 | `+0x0C8` | `u8[16]` |  | map header, built by `0x00714740` |
-| `+0xC80` | `void*` |  | cleared by the constructor |
+| `+0xC78` | `u8[72]` |  | the custom glare fields, zeroed by the constructor (`0x006FF7DE`-`0x006FF816`) |
 
 The licence text at `0x00D86C00`, as shipped:
 
@@ -4135,7 +4155,7 @@ One row per body, 732 rows, each inside the span between two functions of
 | `0x006DAA50` | set the licence text | |
 | `0x006DA990` | create the context: `0x18` bytes from `0x006DA880` through the installed allocator `[0x01F3BA68]`, tagged `..\src\ppfx.cpp`, line 702 and "IPfxContext::Instantiate()" (`0x006DA9C4`); a block it gets is built by `0x006E0390` (vtable `0x00D8FA10`, 1 at `+0x08`, zero at `+0x10`) and given the vtable `0x00D8F918` (`0x006DA9D9`-`0x006DA9E5`); a failed allocation returns null (`0x006DA9ED`) | `IPfxContext::Instantiate()` |
 | `0x006DAA70` | initialise: licence, global block, post-effect | `IPfxBaseContext::Initialize()` |
-| `0x006DE780` | shut down: uninitialise, clear the block's maps, clear `0x02EA0B70`. It sets the vtable `0x00D8F8E8` (`0x006DE7AD`); with `[0x02EA0B70]` null it goes straight to the closing banner (`0x006DE7E9`). Otherwise it releases `0x02EA0B78` and `0x02EA0B80` through their slot `+0x08` and clears them (`0x006DE7F2`-`0x006DE81F`), runs `0x00705520(block, 0)`, `CPostEffect::Uninitialize` (`0x006DE82F`), and on a negative result prints an ERROR line with the code and its text from `0x0071B3C0` (`0x006DE859`-`0x006DE873`). Then `0x006FF840` clears the block's maps (`0x006DE8C2`), `0x006DA8A0` frees the block through `[0x01F3BA68]` (`0x006DE8CE`), `0x02EA0B70` is cleared (`0x006DE8D4`) and the object's `+0x10` is zeroed (`0x006E0370`, `0x006DE8E4`). It ends by a tail jump to `0x006E03C0`, which stores the vtable `0x00D8F9E8` (`0x006DE939`). The opening banner, the success line and the closing banner print only while `0x01F3BA80` and `0x02EA0B40` are non-zero, and the closing banner is skipped after a failed Uninitialize (`0x006DE8E9`) | `IPfxBaseContext::~IPfxBaseContext()` |
+| `0x006DE780` | shut down: uninitialise, clear the block's maps, clear `0x02EA0B70`. It sets the vtable `0x00D8F8E8` (`0x006DE7AD`); with `[0x02EA0B70]` null it goes straight to the closing banner (`0x006DE7E9`). Otherwise it releases `0x02EA0B78` and `0x02EA0B80`, each when it is not null, through their slot `+0x08` and clears them (`0x006DE7F2`-`0x006DE81F`), runs `0x00705520(block, 0)`, `CPostEffect::Uninitialize` (`0x006DE82F`), and on a negative result prints an ERROR line with the code and its text from `0x0071B3C0` while `0x01F3BA80` and `0x01F3BA90` are both non-zero (`0x006DE83B`-`0x006DE873`). Then `0x006FF840` clears the block's maps (`0x006DE8C2`), `0x006DA8A0` frees the block through `[0x01F3BA68]` (`0x006DE8CE`), `0x02EA0B70` is cleared (`0x006DE8D4`) and the object's `+0x10` is zeroed (`0x006E0370`, `0x006DE8E4`). It ends by a tail jump to `0x006E03C0`, which stores the vtable `0x00D8F9E8` (`0x006DE939`). The opening banner, the success line and the closing banner print only while `0x01F3BA80` and `0x02EA0B40` are non-zero, and the closing banner is skipped after a failed Uninitialize (`0x006DE8E9`) | `IPfxBaseContext::~IPfxBaseContext()` |
 | `0x006FF900` | build the effect chain on the GPU device | `CPostEffect::Initialize()` |
 | `0x00707560` | glare parameters: refuses a fifth argument (GlareRemapFactor) of 0 or below with the ERROR line "GlareRemapFactor must be greater than 0.0." and returns `0x80004005` (`0x0070756D`, `0x007075A1`); otherwise it stores the mode at `+0xC6C` (`0x007075C4`), the two values at `+0x6E4` and `+0x6E0` (`0x007075CB`, `0x007075D3`) and the factor at `+0xC70` when it is above 0.001, or 0.001 otherwise (`0x007075AB`, `0x007075DB`, `0x007075E1`), and returns 0 (`0x007075E7`) | `CPostEffect::SetGlareParameters()` |
 | `0x0070B4B0` | vignette, mode 1: clears the byte `+0x3B8` of the object `+0x118` when that object is set (`0x0070B4B0`-`0x0070B4BC`); a first float of 0 stores mode 0 at `+0x764` and neither float (`0x0070B4C6`-`0x0070B4D7`); any other value stores both floats at `+0x768` and `+0x76C` and mode 1; it returns 0 either way | |
@@ -4143,7 +4163,7 @@ One row per body, 732 rows, each inside the span between two functions of
 | `0x0070B610` | vignette by optics image circle: stores mode 0, clears the byte `+0x3B8` of the object `+0x118` without testing the pointer (`0x0070B630`-`0x0070B63A`), stores its third stack argument, a byte, at `+0x785` (`0x0070B646`) and its five floats. With the first and the second float both 0 or below it returns 0 with mode 0 (`0x0070B62D`, `0x0070B65C`-`0x0070B67E`). Otherwise, while the byte `+0x132` is 0, it returns 1, after the same WARNING text under its own name (line `0x29CE`) when the levels `0x01F3BA80` and `0x01F3BA8C` are both at least 1 and, besides, the second float is not 0 or below, or the first is above 0 (`0x0070B680`-`0x0070B6C1`); with `+0x132` set it stores its fourth stack argument, a byte, at `+0x3B8` of the object, when that is set, and mode 3, and returns 0 (`0x0070B6CB`-`0x0070B6EC`) | `CPostEffect::SetVignetteByOpticsImageCircle()` |
 | `0x0070B700` | vignette, mode 4: stores its second stack argument, a byte, at `+0x3B8` of the object `+0x118` when that object is set (`0x0070B700`-`0x0070B711`). When its first float is 0 or below and its third is below 0 it stores mode 0 and nothing else (`0x0070B71A`-`0x0070B72E`); otherwise it stores its third stack argument, a byte, at `+0x79C`, the four floats and mode 4 (`0x0070B731`-`0x0070B764`). It returns 0 either way | |
 | `0x0070B990` | end the scene: calls `0x006FB810(its own first three arguments, unchanged)` (`0x0070B996`) and returns 0, or the negative result it gave, after the ERROR line "CPostEffect::EndPostEffectScene(): EndPostEffectScene_Process() failed (0x%x: %s)." (line `0x5D29`, the result and its name from `0x0071B3C0(result)`) when the levels `0x01F3BA80` and `0x01F3BA90` are both at least 1 (`0x0070B99D`-`0x0070B9E4`) | `CPostEffect::EndPostEffectScene()` |
-| `0x0070BA00` | run the effects on a frame: refused with `0x80004005` while the byte `+0x00` is set ("Cannot be called while BeginPostEffectScene() and EndPostEffectScene()", `0x0070BA0A`, `0x0070BA43`), and while the byte `+0x147` is set with no output target at `+0x60` ("At least SetEffectSource() must be called", `0x0070BA53`-`0x0070BA92`); otherwise it calls `BeginPostEffectScene` (`0x0070B780`, `0x0070BAC2`) with 0, 0, the float `0xFF7FFFFF`, 0 and -1, then `EndPostEffectScene` (`0x0070B990`, `0x0070BACF`) with its own second argument and 0, and returns End's result when it is negative, else 0 (`0x0070BAD9`-`0x0070BADE`) | `CPostEffect::ApplyEffects()` |
+| `0x0070BA00` | run the effects on a frame: refused with `0x80004005` while the byte `+0x00` is set ("Cannot be called while BeginPostEffectScene() and EndPostEffectScene()", `0x0070BA0A`, `0x0070BA43`), and while the byte `+0x147` is set with no output target at `+0x60` ("At least SetEffectSource() must be called", `0x0070BA53`-`0x0070BA92`); otherwise it calls `BeginPostEffectScene` (`0x0070B780`, `0x0070BAC2`) with 0, 0, the float `0xFF7FFFFF`, 0 and -1, then `EndPostEffectScene` (`0x0070B990`, `0x0070BACF`) with its own second argument and 0, and returns End's result when it is negative, else 0 (`0x0070BAD9`-`0x0070BADE`). Each refusal prints its ERROR line only when the levels `0x01F3BA80` and `0x01F3BA90` are both at least 1 (`0x0070BA14`-`0x0070BA3E`, `0x0070BA63`-`0x0070BA8D`) | `CPostEffect::ApplyEffects()` |
 | `0x006DF480` | write a diagnostic line | |
 
 ## State
@@ -4160,7 +4180,7 @@ One row per body, 732 rows, each inside the span between two functions of
 | `0x02EA0B58` | the licence text |
 | `0x02EA0B90` | the licence result |
 | `0x02EA0B70` | the global block; only code inside the library reads it |
-| `0x02EA0B78`, `0x02EA0B80` | two render-to-texture objects `0x006DAA70` creates and `0x006DE780` releases |
+| `0x02EA0B78`, `0x02EA0B80` | two render-to-texture objects `0x006DAA70` creates (`0x006DADF8`, `0x006DAE35`), the second only when the global block's `+0x148` is not null (`0x006DAE2B`). `0x006DAA70` first releases the ones already there (`0x006DAB44`-`0x006DAB6F`); `0x006DE780`, `IPfxBaseContext::Uninitialize()` `0x006DAFB0` and `IPfxBaseContext::UninitializeDeviceResources()` `0x006DB1B0` release them too |
 
 ### The depth of field's sample count
 

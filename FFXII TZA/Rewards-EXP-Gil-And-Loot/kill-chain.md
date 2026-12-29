@@ -203,8 +203,9 @@ four ways:
 | 3 | **A preset party state.** `0x002342F0` calls `0x00239960`, which consumes the pending preset byte `0x0208D455` and sets it back to -1. For a preset index in range it applies that preset and calls `0x003183A0`; for -2 it jumps to `0x00237DF0` instead, which resets the chain at `0x00237E3C`; for -1 it does nothing. | `0x00234349`<br>`0x00239966`-`0x0023997B`<br>`0x00239A85`<br>`0x0023998E` |
 | 4 | **The battle-state reset** `0x00237DF0`, which also runs from `0x00233C10` (three calls), `0x00238A80` and `0x00394460`. |   |
 
-The pending preset byte `0x0208D455` is written by the script verb `btlAtelSetNextSetSaveData`¹, by `0x0023A110` (called from `0x003942F9`), from the save image's `+0x4E660` when a save is
-restored², and to -1 by `0x002368D0`.
+The pending preset byte `0x0208D455` is written by the script verb `btlAtelSetNextSetSaveData`¹, by
+`0x0023A110` (called from `0x003942F9`), from the save image's `+0x4E660` when a save is restored², and to -1
+by `0x002368D0` and by `0x00239960` when it consumes the byte³.
 
 <details>
 <summary>Where in the code</summary>
@@ -213,6 +214,7 @@ restored², and to -1 by `0x002368D0`.
 |---|---|
 | ¹ | `0x0050F810` |
 | ² | `0x00584482` |
+| ³ | `0x0023997B` |
 
 </details>
 
@@ -270,34 +272,35 @@ argument 0², the chain length for 1³, and -1 otherwise. The script verb
 The chain counter is a widget in the HUD sub-object at `+0x57E0`. The HUD keeps chain flags at
 `+0x7C7C`, the pending count at `+0x7C78` and the level at `+0x7C82`.
 
-- `0x0028EF00` (79 B), the break or continue notice, resets the flags to bits `0x8` and `0x1` and stores the
-  pending count and level.
-  - It writes the flags through the HUD pointer `0x0209BE80`¹ before its null test
-   ², which guards only the count and level.
+- `0x0028EF00` (79 B), the break notice¹, resets the flags to bits `0x8` and `0x1` and stores the pending
+  count and level.
+  - It writes the flags through the HUD pointer `0x0209BE80`² before its null test
+   ³, which guards only the count and level.
   - The pointer is written only by `0x0028F8B0`, with the `0x10FD0`-byte block `0x00271420` returns
-   ³, and cleared only by the teardown `0x0028F2F0` that `0x0028F8B0` runs first⁴. `0x0028F8B0` runs once, at startup: its one call chain is `0x0022A0B0`⁵, `0x00253970`
-   ⁶, `0x0035C560`⁷.
+   ⁴, and cleared only by the teardown `0x0028F2F0` that `0x0028F8B0` runs first⁵. `0x0028F8B0` runs once, at startup: its one call chain is `0x0022A0B0`⁶, `0x00253970`
+   ⁷, `0x0035C560`⁸.
 - `0x0028EF70` (70 B) calls `0x0028F0C0(length)`, keeps the other flags, sets bit `0x2` to the coin's bit `0x1` and
-  stores the level at `+0x7C82`⁸.
-- `0x0028F0C0(count)` does nothing while the manager `[0x0209BE80]` is null⁹. For a
+  stores the level at `+0x7C82`⁹.
+- `0x0028F0C0(count)` does nothing while the manager `[0x0209BE80]` is null¹⁰. For a
   count other than 0 it reports achievement index 18 with the count, stores the count's low word at
-  `+0x7C78`, sets bit `0x1` of the dword `+0x7C7C` and clears its bit `0x8`¹⁰.
+  `+0x7C78`, sets bit `0x1` of the dword `+0x7C7C` and clears its bit `0x8`¹¹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0028EF07`-`0x0028EF26` |
-| ² | `0x0028EF34` |
-| ³ | `0x0028F8CA`-`0x0028F8D4` |
-| ⁴ | `0x0028F8B4`, `0x0028F554` |
-| ⁵ | `0x0022A415` |
-| ⁶ | `0x002539C5` |
-| ⁷ | `0x0035C57F` |
-| ⁸ | `0x0028EF7F`-`0x0028EFA9` |
-| ⁹ | `0x0028F0C6`-`0x0028F0D2` |
-| ¹⁰ | `0x0028F0DC`-`0x0028F10B` |
+| ¹ | `0x00318083` |
+| ² | `0x0028EF07`-`0x0028EF26` |
+| ³ | `0x0028EF34` |
+| ⁴ | `0x0028F8CA`-`0x0028F8D4` |
+| ⁵ | `0x0028F8B4`, `0x0028F554` |
+| ⁶ | `0x0022A415` |
+| ⁷ | `0x002539C5` |
+| ⁸ | `0x0035C57F` |
+| ⁹ | `0x0028EF7F`-`0x0028EFA9` |
+| ¹⁰ | `0x0028F0C6`-`0x0028F0D2` |
+| ¹¹ | `0x0028F0DC`-`0x0028F10B` |
 
 </details>
 

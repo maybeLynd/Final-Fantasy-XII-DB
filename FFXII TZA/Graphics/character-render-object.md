@@ -196,17 +196,20 @@ bound as samplers and given no slot (`offset` `(unstored)`, `index` and `store_s
 
 ### The z-bias and matrix publish
 
-Slot 13, `0x001FB120(object, part, flag, a, b, m1, m2, m3)`, is called by slot 16 for every part with
-`flag` 1. It writes two parameters at once: `PS2ZBiasEnabled` = 1 unless `a` and `b` are both 0, and
-`PS2ZBiasNoGS` = (`flag` == 0). The rest goes into one of two banks, chosen by byte `+0x1C` of the
-object at `[0x01F7F598]`¹:
+Slot 13, `0x001FB120(object, part, flag, a, b, m1, m2, m3)`, is called by slot 16, with `flag` 1, for every part that
+matches a part descriptor¹. It writes two parameters at once, each only when its
+descriptor in the part record (`+0xE0`, `+0xE8`) is not null²: `PS2ZBiasEnabled` = 1 unless
+`a` and `b` are both 0, and `PS2ZBiasNoGS` = (`flag` == 0). The rest goes into one of two banks, chosen by byte
+`+0x1C` of the object at `[0x01F7F598]`³:
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00189120` |
+| ¹ | `0x001FA575`-`0x001FA592`, `0x001FA748` |
+| ² | `0x001FB18B`, `0x001FB19F` |
+| ³ | `0x00189120` |
 
 </details>
 

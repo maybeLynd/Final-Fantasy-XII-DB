@@ -64,17 +64,16 @@ joined path with `_wfopen_s`¹, the import [game settings](game-settings.md) nam
 
 </details>
 
-`0x00862A40` keeps a path already at `0x02EAF6E0` while `GetFileAttributesW` reports it as a directory (bit `0x10`);
-otherwise it zeroes the `0x200` bytes there and builds the path again¹. It returns with
-`0x02EAF6E0` left empty when `SHGetFolderPathW` fails². It joins the pieces with `0x00408ED0`, 256
-characters at most, and the formats `%s%s`, `%s%s%s\` and `%s`³.
+`0x00862A40` keeps a path already at `0x02EAF6E0` while `GetFileAttributesW` reports it as a directory (bit `0x10`); any
+other stored path is zeroed, `0x200` bytes, and built again, and an empty one goes straight to the build¹. It returns with `0x02EAF6E0` left empty when `SHGetFolderPathW` fails². It joins
+the pieces with `0x00408ED0`, 256 characters at most, and the formats `%s%s`, `%s%s%s\` and `%s`³.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00862A62`-`0x00862A96` |
+| ¹ | `0x00862A62`-`0x00862A9B` |
 | ² | `0x00862ABC` |
 | ³ | `0x00862AE7`, `0x00862B50`, `0x00862B6A`, `0x00862BB1` |
 

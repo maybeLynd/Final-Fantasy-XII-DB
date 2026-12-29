@@ -76,8 +76,8 @@ block's size¹.
 | 15 | `MRP` | a menu resource package | both (`0x02ADD058`) | `0x00377B90` returns it to `initgauge` (`0x0034DC70`) |
 | 16 | `SP1` | the sound-emitter block | both (`0x02ADD060`) | `0x003635C0` keeps it at `0x022CBAF0` |
 | 17 | `LGT2` | the light set | both (`0x02ADD090`) | `0x0037AA90(block, 0)` |
-| 24 to 27 | `TIM2` | map pictures, one per sub-location | both (`0x02ADD010` + 8i) | `0x003C63A0` uploads picture 0 |
-| 28 to 31 | `NPS2` | each picture's placement | both (`0x02ADD030` + 8i) | `0x00379870` applies placement 0 |
+| 24 to 27 | `TIM2` | map pictures, one per sub-location | both (`0x02ADD010` + 8i) | `0x003C63A0` uploads picture 0 at the bind (`0x00378139`) and the one the verb `setnavimapindex` picks (`0x00377400`, `0x0037741F`) |
+| 28 to 31 | `NPS2` | each picture's placement | both (`0x02ADD030` + 8i) | `0x00379870` applies placement 0 at the bind (`0x00378140`) and the one the verb `setnavimapindex` picks (`0x00377400`, `0x0037742B`) |
 
 Slots 2, 3, 5 to 7, 11, 12, 14 and 18 to 23 are never read by `0x00378BC0` (slot 12 is freed), and no
 shipped pack fills them.
@@ -340,7 +340,7 @@ In every section group 0 is of kind 0 and group 1 of kind 1; the other 4,361 gro
 | `+0x16` | `u8` | byte16 | 20 in 725,633 records; 19 values from 3 to 120 |
 | `+0x17` | `u8` | alpha | read at `0x002F49BD` for the draw's alpha (`0x002F4D93`-`0x002F4DC4`); 96 in 742,199 records, 128 in 14,472 |
 | `+0x18` | `u32` | colour | with flags bit `0x2000`, a non-zero word unpacked by `0x00466140` into the instance colour (`0x002F7049`-`0x002F70A8`) |
-| `+0x1C` | `u8` | maskBit | 1 to 254: drawn only while that bit of the active map-part mask (`0x0026E5F0`) is set (`0x002F4B8F`-`0x002F4BB5`), and the alpha is scaled from the table `0x02EBF278` (`0x002F4FD4`); 255 in 762,837 records |
+| `+0x1C` | `u8` | maskBit | 1 to 254: a bit of the hidden-model set `0x0026E5F0` returns; while that bit is clear the alpha is multiplied by entry maskBit of the table `0x02EBF278` (`0x002F4B8F`-`0x002F4BBD`, `0x002F4FCA`-`0x002F4FDF`), while it is set the alpha is not scaled; 255 in 762,837 records |
 | `+0x1D` | `u8` | byte1D | compared with the texture-slot argument at `0x002F74C5` and `0x002F74E0`; 0 in all |
 | `+0x1E` | `u8` | biasA | the negated product of `+0x1E` and `+0x1F` goes to `0x00180890` (`0x002F4AA9`-`0x002F4AC5`) |
 | `+0x1F` | `u8` | biasB |  |
@@ -496,8 +496,18 @@ channels are:
 | 17 | colour alpha `+0xC8` |
 | 18 to 20 | rotation in radians `+0x118`, `+0x120`, `+0x128` |
 
-Each world step `0x004668C0` (reached through the thunk at `0x0036F400`) advances every slot with bit `0x1` whose bit `0x8` is set or
-whose step's absolute value exceeds 0.001 (`|+0x48| > 0.001`, `0x00466969`-`0x0046697B`):
+On each world step, and in the camera block of a frame that runs no whole step¹, `0x004668C0`
+(reached through the thunk at `0x0036F400`) advances every slot with bit `0x1` whose bit `0x8` is set or whose step's
+absolute value exceeds 0.001 (`|+0x48| > 0.001`, `0x00466969`-`0x0046697B`):
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022ADB2`, `0x0022A919` |
+
+</details>
 
 | Step | What happens | Where in the code |
 |---|---|---|
@@ -1423,9 +1433,8 @@ change⁴; in group 0 each record's `+0x27` also gets bit `0x20`⁵.
 
 ### TIM2 pictures and NPS2 placements
 
-`0x003C63A0(picture)` registers picture 0 as a texture (`0x0024A480(picture, "navi_Load", 2, …, 0x200)`)
-and keeps its width and height (`u16 +0x14` and `+0x16` of the texture header) at `0x02B457F8` and
-`0x02B457FC`.
+`0x003C63A0(picture)` registers the picture it is given as a texture (`0x0024A480(picture, "navi_Load", 2, …, 0x200)`)
+and keeps its width and height (`u16 +0x14` and `+0x16` of the texture header) at `0x02B457F8` and `0x02B457FC`.
 
 It first releases the texture it holds at `0x02B457F0` with `0x0024A680(texture, 0)` and zeroes the pointer¹; a null picture stops there², which is how `0x003C63A0(0)` drops the minimap
 texture. The fourth argument of the registration is `0x0035D530()`³; the new texture goes to
@@ -1787,11 +1796,9 @@ label⁵.
 ### The bind
 
 `0x003775D0` consumes the bind word: bit `0x80` stores the `SP1` block at `0x022CBAF0` (`0x003635C0`, which first clears the
-bytes `0x022CBA90` and `0x022CBA9A`); bit `0x1`
-walks the `SeSep` bank with `0x002DF070`, frees it and keeps the `SPP1` list at `0x022CBAF8` with the
-sound map number¹; bit `0x10` publishes the `ACTL` block (`0x003E8940`, cleared again when its
-version is not 1); bit `0x100` binds the lights (`0x0037AA90(block, 0)`) and refreshes with `0x003DE920(0, 1)`;
-bit `0x8` runs `0x00378120`, which:
+bytes `0x022CBA90` and `0x022CBA9A`); bit `0x1` walks the `SeSep` bank with `0x002DF070`, or the bank records inside the
+`SPP1` list when the pack gave no bank, frees the bank when there is one and keeps the `SPP1` list at `0x022CBAF8` with
+the sound map number¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -1801,6 +1808,9 @@ bit `0x8` runs `0x00378120`, which:
 | ¹ | `0x003635E0` |
 
 </details>
+
+Bit `0x10` publishes the `ACTL` block (`0x003E8940`, cleared again when its version is not 1); bit `0x100` binds the
+lights (`0x0037AA90(block, 0)`) and refreshes with `0x003DE920(0, 1)`; bit `0x8` runs `0x00378120`, which:
 
 | Step | What happens | Where in the code |
 |---|---|---|

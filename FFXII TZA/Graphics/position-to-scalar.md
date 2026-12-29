@@ -142,9 +142,7 @@ Kind 3 reads the global settings through `0x003ED0E0`: near `0x02EBB7E4`, far `0
 record's float `+0x0C` is not 1.0 the floor becomes `255 - (255 - floor) x +0x0C`, kept in 0 to 256.
 The alpha is then `(far - w) x 255 / (far - near)` with `w` from mode 0, capped and floored as above.
 
-`0x003ED0E0(out)` fills four floats: the floor `255 - [0x02EBB7EF]` at `+0x00`¹, 0 at
-`+0x04`², the slope `255.0 / (far - near)` at `+0x08`, with `far - near` taken in whole
-numbers³, and `far` at `+0x0C`⁴. The caller takes the alpha as
+`0x003ED0E0(out)` fills four floats: the floor `255 - [0x02EBB7EF]` at `+0x00`¹, 0 at `+0x04`², the slope `255.0 / (far - near)` at `+0x08`, with `far - near` taken in whole numbers³, and `far` at `+0x0C`⁴. Of its three callers the fade `0x002F1F40` takes the alpha as
 `(out[+0x0C] - w) × out[+0x08]`⁵.
 
 <details>
@@ -287,7 +285,7 @@ to 0 to 255):
 | `0x400` | alpha x the float `0x02EBF278[container byte +0x377]` |
 | `0x1000` | alpha x `+0x35C` when the element's `+0x208` differs from the container's `+0x37C` |
 | `0x2000` | alpha x `+0x35C` when they are equal |
-| `0x10` | alpha x the owner character's fade `0x0042FB20` (fade channel `0xB` / 4096); alpha 0 when `0x003A3FD0` finds no owner or `0x0041E590` reports it not drawn |
+| `0x10` | alpha x the owner character's fade `0x0042FB20` (the product of fade channels 0 to 4 / 4096); alpha 0 when `0x003A3FD0` finds no owner or `0x0041E590` reports it not drawn |
 | `0x20` | alpha 0 while `0x003E7DE0` returns non-zero (the byte `0x02B59D71`) |
 | `0x4` | alpha x the global scale `0x020926E8` |
 
@@ -339,9 +337,9 @@ case passes `+0x08` through `0x002E9B80`⁶.
 
 </details>
 
-`0x0042FB20(index)` returns 1.0 for index −1¹ and for a record `index × 0x740 + [0x022C6F28]` that
-is null or has `+0x284` = 0²; otherwise it returns the signed 16-bit fade channel
-`0xB` of `0x003E48E0(record, 0xB)` × 1/4096³.
+`0x0042FB20(index)` returns 1.0 for index −1¹ and for a record `index × 0x740 + [0x022C6F28]` that is null
+or has `+0x284` = 0²; otherwise it returns the product of fade channels 0 to 4, the low 16 bits
+of `0x003E48E0(record, 0xB)` taken as signed, × 1/4096³.
 
 <details>
 <summary>Where in the code</summary>

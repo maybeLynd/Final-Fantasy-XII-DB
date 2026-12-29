@@ -252,7 +252,7 @@ The task is the `0xD0`-byte widget kept at `0x01FD4948` with procedure `0x002284
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
 | `+0x00` | `u8[192]` | header | the widget header, written by the constructor `0x002465F0` (Widgets, The header); procedure `0x002284F0` |
-| `+0xC0` | `u32` | state | the task's state: 0 at construction (`0x0022864A`); the input turn sets 1 when the cancel word arrives (`0x00228570`); the tick, in state 1, closes the overlay, releases the task and sets 3 (`0x00228599`, `0x002285C2`) |
+| `+0xC0` | `u32` | state | the task's state: 0 at construction (`0x0022864A`); the input turn, and the tick while [`0x0209AC30`] + `0x308` is set, set 1 when the cancel word arrives (`0x00228570`, `0x0022863C`); the tick, in state 1, closes the overlay, releases the task and sets 3 (`0x00228599`, `0x002285C2`) |
 | `+0xC4` | `u8[4]` | pad0C4 | read and written by no function; nothing fixes its width |
 | `+0xC8` | `void*` | pendingFocus | the widget that asked for the focus while the task held it: the focus call `0x002470D0` hands such a request to `0x002286B0` (`0x002470FF`), which sends the widget its message 10 and keeps it here (`0x002286E3`); when the task is destroyed (message 18) it gives the focus to this widget (`0x00228532`); the release `0x002482E0` clears it through `0x00228450` when the widget being released is the one kept (`0x0022845C`, `0x00228465`); 0 at construction (`0x00228643`) |
 

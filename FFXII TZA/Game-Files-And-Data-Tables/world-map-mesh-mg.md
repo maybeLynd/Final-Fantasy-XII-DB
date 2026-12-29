@@ -530,8 +530,8 @@ widget colour to `0x80000000` (RGB 0, alpha `0x80`) and calls `0x00555400` with 
 `0x0055A810(owner, file, mode)` creates the `0xD8`-byte widget only while the owner's `+0xD8 + 8 × mode` is empty,
 stores it there and attaches it to `[0x0208EA28]`¹. On message 1 `0x0055A8A0` installs the
 descriptor `0x00D22FE0`², keeps the owner at `+0xC0`, the file at `+0xC8` and the mode at `+0xD0`, and
-with mode 1 sets its position to 0, 0, its size to `[0x01E0C1D8]` x `[0x01E0C1DC]` (512 x 448 in the executable) and
-its draw priority to `0x72`³.
+with mode 1 sets its position to 0, 0, its size to `[0x01E0C1D8]` x `[0x01E0C1DC]` (1920 x 1080 from start-up, `0x0024B120`)
+and its draw priority to `0x72`³.
 
 <details>
 <summary>Where in the code</summary>

@@ -325,10 +325,19 @@ Each value goes straight into the probe, so a failed read keeps the values read 
 
 ### Picking probes for a point
 
-`0x001ABF50(manager, indices[4], weights[4], point)` returns indices and weights of 0 while the manager's
-byte `+0x244` is set or its `+0xA8` is −1 or above. Otherwise the indices start at 4 (no probe) and the
-weights at 0, and every enabled probe is weighed, with `d` the distance from the point in the horizontal
-plane (x and z):
+`0x001ABF50(manager, indices[4], weights[4], point)` returns indices and weights of 0 while the manager's byte `+0x244`
+is set or its `+0xA8` is −1 or above. Otherwise the indices start at 4 (no probe) and the weights at 0. They stay so
+while the probe vector `+0xE8` points to is the manager's own `+0xF0` and its byte `+0x250` is 0¹; in every other case every enabled probe is weighed, with `d` the distance from the point in
+the horizontal plane (x and z):
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x001ABFB2`-`0x001ABFCC` |
+
+</details>
 
 - a probe with radius 0 gets `weight / d` (1 when `d` is 0);
 - a probe with a radius gets `1 − min(d, radius) / radius`.
@@ -396,7 +405,8 @@ stores the byte⁴. For each mesh of a ready model, `0x001E6480`:
 | 2 | adds up the weights of the four probes that have both textures, and remembers the last of them whose doubled radius is below 0.01, so a radius-0 probe; |   |
 | 3 | when it found one and every probe with both textures has a doubled radius of at most 0.01, or not above the mesh object's `+0x18` or `+0x20`, or the object has `+0x18`, `+0x1C` or `+0x20` above 30, that probe gets weight 1 and the other three 0; |   |
 | 4 | otherwise divides each weight by the total, or sets it to 0 when the total is 0.01 or less; |   |
-| 5 | binds `CubeMapN` and `IrrCubeMapN` for each material through `0x001E6040` and writes `CubeMapWeightN` into the material's parameter buffer at the handle's offset (`u16 +0x10`), or 0 while `+0x244` is set. |   |
+| 5 | binds `CubeMapN` and `IrrCubeMapN` for each material through `0x001E6040`, each only when its texture is not null, and, when the material has the handle, writes `CubeMapWeightN` into its parameter buffer at the handle's offset (`u16 +0x10`), or 0 while `+0x244` is set. | `0x001E6846`, `0x001E685E`<br>`0x001E6872`-`0x001E68A4` |
+| 5 | The environment texture is that of the picked probe, `0x001AC670(manager, index N)`, but the irradiance texture is that of the map's probe number N, 0 to 3, `0x001AC720(manager, N)`. | `0x001E6625`<br>`0x001E6640` |
 
 `0x001E6040(model, buffer, handle, texture)` binds `texture` with a sampler preset of `[0x01F7E340]` and does
 nothing for a null `handle`¹. It hands the record `0xFF`, preset, texture to

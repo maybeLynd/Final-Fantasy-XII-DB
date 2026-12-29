@@ -128,25 +128,27 @@ header and root are at the font's `+0x40` and `+0x50`:
 
 </details>
 
-- the builder's filer `0x001FDCC0` takes each glyph record from `0x001FC580(font + 0x38, &key)`¹, which returns the record for the key, inserting an empty one for a new key; `0x001E9860` looks glyphs
-  up in the same map through `0x001FDEC0(font, key)` (root `+0x50`, header `+0x40`), which returns null for a missing
-  key;
+- the builder's filer `0x001FDCC0` searches the glyph map for the record's key and returns 0 when the map holds it
+ ¹; for a new key it copies the record into the empty one that `0x001FC580(font + 0x38, &key)`
+  inserts²; `0x001E9860` looks glyphs up in the same map through `0x001FDEC0(font, key)` (root
+  `+0x50`, header `+0x40`), which returns null for a missing key;
 - the `.fex` reader `0x001B4C00` adds a list of n entries for a key with `0x001FDB90(font, key, n)`, which returns 0
-  when the map at `+0xA8` already holds the key, and writes entry i with `0x001FDB50(font, key, i, v)`; both find
-  the key's entry in that map through `0x001FC640`;
-- for a new key `0x001FDB90` inserts the entry, sizes its list to n zero values² and returns 1
- ³. `0x001FDB50` stores v at index i of the list with no test of i⁴; the reader
-  only gives it i below the chunk's count⁵;
+  when the map at `+0xA8` already holds the key, and writes entry i with `0x001FDB50(font, key, i, v)`; `0x001FDB90`
+  searches the map itself³ and calls `0x001FC640` only for a new key, and `0x001FDB50` finds the
+  key's entry through `0x001FC640`⁴;
+- for a new key `0x001FDB90` inserts the entry, sizes its list to n zero values⁵ and returns 1
+ ⁶. `0x001FDB50` stores v at index i of the list with no test of i⁷; the reader
+  only gives it i below the chunk's count⁸;
 - `0x001B4D70` builds three names from the file's name with `0x001B31E0`, each from a suffix pointer:
   - `<name>.dat` at `[rbp - 0x38]` (`0x01DF6E08` to `0x008F81F4`, `0x001B4DA8`);
   - `<name>.dds.phyre` at `[rbp - 0x58]` (`0x01DF6DF8` to `0x008F6748`, `0x001B4DB9`-`0x001B4DC7`);
   - `<name>_shadow.dds.phyre` at `[rbp - 0x78]` (`0x01DF6E00` to `0x008F81E0`, `0x001B4DCD`-`0x001B4DDB`).
 - `0x001B4D70` copies `[rbp - 0x58]` (begin `[rbp - 0x58]`, end `[rbp - 0x50]`, `0x001B4F9E`-`0x001B4FAB`) into the font's atlas
-  name `+0xE0` with `0x001FE080`⁶, and `[rbp - 0x78]`⁷ into the shadow name `+0x100`
-  with `0x001FE020`⁸; each of the two frees the string it is given;
+  name `+0xE0` with `0x001FE080`⁹, and `[rbp - 0x78]`¹⁰ into the shadow name `+0x100`
+  with `0x001FE020`¹¹; each of the two frees the string it is given;
 - after filing every glyph, the builder tests `0x001FDF80(font)`, whether the glyph map's count `+0x60` (its own
   `+0x28`, which the inserter `0x001FD010` raises at `0x001FD0BB` and `0x001FD14E`) equals the count `+0x18` the
-  constructor was given⁹, and asserts on it (`0x001B4F6C`, "Font Info Buffer size Not Equal with Head
+  constructor was given¹², and asserts on it (`0x001B4F6C`, "Font Info Buffer size Not Equal with Head
   Data!!").
 
 <details>
@@ -154,15 +156,18 @@ header and root are at the font's `+0x40` and `+0x50`:
 
 | | Code |
 |---|---|
-| ¹ | `0x001FDCC8`, `0x001FDD13` |
-| ² | `0x001FDF90` |
-| ³ | `0x001FDBF0`-`0x001FDC07` |
-| ⁴ | `0x001FDB78` |
-| ⁵ | `0x001B4CBC`-`0x001B4CE9` |
-| ⁶ | `0x001B4FB8` |
-| ⁷ | `0x001B4FD9`-`0x001B4FE6` |
-| ⁸ | `0x001B4FF3` |
-| ⁹ | `0x001FC095` |
+| ¹ | `0x001FDD09`, `0x001FDD4C` |
+| ² | `0x001FDD27`-`0x001FDD3D` |
+| ³ | `0x001FDBA3`-`0x001FDBE6` |
+| ⁴ | `0x001FDB70` |
+| ⁵ | `0x001FDF90` |
+| ⁶ | `0x001FDBF0`-`0x001FDC07` |
+| ⁷ | `0x001FDB78` |
+| ⁸ | `0x001B4CBC`-`0x001B4CE9` |
+| ⁹ | `0x001B4FB8` |
+| ¹⁰ | `0x001B4FD9`-`0x001B4FE6` |
+| ¹¹ | `0x001B4FF3` |
+| ¹² | `0x001FC095` |
 
 </details>
 
@@ -198,8 +203,9 @@ this page.
 - `0x001B6230` returns at once for a null font⁷ and looks the cluster up by the font's atlas name
  ⁸. It takes the first entry of the `+0x38` list whose class is `0x02CBB900` or
   derives from it (the chain `+0x50`, then `+0x78`) and whose count `+0x74` is above 0⁹.
-- The pointer it hands over is that entry's data `+0x60`, stepped by the class size `+0x38` past each instance
-  that the entry's `+0x10` chain lists, plus the class's `+0xF8`¹⁰.
+- The pointer it hands over is that entry's data `+0x60`, stepped by the class size `+0x38` for as long as it equals
+  the next address of the entry's `+0x10` chain (the first difference ends the steps), plus the class's `+0xF8`
+ ¹⁰.
 - `0x001B60D0()` asks for the fonts again: `0x001B5140([0x01F81200])` requests every listed name.
 - `0x001B5CC0(manager, id)`, from `0x0017FA70`, frees the slot registered under the key `[manager] x 32 + id`
  ¹¹.
@@ -778,11 +784,12 @@ them.
 |---|---|---|
 | 1 | The checks enforce nothing. Each test passes its result and message to `0x0016D6A0`, which returns at once (for example `0x001B4F69`-`0x001B4F7B`, `0x001B52D5`-`0x001B52E7`, `0x001B4CF1`-`0x001B4D1C`), so loading goes on whatever a test finds. |   |
 | 2 | Short records are read past their end. The builder reads the `.dat` header's `0x28` bytes without testing the file's size and then a whole `0x24`-byte glyph record while any byte remains. The `.ker` reader does the same with its 12-byte pairs, and the `.fex` reader with each chunk's 8-byte key and count. | `0x001B4DEE`-`0x001B4E29`<br>`0x001B4ED2`, `0x001B4F4E`<br>`0x001B52A9`, `0x001B52C6`<br>`0x001B4C94`, `0x001B4CEB` |
-| 3 | Counts are trusted. A `.dat` header's `glyphCount` bounds nothing: the builder files records to the end of the file, and only the unenforced test `0x001FDF80` compares the two. A `.fex` chunk's count sets how many values are read, with no test against the file's end, so a count too large reads past the end, and a count of 0 or below reads no value. | `0x001B4F6C`<br>`0x001B4CA6`, `0x001B4CBE`-`0x001B4CE9` |
+| 3 | Counts are trusted. A `.dat` header's `glyphCount` bounds nothing: the builder files records to the end of the file, and only the unenforced test `0x001FDF80` compares the two. | `0x001B4F6C` |
+| 3 | A `.fex` chunk's count sets how many values are read, with no test against the file's end, so a count too large reads past the end, and a count of 0 or below reads no value. For a new key the list is sized before that test, with the count taken as unsigned, so a negative count asks for a list of over 2,147,483,647 entries. | `0x001B4CA6`, `0x001B4CBE`-`0x001B4CE9`<br>`0x001FDFAE`-`0x001FDFCA` |
 | 4 | Read this way, the two unrequested `us` `.fex` files would take their first key as a count and run about 2.3 GB past the end. |   |
 | 5 | The `.fex` reader refuses a key already loaded and stops there, without freeing the file. It also leaves the request unfreed: the jump from `0x001B4D11` passes over `0x001B4D21`-`0x001B4D44`. | `0x001B4CBA`, `0x001B4D03` |
 | 6 | A `.dat` flag bit asks for its file without checking that it exists; no shipped flag asks for a missing file. |   |
-| 7 | A missing atlas file, or a cluster without a `PTexture2D` instance, is not reported: the completion `0x001B6230` skips the store and the font keeps atlas 0. The font is built and its text laid out, but the flush skips its batch, so its glyphs are never drawn ([Text drawing](text-drawing.md)). | `0x001B629F`, `0x001B62C0`, `0x001B62F4`, `0x001B6310` |
+| 7 | A missing atlas file, or a cluster without a `PTexture2D` instance, is not reported: the completion `0x001B6230` skips the store and the font keeps atlas 0. The font is built and its text laid out, but the flush skips its batch, so its glyphs are never drawn ([Text drawing](text-drawing.md)). | `0x001B629F`, `0x001B62C0` |
 | 8 | Each reader finds its font by the request's id `+0x30` in the manager's map `+0x28`. With no font of that id, or a null font, it reads nothing; with no file data `+0x20` it skips the reading. | `0x001B4C71`-`0x001B4C81`, `0x001B5292`-`0x001B529E`<br>`0x001B4C8E`, `0x001B52A7` |
 | 9 | Those paths, and a reading that ends normally, free the file data, zero `+0x20` and `+0x28` and free the request in the pool `+0xD0`. The completions `0x001B6030` and `0x001B6080` call the readers only while the manager `[0x01F81200]` exists. | `0x00210EB0`<br>`0x002124C0`<br>`0x001B4D21`-`0x001B4D44`, `0x001B52EC`-`0x001B530F`<br>`0x001B604A`, `0x001B609A` |
 | 10 | A repeated `.ker` pair does not stop its reader: `0x001FDC10` overwrites the adjustment already filed for the same two code points, so the last one in the file applies. | `0x001FDC5C`-`0x001FDC66` |

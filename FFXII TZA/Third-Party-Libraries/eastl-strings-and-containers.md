@@ -101,11 +101,13 @@ is one site):
 3. otherwise allocate `n` bytes through slot `+0x10` and set capacity end to the block plus `n`;
 4. copy the text with `memmove`, set end just past the last character and write the terminator there.
 
-A string built empty points at the shared byte. A string emptied after it held text keeps its block
-instead. `0x0020A760` empties the event-slot names, which the pusher `0x0020AF10` fills through `0x001A5760`
-(growing the block with `0x001A52A0`): it writes a zero first byte and sets end back to begin¹ and leaves capacity end where it was
-([debug menu](../Engine-Core/debug-menu.md)). Freeing is guarded by
-`capacity end - begin > 1` and a non-null begin, so the shared byte is never freed.
+A string built empty points at the shared byte. A string emptied after it held text keeps its block instead.
+
+`0x0020A760` empties the shared event-slot name, which the pusher `0x0020AF10` fills, and the slot's own name, which the
+setter `0x0020AC30` fills (both through `0x001A5760`, which grows the block with `0x001A52A0`): it writes a zero first byte
+and sets end back to begin¹ and leaves capacity end where it was ([debug
+menu](../Engine-Core/debug-menu.md)). Freeing is guarded by `capacity end - begin > 1` and a non-null
+begin, so the shared byte is never freed.
 
 <details>
 <summary>Where in the code</summary>
@@ -123,9 +125,9 @@ instead. `0x0020A760` empties the event-slot names, which the pusher `0x0020AF10
 copies the elements before the insertion point, writes the new ones, copies the rest and frees the
 old block. A vector grown one element at a time therefore holds 1, 2, 4, 8 … elements.
 
-`0x001E7D30(vector, position, n, value)` returns at once when `n` is 0¹, and grows only when `n` is
-above the free count `(capEnd - end) / 16`². It loads the value before it moves any
-element³.
+`0x001E7D30(vector, position, n, value)` returns at once when `n` is 0¹, and grows only when `n` is above
+the free count `(capEnd - end) / 16`². In place it loads the value before it moves any element³. When it grows, it first copies the elements before the position into the new block and then reads the
+value through its pointer for each copy⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -135,6 +137,7 @@ element³.
 | ¹ | `0x001E7D63` |
 | ² | `0x001E7D50`, `0x001E7D5A` |
 | ³ | `0x001E7D69` |
+| ⁴ | `0x001E7ED5`, `0x001E7EF6` |
 
 </details>
 
@@ -935,7 +938,7 @@ One row per function, 6 rows in address order.
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 4 calls with 1 other topic</summary>
+<summary>Show the 5 calls with 2 other topics</summary>
 
 **Engine core** (explained on [text drawing](../Menus-And-HUD/text-drawing.md), [frame update order](../Engine-Core/frame-update-order.md))
 
@@ -947,5 +950,13 @@ Each row is a function this page names (left), whether it calls the functions on
 | [`0x001FBD80`](../Graphics/effect-drawing.md) (on effect drawing) | is called by | [`0x0022B8C0`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake) |
 | [`0x001FBE50`](../Graphics/gi-render-commands.md) (on gi render commands) | calls | [`0x001A1470`](../Graphics/gi-render-commands.md) (on gi render commands) |
 | [`0x001FBE50`](../Graphics/gi-render-commands.md) (on gi render commands) | is called by | [`0x0022B8C0`](../Graphics/graphics-thread-handshake.md) (on graphics thread handshake) |
+
+**Story, events and hunts** (explained on [debug menu](../Engine-Core/debug-menu.md))
+
+Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x0020AC30`](../Engine-Core/debug-menu.md) (on debug menu) | calls | [`0x0020A800`](../Engine-Core/debug-menu.md) (on debug menu) |
 
 </details>

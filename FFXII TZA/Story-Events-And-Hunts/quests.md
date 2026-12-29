@@ -2,7 +2,7 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| Quests: the ordered and cleared state each quest keeps in the save, its progress byte and word, the verbs that change them, and the bug that clears the wrong ordered bit | system | Story, events and hunts | Quests and hunts | How a quest is tracked: the save payload's ordered bits, cleared bits and clear total, the scenario flag and contract word each of 256 quests has, the field id recorded when a quest is first ordered, the OK bit, the script verbs that read and write each, the clear verb that clears another quest's ordered bit, and the clan rank count that reads the cleared bits. | 0x0046B3F0, 0x0046B290, 0x0046B490, 0x0046B350, 0x0046B380, 0x0046B240, 0x0046B1A0 |
+| Quests: the ordered and cleared state each quest keeps in the save, its progress byte and word, the verbs that change them, and the bug that clears the wrong ordered bit | system | Story, events and hunts | Quests and hunts | How a quest is tracked: the save payload's ordered bits, cleared bits and clear total, the scenario flag and contract word each of 256 quests has, the field id recorded when a quest is ordered, the OK bit, the script verbs that read and write each, the clear verb that clears another quest's ordered bit, and the clan rank count that reads the cleared bits. | 0x0046B3F0, 0x0046B290, 0x0046B490, 0x0046B350, 0x0046B380, 0x0046B240, 0x0046B1A0 |
 
 ## What the player sees
 
@@ -29,7 +29,7 @@ Every quest field is in the save payload, the bytes from `SaveImage_GetPersisten
 | `+0x1020` | cleared bits, bit *q* | 32 bytes |
 | `+0x1040` | how often a quest was set cleared, counted up to `0xFFFF`; setting one already cleared counts again, and undoing one takes nothing off (`0x0046B2BF`-`0x0046B2DA`) | `u32` |
 | `+0x1064 + q` | scenario flag | 256 bytes |
-| `+0x1164 + 2q` | contract word; set to the field id when the quest is first ordered | 256 words |
+| `+0x1164 + 2q` | contract word; set to the field id each time the quest's ordered bit goes from clear to set | 256 words |
 | `+0x1364` | OK bits, bit *q* | 32 bytes |
 
 The quest fields occupy `+0x1000`-`+0x1043` and `+0x1064`-`+0x1383`; the 32 bytes between them hold other save data,
@@ -164,8 +164,9 @@ The quest list of the `menuhandbook` object, bound at `0x022C2550`, gives a mini
 - The first row of the list with the quest's number decides; a later row with the same number is never read.
 
 Besides these, the menu's quest readers¹ and the Clan Primer's hunt panes (`0x00577C30`, `0x005781A0`,
-`0x00578310`, `0x00578450`, `0x005789D0`; [Clan Primer](../Menus-And-HUD/clan-primer.md),
-[Quest menu files](../Game-Files-And-Data-Tables/quest-menu-files.md)) read the bits.
+`0x00578310`, `0x00578450`, `0x005789D0`; [Clan Primer](../Menus-And-HUD/clan-primer.md), [Quest menu
+files](../Game-Files-And-Data-Tables/quest-menu-files.md)) read the quest's bits or its scenario flag; `0x0037EB90`,
+`0x0037EC70`, `0x0037EE10`, `0x0037EF70` and `0x00380170` read only the flag².
 
 <details>
 <summary>Where in the code</summary>
@@ -173,6 +174,7 @@ Besides these, the menu's quest readers¹ and the Clan Primer's hunt panes (`0x0
 | | Code |
 |---|---|
 | ¹ | `0x0037E780`, `0x0037EAA0`, `0x0037EB90`, `0x0037EC70`, `0x0037EE10`, `0x0037EF70`, `0x0037F060`, `0x00380170`, `0x003BC260`, `0x003C0A00`, `0x003F4C30` |
+| ² | `0x0046B180` |
 
 </details>
 
@@ -244,7 +246,7 @@ The variable id of `rbn_a14`'s hunt clear is 167 or 170 (lines 2614, 2634), both
 
 - Clearing a quest from a script also unmarks quest `q % 8` as ordered; `setquestclear` does not clear the
   ordered bit of a quest above 7.
-- The field id written on the first order and the contract word are the same word, so a script that sets the
+- The field id written when a quest is ordered and the contract word are the same word, so a script that sets the
   contract replaces the recorded field.
 
 ## Related

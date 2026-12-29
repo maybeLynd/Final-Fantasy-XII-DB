@@ -290,19 +290,22 @@ returned index to the next as the first index². The count is the dword at
 | `+0x08`, `+0x0C` | the position (`0x00400DF5`, `0x00400E00`) |
 | `+0x10` | 0 (`0x00400D94`) |
 
-The stores at `+0x00`, `+0x04` and `+0x10` come before the gate and icon tests, so a refused entry writes
-them into the next free slot without counting it¹. A non-zero sixth
-argument sets x = `[0x003C8060() + 0x10] + entry.s16[2]` and z = `[0x003C8060() + 0x14] + entry.s16[3]`
-instead²; `0x00400550` passes 0 in every call³.
+The stores at `+0x00`, `+0x04` and `+0x10` come before the last gate and icon tests¹.
+`0x003DFBE0` has already refused an entry whose gate does not pass, before any store², so only an
+entry with icon 0 writes them into the next free slot without being counted³. A
+non-zero sixth argument sets x = `[0x003C8060() + 0x10] + entry.s16[2]` and z = `[0x003C8060() + 0x14] + entry.s16[3]`
+instead⁴; `0x00400550` passes 0 in every call⁵.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00400DB7`-`0x00400DDB`, `0x00400E43` |
-| ² | `0x00400E05`-`0x00400E3E` |
-| ³ | `0x00400568`, `0x0040057E`, `0x00400598`, `0x004005B2` |
+| ¹ | `0x00400DB7`-`0x00400DDB` |
+| ² | `0x00400D69`-`0x00400D6B` |
+| ³ | `0x00400DC1`-`0x00400DC6`, `0x00400E43` |
+| ⁴ | `0x00400E05`-`0x00400E3E` |
+| ⁵ | `0x00400568`, `0x0040057E`, `0x00400598`, `0x004005B2` |
 
 </details>
 

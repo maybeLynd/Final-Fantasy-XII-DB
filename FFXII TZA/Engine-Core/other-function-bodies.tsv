@@ -1001,7 +1001,7 @@ function	size	does
 0x00353D00	34	script call: runs `0x00269F00` with 1 for the calling actor
 0x00353D10	60	script call: keeps its argument and the kind of that argument for the wait step
 0x00357B10	143	script call with two actor numbers and a time: turns the look of the calling actor to a part of another actor in that time (`0x002EBFA0`, `0x002EC380` with 2, `0x002EBE50`)
-0x00357BA0	149	script call as `0x00357B10`, with the time given to `0x0026AAD0` and `0x002EC380` called with 0 and 0
+0x00357BA0	149	script call as `0x00357B10`, with a turn speed in place of the time, given to `0x0026AAD0`, and `0x002EC380` called with 0 and 0
 0x0035A140	86	turns a number 0 to 6 into the bit 0x1 to 0x40; 0 for any other number
 0x0035ED50	131	begins a new entry in a ring of 16 records of 0x24 bytes: copies the last one, clears its two number fields and stores the kind
 0x003644B0	114	empties the glyph cache: links its 64 entries of 0x28 bytes in order, previous at +0x00 and next at +0x08, and sets each key +0x10 to 0xFF0000 and the texel and record pointers +0x18 and +0x20 to 0; does nothing without the state block 0x022CBE00 or the cache

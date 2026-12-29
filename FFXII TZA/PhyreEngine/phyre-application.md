@@ -583,9 +583,9 @@ handed to it, then loops while its run word `+0x50` is non-zero, calling the win
 
 - slot 0, `0x007A3110`: returns 9 when the quit byte `+0x69` is set; otherwise `SteamAPI_RunCallbacks`
   and the input poll `0x007A2440` on the application's input object `+0xDF8`, then returns 0¹;
-- slot 1, `0x007A0340`: under the lock at `+0x20`, hands the drawing-area size parked in `+0x1C` to the current
-  screen-mode state as request 0 and clears `+0x1C`². It then
-  runs the screen-mode state step `0x007A3FC0(+0x48, ScreenMode)`³, returns 9 on the quit byte, and
+- slot 1, `0x007A0340`: under the lock at `+0x20`, when `+0x1C` is not 0, hands the drawing-area size parked there to
+  the current screen-mode state as request 0 and clears `+0x1C`².
+- It then runs the screen-mode state step `0x007A3FC0(+0x48, ScreenMode)`³, returns 9 on the quit byte, and
   otherwise jumps through the application's `+0xD18`⁴. `0x00793E8C` there tail-jumps to slot 28, the
   per-frame update `0x0079C140`.
   - `0x007A3BD0` jumps to slot `+0x28` of the state at `+0x48 + 0x30` and does nothing when no state is current
@@ -603,7 +603,7 @@ handed to it, then loops while its run word `+0x50` is non-zero, calling the win
 | | Code |
 |---|---|
 | ¹ | `0x007A3140` |
-| ² | `0x007A0372`, `0x007A0377` |
+| ² | `0x007A0359`-`0x007A0377` |
 | ³ | `0x007A0395` |
 | ⁴ | `0x007A03C4` |
 | ⁵ | `0x007A3BD0`-`0x007A3BDC` |
@@ -953,10 +953,10 @@ callers in [phyre-engine-helpers.tsv](phyre-engine-helpers.tsv).
   when it returns non-zero⁴. It then releases the device context at its
   argument's `+0x10` (`ReleaseDC`, `0x0079B1C5`) and destroys the window `0x02EA5248` (`DestroyWindow`,
   `0x0079B1D7`), whose `WM_DESTROY` posts `WM_QUIT`.
-- any other value, including 0 from the window's own close: ignored while the bytes `0x02B40E00` and `0x02CA99B0` are both set;
-  otherwise quits at once in full-screen mode, and in the other modes shows an OK/Cancel box from the
-  string resources and quits on OK. A Steam state check on the callback object⁵ can take
-  the first close without quitting.
+- any other value, including 0 from the window's own close: ignored while the dwords `0x02B40E00` and `0x02CA99B0` are
+  both non-zero⁵; otherwise quits at once in full-screen mode, and in the other modes shows an
+  OK/Cancel box from the string resources and quits on OK. A Steam state check on the callback object⁶ can
+  take the first close without quitting.
 
 <details>
 <summary>Where in the code</summary>
@@ -967,7 +967,8 @@ callers in [phyre-engine-helpers.tsv](phyre-engine-helpers.tsv).
 | ² | `0x0079B164`-`0x0079B181` |
 | ³ | `0x0079B1A0` |
 | ⁴ | `0x0079B1A9`-`0x0079B1B5` |
-| ⁵ | `0x00865510` |
+| ⁵ | `0x0079919A`-`0x007991AA` |
+| ⁶ | `0x00865510` |
 
 </details>
 

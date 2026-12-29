@@ -597,7 +597,7 @@ Both percentages, and the weighted pick, take a draw of the shared gameplay LCG 
 | `sticky` | `0x1000` | when the deciding unit's `+0x744` is this action, the unit in its `+0x740` is taken as the only target once it is reached in the candidate loop, before the `spread` test and the opcode's own test | `0x00301B47`-`0x00301B72`, `0x00301E76`-`0x00301E88` |
 | `no-repeat` | `0x800` | not tried while it is the unit's previous order `+0x738`; an action id outside the order band only when the previous command's `+0x730` has bit `0x1`, set when its state step finished with result 1 ([Enemy AI](enemy-ai.md), [Gambits](gambits.md)) | `0x003015A6`-`0x003015C9` |
 | `spread` | `0x400` | an enemy passes over a candidate three units are committed against (`+0xEA8`) | `0x00301B79`-`0x00301B9C`, `0x00301E8E`-`0x00301E9D` |
-| `skip-resume` | `0x80` | skipped by a resumed walk | `0x00305DBC` |
+| `skip-resume` | `0x80` | skipped by a resumed walk, unless it is the order in flight itself, where the walk ends with 1 before the flag is read | `0x00305DA4`, `0x00305DBC` |
 | `resume` | `0x40` | tried by a resumed walk while a `guard` order is in flight | `0x00305DB2` |
 | `chain-2`, `chain-3` | `0x20` with `0x10`, `0x10` with `0x08` | test 2 (or 3) keeps only what test 1 (or 2) kept | `0x003016BE`-`0x003016E0` |
 | `bit-…` | `0x2000` | the order in flight is never timed out: the cancel check `0x002FFB60` skips the time-out `0x0030AF30` (its reason 7) while the bit is set | `0x002FFCA5`-`0x002FFCB5` |

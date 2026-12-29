@@ -316,9 +316,10 @@ and releases no retired entry; it still unloads one queued lane record per call.
 
 </details>
 
-`0x002E9360(entry)` returns at once for a null entry¹. It queues all 32 lanes of the entry's lane record for
-unload (`0x002EAFA0`, unloaded later by `0x002E6900`) when `+0x1E` is not negative and that record's stamp `+0x5C` matches², releases the three sub-resources at `+0x30`, `+0x34`,
-`+0x38` through `0x003A0F80`³, frees `+0x10` through `0x00369800` when non-zero and then zeroes it⁴, and calls `0x0017F040` with the id⁵.
+`0x002E9360(entry)` returns at once for a null entry¹. It goes through all 32 lanes of the entry's lane
+record and marks each loaded, loading or requested one for unload (`0x002EAFA0`, unloaded later by `0x002E6900`) when
+`+0x1E` is not negative and that record's stamp `+0x5C` matches², releases the three sub-resources at `+0x30`, `+0x34`, `+0x38` through `0x003A0F80`³, frees `+0x10` through `0x00369800` when non-zero and then zeroes it⁴,
+and calls `0x0017F040` with the id⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -1224,10 +1225,9 @@ bytes on to `0x003DAF20(that record, a, b, c)`³.
 
 </details>
 
-Last the bind calls `0x003E6BC0(render, 0)` and sets bit `0x800` of render `+0x290`¹, clears bit
-`0x4` of the actor's byte `+0x08` and calls `0x002E7C70(actor, 0x30B)`² and, for an actor of kind
-`0x60`, zeroes the dwords `+0xB4` and `+0x224` of `[actor + 0xB8]` and the byte `+0x63` of `[[actor + 0xB8] + 0xF0]`
-and calls `0x002EC3F0(actor)` and `0x002E8EE0(actor)`³.
+Last, when the actor's presentation context `+0xC0` is not null and holds a render index other than -1 and that
+record's `+0x284` is not 0, the bind calls `0x003E6BC0(render, 0)` and sets bit `0x800` of render `+0x290`¹. It clears bit `0x4` of the actor's byte `+0x08` and calls `0x002E7C70(actor, 0x30B)`² and, for an actor of kind `0x60`, zeroes the dwords `+0xB4` and `+0x224` of `[actor + 0xB8]`
+and the byte `+0x63` of `[[actor + 0xB8] + 0xF0]` and calls `0x002EC3F0(actor)` and `0x002E8EE0(actor)`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -1551,10 +1551,10 @@ non-zero)², and in either case zeroes the actor's `+0xEC`³.
 | `charcachedisposeall` | `0x3C8` | `0x00340EC0`, `0x00340800` | releases every hold |
 | `debug_bindp` | `0x2000` | `0x0050D660`, `0x0050D710`, `0x0050D810` | binds a model with its first lane from 1 up that has a file, sets `+0xF0` = `0x1001` |
 
-The result callback `0x00342640` of `bindp`, `bindp2_d4` and `unkCall_5cb` ends the same way after its bind: it
-refreshes the lane index¹ after either bind, and on every path, bound or not, it reads the
-body weight `0x00265950(actor)`, float `[[actor + 0xC0] + 0x148]`, or 0.0 when it has no context², and tail-jumps to `0x0025B470(actor, weight)`³, which re-applies the body mask's bit `0x10`
-([Movement bodies](../Movement-And-Pathfinding/movement-bodies-and-separation.md)).
+The result callback `0x00342640` of `bindp`, `bindp2`, `bindp2_d4`, `bindp2_d6` and `unkCall_5cb` ends the same way
+after its bind: it refreshes the lane index¹ after either bind, and on every path, bound or
+not, it reads the body weight `0x00265950(actor)`, float `[[actor + 0xC0] + 0x148]`, or 0.0 when it has no context², and tail-jumps to `0x0025B470(actor, weight)`³, which re-applies the body mask's
+bit `0x10` ([Movement bodies](../Movement-And-Pathfinding/movement-bodies-and-separation.md)).
 
 <details>
 <summary>Where in the code</summary>

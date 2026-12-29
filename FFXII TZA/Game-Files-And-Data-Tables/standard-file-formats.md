@@ -254,7 +254,7 @@ The path goes to `0x00183180` → `0x001D8D60(picture, path)`, the decoder, with
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | It releases the picture's old texture `+0x28` and clears the pointer, and while the picture still plays (byte `+0x00` non-zero) it runs `0x001D8FF0`, the stop that verb `0x5A4` also reaches. | `0x00183720`<br>`0x001D8D94`-`0x001D8DA2`<br>`0x001D8DAA`-`0x001D8DB2` |
+| 1 | It releases the picture's old texture `+0x28` and clears the pointer, both only when there is one, and while the picture still plays (byte `+0x00` non-zero) it runs `0x001D8FF0`, the stop that verb `0x5A4` also reaches. | `0x00183720`<br>`0x001D8D94`-`0x001D8DA2`<br>`0x001D8DAA`-`0x001D8DB2` |
 | 2 | It opens a stream on the path and returns without a texture when the open fails (`0x0059D920` and `0x0059FAC0` both answer 0, `0x001D8DCD`-`0x001D8DE2`), reads the 18-byte header, and creates a texture of the header's width and height. | `0x00184380` |
 | 3 | When the texture is not created it closes the stream and returns with `+0x28` null. | `0x001D8E1C`-`0x001D8E2B` |
 | 4 | Otherwise it reads `width × height × 3` bytes straight after the header into a block from `0x00210EC0` (the size from the width and height read as signed 16-bit words, `0x001D8E30`-`0x001D8E5C`), closes the stream, maps the texture, and hands them to `0x001EE820` with its flip flag fixed at 0. | `0x0017EBD0`<br>`0x001D8E9E` |
@@ -1131,9 +1131,9 @@ both places and the `mapjump` calls of the source zone's US script that reach th
 - Keep soft-particle effect numbers below 512, `softparticle_bg.csv` map names to 13 characters,
   its rows to 4,096 and its map runs to 512; every change of map name between rows starts a new
   map record.
-- Editing a JSON value is enough; the documents are read by key, and absent keys fall back as
-  [Graphics settings](../Engine-Core/graphics-settings.md) describes. The developer
-  menu's tracking-camera rows rewrite `init.json`¹.
+- Editing a JSON value is enough; the documents are read by key, and absent keys fall back as [Graphics
+  settings](../Engine-Core/graphics-settings.md) describes. The developer menu's tracking-map rows rewrite
+  `init.json`¹.
 - A new font colour needs `fontclut_<n>.json` with `mClutIndex` equal to `n`, for `n` below 28.
 - A movie is replaced by a `.webm` of the same base name in `gamedata/d3d11/artdata/video/`.
 - `icon.sys` supplies only the colour and light block (`+0x0C` to `+0xBF`) of the image

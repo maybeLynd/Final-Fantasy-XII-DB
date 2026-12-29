@@ -16,8 +16,8 @@
 
 ### Script variables
 
-A script names a variable by a descriptor: a class in the top bits and an offset in the low 24 bits. The resolver
-picks the base for the class through the jump table at `0x002626A8`¹ and adds the offset²:
+A script names a variable by a descriptor: a class under mask `0x7000000` and an offset in the low 24 bits. The
+resolver picks the base for the class through the jump table at `0x002626A8`¹ and adds the offset²:
 
 <details>
 <summary>Where in the code</summary>

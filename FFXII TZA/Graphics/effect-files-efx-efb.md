@@ -952,10 +952,10 @@ A match is reloaded through `0x00500A60`, which dispatches on the kind byte to t
   `+0x08`, `+0x0C` the size `w`, `h`; `+0x18`, `+0x1C` the scales), rotated about z by the row's angle
   `+0x20 x 2π / 360` and offset by `+0x10`, `+0x14`; the last row gets bit `0x2` of `+0x70`
  ¹.
-- `0x00503180(record)` then resolves the kind-`0x50` record's slot bytes into handles with
-  `0x003AA280(key, 0x52, slot)` and `0x003AA280(key, 0x53, slot)`, and turns each row's pixel rectangle
-  into texture coordinates by dividing by the texture's width `+0xA4` and height `+0xA6`.
-- `0x00501750` ends by running `0x00503180` again over every kind-`0x50` record of key 1², so palettes loaded later still reach the sprites.
+- `0x00503180(record)` then resolves the kind-`0x50` record's slot bytes into handles with `0x003AA280(key, 0x52, slot)`
+  and `0x003AA280(key, 0x53, slot)`, and, for each row whose texture handle is not 0², turns the row's pixel
+  rectangle into texture coordinates by dividing by the texture's width `+0xA4` and height `+0xA6`.
+- `0x00501750` ends by running `0x00503180` again over every kind-`0x50` record of key 1³, so palettes loaded later still reach the sprites.
 
 <details>
 <summary>Where in the code</summary>
@@ -963,7 +963,8 @@ A match is reloaded through `0x00500A60`, which dispatches on the kind byte to t
 | | Code |
 |---|---|
 | ¹ | `0x005032D0`-`0x0050378D` |
-| ² | `0x003AA1F0`, `0x003AA240` |
+| ² | `0x0050323B` |
+| ³ | `0x003AA1F0`, `0x003AA240` |
 
 </details>
 
@@ -1558,6 +1559,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) | calls | [`0x00377440`](../Story-Events-And-Hunts/event-memory.md) (on event memory) |
+| [`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) | calls | [`0x00377440`](../Engine-Core/startup-constants.md) (on startup constants) |
 
 </details>

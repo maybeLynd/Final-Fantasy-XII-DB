@@ -103,7 +103,7 @@ count `+0x1D6` through `0x00358940`. A listed record's handle is
 `0x00358940(slot, ordinal)` returns `[block + 8 + ordinal * 8]`, the block being `[slot + 0x08]`, for an ordinal from 0
 to below the count `[block + 0]`, and null for any other ordinal or a slot with no block¹. The
 builders use its answer with no null test in their loops: `+0x09` &= `0xFD` at `0x0046B6DC` and `0x0046B8BC`, `+0x0A` = 0
-at `0x0046B740` and `0x0046BBB0`, and reads of `+0x18` at `0x0046BDC3` and `0x0046BEDD`.
+at `0x0046B740`, `0x0046B920` and `0x0046BBB0`, and reads of `+0x18` at `0x0046BDC3` and `0x0046BEDD`.
 
 <details>
 <summary>Where in the code</summary>

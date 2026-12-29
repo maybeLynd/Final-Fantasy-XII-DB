@@ -234,10 +234,10 @@ keeps the other bits³. The third verb, `0x2F5` `ishoridashi`, cannot read it: i
 
 </details>
 
-`0x0030B570` forms the good's row address in 32 bits, `base + (id - 0xD000) × size`, from
-the answer of `0x0020E600` and the row size word¹. With no goods table,
-`[0x02EBF058]` null or `0x0020E600` answering null, the row address is 0 and the flag
-test reads the byte at address `0x14`².
+`0x0030B570` forms the good's row address in 32 bits, `base + (id - 0xD000) × size`, from the answer of `0x0020E600` and
+the row size word¹. With `[0x02EBF058]` null, `0x00322C50` refuses every bazaar id and nothing is
+written². When only `0x0020E600` answers null, the row address is 0 and the flag test reads the
+byte at address `0x14`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -245,7 +245,8 @@ test reads the byte at address `0x14`².
 | | Code |
 |---|---|
 | ¹ | `0x0030B5DC`-`0x0030B5F0` |
-| ² | `0x0030B5BE`, `0x0030B5CB`, `0x0030B5F4`-`0x0030B5F6` |
+| ² | `0x0030B5AB`-`0x0030B5B2` |
+| ³ | `0x0030B5CB`, `0x0030B5F4`-`0x0030B5F6` |
 
 </details>
 
@@ -376,7 +377,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x002367A0`](../Party/party-members.md) (on party members)<br>[`0x0023A570`](../Characters-And-Objects/battle-unit-construction.md) Battle unit: apply unit definition (on battle unit construction)<br>[`0x0031B810`](../Enemy-AI-And-Gambits/enmity.md) Battle unit: find mapped definition selector by index (on enmity)<br>[`0x003266C0`](../Party/party-slots.md) Battle group: refresh four actor definitions (on party slots)<br>[`0x00329CC0`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle slot map: initialize mapping classes (on strong and weak mode) |
+| [`0x00322C50`](../Engine-Core/item-and-ability-ids.md) Battle encoded id: is valid for class (on item and ability ids) | is called by | [`0x002367A0`](../Scripts-And-Script-Commands/party-verbs.md) (on party verbs)<br>[`0x0023A570`](../Characters-And-Objects/battle-unit-construction.md) Battle unit: apply unit definition (on battle unit construction)<br>[`0x0031B810`](../Enemy-AI-And-Gambits/enmity.md) Battle unit: find mapped definition selector by index (on enmity)<br>[`0x003266C0`](../Party/party-slots.md) Battle group: refresh four actor definitions (on party slots)<br>[`0x00329CC0`](../Rewards-EXP-Gil-And-Loot/strong-and-weak-mode.md) Battle slot map: initialize mapping classes (on strong and weak mode) |
 
 **Movement and pathfinding** (explained on [game over](../World-Areas-And-Travel/game-over.md), [party data](../Party/party-data.md))
 

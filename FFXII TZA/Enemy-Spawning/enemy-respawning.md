@@ -545,7 +545,9 @@ The word holds one number. When two groups complete in the same step, both pendi
 sees only the higher number, because the walk goes up. A script that waits for several groups should not rely on
 seeing each one.
 
-`0x003070E0` reports whether any entry has flag bit `0x1`. The per-unit frame `0x00233F70` calls it¹ and sets `0x02089340` bit `0x2` when nothing is pending.
+`0x003070E0` reports whether any entry has flag bit `0x1`. The per-unit frame `0x00233F70` calls it¹ only on
+its idle path ([the per-unit frame](../Engine-Core/frame-update-order.md#the-per-unit-frame)) and there
+sets `0x02089340` bit `0x2` when nothing is pending.
 
 <details>
 <summary>Where in the code</summary>
@@ -558,9 +560,9 @@ seeing each one.
 
 ### Resetting the group table
 
-`0x00307090` walks the 64 entries four at a time (`0x60` per step from `0x02EC13D0` to `0x02EC19D0`),
-zeroing both masks and clearing flag bit `0x1` (`and byte ptr [...], 0xFE`). Its one caller is the area
-initialiser `0x002342F0`¹, straight after the bank rotation, so membership is rebuilt by
+`0x00307090` walks the 64 entries four at a time (`0x60` per step from `0x02EC13D0` to `0x02EC19D0`), zeroing both masks and
+clearing flag bit `0x1` (`and byte ptr [...], 0xFE`). Its one caller is the area initialiser `0x002342F0`¹,
+after the bank rotation `0x00233780` and the call of `0x003221B0`², so membership is rebuilt by
 script after every area entry. The group table is BSS and starts at zero.
 
 <details>
@@ -569,6 +571,7 @@ script after every area entry. The group table is BSS and starts at zero.
 | | Code |
 |---|---|
 | ¹ | `0x0023442D` |
+| ² | `0x00234423`-`0x00234428` |
 
 </details>
 
@@ -847,7 +850,7 @@ Struct SpawnRecordRespawnFields in the spawn record (`0x250` bytes, spawn-record
 | `+0x0C` | `u32` | deathSecond | `0x00300829`: counter / fps |
 | `+0x10` | `u16` | cooldown | `0x002395A0`: base + rand % (range + 1), or 0; whole seconds |
 | `+0x12` | `u8` | historyCounter | low byte of the row's `0x0208D354` counter at install |
-| `+0x17` | `u8` | persistenceKey | zeroed with `+0x16` by `0x00236860` / `0x00237080`; `+0x18` the authored key the resets restore it from |
+| `+0x17` | `u8` | persistenceKey | set to 0 by `0x00236860` / `0x00237080`, whose word store sets `+0x16` to `0xFF`; `+0x18` the authored key `0x0023A2E0` and `0x00239840` restore it from |
 
 Struct SpawnKeepImage size=`0x20010`   (`0x00233440` writes, `0x00233550` restores):
 
@@ -1064,7 +1067,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x00306570`](enemy-respawning.md) | is called by | [`0x002341C0`](../World-Areas-And-Travel/traps.md) (on traps) |
+| [`0x00306570`](../Battle-Actions/action-phases.md) (on action phases) | is called by | [`0x002341C0`](../World-Areas-And-Travel/traps.md) (on traps) |
 | [`0x0030FE60`](../Enemy-AI-And-Gambits/gambit-conditions.md) (on gambit conditions) | is called by | [`0x002341C0`](../World-Areas-And-Travel/traps.md) (on traps) |
 | [`0x00319B10`](../Rewards-EXP-Gil-And-Loot/loot-pickups.md) (on loot pickups) | is called by | [`0x002341C0`](../World-Areas-And-Travel/traps.md) (on traps) |
 | [`0x0031BD60`](../Party/party-slots.md) (on party slots) | is called by | [`0x002341C0`](../World-Areas-And-Travel/traps.md) (on traps) |

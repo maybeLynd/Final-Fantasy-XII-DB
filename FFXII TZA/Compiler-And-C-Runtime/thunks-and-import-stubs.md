@@ -206,10 +206,9 @@ counts and whether a jump counts as a call. `0x00313F60` is `jmp 0x00377C20`:
 - so 146 call sites reach the body. A tool that folds the forwarder into its target reports 146 for
   `0x00377C20`; one that counts instructions reports 79 calls and one jump.
 
-A chain can also change a register on the way. `0x00291D40` is `jmp 0x0028E8B0`, and `0x0028E8B0` loads
-`[0x0209BE80]`, adds `0x8FA0` and jumps to `0x002BE020`. Its six callers therefore reach `0x002BE020` with a
-different `rcx` from the one they passed, while the four call sites that name `0x002BE020` directly
-pass their own.
+A chain can also change a register on the way. `0x00291D40` is `jmp 0x0028E8B0`, and `0x0028E8B0` loads `[0x0209BE80]`, adds
+`0x8FA0` and jumps to `0x002BE020`. Its six call sites, in five functions, therefore reach `0x002BE020` with a different
+`rcx` from the one they passed, while the four call sites that name `0x002BE020` directly pass their own.
 
 `0x002BE020` works on the object in `rcx`: when the pointer at `+0x1048` is non-null it calls `0x00244F00` with
 that pointer and then zeroes `+0x1048` and `+0x10D0`¹; a null pointer returns at once².

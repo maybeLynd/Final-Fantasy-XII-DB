@@ -46,11 +46,22 @@ chain](../Rewards-EXP-Gil-And-Loot/kill-chain.md)).
 
 </details>
 
-A unit is `0xF50` (3,920) bytes; `0x00236850` returns the count and `0x00236820(i)` returns
-`[0x0208E688] + i * 0xF50` for `0 <= i < count` and null otherwise. `0x002367A0(selector)` scans the pool
-for a unit whose stats record `+0x698` has the word `+0x04` equal to the selector, after
-`0x00322C50(2, selector)` admits it; a selector of `0xFF` is compared as `0xFFFF`, so it matches that
-word value rather than every unit.
+A unit is `0xF50` (3,920) bytes; `0x00236850` returns the count and `0x00236820(i)` returns `[0x0208E688] + i * 0xF50` for
+`0 <= i < count` and null otherwise. `0x002367A0(selector)` scans the pool for a unit whose stats record `+0x698` has
+the word `+0x04` equal to the selector, after `0x00322C50(2, selector)` admits the selector.
+
+That check takes only a row number of the party table `[0x02EBF130]`, 0 to 39 with the shipped table. A selector of
+`0xFF` is refused there and gives null¹, so the code that would compare it as `0xFFFF`² is not reached with that table.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002367C1`-`0x002367C3` |
+| ² | `0x002367E3`-`0x002367EE` |
+
+</details>
 
 ### Allocation
 
@@ -683,9 +694,9 @@ at `+0x04`.
 </details>
 
 The Tested by column lists the functions that test the bit on the word in memory. The last column lists the
-functions that load the word into a register and test the bit with `bt` or `test` on that register or a copy of
-it, each with the address of its first such test. `0x00301140`, for one, tests `0x4000000`
-with `bt rax, 0x1a` at `0x00301176`:
+functions that load the word into a register and test the bit with `bt`, `test` or `and` on that register or a copy of
+it, each with the address of its first such test. `0x00301140`, for one, tests `0x4000000` with `bt rax, 0x1a` at
+`0x00301176`:
 
 | Bit value | Set by | Cleared by | Tested by | Tested in a register by |
 |---|---|---|---|---|
@@ -702,7 +713,7 @@ with `bt rax, 0x1a` at `0x00301176`:
 | `0x800` | `0x00234A10` | `0x00234A80`, `0x00236A60` | | `0x003125E0` (`0x0031268A`) |
 | `0x1000` | `0x00304850` | `0x00313DB0` |  | `0x00304850` (`0x00304EA5`), `0x0030CA80` (`0x0030CB58`) |
 | `0x2000` | `0x00313DB0` | `0x00304850` |  | `0x0030CA80` (`0x0030CB58`), `0x00313DB0` (`0x00313EEE`) |
-| `0x4000` | `0x00311CF0` | `0x00236A60` |  | `0x0030BA30` (`0x0030BA43`), `0x0030BA80` (`0x0030BA93`), `0x003138D0` (`0x00313903`) |
+| `0x4000` | `0x00311CF0` | `0x00236A60` | | `0x002FEF30` (`0x002FF9E7`, `and`), `0x002FFB60` (`0x002FFBFD`), `0x00300140` (`0x00300170`, `and`), `0x00300E40` (`0x00300E81`, `and`), `0x00301140` (`0x003011B5`, `and`), `0x00301310` (`0x003013A7`), `0x00305AB0` (`0x00305ADF`), `0x0030AF30` (`0x0030AFCD`, `and`), `0x0030BA30` (`0x0030BA43`), `0x0030BA80` (`0x0030BA93`), `0x003138D0` (`0x00313903`), `0x00329220` (`0x0032997C`) |
 | `0x8000` | `0x00239170` | `0x00239170` |  | `0x00305E70` (`0x00305ECA`) |
 | `0x10000` | | | | `0x00233F70` (`0x00233FB8`) |
 | `0x40000` | `0x00236300` | `0x00236300`, `0x00325BB0` | | `0x0023A070` (`0x0023A0E4`), `0x00304850` (`0x00304FB7`), `0x00325D90` (`0x00325E45`) |
@@ -710,7 +721,7 @@ with `bt rax, 0x1a` at `0x00301176`:
 | `0x100000` | `0x003057D0` | `0x00236A60` | | `0x003057D0` (`0x00305811`) |
 | `0x200000` | `0x00239840` | `0x00234480`, `0x00300E40` | `0x00308D90` | |
 | `0x400000` | `0x00312FA0` | | | `0x002FFB60` (`0x002FFBD9`), `0x00305AB0` (`0x00305AC1`), `0x00307300` (`0x00307544`), `0x00308270` (`0x0030827B`), `0x00308610` (`0x003086A0`), `0x0030C010` (`0x0030C053`), `0x0030F760` (`0x0030F939`), `0x00310780` (`0x003107BE`), `0x00312FA0` (`0x00312FF3`) |
-| `0x800000` | `0x00313400` | `0x00301140`, `0x0030F2D0` | `0x003081E0`, `0x00312FA0`, `0x00313F20`, `0x003176E0` | `0x00325BB0` (`0x00325CC2`) |
+| `0x800000` | `0x002FED60`, `0x00313400` | `0x002FEDC0`, `0x00301140`, `0x0030F2D0`, `0x00313480` | `0x003081E0`, `0x00312FA0`, `0x00313F20`, `0x003176E0` | `0x00325BB0` (`0x00325CC2`) |
 | `0x1000000` | `0x00301140`, `0x00307300`, `0x00313500` | `0x003083A0`, `0x003250F0` |  | `0x002FEF30` (`0x002FF99C`), `0x002FFB60` (`0x002FFBB3`), `0x00304850` (`0x003048AD`), `0x00308610` (`0x0030865B`), `0x0030DA30` (`0x0030DA3B`), `0x0030E360` (`0x0030E772`), `0x0030EFF0` (`0x0030EFFF`), `0x00313F20` (`0x00313F22`), `0x00320BB0` (`0x00320C30`) |
 | `0x2000000` | `0x00313500` | `0x003083A0` | | |
 | `0x4000000` | `0x002354F0`, `0x002355A0`, `0x00235720`, `0x00238FA0`, `0x00239410`, `0x00300310`, `0x00304180`, `0x00307300`, `0x00310920`, `0x00311F70` | `0x00233AD0`, `0x002393E0`, `0x0023A570`, `0x00300E40`, `0x00305110`, `0x00305430`, `0x0030F690`, `0x003266C0` | | `0x00233AD0` (`0x00233BCF`), `0x0023A570` (`0x0023A643`), `0x00301140` (`0x00301176`), `0x00304180` (`0x003042C3`) |
@@ -718,15 +729,15 @@ with `bt rax, 0x1a` at `0x00301176`:
 | `0x20000000` | `0x0030CE10` (`0x0030CF16`, when `0x00306BD0` returns non-zero) | `0x0030CE10` (`0x0030CF00`) | | `0x0030CBE0` (`0x0030CDC0`), `0x0030CE10` (`0x0030CF1D`, `shr` and `and`) |
 | `0x40000000` | `0x00301140` | `0x00310DB0` | | |
 | `0x80000000` | `0x0030CBE0` (`0x0030CD43`, when the motion request answers `0x80000001`) | `0x00304850` (`0x00304975`, `0x00304DEB`) | | `0x003098D0` (`0x003098F0`; the action event is then `0x203D`) |
-| `0x200000000` | | `0x00236A60` | | |
+| `0x200000000` | | `0x00236A60` | `0x00233F70` (`0x002340EC`) | |
 | `0x400000000` | `0x00319F50` | `0x00236A60`, `0x00300E40`, `0x00300FC0`, `0x00301140` | `0x00233F70`, `0x003125E0` | |
 | `0x2000000000` | | `0x00238B40` | `0x0030B7F0`, `0x0046AB10` | |
 | `0x4000000000` | `0x00313500` | `0x00233EA0`, `0x00236A60`, `0x003082F0` | `0x00319F50` | |
 | `0x8000000000` | `0x00304850` | `0x00304850`, `0x003105D0` | | |
-| `0x20000000000` | `0x00311F50` | `0x00301140`, `0x00307D10`, `0x0030F2D0` | `0x00307D10` | |
-| `0x40000000000` | `0x00311F50` | `0x00301140`, `0x00307D10`, `0x0030F2D0` | `0x00307D10` | |
-| `0x800000000000` | | `0x00236A60` | | |
-| `0x1000000000000` | | `0x00301140`, `0x00307D10`, `0x0030F2D0` | | `0x00308130` (`0x00308170`) |
+| `0x20000000000` | `0x00311F50` | `0x002FEDC0`, `0x00301140`, `0x00307D10`, `0x0030F2D0`, `0x00313480` | `0x00307D10` | |
+| `0x40000000000` | `0x00311F50` | `0x002FEDC0`, `0x00301140`, `0x00307D10`, `0x0030F2D0`, `0x00313480` | `0x00307D10` | |
+| `0x800000000000` | | `0x00236A60` | `0x003250F0` (`0x0032519C`) | |
+| `0x1000000000000` | | `0x002FEDC0`, `0x00301140`, `0x00307D10`, `0x0030F2D0`, `0x00313480` | | `0x00308130` (`0x00308170`) |
 | `0x10000000000000` |  | `0x00236A60`, `0x002FEAD0` |  |  |
 | `0x20000000000000` | `0x002FEF30`, `0x00300140`, `0x00300E40`, `0x00301140`, `0x0030AF30` | `0x00304850`, `0x003105D0` | `0x00307300` | |
 

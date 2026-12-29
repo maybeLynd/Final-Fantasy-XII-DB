@@ -257,12 +257,9 @@ selector 0 everyone else. The object handed to the setter is the unit's `+0x10`,
 
 </details>
 
-`0x0031B670` and `0x0031B680` set the group (0 or 1) and jump into `0x0031B5A0`, which writes the kept
-actor records packed into the caller's array, stops once the caller's limit (4 in every verb here)
-is reached¹, and returns how many it wrote. A selector that `0x002367A0` resolves to no
-unit, or a unit whose `+0x698` record is null, is skipped². The slot index
-passes `0x00322C50(0x17, slot)`, which accepts 0 to 8, so the `0xFF` fallback at `0x0031B5E9` is never
-taken for slots 0 to 3. Each kept unit lands in exactly one group (`0x0031B629` to `0x0031B62F`).
+`0x0031B670` and `0x0031B680` set the group (0 or 1) and jump into `0x0031B5A0`, which writes the kept actor records packed
+into the caller's array, stops once the caller's limit (4 in every verb here) is reached¹, and returns how
+many it wrote. A selector that `0x002367A0` resolves to no unit is skipped².
 
 <details>
 <summary>Where in the code</summary>
@@ -270,7 +267,23 @@ taken for slots 0 to 3. Each kept unit lands in exactly one group (`0x0031B629` 
 | | Code |
 |---|---|
 | ¹ | `0x0031B5D2` |
-| ² | `0x0031B606`, `0x0031B617` |
+| ² | `0x0031B606` |
+
+</details>
+
+`0x002367A0` returns only a unit whose `+0x698` record is set and whose record word `+4` equals the selector, or
+`0xFFFF` for the selector `0xFF` (`0x002367DA` to `0x002367F3`), so the test for a null record¹ never skips
+one, and for a selector below `0xFF` neither does the test of byte `+5`². The slot index passes
+`0x00322C50(0x17, slot)`, which accepts 0 to 8, so the `0xFF` fallback at `0x0031B5E9` is never taken for slots 0 to 3.
+Each kept unit lands in exactly one group (`0x0031B629` to `0x0031B62F`).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0031B617` |
+| ² | `0x0031B61F` |
 
 </details>
 
@@ -417,7 +430,7 @@ The body returns at once for a null actor¹ and then works on the presentation a
 | 1 | When the presentation is set and its first dword is not −1, it stops the render record's motion (`0x002E6C2E`, `0x00427280`-`0x00427294`: dword `+0x294` = `(+0x294 & 0xFFFDFA5F) \| 4`, then the tail jump `0x00422C20`) when the presentation's word `+0` index is not −1, the record address `[0x022C6F28] + index × 0x740` is not 0 and that render record has a non-zero `+0x284`; either way it then stores 0 in actor `+0xEC`. | `0x002E6C23`<br>`0x002E6C33` |
 | 2 | With no presentation, or a negative motion lane (presentation byte `+0x12`, `0x002E6C58`), it returns there. |   |
 | 3 | Otherwise it drops one count from the lane and one from lane 0 in the actor's binding (presentation dword `+4`) with `0x002EB890`, which decrements each lane's count word and writes no group word. | `0x002E6C63`, `0x002E6C6D` |
-| 4 | It queues the lane, then lane 0, for unload when nothing holds it (`0x002E3F00`, `0x002E6C94`; lane 0 at `0x002E3FAC` to `0x002E3FED`); with a third argument of 1, not a lane that `0x002E9C60(presentation +0x8, lane)` reports held (`0x002E6C79` to `0x002E6C8D`). |   |
+| 4 | It queues the lane, then lane 0, for unload when nothing holds it (`0x002E3F00`, `0x002E6C94`; lane 0 at `0x002E3FAC` to `0x002E3FED`); with a third argument of 1, it queues neither the lane nor lane 0 when `0x002E9C60(presentation +0x8, lane)` reports the lane held (`0x002E6C79` to `0x002E6C8D`). |   |
 | 5 | It sets the lane byte to `0xFF` and, for a render record found as in step 1 (index not −1, `+0x284` non-zero), stores `0x0020E620(0)`, the encoded null address, in `+0x42C` and `+0x430` and clears its `+0x284` bit `0x40000`. | `0x002E6CAC`<br>`0x002E6CDA`, `0x002E6D0D`<br>`0x002E6D3A` |
 
 ### Queries and captures
@@ -431,7 +444,7 @@ The body returns at once for a null actor¹ and then works on the presentation a
 | `isguestbattlemember(sel)` | `0x035F` | `0x00353460` | `0x00322350` |
 | `checkbattlemember(a, b, c)` | `0x0360` | `0x0034E7D0` | 1 when every non-negative selector's bit, the selector modulo 32 (`0x0034E810` is a 32-bit shift), is in the non-guest mask `0x00359C00` (`0x0034E83E`), and the main characters of the roster mask `0x00359BA0` and the request together (`0x0035A050` keeps bits `0x7F`) number at most 3, else 0 (`0x0034E860` to `0x0034E881`); guests already in the roster do not count against the 3; the bound becomes 4 minus the requested guests when the request names a guest (`0x0034E81D`, `0x0034E82B`), but `0x00320800` skips a guest's own selector, so a requested guest's bit is set in `0x00359C00` only by a kept selector of 39 or more, whose 32-bit shift wraps to that bit (`0x00359C3A`); without one such a request returns 0 |
 | `getpartymembermask` / `getbattlemembermask` | `0x0361` / `0x0362` | `0x003542C0` / `0x003546F0` | `0x00359C00` (bit `selector & 31` of every selector `0x00320800` keeps) / `0x00359BA0` (bit `selector & 31` of each roster selector `0x0031B510` returns, guests included) as bit masks; both are 32-bit shifts (`0x00359C3A`, `0x00359BDA`), so a selector of 32 or more lands on a lower bit |
-| `getbattlemembertotal`, `…onlytotal`, `getguestmemberonlytotal` | `0x03B4`, `0x03CC`, `0x03CE` | `0x00341E60`, `0x003426F0`, `0x003430C0` | `0x003599A0` counted over both collector groups, group 0 only, or group 1 only; the `_543` to `_545` forms (`0x0543` to `0x0545`) take a flag and return the raw collector counts when it is 0 |
+| `getbattlemembertotal`, `…onlytotal`, `getguestmemberonlytotal` | `0x03B4`, `0x03CC`, `0x03CE` | `0x00341E60`, `0x003426F0`, `0x003430C0` | the number of members `0x003599A0` keeps, those with an actor of class 3 whose presentation byte `+0x10` has bit `0x8` (`0x002E9600`), over both collector groups, group 0 only, or group 1 only; the `_543` to `_545` forms (`0x0543` to `0x0545`) take a flag and return the raw collector counts when it is 0 |
 | `capturebattlemember(sel)` / `capturebattlemembeructop` | `0x03B3` / `0x03F0` | `0x003408E0` / `0x00340E00` | push `0, 0` or `1, 0` and run `0x00357570` |
 | `captureguestmember(i)` | `0x03CD` | `0x003410C0` | captures the `i`-th guest of group 1 through `0x00262F50` and cancels its action ([party during scenes](party-during-scenes.md)): `0x00262F50(target, guest)` (`0x0034110A`) binds them, and only a non-zero return leads to the cancel `0x0035AE10(guest, 1)` (`0x0034111B`); an `i` at or above the group's count (`0x003410F8`) or an empty entry (`0x00341102`) does nothing. The bound test is signed, so a negative `i` takes the 8-byte stack slot `i` entries before the collector's array (`0x003410FA`), for −1 to −4 the home slots where `0x0031B5A0` saved its caller's registers (`0x0031B5A0` to `0x0031B5AF`), and hands it to `0x00262F50` as the guest when it is non-zero |
 
@@ -492,7 +505,7 @@ two 16-byte stores of 0, and the second store covers slots 2 and 3:
 
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
-| `0x0209A200` | `ptr[2]` | 0 (zero-filled tail of `.data`) | roster slots 2 and 3: the live actors of the third and fourth party members | `0x00269C70` (`0x00269CC8`, 0 for the old slot; `0x00269CE1`, the actor), from `0x002681C0`, `0x003261D0`, `0x003273D0` and `0x0050C610`; 0 from `0x0025BFB0` (`0x0025C01F`), `0x002695A0` (`0x002695B7`) and `0x0026DB30` (`0x0026DB5A`) | by slot from the array's start, which `0x0025B2E0` (`0x0025B2FC`), `0x0025C230` (`0x0025C39B`), `0x0025C830` (`0x0025CC56`), `0x0025D9E0` (`0x0025DC4D`), `0x00263560` (`0x002635A1`), the getters `0x00263750` (`0x00263758`), `0x00263770` (`0x00263780`) and `0x002637B0` (`0x002637B8`), `0x00268530` (`0x00268545`), `0x00268690` (`0x002686BB`), `0x00269530` (`0x00269541`), `0x00269C70` (`0x00269C82`), `0x0026C3E0` (`0x0026C41B`) and `0x0026C5D0` (`0x0026C5E5`) form |
+| `0x0209A200` | `ptr[2]` | 0 (zero-filled tail of `.data`) | roster slots 2 and 3: the live actors of the third and fourth party members | `0x00269C70` (`0x00269CC8`, 0 for the old slot; `0x00269CE1`, the actor), from `0x002681C0`, `0x003261D0`, `0x003273D0` and `0x0050C610`; `0x00266530` (`0x0026677C`, the record it initialises, when byte `+0x06` of the record's script entry has bit `0x80` set and is not `0xFF`), from `0x002679F0`; 0 from `0x0025BFB0` (`0x0025C01F`), `0x002695A0` (`0x002695B7`) and `0x0026DB30` (`0x0026DB5A`) | by slot from the array's start, which `0x0025B2E0` (`0x0025B2FC`), `0x0025C230` (`0x0025C39B`), `0x0025C830` (`0x0025CC56`), `0x0025D9E0` (`0x0025DC4D`), `0x00263560` (`0x002635A1`), the getters `0x00263750` (`0x00263758`), `0x00263770` (`0x00263780`) and `0x002637B0` (`0x002637B8`), `0x00268530` (`0x00268545`), `0x00268690` (`0x002686BB`), `0x00269530` (`0x00269541`), `0x00269C70` (`0x00269C82`), `0x0026C3E0` (`0x0026C41B`) and `0x0026C5D0` (`0x0026C5E5`) form |
 
 </details>
 

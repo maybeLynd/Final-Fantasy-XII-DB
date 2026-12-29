@@ -277,10 +277,9 @@ on `SMAA_1x`) it runs SMAA `0x001925D0`; otherwise PhyreEngine's FXAA (`0x0065A6
 
 </details>
 
-SMAA is a tail jump¹: `0x001925D0` gets the render-parameter block `0x00193D50` returns in place of
-the first argument, the second and third arguments as they came, and the target `0x001867C0(0x00189120())`². FXAA gets the block's `+0x378`, the second argument, `[+0x290]`, `[arg3]` (null
-when the byte at `arg3 + 8` is set) and 1³. The copy then gets `[[+0x290]]` (null when
-the byte at `[+0x290] + 8` is set), the third argument, a zeroed record and 0⁴.
+SMAA is a tail jump¹: `0x001925D0` gets the render-parameter block `0x00193D50` returns in place of the first
+argument, the second and third arguments as they came, and `0x001867C0(0x00189120())`². `0x001925D0`
+draws its last pass into the third argument³ and takes only the viewport size from the fourth⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -289,8 +288,22 @@ the byte at `[+0x290] + 8` is set), the third argument, a zeroed record and 0⁴
 |---|---|
 | ¹ | `0x00191E0B` |
 | ² | `0x00191DDB`-`0x00191DF3` |
-| ³ | `0x00191E17`-`0x00191E38` |
-| ⁴ | `0x00191E3D`-`0x00191E70` |
+| ³ | `0x00192F7A`-`0x00192F91` |
+| ⁴ | `0x00192FE4`-`0x0019301C` |
+
+</details>
+
+FXAA gets the block's `+0x378`, the second argument, `[+0x290]`, `[arg3]` (null when the byte at `arg3 + 8` is set)
+and 1¹. The copy then gets `[[+0x290]]` (null when the byte at `[+0x290] + 8` is set), the
+third argument, a zeroed record and 0².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00191E17`-`0x00191E38` |
+| ² | `0x00191E3D`-`0x00191E70` |
 
 </details>
 
@@ -568,8 +581,11 @@ first allocation fails³.
 
 </details>
 
-The cutscene loader `0x001C3D50` reads `mGlareThreshold` and `mGlareLuminance` into `0x00194310`¹ and `EnableDof`, `mDofFocusDistance` and `mDofApertureFnumber` into `0x00194250` with
-35.0²; the area loader `0x001C7940` calls both setters with the enable fixed at 1.
+The cutscene loader `0x001C3D50` reads `mGlareThreshold` and `mGlareLuminance` into `0x00194310`¹ and
+`EnableDof`, `mDofFocusDistance` and `mDofApertureFnumber` into `0x00194250` with 35.0²; while a `PresetDof`
+section is selected for the cutscene (the slot in `0x01F81400` is not -1, `0x001C4048`) it passes that section's focus and
+aperture, the enable fixed at 1 and the same 35.0 instead³. The area loader `0x001C7940` calls
+both setters with the enable fixed at 1.
 
 <details>
 <summary>Where in the code</summary>
@@ -578,6 +594,7 @@ The cutscene loader `0x001C3D50` reads `mGlareThreshold` and `mGlareLuminance` i
 |---|---|
 | ¹ | `0x001C42E4` |
 | ² | `0x001C42A1` |
+| ³ | `0x001C41C9`-`0x001C41E9` |
 
 </details>
 

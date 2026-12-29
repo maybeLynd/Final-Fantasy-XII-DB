@@ -423,11 +423,11 @@ cleared either way².
 
 </details>
 
-A fifth channel, counter `+0x43`, value `+0x98`, step `+0x9C`, is set by `0x003B5D40(handle, n)` (from
-`0x0041D560`), which returns without writing when the slot's `+0x10` is not the handle¹. It copies
-the slot's last built values `+0xC0` to `+0xD4` into the blend set `+0x80` to
-`+0x94`, sets the counter to `n` and the value to 0, and takes the first step at
-once²: a cross-fade from the previous shadow to the new one.
+A fifth channel, counter `+0x43`, value `+0x98`, step `+0x9C`, is set by `0x003B5D40(handle, n)` (from `0x0041D560`),
+which returns without writing when the slot's `+0x10` is not the handle¹. It copies the slot's last built
+values `+0xC0` to `+0xD4` into the blend set `+0x80` to `+0x94`, sets the byte counter to the low byte of `n` and the
+value to 0, and takes the first step at once unless that byte is 0²: a cross-fade from the
+previous shadow to the new one.
 
 <details>
 <summary>Where in the code</summary>
@@ -485,11 +485,11 @@ So while the counter is non-zero, `n - 1` passes, each blended value is a fixed 
 
 ### Advancing the channels
 
-`0x003B5890`, called once per character-update pass from `0x00426090`¹, walks all 160 slots.
-A slot advances when bit `0x1` of `+0x40` is set and bit `0x1` of `+0x41 | [0x02B40524]` is clear. It steps the
-channels in the order `+0x00`, `+0x02`, `+0x01`, `+0x03`, `+0x43`: each with a non-zero counter adds
-its step to its value and decrements the counter. The value is never snapped to the target, so it
-ends within float rounding of it.
+`0x003B5890`, called once per character-update pass from `0x00426090`¹, walks all 160 slots. A slot advances
+when bit `0x1` of `+0x40` is set and bit `0x1` of `+0x41 | [0x02B40524]` is clear. It steps the channels in the order
+`+0x00`, `+0x02`, `+0x01`, `+0x03`, `+0x43`: each with a non-zero counter adds its step to its value and decrements
+the counter. The value is never snapped to the target, so on the first four channels it ends within float rounding of
+it; the cross-fade's value `+0x98` is +infinity from its first step on, as its step is.
 
 <details>
 <summary>Where in the code</summary>
@@ -723,8 +723,8 @@ A first-pool shadow slot (`0xE0` bytes, 160 at `[0x02B40528]`), the ramp fields:
 
 `0x003B6890` sets the generation to 0 when it allocates or resets the pool¹. It runs from the
 start-up `0x004269A0`² and allocates only while `[0x02B40528]` is null, under arena 6 (`0x0036C1D0(6, 6)`,
-`0x0036A100(0x8C00)`, `0x0036C140`; `0x003B689E`-`0x003B68BD`). Every call also zeroes the gate `0x02B40524`³; when
-the pool exists it clears bit `0x1` of `+0x40` in all 160 slots, two a step⁴.
+`0x0036A100(0x8C00)`, `0x0036C140`; `0x003B689E`-`0x003B68BD`). Every call, the allocating one included, also zeroes the gate
+`0x02B40524`³ and clears bit `0x1` of `+0x40` in all 160 slots, two a step⁴.
 
 <details>
 <summary>Where in the code</summary>

@@ -465,12 +465,11 @@ value from `0x02AEE908`¹.
 
 ### The polygon emitters
 
-Every effect point, line and polygon reaches the renderer through a pair of emitters: one submits
-its command at once (blend mode 0, through `0x0020E630(command, 2)`), the other files it on the draw
-list first and sets the blend word as above (modes 1 to 7). The blended ones fill the `0x28`-byte
-entry the same way: the smallest of the vertices' 24-bit depths as the key `+8`, the pass nibble
-`0x02AEE910` in the bits under mask `0xF0000000`, and the flag word `+0x20` = `0x02AEF41C × 4`¹, plus `2` when
-`0x0024E460` returns 1 or `0x02AEF418` is set².
+Every effect point, line and polygon reaches the renderer through a pair of emitters: one submits its command at once
+(blend mode 0, through `0x0020E630(node, 2)`), the other files it on the draw list first and sets the blend word as
+above (modes 1 to 7). The blended ones fill the `0x28`-byte entry the same way: the smallest of the vertices' 24-bit
+depths as the key `+8`, the pass nibble `0x02AEE910` in the bits under mask `0xF0000000`, and the flag word `+0x20` =
+`0x02AEF41C × 4`¹, plus `2` when `0x0024E460` returns 1 or `0x02AEF418` is set².
 
 <details>
 <summary>Where in the code</summary>
@@ -493,12 +492,9 @@ entry the same way: the smallest of the vertices' 24-bit depths as the key `+8`,
 
 </details>
 
-The point emitter `0x0039D970` is the exception for the key: it takes only the 16-bit word at the
-vertex's `+4`, the low 16 bits of the depth¹, where the line emitter `0x0039D6C0` keeps 24 bits
-of each end and the smaller one². The blended point and line emitters clear the
-entry's `+0x00` and `+0x10` and store the command at `+0x18`; `+0xC` is 0 for the point and 1 for the line and quad
-emitters³. The point and line emitters append without comparing the
-count `0x02F8F2C6` with the list's size⁴.
+The point emitter `0x0039D970` is the exception for the key: it takes only the 16-bit word at the vertex's `+4`, the low
+16 bits of the depth¹, where the line emitter `0x0039D6C0` keeps 24 bits of each end and the smaller one². The blended point and line emitters clear the entry's `+0x00` and `+0x10` and store at
+`+0x18` the `0x10`-byte node `0x0020E680` returns³.
 
 <details>
 <summary>Where in the code</summary>
@@ -507,8 +503,23 @@ count `0x02F8F2C6` with the list's size⁴.
 |---|---|
 | ¹ | `0x0039D9B5` |
 | ² | `0x0039D6FD`-`0x0039D724` |
-| ³ | `0x0039D9CC`, `0x0039D736`, `0x0039ECD6` |
-| ⁴ | `0x0039DA05`, `0x0039D775` |
+| ³ | `0x0039D9AD`, `0x0039D6F5` |
+
+</details>
+
+`0x008642A0` puts the command at the node's `+0x08`, and the closing call `0x0020E670(node)` copies it to the node's
+`+0x00`¹. The entry's `+0xC` is 0 for the point and 1 for the line and quad
+emitters². The point and line emitters append without comparing the count
+`0x02F8F2C6` with the list's size³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0039DAB0`, `0x0039D879`, `0x001FB85D` |
+| ² | `0x0039D9CC`, `0x0039D736`, `0x0039ECD6` |
+| ³ | `0x0039DA05`, `0x0039D775` |
 
 </details>
 
@@ -1289,7 +1300,7 @@ sprite frame drawers `0x00501A50` and `0x00502280` use them.
 
 | Emitter | Texture | Filing |
 |---|---|---|
-| `0x0043D8F0(positions, colours, n)` | no texture | at once, `0x0020E630(command, 2)` |
+| `0x0043D8F0(positions, colours, n)` | no texture | at once, `0x0020E630(node, 2)` |
 | `0x0043DB90(positions, uv, q, textures, colours, n)` | `u / q`, `v / q`; texture pair at `+0x38`, `+0x48` | at once |
 | `0x0043E440(positions, colours, n)` | no texture | draw-list entry |
 | `0x0043DF80(positions, uv, q, textures, colours, n)` | as `0x0043DB90` | draw-list entry |
@@ -2041,12 +2052,12 @@ type gets no call.
   squared distance between the two vectors at `+0x34`⁶.
 - `0x41`'s apply keeps a record in the 64-entry pool of `0x60`-byte records at `[0x02B404E0]` through
   `0x003B4160`.
-- `0x42`'s birth reads three floats at definition `+0x124`, `+0x128` and `+0x12C` and the track group
-  at `+0x80`, and takes a slot in the 32-entry, `0x60`-byte pool at `0x02B4D7D0` through `0x003D7FF0`
- ⁷.
-- The birth `0x0047BE20` returns 0 when the base birth `0x002F2D60` does⁸. It reads the floats only
-  when the current instance's kind byte is 10 or more; below that it uses 1.0, `[0x01DFE0BC]` and 1.0
- ⁹.
+- `0x42`'s birth takes the address of the track group at definition `+0x80`, has a path for three floats at `+0x124`,
+  `+0x128` and `+0x12C` that no instance kind reaches, and takes a slot in the 32-entry, `0x60`-byte pool at
+  `0x02B4D7D0` through `0x003D7FF0`⁷.
+- The birth `0x0047BE20` returns 0 when the base birth `0x002F2D60` does⁸. It reads the floats only when the
+  current instance's kind byte is 10 or more; below that it uses 1.0, `[0x01DFE0BC]` and 1.0⁹.
+  The callers of `0x0024B270` make instances of kinds 1 to 7 and 9 only, so the floats are never read.
 - The request holds the floats at `+0`, `+4` and `+8`, definition byte `+0x122` at `+0x0C`, the low seven
   bits of byte `+0x123` in `+0x0D` (bit `0x80` of `+0x0D` is not written), 1 at `+0x0E` and the image
   offset of `+0x80`¹⁰ at `+0x10`¹¹.
@@ -2690,8 +2701,8 @@ leaves the piece unmoved that step.
     `L = +0x160 + 0x003D8E50(+0x164)` and `a = 0x003D8E50(6.284)` while block byte `+0x67` is 0, otherwise
     `+0x70` plus `+0x74` for each record before it.
 - `0x72` keeps a sway chain (see [model oscillators](model-oscillators-and-pose-sequencer.md)).
-  `0x0054B0E0`, called by its birth tail `0x0052BBD0` and its update tail `0x0052B5E0`, adds an offset to
-  every node and sets the root; `0x0054A690(request, out, mode)` (the section at the request's `+0x148`, `0x0054A6A7`),
+- `0x0054B0E0`, called by `0x0052BBD0`, which sets the chain up again, and by its update tail `0x0052B5E0`, adds an offset
+  to every node and sets the root; `0x0054A690(request, out, mode)` (the section at the request's `+0x148`, `0x0054A6A7`),
   called by `0x0052B5E0`, returns the root (mode 0) or walks the segment lengths `+0x38` to the chain's middle (mode 1)
   or tip (mode 2).
 - The tail `0x0052B5E0` starts by clearing the qword `+0x110` and setting `+0x11C` to 1.0, adds element
@@ -2711,11 +2722,12 @@ leaves the piece unmoved that step.
   tracks `+0x3F0`, `+0x420`, `+0x400`, `+0x410` and `+0x430`, each `0x004309C0(track, frame)`, at its `+0x00`, `+0x04`,
   `+0x08`, `+0x0C` and `+0x10`, and the address of `+0x270` at its `+0x18`. `f` is 1 while the element's `+0x3FC` is
   0, and `n` is the element's float `+0x3C` cut to an integer¹⁹.
-- After the chain step `0x0054B1F0` it calls the birth tail `0x0052BBD0` again when the element's `+0x3F8` is not 0, and
-  it sets `+0x3FC` to 1 on a frame where `0x00314960()` answers 0²⁰.
+- After the chain step `0x0054B1F0` it calls `0x0052BBD0`, which sets the chain up again and clears `+0x3F8`²⁰,
+  when the element's `+0x3F8` is not 0, and it sets `+0x3FC` to 1 on a frame where `0x00314960()` answers 0
+ ²¹.
 - Before the fork it copies the 16 bytes at `+0x70` to `+0x80` and calls `0x0054A690(request, +0x70, mode)` with
-  `mode = [definition+0x7E8] >> 3`, the byte²¹; a mode above 2 leaves `+0x70` as it was
- ²². It ends in the same fork as the other tails (`0x005002E0`, then `0x002F31C0` or `0x003A8950(2, element)`;
+  `mode = [definition+0x7E8] >> 3`, the byte²²; a mode above 2 leaves `+0x70` as it was
+ ²³. It ends in the same fork as the other tails (`0x005002E0`, then `0x002F31C0` or `0x003A8950(2, element)`;
   `0x0052BB81`-`0x0052BBA6`).
 
 <details>
@@ -2742,9 +2754,10 @@ leaves the piece unmoved that step.
 | ¹⁷ | `0x0052BA95`-`0x0052BAA1` |
 | ¹⁸ | `0x0052BB30` |
 | ¹⁹ | `0x0052BAA6`-`0x0052BB2A` |
-| ²⁰ | `0x0052BB35`-`0x0052BB53` |
-| ²¹ | `0x0052BB5D`-`0x0052BB7C` |
-| ²² | `0x0054A71C` |
+| ²⁰ | `0x0052BBF7` |
+| ²¹ | `0x0052BB35`-`0x0052BB53` |
+| ²² | `0x0052BB5D`-`0x0052BB7C` |
+| ²³ | `0x0054A71C` |
 
 </details>
 

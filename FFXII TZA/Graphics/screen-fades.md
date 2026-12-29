@@ -352,8 +352,18 @@ layers 0–2 and 4–6). The render thread's block `0x19` arm `0x006234A0` asks 
 
 </details>
 
-`0x002EF840(layer)` frees one layer and `0x002EF890()` all seven; the `mapjump` verb (`0x008D`, poll
-`0x00355350`) calls `0x002EF890`.
+`0x002EF840(layer)` frees one layer and `0x002EF890()` all seven; the poll `0x00355350` of the `mapjump` verb (`0x008D`)
+calls `0x002EF890` only in its state 2¹, which neither the verb's start nor the poll ever sets².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00355388` |
+| ² | `0x00354D51`, `0x003553D8` |
+
+</details>
 
 ### The script verbs
 
@@ -421,8 +431,20 @@ on [event scenes](../Scripts-And-Script-Commands/event-scenes.md).
 
 ### The movie fade schedule
 
-`0x0037DDD0` runs at the end of the field frame. It reads the movie player's state (`0x00184860`, the
-player object `0x01F81218` `+4`):
+`0x0037DDD0` runs near the end of three frame bodies: the field frame `0x0022A770`¹, the full menu frame
+`0x0022B8C0`² and the capture-backed frame `0x0022BC20`³. It reads the movie player's state
+(`0x00184860`, the player object `0x01F81218` `+4`):
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0022AEE1` |
+| ² | `0x0022BBE8` |
+| ³ | `0x0022BDE0` |
+
+</details>
 
 - In state 1 or 2 (opening, ready) it clears the two issued bits (`0x02ADEDC0` bits `0x8` and `0x10`), stores
   the movie's end mark and elapsed frames, and selects row `id` of the table behind registry slot
@@ -746,3 +768,20 @@ this word whenever no record before it matched with a kind that answers.
 - [Prefetch manifests](../Game-Files-And-Data-Tables/prefetch-manifests.md): the map prefetch a
   finished fade-in runs.
 - [Game settings](../Saving-Loading-And-Settings/game-settings.md): FrameLimit and the time base.
+
+### Calls to and from other topics
+
+The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
+
+<details>
+<summary>Show the 1 call with 1 other topic</summary>
+
+**Steam and achievements** (explained on [frame update order](../Engine-Core/frame-update-order.md))
+
+Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x0022A770`](../Engine-Core/frame-update-order.md) (on frame update order) | calls | [`0x00316930`](../Steam-And-Achievements/achievements.md) (on achievements) |
+
+</details>

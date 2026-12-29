@@ -87,7 +87,7 @@ stats record `+0x698` is the candidate; a null candidate skips the walk and has 
 | 1 | If that unit's actor class nibble `0x00263C20(unit qword +0x10)` is 3 or 5, it returns -1. | `0x00322B8B`-`0x00322B9C` |
 | 2 | `0x003230E0(user, candidateStats, action, allowAlly, allowFoe)` must pass, else -1. | `0x00322B26`-`0x00322B4A` |
 | 3 | If the candidate has status bit `0x1`, `0x2` or `0x80000000` in its dwords `+0x3C` and `+0x64` and `0x00313F60()`, a jump to `0x00377C20`, answers 0: it goes to step 5 when the action row's word `+0x2C` has bit `0x40` and the candidate has bit `0x1` (KO), or bit `0x80` and the candidate has bit `0x2` (Stone); otherwise it returns 0. | `0x00322B4C`-`0x00322B86` |
-| 4 | A living candidate that has a battle unit must pass `0x00322490(unit qword +0x10)` (else -1, `0x00322BAF`-`0x00322BB6`); with `frustum` set it must also pass `0x00322360(unit)` and `0x00322630(unit)` must return 0. | `0x00322BB8`-`0x00322BD3` |
+| 4 | A candidate with none of those bits, or with one while `0x00313F60()` answers non-zero, must, when it has a battle unit, pass `0x00322490(unit qword +0x10)` (else -1, `0x00322BAF`-`0x00322BB6`); with `frustum` set it must also pass `0x00322360(unit)` and `0x00322630(unit)` must return 0. | `0x00322B57`-`0x00322B60`<br>`0x00322BB8`-`0x00322BD3` |
 | 5 | The result: with flag word `+0x0C` bit `0x40`, 2 for the user itself (the user's stats record `+0x698` is the candidate) and 1 for others; with bit `0x20`, `0x0031C500(user stats record +0x698, candidate, action)` non-zero gives 3 for others and 2 for the user, zero gives 4 for the user and 1 for others; otherwise 1. | `0x00322BD5`-`0x00322BEB`<br>`0x00322BED`-`0x00322C26` |
 
 The builder sets entry flag bit `0x2` (greyed) for a 0, and remembers a 2 (the last one), a 3 (the
@@ -162,12 +162,11 @@ Its direct callers are `0x00322A80`¹, `0x0046B690`², `0x0046B870`³ and `0x004
 
 ### Actor-manager lists
 
-`0x0046B870` (code `0x1B`) and `0x0046B690` (code `0x1C`) first clear bit `0x2` of byte `+0x09` of every record of
-the active actor managers 0-3¹. They then walk the records of actor managers 0-2
-(`0x00263FF0(i)` with bit `0x1` of `+0x10`; records `+0x1DE` to `+0x1DE + +0x1D6`), zero each record's byte
-`+0x0A`² and build the manager's list at `+0x1F0` with its count at `+0x1F8`; an inactive manager
-gets the count 0³. A record is considered
-when all of these hold:
+`0x0046B870` (code `0x1B`) and `0x0046B690` (code `0x1C`) first clear bit `0x2` of byte `+0x09` of the records from
+`+0x1DE` for the count `+0x1D6` of each active actor manager 0-3¹. They then walk the records
+of actor managers 0-2 (`0x00263FF0(i)` with bit `0x1` of `+0x10`; records `+0x1DE` to `+0x1DE + +0x1D6`), zero each
+record's byte `+0x0A`² and build the manager's list at `+0x1F0` with its count at `+0x1F8`; an inactive
+manager gets the count 0³. A record is considered when all of these hold:
 
 <details>
 <summary>Where in the code</summary>
@@ -505,10 +504,11 @@ A row lists up to seven `u16` action ids from `+0x02`, ending at `0xFFFF`, with 
   type, mode, value)`¹; a 0 sets bit `0x2` of the entry's byte `+3` and stores code `0x2B` in its byte `+4`.
   With a row, an id whose mask bit is
   set passes only for mode 0, value `0xD`; any other id passes when `0x0032A3E0(mode, value, id)` does.
-- `0x0032A3E0` passes, in mode 0, an id whose row kind `+0x1E` equals the value, or is 1 or 2 for value `0x12`, or 5
+- `0x0032A3E0` returns 0 for an id that the validator call `0x00322C50(0x14, id, 1)` refuses². Of
+  the others it passes, in mode 0, an id whose row kind `+0x1E` equals the value, or is 1 or 2 for value `0x12`, or 5
   or 6 for value `0x13`; in mode 1, a Magicks row (kind 1) whose `+0x2C & 7` equals the value.
 - In the action list (code `0xB`) an action gets flag bit `0x1` and code `0x2B` unless it is one of the row's ids with
-  its mask bit clear²; the code goes in the entry's byte `+6`.
+  its mask bit clear³; the code goes in the entry's byte `+6`.
 
 <details>
 <summary>Where in the code</summary>
@@ -516,7 +516,8 @@ A row lists up to seven `u16` action ids from `+0x02`, ending at `0xFFFF`, with 
 | | Code |
 |---|---|
 | ¹ | `0x0031ED10` |
-| ² | `0x0031F1AD`-`0x0031F1FF` |
+| ² | `0x0032A40B`-`0x0032A412` |
+| ³ | `0x0031F1AD`-`0x0031F1FF` |
 
 </details>
 

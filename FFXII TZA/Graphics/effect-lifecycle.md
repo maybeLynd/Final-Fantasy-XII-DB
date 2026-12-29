@@ -30,14 +30,17 @@ stopped, and disappears when it ends or when the party leaves the area.
 
 - **An area change or a return to the title.** The area unload `0x002628B0` and the title-return reset `0x003601D0` run
   the effect teardown `0x0024E910`: every battle effect, model effect and numbered request ends, the map effect bank is
-  disposed, and every loaded file that is not kept is released
-  ([effect element runtime](effect-element-runtime.md#the-effect-teardown),
-  [changing areas](../World-Areas-And-Travel/changing-areas.md)).
-- **The rest of the teardown.** `0x0024E910` also sets the group mask `0x02092160` to `0x3FF`, releases the time-stop hold
-  of the model effects and the numbered requests¹, and ends in the motion blur and cut-in
-  clears (`0x0024E96B`–`0x0024EA0B`; [effect element runtime](effect-element-runtime.md#the-effect-teardown)).
+  disposed, and the loaded files are released.
+- **The loaded files in that teardown.** The files that are not kept are released in one walk¹, which
+  passes over the file right behind an entry it removes ([effect element
+  runtime](effect-element-runtime.md#the-effect-teardown), [changing
+  areas](../World-Areas-And-Travel/changing-areas.md)).
+- **The rest of the teardown.** `0x0024E910` also sets the group mask `0x02092160` to `0x3FF`, runs the two walks that
+  release the time-stop hold of the model effects and the numbered requests², which find none
+  left because all of them have just ended, and ends in the motion blur and cut-in clears (`0x0024E96B`–`0x0024EA0B`;
+  [effect element runtime](effect-element-runtime.md#the-effect-teardown)).
 - **A loaded file kept by its flag** (`+0x20` bit `0x1`) survives the teardown `0x0024E910`, but a return to the title
-  releases it before that call² ([effect file
+  releases it before that call³ ([effect file
   loading](effect-file-loading.md#filing-sharing-and-releasing-a-loaded-file)).
 - **A time stop's end** releases every held instance, so all of them move again at once
   ([effect element runtime](effect-element-runtime.md#the-effect-teardown)).
@@ -47,8 +50,9 @@ stopped, and disappears when it ends or when the party leaves the area.
 
 | | Code |
 |---|---|
-| ¹ | `0x003B3B50`, `0x003B1130` |
-| ² | `0x0036DF30`, `0x00360328` |
+| ¹ | `0x003B26D0` |
+| ² | `0x003B3B50`, `0x003B1130` |
+| ³ | `0x0036DF30`, `0x00360328` |
 
 </details>
 

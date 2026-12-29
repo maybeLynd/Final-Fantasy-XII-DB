@@ -112,7 +112,7 @@ Struct NavPath base=unit+`0x200`:
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `i32` |  | region the mover was last placed in (written by the same-region exit and the full search) |
+| `+0x00` | `i32` |  | region the mover was last placed in (written by the same-region exit, the full search and each step of `0x00383670`, at `0x00383700`) |
 | `+0x04` | `i32` |  | start region of the route held, `0xFF` = no route held |
 | `+0x08` | `i32` |  | goal region of the route held, `0xFF` = no route held |
 | `+0x0C` | `u8[2]` |  | the last (start, goal) pair that had no route |
@@ -132,7 +132,7 @@ repacks two world positions:
 | 1 | both points are located; a start off the mesh returns -2, a goal off the mesh -3; |   |
 | 2 | same region: `+0` = start, the region's waypoint is the goal itself, its `next` is `0xFF`; return 0; |   |
 | 3 | known dead end: when `(start, goal)` equals either remembered pair, return -1 without searching; |   |
-| 4 | route still good: follow `next[]` from the start region, stopping at `0xFF`, a self-loop or an id past the region count (a longer cycle is not caught; the search's own writes, a predecessor tree, never make one); when the chain reaches the goal region only the goal's waypoint is refreshed and `+0` is left alone; return 0; |   |
+| 4 | route still good: follow `next[]` from the start region, stopping at `0xFF`, a self-loop or an id past the region count (a longer cycle is not caught; the search's own writes, a predecessor tree, never make one); when the chain reaches the goal region the goal's `next` becomes `0xFF` and its waypoint is refreshed, and `+0` is left alone; return 0; | `0x00383104`, `0x0038310D` |
 | 5 | otherwise Dijkstra over regions in the plain quadratic form: integer distances start at `0x7FFFFFFF`, the start region at 0 with the start point as its entry point; |   |
 | 6 | each round settles the current region, stops if it is the goal, and relaxes every unsettled region through the cost function below; a strict improvement records the predecessor, the new entry point (the closest point on the portal) and the distance walked to it. The next current region is the unsettled one with the least distance, ties to the lowest index; the search ends when no unsettled region is reachable; |   |
 | 7 | the waypoints are laid walking back from the last region settled, carrying a target that starts as the goal. For each step from `pred` to `cur` with the portal's ends `A` and `B`: `c` is the point of `AB` closest to the target at distance `d1`, `e` the entry point recorded on the portal, reached after `d2`; the waypoint is `c + (e - c) * d1 / (d1 + d2)`, the midpoint when both are 0; | `0x00382EA0` |
@@ -287,7 +287,7 @@ run from four combat sites¹:
 |---|---|---|
 | 1 | when `0x00325D90(unit)` is 0 it runs `0x0033C9B0` on the locomotion block `+0x80` and returns true; |   |
 | 2 | it clears unit flag bit `0x40000` and searches, `0x00383620(unit + 0xD0, unit + 0x100, unit + 0x200, class, r)`, from the start point at `+0xD0` to the goal at `+0x100` into the path record at `+0x200`, with the class byte `+0x1F4` and `r = 1.414 * 0x0030A130(unit)`: the larger of the actor's two collision radii times the `f32` at `0x00D10818`, `0x3FB4FDF4` = 1.4140000343, a decimal literal 0.015 percent below root two; | `0x00265090` |
-| 3 | a non-zero search result checks the handler pointer at `+0x698` against the control-flow guard, calls nothing, and returns false; | `0x0016D6A0` |
+| 3 | a non-zero search result passes the unit's stats record pointer `+0x698` to the empty function `0x0016D6A0`, which only returns, and returns false; | `0x00325C2B`-`0x00325C3C` |
 | 4 | otherwise `0x00383670(unit + 0xE0, unit + 0x100, unit + 0xF0, unit + 0x200, r)` reads the mover position from `+0xE0` and writes the next waypoint to `+0xF0`; the step flag word `+0x1F0` takes bit `0x1` and bit `0x2` from the order record's (`[+0x708]`) word `+4` (`0x200`, `0x100`), bit `0x8` from unit flag bit `0x800000`, and bit `0x10` when the action id `+0x714` is below `0x21F` and not `0x96`; |   |
 | 5 | the solver `0x00336CE0(block, block)` runs; bit `0x400` of the flag word zeroes `+0x158` and runs `0x00313500`; bit `0x80` zeroes `+0x158`, clears itself and publishes the facing (`0x003003F0(unit, unit + 0x140, [unit + 0x160], 0, 0)`); the step then returns true. In step 4 a null order record `+0x708` leaves bits `0x1` and `0x2` clear. | `0x00325D61`-`0x00325D72`<br>`0x00325C7C`, `0x00325CA3` |
 
@@ -773,8 +773,8 @@ z. A null unit or a unit with no actor is accepted at once⁵.
 </details>
 
 The segment query runs from the point to itself, widened by the first of `0x00265090`'s two radii rather than the
-larger¹. Its one caller² passes kind 1, or 2 in mode 2³, which
-select the flags `0x20` and `0xA0`. The body's kind-0 arm (flags `0x4`, refusing only on a result of 1,
+larger¹. The one caller of `0x00336210`² passes kind 1, or 2 in mode 2³,
+which select the flags `0x20` and `0xA0`. The body's kind-0 arm (flags `0x4`, refusing only on a result of 1,
 `0x00336278`-`0x00336299`) and the skip of the query for any other kind are not reached from it.
 
 <details>

@@ -7,22 +7,26 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x00234150	FUN_00234150	0x0031B810	1	1	0	0	no	no
 0x00234200	ActorSystem_ReleaseBattleUnitSlotForActor	0x00263E30	5	6	2	0	yes	no
 0x00234480	BattleUnit_AllocateSlotAndBindActor	0x0208E688 (the slot acquire)	5	3	7	0	yes	yes
-0x00234590	BattleSystem_RunFieldFrameOrchestrator	0x0031B770	1	1	0	0	no	no
+0x00234590	BattleSystem_RunFieldFrameOrchestrator	0x003272A0; 0x0031B770	1	2	0	0	no	no
 0x00234880	SpawnGroup_TeardownAllGroupedSpawnUnits	0x00321170	2	2	0	0	yes	no
 0x002348E0	FUN_002348e0	0x00321170	1	1	0	0	yes	no
 0x00234990	SpawnGroup_TeardownUnitsByGroupMask	0x00321170	2	2	0	0	yes	no
 0x00234A00	FUN_00234a00	arg0	1	0	1	0	no	no
 0x00234A10	SpawnGroup_SetUnitFlag800ByGroupMask	0x00321170	3	3	1	0	yes	no
 0x00234A80	SpawnGroup_ClearUnitFlag800ByGroupMask	0x00321170	3	3	1	0	yes	no
+0x00234AF0	FUN_00234af0	0x003272A0	1	2	0	0	no	no
 0x00234D40	FUN_00234d40	0x0031B760	2	2	0	0	no	no
 0x00234DA0	Spawn_ValidateCandidateDistanceToPlayers	0x0031B810	3	4	0	0	no	no
-0x002350C0	SpawnLifecycle_CheckAndRetireByNativeRange	0x0031B760; 0x0031B810	8	12	0	0	no	no
+0x002350C0	SpawnLifecycle_CheckAndRetireByNativeRange	0x0031B760; 0x0031B810; 0x003272A0	9	12	0	1	no	no
 0x002352E0	Spawn_SetAllSpawnBackedUnitsCurrentHPZero	0x00321170	1	1	0	0	yes	no
 0x00235360	Spawn_SelectContinuousEntry	0x0031B760	1	1	0	0	no	no
 0x002354F0	Spawn_SelectPreviousMapEntry	0x0031B760	2	2	1	0	no	no
 0x002355A0	Spawn_PrepareRandomCandidateForCurrentEntry	0x0031B760	4	5	1	0	no	no
 0x00235720	Spawn_SelectAndPrepareAutomaticEntry	0x0031B760	3	5	1	0	no	no
+0x00235A70	FUN_00235a70	0x003272A0	1	1	0	0	no	no
+0x00235AB0	FUN_00235ab0	0x003272A0	1	1	0	0	no	no
 0x00235DD0	FUN_00235dd0	0x0031B810	2	1	0	1	no	no
+0x00235EA0	FUN_00235ea0	0x003272A0	1	1	0	0	no	no
 0x00235EF0	SpawnEntry_GetDeathLimit	0x0031B760	1	1	0	0	no	no
 0x00235F50	SpawnEntry_GetDeathCount	0x0031B760	1	1	0	0	no	no
 0x00235FB0	SpawnEntry_GetElapsedTicksSinceLastDeath	0x0031B760	1	1	0	0	no	no
@@ -47,6 +51,8 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x00237650	ActorWork_HasAppliedUnitDefinition	0x0031B760	1	1	0	0	no	no
 0x00237690	SpawnGroup_TeardownAllUngroupedSpawnUnits	0x00321170	2	2	0	0	yes	no
 0x00237D80	FUN_00237d80	0x0031B760	3	4	0	0	no	no
+0x00237EA0	FUN_00237ea0	0x003272A0	2	3	0	0	no	no
+0x00237F40	FUN_00237f40	0x003272A0	2	2	0	0	no	no
 0x00238AB0	FUN_00238ab0	0x0031B760	1	0	1	0	no	no
 0x00238B40	FUN_00238b40	0x0031B760	1	2	2	0	no	no
 0x00238B70	FUN_00238b70	0x0208E688	2	2	0	0	yes	no
@@ -74,7 +80,7 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x0023A2E0	SpawnUnit_SetEntryMapAndResetTransientEntries	0x0031B760	1	2	1	0	no	no
 0x0023A410	SpawnUnit_FinalizeSpawnEntryActivation	0x0031B760	5	12	0	0	no	no
 0x0023A570	BattleUnit_ApplyUnitDefinition	arg0	21	13	25	0	no	yes
-0x0023B040	PartyControl_RecomputeSuppressionFromLeaderBattleState	0x0031B770	1	1	0	0	no	no
+0x0023B040	PartyControl_RecomputeSuppressionFromLeaderBattleState	0x003272A0; 0x0031B770	7	11	0	0	no	no
 0x00265020	Actor_GetWorldPosition	arg1+0xE0; arg2+0xE4; arg3+0xE8	3	0	6	0	no	no
 0x00265A20	FUN_00265a20	actor +0x30	1	0	0	1	yes	no
 0x002E3AF0	FUN_002e3af0	actor +0x30	1	0	0	1	no	no
@@ -93,13 +99,15 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x002FA140	FUN_002fa140	arg0	1	2	0	0	no	no
 0x002FA1A0	FUN_002fa1a0	arg0	1	1	0	0	no	no
 0x002FA290	FUN_002fa290	arg1; 0x0031B860; arg2	2	7	0	0	no	yes
+0x002FA3B0	FUN_002fa3b0	0x003272A0	1	1	0	0	no	no
+0x002FAFD0	FUN_002fafd0	0x003272A0	1	2	0	0	no	no
 0x002FB150	Loot_FindOverlappingPickupIndex	arg0	1	2	0	0	no	no
 0x002FB6C0	BattleAction_LookupPrimaryResourceGainFactorByHpDamage	arg0	1	2	0	0	no	no
 0x002FB8C0	FUN_002fb8c0	0x0031B810	2	2	0	0	no	no
 0x002FDA60	FUN_002fda60	arg0	10	7	9	1	no	no
 0x002FDC30	FUN_002fdc30	arg0	11	7	7	2	no	no
-0x002FDDA0	FUN_002fdda0	arg0	4	6	2	0	no	no
-0x002FE660	FUN_002fe660	arg0	4	4	0	1	no	no
+0x002FDDA0	FUN_002fdda0	arg0	9	35	31	0	no	no
+0x002FE660	FUN_002fe660	arg0	4	4	1	1	no	no
 0x002FE840	FUN_002fe840	arg0	3	8	2	0	no	no
 0x002FE8D0	FUN_002fe8d0	arg0	3	3	1	0	no	no
 0x002FE910	FUN_002fe910	arg0	2	2	1	0	no	no
@@ -107,6 +115,8 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x002FEAB0	FUN_002feab0	arg0	1	0	1	0	no	no
 0x002FEAD0	FUN_002fead0	arg0	5	10	6	0	no	yes
 0x002FEB80	BattleAction_ComputeEffectiveRangeBands	arg0; arg1; arg3+0x6DC	5	5	3	0	no	no
+0x002FED60	FUN_002fed60	arg0	5	3	3	0	no	no
+0x002FEDC0	FUN_002fedc0	arg0	6	4	4	0	no	no
 0x002FEF30	BattleStats_RebuildEffectiveStatsAndAffinityState	0x0031B860	12	9	9	0	no	no
 0x002FFA60	BattleAction_IsTargetEligibleForCurrentAction	arg1	1	1	0	0	no	no
 0x002FFB60	BattleAction_CheckCurrentActionInterruptReason	arg0	7	9	1	0	no	no
@@ -126,7 +136,7 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x00301310	FUN_00301310	arg0; 0x0031B810	1	3	0	0	no	no
 0x003014C0	AiOrder_EvaluateAndResolveActionTarget	arg0; 0x0031B760	8	9	0	1	no	no
 0x00301830	AiOrder_CheckActionPreconditions	arg0	14	12	2	2	no	no
-0x00301AD0	AiOrder_EvaluateTargetSelector	0x00236820; arg0; 0x0031B810	21	81	0	4	yes	no
+0x00301AD0	AiOrder_EvaluateTargetSelector	0x00236820; arg0; 0x0031B760; 0x003272A0; 0x0031B810; 0x0031B7E0	23	93	0	6	yes	no
 0x003037A0	FUN_003037a0	arg0	2	2	0	0	no	no
 0x00303830	BattleAction_EvaluateTargetPreviews	arg0; 0x0031B760	6	8	1	1	no	no
 0x00303A00	BattleAction_EvaluateTargetPreviewRecursive	0x0031B860	3	1	3	0	no	no
@@ -145,7 +155,7 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x00305E70	FUN_00305e70	arg0; 0x00321170	7	8	1	0	yes	no
 0x00306010	FUN_00306010	arg0; 0x0031B760	3	5	0	1	no	no
 0x003065D0	FUN_003065d0	0x022C2168; 0x022C1F58	2	2	1	0	no	no
-0x00306760	BattleAction_UpdateSpecialPresentationSequence	arg0; 0x00236820	10	13	5	4	yes	no
+0x00306760	BattleAction_UpdateSpecialPresentationSequence	arg0; 0x00236820	10	14	5	4	yes	no
 0x00306B10	FUN_00306b10	arg0	1	1	0	0	no	no
 0x00306D90	FUN_00306d90	0x0031B760	1	1	0	0	no	no
 0x00306E60	SpawnGroup_UpdateExpectedMemberLaneMask	arg0	4	4	0	0	no	no
@@ -167,15 +177,17 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x003083B0	BattleAction_CheckTargetEligibility	arg1; 0x00236820	4	20	0	0	yes	no
 0x00308610	BattleUnit_UpdateCombatFrame	arg0	11	16	2	2	no	no
 0x003087E0	AiOrder_SelectFinalTargetFromCandidates	0x0031B760; arg0	1	0	0	2	no	no
-0x00308C20	AiOrder_ComputeBoundedSelectorScalar	arg1; 0x00236820	3	7	0	0	yes	no
+0x00308C20	AiOrder_ComputeBoundedSelectorScalar	arg1; arg0; 0x00236820	3	8	0	0	yes	no
 0x00308D90	Spawn_CountActiveCapTrackedActors	0x00236820	1	1	0	0	yes	no
 0x00309060	BattleAction_ComputeGilCost	arg0	1	1	0	0	no	no
 0x00309230	BattleSpecialSequence_DeriveActionPresentationCode	arg0	1	1	0	0	no	no
 0x003098D0	BattleAction_SelectGlobalSequencePresentationEvent	arg0	1	1	0	0	no	no
 0x00309990	FUN_00309990	0x0031B7E0	11	1	11	2	no	no
+0x00309B10	FUN_00309b10	arg0	1	1	0	0	no	no
 0x00309FB0	Inventory_QueryOwnedCountIncludingReservedActionItems	0x0031B810	1	1	0	0	no	no
 0x0030A130	BattleUnit_GetNavigationClearanceRadius	arg0	1	1	0	0	no	no
 0x0030A250	FUN_0030a250	0x0031B7E0	1	1	0	0	no	no
+0x0030A370	FUN_0030a370	arg0	1	1	0	0	no	no
 0x0030A8A0	BattleUnit_CollectMappedFourSlotUnitsByFlags	0x0031B810	2	3	0	0	no	no
 0x0030AA00	FUN_0030aa00	0x0031B8C0	1	1	0	0	no	no
 0x0030AB40	BattleTarget_ClassifyRelationshipClass	arg1; arg0	3	7	0	0	no	no
@@ -196,6 +208,7 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x0030C010	FUN_0030c010	arg0; 0x0031B7E0	6	7	0	0	no	no
 0x0030C0E0	FUN_0030c0e0	0x00236820	5	7	0	0	yes	no
 0x0030C210	BattleUnit_HasRelationshipClass2PlusInSlotMask	arg0	4	5	0	0	yes	yes
+0x0030C2C0	FUN_0030c2c0	arg0	1	1	0	0	no	no
 0x0030C650	BattleStats_AdvanceLevelToTargetAndRecomputeGrowth	0x0031B860	2	3	0	1	no	no
 0x0030CA50	FUN_0030ca50	arg0	1	1	0	0	no	no
 0x0030CA80	BattleAction_CheckPresentationSlotReady	arg1	1	1	0	0	no	no
@@ -221,7 +234,7 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x0030FED0	BattleStats_RecomputeDerivedStateAndAutoStatuses	0x0031B860	3	11	0	0	no	no
 0x003105D0	BattleUnit_CancelAndResetCurrentAction	arg0; 0x00236820	30	13	27	2	yes	yes
 0x00310780	BattleUnit_ReleaseTargetRelationAndActionState	arg0; 0x0031B7E0	9	9	4	1	no	yes
-0x00310920	FUN_00310920	0x0031B810	1	1	0	0	no	no
+0x00310920	FUN_00310920	0x003272A0; 0x0031B810	7	6	5	0	no	no
 0x00310DB0	BattleUnit_RunPeriodicCombatMaintenance	arg0; 0x0031B770	7	20	3	0	no	no
 0x003112F0	BattleFormula_ApplyTargetResult	0x0031B860	4	23	3	0	no	no
 0x00311B20	BattleUnit_IssueCommandByFocusHandlesWithOptionalPartyFanout	0x0031B810	1	1	0	0	no	no
@@ -233,8 +246,8 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x00312280	BattleUnit_ProcessDefeatRewardsAndLoot	arg1	6	8	0	0	no	no
 0x003125E0	BattleUnit_ComputePresentationSuppressionMask	arg0	4	8	0	0	no	no
 0x00312700	FUN_00312700	arg0	1	1	0	0	no	no
-0x00312730	BattleLocomotion_DecodeOrderGoal	0x0031B7E0	7	9	0	2	yes	no
-0x00312B40	FUN_00312b40	0x0031B7E0	1	0	0	1	yes	no
+0x00312730	BattleLocomotion_DecodeOrderGoal	arg0; 0x0031B7E0; 0x002367A0	9	15	0	2	yes	no
+0x00312B40	FUN_00312b40	0x003272A0; arg0; 0x0031B7E0	4	3	0	5	yes	no
 0x00312DF0	FUN_00312df0	arg0+0xD0	1	1	0	0	no	no
 0x00312EE0	FUN_00312ee0	arg0	7	8	3	1	no	no
 0x00312FA0	BattleUnit_TryCommitEngageAutoAttack	arg0; 0x0031B7E0	7	12	3	0	no	yes
@@ -255,7 +268,7 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x00316D70	BattleTargetBuffer_FindActorWorkIndex	arg0+0x778	2	2	0	1	no	no
 0x00317090	FUN_00317090	arg0	3	3	0	0	no	no
 0x003171C0	FUN_003171c0	arg0	3	4	0	0	no	no
-0x00317400	FUN_00317400	0x0031B770	1	1	0	0	no	no
+0x00317400	FUN_00317400	0x0031B770	2	2	0	0	no	no
 0x00317670	FUN_00317670	arg0; arg1	2	1	0	1	no	yes
 0x003176C0	FUN_003176c0	arg0	1	0	1	1	yes	no
 0x003176E0	Battle_EmitReactionPresentationForSlot	arg0; 0x00263E30	5	10	0	0	no	no
@@ -267,7 +280,7 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x00317ED0	EnemyChain_UpdateOnDefeat	arg0	3	6	0	0	no	no
 0x003180F0	Loot_RollDropEntries	arg0	1	1	0	0	no	no
 0x00318A90	FUN_00318a90	0x00263E30	1	1	0	0	no	no
-0x00318CD0	FUN_00318cd0	arg0	2	8	0	0	no	no
+0x00318CD0	FUN_00318cd0	arg0; 0x003272A0	2	10	0	0	no	no
 0x00319090	FUN_00319090	0x00263E30	3	5	1	0	no	no
 0x00319110	BattleLocomotion_SetApproachAndReferenceTargets	arg0+0x80	3	2	2	2	no	no
 0x00319140	FUN_00319140	arg0	2	2	0	0	no	no
@@ -297,13 +310,14 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x0031C1A0	FUN_0031c1a0	0x00263E30	1	1	0	0	no	no
 0x0031C200	FUN_0031c200	0x00263E30	1	1	0	0	no	no
 0x0031C250	FUN_0031c250	0x00263E30	1	1	0	0	no	no
+0x0031C540	FUN_0031c540	0x00263E30	2	2	0	0	no	no
 0x0031E630	FUN_0031e630	0x00263E30	2	2	0	0	no	no
 0x0031E6F0	BattleTarget_ComputeSurfaceDistanceBetweenUnits	arg1; arg0	1	0	0	2	no	no
 0x0031E760	BattleTarget_ComputeSurfaceDistanceToPosition	arg0	1	0	0	1	no	no
 0x0031E7B0	FUN_0031e7b0	0x002367A0	1	1	0	0	yes	no
 0x0031E800	BattleStats_GetOwningActorHandle	0x00236820	2	2	0	0	yes	no
 0x0031E880	FUN_0031e880	0x00263E30	2	2	0	0	no	no
-0x0031EB20	BattleMenu_BuildCommandEntryList	0x00236820	3	17	0	0	yes	no
+0x0031EB20	BattleMenu_BuildCommandEntryList	0x00236820; 0x0031B7E0	3	18	0	0	yes	no
 0x0031FBD0	FUN_0031fbd0	0x00263E30	1	1	0	0	no	no
 0x0031FC10	FUN_0031fc10	0x00263E30	1	1	0	0	no	no
 0x0031FC70	FUN_0031fc70	0x00263E30	1	1	0	0	no	no
@@ -331,10 +345,12 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x00321060	FUN_00321060	0x00263E30	1	1	0	0	no	no
 0x003210E0	FUN_003210e0	arg0	1	1	0	0	no	no
 0x00321170	BattleUnit_GetBySlotIndexIfUnitFlag4Set	0x00236820	1	1	0	0	yes	no
+0x00321190	FUN_00321190	arg1	1	1	0	0	no	no
 0x003212E0	FUN_003212e0	0x00263E30	2	2	0	0	no	no
 0x00321320	BattleUnit_GetPrimaryFormulaResourceByte26	arg0	1	1	0	0	no	no
 0x00321380	ActorHandle_GetPrimaryFormulaResourceByte26	0x00263E30	1	1	0	0	no	no
 0x00321530	BattleEnmity_UpdatePeriodicDecay	arg0	2	2	0	0	no	no
+0x003215C0	FUN_003215c0	arg0	1	1	0	0	no	no
 0x00321630	BattleEnmity_GetHighestRelevant	arg0	1	1	0	0	no	no
 0x003216E0	BattleEnmity_ApplyActionParameters	arg0	1	1	0	0	no	no
 0x00321770	BattleEnmity_AnyAboveThreshold	arg0	1	1	0	0	no	no
@@ -348,12 +364,13 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x003220E0	FUN_003220e0	0x00263E30	1	1	0	0	no	no
 0x00322360	BattleUnit_TestActorViewFrustumAtCurrentPosition	arg0	1	1	0	0	no	no
 0x00322490	FUN_00322490	0x00263E30	1	1	0	0	no	no
+0x00322630	FUN_00322630	arg0	2	2	0	0	no	yes
 0x00322710	FUN_00322710	0x00263E30	1	1	0	0	no	no
 0x00322760	FUN_00322760	0x00263E30	5	5	0	1	no	no
 0x00322850	FUN_00322850	0x00263E30	1	1	0	0	no	no
 0x003229A0	FUN_003229a0	0x00263E30	1	1	0	0	no	no
 0x003229E0	FUN_003229e0	0x00263E30	1	1	0	0	no	no
-0x00322A80	FUN_00322a80	arg0; 0x00236820	2	6	0	0	yes	no
+0x00322A80	FUN_00322a80	arg0; 0x00236820	2	7	0	0	yes	no
 0x003230E0	FUN_003230e0	0x00236820; arg0	1	2	0	0	yes	no
 0x00323350		arg1; arg0	6	13	0	0	no	no
 0x00324380	FUN_00324380	0x00236820	3	3	0	0	yes	no
@@ -379,6 +396,7 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x00327150	FUN_00327150	0x00236820	1	1	0	0	yes	no
 0x003272A0	BattleUnit_GetPartyLeader	0x00263E30	1	1	0	0	no	no
 0x003273D0	PartyConfiguration_SetSelectorsAndReconcileRoster	0x00236820	3	5	0	0	yes	no
+0x00327810	FUN_00327810	arg0	1	1	0	0	no	no
 0x003278D0	FUN_003278d0	0x00236820	2	1	0	1	yes	no
 0x003283D0	FUN_003283d0	arg0	2	3	0	0	no	no
 0x00328480	BattleUnit_SubmitResultReactionMode	arg0	1	2	0	0	no	no
@@ -389,12 +407,13 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x00328FB0	FUN_00328fb0	0x002367A0	1	1	0	0	yes	no
 0x00329020	FUN_00329020	0x00263E30	1	0	1	0	no	no
 0x003291B0	BattleLocomotion_ResetPathAndSetTargets	arg0+0x80	3	2	2	2	no	no
-0x00329220	FUN_00329220	0x00236820	2	2	0	0	yes	no
+0x00329220	FUN_00329220	0x00236820; 0x00263E30	16	33	0	2	yes	no
 0x003299B0	BattleUnit_DispatchActorPresentationEvent	arg0	3	1	3	0	no	no
 0x00329A20	BattleUnit_AddPrimaryResourceRecoveryAccumulator	arg0	3	3	1	0	no	no
 0x00329A80	FUN_00329a80	0x00263E30	3	3	1	0	no	no
 0x00329B00	FUN_00329b00	0x00263E30	2	2	3	0	no	no
 0x00329B70	FUN_00329b70	0x00263E30	1	1	0	0	no	no
+0x00329E60	FUN_00329e60	arg1	1	0	1	0	no	no
 0x00329F70		arg0	1	1	0	0	no	no
 0x00329F80	FUN_00329f80	arg0	4	4	1	1	no	no
 0x0032A060	FUN_0032a060	0x00236820	4	5	0	0	yes	no
@@ -403,13 +422,16 @@ function	name	route	fields	reads	writes	other	uses_the_limit_directly	reads_the_
 0x00334A70	FUN_00334a70	arg0	1	1	0	0	no	no
 0x00335760	FUN_00335760	arg0	2	2	0	0	no	no
 0x003357B0	BattleLocomotion_QueryDynamicActorObstruction	0x00236820	5	6	0	0	yes	yes
-0x00336710	BattleLocomotion_BuildSolverContext	arg1+0x80; 0x00236820	23	27	0	0	yes	no
+0x00336040	FUN_00336040	0x003272A0	1	1	0	0	no	no
+0x00336710	BattleLocomotion_BuildSolverContext	0x00236820; arg1+0x80; 0x003272A0	24	28	0	0	yes	no
 0x00336CE0	BattleLocomotion_SolveAndPublishNextStep	arg1+0x80	8	0	8	0	no	no
-0x003377C0	FUN_003377c0	0x00236820	2	2	0	0	yes	yes
-0x00337C10	FUN_00337c10	0x00321170	2	3	0	0	yes	no
+0x00337700	FUN_00337700	arg0	2	2	0	0	no	no
+0x003377C0	FUN_003377c0	0x00236820; arg0	4	5	0	0	yes	yes
+0x00337C10	FUN_00337c10	0x00321170	4	7	0	0	yes	no
 0x00337D90	FUN_00337d90	0x00321170	2	3	0	0	yes	no
 0x00338140	BattleLocomotion_ResolveTargetSpacingAndAvoidance	0x00236820	1	1	0	0	yes	no
-0x00338490	PartyFollow_SolveFormation	0x00236820; 0x0031B810	6	8	0	0	yes	yes
+0x00338490	PartyFollow_SolveFormation	0x00236820; 0x003272A0; 0x0031B810	6	12	0	0	yes	yes
+0x00339A60	FUN_00339a60	0x003272A0	1	1	0	0	no	no
 0x00339BF0	BattleLocomotion_ComputeStepDistance	sweep	2	2	0	0	no	no
 0x0033A240	FUN_0033a240	arg0+0x80	4	0	4	0	no	no
 0x0033C310	FUN_0033c310	0x00236820	3	3	0	0	yes	yes

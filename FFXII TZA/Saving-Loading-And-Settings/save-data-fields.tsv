@@ -385,6 +385,7 @@ offset	region	function	site	kind	instruction	via	note
 0x2E250	group bank B	0x0025D8E0	0x0025D901	w	movups xmmword ptr [rcx - 0x80], xmm0	arg0 from 0x00229B40 at 0x00229CD1	
 0x2E250	group bank B	0x00269A20	0x00269A37	r	movups xmm0, xmmword ptr [rcx]	arg0 from 0x005843E0 at 0x00584452	
 0x2E250	group bank B	0x005843E0	0x0058444B	addr	lea rcx, [rdi + 0x2e450]		
+0x2E250	group bank B	0x00584580	0x005845CE	addr	lea rcx, [rbx + 0x2e450]		
 0x2E260	group bank B	0x0025D8E0	0x0025D909	w	movups xmmword ptr [rcx - 0x70], xmm1	arg0 from 0x00229B40 at 0x00229CD1	
 0x2E260	group bank B	0x00269A20	0x00269A45	r	movups xmm1, xmmword ptr [rcx - 0x70]	arg0 from 0x005843E0 at 0x00584452	
 0x2E270	group bank B	0x0025D8E0	0x0025D911	w	movups xmmword ptr [rcx - 0x60], xmm0	arg0 from 0x00229B40 at 0x00229CD1	
@@ -402,27 +403,53 @@ offset	region	function	site	kind	instruction	via	note
 0x2E2D0	group bank B	0x0025D8E0	0x0025D8F0	addr	lea rcx, [rcx + 0x80]	arg0 from 0x00229B40 at 0x00229CD1	
 0x2E2D0	group bank B	0x00269A20	0x00269A3A	addr	lea rcx, [rcx + 0x80]	arg0 from 0x005843E0 at 0x00584452	
 0x2E450	spawn-keep image B	0x00229B40	0x00229CD6	addr	lea rcx, [rdi + 0x2e650]		
+0x2E450	spawn-keep image B	0x00233440	0x00233530	w	mov word ptr [rbx], ax	arg0 from 0x00584580 at 0x005845E1	
 0x2E450	spawn-keep image B	0x00233550	0x002335B9	r	movzx eax, word ptr [rcx]	arg0 from 0x005843E0 at 0x0058445E	
 0x2E450	spawn-keep image B	0x005843E0	0x00584457	addr	lea rcx, [rdi + 0x2e650]		
+0x2E450	spawn-keep image B	0x00584580	0x005845DA	addr	lea rcx, [rbx + 0x2e650]		
+0x2E452	spawn-keep image B	0x00233440	0x0023353A	w	mov word ptr [rbx + 2], ax	arg0 from 0x00584580 at 0x005845E1	
 0x2E452	spawn-keep image B	0x00233550	0x002335C3	r	movzx eax, word ptr [rcx + 2]	arg0 from 0x005843E0 at 0x0058445E	
+0x2E460	spawn-keep image B	0x00233440	0x00233468	addr	lea rdx, [rbx + 0x10]	arg0 from 0x00584580 at 0x005845E1	
+0x2E460	spawn-keep image B	0x00233440	0x00233481	w	movups xmmword ptr [rdx - 0x80], xmm0	arg0 from 0x00584580 at 0x005845E1	
 0x2E460	spawn-keep image B	0x00233550	0x0023355C	addr	lea rdx, [rcx + 0x10]	arg0 from 0x005843E0 at 0x0058445E	
 0x2E460	spawn-keep image B	0x00233550	0x0023356D	r	movups xmm0, xmmword ptr [rdx]	arg0 from 0x005843E0 at 0x0058445E	
+0x2E470	spawn-keep image B	0x00233440	0x00233489	w	movups xmmword ptr [rdx - 0x70], xmm1	arg0 from 0x00584580 at 0x005845E1	
 0x2E470	spawn-keep image B	0x00233550	0x0023357B	r	movups xmm1, xmmword ptr [rdx - 0x70]	arg0 from 0x005843E0 at 0x0058445E	
+0x2E480	spawn-keep image B	0x00233440	0x00233491	w	movups xmmword ptr [rdx - 0x60], xmm0	arg0 from 0x00584580 at 0x005845E1	
 0x2E480	spawn-keep image B	0x00233550	0x00233583	r	movups xmm0, xmmword ptr [rdx - 0x60]	arg0 from 0x005843E0 at 0x0058445E	
+0x2E490	spawn-keep image B	0x00233440	0x00233499	w	movups xmmword ptr [rdx - 0x50], xmm1	arg0 from 0x00584580 at 0x005845E1	
 0x2E490	spawn-keep image B	0x00233550	0x0023358B	r	movups xmm1, xmmword ptr [rdx - 0x50]	arg0 from 0x005843E0 at 0x0058445E	
+0x2E4A0	spawn-keep image B	0x00233440	0x002334A1	w	movups xmmword ptr [rdx - 0x40], xmm0	arg0 from 0x00584580 at 0x005845E1	
 0x2E4A0	spawn-keep image B	0x00233550	0x00233593	r	movups xmm0, xmmword ptr [rdx - 0x40]	arg0 from 0x005843E0 at 0x0058445E	
+0x2E4B0	spawn-keep image B	0x00233440	0x002334A9	w	movups xmmword ptr [rdx - 0x30], xmm1	arg0 from 0x00584580 at 0x005845E1	
 0x2E4B0	spawn-keep image B	0x00233550	0x0023359B	r	movups xmm1, xmmword ptr [rdx - 0x30]	arg0 from 0x005843E0 at 0x0058445E	
+0x2E4C0	spawn-keep image B	0x00233440	0x002334B1	w	movups xmmword ptr [rdx - 0x20], xmm0	arg0 from 0x00584580 at 0x005845E1	
 0x2E4C0	spawn-keep image B	0x00233550	0x002335A3	r	movups xmm0, xmmword ptr [rdx - 0x20]	arg0 from 0x005843E0 at 0x0058445E	
+0x2E4D0	spawn-keep image B	0x00233440	0x002334B9	w	movups xmmword ptr [rdx - 0x10], xmm1	arg0 from 0x00584580 at 0x005845E1	
 0x2E4D0	spawn-keep image B	0x00233550	0x002335AB	r	movups xmm1, xmmword ptr [rdx - 0x10]	arg0 from 0x005843E0 at 0x0058445E	
+0x2E4E0	spawn-keep image B	0x00233440	0x00233470	addr	lea rdx, [rdx + 0x80]	arg0 from 0x00584580 at 0x005845E1	
 0x2E4E0	spawn-keep image B	0x00233550	0x00233570	addr	lea rdx, [rdx + 0x80]	arg0 from 0x005843E0 at 0x0058445E	
+0x3E460	spawn-keep image B	0x00233440	0x002334CF	addr	lea rcx, [rbx + 0x10010]	arg0 from 0x00584580 at 0x005845E1	
+0x3E460	spawn-keep image B	0x00233440	0x002334E7	w	movups xmmword ptr [rcx - 0x80], xmm0	arg0 from 0x00584580 at 0x005845E1	
+0x3E470	spawn-keep image B	0x00233440	0x002334EF	w	movups xmmword ptr [rcx - 0x70], xmm1	arg0 from 0x00584580 at 0x005845E1	
+0x3E480	spawn-keep image B	0x00233440	0x002334F7	w	movups xmmword ptr [rcx - 0x60], xmm0	arg0 from 0x00584580 at 0x005845E1	
+0x3E490	spawn-keep image B	0x00233440	0x002334FF	w	movups xmmword ptr [rcx - 0x50], xmm1	arg0 from 0x00584580 at 0x005845E1	
+0x3E4A0	spawn-keep image B	0x00233440	0x00233507	w	movups xmmword ptr [rcx - 0x40], xmm0	arg0 from 0x00584580 at 0x005845E1	
+0x3E4B0	spawn-keep image B	0x00233440	0x0023350F	w	movups xmmword ptr [rcx - 0x30], xmm1	arg0 from 0x00584580 at 0x005845E1	
+0x3E4C0	spawn-keep image B	0x00233440	0x00233517	w	movups xmmword ptr [rcx - 0x20], xmm0	arg0 from 0x00584580 at 0x005845E1	
+0x3E4D0	spawn-keep image B	0x00233440	0x0023351F	w	movups xmmword ptr [rcx - 0x10], xmm1	arg0 from 0x00584580 at 0x005845E1	
+0x3E4E0	spawn-keep image B	0x00233440	0x002334D6	addr	lea rcx, [rcx + 0x80]	arg0 from 0x00584580 at 0x005845E1	
 0x4E460	transition metadata	0x00229B40	0x00229CF7	addr	lea rcx, [rdi + 0x4e660]		
 0x4E460	transition metadata	0x002EF540	0x002EF540	r	movaps xmm0, xmmword ptr [rip + 0x1ec3399]	0x02164280	
 0x4E460	transition metadata	0x002EF540	0x002EF547	w	movups xmmword ptr [rcx], xmm0	arg0 from 0x00229B40 at 0x00229CFE	
 0x4E460	transition metadata	0x00584210	0x00584371	addr	lea rcx, [rbx + 0x4e660]		
 0x4E460	transition metadata	0x005843E0	0x0058441C	addr	lea rcx, [rdi + 0x4e660]		
 0x4E460	transition metadata	0x005843E0	0x00584471	r	movzx eax, byte ptr [rdi + 0x4e660]		
+0x4E460	transition metadata	0x005844A0	0x005844F0	addr	lea rcx, [rax + 0x4e660]		
 0x4E460	transition metadata	0x00584580	0x005845AF	addr	lea rcx, [rbx + 0x4e660]		
 0x4E460	transition metadata	0x00584580	0x005845C2	w	mov dword ptr [rbx + 0x4e660], eax		
+0x4E460	transition metadata	0x00584580	0x005845E6	addr	lea rcx, [rbx + 0x4e660]		
+0x4E460	transition metadata	0x00584580	0x00584603	w	mov dword ptr [rbx + 0x4e660], eax		
 0x4E464	transition metadata	0x002EF3C0	0x002EF3C0	r	mov eax, dword ptr [rip + 0x1ec351e]	0x02164280	
 0x4E464	transition metadata	0x002EF3C0	0x002EF3C9	w	mov dword ptr [rcx + 4], eax	arg0 from 0x00584580 at 0x005845B6	
 0x4E464	transition metadata	0x003145E0	0x00314731	w	mov dword ptr [rax + 0x4e664], ecx		
@@ -436,11 +463,15 @@ offset	region	function	site	kind	instruction	via	note
 0x4E478	transition metadata	0x002EF3C0	0x002EF3EC	w	movups xmmword ptr [rcx + 0x18], xmm0	arg0 from 0x00584580 at 0x005845B6	
 0x4E478	transition metadata	0x002EF410	0x002EF43B	r	test byte ptr [rcx + 0x18], 2	arg0 from 0x00584210 at 0x00584378	
 0x4E478	transition metadata	0x002EF410	0x002EF441	r	movups xmm0, xmmword ptr [rcx + 0x18]	arg0 from 0x00584210 at 0x00584378	
+0x4E478	transition metadata	0x002EF510	0x002EF51E	w	movups xmmword ptr [rcx + 0x18], xmm0	arg0 from 0x00584580 at 0x005845ED	
+0x4E478	transition metadata	0x002EF510	0x002EF522	r	test byte ptr [rcx + 0x18], 2	arg0 from 0x00584580 at 0x005845ED	
 0x4E480	transition metadata	0x002EF410	0x002EF453	r	movss xmm0, dword ptr [rcx + 0x20]	arg0 from 0x00584210 at 0x00584378	
 0x4E480	transition metadata	0x002EF540	0x002EF555	r	movsd xmm0, qword ptr [rip + 0x1ec33a3]	0x02164280	
 0x4E480	transition metadata	0x002EF540	0x002EF55D	w	movsd qword ptr [rcx + 0x20], xmm0	arg0 from 0x00229B40 at 0x00229CFE	
 0x4E488	transition metadata	0x002EF3C0	0x002EF3FD	w	mov dword ptr [rdx + 0x28], ecx	arg0 from 0x00584580 at 0x005845B6	
 0x4E488	transition metadata	0x002EF410	0x002EF432	r	mov edx, dword ptr [rcx + 0x28]	arg0 from 0x00584210 at 0x00584378	
+0x4E488	transition metadata	0x002EF510	0x002EF528	rw	and dword ptr [rcx + 0x28], 0xfffffffe	arg0 from 0x00584580 at 0x005845ED	
+0x4E488	transition metadata	0x002EF510	0x002EF52D	rw	or dword ptr [rcx + 0x28], 1	arg0 from 0x00584580 at 0x005845ED	
 0x4E488	transition metadata	0x002EF540	0x002EF562	r	mov eax, dword ptr [rip + 0x1ec33a0]	0x02164280	
 0x4E488	transition metadata	0x002EF540	0x002EF568	w	mov dword ptr [rcx + 0x28], eax	arg0 from 0x00229B40 at 0x00229CFE	
 0x4E48C	party block			range	0x4E48C-0x5589B: the block's accesses through its pointer are in ../Party/party-data.md	0x02EBF190	

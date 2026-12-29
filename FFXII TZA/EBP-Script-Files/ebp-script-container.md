@@ -30,9 +30,9 @@ language; see [file path resolution](../Game-Files-And-Data-Tables/file-path-res
 | 1 to 3 (events) | 8 | id × 4 | `.ebp`, `.mot`, `.snd`, `.vpc` |
 | 4 | 1 | id + `0x6B` | the script only |
 
-The zone script is requested from `0x00314020` (`0x003140BA`, manager 0, the id held at `0x01EED064`).
-Event scripts go to managers 1 to 3: `0x003522C0` and `0x00353080` add 1 to their argument and clamp
-it to 1 to 3, and `0x00353590`, `0x003CA07C` and `0x00306BD0` use manager 3.
+The zone script is requested from `0x00314020` (`0x003140BA`, manager 0, the id held at `0x01EED064`). Event scripts go to
+managers 1 to 3: `0x003522C0` and `0x00353080` pass over a negative slot, add 1 to any other and limit it to 1 to 3, and
+`0x00353590`, `0x003CA07C` and `0x00306BD0` use manager 3.
 
 A zone script is fetched with its `.mot` file, and an event script with its `.mot`, `.snd` and `.vpc` files. The game
 reads the whole script at once and hands each part to its own system, and builds the scene's actors only after every

@@ -76,9 +76,9 @@ of 0 returns at once³. `0x00376A80` empties all eight slots and both counters: 
 
 </details>
 
-Every accessor
-checks that `slot[handle & 0xFF]` still holds the handle and does nothing, or returns 0, otherwise
-(`0x00377010`, `0x00377090` and `0x00376A20` also refuse a handle of 0, `0x00377026`, `0x003770A6`, `0x00376A31`-`0x00376A33`):
+Every accessor checks that `slot[handle & 0xFF]` still holds the handle and does nothing, or returns 0, otherwise
+(each of the nine also refuses a handle of 0, `0x00377026`, `0x003770A6`, `0x003770E2`, `0x00377112`, `0x00377142`, `0x00377172`,
+`0x00376A01`, `0x00376A31`, `0x00376A61`):
 
 | Function | Does |
 |---|---|
@@ -141,9 +141,10 @@ The birth reads the definition at element `+0x20`¹ and hands `0x00376350` the s
 
 </details>
 
-`0x00461090(element)` returns 0 when `0x002F2D60` fails¹. Without bit `0x4` of `+0x1B4` it takes no slot
-and leaves `+0x294` as it was². On both paths it then runs `0x00462160(element)`, stores `0x0044B960()` at
-element `+0x290` and returns 1³.
+`0x00461090(element)` returns 0 when `0x002F2D60` fails¹. Without bit `0x4` of `+0x1B4` it takes no slot and
+leaves `+0x294` as it was². On both paths it then runs `0x00462160(element)`, which works out the position
+`+0x230`³, so the projection before it reads the value `+0x230` held before the birth; it stores
+`0x0044B960()` at element `+0x290` and returns 1⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -152,7 +153,8 @@ element `+0x290` and returns 1³.
 |---|---|
 | ¹ | `0x004610B7` |
 | ² | `0x004610D0` |
-| ³ | `0x00461213`-`0x0046122E` |
+| ³ | `0x00462236` |
+| ⁴ | `0x00461213`-`0x0046122E` |
 
 </details>
 
@@ -385,11 +387,9 @@ own `+0x50` test⁶.
 
 </details>
 
-A slot's `+0x50` is written by `0x00376350`, which zeroes it¹ and stores what `0x003AB960` returns, 0
-when the pool is full², and by `0x00376990`, which releases that light³ and zeroes
-`+0x50`⁴ in the call that frees the slot. `0x00376350` returns the slot's handle⁵, so the
-light's handle is kept nowhere else. `0x00376A80` clears only the slot handles, and the pass and `0x00376BE0` skip
-a slot without one.
+A slot's `+0x50` is written by `0x00376350`, which zeroes it¹ and, only with its third argument set², stores what `0x003AB960` returns, 0 when the pool is full³, and by `0x00376990`, which releases
+that light when `+0x50` is not 0⁴ and zeroes `+0x50`⁵ in the call that frees the
+slot.
 
 <details>
 <summary>Where in the code</summary>
@@ -397,10 +397,24 @@ a slot without one.
 | | Code |
 |---|---|
 | ¹ | `0x003763EA` |
-| ² | `0x0037644D` |
-| ³ | `0x003769C5` |
-| ⁴ | `0x003769CA` |
-| ⁵ | `0x00376450` |
+| ² | `0x003763F6` |
+| ³ | `0x0037644D` |
+| ⁴ | `0x003769C1`-`0x003769C5` |
+| ⁵ | `0x003769CA` |
+
+</details>
+
+`0x00376350` returns the slot's handle¹, so the light's handle is kept nowhere else. `0x00376A80` clears the
+slot handles, the slot count and the serial and leaves each `+0x50` as it was², and the pass
+and `0x00376BE0` skip a slot without one.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00376450` |
+| ² | `0x00376A82`-`0x00376AB9` |
 
 </details>
 

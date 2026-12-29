@@ -175,10 +175,10 @@ ff12savedata00.sav	A	01264	01364	256	payload quest scenario flag u8[256]		0	zero
 ff12savedata01.sav	A	01264	01364	256	payload quest scenario flag u8[256]		0	zero in every file of the kind
 ff12savedata02.sav	A	01264	01364	256	payload quest scenario flag u8[256]		0	zero in every file of the kind
 ff12savedata03.sav	A	01264	01364	256	payload quest scenario flag u8[256]		0	zero in every file of the kind
-ff12savedata00.sav	A	01364	01564	512	payload quest first-ordered field u16[256]		0	zero in every file of the kind
-ff12savedata01.sav	A	01364	01564	512	payload quest first-ordered field u16[256]		0	zero in every file of the kind
-ff12savedata02.sav	A	01364	01564	512	payload quest first-ordered field u16[256]		0	zero in every file of the kind
-ff12savedata03.sav	A	01364	01564	512	payload quest first-ordered field u16[256]		0	zero in every file of the kind
+ff12savedata00.sav	A	01364	01564	512	payload quest order field u16[256]		0	zero in every file of the kind
+ff12savedata01.sav	A	01364	01564	512	payload quest order field u16[256]		0	zero in every file of the kind
+ff12savedata02.sav	A	01364	01564	512	payload quest order field u16[256]		0	zero in every file of the kind
+ff12savedata03.sav	A	01364	01564	512	payload quest order field u16[256]		0	zero in every file of the kind
 ff12savedata00.sav	A	01564	01584	32	payload quest ok bits		0	zero in every file of the kind
 ff12savedata01.sav	A	01564	01584	32	payload quest ok bits		0	zero in every file of the kind
 ff12savedata02.sav	A	01564	01584	32	payload quest ok bits		0	zero in every file of the kind
@@ -1987,10 +1987,10 @@ ff12savedata04.sav	B	01264	01364	256	payload quest scenario flag u8[256]		0	zero
 ff12savedata05.sav	B	01264	01364	256	payload quest scenario flag u8[256]		0	zero in every file of the kind
 ff12savedata06.sav	B	01264	01364	256	payload quest scenario flag u8[256]		0	zero in every file of the kind
 ff12savedata15.sav	B	01264	01364	256	payload quest scenario flag u8[256]		0	zero in every file of the kind
-ff12savedata04.sav	B	01364	01564	512	payload quest first-ordered field u16[256]		0	per quest id the field id 0x0046B3F0 stores from 0x003148F0() (0x0046B442-0x0046B44E) when the quest is first ordered; in 06 quest 0 holds 229 beside its ordered bit
-ff12savedata05.sav	B	01364	01564	512	payload quest first-ordered field u16[256]		0	per quest id the field id 0x0046B3F0 stores from 0x003148F0() (0x0046B442-0x0046B44E) when the quest is first ordered; in 06 quest 0 holds 229 beside its ordered bit
-ff12savedata06.sav	B	01364	01564	512	payload quest first-ordered field u16[256]	01364:e5	1	per quest id the field id 0x0046B3F0 stores from 0x003148F0() (0x0046B442-0x0046B44E) when the quest is first ordered; in 06 quest 0 holds 229 beside its ordered bit
-ff12savedata15.sav	B	01364	01564	512	payload quest first-ordered field u16[256]		0	per quest id the field id 0x0046B3F0 stores from 0x003148F0() (0x0046B442-0x0046B44E) when the quest is first ordered; in 06 quest 0 holds 229 beside its ordered bit
+ff12savedata04.sav	B	01364	01564	512	payload quest order field u16[256]		0	per quest id the field id 0x0046B3F0 stores from 0x003148F0() (0x0046B442-0x0046B44E) each time the quest's ordered bit goes from clear to set; in 06 quest 0 holds 229 beside its ordered bit
+ff12savedata05.sav	B	01364	01564	512	payload quest order field u16[256]		0	per quest id the field id 0x0046B3F0 stores from 0x003148F0() (0x0046B442-0x0046B44E) each time the quest's ordered bit goes from clear to set; in 06 quest 0 holds 229 beside its ordered bit
+ff12savedata06.sav	B	01364	01564	512	payload quest order field u16[256]	01364:e5	1	per quest id the field id 0x0046B3F0 stores from 0x003148F0() (0x0046B442-0x0046B44E) each time the quest's ordered bit goes from clear to set; in 06 quest 0 holds 229 beside its ordered bit
+ff12savedata15.sav	B	01364	01564	512	payload quest order field u16[256]		0	per quest id the field id 0x0046B3F0 stores from 0x003148F0() (0x0046B442-0x0046B44E) each time the quest's ordered bit goes from clear to set; in 06 quest 0 holds 229 beside its ordered bit
 ff12savedata04.sav	B	01564	01584	32	payload quest ok bits		0	zero in every file of the kind
 ff12savedata05.sav	B	01564	01584	32	payload quest ok bits		0	zero in every file of the kind
 ff12savedata06.sav	B	01564	01584	32	payload quest ok bits		0	zero in every file of the kind
@@ -6767,14 +6767,14 @@ ff12savedata11.sav	C	01264	01364	256	payload quest scenario flag u8[256]		0	zero
 ff12savedata12.sav	C	01264	01364	256	payload quest scenario flag u8[256]		0	zero in every file of the kind
 ff12savedata13.sav	C	01264	01364	256	payload quest scenario flag u8[256]		0	zero in every file of the kind
 ff12savedata14.sav	C	01264	01364	256	payload quest scenario flag u8[256]		0	zero in every file of the kind
-ff12savedata07.sav	C	01364	01564	512	payload quest first-ordered field u16[256]		0	zero in every file of the kind
-ff12savedata08.sav	C	01364	01564	512	payload quest first-ordered field u16[256]		0	zero in every file of the kind
-ff12savedata09.sav	C	01364	01564	512	payload quest first-ordered field u16[256]		0	zero in every file of the kind
-ff12savedata10.sav	C	01364	01564	512	payload quest first-ordered field u16[256]		0	zero in every file of the kind
-ff12savedata11.sav	C	01364	01564	512	payload quest first-ordered field u16[256]		0	zero in every file of the kind
-ff12savedata12.sav	C	01364	01564	512	payload quest first-ordered field u16[256]		0	zero in every file of the kind
-ff12savedata13.sav	C	01364	01564	512	payload quest first-ordered field u16[256]		0	zero in every file of the kind
-ff12savedata14.sav	C	01364	01564	512	payload quest first-ordered field u16[256]		0	zero in every file of the kind
+ff12savedata07.sav	C	01364	01564	512	payload quest order field u16[256]		0	zero in every file of the kind
+ff12savedata08.sav	C	01364	01564	512	payload quest order field u16[256]		0	zero in every file of the kind
+ff12savedata09.sav	C	01364	01564	512	payload quest order field u16[256]		0	zero in every file of the kind
+ff12savedata10.sav	C	01364	01564	512	payload quest order field u16[256]		0	zero in every file of the kind
+ff12savedata11.sav	C	01364	01564	512	payload quest order field u16[256]		0	zero in every file of the kind
+ff12savedata12.sav	C	01364	01564	512	payload quest order field u16[256]		0	zero in every file of the kind
+ff12savedata13.sav	C	01364	01564	512	payload quest order field u16[256]		0	zero in every file of the kind
+ff12savedata14.sav	C	01364	01564	512	payload quest order field u16[256]		0	zero in every file of the kind
 ff12savedata07.sav	C	01564	01584	32	payload quest ok bits		0	zero in every file of the kind
 ff12savedata08.sav	C	01564	01584	32	payload quest ok bits		0	zero in every file of the kind
 ff12savedata09.sav	C	01564	01584	32	payload quest ok bits		0	zero in every file of the kind

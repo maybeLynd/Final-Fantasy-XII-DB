@@ -36,7 +36,7 @@ has 98 call sites in 66 functions; the float thunk 9 call sites in one function.
 | HP and MP growth bonus on a level-up | `0x002F9A60`, `0x002F9B20` | `0x002F9AD3`, `0x002F9B8C` |
 | trap arming, the walk `0x003EC630` tail-jumps to (`0x003EC679`; [traps](../World-Areas-And-Travel/traps.md)): each of the first `min(count, 32)` records of the bound trap table (`0x002641B0`, `0x002FA765`; `0x002FA788`-`0x002FA797`) is armed and its marker placed (`0x002FA841`) when `draw % 100 <` record byte `+5`, unless its story flag `0x0032AA60(record byte +4)` is set (a flag id `0xFF` skips the test, `0x002FA7EC`) | `0x002FA740` | `0x002FA7FC` |
 | treasure chest presence ([reward verbs](../Scripts-And-Script-Commands/reward-verbs.md)): no chest when the opened flag `0x0032AA60(record byte +9)` is 1; otherwise a chest when `draw % 100 <` record byte `+10`, both outcomes recorded through `0x002FB430` (`0x002FAF27`, `0x002FAF3F`) | `0x002FAED0` | `0x002FAEF2` |
-| chest contents: gil or item (`draw % 100 >= row byte +11` is item), which of two items (`draw % 100 < 50`, or `< 95` with bit `0x2` of the augment layer bytes `+0x6B` or `+0x7B`, augment 25 (Treasure Hunter)), and the gil amount `draw % n + 1` when row byte `+8` has bit `0x40` and the gil word `n` is not 0. The item draw is made before the leader's augment is tested and even for an empty item word | `0x002FAFD0` | `0x002FB01D`, `0x002FB082`, `0x002FB0AD` |
+| chest contents: gil or item (`draw % 100 >= row byte +11` is item), which of two items (`draw % 100 < 50`, or `< 95` when there is a leader unit with none of the status bits `0x80000003` in `+0x64` or `+0x3C` and with bit `0x2` of the augment layer bytes `+0x6B` or `+0x7B`, augment 25 (Treasure Hunter)), and the gil amount `draw % n + 1` when row byte `+8` has bit `0x40` and the gil word `n` is not 0. The item draw is made before the leader's augment is tested and even for an empty item word | `0x002FAFD0` | `0x002FB01D`, `0x002FB082`, `0x002FB0AD` |
 | trap trigger near a unit ([traps](../World-Areas-And-Travel/traps.md)): `draw % 100 < 75` picks word `+6` else `+8` of the trap record | `0x002F8060` | `0x002F8218` |
 | script verb `rand` (`0x28`): the raw draw | `0x00355140` | `0x00355149` |
 | script verb `rand_29` (`0x29`, one argument `n`): `(draw × n) >> 32` | `0x00354BF0` | `0x00354C08` |
@@ -95,8 +95,9 @@ its three steps. Every draw, inline or not, advances the same word.
 | `0x003FBE90` | the loot pickup object's initialiser, 6 sites |
 | `0x00177850`, `0x001A7770`, `0x00866200`, `0x00336E40`, `0x0033DB60`, `0x00337D90`, `0x0029F130`, `0x002FA1A0`, `0x00384B10`, `0x004225A0`, `0x00530E40`, `0x0055B3F0`, `0x007D0260`, `0x007E6DD0`, `0x007E7E00`, `0x007E5160`, `0x007E5E80`, `0x007E65B0`, `0x007E6620`, `0x007F3E30` | the other twenty callers |
 
-Cancelling an action also draws from this generator: the action reset `0x003105D0` ends in `0x0033C9B0`, which runs
-`0x0033E1F0`. That takes two numbers, or three for a unit whose class row gives movement mode 2¹.
+Cancelling an action also draws from this generator: the action reset `0x003105D0`, for a unit with a stats record, ends
+in `0x0033C9B0`, which runs `0x0033E1F0`. That takes two numbers, or three for a unit whose class row gives movement mode
+2¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -109,11 +110,11 @@ Cancelling an action also draws from this generator: the action reset `0x003105D
 
 ### Rolls on the presentation generator
 
-`0x003D8E50` (220 call sites in 49 functions, all between `0x003D8190` and `0x0054E040`) and `0x004005E0`
-(two sites in `0x004010A0`) serve presentation code: camera and backend orientation (`0x0040AAD0`
-draws twice with amplitude 0.3), effect parameters and the script-side effect verbs in the
-`0x00515DA0`-`0x0054E040` range. Seven more functions step the generator inline (listed on the
-[generators page](random-number-generators.md)). None of them touches a gameplay generator.
+`0x003D8E50` (220 call sites in 49 functions, all between `0x003D8190` and `0x0054E040`) and `0x004005E0` (two sites in
+`0x004010A0`) serve presentation code: the direction of the map wind (`0x0040AAD0` draws twice with amplitude 0.3), effect
+parameters and the script-side effect verbs in the `0x00515DA0`-`0x0054E040` range. Seven more functions step the
+generator inline (listed on the [generators page](random-number-generators.md)). None of them touches a gameplay
+generator.
 
 ### What reseeds what
 

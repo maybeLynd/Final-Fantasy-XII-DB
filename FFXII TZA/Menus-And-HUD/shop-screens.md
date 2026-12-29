@@ -37,8 +37,8 @@ is the only argument; the mode is chosen inside the screen. The title is the sho
 </details>
 
 `0x0057B800` builds the window with the record `{0, shop, 0}`¹. For a shop number of 0 or more
-it first calls `0x002C99A0([0x01E0C3B8], [0x01E0C3BC], 1)` and sets bit `0x80` of `+0x38` in the `icons_c` picture entry
-that `0x0024A5A0` finds by name²; a negative number skips both³.
+it first calls `0x002C99A0([0x01E0C3B8], [0x01E0C3BC], 1)` and, when `0x0024A5A0` finds a picture entry named `icons_c`, sets
+bit `0x80` of its `+0x38`²; a negative number skips both³.
 
 <details>
 <summary>Where in the code</summary>
@@ -1124,8 +1124,8 @@ price times the quantity:
 
 | Trade | Call | What it changes |
 |---|---|---|
-| Sell | `0x00310870(id, quantity, total, 0)` (`0x0056D478`) | removes the goods, adds the gil, and counts the sale toward the bazaar (`0x0030B270`) |
-| Buy | `0x002FEEB0(id, quantity, total, 0)` (`0x0056D49A`) | adds the goods, takes the gil, and marks the good as bought (`0x0030B180`) |
+| Sell | `0x00310870(id, quantity, total, 0)` (`0x0056D478`) | removes the goods, adds the gil, adds the quantity of a loot to its sold tally (`0x003108E8`), and puts the bazaar goods whose loots are now met on offer (`0x0030B270`) |
+| Buy | `0x002FEEB0(id, quantity, total, 0)` (`0x0056D49A`) | adds the goods, takes the gil, and for a bazaar good clears its offer bit and sets the sold tallies of its three loots to 0 (`0x0030B180`) |
 
 Each of the two has this one caller. The inventory side is in [Inventory](../Items-Equipment-Shops-And-Licenses/inventory.md).
 A sale of loot also counts `0x00316A50(0xE, quantity)`, and every purchase counts `0x00316A50(0x13, id)`. Then

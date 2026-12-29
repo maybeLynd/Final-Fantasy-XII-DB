@@ -276,11 +276,10 @@ unit (`0x0031B8C0(3)`) with itself as target.
 
 </details>
 
-`0x003138D0` has three other callers,
-`0x00300FC0`, `0x00310DB0` and `0x00313760`. The defeat cleanup `0x00300FC0(unit, 0)` runs it for a summoned Esper (a party
-record of type `0x1B`-`0x27`, `0x00301005`) and, while `0x0030D9A0()` is 1, for the recorded character¹.
-Adding KO, Stone or X-Zone runs that cleanup², so `btlAtelSetStatus` (`0x3002`) also
-reaches `0x003138D0`, through `0x0030EAE0`³, when it gives one of the three to either unit.
+`0x003138D0` has three other callers, `0x00300FC0`, `0x00310DB0` and `0x00313760`. The defeat cleanup `0x00300FC0(unit, 0)` runs
+it for a summoned Esper (a party record of type `0x1B`-`0x27`, `0x00301005`) and, while `0x0030D9A0()` is 1, for the
+recorded character¹, unless a party wipe test (`0x002372E0` or `0x00237260`) ended the cleanup first². Adding KO, Stone or X-Zone runs that cleanup³, so `btlAtelSetStatus`
+(`0x3002`) also reaches `0x003138D0`, through `0x0030EAE0`⁴, when it gives one of the three to either unit.
 
 <details>
 <summary>Where in the code</summary>
@@ -288,8 +287,9 @@ reaches `0x003138D0`, through `0x0030EAE0`³, when it gives one of the three to 
 | | Code |
 |---|---|
 | ¹ | `0x0030111E` |
-| ² | `0x0030E497`, `0x0030E877` |
-| ³ | `0x00239577` |
+| ² | `0x0030108F`, `0x003010C0` |
+| ³ | `0x0030E497`, `0x0030E877` |
+| ⁴ | `0x00239577` |
 
 </details>
 
@@ -371,24 +371,35 @@ non-zero and `0x0030BF20([unit +0x708])` is 0³. `0x00311E90` and `0x00311F50` s
 
 </details>
 
-`0x002FEDC0`, `0x00301140` and `0x00313480` also clear bits `0x200`, `0x400` and `0x10000` (`and [+4], 0xFFFEF9FF` at
-`0x002FEDC6`, `0x00301231`, `0x003134A5`). Statuses `0x08000020` hold a unit engaged without these bits.
+`0x002FEDC0`, `0x00301140` (which does nothing for a unit with a status of `0x80000003`, `0x0030115C`) and `0x00313480` also
+clear bits `0x200`, `0x400` and `0x10000` (`and [+4], 0xFFFEF9FF` at `0x002FEDC6`, `0x00301231`, `0x003134A5`). Statuses
+`0x08000020` hold a unit engaged without these bits.
 
-Each of the three also clears flag `0x800000`, zeroes `+0xDCC` and installs the default order set at `+0x6E8`
-the way `0x0030F2D0` does, `0x01EEC410` for a unit without a record¹. `0x002FEDC0(unit, s)` then, for a non-zero s, sheathes at once with
-`0x002ECF10(actor, 0, 0)` on the unit's actor `+0x10`². `0x00313480(unit)` first plays the
-sheathe, `0x002ECF10(actor, 0, 1)`³, and ends by setting flag bit `0x1000000` and `+4` bit
-`0x80000`⁴.
+Each of the three also clears flag `0x800000`, zeroes `+0xDCC` and installs the default order set at `+0x6E8` the way
+`0x0030F2D0` does, with `0x01EEC410` for a unit without a record in `0x002FEDC0` and `0x00313480`; `0x00301140` has read the
+record before¹ and faults without one².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002FEDC0`-`0x002FEE05`, `0x0030122B`-`0x0030126B`, `0x0031349F`-`0x003134DA` |
-| ² | `0x002FEE0C`-`0x002FEE19` |
-| ³ | `0x00313486`-`0x00313493` |
-| ⁴ | `0x003134E1`-`0x003134EB` |
+| ¹ | `0x00301150` |
+| ² | `0x002FEDC0`-`0x002FEE05`, `0x0030122B`-`0x0030126B`, `0x0031349F`-`0x003134DA` |
+
+</details>
+
+`0x002FEDC0(unit, s)` then, for a non-zero s, sheathes at once with `0x002ECF10(actor, 0, 0)` on the unit's actor `+0x10`¹. `0x00313480(unit)` first plays the sheathe, `0x002ECF10(actor, 0, 1)`²,
+and ends by setting flag bit `0x1000000` and `+4` bit `0x80000`³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002FEE0C`-`0x002FEE19` |
+| ² | `0x00313486`-`0x00313493` |
+| ³ | `0x003134E1`-`0x003134EB` |
 
 </details>
 
@@ -940,10 +951,10 @@ the two script grant words; the render record's drawn state; `0x022C1F48` and `0
 
 ## Modding notes
 
-- A script cannot make a character use a chosen command; it can engage, disengage, draw, sheathe,
-  stop thinking or change the stance. `resetJobs` on the recorded character issues command `0x113` to the
-  party-slot-3 unit, and so does `btlAtelSetStatus` when it gives KO, Stone or X-Zone to a summoned Esper or,
-  while `0x0030D9A0()` is 1, to the recorded character (`0x00300FC0` → `0x003138D0`).
+- A script cannot make a character use a chosen command; it can engage, disengage, draw, sheathe, stop thinking or
+  change the stance. While the party-control level `0x0030D9A0()` is 1, `resetJobs` on the recorded character issues
+  command `0x113` to the party-slot-3 unit, and so does `btlAtelSetStatus` when it gives KO, Stone or X-Zone to a
+  summoned Esper or, while `0x0030D9A0()` is 1, to the recorded character (`0x00300FC0` → `0x003138D0`).
 - `setemergency` wears off by itself once no target qualifies; `resetemergency` ends it at once,
   sheathes instantly and reinstalls the default gambit set.
 - `setbattlethinkstatus(0)` freezes a character mid-fight: it cancels the action and stops movement

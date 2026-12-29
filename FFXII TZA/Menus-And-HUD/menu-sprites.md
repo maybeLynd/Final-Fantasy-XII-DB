@@ -64,9 +64,9 @@ cell²
 
 `0x00280750` (reached from `0x002808D0`) registers ten more at `[0x0209AC30] + 0x338` to `+0x380`, in this order:
 `battle_4_c`, `targetline_p`, `s_font_c`, `battle_4_p`, `mini_face_c`, `partytop_4_c`, `partytop_8_c`, `party_grd_2`,
-`icons_c` and `extra_c`, and requests kind 7 `0xD7`¹. It returns at once while the pack buffer
-`+0x3D8` is set², registers only the slots that are still null³, and clears bit `0x80`
-of `+0x38` in the entries of `party_grd_2` and `icons_c`⁴.
+`icons_c` and `extra_c`, and requests kind 7 `0xD7`¹. It returns at once while the pack buffer `+0x3D8` is
+set², registers only the slots that are still null³, and clears bit `0x80` of `+0x38` in the
+entries of `party_grd_2` and `icons_c`, each only when `0x0024A5A0` finds the name⁴.
 
 <details>
 <summary>Where in the code</summary>

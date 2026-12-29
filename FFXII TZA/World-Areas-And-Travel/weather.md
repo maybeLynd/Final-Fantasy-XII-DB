@@ -65,16 +65,18 @@ Its two readers are `0x0017D490` and the overlay `0x001CD0E0`, which prints it w
 
 ### The roll when a zone starts
 
-`0x002620E0(managerRecord)` runs once per zone start, from the field runtime pass `0x0025D9E0`. It
-returns at once unless the manager index at `+0x28` is 0 (the zone's own manager), and it skips its
-body when bit `0x4` of the byte at `+0x10` is already set; it sets that bit itself at the end¹.
+`0x002620E0(managerRecord)` is called by the field runtime pass `0x0025D9E0`¹ while a zone starts,
+and its body runs once per zone start. It returns at once unless the manager index at `+0x28` is 0 (the zone's own
+manager), and it skips its body when bit `0x4` of the byte at `+0x10` is already set; it sets that bit itself at the
+end².
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002621A4` |
+| ¹ | `0x0025DB7D`, `0x0025DC27` |
+| ² | `0x002621A4` |
 
 </details>
 
@@ -224,8 +226,8 @@ and no instruction reads `0x02099D98` by its address.
 
 </details>
 
-The loader first zeroes `0x02099D88`, `0x02099D98` and `0x02099D90` and does nothing more when `0x0032E400(9, 4)` answers a
-negative size¹. A negative size for file 2 skips the second read and leaves `0x02099D98` null². `0x00267930(size)` works under arena 5 (`0x0036C1D0(5, 5)`, closed by `0x0036C140`): it allocates
+The loader asks `0x0032E400(9, 4)` for the size, zeroes `0x02099D88`, `0x02099D98` and `0x02099D90`, and does nothing more for
+a negative size¹. A negative size for file 2 skips the second read and leaves `0x02099D98` null². `0x00267930(size)` works under arena 5 (`0x0036C1D0(5, 5)`, closed by `0x0036C140`): it allocates
 the bytes with `0x0036A100`, tags the block through `0x0036C660` with the name `0x0036C750` gives for
 `..\..\katano\ateldecode.c` and the number `0x1676`, and returns the block³.
 
@@ -537,9 +539,10 @@ it was), and `0x0037AD40` uses it to pick the slot's effect preset rows (`+4 + s
 
 </details>
 
-`0x0026FAD0(channel, slot, manager)` instantiates effect rows through `0x0026F470`: a row of the field's
-effect table (`0xA0` bytes, type 3 or others at `+0`) is created only when its byte `+7 + slot` is
-non-zero, so each row carries three per-slot enable bytes at `+8`, `+9` and `+0xA`.
+`0x0026FAD0(channel, slot, manager)` instantiates effect rows through `0x0026F470`: a row of the field's effect table
+(`0xA0` bytes, any type but 0 and 1 at `+0`) is created for slots 1 to 3 only when its byte `+7 + slot` is non-zero
+(slot 0 skips this test, `0x0026F51D`-`0x0026F520`), so each row carries three per-slot enable bytes at `+8`, `+9` and
+`+0xA`.
 
 [`weather-slot-effects.tsv`](weather-slot-effects.tsv) follows those rows for every map and slot of
 [`weather-maps.tsv`](weather-maps.tsv). For each it gives:
@@ -1053,7 +1056,7 @@ Each row is a function this page names (left), whether it calls the functions on
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) | calls | [`0x00377440`](../Story-Events-And-Hunts/event-memory.md) (on event memory) |
+| [`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) | calls | [`0x00377440`](../Engine-Core/startup-constants.md) (on startup constants) |
 | [`0x002EF2B0`](../Saving-Loading-And-Settings/save-data-fields.md) (on save data fields) | is called by | [`0x0032A8A0`](zone-asset-list.md) Persistent flag: query primary or authored threshold gate (on zone asset list)<br>[`0x0032A930`](../Engine-Core/identifier-spaces.md) Persistent flag: query bank2048 (on identifier spaces)<br>[`0x0032A9A0`](../Story-Events-And-Hunts/story-flags.md) Persistent flag: query bank64 a (on story flags)<br>[`0x0032AA00`](../Story-Events-And-Hunts/story-flags.md) Persistent flag: query bank64 b (on story flags)<br>[`0x0032AA60`](treasure-chests.md) Persistent flag: query bank512 low (on treasure chests)<br>[`0x0032AAD0`](../Characters-And-Objects/field-runtime.md) Persistent flag: query bank512 high (on field runtime)<br>[`0x0032AB60`](../Story-Events-And-Hunts/story-flags.md) Persistent flag: set primary (on story flags)<br>[`0x0032ABF0`](../Story-Events-And-Hunts/story-flags.md) Persistent flag: set bank2048 (on story flags)<br>[`0x0032AC70`](../Story-Events-And-Hunts/story-flags.md) Persistent flag: set bank64 a (on story flags)<br>[`0x0032ACF0`](../Story-Events-And-Hunts/story-flags.md) Persistent flag: set bank64 b (on story flags)<br>[`0x0032AD70`](treasure-chests.md) Persistent flag: set bank512 low (on treasure chests)<br>[`0x0032ADF0`](../Characters-And-Objects/field-runtime.md) Persistent flag: set bank512 high (on field runtime) |
 
 </details>

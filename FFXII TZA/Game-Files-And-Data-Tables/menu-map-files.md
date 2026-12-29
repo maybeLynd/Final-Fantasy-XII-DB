@@ -78,9 +78,9 @@ below).
 |---|---|---|---|
 | `+0x000` | `u8[192]` | header | the widget header, written by the constructor `0x002465F0` (Widgets, The header); procedure `0x003BC4E0` |
 | `+0x0C0` | `void*` | owner | the widget told when loads finish: the creation record's first qword (`0x003BC91E`-`0x003BC921`), replaced by `0x003BC9F0`'s second argument when a quest's map data is asked for (`0x003BCA16`); `0x003BC3E0` sends it `0x100` when the tables have loaded, `0x101` when the quest data has, `0x102` when the map data request ends (`0x003BC702`-`0x003BC71E`, `0x003BC86E`-`0x003BC88C`, `0x003BC7FE`-`0x003BC813`) |
-| `+0x0C8` | `u8` | stage | 0 while the tables load, 1 once they have (`0x003BC709`), 2 while the widget is being released by `0x003BBFB0` (`0x003BBFDA`); the loaded message is handled by it (`0x003BC593`-`0x003BC6CD`); `0x003BC9F0` and `0x003BCAF0` act only at 1 (`0x003BCA0D`, `0x003BCB21`); 0 with `+0xC9` on creation (`0x003BC8F8`) |
+| `+0x0C8` | `u8` | stage | 0 while the tables load, 1 once they have (`0x003BC709`), 2 while the widget is being released by `0x003BBFB0` (`0x003BBFDA`); the loaded message is handled by it (`0x003BC593`-`0x003BC6CD`); `0x003BC160` acts only at 1 (`0x003BC194`); with a non-zero type `0x003BCAF0` clears the area bits at any stage (`0x003BCB1A`); `0x003BC9F0` acts and `0x003BCAF0` sets new bits only at 1 (`0x003BCA0D`, `0x003BCB21`); 0 with `+0xC9` on creation (`0x003BC8F8`) |
 | `+0x0C9` | `u8` | routeType | the route type `0x003BCAF0` last marked (`0x003BCB32`); `0x003BD040` compares it with `0x0F` (`0x003BD0FF`) |
-| `+0x0CA` | `u8` | screenMode | the map screen's mode, stored by the screens that read the maps: `0x003BD1B0`, `0x003BE3A0`, `0x003BED70`, `0x003BF7C0`, `0x003BFFF0`, `0x003C00C0`, `0x003C0180`, `0x003C0450` and `0x003C0890` (`0x003BD1EE`, `0x003BE424`, `0x003BEDBC`, `0x003BF7F9`, `0x003C0014`, `0x003C00E4`, `0x003C01A7`, `0x003C0483`, `0x003C0897`); `0x003BCBA0` and `0x003BCDE0` test it for 6 (`0x003BCC64`, `0x003BCEC0`), `0x003BF7C0` for 0 (`0x003BF828`) and `0x003C08B0` uses it as its test (`0x003C0955`); 0 on creation (`0x003BC8FF`) |
+| `+0x0CA` | `u8` | screenMode | the map screen's mode, stored by the screens that read the maps: `0x003BD1B0`, `0x003BE3A0`, `0x003BED70`, `0x003BF7C0`, `0x003BFFF0`, `0x003C00C0`, `0x003C0180`, `0x003C0450` and `0x003C0890` (`0x003BD1EE`, `0x003BE424`, `0x003BEDBC`, `0x003BF7F9`, `0x003C0014`, `0x003C00E4`, `0x003C01A7`, `0x003C0483`, `0x003C0897`); `0x003BCBA0` and `0x003BCDE0` test it for 6 (`0x003BCC64`, `0x003BCEC0`), as do `0x003C0F70` and `0x003C18A0` (`0x003C0FA6`, `0x003C194C`); `0x003BF7C0` and `0x003C0D70` test it for 0 (`0x003BF828`, `0x003C0DB0`) and `0x003C08B0` uses it as its test (`0x003C0955`); 0 on creation (`0x003BC8FF`) |
 | `+0x0CB` | `u8` | questSteps | the number of steps of the selected quest, `0x00473B70`(0) when the quest data has loaded (`0x003BC836`-`0x003BC83B`); the step readers `0x003BD1B0`, `0x003BD9F0`, `0x003BDB30`, `0x003BDCD0`, `0x003BF9A0` and `0x003C0A00` loop to it (`0x003BD312`, `0x003BDA5D`, `0x003BDBC9`, `0x003BDD58`, `0x003BFA2B`, `0x003C0A5B`) |
 | `+0x0CC` | `u16` | quest | the quest `0x003BC9F0` is asked to show (`0x003BCA1D`); `0x003BC260` tests it with `0x0046B240`, `0x00315DC0` and `0x00380170` and hands it to `0x0046B180` (`0x003BC269`-`0x003BC2A6`); `0x003BCAB0` and `0x003C0A00` look it up (`0x003BCAB9`, `0x003C0AAA`-`0x003C0ADD`) |
 | `+0x0CE` | `u16` | questEntry | `0x0037EDB0`'s answer for `+0xCC` (`0x003BCA77`-`0x003BCA8E`, `0x003BCAB9`-`0x003BCAD8`), handed to `0x0037FD50` with the widget |
@@ -679,35 +679,38 @@ The widget holds up to two sloc files, in two 0xA8-byte slots at `+0x120`: data 
   a field, finding the field's sub-location with `0x003C0380` first.
 - `0x003C2320` copies the NPS2 record's width and height into the zone's draw row (`+0x24`, `+0x26`), and
   `0x003BED70` uses them to size the page around the drawn zones.
-- `0x00404730` draws a zone picture through the zone's explored-cell mask from `0x002551B0`, which `0x003C4AE0` asks for
-  with `0x00264790()` when that is positive, and otherwise, or on a null result, takes the pointer kept at `0x02B45A50`
- ⁵; with no mask, or with bit `0x8000` of the element's flags, every cell is shown.
+- `0x00404730` draws a zone picture through the zone's explored-cell mask: the one `0x002551B0` gives for the element's
+  field `+0x1C`⁵, or, when that exists and bit `0x1` of the element's flags `+0x28` is set, the one
+  `0x003C4AE0` returns⁶.
+- `0x003C4AE0` calls `0x002551B0` with `0x00264790()` when that is positive, and otherwise, or on a null result, takes the
+  pointer kept at `0x02B45A50`⁷; with no mask, or with bit `0x8000` of the element's flags,
+  every cell is shown.
 - `0x00404730` places the picture with `0x003C46B0(…, element, …)`: from the element record it sets up a matrix from
-  `+0x20`, turns it by -π/2⁶ and by the negated `+0x1C`⁷, sets it at half of
-  `+0x04` and `+0x08`, and combines it⁸ with the record's `+0x14`/`+0x18` and with a second matrix moved
+  `+0x20`, turns it by -π/2⁸ and by the negated `+0x1C`⁹, sets it at half of
+  `+0x04` and `+0x08`, and combines it¹⁰ with the record's `+0x14`/`+0x18` and with a second matrix moved
   by -`+0x0C` and -`+0x10`; `0x003C6420` then draws with the result.
 - `0x003BE2D0(field)` returns the field's NAVIICN2 block, and 0 when no slot holds the field's sub-location
- ⁹, no record has the field id, or the record's `naviOff` is `0xFFFF`¹⁰.
+ ¹¹, no record has the field id, or the record's `naviOff` is `0xFFFF`¹².
 - `0x003DFBB0` gives a kind's count (kinds 1 to 9 below the block's `kinds`); `0x003DFB50(block, kind, i)` gives
   entry i and drops it when its gate fails. It also gives 0 for a null block, a byte `+7` below `'2'`, or an i
-  at or past the kind's count¹¹.
+  at or past the kind's count¹³.
 - `0x004048E0` draws icon kinds 3 to 8 (through `0x00403640`, called by `0x00403970`), and `0x00403BC0` kind 9. An
   icon whose `from` differs from `at` can get an 8-segment pointer line; with a mask, icons other than 14,
-  20, 23 and 24 are shown only when the cell at `from` is explored¹².
+  20, 23 and 24 are shown only when the cell at `from` is explored¹⁴.
 - `0x00403BC0` takes only the kind-9 entries `0x003FFF40` accepts whose word `+8` is not 14, and a fifth argument of 0 or
-  more limits it to that one entry¹³.
+  more limits it to that one entry¹⁵.
   - Each icon's record is `0x50` bytes: byte `+0` = 5, the icon's byte at `+1`, flags with bits `0x50000` set and
     `0x20000` clear, the record's number at `+4`, the entry's `x` and `y` as floats at `+8` and `+0x0C`, the word
-    `+0x20` = 1, the pulse at `+0x22`, 1.0 at `+0x24` and the entry's index at `+0x3A`¹⁴.
+    `+0x20` = 1, the pulse at `+0x22`, 1.0 at `+0x24` and the entry's index at `+0x3A`¹⁶.
 - The pulse is `128 + 64 * 0x00861F0E([0x0208F570] * 3.1415927 / 30)`, converted to an integer toward zero
- ¹⁵. With at least one record it sets up a `320` by `320` view of `160 / scale` at the position
+ ¹⁷. With at least one record it sets up a `320` by `320` view of `160 / scale` at the position
   it was given, draws the list with `0x003C4970`, puts the context's matrix and its byte `+0x5C` back and stores
-  `0x1001` at the context's `+0x80`¹⁶.
+  `0x1001` at the context's `+0x80`¹⁸.
 - `0x00400190(page, record)` appends each drawn icon's record to the page's draw list: head `+0x00`, tail `+0x08`,
   count `+0x1412`; records link forward through `+0x28` and back through `+0x30`. `0x00403BC0` and `0x004048E0` call
   it for every icon they draw.
 - `0x003BECA0(field)` returns the field's LCMPOS1 block, and 0 in the same three cases as `0x003BE2D0`, here for
-  an `lcmOff` of `0xFFFF`¹⁷; the draw paths `0x002B8EE0` and `0x002BCB00` pass it to
+  an `lcmOff` of `0xFFFF`¹⁹; the draw paths `0x002B8EE0` and `0x002BCB00` pass it to
   `0x00403640` and `0x00403BC0`, which leave it unused.
 
 <details>
@@ -719,19 +722,21 @@ The widget holds up to two sloc files, in two 0xA8-byte slots at `+0x120`: data 
 | ² | `0x003BF5BE` |
 | ³ | `0x00402C3A`-`0x00402D09` |
 | ⁴ | `0x003BF608`, `0x003BF69C`-`0x003BF6AD` |
-| ⁵ | `0x003C4AED`, `0x003C4B05` |
-| ⁶ | `0xBFC90FDB`, `0x003985B0` |
-| ⁷ | `0x00398C50` |
-| ⁸ | `0x003977B0` |
-| ⁹ | `0x003C0380` |
-| ¹⁰ | `0x003BE365`, `0x003BE38E` |
-| ¹¹ | `0x003DFB5E`-`0x003DFB74` |
-| ¹² | `0x00255150` |
-| ¹³ | `0x00403C87`-`0x00403CE1` |
-| ¹⁴ | `0x00403CE7`-`0x00403D7E` |
-| ¹⁵ | `0x00403C2C`-`0x00403C79` |
-| ¹⁶ | `0x00403D9B`-`0x00403ECF` |
-| ¹⁷ | `0x003BED35`, `0x003BED5E` |
+| ⁵ | `0x00404809` |
+| ⁶ | `0x0040480E`-`0x00404825` |
+| ⁷ | `0x003C4AED`, `0x003C4B05` |
+| ⁸ | `0xBFC90FDB`, `0x003985B0` |
+| ⁹ | `0x00398C50` |
+| ¹⁰ | `0x003977B0` |
+| ¹¹ | `0x003C0380` |
+| ¹² | `0x003BE365`, `0x003BE38E` |
+| ¹³ | `0x003DFB5E`-`0x003DFB74` |
+| ¹⁴ | `0x00255150` |
+| ¹⁵ | `0x00403C87`-`0x00403CE1` |
+| ¹⁶ | `0x00403CE7`-`0x00403D7E` |
+| ¹⁷ | `0x00403C2C`-`0x00403C79` |
+| ¹⁸ | `0x00403D9B`-`0x00403ECF` |
+| ¹⁹ | `0x003BED35`, `0x003BED5E` |
 
 </details>
 

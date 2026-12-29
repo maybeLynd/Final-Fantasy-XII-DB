@@ -36,7 +36,7 @@ bytes apart¹:
 | 1 | `+0x5A5A` | the fight: `0x0031B810` and everything that walks the four fighting members |
 | 2 | `+0x5A6C` | the battle command menu (`0x0035BC50` at `0x0035BDB9`) |
 | 3 | `+0x5A7E` | the rest of the game: equipment, rewards, targets, scripts, mostly through `0x00320AB0` |
-| 4 | `+0x5A90` | the members' field actors and the chocobo mount: `0x0031C470` and `0x00320230` (for `0x0035A490`, `0x0035AD40`), `0x0031C0F0`, `0x0031C250`, and `0x0031B950`, the map-4 twin of `0x0031B810` (for `0x00304060`, `0x00304140`) |
+| 4 | `+0x5A90` | the members' field actors and the chocobo mount: `0x0031C470` and `0x00320230` (for `0x0035A490`, `0x0035AD40`; `0x00320230` also for `0x00320170`, which gives the motion lane of a unit's model), `0x0031C0F0`, `0x0031C250`, and `0x0031B950`, the map-4 twin of `0x0031B810` (for `0x00304060`, `0x00304140`) |
 
 Seats 0-3 are the active members and seats 4-8 the reserve. The low byte of a seat is the member's selector,
 the row of the party table and of the forty member stats records; `0xFF` is an empty seat. The leader selector is

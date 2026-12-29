@@ -62,11 +62,20 @@ Binding rewrites each file in place in its buffer; nothing copies it.
 - `0x003846F0` adds a directory's address to each of its count + 1 offsets, so they become addresses. At depth 1,
   as for the word block, it first does the same for the directory each of the first count entries names (the
   banks).
-- For a text group, `0x003845F0` adds the table's address to each non-zero header field `+0x0C`, `+0x10`,
-  `+0x18` and `+0x1C` and to `+0x14`, and `0x003846F0` rewrites the sub-directory's entries and the text
-  block's offsets.
+- For a text group, `0x003845F0` adds the table's address to each non-zero header field `+0x0C`, `+0x10`, `+0x18` and
+  `+0x1C` and to `+0x14`, and `0x003846F0` rewrites the sub-directory's entries except the last, the end offset, which
+  `0x003845F0` rebases itself¹, and the text block's offsets.
 - Every rewritten field holds a 32-bit address: `0x0020E600` zero-extends it and adds `[0x01F83530]`, which is 0
   in this build ([global state accessors](../Engine-Core/global-state-accessors.md)).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003846B9` |
+
+</details>
 
 ## Shipped data
 
@@ -516,7 +525,8 @@ The `0x002491B0` calls sit in ten functions, at 28 sites:
   `+0xE0` is set, from the third byte of its creation argument⁵;
   it then sets bit `0x40`⁶ and closes at `0x0037F782`.
 - `0x0037F4D0`, message 16: runs `0x0037F1F0`, which in state 0 sends message 16 to the widget at its `+0xC0`
- ⁷, and sets its state `+0xE5` to 1⁸.
+ ⁷, and, only while bit `0x20` of `+0xE0` is clear, sets that bit and its state `+0xE5` to 1
+ ⁸.
 - `0x00576F50`, from message 1 of `0x005771F0`⁹: it tests groups 7 and 8 with `0x002F8040` first and keeps
   each empty answer as bit `0x10` or `0x20` of `+0x100`¹⁰; it takes its widget's record
   and hands a group only when its bit is set¹¹; closed at `0x00577085`.

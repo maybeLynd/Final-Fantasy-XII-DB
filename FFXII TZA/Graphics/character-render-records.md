@@ -210,10 +210,10 @@ tail `+0x1C`; entry `+0x04` previous, `+0x08` next), counts it in `+0x22` and re
   steps the cursor on, back to the chunk's first slot at the chunk size, and looks at no more than one chunk's
   slots, 16-byte entries at `+0x38`, re-resolved with `0x003AB7F0` from `+0x30` when that is set
  ³.
-- It counts the slot in the chunk's `+0x14` and the bank's `+0x58`, writes the slot's index into its first
-  dword, links it after the old tail (the tail entry's `+0x08` next, the slot's `+0x04` previous; the head
-  `+0x40` too when it is -1), raises the word `+0x26` to the used count when it is lower and returns the index
- ⁴.
+- It counts the slot in the chunk's `+0x14` and the bank's `+0x58`, writes the slot's index into its first dword,
+  stores it in the head `+0x40` when that is -1, links it after the old tail when the tail `+0x44` is not -1 (the tail
+  entry's `+0x08` next, the slot's `+0x04` previous), makes it the new tail⁴, raises the word
+  `+0x26` to the used count when it is lower and returns the index⁵.
 - `0x002ED570(bank, index)` returns the element: chunk `index >> shift`, offset `(index & mask) × size`,
   or null for a free slot. `0x0051FF30` and `0x00520010` walk the active list with a callback.
 - Each bank has its own acquire: `0x00409FE0` for render resource entries (it returns an existing entry for the
@@ -228,7 +228,8 @@ tail `+0x1C`; entry `+0x04` previous, `+0x08` next), counts it in `+0x22` and re
 | ¹ | `0x0051FBC5`-`0x0051FBCA` |
 | ² | `0x0051FBE6`-`0x0051FBE8` |
 | ³ | `0x0051FC09`-`0x0051FC6F` |
-| ⁴ | `0x0051FC71`-`0x0051FCD3` |
+| ⁴ | `0x0051FC77`-`0x0051FCBA` |
+| ⁵ | `0x0051FC71`-`0x0051FCD3` |
 
 </details>
 
@@ -263,10 +264,10 @@ the bone matrix at `+0x80`³; entry `+0xA8` is the owning record's index.
 
 ### Allocation
 
-`0x0042FB80` is the only caller of the allocator. It refuses when the live count is 160, builds the
-record's key as the literal `makeid`¹ followed by one raw byte, the next-free cursor, and
-calls `0x004279B0(key, name, …)` with the 32-byte name of the current model container (`0x00409090` on
-`0x003AB7F0()`). It returns the new record's index, or -1.
+`0x0042FB80` is the only caller of the allocator. It refuses when its first argument resolves to no model container or
+the live count is 160 or more, builds the record's key as the literal `makeid`¹ followed by one raw byte,
+the next-free cursor, and calls `0x004279B0(key, name, …)` with the 32-byte name of the model container that its first
+argument names (`0x00409090` on `0x003AB7F0(handle)`). It returns the new record's index, or -1.
 
 <details>
 <summary>Where in the code</summary>
@@ -1460,8 +1461,8 @@ dword `word` (`0x1` to `0x80000000`).
 
 | Column | Holds |
 |---|---|
-| `clear_kind` | who clears the bit: `processor` when `0x00427DE0` clears it itself after the handler returns (40 rows); `handler` when the handler clears it in its own body (11 rows); `inline` when `0x00427DE0` does the work in its own body with no handler call (2 rows); `consume` when there is no handler (`handlers` is `-`) and `0x00427DE0` only clears the bit with `btr` (2 rows); `kept` on the pass-5 row for bit `0x100000`, where the handler `0x0042F4C0` runs again and leaves the bit set; `n/a` on the last row, bit `0x2000000` of `+0x294`, which `0x00427DE0` sets rather than tests |
-| `clear_site` | the address of the instruction that clears the bit: an `and` of the word with the bit's inverse mask, inside `0x00427DE0` for `processor` and `inline` rows and inside the handler for `handler` rows; for `consume` rows the store of the `btr` result, with the `btr` address in brackets when it differs; `self` when the handler clears it at more than one place; `consumed by 0x00427BD0` on the last row; `-` on the two pass-5 rows, which clear nothing |
+| `clear_kind` | who clears the bit: `processor` when `0x00427DE0` clears it itself after the handler returns (40 rows); `handler` when the handler clears it in its own body (10 rows); `inline` when `0x00427DE0` does the work in its own body with no handler call (2 rows); `consume` when there is no handler (`handlers` is `-`) and `0x00427DE0` only clears the bit with `btr` (2 rows); `kept` on the pass-1 and pass-5 rows for bit `0x100000`, where the handler `0x0042F4C0` runs and leaves the bit set; `n/a` on the last row, bit `0x2000000` of `+0x294`, which `0x00427DE0` sets rather than tests |
+| `clear_site` | the address of the instruction that clears the bit: an `and` of the word with the bit's inverse mask, inside `0x00427DE0` for `processor` and `inline` rows and inside the handler for `handler` rows; for `consume` rows the store of the `btr` result, with the `btr` address in brackets when it differs; `consumed by 0x00427BD0` on the last row; `-` on the two pass-5 rows and on the pass-1 row for bit `0x100000`, which clear nothing |
 | `set_by` | the functions that set the bit, each followed by the instruction that does it (`or` with the bit's value, or `bts` and a store) and, after `<-`, the functions that call that setter; a group writer clears other bits of the same word in the same instruction, listed in brackets; 16 rows state that no instruction in the executable sets the bit, with the code it rests on (every store at `+0x290` to `+0x297`, the wider stores from `+0x28C`, and the constructor `0x0041F730`, which zeroes the record) and, on some rows, the code that clears the bit; the row for `+0x294` bit `0x2000` names its one setter, `0x004278D0`, which `0x002EB4A0` jumps to when the record's `+0x284` is not 0 (`0x002EB4DA`), and the callers of `0x002EB4A0` |
 | `rebuilds` | what the handler or inline block does to the record: the functions it calls, the fields it copies or writes, and the bits it re-arms, with the instruction addresses |
 
@@ -1837,14 +1838,14 @@ The record bytes between the fields the store names, by range; `+0x411` and `+0x
 | `+0x490` | `u8[12]` | span0490 | the twelve bytes between the dword band +0x480-+0x48C and the level-of-detail view scale +0x49C (reset to 1.0) |
 | `+0x57C` | `u8[4]` | span057C | the four bytes after member +0x28 of the embedded tween object at +0x550, before the parameter tag +0x580 |
 | `+0x5CC` | `u8[4]` | span05CC | the four bytes after the parameter block +0x580-+0x5C8, before the 16-byte block +0x5D0 |
-| `+0x5F1` | `u8[3]` | span05F1 | bytes 1 to 3 of the record's sound emitter +0x5F0; the low four bits of byte +0x5F1 keep the emitter's last random variation: 0x0046C250, which 0x0046CC70 calls with the emitter (0x0046CD9A-0x0046CD9D), draws 0x003A6E60(3), steps it down (to 2 below 0) when it equals the kept value, and stores it back (0x0046C2F6-0x0046C323, 0x0046C337-0x0046C360) |
+| `+0x5F1` | `u8[3]` | span05F1 | bytes 1 to 3 of the record's sound emitter +0x5F0; the low four bits of byte +0x5F1 keep the emitter's last random variation: 0x0046C250, which 0x0046CC70 calls with the emitter (0x0046CD9A-0x0046CD9D), draws 0x003A6E60(3) or 0x003A6E60(2), steps it down by 1 when it equals the kept value (below 0 it becomes 2 after 0x003A6E60(3) and 1 after 0x003A6E60(2)), and stores it back (0x0046C2EC-0x0046C323, 0x0046C32D-0x0046C360, 0x0046C36D-0x0046C39B, 0x0046C3A8-0x0046C3D6) |
 | `+0x5FC` | `u8[4]` | span05FC | bytes +0x0C to +0x0F of the sound emitter +0x5F0, between its dword +0x08 (+0x5F8) and its pointer +0x10 (+0x600) |
 | `+0x60E` | `u8[2]` | span060E | the two bytes between the emitter's word +0x60C and the live heading +0x610 |
 | `+0x61E` | `u8[2]` | span061E | the upper two bytes of the flags lane +0x61C of the live block +0x610-+0x61F (heading, speed, accumulator, flags); 0x00424080 copies the whole block to the cached block +0x620 (0x00424182-0x00424185) |
 | `+0x62E` | `u8[2]` | span062E | the upper two bytes of the latch-word lane +0x62C of the cached block +0x620-+0x62F; written by 0x00424080's 16-byte copy from the live block (0x00424185) |
 | `+0x66E` | `u8[2]` | span066E | the two bytes between the flag byte +0x66D and the first auxiliary transform +0x670 |
 | `+0x6A1` | `u8[3]` | span06A1 | the three bytes between the state byte +0x6A0 and the phase dword +0x6A4 |
-| `+0x6AC` | `u8[4]` | span06AC | the four bytes between the interpolation counter +0x6A8 and the dword +0x6B0 |
+| `+0x6AC` | `u8[4]` | span06AC | the four bytes between the frame kind +0x6A8 and the dword +0x6B0 |
 | `+0x6B4` | `u8[4]` | span06B4 | the four bytes between the dword +0x6B0 and the first bound resource pointer +0x6B8 |
 | `+0x6CC` | `u8[4]` | span06CC | the four bytes between the add-motion binding state +0x6C8 and the bound resource pointer +0x6D0 |
 | `+0x6E4` | `u8[4]` | span06E4 | the four bytes between the dword +0x6E0 and the add-motion binding pair +0x6E8/+0x6F0 |

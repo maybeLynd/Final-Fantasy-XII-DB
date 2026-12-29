@@ -124,10 +124,10 @@ bytes. The common tail-jump targets:
 - `0x0080926C`, `_Init_thread_abort`, from 1,545 funclets: each releases the guard of a function-local
   static whose constructor threw. The guards are on
   [lazy-statics-and-one-time-init.md](lazy-statics-and-one-time-init.md).
-- `0x00715C70`, from 352: frees the buffer at `+8` of a post-effect library string unless it is the
-  shared empty value `0x02EA1720` or null¹. The block it frees starts at
-  `buffer - 8`² and goes back through `0x006DA8A0` with the library's allocator `[0x01F3BA68]`
- ³; then `+8` is set to null⁴.
+- `0x00715C70`, from 352: frees the buffer at `+8` of a post-effect library string unless it is the shared empty value
+  `0x02EA1720` or null¹. The block it frees starts at `buffer - 8`² and goes back
+  through `0x006DA8A0` with the library's allocator `[0x01F3BA68]`³; then `+8` is set to null⁴. A
+  string that holds the shared value or null is left as it is⁵.
 - `0x00861EAE`, from the 86 single-`jmp` pads `0x008A26E4` to `0x008A5B1F`: the `__std_terminate` stub
   (`jmp [0x008C2A78]`). An exception that reaches one of these ends the process.
 - `0x001A2830`, from 74: frees an EASTL buffer (begin `+0`, capacity end `+0x10`) through slot 3 of
@@ -142,6 +142,7 @@ bytes. The common tail-jump targets:
 | ² | `0x00715C97` |
 | ³ | `0x00715CA2` |
 | ⁴ | `0x00715CA8` |
+| ⁵ | `0x00715C90`, `0x00715C95` |
 
 </details>
 

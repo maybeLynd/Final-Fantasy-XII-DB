@@ -369,11 +369,20 @@ with bit `0x80` also clear the mask carries no transition reason.
 
 ### Scenes use the same loader
 
-The End handlers of verbs `0xE7` and `0xE8` (the `eventread` pair; table records `0xE8` and `0xE9`,
-first slots `0x00353080` and `0x003522C0`) call `0x0032FC30(m, id)` and `0x0032ED70(m)` with `m` = the scene slot
-plus 1, clamped to 1 to 3, when `0x00264170()` is non-zero and `0x001C3370()` is not 1. `0x00353080` first
-calls `0x00314D40(1)`. A scene is therefore loaded into manager 1, 2 or 3 from kind 8 at index
-`id * 4` when the verb finishes, through the same pending-mask pipeline as a zone.
+The End handlers of verbs `0xE7` and `0xE8` (the `eventread` pair; table records `0xE8` and `0xE9`, first slots
+`0x00353080` and `0x003522C0`) call `0x0032FC30(m, id)` and `0x0032ED70(m)` with `m` = the scene slot plus 1, held to 1 to 3,
+when `0x00264170()` is non-zero, `0x001C3370()` is not 1 and the slot is not negative¹. `0x00353080`
+first calls `0x00314D40(1)`. A scene is therefore loaded into manager 1, 2 or 3 from kind 8 at index `id * 4` when the
+verb finishes, through the same pending-mask pipeline as a zone.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003522E6`, `0x003530B7` |
+
+</details>
 
 ### The menu scene in manager 3
 
@@ -431,7 +440,7 @@ or write the transition record:
 
 | Verb | Handler | What it does |
 |---|---|---|
-| `0x8F` `setmapjumppos(i, dx, dy, dz, ...)` | `0x00356E10` | entrance `i` (negative: the current entrance `0x003148B0`) through `0x00377AB0`; writes its position and angle to four script variables, places the actor (`0x0026AF80` or `0x0026B0C0`) and sets steering mode 0 |
+| `0x8F` `setmapjumppos(i)` | `0x00356E10` | entrance `i` (negative: the current entrance `0x003148B0`) through `0x00377AB0`; places the actor at its position (`0x0026AF80`, or `0x0026B0C0` when the actor's byte `+0x10` is not 0), sets steering mode 0 (`0x0026AE90`) and turns the actor to its angle (`0x0034D1B0`) |
 | `0x90` `nowmap()` | `0x0033F310` | payload `+0x1044` (`0x003148F0`), negatives clamped to 0 |
 | `0x91` `nowjumpindex()` | `0x0033F7F0` | the entrance `+0x1048` resolved by `0x00264CE0` against manager 0's header: -1 gives `short +0x52`, -2 `+0x78`, -3 `+0x7A`, other negatives `+0x52`, then clamped to 0 or above |
 | `0x92` `lastmap()` | `0x0033FC40` | payload `+0x104C` (`0x00314870`) |

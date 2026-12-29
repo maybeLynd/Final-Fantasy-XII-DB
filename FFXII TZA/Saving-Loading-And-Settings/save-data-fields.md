@@ -34,7 +34,7 @@ file, and a load reads it back in one piece.
 | `+0x01040` | 4 | a counter of `setquestclear` calls with a non-zero value, incremented while below `0xFFFF` | `0x0046B290` | `0x0046B0B0` (`getquestcleartotal`) |
 | `+0x01044` | 32 | the zone transition record ([zone changes page](../World-Areas-And-Travel/zone-changes-and-mapjump.md)) | the writers listed under the record below | the readers listed under the record below |
 | `+0x01064` | 256 | quest scenario flag, `u8` per quest id | `0x0046B490` (`setquestscenarioflag`) | `0x0046B180` (`getquestscenarioflag`) |
-| `+0x01164` | 512 | `u16` per quest id: the field id (`0x003148F0()`) when the quest was first ordered | `0x0046B3F0`, `0x0046B350` | `0x0046B0D0` |
+| `+0x01164` | 512 | `u16` per quest id: the field id (`0x003148F0()`) when `0x0046B3F0` last changed the quest's ordered bit from clear to set, or the value given to `0x0046B350` (`setquestcontract`) | `0x0046B3F0`, `0x0046B350` | `0x0046B0D0` |
 | `+0x01364` | 32 | quest ok bits | `0x0046B380` (`setquestok`) | `0x0046B1F0` (`isquestok`) |
 | `+0x01384` | 8 | story flag bank Bank64A, 64 bits ([Story flags](../Story-Events-And-Hunts/story-flags.md)) | `0x0032AC70` | `0x0032A9A0` |
 | `+0x0138C` | 8 | story flag bank Bank64B, 64 bits | `0x0032ACF0` | `0x0032AA00` |
@@ -50,7 +50,7 @@ file, and a load reads it back in one piece.
 | `+0x0E240` | 131088 | spawn-keep image A | `0x00233440` from `0x00229B40` and `0x00584580` | `0x00233550` from `0x005843E0`; `0x002EF740` copies all `0x20010` bytes out to `0x021C8D80` (`0x002EF747`-`0x002EF7B6`) |
 | `+0x2E250` | 512 | group persistent bank B | `0x0025D8E0` from `0x00229B40` (`0x00229CCA`-`0x00229CD1`, when its argument is non-zero; bank A when it is 0) and `0x00584580` (`0x005845CE`-`0x005845D5`, when `0x00236760()` is non-zero; bank A when it is 0) | `0x00269A20` from `0x005843E0` (`0x0058444B`-`0x00584452`); `0x00229B40` writes this bank through `0x0025D8E0` and does not read it |
 | `+0x2E450` | 131088 | spawn-keep image B | `0x00233440` from `0x00229B40` (`0x00229CD6`, `0x00229CF2`, when its argument is non-zero; image A when it is 0) and `0x00584580` (`0x005845DA`-`0x005845E1`, in the same branch as bank B) | `0x00233550` from `0x005843E0` (`0x00584457`-`0x0058445E`, after bank B); `0x00229B40` writes this image through `0x00233440` and does not read it |
-| `+0x4E460` | 44 | the save-transition metadata record | `0x002EF540` (run by `0x00229B40` on the staging buffer's record, `0x00229CF7`-`0x00229CFE`), `0x002EF3C0`, `0x002EF510`, `0x00584580`, `0x003145E0` | `0x002EF410`, `0x005843E0`, `0x00584210`; `0x00229B40` reads no byte of it, since its copies end at payload `+0xE040` and start again at `+0x4E48C` |
+| `+0x4E460` | 44 | the save-transition metadata record | `0x002EF540` (run by `0x00229B40` on the staging buffer's record, `0x00229CF7`-`0x00229CFE`), `0x002EF3C0`, `0x002EF510`, `0x00584580`, `0x003145E0` | `0x002EF410`, `0x005843E0`, `0x00584210`, `0x002EF540` (all `0x2C` bytes, `0x021B28E0`) and `0x002EF3C0` (the dword `+0x04`, `0x021B28E4`), all in the active buffer; `0x00229B40` itself reads no byte of it, since its copies end at payload `+0xE040` and start again at `+0x4E48C` |
 | `+0x4E48C` | 29712 | the party block, `*(0x02EBF190)` ([its field map](../Party/party-data.md)) | bound by `0x00238A80` and `0x00233C10`, cleared whole by `0x002370C0`; its accesses through `0x02EBF190` are on [Party data](../Party/party-data.md) | the same page |
 
 Each spawn-keep image is preceded by its group bank, so pair A and pair B are two `0x20210`-byte
@@ -241,9 +241,9 @@ Offsets in this table are block offsets; add `0x8000` for the payload offset. Th
 | `+0x33F4` | 6 | tab 6 (category 5) bits, 48 entries | `0x00315B50` | `0x003156E0`, `0x00315B50` |
 | `+0x3404` | 512 | bestiary defeat count per entry, stored as count + 1 | `0x00315820` (`0x0031588E`, the count), `0x00315A90` (`0x00315AB7`, 1), `0x00316930` (`0x00316A0C`, 2) | `0x00315420`, `0x00315820`, `0x00315A90`, `0x00316930` |
 | `+0x3604` | 512 | bestiary page-viewed bits, 8 per entry | `0x00315AD0`, `0x00315B50` | `0x00315670`, `0x003156E0`, `0x00315AD0`, `0x00315B50` |
-| `+0x3844` | 4 | tab 7 family A, 30 bits: the achievements already fired ([achievement page](../Steam-And-Achievements/achievements.md)) | `0x00315910`, `0x00315E90` (`0x00316069`), `0x00316A50` (`0x00316ADB`, `0x00316B38`) | `0x003154B0`, `0x00315E90`, `0x00316A50` |
+| `+0x3844` | 4 | tab 7 family A, 30 bits: the achievements already fired ([achievement page](../Steam-And-Achievements/achievements.md)) | `0x00315910`, `0x00315E90` (`0x00316069`), `0x00316A50` (`0x00316ADB`, `0x00316B38`) | `0x003154B0`, `0x00315910`, `0x00315E90`, `0x00316440` (byte `+0x3845`), `0x00316670`, `0x00316A50` |
 | `+0x3848` | 4 | tab 7 family B, 30 bits | `0x00315B50` | `0x003156E0`, `0x00315B50` |
-| `+0x3868` | 4 | the points `0x00315390` ranks 1-12 against the rank table below | `0x00316BF0`, the counter store, for counter kind 17 (`0x384C` plus the kind's row offset, `0x00316C04`) | `0x00315390`, whose rank `0x00583D60` writes to the header's `+0x44` |
+| `+0x3868` | 4 | the points `0x00315390` ranks 1-12 against the rank table below | `0x00316BF0`, the counter store, for counter kind 17 (`0x384C` plus the kind's row offset, `0x00316C04`); `0x00316810` on a load, `0x7FFFFFFE` in place of `0x7FFFFFFF` (`0x0031689D`) | `0x00315390`, whose rank `0x00583D60` writes to the header's `+0x44`; `0x003166F0` (`0x0031673B`) and `0x003162E0` (`0x00316353`) for kind 17 |
 | `+0x47B8` | 48 | `i32[12]`: the entry count of each class's derived inventory list | `0x00252E60` (`0x00252F12`), `0x002534C0` (`0x0025359F`), `0x00253240` (`0x002533F6`, 0) | `0x00252FA0` (`0x00252FD7`), `0x00250270`, `0x00252E60`, `0x00252FF0`, `0x002530E0`, `0x002534C0`, `0x002535D0`; `0x00252F70` answers its address |
 | `+0x47E8` | 8 | the play clock's block copy: `0x00254CC0` adds each frame's delta and resets it to 0 past `0xFFFFFFFF80BEFBFF`; `0x002542B0` reads it back as hours modulo 9999, minutes and seconds | `0x00254CC0`, `0x00255040` | `0x002542B0` |
 
@@ -450,12 +450,12 @@ the save layer itself does to it:
 - [`image-backed-state-block-accesses.tsv`](image-backed-state-block-accesses.tsv): every access to the image-backed
   state block through its pointer `[0x020927C0]`, one row per instruction (52 rows).
 - [`save-payload-accesses.tsv`](save-payload-accesses.tsv): accesses to the payload, one row per instruction, offset
-  and way the payload's address reached it (1,567 rows).
+  and way the payload's address reached it (1,598 rows).
 - [`spawn-keep-image-accesses.tsv`](spawn-keep-image-accesses.tsv): every access to the spawn-keep image at
   payload `+0xE240`, by its offset in the image (37 rows).
 
 [`save-payload-accesses.tsv`](save-payload-accesses.tsv) and [`save-data-fields.tsv`](save-data-fields.tsv) overlap:
-429 rows of each are the same accesses (site, offset, kind and instruction). The access table's other 1,138 rows reach
+460 rows of each are the same accesses (site, offset, kind and instruction). The access table's other 1,138 rows reach
 the party block (`+0x4E48C` to `+0x5589B`, 1,133 sites), which the companion table gives as one `range` row. The
 companion table's other 15 rows are ten block moves (six at the buffer `0x02164280`, four through the slot file) and
 five reads at `0x02164280`, which the access table does not follow.

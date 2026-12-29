@@ -177,10 +177,10 @@ id	label	arm	kind	field	step	bound	note
 187	Enable mouse control camera:	0x001D3AA6	toggle	obj+0xC35	-	0/1	ignores the direction flags
 188	Enable reading key mapping from file:	0x001D3ABB	toggle	obj+0xC3C	-	0/1	ignores the direction flags
 189	Navi Map Scale :	0x001D3C3C	nudge	-	±0.01	-	float via getter 0x001B0F90 / setter 0x001B1FF0 on the 0x001B1C00 object; subss/addss, one constant
-190	Adjust tracmap center x (L/R)	0x001D3CBD	nudge	-	±0.002	-	getter 0x002B6650 / setter 0x002B6670; step x obj+0xC58/5 when that selector exceeds 20; two-button
+190	Adjust tracmap center x (L/R)	0x001D3CBD	nudge	-	±0.002	-	getter 0x002B6650 / setter 0x002B6670; step x obj+0xC58/5 when that selector exceeds 20; two-button; then 0x001C7360
 191	Adjust tracmap center y (L/R):	0x001D3D17	nudge	-	±0.002	-	getter 0x002B6660 / setter 0x002B6680; step x obj+0xC58/5 when that selector exceeds 20; two-button; then 0x001C7360
-192	Adjust tracmap Super Wide Mul (L/R)	0x001D3D84	nudge	-	±0.002	-	getter 0x002B66B0 / setter 0x002B6690; step x obj+0xC58/5 when that selector exceeds 20; two-button
-193	Adjust tracmap Super Wide MidPoint (L/R):	0x001D3DE5	nudge	-	±0.1	refused outside [15.9, 48.0]	getter 0x002B66C0 / setter 0x002B66A0; step x obj+0xC58/5 when that selector exceeds 20; a step past a limit is refused
+192	Adjust tracmap Super Wide Mul (L/R)	0x001D3D84	nudge	-	±0.002	-	getter 0x002B66B0 / setter 0x002B6690; step x obj+0xC58/5 when that selector exceeds 20; two-button; then 0x001C7520
+193	Adjust tracmap Super Wide MidPoint (L/R):	0x001D3DE5	nudge	-	±0.1	refused outside [15.9, 48.0]	getter 0x002B66C0 / setter 0x002B66A0; step x obj+0xC58/5 when that selector exceeds 20; a step past a limit is refused; then 0x001C7520, also after a refused step
 194	Procedural texture: Toggle Usage	0x001D4BFA	no-action	-	-	-	button row; the action arm is the shared do-nothing tail
 195	Procedural texture: Toggle Management	0x001D4BFA	no-action	-	-	-	button row; the action arm is the shared do-nothing tail
 196	Procedural texture rotation ratio	0x001D454A	cycle	obj+0xD90	±1	wraps 0..2	two-button

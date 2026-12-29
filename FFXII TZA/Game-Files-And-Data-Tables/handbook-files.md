@@ -52,7 +52,7 @@ Offsets are from the start of the file. Every offset field is relative to the fi
 | `+0x10` | `u16` | pageCount | pages; bounds every page number (`0x00575DD0`) |
 | `+0x12` | `u16` | sectionCount | sections; bounds every caption index (`0x00576A50`) |
 | `+0x14` | `u16` | textBundles | number of hdat files; the first picture file follows them (`0x005773D2`) |
-| `+0x16` | `u8[2]` | pictureFiles | number of picture files the page map names; read by no function: the catalog readers `0x005778F0`, `0x00575D10`, `0x00575DD0`, `0x00576030`, `0x005760A0`, `0x005766E0`, `0x00576740` and `0x00576A50` (the functions that load [slot 0 `+0xF0`]) read nothing at `+0x16`; nothing fixes its width |
+| `+0x16` | `u8[2]` | pictureFiles | number of picture files the page map names; read by no function: the catalog readers `0x005778F0`, `0x00575D10`, `0x00575DD0`, `0x00576030`, `0x005760A0`, `0x005766E0`, `0x00576740`, `0x00576A50` and the procedure `0x005771F0` (the functions that read the catalog through slot 0; `0x00575640` and `0x00575870` load its pointer only to free it, `0x005756C0`, `0x005758F1`) read nothing at `+0x16`; nothing fixes its width |
 | `+0x18` | `i32` | caption[sectionCount] | text id of each section caption; -1 = no caption |
 
 ```

@@ -916,6 +916,7 @@ function	name	site	disp	kind	instruction	route	note
 0x005843E0	WorldTransitionSnapshot_RestorePersistencePairForActiveSlot	0x0058446A	0x53F90	rw	and dword ptr [rax + 0x5b04], 0xfffffffd	seed	
 0x005843E0	WorldTransitionSnapshot_RestorePersistencePairForActiveSlot	0x00584471	0x4E460	r	movzx eax, byte ptr [rdi + 0x4e660]	seed	
 0x005844A0	SaveTransition_PrepareRuntimeImageForCapture	0x005844DA	0xE040	addr	lea rcx, [rax + 0xe240]	seed	
+0x005844A0	SaveTransition_PrepareRuntimeImageForCapture	0x005844F0	0x4E460	addr	lea rcx, [rax + 0x4e660]	seed	
 0x005844A0	SaveTransition_PrepareRuntimeImageForCapture	0x00584504	0x4E48C	addr	lea rbx, [rax + 0x4e68c]	seed	
 0x005844A0	SaveTransition_PrepareRuntimeImageForCapture	0x0058450B	0x4E48C	r	cmp byte ptr [rbx], 0	seed	
 0x005844A0	SaveTransition_PrepareRuntimeImageForCapture	0x00584515	0x2000	addr	lea rax, [rdi + 0x2200]	seed	
@@ -941,6 +942,10 @@ function	name	site	disp	kind	instruction	route	note
 0x00584580	WorldTransitionSnapshot_CapturePersistencePairForActiveSlot	0x005845A3	0xE240	addr	lea rcx, [rbx + 0xe440]	seed	
 0x00584580	WorldTransitionSnapshot_CapturePersistencePairForActiveSlot	0x005845AF	0x4E460	addr	lea rcx, [rbx + 0x4e660]	seed	
 0x00584580	WorldTransitionSnapshot_CapturePersistencePairForActiveSlot	0x005845C2	0x4E460	w	mov dword ptr [rbx + 0x4e660], eax	seed	
+0x00584580	WorldTransitionSnapshot_CapturePersistencePairForActiveSlot	0x005845CE	0x2E250	addr	lea rcx, [rbx + 0x2e450]	seed	
+0x00584580	WorldTransitionSnapshot_CapturePersistencePairForActiveSlot	0x005845DA	0x2E450	addr	lea rcx, [rbx + 0x2e650]	seed	
+0x00584580	WorldTransitionSnapshot_CapturePersistencePairForActiveSlot	0x005845E6	0x4E460	addr	lea rcx, [rbx + 0x4e660]	seed	
+0x00584580	WorldTransitionSnapshot_CapturePersistencePairForActiveSlot	0x00584603	0x4E460	w	mov dword ptr [rbx + 0x4e660], eax	seed	
 0x0025D8E0	WorldPersistence_ExportGroupPersistentBank	0x0025D8F0	0x2E2D0	addr	lea rcx, [rcx + 0x80]	arg0+0x2E250<0x00229B40@0x00229CD1	
 0x0025D8E0	WorldPersistence_ExportGroupPersistentBank	0x0025D901	0x2E250	w	movups xmmword ptr [rcx - 0x80], xmm0	arg0+0x2E250<0x00229B40@0x00229CD1	
 0x0025D8E0	WorldPersistence_ExportGroupPersistentBank	0x0025D909	0x2E260	w	movups xmmword ptr [rcx - 0x70], xmm1	arg0+0x2E250<0x00229B40@0x00229CD1	
@@ -981,6 +986,28 @@ function	name	site	disp	kind	instruction	route	note
 0x00233440	SpawnKeep_SerializePersistenceBanks	0x0023351F	0x1E2C0	w	movups xmmword ptr [rcx - 0x10], xmm1	arg0+0xE240<0x00229B40@0x00229CF2	
 0x00233440	SpawnKeep_SerializePersistenceBanks	0x00233530	0xE240	w	mov word ptr [rbx], ax	arg0+0xE240<0x00229B40@0x00229CF2	
 0x00233440	SpawnKeep_SerializePersistenceBanks	0x0023353A	0xE242	w	mov word ptr [rbx + 2], ax	arg0+0xE240<0x00229B40@0x00229CF2	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x00233468	0x2E460	addr	lea rdx, [rbx + 0x10]	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x00233470	0x2E4E0	addr	lea rdx, [rdx + 0x80]	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x00233481	0x2E460	w	movups xmmword ptr [rdx - 0x80], xmm0	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x00233489	0x2E470	w	movups xmmword ptr [rdx - 0x70], xmm1	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x00233491	0x2E480	w	movups xmmword ptr [rdx - 0x60], xmm0	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x00233499	0x2E490	w	movups xmmword ptr [rdx - 0x50], xmm1	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x002334A1	0x2E4A0	w	movups xmmword ptr [rdx - 0x40], xmm0	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x002334A9	0x2E4B0	w	movups xmmword ptr [rdx - 0x30], xmm1	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x002334B1	0x2E4C0	w	movups xmmword ptr [rdx - 0x20], xmm0	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x002334B9	0x2E4D0	w	movups xmmword ptr [rdx - 0x10], xmm1	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x002334CF	0x3E460	addr	lea rcx, [rbx + 0x10010]	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x002334D6	0x3E4E0	addr	lea rcx, [rcx + 0x80]	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x002334E7	0x3E460	w	movups xmmword ptr [rcx - 0x80], xmm0	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x002334EF	0x3E470	w	movups xmmword ptr [rcx - 0x70], xmm1	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x002334F7	0x3E480	w	movups xmmword ptr [rcx - 0x60], xmm0	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x002334FF	0x3E490	w	movups xmmword ptr [rcx - 0x50], xmm1	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x00233507	0x3E4A0	w	movups xmmword ptr [rcx - 0x40], xmm0	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x0023350F	0x3E4B0	w	movups xmmword ptr [rcx - 0x30], xmm1	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x00233517	0x3E4C0	w	movups xmmword ptr [rcx - 0x20], xmm0	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x0023351F	0x3E4D0	w	movups xmmword ptr [rcx - 0x10], xmm1	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x00233530	0x2E450	w	mov word ptr [rbx], ax	arg0+0x2E450<0x00584580@0x005845E1	
+0x00233440	SpawnKeep_SerializePersistenceBanks	0x0023353A	0x2E452	w	mov word ptr [rbx + 2], ax	arg0+0x2E450<0x00584580@0x005845E1	
 0x002EF540	FUN_002ef540	0x002EF547	0x4E460	w	movups xmmword ptr [rcx], xmm0	arg0+0x4E460<0x00229B40@0x00229CFE	
 0x002EF540	FUN_002ef540	0x002EF551	0x4E470	w	movups xmmword ptr [rcx + 0x10], xmm1	arg0+0x4E460<0x00229B40@0x00229CFE	
 0x002EF540	FUN_002ef540	0x002EF55D	0x4E480	w	movsd qword ptr [rcx + 0x20], xmm0	arg0+0x4E460<0x00229B40@0x00229CFE	
@@ -1453,6 +1480,10 @@ function	name	site	disp	kind	instruction	route	note
 0x002EF3C0	SaveTransitionMetadata_CaptureToRecord	0x002EF3DA	0x4E468	w	movups xmmword ptr [rcx + 8], xmm0	arg0+0x4E460<0x00584580@0x005845B6	
 0x002EF3C0	SaveTransitionMetadata_CaptureToRecord	0x002EF3EC	0x4E478	w	movups xmmword ptr [rcx + 0x18], xmm0	arg0+0x4E460<0x00584580@0x005845B6	
 0x002EF3C0	SaveTransitionMetadata_CaptureToRecord	0x002EF3FD	0x4E488	w	mov dword ptr [rdx + 0x28], ecx	arg0+0x4E460<0x00584580@0x005845B6	
+0x002EF510	FUN_002ef510	0x002EF51E	0x4E478	w	movups xmmword ptr [rcx + 0x18], xmm0	arg0+0x4E460<0x00584580@0x005845ED	
+0x002EF510	FUN_002ef510	0x002EF522	0x4E478	r	test byte ptr [rcx + 0x18], 2	arg0+0x4E460<0x00584580@0x005845ED	
+0x002EF510	FUN_002ef510	0x002EF528	0x4E488	rw	and dword ptr [rcx + 0x28], 0xfffffffe	arg0+0x4E460<0x00584580@0x005845ED	
+0x002EF510	FUN_002ef510	0x002EF52D	0x4E488	rw	or dword ptr [rcx + 0x28], 1	arg0+0x4E460<0x00584580@0x005845ED	
 0x0030E360	BattleStats_ChangeStatusAndProcessSideEffects	0x0030E404	0x4E4D0	r	mov eax, dword ptr [rsi + 0x3c]	arg0+0x4E494<0x0030E990@0x0030E9A9	
 0x0030E360	BattleStats_ChangeStatusAndProcessSideEffects	0x0030E407	0x4E4F8	r	or eax, dword ptr [rsi + 0x64]	arg0+0x4E494<0x0030E990@0x0030E9A9	
 0x0030E360	BattleStats_ChangeStatusAndProcessSideEffects	0x0030E4A9	0x4E4D0	r	mov eax, dword ptr [rsi + 0x3c]	arg0+0x4E494<0x0030E990@0x0030E9A9	

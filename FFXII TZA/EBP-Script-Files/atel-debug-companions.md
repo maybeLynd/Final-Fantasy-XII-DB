@@ -114,10 +114,9 @@ given³.
 So `0x003306E0` would return without registering any file even if it ran, and no string in the executable names these
 files.
 
-`0x003306E0(slot, tag value, a, b)` first keeps the answer of `0x00263FF0(slot)` and builds the base path
-with `0x0032E3F0(a, b, buffer, 0x103)`¹. The base path takes `bin`; nine copies
-take `dbg`, `sbn`, `msb`, `msf`, `fnt`, `cml`, `cmi`, `skl` and `vld`, and three go through `0x0032F6F0`². Sixteen more copies, `0x104` bytes apart, take the extension that
-`0x0017D2E0(out, "m%02d", i)` writes for i = 0 to 15 and then `.mld` at their end³.
+`0x003306E0(slot, tag value, a, b)` first keeps the answer of `0x00263FF0(slot)` and calls `0x0032E3F0(a, b, buffer, 0x103)`
+for the base path¹. In the shipped program `0x0032E3F0` only returns the address `0x00D10900` and
+writes nothing to the buffer, so the names below would be made from whatever the stack buffer holds.
 
 <details>
 <summary>Where in the code</summary>
@@ -125,8 +124,20 @@ take `dbg`, `sbn`, `msb`, `msf`, `fnt`, `cml`, `cmi`, `skl` and `vld`, and three
 | | Code |
 |---|---|
 | ¹ | `0x0033072C`-`0x00330744` |
-| ² | `0x0033078D`-`0x00330D51` |
-| ³ | `0x00330D53`-`0x00330E38` |
+
+</details>
+
+The base path takes `bin`; nine copies take `dbg`, `sbn`, `msb`, `msf`, `fnt`, `cml`, `cmi`, `skl` and `vld`, and
+three go through `0x0032F6F0`¹. Sixteen more copies, `0x104` bytes apart, take the extension that
+`0x0017D2E0(out, "m%02d", i)` writes for i = 0 to 15 and then `.mld` at their end².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0033078D`-`0x00330D51` |
+| ² | `0x00330D53`-`0x00330E38` |
 
 </details>
 

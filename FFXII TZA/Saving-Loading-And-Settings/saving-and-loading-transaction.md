@@ -917,11 +917,11 @@ The queue is the `0x720`-byte widget kept at `0x02CA99C0` with procedure `0x0058
 |---|---|---|---|
 | `0x02CA99C0` | `void*` | the storage queue | the queue owner |
 | `0x02CA99B0` | `i32` | a save transaction is open | `0x005819F0` |
-| `0x02B40E10` | `i32` | the storage machine is busy | `0x003BB920`, `0x003BB9B0`, `0x003BB2F0` |
-| `0x02B40E1C` | `i32` | the worker command | the three starters |
+| `0x02B40E10` | `i32` | the storage machine is busy | 1: `0x003BB2F0`, `0x003BB320`, `0x003BB440`, `0x003BB4C0`, `0x003BB6A0`, `0x003BB740`, `0x003BB920`, `0x003BB9B0`; 0: the starters `0x003BB2C0`, `0x003BB380` and `0x003BB3B0`, the command handlers and the poll `0x003BB790` |
+| `0x02B40E1C` | `i32` | the command | each starter: `0x003BB740` 0, `0x003BB440` 1, `0x003BB920` and `0x003BB9B0` 2, `0x003BB380` 3, `0x003BB3B0` 4, `0x003BB2C0` 5, `0x003BB4C0` 6, `0x003BB2F0` 7, `0x003BB6A0` 8, `0x003BB320` 9 |
 | `0x01F44D40` / `0x01F44D48` / `0x01F44D50` | `void*` | the file vector's begin, end and capacity | `0x008666B0`, `0x00866AD0`, `0x00866200` |
 | `0x02B40E18` | `i32` | the last command's result | the command handlers |
-| `0x02EAF8E0` | `i32` | the status of the last file call | `0x008621E0`, `0x00862590`, `0x00862620`, `0x008625D0`, `0x00862490` |
+| `0x02EAF8E0` | `i32` | the status of the last file call | `0x008620D0`, `0x008620E0`, `0x008621E0`, `0x00862490`, `0x008624D0`, `0x00862590`, `0x008625D0`, `0x00862620` |
 | `0x02B4054C` | `i32` | the free space the slot scan draws on | `0x003BA990`, `0x003BA720` |
 | `0x01EFAC10` | `u8` | the save-data check: 3 in the image, before the first check; 2 running, 1 a save exists, 0 no save file | `0x00393EA0` |
 

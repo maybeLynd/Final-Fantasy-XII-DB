@@ -461,10 +461,10 @@ verbs with the same arguments. The four directory tables are reached only by the
   `0x02B58A60`.
 - `.mot`, an empty slot: the sweep finds size 0 and sets state 0⁶, so `motionreadsync` goes
   on and the cues play nothing.
-- `.snd`, `k` above 7: `0x003DEC90` releases nothing⁷. `0x003DF440` reads the size⁸ and, when
-  it is above 0 (a `WD` slot), allocates the block, takes record pointer 0⁹ and stores to
-  address `0x2C`¹⁰, which faults. A size of 0 returns at `0x003DF46F`. Either way `1 << (k & 31)` is set
-  in `0x02B59C20[g]`¹¹.
+- `.snd`, `k` above 7: `0x003DEC90` releases nothing⁷. `0x003DF440` reads the size⁸ and, when it
+  is above 0 (a `WD` slot), allocates the block, takes record pointer 0⁹ and stores to address
+  `0x2C`¹⁰, which faults. A size of 0 or less leaves at `0x003DF46F`, and only then does `0x003DF3E0` set
+  `1 << (k & 31)` in `0x02B59C20[g]`¹¹, as the fault comes before that store.
 - `.snd`, `k` of 16 or more: `0x0032F2F0` reads the pair at table + 8 + 8k, past the `0x88` bytes.
 - Voice, an empty slot: `0x003EA0D0` frees the slot first, both table loads return 0 at size 0¹², and the
   slot stays free (state 0).

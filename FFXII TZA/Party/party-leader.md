@@ -79,7 +79,21 @@ A change is a request and a later commit:
 | 3 | The handle `0x022C7FE4`, re-read after the release, becomes the leader, the kind returns to 0, and the new leader's actor gets its animation mode set by `0x002681D0`, which writes it to the body's `+0x80` and the controller's `+0x153`, when the handle resolves to one. A request for the current leader skips the release and the camera calls of step 2 and still does this. | `0x002682A7`, `0x002682B5`<br>`0x00358C49`<br>`0x00358BE4` |
 
 The commit runs from the main-loop frames `0x0022A770`, `0x0022B8C0` and `0x0022BC20`, which call it through the thunk
-`0x00358BB0` (`0x0022AE3C`, `0x0022BAF9`, `0x0022BD49`; [Frame update order](../Engine-Core/frame-update-order.md)).
+`0x00358BB0` (`0x0022AE3C`, `0x0022BAF9`, `0x0022BD49`; [Frame update
+order](../Engine-Core/frame-update-order.md)). Four more functions call the thunk: `0x0025C830`¹,
+`0x0026C3E0`², `0x0026CE60`³ and the verb `debug_setpc`⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0025D424` |
+| ² | `0x0026C5A3` |
+| ³ | `0x0026D2CF` |
+| ⁴ | `0x0050C64B` |
+
+</details>
 
 Kind 2 comes only from the script verb `0x205` `changetosummonparty`, which raises a pending request's kind¹. Between request and commit every reader still sees the old leader, so the formation
 follows the new one from the frame of the commit.

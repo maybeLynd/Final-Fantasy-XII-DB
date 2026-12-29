@@ -42,7 +42,7 @@ manager's `+0x100` table by `0x00263F80`; a small number is mapped by `0x002EB7A
 | Step | What happens | Where in the code |
 |---|---|---|
 | 1 | the previous marker resource `0x02B5EC94`, if any, is released (`0x002EBD60(prev, 0)`, `0x002E3DC0(prev)`) and `0x02B5EC94` becomes 0; | `0x003EC654` |
-| 2 | when the new resource is non-zero, it is stored, its load flag set (`0x002EBD60(resource, 1)`: bit `0x1` of byte `+0x19` of the matching entry in the resource lists at `0x0215FD58` and `0x0215FD78`), and the arming walk `0x002FA740` runs (its only caller, `0x003EC679`); |   |
+| 2 | when the new resource is non-zero, it is stored, its pin bit set, which keeps the entry from being released (`0x002EBD60(resource, 1)`: bit `0x1` of byte `+0x19` of the matching entry in the resource lists at `0x0215FD58` and `0x0215FD78`), and the arming walk `0x002FA740` runs (its only caller, `0x003EC679`); |   |
 | 3 | a resource of 0 stops after the release, with `0x02B5EC94` left at 0 and no arming walk. | `0x003EC65E`, `0x003EC67E` |
 
 `0x002FA740`:
@@ -53,19 +53,25 @@ manager's `+0x100` table by `0x00263F80`; a small number is mapped by `0x002EB7A
 | 2 | for each record `i` below `min(count, 32)`: the record is skipped when its flag id (`+0x04`) is not `0xFF` and that flag is set; otherwise it rolls `0x00379CD0() % 100`, and when the roll is below the arm chance (`+0x05`) it sets bit `i` of the mask and places marker `i` at `(x / 10, z / 10)`; | `0x0032AA60`<br>`0x002FB560` |
 | 3 | it stores the mask for the field in the ring at `0x02EC3EA0` (below): over the field's existing entry when there is one, else at the write index `0x02EC3EC4`, which then advances modulo 3, with the count `0x02EC3EC8` capped at 3. |   |
 
-`0x002FB560(i, x, z)` places the marker: `0x003EC5B0(i)` (`0x003EB200(i, 0x02B5EC94, 0, 1, 0)` for `i`
-below 16 outside a town while a marker resource is loaded, `0x003EC5B8`-`0x003EC5DD`), `0x003EC720(i, x, h, z)`
-with the ground height `h` that `0x0026E350` resolves (through `0x0032A790`, `0x002FB5BE`), or the 1.0 that
-`0x002FB5B7` seeds when the point lies on no cell, or only over planes with `ny` at most 0.001¹, and
+`0x002FB560(i, x, z)` places the marker: `0x003EC5B0(i)` (`0x003EB200(i, 0x02B5EC94, 0, 1, 0)` for `i` below 16 outside a town
+while a marker resource is loaded, `0x003EC5B8`-`0x003EC5DD`), `0x003EC720(i, x, h, z)` with the ground height `h`, and
 `0x003EC770(i, angle, hit, 0)` with the slope angle from the collision-mesh query (`0x003355A0`, `0x0033CBF0`,
 `atanf`).
+
+The height is the one `0x0026E350` resolves (through `0x0032A790`, `0x002FB5BE`), or the 1.0 that `0x002FB5B7` seeds when no
+floor polygon is found¹: the point lies on no cell² or inside no polygon of its cell³, or only over polygons with `ny` at most 0.001⁴ or with one of the low three bits of the
+attribute word set⁵.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002319E3`, `0x0026E388` |
+| ¹ | `0x0026E388` |
+| ² | `0x00231942` |
+| ³ | `0x00231A03` |
+| ⁴ | `0x002319E3` |
+| ⁵ | `0x002319E5`-`0x002319EF` |
 
 </details>
 
@@ -116,8 +122,8 @@ part at `0x00231926`.
 </details>
 
 The query takes the collision part `0x0026E500(0)`, the polygon `0x00231900(part, &(x, h, z), 1)` and
-`0x00231F20(part, out, polygon)`¹. The polygon index is not sign-tested before `0x00231F20`², so a point on no cell passes index -1 and copies the 16 bytes
-that start `0x20` before the plane table³.
+`0x00231F20(part, out, polygon)`¹. The polygon index is not sign-tested before `0x00231F20`², so a point for which no floor polygon is found, on no cell or in one, passes index -1 and
+copies the 16 bytes that start `0x20` before the plane table³.
 
 <details>
 <summary>Where in the code</summary>
@@ -193,8 +199,7 @@ store at `0x02EC3EC8`¹.
 
 A cleared bit therefore stays cleared only until the next `settrapresource` for the field, which rolls every trap
 again and replaces the field's ring entry without reading the old mask¹; the ring keeps three fields'
-masks, and its only readers are the firing `0x002F8060` and the marker pass `0x002F82F0`, each on the current field's
-entry, so the arming walk never takes a mask back from it.
+masks, and the only readers of a mask are the firing `0x002F8060`² and the marker pass `0x002F82F0`³, each on the current field's entry. The arming walk reads the ring's field ids, count and write index⁴, never a mask.
 
 <details>
 <summary>Where in the code</summary>
@@ -202,6 +207,9 @@ entry, so the arming walk never takes a mask back from it.
 | | Code |
 |---|---|
 | ¹ | `0x002FA740` |
+| ² | `0x002F820E` |
+| ³ | `0x002F83D8` |
+| ⁴ | `0x002FA878`-`0x002FA8A5` |
 
 </details>
 

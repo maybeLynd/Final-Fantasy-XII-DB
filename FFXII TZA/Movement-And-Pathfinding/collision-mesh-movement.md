@@ -181,12 +181,11 @@ from the same position along the same direction.
 
 ### Which edge a point is beyond
 
-`0x002324F0(part, polygon, ctx)` takes the point at `ctx + 8` and, for each edge `(v[i], v[next i])`
-with `next = {1, 2, 0}`¹, flattens the edge `e` and the offset `w = p - v[i]` to the
-ground plane. An edge counts when the point is on its outer side (the y of `unit(e) x w` below
--0.0001) and `|e|` exceeds 0.0001. Of the edges that count it returns the one whose crossing
-parameter `t = (w . unit(e)) / |e|` is nearest 0.5, the edge crossed nearest its middle, and -1 when
-no edge counts: the point is inside, seen from above.
+`0x002324F0(part, polygon, ctx)` takes the point `p` whose address is at `ctx + 8` and, for each edge
+`(v[i], v[next i])` with `next = {1, 2, 0}`¹, flattens the edge `e` and the offset `w = p - v[i]` to the
+ground plane. An edge counts when the point is on its outer side (the y of `unit(e) x w` below -0.0001) and `|e|`
+exceeds 0.0001. Of the edges that count it returns the one whose crossing parameter `t = (w . unit(e)) / |e|` is
+nearest 0.5, the edge crossed nearest its middle, and -1 when no edge counts: the point is inside, seen from above.
 
 <details>
 <summary>Where in the code</summary>

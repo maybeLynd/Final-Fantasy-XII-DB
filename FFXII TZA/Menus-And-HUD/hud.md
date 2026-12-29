@@ -2059,7 +2059,7 @@ opens; it shows the icon of the first field effect in force.
 |---|---|---|---|
 | `+0x00` | `u8[192]` | header | the widget header, written by the constructor `0x002465F0` (Widgets, The header); procedure `0x003C9A30` |
 | `+0xC0` | `u8` | effect | the field effect in force: each tick (message 2) takes the first of bits `0x1`-`0x40` of the field-effect flags `0x022C314C` (`0x0031A8E0`) in the table `0x00D11710` as 0-6, or 7 for no effect, and stores it here (`0x003C9BD8`-`0x003C9C02`); the construct message sets it and `+0xC1` to 7 with one word store of `0x707` (`0x003C9AF1`). Read by no instruction: the tick uses the value it has just computed |
-| `+0xC1` | `u8` | iconEffect | the field effect whose icon is loaded or being loaded: the tick stores the current effect here when it differs from the icon child's `+0xC0` and the child is idle (its `+0xC1` is 0) or in state 3-4 (`0x003C9D28`, `0x003C9D46`); `0x003C9950` requests the picture kind 7, id `0x0E` + this value (`0x003C997B`); once the picture has loaded the tick gives it to the child's `+0xC0` (`0x003C9C33`, `0x003C9C43`) |
+| `+0xC1` | `u8` | iconEffect | the field effect whose icon is loaded or being loaded: the tick stores the current effect here when it differs from the icon child's `+0xC0` and is not 7, and the child is idle (its `+0xC1` is 0) or in state 3-4 (`0x003C9D28`, `0x003C9D46`); `0x003C9950` requests the picture kind 7, id `0x0E` + this value (`0x003C997B`); once the picture has loaded the tick gives it to the child's `+0xC0` (`0x003C9C33`, `0x003C9C43`) |
 | `+0xC2` | `u8[2]` | pad0C2 | read and written by no function; nothing fixes its width |
 | `+0xC4` | `u32` | flags | bit `0x1`: the widget is open, set by message 19 (forward run finished, `0x003C9BBF`), cleared by message 15 (closing begins, `0x003C9D75`); bit `0x2`: the icon child is open, set by the tick (`0x003C9CAE`), cleared by `0x003C98A0` when it closes the child (`0x003C98D1`); bit `0x4`: a new icon is wanted, set by the tick (`0x003C9D25`, `0x003C9D43`), cleared once the child is opened with it (`0x003C9CBD`); bit `0x8`: the picture request is in flight, set by `0x003C9950` (`0x003C99AF`), cleared by message 16 (a resource batch has loaded, `0x003C9B2A`). The construct message sets it to 0 (`0x003C9AFF`) |
 | `+0xC8` | `void*` | iconChild | the icon widget, `0xC8` bytes with procedure `0x003C95C0`, built by the construct message (`0x00244F50` at `0x003C9B0C`, stored at `0x003C9B11`); placed by `0x003C9840` (`0x003C9846`, `0x003C986E`), closed by `0x003C98A0` (`0x003C98A9`, `0x003C98C5`), opened by the tick (`0x00246AD0`, `0x003C9CA2`) and released by message 18 unless it is open (`0x003C9D8E`-`0x003C9DAA`); its own bytes follow the struct |
@@ -2457,10 +2457,10 @@ table of the draw pass above reads.
 </details>
 
 `0x003F9720` reads each entry through `0x002649B0` and its style through `0x002648F0`¹, as the
-[minimap](map-screens.md#the-minimap) does. Consecutive entries with the same style id, byte `+0x1D`, make one line,
-which ends when that byte changes, at the end of the list or after 15 entries². An
-entry is left out when it is null³ or when `0x002648F0` answers non-zero and the style's byte 1, the gate of
-its word 1, is 0⁴.
+[minimap](map-screens.md#the-minimap) does. Consecutive entries with the same non-zero style id, byte `+0x1D`, make
+one line (an entry with style id 0 is a line of its own, `0x003F987A`), which ends when that byte changes, at the end of
+the list or after 15 entries². An entry is left out when it is null³ or
+when `0x002648F0` answers non-zero and the style's byte 1, the gate of its word 1, is 0⁴.
 
 <details>
 <summary>Where in the code</summary>

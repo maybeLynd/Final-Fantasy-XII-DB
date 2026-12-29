@@ -51,11 +51,11 @@ head of the active list, zeroes `+0x30`-`+0xDF`, sets `+0x82` = `0xFFFF`, `+0x88
 the shape writer below), and zeroes `+0x100`-`+0x10B`, `+0x110`/`+0x114` and `+0x118` with the owner byte
 `+0x119` (one word, `0x003DA995`).
 
-`0x003DAD00(body)` returns at once for a null body¹; otherwise it unlinks it from the active list,
-pushes it on the free list, writes -1.0 to both radii `+0xF0` and `+0xF4`², leaving
-`+0xF8` and `+0xFC` as they were, and clears `+7`; the -1.0 radii are what make a freed body fail the resolver's
-positive-radii test if it is ever handed to it.
-Until the first release the n-th body allocated in an area is index `n - 1`.
+`0x003DAD00(body)` returns at once for a null body¹; otherwise it unlinks it from the active list, pushes it
+on the free list, writes -1.0 to both radii `+0xF0` and `+0xF4`², leaving `+0xF8` and `+0xFC`
+as they were, and clears `+7`; the -1.0 radii are what make a freed body fail the resolver's positive-radii test if it
+is ever handed to it. The lists are linked only at boot, so until the first release the n-th body allocated is index
+`n - 1`; after that the body freed last is handed out first³, also in a new area.
 
 <details>
 <summary>Where in the code</summary>
@@ -64,6 +64,7 @@ Until the first release the n-th body allocated in an area is index `n - 1`.
 |---|---|
 | ¹ | `0x003DAD03` |
 | ² | `0x003DADA4`, `0x003DADAE` |
+| ³ | `0x003DAD93`-`0x003DADD8` |
 
 </details>
 
@@ -536,9 +537,9 @@ argument before running their body: `rcmove`/`cmove` (`0x003E`/`0x0059`, `0x0035
 
 </details>
 
-`fieldsign`¹ also reads a third point record, or reuses the one it read last when the
-third index is negative: `0x0026BDD0` stores its three coordinates at a class-1 object's
-`+0x20`-`+0x28`, and `0x0026AB60` sets the margin to the mean of its two widths.
+`fieldsign`¹ also reads a third point record, or reuses the one it read last when the third index is
+negative: `0x0026BDD0` stores its three coordinates at a class-1 object's `+0x20`-`+0x28`, and `0x0026AB60` sets the
+margin to the mean of its two widths, or to 0.01 when the mean is smaller².
 
 <details>
 <summary>Where in the code</summary>
@@ -546,6 +547,7 @@ third index is negative: `0x0026BDD0` stores its three coordinates at a class-1 
 | | Code |
 |---|---|
 | ¹ | `0x00355A00` |
+| ² | `0x0026AB64`-`0x0026AB6F` |
 
 </details>
 
@@ -1053,17 +1055,20 @@ reads the accumulators it writes.
 
 ### Consuming the push
 
-`0x002E5180(record)`, from the world tick's per-slot step¹, clears the
-controller's `+0x151` bit `0x4`, stores the ground height² at the movement context's
-`+0xD4` and, when the body's `+0xEC` is set, re-runs the integrator with a zero delta and mode 1³, adds the measure to `+0xB8` and sets bit `0x4`; when clear it zeroes the accumulators
-(`0x003DA9F0`: `+0x100`-`+0x108`, `+0xE8`, `+0xEC`, `+0xED`, `+0xEE`) and `+0xEF`.
+`0x002E5180(record)`, from the world tick's per-slot step `0x002623A0` and the frozen pass `0x0025E400`, runs for a record
+whose `+0x18` is not 1. It clears the controller's `+0x151` bit `0x4` when the record has a controller at `+0xC0`.
+
+Then, only for a class-3 record (`+0x03 & 0xE0` = `0x60`) with a controller and a body at the controller's `+0x138`¹, it stores the ground height² at the movement context's `+0xD4` and, when the
+body's `+0xEC` is set, re-runs the integrator with a zero delta and mode 1³, adds the measure to `+0xB8`
+and sets bit `0x4`; when clear it zeroes the accumulators (`0x003DA9F0`: `+0x100`-`+0x108`, `+0xE8`, `+0xEC`, `+0xED`,
+`+0xEE`) and `+0xEF`.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002623A0`, `0x0025E400` |
+| ¹ | `0x002E51D6`-`0x002E5215` |
 | ² | `0x003DADE0` |
 | ³ | `0x002E5610` |
 
@@ -1386,7 +1391,7 @@ mask 0 that the allocator writes², until one of the writers above runs again.
 | `+0x002` | `u16` | next | next body in its list, `FFFF` when there is no next body |
 | `+0x004` | `u16` | self | the body's own index |
 | `+0x006` | `u8` | layer | set by `0x00269EC0`; only equal layers pair |
-| `+0x007` | `u8` | activeThisTick | set by `0x003DB020`, cleared by `0x003DAA40` |
+| `+0x007` | `u8` | activeThisTick | set by `0x003DB020`; cleared for every body by `0x003DAA40` and at boot by `0x003DAE30` (`0x003DAF09`), and for a freed body by `0x003DAD00` (`0x003DADB8`) |
 | `+0x008` | `f32` | weight | the context's `+0x148` |
 | `+0x018` | `u64[2]` | pairBits | the pair bitmap the walk `0x003DAB50` remembers, one bit per walk step (`0x003DAB91`, `0x003DAC0B`), tested at `0x003DABD8` and rewritten at `0x003DABE8` / `0x003DABFF` |
 | `+0x030` | `f32[4]` | position | start of the placement (placement `+0x00`); `{0, 0, 0, 1.0}` at allocation (`0x00380B80`) |

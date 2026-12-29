@@ -461,7 +461,7 @@ scripts](../Story-Events-And-Hunts/trial-mode-scripts.md).
 | `+0x11C` | `i32` | start | ramp start value |
 | `+0x120` | `i32` | delta | ramp distance |
 | `+0x124` | `i32` | now | ramp result |
-| `+0x128` | `f32` | progress | ramp progress, elapsed / length, 1.0 at the end (`0x004076F1`, `0x00407711`); 0 from `0x00407290` |
+| `+0x128` | `f32` | progress | ramp progress, elapsed / length, 1.0 at the end (`0x004076F1`, `0x00407711`, `0x004067FE`); 0 when a ramp starts (`0x004072E7`, `0x00407284`, `0x004084B8`) |
 | `+0x130` | `u32` | style | bit `0x1` picks the seconds-only timer format (`0x00407720`) |
 | `+0x134` | `char[64]` | text | the formatted timer (`0x00407720`) |
 

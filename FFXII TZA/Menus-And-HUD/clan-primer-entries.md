@@ -162,10 +162,10 @@ A Bestiary entry's slots all follow one mode, the mode word of its record in `me
 
 - Slot 0 is two lines, such as "Plant" and "Cactus"; later slots carry a heading before code `0x03`, mostly
   "Observations" or "Description" for slot 1, and texts such as "Aletap Rumors" or "The Town Crier" for slot 2.
-- The mode 0 test is unsigned, so a count of -1, a monster never counted, passes every slot¹.
-  It runs only for a listed entry, and an entry without a rule is listed only once its count is above 0, so -1
-  meets it only for an entry a rule opens. Of those 15, 13 use mode 1 and Enkidu (252) mode 2, whose tests are
-  signed².
+- The mode 0 test is unsigned, so a count of -1, a monster never counted, passes every slot that is not empty
+ ¹. It runs only for a listed entry, and an entry without a rule is listed only once its count
+  is above 0, so -1 meets it only for an entry a rule opens. Of those 15, 13 use mode 1 and Enkidu (252) mode 2, whose
+  tests are signed².
 - Rogue Tomato (211) alone pairs a rule with mode 0: its rule, story counter 78, comes from the `in` copy of
   `menuhandbook.bin` and its slots, 1 defeat each, from the us `menuhandbook_monster.dat`. The `in`, `ch`, `kr`,
   `cn`, `de`, `fr`, `it` and `es` copies of that table give it mode 1, story counter 78 for each slot.
@@ -192,7 +192,7 @@ A Bestiary entry's slots all follow one mode, the mode word of its record in `me
 
 | | Code |
 |---|---|
-| ¹ | `0x00576EBD`-`0x00576EC4` |
+| ¹ | `0x00576EB3`-`0x00576EC4` |
 | ² | `0x00576EE4`, `0x00576EF0` |
 | ³ | `0x00307063` |
 | ⁴ | `0x002396D6` |

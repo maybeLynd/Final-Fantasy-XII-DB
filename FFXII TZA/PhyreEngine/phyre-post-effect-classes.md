@@ -96,9 +96,8 @@ In `0x00652940` the steps and their exits are:
 | 4 | It stores the pass record `0x02D36DA0` at context `+0x80`, calls `0x0060B980` with the context's `+0x220` and then `0x00600A60`, returning a non-zero result of either. | `0x00652A03`<br>`0x00652A23`-`0x00652A3F`<br>`0x00652A4F` |
 | 5 | Otherwise it returns 0. Every exit after step 2 first calls the `ret 0` stub `0x0016D6A0` on the pushed records. | `0x00652A72`<br>`0x00652A5F`, `0x00652A6D` |
 
-The instance the workers draw is the one `0x02D34710` points to. The run setup's `0x0064A0E0` passes the static
-`0x01F2E8E0` and the array `0x02D35170` to `0x0060DF70`, then stores the static's address there¹; the application shutdown's `0x0064AD60` stores 0². Each worker loads it as the instance
-argument of `0x0060B980`:
+The instance the workers draw is, at all but three calls, the one `0x02D34710` points to. The run setup's `0x0064A0E0`
+passes the static `0x01F2E8E0` and the array `0x02D35170` to `0x0060DF70`, then stores the static's address there¹; the application shutdown's `0x0064AD60` stores 0².
 
 <details>
 <summary>Where in the code</summary>
@@ -107,6 +106,18 @@ argument of `0x0060B980`:
 |---|---|
 | ¹ | `0x0064A3E3`, `0x0064A40C` |
 | ² | `0x0064AE55` |
+
+</details>
+
+Two workers pass other instances to `0x0060B980`: `PAtmospherics`'s `0x00658470` the pointer at effect `+0x50`¹, and `0x0065A960`, for the light kinds 0 and 2, those at effect `+0x4120` and `+0x4128`². Every other call by the workers loads the instance argument from `0x02D34710`:
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0065876E` |
+| ² | `0x0065B11E`, `0x0065B177` |
 
 </details>
 
@@ -256,14 +267,14 @@ the member (`0x00654160`, `0x00656B10`: render target, `ColorBuffer`, `InvColorB
 
 `0x0065A630` jumps to the worker `0x0065A640`; it is called from two places:
 
-- `0x00191DA0`, when `+0x3E8` and `+0x3E9` are set and `+0x4A3` is 0 (when `+0x4A3` is set it runs the
-  game's `0x001925D0` instead), with source `[+0x290]`. It passes `0x0065A630` the object's `+0x378`, its
-  second argument, `[+0x290]`, the target `[arg3]` (null when the byte at `arg3 + 8` is set) and 1
+- `0x00191DA0`, when `+0x3E8` and `+0x3E9` are set and `+0x4A3` is 0 (when `+0x4A3` is set it runs the game's `0x001925D0`
+  instead), with the source `[arg3]` and the target `[+0x290]`. It passes `0x0065A630` the object's `+0x378`, its second
+  argument, the target `[+0x290]`, the source `[arg3]` (null when the byte at `arg3 + 8` is set) and 1
  ¹; with either flag clear it returns at once²;
-- `0x0018FD70`, called from `0x00187950`, with source `[+0x278]`. It passes `0x0065A630` the object's `+0x378`, its
-  second argument, `[+0x278]`, the target `[arg3]` (null when the byte at `arg3 + 8` is set) and 1
- ³. It then passes `0x001EE8E0` `[[+0x278]]` (null when the byte at `[+0x278] + 8` is set),
-  its fourth argument, a zeroed record and 0⁴.
+- `0x0018FD70`, called from `0x00187950`, with the source `[arg3]` and the target `[+0x278]`. It passes `0x0065A630` the
+  object's `+0x378`, its second argument, the target `[+0x278]`, the source `[arg3]` (null when the byte at `arg3 + 8`
+  is set) and 1³. It then passes `0x001EE8E0` `[[+0x278]]` (null when the byte at `[+0x278] + 8`
+  is set), its fourth argument, a zeroed record and 0⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -650,8 +661,8 @@ The members below are the ones the code of this page's classes uses or the refle
 | `+0x08` | `u8[8]` | bytes08 | the class descriptor pointer: 0 from the base constructor `0x006461B0` (`0x006461D2`), then stored by each class's constructor (PFXAA's `0x02D35FA0` by `0x00645DB0` at `0x00645DE1`, PAtmospherics's `0x02D368A0` by `0x00640280` at `0x006402B9`); no registered member covers it (`0x00645000` registers the `0x50`-byte class at `0x00645050`) |
 | `+0x34` | `u8[4]` | bytes34 | the four bytes between the dword at `+0x30` and the pointer at `+0x38`; no registered member covers it (`0x00645000` registers the `0x50`-byte class at `0x00645050`) |
 | `+0x42` | `u8[2]` | pad42 | alignment bytes after m_enabled (u8 at `+0x41`) up to width (`+0x44`); no registered member covers it (`0x00645000` registers the `0x50`-byte class at `0x00645050`) |
-| `+0x44` | `u32` | width | width: slot 1 `0x00655DC0` writes it (`0x00655E12`), slot 3 `0x00657680` (`0x00657680`), `0x00657690` (`0x006576B6`) and `0x00655AC0` (`0x00655B53`); slot 7 `0x00653CD0` returns it; no registered member covers it (`0x00645000` registers the `0x50`-byte class at `0x00645050`) |
-| `+0x48` | `u32` | height | height: slot 1 `0x00655DC0` writes it (`0x00655E08`), slot 3 `0x00657680` (`0x00657685`), `0x00657690` (`0x006576BB`) and `0x00655AC0` (`0x00655B59`); slot 8 `0x00653B20` returns it; no registered member covers it (`0x00645000` registers the `0x50`-byte class at `0x00645050`) |
+| `+0x44` | `u32` | width | width: 0 from the constructor `0x006461B0` (`0x006461F3`); written by the slot 1 bodies `0x00655DC0` (`0x00655E12`), `0x00655920` (`0x006559E9`), `0x00655A10` (`0x00655A9E`) and `0x00655AC0` (`0x00655B53`) and by the slot 3 bodies `0x00657680` (`0x00657680`), `0x00657690` (`0x006576B6`), `0x006576D0` (`0x006576F6`), `0x00657710` (`0x00657793`), `0x006577B0` (`0x006577D6`), `0x006577F0` (`0x00657816`) and `0x00657830` (`0x00657856`); slot 7 `0x00653CD0` returns it; no registered member covers it (`0x00645000` registers the `0x50`-byte class at `0x00645050`) |
+| `+0x48` | `u32` | height | height: 0 from the constructor `0x006461B0` (`0x006461F3`); written by the slot 1 bodies `0x00655DC0` (`0x00655E08`), `0x00655920` (`0x006559ED`), `0x00655A10` (`0x00655AA7`) and `0x00655AC0` (`0x00655B59`) and by the slot 3 bodies `0x00657680` (`0x00657685`), `0x00657690` (`0x006576BB`), `0x006576D0` (`0x006576FB`), `0x00657710` (`0x00657798`), `0x006577B0` (`0x006577DB`), `0x006577F0` (`0x0065781B`) and `0x00657830` (`0x0065785B`); slot 8 `0x00653B20` returns it; no registered member covers it (`0x00645000` registers the `0x50`-byte class at `0x00645050`) |
 | `+0x4C` | `u8[4]` | bytes4C | the bytes after height (`+0x48`) up to the end of the `0x50`-byte class; no registered member covers it (`0x00645000` registers the `0x50`-byte class at `0x00645050`) |
 
 </details>

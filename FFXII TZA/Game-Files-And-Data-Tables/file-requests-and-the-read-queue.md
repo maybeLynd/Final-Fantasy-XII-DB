@@ -118,7 +118,8 @@ and rounds a positive result up to a multiple of 64. The override table's only s
   16-bit `+0x22` = 1, part cap `+0x30` = `0x80000`, remaining `+0x34` = bytes, first part `+0x28` =
   `min(bytes, 0x80000)` (a signed compare, `0x0032E718`), `+0x50` = 0, the qword `+0x00` = 0, and the offset
   `+0x2C` truncated again to a multiple of `0x800`.
-- It returns the id, or 0 with no slot changed when the id is 0⁵.
+- It returns the id, and leaves the slot as filled when the id is 0⁵, which never happens: the counter is
+  never below 1, so every id is 64 or more.
 
 <details>
 <summary>Where in the code</summary>
@@ -129,7 +130,7 @@ and rounds a positive result up to a multiple of 64. The override table's only s
 | ² | `0x0032E696`-`0x0032E6AF` |
 | ³ | `0x0032E6CC`, `0x0032E6D6` |
 | ⁴ | `0x0032E6DD` |
-| ⁵ | `0x0032E6E7`, `0x0032E73D` |
+| ⁵ | `0x0032E6E7` |
 
 </details>
 

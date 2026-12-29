@@ -184,10 +184,12 @@ size where it differs.
   ([prefetch manifests](prefetch-manifests.md)).
 - **The staged head read.** `0x0032EB40(slot, kind, id)` takes the same size and, when it is above
   `0x800`, requests only the first 2 KB into `0x022C5C00 + slot × 0x800`.
-- **The read.** The read issuer `0x002DF780(kind, id, dest, bytes, offset)` does nothing for an entry of
-  −1 and leaves the read status `0x0215EFF4` as the previous read left it; otherwise it takes the path at
-  the kind's array position and reads it through the file cache or the archive (`0x001D6D90` and
-  `0x001D6FB0` set the status to −1 when they issue).
+- **The read.** The read issuer `0x002DF780(kind, id, dest, bytes, offset)` does nothing for an entry of −1 and leaves
+  the read status `0x0215EFF4` as the previous read left it; otherwise it takes the path at the kind's array position
+  and reads it through the file cache or the archive (`0x001D6D90` and `0x001D6FB0` set the status to −1 when they
+  issue).
+- When the cache holds the name but the open `0x001D6F20` fails, it reads nothing and leaves the status as it was too
+ ².
 - **A refused request.** The queue completes it with the
   previous read's status, normally as delivered, with the destination untouched.
 - **No bounds checks.** Neither reader tests the kind or the id against 41 or 5,000.
@@ -198,6 +200,7 @@ size where it differs.
 | | Code |
 |---|---|
 | ¹ | `0x002DF980`-`0x002DF995` |
+| ² | `0x002DF7FE`-`0x002DF801` |
 
 </details>
 
@@ -439,7 +442,7 @@ a back reference or of a repeat², and once after each run of literal bytes³.
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 1 call with 1 other topic</summary>
+<summary>Show the 2 calls with 2 other topics</summary>
 
 **Menus and HUD** (explained on [map screens](../Menus-And-HUD/map-screens.md))
 
@@ -448,5 +451,13 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x0053DD10`](../Scripts-And-Script-Commands/event-scenes.md) Input device: query availability state always1 (on event scenes) | is called by | [`0x003C80C0`](../Menus-And-HUD/map-screens.md) (on map screens) |
+
+**Sound and music** (explained on [game application](../Engine-Core/game-application.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x001D6F20`](file-size-tables-fst.md) | is called by | [`0x00210760`](../Sound-And-Music/sound-engine-config.md) (on sound engine config) |
 
 </details>

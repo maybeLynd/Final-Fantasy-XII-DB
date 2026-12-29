@@ -574,7 +574,7 @@ call it:
 | 2 | `0x0026FF50`, the disposal of the map effect bank; |   |
 | 3 | `0x003B2F90` moves every used model-effect slot to the free list `0x02EBDBA0`, ending its instance and keeping bits under mask `0xF000003F` of its id, and frees the kind-3 instances; | `0x02EBDB98`<br>`0x0024EE60` |
 | 4 | `0x003B0130`, then `0x003B26D0`, which walks the 32 loaded-file slots once, up to the first empty one, and releases each file whose flag `+0x20` bit `0x1` is clear. A release in state 1, 3 or 5, or in state 2 when `0x0032E4D0` and `0x0032E520` answer 0, moves the later slots down one while the walk advances, so the file right after it is passed over on this walk; | `0x003B18E0` |
-| 5 | `0x3FF` goes to the group mask `0x02092160`, and bit `0x2` of `+0x368` is cleared in the instance of every model-effect slot and of every numbered request; | `0x003B3B50`<br>`0x003B1130` |
+| 5 | `0x3FF` goes to the group mask `0x02092160`, and bit `0x2` of `+0x368` is cleared in the instance of every model-effect slot and of every numbered request; here both walks find none, because steps 3 and 4 have emptied the slots and the requests; | `0x003B3B50`<br>`0x003B1130`<br>`0x003B303A`-`0x003B3040`, `0x003B0170`-`0x003B0173` |
 | 6 | `0x02EBEF68` bit `0x1`, bits `0x400` and `0x800` of `0x020926E4`, the low three bits of `0x02F8F29E` and bit `0x1` of `0x02EBDBBC` are cleared, and `0x003AF330(0)` runs; |   |
 | 7 | with `0x020926E4` bit `0x40` set it drops the bit and queues the target `0x020926D0` for release; last come the motion blur clear `0x0024EB20` and the cut-in clear `0x0024CEB0`. |   |
 
@@ -1208,17 +1208,8 @@ byte is `0xFF`¹.
 | float `+4`, `+8` | cull when the distance is below `+4` or above `+8` |
 | byte `+1` bit `0x1` | also cull when the point projected through `0x02AEECB0` is rejected or falls outside `0x6000`–`0xA000` on either screen word |
 
-The distance is from the point at `0x02AED5F0` to the position transformed by `0x02AEEA20`, computed
-by `0x002F1D90`¹.
-
-<details>
-<summary>Where in the code</summary>
-
-| | Code |
-|---|---|
-| ¹ | `0x00500324`-`0x00500381`, `0x005003D9`-`0x00500442` |
-
-</details>
+The distance is from the point at `0x02AED5F0` to the position transformed by `0x02AEEA20`, computed by `0x002F1D90`
+(`0x00500324`–`0x00500381` for kind 2, `0x0050038A`–`0x005003D7` for kind 1).
 
 The release `0x002F31C0(element, emitter)` runs the type's release method. Six types have a main arm:
 `0x40`¹, `0x41`², `0x67`³, `0xA1`⁴, `0xD0`⁵
@@ -1939,7 +1930,7 @@ set², and `0x0024C870` calls it³.
 | 1 | It does nothing while bit `0x80` is clear. |   |
 | 2 | It clears `0x02092190` and stops there while `0x020921B0` is non-zero. | `0x0024C6C8`-`0x0024C6D9` |
 | 3 | It calls `0x003B7E10(1)`. When bit `0x100` is set it clears bit `0x80` and runs the target's restore `0x0024C870` first. | `0x0024C704`-`0x0024C71A` |
-| 4 | It restores the two bits, the position and the facing, and clears bit `0x80`. | `0x0026A430`, `0x0026A3A0`<br>`0x0026AF80`<br>`0x0026B5A0`<br>`0x0024C74C`-`0x0024C793` |
+| 4 | When `0x003588B0` gives the actor, it restores the two bits, the position and the facing. It clears bit `0x80` in either case. | `0x0024C73F`-`0x0024C74A`<br>`0x0026A430`, `0x0026A3A0`<br>`0x0026AF80`<br>`0x0026B5A0`<br>`0x0024C74C`-`0x0024C793` |
 
 `0x0024C870` restores the target actor the same way from `0x020921A0`-`0x020921BC`, clearing `0x020921B0`. It stops while
 `0x02092190` is non-zero¹.
@@ -1979,10 +1970,10 @@ Decoded from the jump tables: 47 types have main birth, update and setup arms, 4
 release arm; 18 types have sub-range arms (9 with a release). 65 types have an arm somewhere, with
 248 distinct handlers; the per-type list is on [effect element types](effect-element-types.md).
 
-`0x005004C0(definition, value)` runs once per definition at load, from the `0xA00` record handlers
-`0x003A99F0`¹ and `0x003A9A70`², with the chunk's bias `0x02EBB738` plus the
-definition's low 32 bits as `value`. The relocation walk `0x003A9BA0` runs it again for every stored
-definition each time a moved source is repaired, with the rebased definition and the 32-bit delta³. The switch hands `edx` to the arm unchanged⁴.
+`0x005004C0(definition, value)` runs once per definition at load, from the `0xA00` record handlers `0x003A99F0`¹ and `0x003A9A70`², with the chunk's bias `0x02EBB738` plus the definition's low 32 bits as
+`value`. The relocation walk `0x003A9BA0` runs it again for every stored definition except the one at id 0 each time a
+moved source is repaired, with the rebased definition and the 32-bit delta³. The switch hands `edx` to the
+arm unchanged⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -2120,7 +2111,7 @@ Effect instance (`0x3B0`, `0x0024B270`):
 | `+0x340` | `void*` |  | effect context |
 | `+0x348` | `void*` | next |  |
 | `+0x350` | `...` | previous |  |
-| `+0x36A` | `u16` |  | flags: bit `0x1` draws every emitter; mask `0x7000` the target-lookup selector (3: `0x0036E620`), read as a word by `0x003A4220` (`0x003A4234`) and set by `0x0024F8D0` (`0x0024F90B`-`0x0024F916`) |
+| `+0x36A` | `u16` |  | flags: bit `0x1` draws every emitter; mask `0x7000` the target-lookup selector (3: `0x0036E620`), read as a word by `0x003A4220` (`0x003A4234`) and `0x003A40F0` (`0x003A4118`) and set by `0x0024F8D0` (`0x0024F90B`-`0x0024F916`) |
 | `+0x378` | `u16` |  | high nibble: display layer |
 | `+0x3A8` | `u16` |  | stamp from `0x00181DD0`() |
 

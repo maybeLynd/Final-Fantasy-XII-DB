@@ -503,8 +503,19 @@ arena, allocates with `0x0036A100`, labels the block with `0x0036C660` and the s
 
 </details>
 
-`0x0032F850` picks the hook from the low four bits of its argument: 1 and 2 give `0x00267BB0` and 3
-gives `0x00267C20` when arena 13 or 14 is enabled; every other case gives `0x00267930`.
+`0x0032F850` picks the hook from the low four bits of its argument: 1 and 2 give `0x00267BB0` when arena 13 is enabled¹, 3 gives `0x00267C20` when arena 14 is enabled², and every other case
+gives `0x00267930`. For a block whose first byte is 0 the function returns before it picks a hook³.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0032F8E3`-`0x0032F8F1` |
+| ² | `0x0032F8D0`-`0x0032F8DE` |
+| ³ | `0x0032F87E`-`0x0032F8A6` |
+
+</details>
 
 ### The movie player's ring buffers
 
@@ -681,12 +692,12 @@ Ring buffer¹:
 |---|---|---|---|
 | `+0x08` | `void*` | block | from the alloc argument |
 | `+0x10` | `u32` |  | size + `0x10`; the dword at block + this value is zeroed |
-| `+0x14` | `u32` |  | value 0 |
+| `+0x14` | `u32` |  | 0; the byte at `+0x20` is set to 1 |
 | `+0x28` | `-` | object | set up by `0x005CD0E0`(this + `0x28`, 1) |
 | `+0x30` | `u8` |  | value 1: stored after `+0x28` is set up |
 | `+0x38` | `-` | object | set up by `0x005CD0E0`(this + `0x38`, 1) |
 | `+0x40` | `u8` |  | value 1: stored after `+0x38` is set up |
-| `+0x4C` | `u32` |  | size + `0x20` |
+| `+0x4C` | `u32` |  | size + `0x20`; the byte at `+0x48` is set to 1, the dwords at `+0x50` and `+0x54` to 0 |
 | `+0x58` | `void*` |  | release function |
 
 Static block `0x01F2EA70`:

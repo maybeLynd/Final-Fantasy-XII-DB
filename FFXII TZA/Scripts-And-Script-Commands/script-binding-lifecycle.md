@@ -13,7 +13,7 @@ model loads. When nothing uses the model any more it is unloaded, and a later sc
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | **Find or create.** A bind verb names a bound id. `0x002EB540` or `0x002EAE20` finds its entry on the live or the requested list, or pops a free one onto the requested list, and sets the caller's holder bit ([script name bindings](script-name-bindings.md#find-or-create-holders-and-the-reference-count)). | `0x002E25E0` |
+| 1 | **Find or create.** A bind verb names a bound id. `0x002EB540` or `0x002EAE20` finds its entry on the live or the requested list, or pops a free one onto the requested list, and sets a holder bit: the selector's in `0x002EB540`, always `0x1` in `0x002EAE20` ([script name bindings](script-name-bindings.md#find-or-create-holders-and-the-reference-count)). | `0x002E25E0` |
 | 2 | **Load.** The request pump `0x002E6700` sizes the model's file, takes a buffer and files the read; the entry moves to the live list ([script name bindings](script-name-bindings.md#loading-an-entry)). | `0x002EAD50` |
 | 3 | **Ready.** The completion `0x002E4D20` registers the model with the render system, and `0x002EA6E0` loads up to three sub-resources; when they are in, the ready bit is set, which every wait tests ([script name bindings](script-name-bindings.md#loading-an-entry)). |   |
 | 4 | **Held.** The bind `0x002E28E0` and the attach `0x002E3110` each add a reference ([script name bindings](script-name-bindings.md#the-bind-what-binding-a-model-to-an-actor-does), [script name bindings](script-name-bindings.md#the-attach-slots)). |   |

@@ -57,7 +57,7 @@ Every way to a record was followed: `[0x0208E690]` is loaded by 20 functions and
 | `+0x014` | `u8` | steal slots, mask `0x7`, one bit per slot: the slot is authored (the enemy definition's steal id at `+0x32`, `+0x34` or `+0x36` is not `0xFFFF`; [Bestiary](bestiary.md)), set at a fresh spawn; a consumer clears the bit once the slot is taken | `0x0023A570`; cleared per slot by `0x003112F0` (`0x0031146F`) and `0x00385BA0` (`0x00385C17` `0xFB`, `0x00385C41` `0xFD`, `0x00385C6B` `0xFE`) | `0x003112F0`, `0x00385BA0`, `0x00390390`; `0x0023A570` before it sets the bits |
 | `+0x015` | `u8` | range-retire inhibit tag, written with bit `0x10` | `0x002391C0` | `0x00301AD0` (`0x00301D75`, after testing bit `0x10` at `0x00301D70`) |
 | `+0x016` | `u8` | the script's selection, `0xFF` when nothing is selected; bits `0x1` and `0x4` of the flags are cleared when it changes | `0x00239840`; `0xFF` from `0x0023A2E0`, `0x00236860` (as a word with `+0x17`), `0x00237080` | `0x00236140` (returns -2 on a bad lane); `0x00239840` before it writes |
-| `+0x017` | `u8` | persistence key; `0x00235360` copies the first history entry with the same key, bit `0x2` set and bit `0x1` or `0x4` set over the live entry | `0x00239840` and `0x0023A2E0` from `+0x18` on a fresh entry; 0 from `0x00236860`; `0x002395A0` | `0x00235360` (`0x0023541F`) |
+| `+0x017` | `u8` | persistence key; `0x00235360` copies the first history entry with the same key, bit `0x2` set and bit `0x1` or `0x4` set over the live entry | `0x00239840` and `0x0023A2E0` from `+0x18` on a fresh entry; 0 from `0x00236860` and `0x00237080`; `0x002395A0` | `0x00235360` (`0x0023541F`) |
 | `+0x018` | `u8` | the authored key the resets restore `+0x17` from: `row.b_06` when the table's byte `+1` is set, else 0 | `0x002395A0` | `0x0023A2E0`, `0x00239840` |
 | `+0x019` | `u8` | enmity decay timer | `0x00321530` (`0x00321569` forms the address, `0x0032156D` keeps it only for a non-null back-pointer, `0x003215AC` stores the count); zeroed by `0x00321810` | `0x00321530`, `0x003215C0`, `0x00321630`, `0x00321770`, `0x00321810`, `0x00321850`, `0x003219D0`, `0x00321B00` and `0x00321D30` form the address of the enmity bytes from it ([enmity](../Enemy-AI-And-Gambits/enmity.md)) |
 | `+0x01A` | `u8[40]` | enmity toward combatant id 0-39 | `0x00321D30` (`0x00321D61` forms the `+0x19` base; the per-id byte is reached by index), the enmity writers; `0x00321DC0(base, v)` sets the byte of every id that `0x00322C50(2, id, 1)` (`0x00321DF0`-`0x00321E16`) admits to `v` clamped to 0-255, run by `0x00321810(unit, on)` with 0 or 1 from `0x002392D0` (verb `btlAtelSetEntryFlag`, `0x00510300`: flag bit `0x8000` clear gives 1, set gives 0; only while spawn byte `+0` bits `0x1` and `0x4` are clear) | the same |
@@ -93,7 +93,7 @@ selection value: it reads the byte `+0x16` as signed, so `0xFF`, nothing selecte
 |---|---|---|---|---|
 | `0x1` | retired by range, awaiting re-entry | `0x002350C0` (`0x002352A6`) | `0x0023A410` (`0x0023A46F`); `0x00239840` (`0x002398C2`, with bit `0x4`, on a selection change); `0x00236860` and `0x00237080` with the mask `0xFFFFFF7A`; `0x0023A2E0` with the same mask on a fresh entry | `0x00235720` (skips the cooldown); `0x00236670`; `0x00235360` (`test r8b, 5`) |
 | `0x2` | activation committed | `0x00233AD0` (`0x00233BA8`, kind-1 units) | nothing until the bank is wiped | `0x002395A0` (`0x002395E3`, skips the entry); `0x00235720` (`0x002358BD`, when bit `0x1` is clear); `0x00236670`; `0x00235360` (`0x00235413`) |
-| `0x4` | the unit's slot was released | `0x00234200` (`0x0023429B`) | `0x0023A410` (`0x0023A465`); the three resets' mask | fresh tests `(flags & 5) == 0` in `0x0023A2E0`, `0x00239840`, `0x0023A200`, `0x002396B0`, `0x0023A410`; `0x002391C0` refuses when set; `0x00236670`; `0x002354F0` picks the first lane with it; `(flags & 5)` also in `0x002392D0`, `0x002394C0`, `0x002398F0` and `0x0023A570` (`0x0023A791`) |
+| `0x4` | the unit's slot was released | `0x00234200` (`0x0023429B`) | `0x0023A410` (`0x0023A465`); the three resets' mask | fresh tests `(flags & 5) == 0` in `0x0023A2E0`, `0x00239840`, `0x0023A200`, `0x002396B0`, `0x0023A410`; `0x002391C0` refuses when set; `0x00236670`; `0x00235360` (`0x00235419`, with bit `0x1`); `0x002354F0` picks the first lane with it; `(flags & 5)` also in `0x002392D0`, `0x002394C0`, `0x002398F0` and `0x0023A570` (`0x0023A791`) |
 | `0x8` | lifecycle point mode, positive | `0x0023A200` (float `> 0`) | `0x0023A200`, `0x00312EE0` (`0x00312F30`) | `0x003125E0` (`0x003126C8`); `0x0031FDA0` (`0x0031FDED`); `0x00308040` and others as `0x48` with bit `0x40`; the bit `0x8` that `0x00233AD0` tests (`0x00233B3A`) and sets (`0x00233B4B`) is the unit's own flag, at `[unit + 0]`, not this record's |
 | `0x10` | range retire inhibited | `0x002391C0` (with the tag at `+0x15`) | `0x002391C0` (tag 0); `0x00307300` (`0x00307A7F`) | `0x002350C0` (`0x00235159`); `0x00301AD0` (`0x00301D70`); `0x003125E0` (`0x003126C0`); as `0x30` with bit `0x20` by `0x002FFCF0`, `0x003014C0`, `0x003247F0`, `0x0030DA30`, `0x00384F40` |
 | `0x20` | category-4 mode | `0x002396B0`, on a fresh entry only, when the unit's mode byte `+0x58` becomes 4 (`0x002396D6`, `0x002396EC`) | `0x002396B0` (fresh entry, before the set); `0x00237D80` for a kind-1 unit whose byte `+0` has bit `0x10` | `0x00308040` (`0x00308075`); `0x00237430` (`0x00237453`); `0x00238BF0`; `0x002FFF50`; the `0x30` tests |
@@ -159,10 +159,10 @@ steering](../Movement-And-Pathfinding/facing-and-steering.md#three-angles-and-tw
 
 ### The copies
 
-`0x00235360` copies `0x250` bytes, four `0x80` blocks and a `0x50` tail¹, from
-the matching history entry over the live one. The three bank loops in `0x00233780`, `0x00233440` and
-`0x00233550` move `0x9400` bytes per bank in 128-byte `movups` pairs. No loop names a field: the stats
-page at `+0x80`, the enmity bytes and the positions travel with everything else.
+`0x00235360` copies `0x250` bytes, four `0x80` blocks and a `0x50` tail¹, from the matching
+history entry over the live one. The seven bank loops, four in `0x00233780`, two in `0x00233440` and one in `0x00233550`,
+move `0x9400` bytes per bank in 128-byte `movups` pairs. No loop names a field: the stats page at `+0x80`, the enmity
+bytes and the positions travel with everything else.
 
 <details>
 <summary>Where in the code</summary>

@@ -394,9 +394,9 @@ The spawn record at unit `+0x6A0`:
 <details>
 <summary>Show the state it keeps</summary>
 
-The won-items list is three 4-byte entries from `0x02EBB540`: the item id (`u16`) at `+0`, the count (`u8`) at `+2`; no
-instruction uses byte `+3`. `0x0046A870` empties it first¹; `0x0046AC90(item)` adds 1 to the
-count of an entry that holds the item, or puts the item with count 1 in the first entry whose count is 0²; gil (`0xE000` ids) always takes a new entry³.
+The won-items list is three 4-byte entries from `0x02EBB540`: the item id (`u16`) at `+0`, the count (`u8`) at `+2`;
+byte `+3` is only written, with 0, when the list is emptied, and never read. `0x0046A870` empties it first¹; `0x0046AC90(item)` adds 1 to the count of an entry that holds the item, or puts the item with count 1 in
+the first entry whose count is 0²; gil (`0xE000` ids) always takes a new entry³.
 
 <details>
 <summary>Where in the code</summary>

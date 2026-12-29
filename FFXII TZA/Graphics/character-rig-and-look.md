@@ -1224,10 +1224,11 @@ other value¹.
   `+5` is clear; otherwise it clears it and the low nibble of `+0x1D`, sets `+0x1E` to `0x11`, zeroes the progress, sets
   the rate to `[0x01DFE0BC] / +0x18` (`[0x01DFE0BC]` when that is 0) and copies the current angles to `+0x78`, `+0x7C`.
 - `0x003E2810(rig, frames, x, y)` writes the eye object (slot 10): timer `+0x2C` = frames, velocity `+0x1C`, `+0x20` =
-  (target − current) / frames, current at `+0x14`, `+0x18`. Frames under 1 become `[0x01DFE0B8]`; the timer is stored
-  negated when `0x01F82E38` is set. `0x003E28F0` takes the pair as a displacement.
-- In `0x003E2810` the negation is tested through `0x001EDE70`, which returns `0x01F82E38`⁹; the velocity uses
-  the frames before it¹⁰. It does nothing for a null rig or a rig without the eye object¹¹.
+  (target − current) × (1 / frames), the reciprocal taken first⁹, current at
+  `+0x14`, `+0x18`. Frames under 1 become `[0x01DFE0B8]`; the timer is stored negated when `0x01F82E38` is set. `0x003E28F0`
+  takes the pair as a displacement.
+- In `0x003E2810` the negation is tested through `0x001EDE70`, which returns `0x01F82E38`¹⁰; the velocity uses
+  the frames before it¹¹. It does nothing for a null rig or a rig without the eye object¹².
 
 <details>
 <summary>Where in the code</summary>
@@ -1242,9 +1243,10 @@ other value¹.
 | ⁶ | `0x003E337D` |
 | ⁷ | `0x003E3381` |
 | ⁸ | `0x003E300D`, `0x003E323D`, `0x003E2F5B`, `0x003E336B` |
-| ⁹ | `0x003E2875` |
-| ¹⁰ | `0x003E2868` |
-| ¹¹ | `0x003E2813`, `0x003E2848` |
+| ⁹ | `0x003E2868`, `0x003E289A`, `0x003E28BB` |
+| ¹⁰ | `0x003E2875` |
+| ¹¹ | `0x003E2868` |
+| ¹² | `0x003E2813`, `0x003E2848` |
 
 </details>
 

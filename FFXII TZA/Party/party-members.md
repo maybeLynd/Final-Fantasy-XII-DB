@@ -323,8 +323,8 @@ Every membership verb raises bit `0x13` of the busy mask `0x022CB720` with `0x00
 | `0x353` `addpartymember(sel)` | `0x0034C030`, `0x0034C370` | raises the busy bit and adds a main character with `0x003172E0` (`0x0034C3AC`-`0x0034C3BA`) |
 | `0x354` `removepartymember(sel)` | `0x0034C030`, `0x0034CDF0` | removes a main character with `0x00328B20` (`0x0034CE2C`-`0x0034CE31`) |
 | `0x355` `setbattlemember(a, b, c)` | `0x0034D4E0`, `0x003506A0` | chooses who fights, below |
-| `0x358` `removebattlemember(sel)` | `0x00350160`, `0x003506A0` | for a main character, when more than one fights, moves it to a reserve seat with `0x003286E0` (`0x0035019D`-`0x003501AA`) |
-| `0x359` `setbattlememberone(sel)` | `0x00350CD0`, `0x003506A0` | for a main character, keeps it, or else the first fighter, and moves the other main characters out of seats 0-2 with `0x003287A0`; guests and seat 3 stay (`0x00350D29`-`0x00350D52`) |
+| `0x358` `removebattlemember(sel)` | `0x00350160`, `0x003506A0` | for a main character, when more than one fights, moves it to the first free reserve seat with `0x003286E0` (`0x0035019D`-`0x003501AA`), which changes nothing when no reserve seat is free (`0x00328730`) |
+| `0x359` `setbattlememberone(sel)` | `0x00350CD0`, `0x003506A0` | for a main character, keeps it, or else the first fighter, and moves the other main characters out of seats 0-2 with `0x003287A0`, each into the first free reserve seat while there is one (`0x003288A4`); guests and seat 3 stay (`0x00350D29`-`0x00350D52`) |
 | `0x35A` `setbattlememberlock(sel, v)` | `0x00351A40`, `0x003506A0` | for a main character, sets or clears record flag bit `0x1` with `0x00328FB0` (`0x00328FD5`, `0x00328FDE`) |
 | `0x35B` `addguestbattlemember(sel)` | `0x00352190`, `0x003506A0` | adds a guest with `0x003170E0` (`0x003521CD`-`0x003521DE`) |
 | `0x35C` `removeguestbattlemember(sel)` | `0x00352AF0`, `0x003506A0` | removes a guest with `0x003288F0` (`0x00352B0A`-`0x00352B1E`) |
@@ -655,10 +655,11 @@ No other instruction reaches seats 1-8. The two close-up loops also take the add
 
 </details>
 
-The staging map's address is also taken by `0x0031A300` and `0x00324380`, which write one byte per unit 0-3 from
+The loops of `0x0031A300` and `0x00324380` stop short of the staging map: they write one byte per unit 0-3 from
 `0x022C257C`, below the map. The one indexed table read that could reach it, `0x00308E80(i)` on the unit pointers at
 `0x022C24E0 + i x 8`, has one caller, the debug menu's "Chara Name" readout¹, whose index field `+0x10A8`
-holds only the 0 its constructor `0x001CCB20` stores², so it reads the first pointer and never the map.
+holds only the 0 its constructor `0x001CCB20` stores², so it reads the first pointer and never
+the map.
 
 <details>
 <summary>Where in the code</summary>

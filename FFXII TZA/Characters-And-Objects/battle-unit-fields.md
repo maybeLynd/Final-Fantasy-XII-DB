@@ -2,7 +2,7 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| Battle unit fields: the unit record offset by offset, its regions, and every reach the access table proves | reference | Characters and objects | Battle units | The battle unit record laid out by region: the flag word and the bind fields at its head, the position and navigation state, the waypoint table and its predecessor map, the stats and spawn pointers, the action block with the committed and cancelled copies, the target buffer, the perception cache, the reserved item and gil, the definition rows and the slot index; which final page names each field; and the companion table of every access to a unit that the typed scan reached. | 0x00234480, 0x00236A60, 0x00316CD0, 0x00316CF0, 0x003839F0, 0x003839C0, 0x00383670, 0x00234200, 0x00265020, 0x00329220 |
+| Battle unit fields: the unit record offset by offset, its regions, and every reach the access table proves | reference | Characters and objects | Battle units | The battle unit record laid out by region: the flag word and the bind fields at its head, the position and navigation state, the waypoint table and its next-waypoint map, the stats and spawn pointers, the action block with the committed and cancelled copies, the target buffer, the perception cache, the reserved item and gil, the definition rows and the slot index; which final page names each field; and the companion table of every access to a unit that the typed scan reached. | 0x00234480, 0x00236A60, 0x00316CD0, 0x00316CF0, 0x003839F0, 0x003839C0, 0x00383670, 0x00234200, 0x00265020, 0x00329220 |
 
 ## What it lists
 
@@ -11,13 +11,27 @@ A battle unit is the `0xF50`-byte combat record every fighting actor holds in th
 that a final page has established; the companion table [`battle-unit-fields.tsv`](battle-unit-fields.tsv) lists the
 accesses to a unit:
 through the pool `0x0208E688`, the accessors `0x00236820`, `0x00263E30`, `0x0031B7E0`, `0x0031B760`, `0x0031B860`, `0x0031B770`,
-`0x002367A0`, `0x00321170`, `0x0031B810` and `0x0031B8C0`, the actor's `+0x30` pointer, and the pointers passed on from
+`0x002367A0`, `0x00321170`, `0x0031B810`, `0x0031B8C0` and `0x003272A0`, the actor's `+0x30` pointer, and the pointers passed on
+from
 them, with the clears as `set` rows.
 
-Every way to a unit was followed: the pool is loaded by `0x00234200`, `0x00234480`, `0x002367A0`, `0x00236820`, `0x002368D0` and
-`0x00238B70`; the ten accessors' callers were followed, as were the 194 functions that take an actor in an argument
+These ways to a unit were followed: the pool is loaded by `0x00234200`, `0x00234480`, `0x002367A0`, `0x00236820`, `0x002368D0`
+and `0x00238B70`; the eleven accessors' callers were followed, as were the 194 functions that take an actor in an
+argument
 register ([actor record fields](actor-record-fields.md)); of the actor's sixteen `+0x30` reads outside the accessors,
 ten test the pointer for null and the other six are in the table.
+
+A unit pointer that a function takes from a list of units¹ or from a field of another record² was not followed there, so that function's own accesses through it are not in the table.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00234674`, `0x0030D6B0` |
+| ² | `0x003381F0`, `0x00339C08` |
+
+</details>
 
 ### The regions
 
@@ -54,33 +68,33 @@ ten test the pointer for null and the other six are in the table.
 | `+0xE80` | 16 | the innate augment source | [augments](../Damage-And-Battle-Formulas/augments.md) |
 | `+0xEA9` | 1 | the slot index, written at bind | [battle units](battle-units.md) |
 | `+0x018` | 8 | fields the table shows 1 function writing and 1 reading at `+0x18` | this page |
-| `+0x024-0x02C` | 16 | fields the table shows 10 functions writing and 6 reading at `+0x24`, `+0x28`, `+0x2C`; zeroed by the reuse reset | this page |
-| `+0x038` | 8 | fields the table shows 1 function writing and 2 reading at `+0x38` | this page |
-| `+0x040` | 8 | fields the table shows 1 function writing and 17 reading at `+0x40` | this page |
-| `+0x04C-0x074` | 44 | fields the table shows 17 functions writing and 19 reading at 15 offsets; set to 0 by the reuse reset; set to 0xFF by the reuse reset; set to 0xFFFF by the reuse reset; zeroed by the reuse reset; set to all ones by the reuse reset | this page |
-| `+0x690` | 4 | fields the table shows 10 functions writing and 5 reading at `+0x690` | this page |
-| `+0x6B5-0x6B6` | 2 | fields the table shows 5 functions writing and 10 reading at `+0x6B5`, `+0x6B6`; zeroed by the reuse reset | this page |
+| `+0x024-0x02C` | 16 | fields the table shows 10 functions writing and 7 reading at `+0x24`, `+0x28`, `+0x2C`; zeroed by the reuse reset | this page |
+| `+0x038` | 8 | fields the table shows 1 function writing and 3 reading at `+0x38` | this page |
+| `+0x040` | 8 | fields the table shows 1 function writing and 18 reading at `+0x40` | this page |
+| `+0x04C-0x074` | 44 | fields the table shows 18 functions writing and 21 reading at 15 offsets; set to 0 by the reuse reset; set to 0xFF by the reuse reset; set to 0xFFFF by the reuse reset; zeroed by the reuse reset; set to all ones by the reuse reset | this page |
+| `+0x690` | 4 | fields the table shows 10 functions writing and 6 reading at `+0x690` | this page |
+| `+0x6B5-0x6B6` | 2 | fields the table shows 6 functions writing and 10 reading at `+0x6B5`, `+0x6B6`; zeroed by the reuse reset | this page |
 | `+0x6C0` | 16 | fields the table shows 2 functions writing and 2 reading at `+0x6C0` | this page |
-| `+0x6D0-0x6E0` | 32 | fields the table shows 9 functions writing and 4 reading at `+0x6D0`, `+0x6D4`, `+0x6D8`, `+0x6DC`, `+0x6E0`; zeroed by the reuse reset | this page |
-| `+0x6E8` | 8 | fields the table shows 4 functions writing and 1 reading at `+0x6E8`; zeroed by the reuse reset | this page |
+| `+0x6D0-0x6E0` | 32 | fields the table shows 10 functions writing and 4 reading at `+0x6D0`, `+0x6D4`, `+0x6D8`, `+0x6DC`, `+0x6E0`; zeroed by the reuse reset | this page |
+| `+0x6E8` | 8 | fields the table shows 7 functions writing and 1 reading at `+0x6E8`; zeroed by the reuse reset | this page |
 | `+0x6F0` | 16 | fields the table shows 3 functions writing and 2 reading at `+0x6F0`; zeroed by the reuse reset | this page |
 | `+0x6F8` | 8 | fields the table shows 8 functions writing and 1 reading at `+0x6F8`; zeroed by the reuse reset | this page |
-| `+0x710-0x714` | 6 | fields the table shows 5 functions writing and 58 reading at `+0x710`, `+0x714`; zeroed by the reuse reset; set to 0xFFFF by the reuse reset | this page |
+| `+0x710-0x714` | 6 | fields the table shows 5 functions writing and 70 reading at `+0x710`, `+0x714`; zeroed by the reuse reset; set to 0xFFFF by the reuse reset | this page |
 | `+0x728` | 8 | fields the table shows 2 functions writing and 1 reading at `+0x728` | this page |
-| `+0x748-0x764` | 36 | fields the table shows 14 functions writing and 5 reading at 8 offsets; zeroed by the reuse reset; set to all ones by the reuse reset | this page |
+| `+0x748-0x764` | 36 | fields the table shows 16 functions writing and 8 reading at 8 offsets; zeroed by the reuse reset; set to all ones by the reuse reset | this page |
 | `+0x774` | 4 | fields the table shows 3 functions writing and 2 reading at `+0x774` | this page |
 | `+0x988-0xB87` | 512 | the bounce slots: 32 slots of `0x10` bytes, slot i beside the target buffer entry at `+0x780` + `0x10` x i (the buffer holds at most 32 entries, `0x00316CD4`); the table's rows at `+0x988` index a slot (`[unit + i x 16 + 0x988]`: 1 function writing, 2 reading), and its rows at `+0xB30` to `+0xB80` are the tail moves of the action-state copy (`0x0030EDA0`, `0x0030EFF0`) that cross the last slots | [target selection](../Battle-Actions/target-selection.md) |
 | `+0xB80` | 16 | fields the table shows 1 function writing and 1 reading at `+0xB80` | this page |
 | `+0xB88` | 8 | fields the table shows 1 function writing and 1 reading at `+0xB88` | this page |
-| `+0xB90` | 16 | fields the table shows 2 functions writing and 1 reading at `+0xB90`; zeroed by the reuse reset | this page |
+| `+0xB90` | 16 | fields the table shows 3 functions writing and 2 reading at `+0xB90`; zeroed by the reuse reset | this page |
 | `+0xBA4` | 2 | fields the table shows 1 function writing and 1 reading at `+0xBA4` | this page |
 | `+0xBB8` | 4 | fields the table shows 1 function writing and 1 reading at `+0xBB8` | this page |
 | `+0xBC0-0xBC1` | 3 | fields the table shows 3 functions writing and 7 reading at `+0xBC0`, `+0xBC1` | this page |
-| `+0xDCC-0xDD4` | 12 | fields the table shows 8 functions writing and 4 reading at `+0xDCC`, `+0xDD0`, `+0xDD4`; zeroed by the reuse reset; zeroed by 0x003176C0 from the reuse reset | this page |
+| `+0xDCC-0xDD4` | 12 | fields the table shows 11 functions writing and 4 reading at `+0xDCC`, `+0xDD0`, `+0xDD4`; zeroed by the reuse reset; zeroed by 0x003176C0 from the reuse reset | this page |
 | `+0xE70` | 8 | fields the table shows 1 function writing and 4 reading at `+0xE70` | this page |
 | `+0xE78` | 8 | fields the table shows 1 function writing and 4 reading at `+0xE78` | this page |
 | `+0xE90` | 4 | fields the table shows 2 functions writing and 2 reading at `+0xE90`; zeroed by the reuse reset | this page |
-| `+0xE98-0xEB0` | 28 | fields the table shows 13 functions writing and 26 reading at 9 offsets; zeroed by the reuse reset | this page |
+| `+0xE98-0xEB0` | 28 | fields the table shows 14 functions writing and 28 reading at 9 offsets; zeroed by the reuse reset | this page |
 | `+0xED0` | 1 | fields the table shows 0 functions writing and 1 reading at `+0xED0` | this page |
 
 ## Columns
@@ -95,7 +109,7 @@ ten test the pointer for null and the other six are in the table.
 | `disp` | the unit offset reached |
 | `kind` | `r` read, `w` write, `rw` read-modify-write, `addr` the address is formed and passed on, `set` a clear over the span the instruction cell gives |
 | `instruction` | the instruction text |
-| `route` | how the function reached the unit: `0x0208E688` when it indexes the pool itself (`0x0208E688 (the slot acquire)` for the free-slot walk), an accessor's address when it took that accessor's return, `actor +0x30, the actor as argN from F at S` when it loaded the unit from an actor it was handed, `argN from F at S` when the unit came in as argument N (0 = `rcx`, 1 = `rdx`, 2 = `r8`, 3 = `r9`) from the caller F at the call site S, `argN+0xK` when it came in offset by K, `arg2 (the target unit, in rbx from the label 0x00307457)` in `0x00307300`, which copies its third argument, the target unit, to `rbx` at `0x0030733A`, uses `rbx` for another record in a loop, and holds the unit in `rbx` again from `0x00307457`, `actor +0x30` alone for four rows that are the load of the unit's address from an actor's `+0x30` (`disp` 0), whose note says what the function does with the unit, and `sweep` for the two `+0x768`/`+0x76C` pairs, each a read at its own instruction in a function that none of the other routes reaches |
+| `route` | how the function reached the unit: `0x0208E688` when it indexes the pool itself (`0x0208E688 (the slot acquire)` for the free-slot walk), an accessor's address when it took that accessor's return, `actor +0x30, the actor as argN from F at S` when it loaded the unit from an actor it was handed, `argN from F at S` when the unit came in as argument N (0 = `rcx`, 1 = `rdx`, 2 = `r8`, 3 = `r9`) from the caller F at the call site S (`arg0, no direct caller` for `0x002FED60`, which nothing calls directly), `argN+0xK` when it came in offset by K, `arg2 (the target unit, in rbx from the label 0x00307457)` in `0x00307300`, which copies its third argument, the target unit, to `rbx` at `0x0030733A`, uses `rbx` for another record in a loop, and holds the unit in `rbx` again from `0x00307457`, `actor +0x30` alone for four rows that are the load of the unit's address from an actor's `+0x30` (`disp` 0), whose note says what the function does with the unit, and `sweep` for the two `+0x768`/`+0x76C` pairs, each a read at its own instruction in a function that none of the other routes reaches |
 | `note` | `idx` when an index register takes part |
 
 ## Data
@@ -126,9 +140,9 @@ Struct BattleUnitPathState base=unit+`0x200` size=`0x490`:
 | `+0x10` | `u8[128]` | predecessor | the next waypoint after each index; `0xFF` after `0x003839F0` |
 | `+0x90` | `f32[128][2]` | waypoints | 128 (x, z) pairs, one per index (`0x003836F8` reads index * 8 + `0x90`); `0x00383670` copies entry i to its output at +0 and +8 |
 
-`0x00383670(position, _, out, state, arg)` follows the predecessor chain from `current` while
-`0x00383A30` reports each step reached, calls `0x00383C90` for the chosen index, copies that waypoint's
-two floats into `out` (with the position's y at `out + 4`) and stores the index back.
+`0x00383670(position, _, out, state, arg)` follows the next-waypoint chain at `+0x10` from `current` while `0x00383A30`
+reports each step reached, calls `0x00383C90` for the chosen index, copies that waypoint's two floats into `out` (with
+the position's y at `out + 4`) and stores the index back.
 
 ### The target buffer
 

@@ -355,11 +355,22 @@ then is masked to 24 bits (four generations) and copied to `0x022D9478`. With no
 set `out = point`; otherwise `lx` and `lz` are clamped to `[-1, 1]`, `X = lx a`, `Z = lz b`, and
 `out = (centre.x + X cos(-a) - Z sin(-a), point.y, centre.z + X sin(-a) + Z cos(-a))`.
 
-The segment chain, `0x00362230`, calls `0x00363FD0(point, start, dir)` for each segment: `t = -((start -
-point) . dir) / |dir|^2` clamped to `[0, 1]`, 0 when `|dir|^2` is not positive, with the squared
-distance `|start - point + t dir|^2` left at `0x022D92D4` (and `0x022D92E4`). It returns `t` in `xmm0`¹ and also leaves it at `0x022D92D0`². The segment with the
-smallest squared distance wins (the first always, a later one only when strictly nearer) and `out =
-start + t dir`; with no segments `out = point`. It returns the record's `+0x30`.
+The segment chain, `0x00362230`, calls `0x00363FD0(point, start, dir)` for each segment:
+`t = -((start - point) . dir) * (1 / |dir|^2)` limited to `[0, 1]`, with the reciprocal taken first¹, and 0 when `|dir|^2` is not positive, with the squared distance `|start - point + t dir|^2`
+left at `0x022D92D4` (and `0x022D92E4`).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003640C6`-`0x003640D6` |
+
+</details>
+
+It returns `t` in `xmm0`¹ and also leaves it at `0x022D92D0`². The segment with the smallest
+squared distance wins (the first always, a later one only when strictly nearer) and `out = start + t dir`; with no
+segments `out = point`. It returns the record's `+0x30`.
 
 <details>
 <summary>Where in the code</summary>

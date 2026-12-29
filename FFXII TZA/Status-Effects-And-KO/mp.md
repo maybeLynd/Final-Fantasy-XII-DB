@@ -156,14 +156,15 @@ bit test reads address `0x2C` and faults².
 
 ### The damage ladder
 
-`0x002FB6C0(unit, damage)` reads rows 1 to 19 of the MP table `[0x02EBF0B8]`¹:
+`0x002FB6C0(unit, damage)` compares the damage with the thresholds of rows 1 to 19 of the MP table `[0x02EBF0B8]` and
+takes the factor from one of rows 0 to 19¹:
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002FB6E9`-`0x002FB85B` |
+| ¹ | `0x002FB6E9`-`0x002FB898` |
 
 </details>
 
@@ -352,7 +353,7 @@ every other action, in this order:
 
 | Augment | Cost | Sites |
 |---|---|---|
-| 32 | `10 * trunc(cost * 64 / 50)`, paid in gil | `0x002F97E4`-`0x002F9802` |
+| 32 | `10 * trunc(cost * 64 / 50)`, paid in gil; for an enemy record, which is not on the gil channel, it is the MP cost (`0x002F9831`, `0x0030918A`-`0x003091A3`) | `0x002F97E4`-`0x002F9802` |
 | 91, 92, 93 (Channeling) | `trunc(cost - cost / 100 * sum)`, the sum of word `+4` of augment rows 91-93 present | `0x002F9688`-`0x002F97C1` |
 | 51 | 0 | `0x002F97A3`, `0x002F97C7` |
 | 36 | `cost / 2`, truncated toward 0 | `0x002F97CD`-`0x002F97DC` |

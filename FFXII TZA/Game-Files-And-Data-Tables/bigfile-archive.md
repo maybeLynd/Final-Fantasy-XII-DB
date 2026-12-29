@@ -69,10 +69,9 @@ left unwritten. It returns the object³.
 
 </details>
 
-`0x001F4120` destroys it: it deletes the critical section `+0x80`¹, and `0x001F41A0` frees the path
-`+0x78`, the index `+0x00` and the `+0x70` array, each only when set, and zeroes it; then it destroys each of
-the handles at `+0xA8` (`0x00215040`: window freed, file closed), frees their array and zeroes `+0xA8`. It then
-erases the tree's nodes one by one², frees the node pool's blocks³ and calls `0x0067F580` on the tree twice⁴.
+`0x001F4120` destroys it: it deletes the critical section `+0x80`¹, and `0x001F41A0` frees the path `+0x78`,
+the index `+0x00` and the `+0x70` array, each only when set, and zeroes it; then it destroys each of the handles at
+`+0xA8` (`0x00215040`: window freed, file closed), frees their array and zeroes `+0xA8`, all only when that array is set². It then erases the tree's nodes one by one³, frees the node pool's blocks⁴ and calls `0x0067F580` on the tree twice⁵.
 
 <details>
 <summary>Where in the code</summary>
@@ -80,9 +79,10 @@ erases the tree's nodes one by one², frees the node pool's blocks³ and calls `
 | | Code |
 |---|---|
 | ¹ | `0x001F413B` |
-| ² | `0x0067FE20`, `0x001F4161` |
-| ³ | `0x006803D0`, `0x00680030` |
-| ⁴ | `0x001F4180`, `0x001F4189` |
+| ² | `0x001F41F9` |
+| ³ | `0x0067FE20`, `0x001F4161` |
+| ⁴ | `0x006803D0`, `0x00680030` |
+| ⁵ | `0x001F4180`, `0x001F4189` |
 
 </details>
 
@@ -169,12 +169,9 @@ before returning³.
 
 </details>
 
-`0x001F47D0` walks the tree with the same signed order
-and hands the record to `0x001F4250` (a tail jump, `0x001F4834`); a miss returns 0¹. `0x001F4250`
-takes the first free handle of the fifteen under the archive's lock (`+0x80`) and binds it there². When all fifteen are busy it builds a fresh handle for that open
-(`0x008098D4(0x30)`, `0x00214FC0`, `0x00215290`), which never joins the pool. The lookup never compares
-names. When that allocation returns null, `0x001F4250` returns 0³, and `0x0019AEE0`
-goes on to the next slot as after a miss.
+`0x001F47D0` walks the tree with the same signed order and hands the record to `0x001F4250` (a tail jump, `0x001F4834`); a
+miss returns 0¹. `0x001F4250` takes the first free handle of the fifteen under the archive's lock (`+0x80`)
+and binds it there².
 
 <details>
 <summary>Where in the code</summary>
@@ -183,7 +180,21 @@ goes on to the next slot as after a miss.
 |---|---|
 | ¹ | `0x001F4839` |
 | ² | `0x002150B0`, `0x001F42B7` |
-| ³ | `0x001F42F9`, `0x001F4318` |
+
+</details>
+
+When all fifteen are busy it builds a fresh handle for that open (`0x008098D4(0x30)`, `0x00214FC0`, `0x00215290`) and binds
+it after leaving the lock¹; that handle never joins the pool. The lookup never compares names.
+When that allocation returns null, `0x001F4250` returns 0², and `0x0019AEE0`
+goes on to the next slot as after a miss.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002150B0`, `0x001F4313` |
+| ² | `0x001F42F9`, `0x001F4318` |
 
 </details>
 

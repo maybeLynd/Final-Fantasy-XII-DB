@@ -264,7 +264,7 @@ order:
 | 3 | Shadow (`+0x1C`) as the pair `0x00900F00[Shadow % 3]`, the shadow map size for Low, Medium and High: 512, 1024 and 2048 on each axis, to `0x001EF520(0x001F0850(), high, low)`. | `0x001DE5A0` |
 | 4 | MSAA (`+0x20`) as a non-zero flag to byte `+0xDBA` of `0x00189120()`, and as the sample count `0x00900EE8[MSAA % 5]` = 1, 2, 4, 8 or 9 to `0x00189520`. | `0x001DE570` |
 | 5 | PostAA (`+0x24`) == 1 to byte `+0x4A3` of `0x00193D50()`. |   |
-| 6 | SoftParticle (`+0x38`) == 1 to the virtual slot `+0x60` of the object at the caller's `+0xA80`. |   |
+| 6 | SoftParticle (`+0x38`) == 1 to the virtual slot `+0x60` of the object at the caller's `+0xA80`, when that pointer is not null. | `0x001D51F7` |
 
 | Setting | Low | Medium | High |
 |---|---|---|---|
@@ -450,12 +450,23 @@ non-zero, and the inverted bit `0x1000` only when it is 0¹. `0x002DDCA0` (id 17
 
 </details>
 
-The in-game options are an `0x28`-byte record inside the save image: `0x002DDE60` sets `0x0215E6E0`
-to `0x002536A0() + 8`, writes the template `{0x00000035, 0x00620400}` and patches it (bit `0x20000` of
-dword 0 from `0x005C5230() == 2`; bit `0x1000` of dword 0 set for locale ids 1 and 6; bit `0x400` of dword 1
-set for locale ids 0, 7, 8, 10 and 11), clears the camera-axis bits and pushes them to `0x001E1020`
-and `0x001E0FF0`, sets the music version to 1 (`0x002DF530(1, 1)`), clears the speed-mode field, sets
-the three volumes to 100 (`0x001DBA60(1.0, channel)`), and runs the platform applier `0x002DDA30(1)`.
+The in-game options are an `0x28`-byte record inside the save image: `0x002DDE60` sets `0x0215E6E0` to `0x002536A0() + 8`,
+writes the template `{0x00000035, 0x00620400}` and patches it. Bit `0x20000` of dword 0 comes from `0x005C5230() == 2`.
+Bit `0x1000` of dword 0 is set for locale ids 1 and 6 and cleared for every other id. Bit `0x400` of dword 1, which
+the template has set, is kept for locale ids 0, 7, 8, 10 and 11 and cleared for every other id¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002DDEF4`-`0x002DDF6E` |
+
+</details>
+
+The function then clears the camera-axis bits and pushes them to `0x001E1020` and `0x001E0FF0`, sets the music version to
+1 (`0x002DF530(1, 1)`), clears the speed-mode field, sets the three volumes to 100 (`0x001DBA60(1.0, channel)`), and runs
+the platform applier `0x002DDA30(1)`.
 
 | Command | Option | Setter | Field | Getter |
 |---|---|---|---|---|

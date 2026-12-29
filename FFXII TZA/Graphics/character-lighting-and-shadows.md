@@ -768,7 +768,7 @@ record's word `+0x00` only while `+0x118` is 0, so a 0 answer stays in `+0x118`;
 | Handle | counter `0x02B40520` << 8 \| slot, checked at entry `+0x10` | counter `0x02B3F550` << 8 \| slot, checked at entry `+0x04` |
 | Freed by | `0x003B6000` | `0x003AFBE0` |
 | Mode | byte `+0x41`, `0x003B6900(handle, v)` = `(v >> 2 & old) \| (v & 3)` | low nibble of `+0x20`, `0x003AFD00` |
-| Stored value | - | 16 bytes at `0x02B3F560`, copied in by `0x003AFD40` (called from `0x00378120` and `0x00379610`; the map pack's tag-11 colour); no code reads it back |
+| Stored value | - | 16 bytes at `0x02B3F560`, copied in by `0x003AFD40` (called from `0x00378120` with the direction `+0x10` of the map pack's tag-11 chunk, or (0, 100.0, 0) when its `+0x1C` is 0, and from `0x00379610` with the vector of the verb `setsunpos`); no code reads it back |
 
 A first-pool entry keeps the owner's index at `+0x04`, its strength at `+0x14` (1.0) and two bones,
 `+0x3C` and `+0x3E`, from the model's special bones `0x104` and `0x106`¹. For those two numbers

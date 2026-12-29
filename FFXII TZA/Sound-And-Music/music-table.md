@@ -97,7 +97,7 @@ each one that is not 0¹, and there are `(maxField + 127) / 128` of them². A pa
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
 | `+0x00` | `char[4]` | magic | "MUS0"; no code tests it: the bytes occur nowhere in the executable |
-| `+0x04` | `u32` | maxField | 1311, the highest field id |
+| `+0x04` | `i32` | maxField | 1311, the highest field id |
 | `+0x08` | `u32[11]` | pageOffset | one page per 128 field ids; 0 for a page with no runs |
 
 | Offset | Type | Name | Meaning |
@@ -392,7 +392,8 @@ track with no shipped bank: 0, 10, 11, 12, 93 and 130.
 | 2 | A page has no end marker: a lookup that runs past a page's last run walks on into the next page's runs. For the four runs that cross a page boundary (above), that is how the earlier page's ids reach their run. Every other page's next first run starts above every id of the page, and the walk stops there. On the last page the last run is field 1,311, and the header refuses anything above it. |   |
 | 3 | A track number is the `NNN` of `music/magi_data/win/musicNNN.win.mab` ([Sound banks](sound-banks.md)). |   |
 | 4 | `0x00361010(t)`, the boss-music test, returns 0 for a negative `t` and reads entry `t` with no upper bound, so a `t` of 256 or more reads past the file's 256 entries. | `0x00361010`-`0x00361027` |
-| 5 | Four callers of `0x00361010` pass the track of the run lookup `0x003EAA70`, a byte or -1. The fifth is `isbossmusic` (`0x47B`, `0x00349E10`), which passes the script's value unchecked; all 591 of its calls in the `us` scripts pass `getnowmapmusicno_47a(1)`. | `0x0025DBCE`, `0x00262041`, `0x0026DE59`, `0x0026DF03` |
+| 5 | Four callers of `0x00361010` pass the track of the run lookup `0x003EAA70`, the first three the saved override byte `+0x1534` in its place while payload `+0x1063` bit `0x40` is set. | `0x0025DBCE`, `0x00262041`, `0x0026DE59`, `0x0026DF03` |
+| 5 | Each skips the call for a negative track, so the value is a byte. The fifth is `isbossmusic` (`0x47B`, `0x00349E10`), which passes the script's value unchecked; all 591 of its calls in the `us` scripts pass `getnowmapmusicno_47a(1)`. | `0x0025DBCA`, `0x0026203D`, `0x0026DE55`, `0x0026DEFF` |
 
 ## Modding notes
 
@@ -443,7 +444,7 @@ Each row is a function this page names (left) and the functions from this topic 
 | [`0x0032E400`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x003B2310`](../Graphics/effect-file-list.md) (on effect file list)<br>[`0x003B53C0`](../Game-Files-And-Data-Tables/small-bin-tables.md) (on small bin tables) |
 | [`0x0032E620`](../Graphics/effect-file-list.md) (on effect file list) | is called by | [`0x003B2310`](../Graphics/effect-file-list.md) (on effect file list)<br>[`0x003B53C0`](../Game-Files-And-Data-Tables/small-bin-tables.md) (on small bin tables) |
 | [`0x0036A190`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x003A7460`](../Graphics/effect-element-runtime.md) (on effect element runtime)<br>[`0x003A78A0`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle)<br>[`0x003A8020`](../Graphics/effect-element-runtime.md) (on effect element runtime)<br>[`0x003A9100`](../Graphics/effect-element-runtime.md) (on effect element runtime)<br>[`0x003A9C10`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle)<br>[`0x0044A620`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x0045FD50`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x0046F380`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle)<br>[`0x004FF440`](../Graphics/effect-element-runtime.md) (on effect element runtime)<br>[`0x00504350`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle)<br>[`0x00524800`](../Graphics/effect-element-runtime.md) (on effect element runtime)<br>[`0x00525D50`](../Graphics/effect-element-types.md) (on effect element types) |
-| [`0x0036A190`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is also called by | [`0x00529200`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x0052A130`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x0052ADF0`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle)<br>[`0x0052D3B0`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x0052E430`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) |
+| [`0x0036A190`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is also called by | [`0x00529200`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x0052A130`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x0052ADF0`](../Graphics/model-oscillators-and-pose-sequencer.md) (on model oscillators and pose sequencer)<br>[`0x0052D3B0`](../Graphics/effect-element-types.md) (on effect element types)<br>[`0x0052E430`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) |
 
 **Saving, loading and settings** (explained on [script name bindings](../Scripts-And-Script-Commands/script-name-bindings.md), [file requests and the read queue](../Game-Files-And-Data-Tables/file-requests-and-the-read-queue.md))
 

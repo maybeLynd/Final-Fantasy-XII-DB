@@ -195,7 +195,7 @@ bits of `0x0030F4B0`'s mask:
 
 | Mask bit | What is restored | Function |
 |---|---|---|
-| 1 | HP to its maximum (`+0x24`, doubled under status bit `0x10000000`; `max(HP, 1)` under status bit `0x10000`); an Esper record at or below 0 HP also gets `0x003243F0(unit)` | `0x0030F340` via `0x00300530(record, delta, 0, 0x217)` |
+| 1 | HP to its maximum (`+0x24`, doubled under status bit `0x10000000`; `max(HP, 1)` instead under status bit `0x10000`, with or without the other bit); an Esper record (byte `+0x05` 0, byte `+0x04` `0x1B` to `0x27`) at or below 0 HP also gets `0x003243F0(unit)` when `0x0031B860(record)` finds a unit | `0x0030F340` via `0x00300530(record, delta, 0, 0x217)` |
 | 2 | MP to its capacity (`+0x28`, 0 while layer bytes `+0x6C` or `+0x7C` carry bit `0x80`): when the current MP `+0x4C` differs, `0x00300CE0(record, capacity - MP, 0x217)` (`0x0030F5FD`), then, when the capacity is above `+0x06`, `0x00300BC0(record, capacity - [+0x06], 0x217)` (`0x0030F617`); then the secondary word `+0x06` to capacity times `+0x37`, or to the capacity alone when `+0x37` is 0 (`0x0030F637`), through `0x00300BC0` with the difference when `+0x06` differs (`0x0030F64D`-`0x0030F679`) | `0x0030F5A0` via `0x00300CE0` and `0x00300BC0` |
 | 4 | the statuses in set A, `[0x0208D320]` | `0x0030F690` → `0x0030E360(record, 0, status, 0, 0, 0x217, 0)` per bit, then `0x0030FED0(record, 0x217)` |
 | 8 | the statuses in set B, `[0x0208D324]` | the same |
@@ -418,10 +418,10 @@ Struct MenuRequest base=`0x0215F1A0` size=`0x10`:
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `u8` | pending | 1 while a full-screen menu is requested (`0x002E1A60` sets, `0x002E09A0` clears) |
-| `+0x01` | `u8` | latch | 1 from `0x002E1690` until the router clears it |
-| `+0x04` | `u32` | category | `0x002E0DA0`(id); `0x8006` for the crystal's save screen |
-| `+0x08` | `u32` | parameter | the popped parameter, remapped for id 6 |
+| `+0x00` | `u8` | pending | 1 while a full-screen menu is requested (`0x002E1A60`, `0x002E1B10` and `0x002E1AE0` set it, `0x002E09A0` and the reset `0x002E15D0` clear it) |
+| `+0x01` | `u8` | latch | 1 from `0x002E1690` until the router `0x002E09A0` or the reset `0x002E15D0` clears it |
+| `+0x04` | `u32` | category | `0x002E1A60` stores `0x002E0DA0`(id), `0x8006` for the crystal's save screen; `0x002E1B10` stores its first argument; `0x002E1AE0` stores `0xC` |
+| `+0x08` | `u32` | parameter | `0x002E1A60` stores the popped parameter, remapped for id 6; `0x002E1B10` stores its second argument; `0x002E1AE0` stores 0 |
 | `+0x0E` | `i8` | done | 0 from `0x002E0650`; 1 from `0x002E1BA0` when the menu closes |
 | `+0x0F` | `i8` | done2 | 1 from `0x002E1BA0` |
 

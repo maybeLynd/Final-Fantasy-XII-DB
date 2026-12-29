@@ -116,6 +116,13 @@ function	name	site	disp	kind	instruction	route	note
 0x00428E40	FUN_00428e40	0x00428E54	0x43	r	cmp byte ptr [rax + 0x48843], 0	seed	
 0x00428F30	FUN_00428f30	0x00428F41	0x0	r	mov ebx, dword ptr [rdi + 0x48800]	seed	
 0x00428F80	CharacterRenderSystem_UpdateTimedPresentationStates	0x00428F90	0x0	r	mov ecx, dword ptr [rax + 0x48800]	seed	
+0x00429140	FUN_00429140	0x0042924D	0xC	rw	dec dword ptr [rdx + 0x4880c]	seed	
+0x00429140	FUN_00429140	0x00429256	0x10	r	cmp dword ptr [rdx + 0x48810], eax	seed	
+0x00429140	FUN_00429140	0x00429262	0x10	w	mov dword ptr [rdx + 0x48810], eax	seed	
+0x00429140	FUN_00429140	0x0042926B	0x14	r	cmp dword ptr [rdx + 0x48814], eax	seed	
+0x00429140	FUN_00429140	0x00429277	0x14	w	mov dword ptr [rdx + 0x48814], eax	seed	
+0x00429140	FUN_00429140	0x0042927D	0xC	r	cmp dword ptr [rdx + 0x4880c], 0	seed	
+0x00429140	FUN_00429140	0x00429288	0x8	w	mov dword ptr [rdx + 0x48808], eax	seed	
 0x0042E850	CharacterRenderRecord_UpdateDistanceFadeAndCull	0x0042E954	0x2C	r	movzx edx, word ptr [rsi + 0x4882c]	seed	
 0x0042E850	CharacterRenderRecord_UpdateDistanceFadeAndCull	0x0042EA43	0x18	r	test byte ptr [rsi + 0x48818], 1	seed	
 0x0042E850	CharacterRenderRecord_UpdateDistanceFadeAndCull	0x0042EA6C	0x18	r	test byte ptr [rsi + 0x48818], 1	seed	

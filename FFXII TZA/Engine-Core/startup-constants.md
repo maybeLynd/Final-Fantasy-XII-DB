@@ -788,17 +788,19 @@ The countdown slots, field by field:
   FrameLimit at run time without rewriting all four cells leaves the engine inconsistent.
 - The masks are read as masks against the pad word; swapping them is the whole of the confirm
   button setting.
-- Arenas 2 to 9 keep their boot blocks. Arena 11 is re-sized by `0x0037B3D0`. Arenas 13 and 14 are freed and
-  registered again, from arena 5 blocks of `0x100000` and `0x19000` bytes, by `0x0025A990` and `0x0025AA30`, which
-  the manager bind `0x0026C8C0` calls¹. Arena 12 is registered by the script command
-  `setexpandvoicememory` (`0x0395`, `0x003E9AA0`, `0x003E9AEF`).
+- Arenas 2 to 9 keep their boot blocks. Arena 11 is re-sized by `0x0037B3D0`. The manager bind `0x0026C8C0` frees arenas
+  13 and 14 when it binds slot 0, and registers them again from arena 5 blocks of `0x100000` and `0x19000` bytes:
+  arena 13 by `0x0025A990` only when `0x00377440` does not find the field in the event memory list¹, arena 14
+  by `0x0025AA30` only when `0x00377480` answers 0, the field not being a town².
+- Arena 12 is registered by the script command `setexpandvoicememory` (`0x0395`, `0x003E9AA0`, `0x003E9AEF`).
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0026CA29`, `0x0026CA39` |
+| ¹ | `0x0026CA29` |
+| ² | `0x0026CA39` |
 
 </details>
 
@@ -832,6 +834,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) | calls | [`0x00377440`](../Story-Events-And-Hunts/event-memory.md) (on event memory) |
+| [`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) | calls | [`0x00377440`](startup-constants.md) |
 
 </details>

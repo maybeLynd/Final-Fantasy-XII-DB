@@ -189,9 +189,8 @@ list](../Battle-Actions/battle-message-list.md)).
 
 ### Shift's weakness
 
-Setting id 52 builds a result with `0x00386AE0`, which draws one element through `0x00384B10`¹. It first resets the result with `0x003848E0(result, 0, stats)`² and keeps the record's unit
-in `0x02EBF188`³. The draw is `0x00384B10(0, context)`⁴: with `leaveOut`
-0 each of the eight elements can be drawn, and the one context field the draw reads is the result at `+0x10`⁵.
+Setting id 52 builds a result with `0x00386AE0`, which draws one element through `0x00384B10`¹. It first resets the result with `0x003848E0(result)`² and keeps the record's unit in `0x02EBF188`³. The draw is `0x00384B10(0, context)`⁴: with `leaveOut` 0 each of the
+eight elements can be drawn, and the one context field the draw reads is the result at `+0x10`⁵.
 
 <details>
 <summary>Where in the code</summary>

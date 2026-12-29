@@ -297,7 +297,8 @@ free the walk examines the same slot again.
 
 The teardown also ends the manager's own voices with `0x003E9970(manager)`¹ and its script effect slots with
 `0x0036DE70(manager)`², the same two calls the manager's unload makes. Neither the executed word nor the
-skip masks are tested, so a second `skipexec` of an entry that is still armed runs the whole body again.
+skip masks stop a second run, so a second `skipexec` of an entry that is still armed runs the body again, all but the
+fade to black: the mask bit `+0x201` from the first run makes `0x00267310` answer non-zero, which skips it³.
 
 <details>
 <summary>Where in the code</summary>
@@ -306,6 +307,7 @@ skip masks are tested, so a second `skipexec` of an entry that is still armed ru
 |---|---|
 | ¹ | `0x003607FE` |
 | ² | `0x00360805` |
+| ³ | `0x00360824`-`0x00360830` |
 
 </details>
 

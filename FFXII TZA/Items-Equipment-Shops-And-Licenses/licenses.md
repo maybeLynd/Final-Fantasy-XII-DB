@@ -42,11 +42,11 @@ An action whose row has bit `0x2000` of the word `+0x2C` set passes (`0x00323F4D
 [Action definition row](../Battle-Actions/action-definition-row.md)). A piece of equipment whose row has bit `0x10` of
 `+0x07` set passes (`0x00323CDF`-`0x00323CE3`, [Equipment row](equipment-row.md)).
 
-`0x00323C60` forms the equipment row address in 32 bits, `base + (item - 0x1000) × size`,
-from the answer of `0x0020E600` and the row size word¹; with no equipment
-table, `[0x02EBF0F8]` null or `0x0020E600` answering null, the row address is 0 and the
-bit test reads the byte at address 7².
-A member that needs the license gets the answer of `0x00323BB0(record, 0, item)`³.
+`0x00323C60` forms the equipment row address in 32 bits, `base + (item - 0x1000) × size`, from the answer of `0x0020E600`
+and the row size word¹; when `0x0020E600` answers null, the row address is 0 and the bit test
+reads the byte at address 7². With `[0x02EBF0F8]` null, the id test already refuses
+every equipment id³. A member that needs the license gets the answer of
+`0x00323BB0(record, 0, item)`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -54,8 +54,9 @@ A member that needs the license gets the answer of `0x00323BB0(record, 0, item)`
 | | Code |
 |---|---|
 | ¹ | `0x00323CC5`-`0x00323CD9` |
-| ² | `0x00323CA7`, `0x00323CB4`, `0x00323CDD`-`0x00323CDF` |
-| ³ | `0x00323CE5`-`0x00323CF7` |
+| ² | `0x00323CB4`, `0x00323CDD`-`0x00323CDF` |
+| ³ | `0x00323C76`-`0x00323C89` |
+| ⁴ | `0x00323CE5`-`0x00323CF7` |
 
 </details>
 

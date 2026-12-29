@@ -795,12 +795,10 @@ Besides the scripted shakes, `0x0037D4C0` adds an accumulator row `0x02EBF380 + 
 `0x02EBF3C0` is set. `deny_camerashake_without_event(n)` (`0x04B6`, `0x003560D0`) stores `n == 0` in
 `0x02EBF3C0`; the area unload `0x002628B0` and the manager bind `0x0026CE60` also write it.
 
-`0x0037D970`
-computes the row's values from the camera's eye and target¹ every time, and writes the
-row only when the pointer `0x02089350` is set or both `0x02EBF3C4` and `0x02EBF3C0` are set.
-`0x02EBF3C4` is the Screen Shake option, stored by `0x0037DDC0`
-([config screen](../Menus-And-HUD/config-screen.md)). With the option off the row is not refreshed and
-keeps its last values; the scripted shakes are not gated.
+`0x0037D970` computes the row's values from the camera's eye and target¹ every time, and writes the row only
+when the pointer `0x02089350` is set or both `0x02EBF3C4` and `0x02EBF3C0` are set. `0x02EBF3C4` is the Screen Shake option,
+stored by `0x0037DDC0` ([config screen](../Menus-And-HUD/config-screen.md)). With the option off and `0x02089350` null the row is
+not refreshed and keeps its last values; the scripted shakes are not gated.
 
 <details>
 <summary>Where in the code</summary>
@@ -1225,8 +1223,8 @@ write its two offset vectors (`+0xF0` eye, `+0x100` target), the evaluator `0x00
 | `0x02096610` | `+0xF0` | `f32` | the eye offset's x | `0x00255850` (`0x0025597D`); `0x002567E0` (`0x002568BE`); `0x00257230` (`0x002572B2`); `0x002554E0` (`0x00255532`, and through `0x003CC740`); `0x00256960` (`0x00256A55`, `0x00256AA6`); `0x00256CA0` (`0x00256D90`, `0x00256DE1`) | `0x00258350` (`0x00258592`); `0x00256960` (`0x00256C07`); `0x00256CA0` (`0x00256EDB`) |
 | `0x02096614` | `+0xF4` | `f32` | the eye offset's y | `0x00255850` (`0x00255976`, 8 bytes over `+0xF4` and `+0xF8`); `0x002567E0` (`0x002568B7`, 8 bytes); `0x00257230` (`0x002572AB`, 8 bytes); `0x002554E0` (`0x0025552F`, 8 bytes, and through `0x003CC740`); `0x00256960` (`0x00256A4E`, 8 bytes; `0x00256AAE`); `0x00256CA0` (`0x00256D89`, 8 bytes; `0x00256DE9`) | `0x00258350` (`0x0025859A`); `0x00256960` (`0x00256C24`); `0x00256CA0` (`0x00256EF8`) |
 | `0x0209661C` | `+0xFC` | `f32` | the eye offset's w, 1.0 | `0x00255850` (`0x00255983`, 8 bytes: 1.0 and `+0x100` = 0); `0x002567E0` (`0x002568C5`, the same); `0x00257230` (`0x002572B9`, the same); `0x002554E0` (`0x00255565`); `0x00256960` (`0x00256A58`); `0x00256CA0` (`0x00256D93`) | no instruction names it apart from these stores |
-| `0x02096624` | `+0x104` | `f32` | the target offset's y | `0x00255850` (`0x0025598E`, 8 bytes over `+0x104` and `+0x108`); `0x002567E0` (`0x002568D0`, 8 bytes); `0x00257230` (`0x002572C4`, 8 bytes); `0x002554E0` (`0x0025552F` on its second vector, 8 bytes, and through `0x003CC740`); `0x00256960` (`0x00256C35`); `0x00256CA0` (`0x00256F09`) | `0x00258350` (`0x002585B2`) |
-| `0x0209662C` | `+0x10C` | `f32` | the target offset's w, 1.0 | `0x00255850` (`0x00255995`); `0x002567E0` (`0x002568D7`); `0x00257230` (`0x002572CB`); `0x002554E0` (`0x00255565` on its second vector) | no instruction names it apart from these stores |
+| `0x02096624` | `+0x104` | `f32` | the target offset's y | `0x00255850` (`0x0025598E`, 8 bytes over `+0x104` and `+0x108`); `0x002567E0` (`0x002568D0`, 8 bytes); `0x00257230` (`0x002572C4`, 8 bytes); `0x002554E0` (`0x0025552F` on its second vector, 8 bytes, and through `0x003CC740`); `0x00256960` (`0x00256A4E` on its second vector, 8 bytes; `0x00256C35`); `0x00256CA0` (`0x00256D89` on its second vector, 8 bytes; `0x00256F09`) | `0x00258350` (`0x002585B2`) |
+| `0x0209662C` | `+0x10C` | `f32` | the target offset's w, 1.0 | `0x00255850` (`0x00255995`); `0x002567E0` (`0x002568D7`); `0x00257230` (`0x002572CB`); `0x002554E0` (`0x00255565` on its second vector); `0x00256960` (`0x00256A58` on its second vector); `0x00256CA0` (`0x00256D93` on its second vector) | no instruction names it apart from these stores |
 | `0x02096644` | `+0x124` | `i32` | the current row's byte `+0x25` (`0x00258721`-`0x00258725`); while it is 0 the walk adds the offsets to the pose's eye and target (`0x002585FE`-`0x0025860F`) | `0x00255850` (`0x00255969`); `0x002567E0` (`0x002568A8`); `0x00257230` (`0x0025729C`); `0x00258350` (`0x00258725`) | `0x00258350` (`0x002585FE`) |
 | `0x02096698` | `+0x178` | `void*` | the stream position: advanced by `0x2C` past a segment (`0x00258912`) and `0x40` past a key (`0x002589AE`) | `0x00255850` (`0x0025592A`, or 0 at `0x00255933`); `0x002567E0` (`0x00256856`, `0x0025685F`); `0x00257230` (`0x0025727D`, `0x00257286`); `0x00258350` (`0x00258912`, `0x002589AE`) | `0x00258350` (`0x00258560`, `0x00258735`); `0x00258AF0` (`0x00258B1E`) |
 | `0x020966A0` | `+0x180` | `i32` | the player state: 1 while a segment runs (`0x002589B6`), 2 at the end (`0x002583E9`, `0x00258588`) | `0x00255850` (`0x00255963`); `0x002567E0` (`0x002568A1`); `0x00257230` (`0x00257295`); `0x00258350` (`0x002583E9`, `0x00258588`, `0x002589B6`) | `0x002567B0` (`0x002567D7`); `0x00258350` (`0x00258ACF`) |

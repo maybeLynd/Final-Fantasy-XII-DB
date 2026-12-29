@@ -197,10 +197,7 @@ The kind-2 entry `0x00384420` has three callers: the battle-pack load (`0x003843
 so the loose battle tables have no loader.
 
 Kind 7 is requested at 70 call sites: five direct calls of `0x0032E620`¹ and 65 calls of the menu-set wrappers and of the table loops `0x003933F0`, `0x00393460` and
-`0x003934F0`, every one with kind 7 in `edx` or fixed in the loop. The other request sites take the kind from a caller,
-a record or a script ([File requests](file-requests-and-the-read-queue.md)). The by-path request `0x0032E7C0` is
-reached only from the area loaders `0x003306E0` and `0x003319D0` and from `0x00377DC0`, which copies a kind's path
-(`0x002DF880` at `0x00377E09`).
+`0x003934F0`, the direct calls with kind 7 in `ecx`, the others with kind 7 in `edx` or fixed in the loop.
 
 <details>
 <summary>Where in the code</summary>
@@ -210,6 +207,10 @@ reached only from the area loaders `0x003306E0` and `0x003319D0` and from `0x003
 | ¹ | `0x00291D04`, `0x002C900B`, `0x003658C7`, `0x00365967`, `0x0039C45D` |
 
 </details>
+
+The other request sites take the kind from a caller, a record or a script ([File
+requests](file-requests-and-the-read-queue.md)). The by-path request `0x0032E7C0` is reached only from the area loaders
+`0x003306E0` and `0x003319D0` and from `0x00377DC0`, which copies a kind's path (`0x002DF880` at `0x00377E09`).
 
 | table | rows | one row per |
 |---|---:|---|

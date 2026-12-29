@@ -92,10 +92,31 @@ order](frame-update-order.md)) with `force` = 0, on every pass that reaches the 
 
 </details>
 
-The arbiter keeps the toggle in `0x020927E0`: it flips on each press while `0x0017DE10()` holds and
-the edge byte `0x020927E4` was clear, is forced to 1 by the device poll path (`0x00862CF0`, with
-`0x01E0C2B4`), and is cleared when `0x01E0C2B4` is 1 or the area is a town (the town flag
+The arbiter keeps the toggle in `0x020927E0`: while `0x0017DE10()` answers non-zero it flips once per press, when the edge
+byte `0x020927E4` was clear, and `0x01E0C2B4` is set to 0¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002541D4`-`0x002541FD` |
+
+</details>
+
+While `0x0017DE10()` answers 0, bit `0x200` of `0x02F97360` decides: with the bit set, the toggle and `0x01E0C2B4` are both
+set to 1 unless `0x00862CF0` answers 1, which leaves both as they are¹; with the bit clear, the
+toggle is cleared when `0x01E0C2B4` is 1 or the area is a town (`0x0025422A`-`0x0025423B`; the town flag
 `0x00377C20()`, bit `0x8000` of the area's flag word, [area flags](../World-Areas-And-Travel/area-flags-navimapdata.md)).
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00254205`-`0x00254222` |
+
+</details>
 
 `0x00252B60(state, flag)` re-decides the state before the write:
 

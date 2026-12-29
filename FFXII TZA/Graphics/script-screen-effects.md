@@ -745,8 +745,8 @@ first argument.
 | `blurtrans(n)` | `0x003DE110` | high nibble of `+1`, the blend of [screen fades](screen-fades.md) |
 | `blurprior(n)` | `0x003DDEE0` | `+3`, the priority |
 
-`blurplay`¹ submits only when `0x00267310` reports 0 for the script's manager, and
-otherwise resets the record without submitting². The defaults are kind 2, stage 6,
+`blurplay`¹ submits only when `0x00267310` reports 0 for the script's manager, and otherwise releases a
+handle the record still holds and resets the record without submitting². The defaults are kind 2, stage 6,
 blend 3, class 1, flags 3, offset 0, scale 1.0, rotation 0, alpha 0.5 and colour `0x80FFFFFF`.
 
 <details>
@@ -759,11 +759,11 @@ blend 3, class 1, flags 3, offset 0, scale 1.0, rotation 0, alpha 0.5 and colour
 
 </details>
 
-Flags 3 leaves bit `0x40` clear, so a submitted sprite stays in the pool until `blurstop` or a reset.
-The kind-2 handler `0x003745C0` multiplies the x offset by the 16:9 factor of
-[screen mode and aspect](screen-mode-and-aspect.md). `0x003DE0A0` releases all four; the cutscene
-skip paths `0x00360710`, `0x003601D0`, `0x00360A50` and `0x003600D0` call it. Before `0x003DE210` and the closing jump to
-`0x003DE0A0`, `0x003600D0` runs `0x002EF840(i)` for `i` from 0 to 6 and then `0x002F1A70`¹.
+Flags 3 leaves bit `0x40` clear, so a submitted sprite stays in the pool until `blurstop` or a reset. The kind-2
+handler `0x003745C0` multiplies the x offset by the 16:9 factor of [screen mode and aspect](screen-mode-and-aspect.md).
+`0x003DE0A0` releases all four; the cutscene skip paths `0x00360710`, `0x00360A50` and `0x003600D0` and the field teardown
+`0x003601D0` of a return to the title call it. Before `0x003DE210` and the closing jump to `0x003DE0A0`, `0x003600D0` runs
+`0x002EF840(i)` for `i` from 0 to 6 and then `0x002F1A70`¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -1441,8 +1441,18 @@ bit `0x4` it calls `0x003587B0(1)`, `0x00358720(0, 0)`, `0x00358720(1, 1)`, `0x0
 </details>
 
 `0x00374D40(p, mode, q)` works only for a mode of 1 to 4. It takes a screen-size target once (`0x00182B40`, kept at
-`0x02ADB6D0` with the mode at `0x02ADB6D8`) and files a kind-3 descriptor, stage 7, class 5, with bytes `+0x1C` = 1,
-`+0x1D` = mode, `+0x1E` = `q` and `+0x1F` = `p`, the target at `+0x20` and `+0x38`; its handle goes to `0x02EC07F0`.
+`0x02ADB6D0` with the mode at `0x02ADB6D8`) and returns 0 without filing anything when `0x00182B40` gives none¹.
+Then it files a kind-3 descriptor, stage 7, class 5, with bytes `+0x1C` = 1, `+0x1D` = mode, `+0x1E` = `q` and `+0x1F`
+= `p`, the target at `+0x20` and `+0x38`; its handle goes to `0x02EC07F0`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00374DEA` |
+
+</details>
 
 Each frame `0x002F18D0` re-captures when flag bit `0x4` is set and calls `0x003756B0(+0x30, alpha)` with `alpha = (L − c)
 / L × 255`, with `L` the length plus `[0x01DFE0B4]` and `c` the task's dword `+0x00`, so the still fades out as `c`

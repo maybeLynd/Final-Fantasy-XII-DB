@@ -166,10 +166,11 @@ mark is the object's, so only the first of its materials drawn after a change ge
 
 </details>
 
-- **The texture.** `0x001E62E0` takes the first entry of the array at `+0x20` of `[[object + 0x18]]`: the
-  qword at `+0x08` for a count of 1, the first qword `+0x08` points to for more¹.
-  It looks `TextureSampler` up in the entry's `+0x00`² and reads the entry's parameter block
-  `+0x08`. With a count of 0 the texture is null³.
+- **The texture.** `0x001E62E0` takes the first entry of the array that the pointer at `+0x20` of `[[object + 0x18]]`
+  leads to. The array's count is the low 31 bits of its first dword, and the entry is the qword at its `+0x08` for a
+  count of 1, or the first qword its `+0x08` points to for more¹.
+- It looks `TextureSampler` up in the entry's `+0x00`² and reads the entry's parameter block `+0x08`. With
+  a count of 0 the texture is null³.
 - **Faults.** A parameter whose offset word `+0x10` is below 4, or whose end (word `+0x12` & `0x1FFF` plus
   the offset) passes the block's dword `+0`, makes it read through a null pointer and fault
  ⁴; a missing parameter faults on the null descriptor⁵. Otherwise the

@@ -313,8 +313,9 @@ and 16¹.
 
 </details>
 
-- The preset `0x001D5120` copies column `q` of `0x00900CE0` into every preset setting, unless `q` is Custom, and pushes
-  anisotropic filtering, water, shadow size, MSAA, post-process anti-aliasing and soft particles again¹.
+- The preset `0x001D5120` copies column `q` of `0x00900CE0` into every preset setting, unless `q` is Custom or already the
+  Quality in force, and pushes anisotropic filtering, water, shadow size, MSAA, post-process anti-aliasing and soft
+  particles again¹.
 - Changing any row from 12 to 23 sets Quality to Custom².
 - Rows 4, 5, 6 and 10 keep a pending value. Leaving the row with a change opens a dialog: "Change the resolution of
   Full-Screen Mode?", "Change screen mode?", or for the adapter and the frame rate limit a restart notice. Yes on the

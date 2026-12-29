@@ -748,7 +748,8 @@ writes nothing³, and it returns 1 on both paths⁴.
 
 `PPhysicsWorld` has its own construct slot `0x006886D0`: it zeroes all `0xE8` bytes and writes the same gravity, 1.0 and
 box through `0x00691490`¹. `0x00691490` also fills the 15 words at `+0x78`, the collision mask of
-each group: `0xFFFD` for group 1, 3 for group 2 and `0xFFFF` for every other group².
+each group: `0xFFFD` for group 1, 3 for group 2 and `0xFFFF` for every other group². With a
+null instance pointer `0x006886D0` writes nothing³, and it returns 1 on both paths⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -757,6 +758,8 @@ each group: `0xFFFD` for group 1, 3 for group 2 and `0xFFFF` for every other gro
 |---|---|
 | ¹ | `0x006886E9`, `0x006886F1` |
 | ² | `0x0069154B`-`0x00691561` |
+| ³ | `0x006886DC` |
+| ⁴ | `0x006886F6` |
 
 </details>
 

@@ -69,7 +69,7 @@ the archive mount and the latch are game code overriding middleware entry points
 |---|---|---|
 | 0 | `0x0017CC70` | deleting destructor; states the size `0x1140` |
 | 2 | `0x0017CEB0` | the archive mount (below) |
-| 3 | `0x0017CF30` | window and device set-up; queues the init job |
+| 3 | `0x0017CF30` | sets up the post-process parameter block (`0x0018D850`) and the two job managers; queues the init job |
 | 4 | `0x0017CCD0` | the frame tick (below) |
 | 5 | `0x0017CDE0` | a thunk to the empty stub: an explicitly empty override |
 | 6 | `0x0017CDC0` | shutdown: `0x0017D670` (`0x0019A120`, `0x001A11F0`, `0x001DC4E0`, `0x001993B0` on the input manager, `0x0022A090`, `0x0017DAC0(1)`) then the base's slot 6 `0x0079BF70` |
@@ -144,11 +144,10 @@ boot turns the Sticky Keys shortcut off and the shutdown's `0x0017DAC0(1)` turns
 
 </details>
 
-Slot 3, `0x0017CF30`, configures the device (`0x0018D850` with `0x00193D50()`, `0x00182EB0()`, `0x00182E80()`
-and the device byte `+0xD48` of `0x00796E20()`), ensures the two `AsyncJobManager` instances
-(`0x0019A0A0`: `0x01F810F8` and `0x01F81100`, `0x158` bytes each, flags 0 and 1), and queues a job node
-`{0x0017D150, this}` on the first¹. `0x0019A0A0` tests each pointer on its own²: a null one gets `0x00584740(0x158)` and, on a non-null block, `0x001999D0(obj, flag)`, and
-the constructor's result is stored, 0 when the allocation fails³.
+Slot 3, `0x0017CF30`, sets up the post-process parameter block, its shader files and its render targets (`0x0018D850` with
+the block `0x00193D50()`, the sizes `0x00182EB0()` and `0x00182E80()` and the device byte `+0xD48` of `0x00796E20()`), ensures
+the two `AsyncJobManager` instances (`0x0019A0A0`: `0x01F810F8` and `0x01F81100`, `0x158` bytes each, flags 0 and 1), and
+queues a job node `{0x0017D150, this}` on the first¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -156,8 +155,19 @@ the constructor's result is stored, 0 when the allocation fails³.
 | | Code |
 |---|---|
 | ¹ | `0x00199F10`, `0x0019A000` |
-| ² | `0x0019A0B1`, `0x0019A0E4` |
-| ³ | `0x0019A0DD`, `0x0019A112` |
+
+</details>
+
+`0x0019A0A0` tests each pointer on its own¹: a null one gets `0x00584740(0x158)` and, on a
+non-null block, `0x001999D0(obj, flag)`, and the constructor's result is stored, 0 when the allocation fails².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0019A0B1`, `0x0019A0E4` |
+| ² | `0x0019A0DD`, `0x0019A112` |
 
 </details>
 
@@ -513,18 +523,19 @@ the byte getter `0x00229F90`² whose arguments are unused.
 
 </details>
 
-With the running byte clear the pump runs in mode 0. With it set and `0x01FD4A88` set, the object
-`0x01F7F5E0` is reset (`0x0018B040`: `0x0018B3F0(obj, 0)`, `+0x24` = 0, `+0x2C` = -1), every element of the
-vector `0x01F7F5E8` is destroyed through its vtable slot 0 and the vector emptied¹, the
-pump runs in mode 0 and `0x01FD4A88` is cleared; with it set and `0x01FD4A88` clear the pump runs in
-mode 1. A pump result of 0 returns 9; anything else returns 0.
+With the running byte clear the pump runs in mode 0. With it set and `0x01FD4A88` set, the object `0x01F7F5E0` is reset
+(`0x0018B040`: `0x0018B3F0(obj, 0)`, `+0x24` = 0, `+0x2C` = -1), every element of the vector `0x01F7F5E8` that is not null
+is destroyed through its vtable slot 0¹ and the vector emptied², the pump runs in mode 0 and
+`0x01FD4A88` is cleared; with it set and `0x01FD4A88` clear the pump runs in mode 1. A pump result of 0 returns 9;
+anything else returns 0.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0018B810` |
+| ¹ | `0x0018B853` |
+| ² | `0x0018B810` |
 
 </details>
 
@@ -983,7 +994,7 @@ at `0x01F82CD8`, `0x40` bytes built by `0x001D89D0` in the init burst with a fad
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | `0x001831A0` arms it (`0x001D8A90`: when the start time `+0x08` is 0, the armed byte `+0x1D` = 1). The save-load post-load sequence and the zone change's restore path (`0x00314530`, [zone changes](../World-Areas-And-Travel/zone-changes-and-mapjump.md)) call `0x001831A0`. | `0x00582860` |
+| 1 | `0x001831A0` arms it (`0x001D8A90`: when the start time `+0x08` is 0, the armed byte `+0x1D` = 1). The start-up burst `0x0017D4C0`, the `mapjump` Start handler `0x00354D00` while byte `0x02064AD3` is 2, the save-load post-load sequence and the zone change's restore path (`0x00314530`, [zone changes](../World-Areas-And-Travel/zone-changes-and-mapjump.md)) call `0x001831A0`. | `0x0017D5C2`<br>`0x00354D39`<br>`0x00582860` |
 | 2 | Each update `0x001D8700` stamps the start time on the first armed pass (`0x005CC930` minus `0x02CB60E8`); once 5 s have passed it sets the shown byte `+0x1C`, clears the armed byte and restarts the fade timer `+0x20`. |   |
 | 3 | While shown, `0x001D8690` sets the alpha `+0x28`: timer / fade time × 255, capped at 255, on the way in; 255 minus that on the way out (`+0x24` set), clearing the shown byte once the timer passes the fade time. The update then adds `dt` to the timer and to the clock `+0x10`, and draws with the angle clock × π through `0x001D7A20`. |   |
 | 4 | `0x001D7A20` draws nothing when qword `+0x10` of `[0x01F82CD0]` is 0 or the pause flag reads set. Otherwise it sets the sprite state, places the four corners of the layout rectangle of `[0x01F82CD0]` centred for a 1920 × 1080 or 512 × 448 frame, writes the alpha into each, rotates them by the angle while the running byte `[0x0018A7D0()]` is 0, and emits them.<br>• `0x001D7A20` reads its rectangle from the object at `+0x18`, its texture rectangle from the object at `+0x28` and its texture from `+0x20`, laid out as in `0x001D72F0`, and opens and closes the scene the same way.<br>• On the batcher it calls `0x001B1910`, then `0x001D8600(object)`, `0x001B2490(4)` and `0x001B2410` with the same arguments. Each vertex takes its alpha dword `+0x1C` from the dword `+0x28` of what `0x001D8A60()` answers, and the rotation is `0x001D8790(0x001D8A60(), angle, the four vertices)`. | `0x001D7A44`-`0x001D7A65`, `0x00199780`<br>`0x001D8600`<br>`0x001D8790`<br>`0x001B06D0`, `0x001B03D0`<br>`0x001D7A6B`-`0x001D7B31`<br>`0x001D7B35`-`0x001D7B44`, `0x001D7D90`-`0x001D7D9D`<br>`0x001D7B49`-`0x001D7BB5`<br>`0x001D7CA1`-`0x001D7CBB`<br>`0x001D7D46`-`0x001D7D57` |
@@ -1063,7 +1074,7 @@ These cells sit in the static block at `0x01F7F490`; each row names the cell's o
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
 | `+0x38` | `void*` | containerCell | 0x01F7F4C8: the 0xC0-byte object the init burst 0x0017D4C0 builds (0x0017D4FC-0x0017D524) with 0x001A16E0, which runs 0x001A1500(object, 5000, 0): an EASTL vector of 16-byte elements at +0x00 grown to 5,000, two EASTL sets at +0x20 and +0x58, a lock at +0x90 and the byte +0xB8 = 0; no instruction reads the cell back |
-| `+0x40` | `void*` | immediateTarget | 0x01F7F4D0: the 0x10-byte GeometryRenderTargetImmediate (vtable 0x008F5F28, RTTI) that 0x001A17D0 builds in the init burst, its +0x08 pointing at itself (0x0017D51F-0x0017D547). 0x001FB810(node, n) calls its +0x08's slot 0, 0x001F48B0, which wraps the node in a 0x28-byte GeometryInstanceOrderedObject from the ring allocator +0x30 and files it on [0x01F7F5E0] (0x001F48DE-0x001F4940); 0x001FB830 runs 0x001A1850, which with a render manager (0x00189120) wraps the node the same way and hands it to the new object's slot 1 with the manager's +0x08, and otherwise calls slot 0 with 0x40 (0x001A186F-0x001A190E). 0x0020E630(node, kind) submits through it (0x0020E63C-0x0020E66A) |
+| `+0x40` | `void*` | immediateTarget | 0x01F7F4D0: the 0x10-byte GeometryRenderTargetImmediate (vtable 0x008F5F28, RTTI) that 0x001A17D0 builds in the init burst, its +0x08 pointing at itself (0x0017D51F-0x0017D547). 0x001FB810(node, n) calls its +0x08's slot 0, 0x001F48B0, which wraps the command node[0] in a 0x28-byte GeometryInstanceOrderedObject from the ring allocator +0x30 and files it on [0x01F7F5E0] (0x001F48DE-0x001F4940); 0x001FB830 runs 0x001A1850, which with a render manager (0x00189120) wraps node[0] the same way and calls the new object's slot 1 with the manager's +0x08, and otherwise calls slot 0 of the object at its own +0x08 with 0x40 (0x001A186F-0x001A190E). 0x0020E630(node, kind) submits through it (0x0020E63C-0x0020E66A) |
 | `+0x48` | `void*` | sceneBracket | 0x01F7F4D8: the 0xA0-byte object 0x001B24D0 builds in the init burst (0x0017D542-0x0017D565) that brackets each effect layer (Effect element runtime): 0x00862C10 opens a layer with 0x001B2530, which stores the pass id at +0x90 and the layer at +0x94; 0x00862C30 closes it with 0x001B2600; 0x00862BF0, 0x00862C00 and 0x00862C40 return the two words |
 | `+0x74` | `u32` | earlyWaterDraw | 0x01F7F504: the area's mEarlyWaterDraw setting, 1 when the scene config holds 1 (0x001C913A-0x001C9146 through 0x00182FE0); MainLoop_Draw reads it (0x0017FE20 at 0x0022B0ED); while [0x01FD49E8] is non-zero it draws the "Water effect" pass (0x0017F330, 0x00180A30) right after effect layer 3 when this is set (0x0022B40E-0x0022B431), and otherwise later in the frame when [0x01DF08F4] (0x0017FE10) is also non-zero (0x0022B462-0x0022B48A) |
 | `+0x78` | `u32` | nextRenderKey | 0x01F7F508: the key the next render record takes: each presentation set-up stores its model entry's id (entry +0x14) here just before 0x0042FB80 creates the render record (0x002E2980, 0x002E334D, 0x002EE2B3, and 0x003EB2DE through 0x002ED4E0; the monster viewer's loader stores 0x02164210 at 0x002EE55F) and sets it back to 0 after (0x002E299D, 0x002E3360, 0x002EE2C5, 0x002EE57E, 0x003EB2EF); the record's initialiser 0x00420480 copies it, when not 0, into the render record's key +0x6B0 (0x00420636-0x00420640) |
@@ -1071,7 +1082,7 @@ These cells sit in the static block at `0x01F7F490`; each row names the cell's o
 | `+0x7D` | `u8` | mapOpaquePosted | 0x01F7F50D: the same latch for the RenderMapOpaqueObj command, posted by 0x001809A0 (0x001809A4-0x001809CA; Map art); while it is set, +0x7E is 0 and the map-art context's +0x419 is 0, the map command's draw 0x001F3570 draws the characters' opaque objects before the map's (0x001F3586-0x001F35D0) and RenderOpaqueObj's draw 0x001F36B0 leaves them out (0x001F36B9-0x001F36D7) |
 | `+0x7E` | `u8` | charsWithOpaque | 0x01F7F50E: set to 1 by the effect group draw 0x0024D370 when the open layer [0x01F7F4D8] + 0x94 (read by 0x00862BF0) is 2 (0x0024D451-0x0024D45E, through 0x00183060, which stores 1 when its argument is not 0, 0x00183060-0x00183062); a group whose +0x36A has bit 0x1 reaches that test only when 0x003AA2E0(0), called at 0x0024D448, answers non-zero (0x0024D419-0x0024D44F), and a group without the bit reaches it at once (0x0024D420); MainLoop_Draw clears it on a pass whose first argument is not 1 (0x0022B10D-0x0022B14D). While it is set both opaque draws leave the characters to RenderOpaqueObj (0x0017FE50 at 0x001F3586 and 0x001F36B9) |
 | `+0xAC` | `f32` | parkedCubemapIntensity | 0x01F7F53C: mCubemapIntensity parked while the Bestiary's monster viewer is open: 0x001846F0 (0x0057025A) copies 0x02CB8138 here and zeroes 0x02CB8138 (0x001846FD-0x00184710); 0x001846B0 copies it back (0x001846C6-0x001846CE) |
-| `+0xC0` | `f32[16]` | flareMatrix | 0x01F7F550: the lens-flare pass's corner matrix: 0x0017ED50 multiplies each row of the matrix it is given by the render manager's matrix +0x6C8 (0x0017E7E0 at 0x0017EDE4-0x0017EE20, `out[j] = in[0] * M[0][j] + in[1] * M[1][j] + in[2] * M[2][j] + in[3] * M[3][j]` for each row `in` and `M` at +0x6C8, 0x0017E7E4-0x0017E853) and stores the four rows here (0x0017EE41-0x0017EF01), returning this address (0x0017EE3A); its only caller 0x00376470 transforms the flare's corners by it (0x00202D70 at 0x00376843-0x00376850; Lens flares) |
+| `+0xC0` | `f32[16]` | flareMatrix | 0x01F7F550: the lens-flare pass's corner matrix: 0x0017ED50 multiplies each row of the matrix it is given by the render manager's matrix +0x6C8 (0x0017E7E0 at 0x0017EDE4-0x0017EE20, `out[j] = in[0] * M[0][j] + in[1] * M[1][j] + in[2] * M[2][j] + in[3] * M[3][j]` for each row `in` and `M` at +0x6C8, 0x0017E7E4-0x0017E8D5) and stores the four rows here (0x0017EE41-0x0017EF01), returning this address (0x0017EE3A); its only caller 0x00376470 transforms the flare's corners by it (0x00202D70 at 0x00376843-0x00376850; Lens flares) |
 
 ### The main loop cells at 0x02064AA0
 
@@ -1175,8 +1186,8 @@ Globals:
 | `0x01F81260` | `void*` | SaveloadManager | (`0xA78`) |
 | `0x01F81270` | `void*` | MultipleDebugDisplay (0x4670) |  |
 | `0x01F82CE0` | `void*` |  | screen fade (`0x38`) |
-| `0x01F82D30` | `u8` | second-pass latch pair: armed by 0x001E0550, set by 0x001E0560, cleared by 0x001E0590 | with `0x01F82D31` |
-| `0x01F82D31` | `u8` | second-pass latch pair: armed by 0x001E0550, set by 0x001E0560, cleared by 0x001E0590 | with `0x01F82D30` |
+| `0x01F82D30` | `u8` | second-pass latch pair: armed by 0x001E0550 (which | with `0x01F82D31` |
+| `0x01F82D31` | `u8` | second-pass latch pair: armed by 0x001E0550 (which | with `0x01F82D30` clears `0x01F82D30`), set by `0x001E0560`, both cleared by `0x001E0590`, `0x01F82D31` also by `0x001E0580` |
 | `0x01FD4A68` | `u32` |  | written by the main state machine; gates the callback ring and the pass count |
 | `0x01FD4A88` | `u8` |  | the reset-then-pump request |
 | `0x02064AA0` | `u32` | the pump mode |  |

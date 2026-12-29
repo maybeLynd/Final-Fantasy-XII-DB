@@ -437,7 +437,16 @@ The factor `+0x2EC` in the composite is the last of four floats at `+0x2E0`: a f
 `+0x2E4`, `+0x2E8`, 0 to 255) and a fog amount (`+0x2EC`, 0 to 255). `0x0041E960(record)` computes
 them each frame. With `+0x284` bit `0x20000000` clear they are 0, 0, 0 and 255. Otherwise it takes the global
 fog from `0x003ED0E0`: the far distance `0x02EBB7E8`, the scale `255 / (far − near)` with near
-`0x02EBB7E4`, the floor `255 − [0x02EBB7EF]`, and the colour bytes `0x02EBB7EC`–`0x02EBB7EE`.
+`0x02EBB7E4`, the floor `255 − [0x02EBB7EF]`; it reads the colour bytes `0x02EBB7EC`–`0x02EBB7EE` itself¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0041EAB3`-`0x0041EAF5` |
+
+</details>
 
 `0x0041EC00` sets the record's depth `+0x2DC`: the w of its projected origin, replaced by the w of a
 point at the record's distance from the camera position `0x02AEDF20`¹ straight down the

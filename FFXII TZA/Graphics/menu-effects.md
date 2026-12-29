@@ -60,8 +60,8 @@ the other context builds use 1, 2, 3, 5 and 7 ([Effect files](effect-files-efx-e
 </details>
 
 `0x0024C460(type)` treats each instance on `0x020910F0[type]` the way `0x0024EEE0` does. It makes the instance current¹, points `0x02EBEF98`, `0x02EBEFB0` and `0x02EBEF88` at its `+0x120`, `+0x130` and `+0x1B8` for the releases of
-its path objects, players and emitters², queues its render target `+0x380` at
-`0x02091950` (released at once by `0x00182CA0` when 256 are queued) and frees its block³⁴. It then clears the list head⁵.
+its path objects, players and emitters², queues its render target `+0x380`, when
+it is not null³, at `0x02091950` (released at once by `0x00182CA0` when 256 are queued) and frees its block⁴⁵. It then clears the list head⁶.
 
 <details>
 <summary>Where in the code</summary>
@@ -70,9 +70,10 @@ its path objects, players and emitters², queues its render target `+0x380` at
 |---|---|
 | ¹ | `0x02F97348` |
 | ² | `0x003A81E0`, `0x003A72E0`, `0x003A8D70` |
-| ³ | `0x003697F0` |
-| ⁴ | `0x0024C4A0`-`0x0024C51B` |
-| ⁵ | `0x0024C531` |
+| ³ | `0x0024C4EE` |
+| ⁴ | `0x003697F0` |
+| ⁵ | `0x0024C4A0`-`0x0024C51B` |
+| ⁶ | `0x0024C531` |
 
 </details>
 
@@ -212,7 +213,7 @@ Registry record, `0x02EBDBC0` + n × `0x28`, 64 records:
 |---|---|---|---|
 | `+0x00` | `u32` | id | 0 = free; `0x40000000` \| counter |
 | `+0x08` | `void*` | instance | the effect instance |
-| `+0x10` | `u32` | x | the spawn arguments, stored only |
+| `+0x10` | `u32` | x | the spawn arguments; `0x003A4290` and `0x003A56F0` read x, y and z as the screen position of a menu instance (`0x003A54AB`-`0x003A54B2`, `0x003A6850`-`0x003A6857`) |
 | `+0x14` | `u32` | y |  |
 | `+0x18` | `u32` | z |  |
 | `+0x1C` | `u32` | kind |  |
@@ -231,8 +232,9 @@ Registry record, `0x02EBDBC0` + n × `0x28`, 64 records:
 
 - `0x02EBDBC0`-`0x02EBE5BF`: the 64 records, kept packed from the start; the first free record ends every scan except
   that of `0x003B2CE0`, which compares the id of all 64 records¹. Every record past the first
-  free one has id 0, so its answer is the same; an id of 0 finds the first free record, whose null instance
-  answers 0².
+  free one has id 0, so its answer is the same; an id of 0 finds the first free record, whose null instance answers 0
+ ².
+- A removal while all 64 records are in use is the exception: it clears only the id of the last record³, which keeps its instance pointer, so an id of 0 then gets the answer for that instance.
 - `0x02EBE5C0`: the id counter, cleared by `0x003B29B0` and `0x003B2B40`.
 - The type-4 context and its instances on the effect lists `0x020910A0[4]` and `0x020910F0[4]`.
 
@@ -243,6 +245,7 @@ Registry record, `0x02EBDBC0` + n × `0x28`, 64 records:
 |---|---|
 | ¹ | `0x003B2CF3`-`0x003B2D00` |
 | ² | `0x003B2D14` |
+| ³ | `0x003B299B`, `0x003B2B22` |
 
 </details>
 

@@ -555,14 +555,25 @@ the flag set to 0, so every record of the sub-tree stops its per-record pair.
 
 ### Effect elements with a sway section
 
-An effect element whose set-up is `0x0052BBD0` copies a sway section from its effect data into its own
-buffer and prepares it with `0x0054A9C0`, which passes it to `0x0040EEA0` and gives the record a random
-global phase.
+An effect element of type `0x72` copies a sway section from its effect data into its own buffer, the element's
+`+0x3F0`, and prepares it with `0x0054A9C0`: at its birth¹ when `0x0036A190` gives it
+the buffer, and again in `0x0052BBD0`², which the element's update `0x0052B5E0` calls while
+`+0x3F8` is not 0. `0x0054A9C0` passes it to `0x0040EEA0` and gives the record a random global phase.
 
-`0x0054A9C0` takes the record from element `+0x148`, gives it to `0x0040EEA0`¹ and draws the
-phase `+0x20` up to 6.2831², raising `+0x3F` bit `0x1` so the global pair re-draws³. It zeroes the speed and amplitude `+0x24` and `+0x28`, the preset `+0x3E` and
-the byte `+0x07`; it stores `0xFF` at `+0x05`, 1 at `+0x06`, 1.0 at `+0x10`, `+0x14` and `+0x1C` and 1
-at `+0x1B`, and encoded null pointers at `+0x08` and `+0x0C`⁴.
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0052ADF0`, `0x0052B019`-`0x0052B02F` |
+| ² | `0x0052BC13`-`0x0052BC1F` |
+
+</details>
+
+`0x0054A9C0` takes the request at element `+0x280`, reads the record from the request's `+0x148`, gives it to `0x0040EEA0`¹ and draws the phase `+0x20` up to 6.2831², raising `+0x3F` bit `0x1` so the
+global pair re-draws³. It zeroes the speed and amplitude `+0x24` and `+0x28`, the preset
+`+0x3E` and the byte `+0x07`; it stores `0xFF` at `+0x05`, 1 at `+0x06`, 1.0 at `+0x10`, `+0x14` and `+0x1C` and 1 at
+`+0x1B`, and encoded null pointers at `+0x08` and `+0x0C`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -576,9 +587,8 @@ at `+0x1B`, and encoded null pointers at `+0x08` and `+0x0C`⁴.
 
 </details>
 
-The first entry gets `+0x2A` bit `0x1` and `0xF` in the low nibble of `+0x29`¹.
-The element gets `+0x13C = 1 / (+0x12C - 1)`, with `+0x12C` read as a 32-bit count, and
-`+0x140 = 1 / +0x13C`².
+The first entry gets `+0x2A` bit `0x1` and `0xF` in the low nibble of `+0x29`¹. The request
+gets `+0x13C = 1 / (+0x12C - 1)`, with `+0x12C` read as a 32-bit count, and `+0x140 = 1 / +0x13C`².
 
 <details>
 <summary>Where in the code</summary>
@@ -610,10 +620,11 @@ the three stages⁴. `0x0052BBD0` calls it 32 times in a row with that argument 
 
 </details>
 
-The install writes the block `p` into the first entry's first chain `c` (the entry's `+0x08`) and its
-links. `c + 0x30` and `c + 0x38` take `[p + 0x10]`¹. Unless the first link already
-holds them, every link of the chain's count byte `+0x03` takes `[p + 0x00]` at `+0x3C`, `[p + 0x04]` at
-`+0x40` and `+0x4C`, and `[p + 0x08]` at `+0x2C`².
+The install writes the block `p` into the first entry's first chain `c` (the entry's `+0x08`) and its links.
+`c + 0x30` and `c + 0x38` take `[p + 0x10]`¹. Unless the first link's `+0x3C`, `+0x4C` and
+`+0x2C` already equal `[p + 0x00]`, `[p + 0x04]` and `[p + 0x08]` (`0x0054B256`-`0x0054B27A`; its `+0x40` is not tested),
+every link of the chain's count byte `+0x03` takes `[p + 0x00]` at `+0x3C`, `[p + 0x04]` at `+0x40` and `+0x4C`, and
+`[p + 0x08]` at `+0x2C`².
 
 <details>
 <summary>Where in the code</summary>
@@ -621,7 +632,7 @@ holds them, every link of the chain's count byte `+0x03` takes `[p + 0x00]` at `
 | | Code |
 |---|---|
 | ¹ | `0x0054B243`, `0x0054B249` |
-| ² | `0x0054B256`-`0x0054B2B3` |
+| ² | `0x0054B27C`-`0x0054B2B3` |
 
 </details>
 
@@ -1061,7 +1072,7 @@ its rig; the 32 sequencer entries at `0x02CA6CA0` with the serial `0x02CA6C94`, 
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 3 calls with 3 other topics</summary>
+<summary>Show the 4 calls with 4 other topics</summary>
 
 **Gameplay** (explained on [battle locomotion](../Movement-And-Pathfinding/battle-locomotion.md))
 
@@ -1086,5 +1097,13 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x00380800`](model-oscillators-and-pose-sequencer.md) | is called by | [`0x004742A0`](../Damage-And-Battle-Formulas/damage-formula.md) (on damage formula) |
+
+**World, areas and travel** (explained on [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md))
+
+Each row is a function this page names (left) and the functions from this topic that call it (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x0036A190`](../Game-Files-And-Data-Tables/resource-lifecycle.md) (on resource lifecycle) | is called by | [`0x00378540`](../World-Areas-And-Travel/area-flags-navimapdata.md) (on area flags navimapdata) |
 
 </details>

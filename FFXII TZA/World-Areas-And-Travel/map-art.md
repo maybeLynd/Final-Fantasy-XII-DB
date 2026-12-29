@@ -97,10 +97,18 @@ are both non-zero¹.
 
 ### Naming the map
 
-When the zone's own pack is requested, `0x00379A10` cuts `<area>\<map>` out of the pack's path, swaps
-five zones for the zone whose art they reuse (table `0x01EF9490`), passes the name to `0x001805D0` and
-clears the first-pass byte `0x022BE7E0`. The swaps are `dst0109` to `dst0103`, `dst0110` to `dst0105`,
-`frs0109` to `frs0101`, `frs0110` to `frs0106` and `gil0303` to `gil0301`.
+When the zone's own pack is requested, `0x00379A10` cuts `<area>\<map>` out of the pack's path, swaps five zones for the
+zone whose art they reuse (table `0x01EF9490`), passes the name to `0x001805D0` and clears the first-pass dword `0x022BE7E0`¹. The swaps are `dst0109` to `dst0103`, `dst0110` to `dst0105`, `frs0109` to `frs0101`, `frs0110` to
+`frs0106` and `gil0303` to `gil0301`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00379B99` |
+
+</details>
 
 `0x001805D0` calls `0x001A7A50(context, name)`:
 
@@ -654,10 +662,11 @@ whose byte `+0x10` is 4 has its palette converted into slot `n` plus its dword `
 
 ### The views and the bridge
 
-Byte `+0x1C` of the render manager¹ tells which view is being prepared: `0x00185A10` sets it
-when the camera submitted is the sub view `0x02097B80`², and
-`0x00189CE0` clears it. Every bridge call that picks an object passes that byte as the view, so slot
-`2i` is the main-view object of instance `i` and slot `2i + 1` its sub-view object.
+Byte `+0x1C` of the render manager¹ tells which view is being prepared: `0x00185A10` sets it when the camera
+submitted is the sub view `0x02097B80`², `0x001860E0` clears it when any other camera
+is submitted³, and `0x00189CE0` clears it at its end⁴. Every bridge call that picks
+an object passes that byte as the view, so slot `2i` is the main-view object of instance `i` and slot `2i + 1` its
+sub-view object.
 
 <details>
 <summary>Where in the code</summary>
@@ -666,6 +675,8 @@ when the camera submitted is the sub view `0x02097B80`², and
 |---|---|
 | ¹ | `0x00189120` |
 | ² | `0x003829D0`, `0x00259FA0`, `0x001821F0` |
+| ³ | `0x00182340`, `0x001860E6` |
+| ⁴ | `0x0018A0EA` |
 
 </details>
 

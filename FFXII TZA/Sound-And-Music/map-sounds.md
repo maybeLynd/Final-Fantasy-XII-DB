@@ -523,7 +523,18 @@ step to the progress, stops at 1.0, and sets the volume⁴:
 volume = from x (1 - progress) + to x progress
 ```
 
-`0x003634B0` is called from `0x00352A90`, `0x0035CA70`, `0x0035CE38`, `0x003775D0`, `0x003EF290`, `0x003EF2E0` and `0x003EF691`.
+`0x003634B0` is called from `0x00352A90`, `0x0035CA70`¹, `0x003775D0`, `0x003EF290`, `0x003EF2E0` and
+`0x003EF680`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0035CB55`, `0x0035CE8D` |
+| ² | `0x003EF714` |
+
+</details>
 
 | Global | Type | Start | Meaning | Set by | Read by |
 |---|---|---|---|---|---|
@@ -556,8 +567,8 @@ bytes from `0x02B59360`, indexed `manager x 8 + slot`, and slot `k` reads sub-fi
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | `eventsoundread` `0x151` (`0x00344660` -> `0x003DF3E0`) empties the slot, sets its bit in the manager's mask at `0x02B59C20` and asks for the sub-file. The verb does nothing while the manager is skipping, and `0x003DF440` parks a slot in state 1 instead of reading during a skip.<br>• `0x00344660` passes `0x003DF3E0` the dword `+0x28` of the `0x002640C0` record, the answer of `0x0032F240` for that dword, and `k`; a negative answer or a skipping manager skips the call, and `0x00314D40(1)` runs before it. | `0x003DEC90`<br>`0x003DF440`, `0x0032F2F0`<br>`0x00267310`<br>`0x00344681`-`0x003446B2` |
-| 2 | When the read is in, `0x003DF2C0` splits the sub-file into its two parts, the list and its `SeSep` records, and `0x003DF360` opens the banks, keeps the bank handle at slot `+0x00` and sets state 4. That handle is `0x002DF070`'s answer, the last `0x001DBE60` result, or 0 when it opens no bank.<br>• `0x003DF2C0(slot)` does nothing when `0x0036B970` answers 0. It keeps the two parts at the slot's `+0x18` and `+0x20`, calls `0x0032F3A0(byte +0x11, list word +0x12 % 10)` when the list's word `+0x10` is not 0, and `0x003DF360(byte +0x11, byte +0x12, list, records)`. It then stores 0 at `+0x18` and 4 in the state byte `+0x10` itself. | `0x0036B970`<br>`0x002DF070`<br>`0x002DF07D`, `0x002DF0DE`, `0x003DF3BF`<br>`0x003DF2DF`<br>`0x003DF2E1`-`0x003DF343`<br>`0x003DF348`-`0x003DF350` |
+| 1 | `eventsoundread` `0x151` (`0x00344660` -> `0x003DF3E0`) empties the slot, asks for the sub-file and then sets the slot's bit in the manager's mask at `0x02B59C20`. The verb does nothing while the manager is skipping, and `0x003DF440` parks a slot in state 1 instead of reading during a skip.<br>• `0x00344660` passes `0x003DF3E0` the dword `+0x28` of the `0x002640C0` record, the answer of `0x0032F240` for that dword, and `k`; a negative answer or a skipping manager skips the call, and `0x00314D40(1)` runs before it. | `0x003DEC90`<br>`0x003DF440`, `0x0032F2F0`<br>`0x003DF42B`<br>`0x00267310`<br>`0x00344681`-`0x003446B2` |
+| 2 | When the read is in, `0x003DF2C0` splits the sub-file into its two parts, the list and its `SeSep` records, and `0x003DF360` opens the banks, keeps the bank handle at slot `+0x00` and sets state 4. That handle is `0x002DF070`'s answer, the last `0x001DBE60` result, or 0 when it opens no bank.<br>• `0x003DF2C0(slot)` does nothing when `0x0036B970` answers 0. It keeps the two parts at the slot's `+0x18` and `+0x20`, calls `0x0032F3A0(byte +0x11, list word +0x12 % 10)` when the list is not null and its word `+0x10` is not 0, and `0x003DF360(byte +0x11, byte +0x12, list, records)`. It then stores 0 at `+0x18` and 4 in the state byte `+0x10` itself. | `0x0036B970`<br>`0x002DF070`<br>`0x002DF07D`, `0x002DF0DE`, `0x003DF3BF`<br>`0x003DF2DF`<br>`0x003DF2E1`-`0x003DF343`<br>`0x003DF348`-`0x003DF350` |
 | 3 | `eventsoundreadsync` `0x152` waits on `0x00345250` while the slot is in state 2, 3 or 4. | `0x003DF0F0`, `0x003DF0A0` |
 
 `eventsoundplay` `0x153` (`0x00345930` -> `0x003DF200`) plays list entry `word & 0xFFFFFF` of slot `(word >> 24) - 4`
@@ -865,6 +876,6 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x0035CA70`](../Menus-And-HUD/map-screens.md) (on map screens) | calls | [`0x0032AB60`](../Story-Events-And-Hunts/story-flags.md) Persistent flag: set primary (on story flags) |
+| [`0x0035CA70`](map-sounds.md) | calls | [`0x0032AB60`](../Story-Events-And-Hunts/story-flags.md) Persistent flag: set primary (on story flags) |
 
 </details>

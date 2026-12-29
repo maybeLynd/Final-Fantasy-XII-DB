@@ -98,8 +98,8 @@ arguments and returns that slot's result⁴.
 
 The factory takes the memory for the object, the id, two handles by address and three more values. It finds the bank
 with `0x007B2470` from the second handle and builds the argument block for slot 40: the two handles at `+0x00` and
-`+0x08`, the class `0x01CB43E0` at `+0x10`, the sound record at `+0x18`, and the three values at `+0x20`, `+0x28` and
-`+0x30`¹.
+`+0x08`, the class `0x01CB43E0` at `+0x10`, 0 at `+0x18`, and the three values at `+0x20`, `+0x28` and `+0x30`¹. For a ready bank `+0x18` then takes the address of the sound record²; for a bank
+that is not ready it stays 0.
 
 <details>
 <summary>Where in the code</summary>
@@ -107,6 +107,7 @@ with `0x007B2470` from the second handle and builds the argument block for slot 
 | | Code |
 |---|---|
 | ¹ | `0x007B2F97`-`0x007B2FEE` |
+| ² | `0x007B30C3` |
 
 </details>
 

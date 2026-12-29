@@ -157,8 +157,9 @@ Besides the script verbs:
 - **Chests.** A chest record's byte `+0x09` is its flag, `0xFF` for no flag. `setuptreasure` `0x2BE` does not place a
   chest whose flag is set⁶, and opening it, family-3 verb `0x37`, sets the flag before the
   contents are rolled⁷. A chest with `0xFF` is gated at setup by story flag 255.
-- **Traps.** A trap record's byte `+0x04` is its flag. Arming skips a trap whose flag is set⁸,
-  and setting it off sets the flag⁹.
+- **Traps.** A trap record's byte `+0x04` is its flag, `0xFF` for no flag. Arming skips a trap whose flag is set
+ ⁸, and setting it off sets the flag⁹; with `0xFF` neither the test nor
+  the set is made.
 - **Primary writers.** The setter `0x0032AB60` has five callers and no others: the new-game list¹⁰, the
   release and set verbs¹¹, the chocobo dismount, which clears id `0x73`¹², and the
   thunk `0x0032ABE0`. Battle orders use that thunk to set or clear ids 2-255 through the register writer `0x00329E60`,

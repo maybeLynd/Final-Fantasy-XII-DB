@@ -60,12 +60,12 @@ Each of the 32 listed files at `+0xF0` of the quest data widget is `0x18` bytes;
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `u8` | state | 1 loaded, 2 loading, 3 dropped on arrival; the first eight bytes come whole from the request (`0x0038003E`); `0x0037FBA0` reads it for a matching request and sets a dropped entry (3) back to 2, loading, so that `0x0037F1F0` keeps it when the file arrives (`0x0037FCBB`-`0x0037FCD0`); `0x0037E8D0` and `0x0037EE10` use an entry only at 1 (`0x0037E952`, `0x0037EEF3`); cleared on release (`0x0037FA49`) |
+| `+0x00` | `u8` | state | 1 loaded, 2 loading, 3 dropped on arrival; the first eight bytes come whole from the request (`0x0038003E`); `0x0037FBA0` reads it for a matching request and sets a dropped entry (3) back to 2, loading, so that `0x0037F1F0` keeps it when the file arrives (`0x0037FCBB`-`0x0037FCD0`); `0x0037E8D0` and `0x0037EE10` use an entry only at 1 (`0x0037E952`, `0x0037EEF3`); cleared on release (`0x0037F823`, `0x0037F984`, `0x0037FA49`, `0x0037FB6D`) |
 | `+0x01` | `u8` | kind | the request's kind, matched by `0x0037FBA0` (`0x0037FBD0`) and by `0x0037E8D0` and `0x0037EE10` (`0x0037E930`, `0x0037EED1`) |
 | `+0x02` | `u8` | group | the request's group, matched for kind 2 (`0x0037FBE4`, `0x0037E936`, `0x0037EED7`) |
 | `+0x03` | `u8[5]` | rest03 | the request's bytes `+0x03` to `+0x07`, copied whole with it (`0x0038003E`); `0x0037F190` reads the word `+0x04`, the menuquest.dat record, from a kind-2 entry `0x0037F1F0` hands it (`0x0037F314`, `0x0037F1C6`) |
-| `+0x08` | `void*` | owner | the widget to tell: replaced by a matching request's owner (`0x0037FCBE`-`0x0037FCC2`); `0x0037F190` tells it when the entry is ready (`0x0037FD16`-`0x0037FD1D`) |
-| `+0x10` | `void*` | buffer | the file's buffer from `0x003800D0`; for kind 2 `0x0037FEA0` publishes the selected quest's chunks from it (`0x0037FCEA`-`0x0037FD11`); `0x0037E8D0` and `0x0037EE10` read the group file through it (`0x0037E957`, `0x0037EEF8`); freed on release (`0x0037FA40`) |
+| `+0x08` | `void*` | owner | the widget to tell: replaced by a matching request's owner (`0x0037FCBE`-`0x0037FCC2`); `0x0037F190` tells it when the entry is ready (`0x0037F310`-`0x0037F317`, `0x0037FD16`-`0x0037FD1D`) |
+| `+0x10` | `void*` | buffer | the file's buffer from `0x003800D0`; for kind 2 `0x0037FEA0` publishes the selected quest's chunks from it (`0x0037F2E4`-`0x0037F30B`, `0x0037FCEA`-`0x0037FD11`); `0x0037E8D0` and `0x0037EE10` read the group file through it (`0x0037E957`, `0x0037EEF8`); freed on release (`0x0037F81E`, `0x0037F97F`, `0x0037FA44`, `0x0037FB63`) |
 
 ### The quest data widget's fields
 
@@ -78,18 +78,18 @@ below).
 |---|---|---|---|
 | `+0x000` | `u8[192]` | header | the widget header, written by the constructor `0x002465F0` (Widgets, The header); procedure `0x0037F4D0` |
 | `+0x0C0` | `void*` | owner | the widget told when files are ready: 0 on creation, then the creation record's `+0x08` (`0x0037F66C`, `0x0037F6C7`-`0x0037F6CB`); `0x0037E4F0` keeps the closing owner here (`0x0037E53D`); `0x0037F340` sends it {`0x10`, 8} (`0x0037F358`, `0x0037F367`) and `0x0037F1F0`, while `+0xE5` is 0, {`0x10`, 1, 0} from `0x00915BB0` (`0x0037F211`-`0x0037F248`); destroy sends it {`0x10`, 9} (`0x0037F59C`-`0x0037F5CB`); the menuquest.nfs request names it (`0x0037F563`) |
-| `+0x0C8` | `void*` | questTable | menuquest.dat, kind-7 resource `0x128`, always requested on creation (`0x0037F72A`-`0x0037F750`); `0x0037FD50` finds a quest's group and position in it (`0x0037FD67`-`0x0037FDC4`); freed by `0x0037FA00` |
+| `+0x0C8` | `void*` | questTable | menuquest.dat, kind-7 resource `0x128`, always requested on creation (`0x0037F72A`-`0x0037F750`); `0x0037FD50` finds a quest's group and position in it (`0x0037FD67`-`0x0037FDC4`); freed and cleared by `0x0037FA00` and `0x0037F860` (`0x0037FA1B`-`0x0037FA20`, `0x0037F87D`-`0x0037F882`) |
 | `+0x0D0` | `void*` | questList | menuquest.lst, kind-7 resource `0x13A`, requested when `+0xE0` bit `0x10` is set (`0x0037F745`-`0x0037F778`); `0x0037E5B0` reads the threshold and the petitioner line from it (`0x0037E65F`, `0x0037E6BC`) and `0x0037EFC0` the petitioner line alone (`0x0037EFCB`); `0x0037F860` frees it and clears this (`0x0037F8A9`-`0x0037F8BA`) |
 | `+0x0D8` | `void*` | nameSheet | menuquest.nfs, kept by `0x0037F1F0` when it arrives and registered as glyph sheet 5 (`0x0037F2B2`-`0x0037F2C3`); `0x0037EB70` returns it (`0x0037EB7D`); `0x003800D0` tests it (`0x003800F2`); `0x0037F860` unregisters it (`0x0037F8C5`) |
 | `+0x0E0` | `u32` | flags | mask `0x39F` cleared on creation (`0x0037F62B`). Bit `0x1`: ready, set by `0x0037F340` with `+0xE5` = 2 (`0x0037F389`). The bits under mask `0x1E`: creation bytes 0-3 (`0x0037F678`-`0x0037F6C1`): bit `0x2` request menuquest.nfs after the first load (`0x0037F54C`-`0x0037F574`), bit `0x4` read by no function, bit `0x8` load resource group `0x15` (`0x0037F70D`-`0x0037F71E`), bit `0x10` load menuquest.lst (`0x0037F745`). Bits `0x20` and `0x40` cleared on creation (`0x0037F6D2`). Bit `0x20`: the first load has arrived (`0x0037F532`-`0x0037F546`). Bit `0x40`: group `0x15` was requested (`0x0037F723`); `0x0037F860` releases it and clears the bit (`0x0037F88D`-`0x0037F8A1`). Bit `0x80`: busy: set while `0x0037E350` works (`0x0037E3BE`, `0x0037E46F`) and by `0x003800A0` (`0x003800AC`-`0x003800BC`); `0x0037F160` returns it and `0x0037E4F0` then answers at once. Bits `0x100` and `0x200`: the selected quest's QHD0 and QHT0 chunks are published (`0x0037FEF5`-`0x0037FF5F`); cleared on creation (`0x0037F6E5`, `0x0037F703`) and by `0x0037F860` (`0x0037F8EC`, `0x0037F902`); `0x0037EB90` and `0x0037EC70` test bit `0x100` (`0x0037EBC3`, `0x0037ECB4`), `0x0037F140` returns bit `0x200` |
 | `+0x0E4` | `u8[1]` | gap0E4 | zeroed with the rest of the `0x5F0` bytes by the constructor `0x002465F0` (memset at `0x00246626`); read by no function; nothing fixes its width |
-| `+0x0E5` | `u8` | stage | 0 on creation (`0x0037F650`); 1 when the first load arrives (`0x0037F53F`); 2 ready (`0x0037F390`); 3 closing without a close request and 4 closing with one, set by `0x0037E4F0` (`0x0037E594`, `0x0037E548`). At 3 the procedure retries `0x0037F860` and destroys the widget when it succeeds (`0x0037F583`-`0x0037F5D0`); destroy frees the files except at 3 (`0x0037F50B`); `0x0037F1F0`, `0x0037FBA0` and `0x0037FFD0` wait while it is 0 (`0x0037F205`, `0x0037FC75`, `0x0037FFF2`) |
+| `+0x0E5` | `u8` | stage | 0 on creation (`0x0037F650`); 1 when the first load arrives (`0x0037F53F`); 2 ready (`0x0037F390`); 3 closing without a close request and 4 closing with one, set by `0x0037E4F0` (`0x0037E594`, `0x0037E548`). At 3 the procedure retries `0x0037F860` and destroys the widget when it succeeds (`0x0037F583`-`0x0037F5D0`); destroy frees menuquest.dat and the listed files except at 3 (`0x0037F50B`), but not menuquest.lst (`+0xD0`); `0x0037F1F0`, `0x0037FBA0` and `0x0037FFD0` wait while it is 0 (`0x0037F205`, `0x0037FC75`, `0x0037FFF2`) |
 | `+0x0E6` | `u8` | group | the selected quest's group, the low byte of the record's key (file offset `0x10` + 8 x index), stored by `0x0037FD50` (`0x0037FDDD`), or the group `0x0037FE40` is asked for (`0x0037FE64`); `0xFF` on creation (`0x0037F63D`); `0x0037E8D0` finds the group's file by it (`0x0037E90A`) |
 | `+0x0E7` | `u8` | position | the quest's position in its group, the number of earlier records of the same group (`0x0037FD93`-`0x0037FDE9`); 0 from `0x0037FE40` (`0x0037FE6D`); `0x0037FBA0`, `0x0037F1F0` and `0x0037E8D0` index the group file's 20-byte items with it (`0x0037FCFE`, `0x0037F2F8`, `0x0037E960`), and `0x0037E8D0` the 28-byte section-5 rows (`0x0037E9D9`) |
 | `+0x0E8` | `u16` | record | the selected quest's record index in menuquest.dat (`0x0037FDF7`); 0 from `0x0037FE40` by a dword store with `+0xEA` (`0x0037FE74`); `0x0037E8D0` answers 0 unless it is below menuquest.dat's count `+0x0A` (`0x0037E8F4`-`0x0037E901`) and reads that record's key and name (`0x0037E99D`-`0x0037E9C3`) |
 | `+0x0EA` | `u16` | questId | the selected quest's id, mask `0x3FF00` of the record's key (file offset `0x10` + 8 x index) (`0x0037FDBC`-`0x0037FDFF`); 0 from `0x0037FE40` (`0x0037FE74`); `0x0037EB90` and `0x0037EC70` read it (`0x0037EBEE`, `0x0037EC10`, `0x0037ECDF`) |
 | `+0x0EC` | `u8[2]` | gap0EC | zeroed with the rest of the `0x5F0` bytes by the constructor `0x002465F0` (memset at `0x00246626`); read by no function; nothing fixes its width |
-| `+0x0EE` | `u8` | fileCount | the number of entries in the file list `+0xF0`: 0 on creation with `+0xEF` (`0x0037F647`); `0x0037FBA0` walks it (`0x0037FBAF`), `0x0037FA00` frees that many and sets 0 (`0x0037FA27`, `0x0037FA62`) |
+| `+0x0EE` | `u8` | fileCount | the number of entries in the file list `+0xF0`: 0 on creation with `+0xEF` (`0x0037F647`); `0x0037FBA0` walks it (`0x0037FBAF`), `0x0037FA00` frees that many and sets 0 (`0x0037FA27`, `0x0037FA62`); `0x0037FFD0` raises it (`0x00380052`) and each removal of an entry lowers it (`0x0037F826`, `0x0037FB70`, `0x0037F987`) |
 | `+0x0EF` | `u8` | queueCount | the number of queued requests at `+0x3F0`: `0x0037FBA0` walks it and appends at `+0x3F0` + count x `0x10` (`0x0037FBF7`, `0x0037FC4E`-`0x0037FC6A`); `0x0037FFD0` takes the first and lowers it (`0x00380061`); the procedure runs `0x0037FFD0` while it is not 0 (`0x0037F5DA`) |
 | `+0x0F0` | `u8[768]` | files | the file list, 32 QuestDataFile entries (above), cleared on creation with the queue (`0x0037F60D`-`0x0037F626`) |
 | `+0x3F0` | `u8[512]` | queue | the request queue, 32 QuestDataRequest entries (above) |
@@ -157,8 +157,8 @@ The strings are the game's encoded text, zero-terminated. A quest with no entry 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
 | `+0x00` | `u16` | sectionAt[6] | offset of each section |
-| `+0x0C` | `u8[2]` | pad | `0xFFFF`; read by no function: the readers of a loaded group file, `0x0037E8D0`, `0x0037EE10`, `0x0037EF70` and `0x0037FEA0`, take sectionAt and the records from `+0x10` (`0x0037FD50` reads only menuquest.dat), and the loader `0x003800D0` and the list code `0x0037FFD0`, `0x0037F7C0` and `0x0037FA00` move or free the buffer; nothing fixes its width |
-| `+0x0E` | `u16` | count | records, which the readers index by position; read by no function: the readers of a loaded group file, `0x0037E8D0`, `0x0037EE10`, `0x0037EF70` and `0x0037FEA0`, take sectionAt and the records from `+0x10`, and the loader `0x003800D0` and the list code `0x0037FFD0`, `0x0037F7C0` and `0x0037FA00` move or free the buffer; nothing fixes its width |
+| `+0x0C` | `u8[2]` | pad | `0xFFFF`; read by no function: the readers of a loaded group file, `0x0037E8D0`, `0x0037EE10`, `0x0037EF70` and `0x0037FEA0`, take sectionAt and the records from `+0x10` (`0x0037FD50` reads only menuquest.dat), and the loader `0x003800D0` and the list code `0x0037FFD0`, `0x0037F7C0`, `0x0037FA80`, `0x0037F860` and `0x0037FA00` move or free the buffer; nothing fixes its width |
+| `+0x0E` | `u16` | count | records, which the readers index by position; read by no function: the readers of a loaded group file, `0x0037E8D0`, `0x0037EE10`, `0x0037EF70` and `0x0037FEA0`, take sectionAt and the records from `+0x10`, and the loader `0x003800D0` and the list code `0x0037FFD0`, `0x0037F7C0`, `0x0037FA80`, `0x0037F860` and `0x0037FA00` move or free the buffer; nothing fixes its width |
 | `+0x10` | `rec[count]` |  | 20 bytes each |
 
 A record, at `0x10 + 20 x position`:
@@ -408,9 +408,10 @@ any other stage it runs `0x0037FFD0` while `+0xEF` is not 0². Message 18 runs `
 
 </details>
 
-Group files load on demand: `0x0037FD50(index)` finds the quest's group and position and posts a request,
-and `0x003800D0` asks for id `0x12A` plus the group. Asking for another group releases the other group
-files first¹, so one group's table is held at a time.
+Group files load on demand: `0x0037FD50(index)` finds the quest's group and position and posts a request, and `0x003800D0`
+asks for id `0x12A` plus the group. Asking for another group releases the other group files that are already loaded¹; one still loading is marked 3 and removed when it arrives. Two groups' tables are held together when the
+first group is asked for again before its file arrives, since the other group's request stays queued and `0x0037FFD0`
+loads it without a release².
 
 <details>
 <summary>Where in the code</summary>
@@ -418,14 +419,15 @@ files first¹, so one group's table is held at a time.
 | | Code |
 |---|---|
 | ¹ | `0x0037FA80` |
+| ² | `0x0037FCD0`, `0x0038001F`-`0x0038005D` |
 
 </details>
 
-`0x0037FBA0` queues such a request as a 16-byte entry at `+0x3F0` (count `+0xEF`) unless an equal entry is
-already queued, and `0x0037FFD0`, run from there and from the widget procedure `0x0037F4D0`, moves the first
-queued entry into the list as a loading entry (state 2, its buffer from `0x003800D0`) and shifts the queue
-down. It waits while the published widget's `+0xE5` is 0 or its last listed entry is still loading (2) or
-dropped on arrival (3).
+`0x0037FBA0` queues such a request as a 16-byte entry at `+0x3F0` (count `+0xEF`) unless an entry of the same kind, and
+for kind 2 the same group, is listed or already queued, and `0x0037FFD0`, run from there and from the widget procedure
+`0x0037F4D0`, moves the first queued entry into the list as a loading entry (state 2, its buffer from `0x003800D0`) and
+shifts the queue down. It waits while the published widget's `+0xE5` is 0 or its last listed entry is still loading
+(2) or dropped on arrival (3).
 
 - `0x0037FD50(index, owner)` works on the published widget. It reads the record's key before its test, so with
   `+0xC8` null it reads address `0x10 + 8 x index`¹; an index not below the count answers 0
@@ -485,15 +487,16 @@ state byte (1 loaded, 2 loading, 3 dropped on arrival) and the buffer at `+0x10`
   cleared⁵; removal lowers `+0xEE` and moves the later entries down⁶.
 - `0x0037FA00(widget)`, called from the widget procedure `0x0037F4D0`, frees `menuquest.dat` (`+0xC8`) and
   every listed buffer and empties the list.
-- It clears `+0xC8`⁷ and each entry's state⁸, frees a listed buffer whatever its state,
-  and leaves the queue `+0x3F0` as it is.
+- It clears `+0xC8`⁷ and each entry's state⁸, frees a listed buffer whatever its state, and
+  leaves the queue `+0x3F0` as it is. It does not free `menuquest.lst` (`+0xD0`), which only `0x0037F860` does
+ ⁹.
 - `0x0037F340(widget)` sends `{0x10, 8}` to the owner's handler at `+0xC0`, then sets bit `0x1` of `+0xE0`
   and `+0xE5` = 2. `0x0037F190(owner, entry)` sends `{0x10, entry byte 1, its word +4 when that byte is 2}`.
 - `0x0037F050()` answers whether no quest data widget exists, and `0x0037F160()` returns `+0xE0` bit `0x80`, or 0
   with no widget; the map-data widget's `0x003BBFB0` reads both.
 - `0x0037E4F0(owner)` closes the widget for an owner. While `+0xE0` bit `0x80` is set it sends `{0x10, 10}` to the
-  owner at once. Otherwise it unregisters the glyph sheet⁹, keeps the owner at `+0xC0` and sets
-  `+0xE5` to 3 when that returns 0, or to 4 with a close request¹⁰ and `{0x10, 9}` to the owner.
+  owner at once. Otherwise it unregisters the glyph sheet¹⁰, keeps the owner at `+0xC0` and sets
+  `+0xE5` to 3 when that returns 0, or to 4 with a close request¹¹ and `{0x10, 9}` to the owner.
   With no widget the owner gets `{0x10, 9}`. `0x0037E350`, `0x003BBFB0`, `0x003F4B40`, `0x003F4E70` and `0x00579420` call it.
 - `0x0037EDB0(id)` returns the index of the `menuquest.dat` record whose key holds quest id `id`, or -1, and
   `0x0037E8A0(i)` returns record i's name, or the empty string `0x01CEB638` past the count.
@@ -511,8 +514,9 @@ state byte (1 loaded, 2 loading, 3 dropped on arrival) and the buffer at `+0x10`
 | ⁶ | `0x0037F826`-`0x0037F847` |
 | ⁷ | `0x0037FA20` |
 | ⁸ | `0x0037FA49` |
-| ⁹ | `0x0037F860` |
-| ¹⁰ | `0x00244F00` |
+| ⁹ | `0x0037F8A9`-`0x0037F8BA` |
+| ¹⁰ | `0x0037F860` |
+| ¹¹ | `0x00244F00` |
 
 </details>
 
@@ -626,7 +630,7 @@ either answer². It then:
   `nodes[2]` gets the name at `+0x18` and `0x0020E620(0)` at `+0x20`, and `nodes[3]` the petitioner line at `+0x18` and
   `0x0020E620` of the `0x0037EB70` sheet at `+0x20`⁷;
 - sets bit `0x1` of `nodes[4]` while the quest is cleared⁸, and of `nodes[5]`, on list 1
-  only, while the hunt is not fully read (`0x00576D20(6, position)`, `0x00577DC4`-`0x00577DFA`).
+  only, while the hunt's one read bit is clear (`0x00576D20(6, position)`, `0x00577DC4`-`0x00577DFA`).
 
 <details>
 <summary>Where in the code</summary>

@@ -24,12 +24,9 @@ The `cn` and `kr` copies of each board file are byte-identical too. A `cn` or `k
 two cells only: it holds the Second Board, node 360 (`0x168`), in another square, and leaves the read board's Second
 Board square empty (`0xFFFF`).
 
-`BattleStorage_InitializeWorkArrays` clears the twelve board slots at `0x02EBF1A0` and asks `0x00238260(k)` for
-each board *k* from 0 to 11¹. When slot *k* is empty, `0x00238260` requests file index
-`0x47 + k`², so board *k* is `board_{k+1}.bin`; that board's callback stores the loaded
-file's address in slot *k*, releasing a board already there with `0x003844F0` first (`0x00238390`-`0x002383AA` for
-board 0). No request for index 70 is made by the calls to the
-file request functions `0x00384420` and `0x003843F0`.
+`BattleStorage_InitializeWorkArrays` clears the twelve board slots at `0x02EBF1A0` and asks `0x00238260(k)` for each board
+*k* from 0 to 11¹. When slot *k* is empty and fewer than six of the twelve slots are filled², `0x00238260` requests file index `0x47 + k`³, so board *k*
+is `board_{k+1}.bin`. With six or more filled it requests nothing and returns 0⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -37,9 +34,16 @@ file request functions `0x00384420` and `0x003843F0`.
 | | Code |
 |---|---|
 | ¹ | `0x002369E5`-`0x00236A24` |
-| ² | `0x0023836A`-`0x0023837D` |
+| ² | `0x00233E00`, `0x00238329`-`0x00238330` |
+| ³ | `0x0023836A`-`0x0023837D` |
+| ⁴ | `0x00238332` |
 
 </details>
+
+The twelve requests are made back to back and a slot fills only when its read completes, so every board is requested
+unless six reads finish before the loop ends. The callback of board *k* stores the loaded file's address in slot *k*,
+releasing a board already there with `0x003844F0` first (`0x00238390`-`0x002383AA` for board 0). No request for index 70 is
+made by the calls to the file request functions `0x00384420` and `0x003843F0`.
 
 A board file only places squares on a grid: each square holds a number that points to a row of the license list inside
 `battle_pack.bin`, and that row gives the square's name, LP cost and what it grants. Which squares a character owns is
@@ -284,7 +288,7 @@ and the other 276 the empty marker `0xFFFF`. The node names and LP costs are tho
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1 | `BattleStorage_InitializeWorkArrays` zeroes the twelve slots and requests each board once. | `0x002369E5`-`0x00236A24` |
+| 1 | `BattleStorage_InitializeWorkArrays` zeroes the twelve slots and calls `0x00238260` once for each board. | `0x002369E5`-`0x00236A24` |
 | 2 | A slot that already holds a board is not requested again. | `0x00238320`-`0x00238327` |
 | 3 | The grid is used as loaded: nothing writes a board file, and the header's width and height are trusted by every reader. |   |
 

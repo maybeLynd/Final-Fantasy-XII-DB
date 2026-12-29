@@ -1007,8 +1007,8 @@ The slot status table, the save list rows and the disable-autosave rows are laid
 
 | Offset | Type | Name | Meaning |
 |---|---|---|---|
-| `+0x00` | `i32` | status | 1 no file yet, 2 header read in full, 3 no file and no room, 4 file shorter than the header or failed to load, 5 no file with room reserved (`0x003BA990`, `0x00580840`) |
-| `+0x04` | `i32` | room | 1 when the slot's space requirement was reserved (`0x003BA990`, `0x003BA720`) |
+| `+0x00` | `i32` | status | 1 no file yet, 2 header read in full, 3 no file and no room, 4 file shorter than the header, or a load that ended with result 8 (corrupted data), 5 no file with room reserved (`0x003BA990`, `0x00580840`) |
+| `+0x04` | `i32` | room | 1 when the slot's space requirement was reserved (`0x003BA990`, `0x003BA720`), and after a load that ended with result 8, with no reservation (`0x00580942`) |
 
 The table holds 200 entries at `0x02B407C0`; slot `n` is entry `n`¹.
 

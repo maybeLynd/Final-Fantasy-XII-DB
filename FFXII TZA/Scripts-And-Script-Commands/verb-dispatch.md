@@ -161,12 +161,11 @@ decoded reference `ref` and element `index`, `size` being 2 for the width nibble
 
 </details>
 
-`0x002650B0(slot, x, offset)` turns it back into an address. The reference is its third argument¹,
-and it ignores the second. It goes
-through the six class bases ([script variables](script-variables.md)) of the class `(offset >> 24) & 7`, by the
-jump table at `0x00265180`; classes 6 and 7 fall to
-base 0². It has 57 call sites in 29 functions; a store through it is a raw dword whatever the
-declared width.
+`0x002650B0(slot, x, offset)` turns it back into an address. The reference is its third argument¹, and only
+class 2 uses the second, the actor, which reaches the slot's callback `+0x98`². It goes
+through the six class bases ([script variables](script-variables.md)) of the class `(offset >> 24) & 7`, by the jump
+table at `0x00265180`; classes 6 and 7 fall to base 0³. It has 57 call sites in 29 functions; a store
+through it is a raw dword whatever the declared width.
 
 <details>
 <summary>Where in the code</summary>
@@ -174,7 +173,8 @@ declared width.
 | | Code |
 |---|---|
 | ¹ | `0x002650B9` |
-| ² | `0x0026516C` |
+| ² | `0x00265113`, `0x00264E30` |
+| ³ | `0x0026516C` |
 
 </details>
 

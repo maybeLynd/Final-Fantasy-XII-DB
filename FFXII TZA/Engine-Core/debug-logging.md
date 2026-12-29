@@ -63,13 +63,14 @@ Among its callers in other layers:
   `[FFXII_data_notcache] %s` unless the stream's selector byte `+0x18` is 3 to 5, and a failed
   open as `[FFXII_ERROR] Big file open failed %s`
   ([File path resolution](../Game-Files-And-Data-Tables/file-path-resolution.md)).
-- The prefetch manager writes the `[FileCache]` lines, `0x001DA090` on each map jump and
-  `0x001DA290` on map entry ([Prefetch manifests](../Game-Files-And-Data-Tables/prefetch-manifests.md)).
+- The prefetch manager writes the `[FileCache]` lines, `0x001DA090` on each jump to a map other than the one it last
+  recorded¹ and `0x001DA290` on map entry ([Prefetch
+  manifests](../Game-Files-And-Data-Tables/prefetch-manifests.md)).
 - The input code logs every recorded action as `INPUT:%d:%s:%s @ frame=%d` and its kin
- ¹ and each controller connection and disconnection²
+ ² and each controller connection and disconnection³
   ([Vibration](../Controls-And-Input/vibration.md)).
 - The renderer logs binding errors such as `Texture2D (%p) missing Shader Resource View%s`
- ³ and shadow-split mismatches⁴
+ ⁴ and shadow-split mismatches⁵
   (Presentation and rendering).
 
 <details>
@@ -77,10 +78,11 @@ Among its callers in other layers:
 
 | | Code |
 |---|---|
-| ¹ | `0x0079A120` |
-| ² | `0x007A2140` |
-| ³ | `0x0062A0A0` |
-| ⁴ | `0x00600F30` |
+| ¹ | `0x001DA0AD` |
+| ² | `0x0079A120` |
+| ³ | `0x007A2140` |
+| ⁴ | `0x0062A0A0` |
+| ⁵ | `0x00600F30` |
 
 </details>
 

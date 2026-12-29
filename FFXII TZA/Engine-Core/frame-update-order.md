@@ -119,12 +119,12 @@ handshake](../Graphics/graphics-thread-handshake.md)). `0x0035E9B0` sets `0x022C
 
 </details>
 
-State 1's gate `0x0037C2E0` walks the entries of the table `[0x02EBF0A8]` (`0x003204B0` the count,
-`0x00320B30` an entry), skips an entry whose id is 0 or less¹, and resolves each other to a record
-(`0x002EAE20(id, 0)`) at `0x02ADD948`. A record with bit `0x4` of `+0x19` set, or a null record (`0x002E4C70` returns 0
-for both, `0x002E4C73`), goes to `0x002EAF70`². Any other holds the gate (it returns
-1 and resumes there next frame) until bit `0x2` of its `+0x18` is set³, and then gets bit
-`0x2` of `+0x19` (`0x002EBE20(record, 1)`). The gate returns 0 once every entry is through.
+State 1's gate `0x0037C2E0` walks the entries of the table `[0x02EBF0A8]` (`0x003204B0` the count, `0x00320B30` an entry),
+skips an entry whose id is 0 or less¹, and resolves each other to a record (`0x002EAE20(id, 0)`) at
+`0x02ADD948`. A record with bit `0x4` of `+0x19` set (`0x002E4C70` returns 0 for it, `0x002E4C75`-`0x002E4C81`) goes to
+`0x002EAF70`². Any other holds the gate (it returns 1 and resumes there next frame) until bit `0x2` of its
+`+0x18` is set³, and then gets bit `0x2` of `+0x19` (`0x002EBE20(record, 1)`). The gate returns 0 once every
+entry is through.
 
 <details>
 <summary>Where in the code</summary>
@@ -603,9 +603,10 @@ below 1.0, or when `0x001EC760` returns 0; a speed factor of 2.0 or 4.0 runs two
 
 </details>
 
-At 60 fps, while the suppressor `0x01DFE0C0` is clear, the predicate `0x001EDE80` answers the frame parity `0x02064AD8` plus the
-steps already run this pass instead of 1¹, so what its callers² run behind it runs on alternate frames (in `0x002507C0`
-that is `0x003BBA60`, `0x00250896`-`0x0025089F`); `0x00184960` sets the suppressor.
+At 60 fps, while the suppressor `0x01DFE0C0` is clear, the predicate `0x001EDE80` answers the frame parity `0x02064AD8` plus
+the steps already run this pass instead of 1¹, so what its callers² run behind it runs on alternate frames in the first step
+of a pass and outside the step loop, and always in the second and later steps of a pass (in `0x002507C0` that is
+`0x003BBA60`, `0x00250896`-`0x0025089F`).
 
 <details>
 <summary>Where in the code</summary>
@@ -614,6 +615,19 @@ that is `0x003BBA60`, `0x00250896`-`0x0025089F`); `0x00184960` sets the suppress
 |---|---|
 | ¹ | `0x001EDE9B`-`0x001EDEA7` |
 | ² | `0x002507C0`, `0x0025DF00`, `0x0028E290`, `0x0032E040`, `0x003E00C0`, `0x003FA790`, `0x00477480` |
+
+</details>
+
+`0x0025DF00` asks it only while `0x001ED180` is non-zero¹, and `0x0032E040` runs its pump on the
+other frames too while `0x001D6B70` is non-zero². `0x00184960` sets and clears the suppressor.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0025DFA0`-`0x0025DFA9` |
+| ² | `0x0032E04D`-`0x0032E05C` |
 
 </details>
 
@@ -1388,11 +1402,9 @@ the length³, the end routine runs⁴, the step becomes 1⁵ and the bit is clea
 </details>
 
 `0x002F1A30(tag)` answers 1 while a taken task carries that tag¹. Of the twelve
-takers (thirteen take sites) only the two music track ends set tag 1, so `0x002F1A30(1)` asks whether a track end
-is still pending. The
-drive pass asks it (`0x0025DD6E`, [field runtime](../Characters-And-Objects/field-runtime.md)), and so do the game-over
-states², the chocobo state machine `0x0035CA70`³, `0x003466F0`⁴ and
-`0x00347310`⁵; `0x0034DB30` passes a value of its own⁶.
+takers (thirteen take sites) only the two music track ends set tag 1, so `0x002F1A30(1)` asks whether a track end is
+still pending. The drive pass asks it (`0x0025DD6E`, [field runtime](../Characters-And-Objects/field-runtime.md)), and so do
+the game-over states², the chocobo state machine `0x0035CA70`³, `0x003466F0`⁴ and `0x00347310`⁵; `0x0034DB30` asks it as well, with the 1 it loads at `0x0034DB49`⁶.
 
 <details>
 <summary>Where in the code</summary>

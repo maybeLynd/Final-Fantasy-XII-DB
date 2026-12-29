@@ -436,12 +436,21 @@ A loaded effect file is signalled without the record: `0x003B2830(id, n)` calls
 
 ### The render record's trigger fields
 
-- `+0x288` `u32`: the instance handle id: −1 before a bind; `0x0041F703` stores `0x003B3550`'s result
-  unconditionally, so after a failed bind (no context, no free handle, or `0x0024B270` returning 0,
-  `0x003B37A7`) it is 0, which names no slot and, since the bind runs only on −1, is never retried. A
-  failed `0x0024B270` also leaves the handle `0x003B3400` took on the used list with `+0x10` = 0.
+- `+0x288` `u32`: the instance handle id: −1 before a bind; `0x0041F703` stores `0x003B3550`'s result unconditionally,
+  so after a failed bind (no context or no free handle, `0x003B37A7`) it is 0, which names no slot and, since the bind
+  runs only on −1, is never retried. The test of `0x0024B270`'s answer¹ never fails here: it returns 0
+  only for a null template, and `0x003B3550` passes one on its stack.
 - `+0x294` bit `0x8000000`: the pending trigger, set by `0x003E6AA0`, cleared by the dirty walk at `0x00428660` once it is delivered.
 - `+0x304` bits `0xF8000000`: the requested state, written by `0x003E6AA0` and read at `0x00428652`.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B3667` |
+
+</details>
 
 The access tables beside this page list every instruction reaching a record of either table:
 [the tickets](character-effects-effect-ticket-accesses.tsv) and

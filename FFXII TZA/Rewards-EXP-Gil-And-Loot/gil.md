@@ -122,10 +122,9 @@ sweep after the stored total reaches the threshold, with no further gain or spen
 
 ### The thresholds
 
-The thresholds come from the handbook file `menuhandbook.bin`, loaded raw into `[0x022C2550]` by
-`0x003158B0` (resource 7, 200). `0x003165C0(kind)` follows four 16-bit relative offsets from file
-`+0x08`, then reads a kind bitmask at `+4` and packed 32-bit values at `+8`. When the kind's bit is
-clear it returns 0¹. Its callers then take the row's dword at `0x00D10464 + kind*8`², which is 0 for kinds 6 and 7.
+The thresholds come from the handbook file `menuhandbook.bin`, loaded raw into `[0x022C2550]` by `0x003158B0` (resource 7,
+200). `0x003165C0(kind)` follows four 16-bit relative offsets from file `+0x08`, then reads a kind bitmask at `+4` and
+packed 32-bit values at `+8`. When the kind's bit is clear it returns 0¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -133,7 +132,20 @@ clear it returns 0¹. Its callers then take the row's dword at `0x00D10464 + kin
 | | Code |
 |---|---|
 | ¹ | `0x0031661A`-`0x0031661C` |
-| ² | `0x00315F24`-`0x00315F28`, `0x00316AFD`-`0x00316B01` |
+
+</details>
+
+The evaluator `0x00315E90`, and the updater `0x00316A50` for a descriptor without a counter, then take the row's dword at
+`0x00D10464 + kind*8`¹, which is 0 for kinds 6 and 7; the re-send
+`0x003162E0` uses the 0 as it is².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00315F24`-`0x00315F28`, `0x00316AFD`-`0x00316B01` |
+| ² | `0x003163E1`-`0x003163E8` |
 
 </details>
 
@@ -324,10 +336,12 @@ Every function that changes gil: the callers of the setter and of its two wrappe
 | `0x003112F0` | `0x00311A9E` | applies a result: when the result's dword `+0x08` is non-zero, gil = max(gil - value, 0) (`0x00311A84`-`0x00311A9E`) |
 | `0x003058B0` | `0x003058B5` (jump) | sets gil to 99,999,999 (`mov ecx, 0x05F5E0FF; jmp 0x00254EE0`); called from `0x001D3E9C`, `0x0023E168` and `0x00240BAE` |
 
-The reward record applier `0x003F4AA0` is called only by `0x00290130`, which fetches the record¹, applies it and posts message `0x100`². `0x003F8C60(bundle, v, ...)` stores v at the bundle's
-`+0x24` and jumps to `0x003F4C30` with the other arguments unchanged, so its answer is `0x003F4C30`'s³. `0x00290130` is reached through the
-thunk `0x002E1A50` (`jmp 0x00290130`), called at `0x00344C9A` in `0x00344C60`, the Start handler of the script
-verb `questresultwindow` (`0x37C`).
+The reward record applier `0x003F4AA0` is called only by `0x00290130`, which fetches the record¹, and, when
+the answer is not 0², applies it and builds the quest result window, a widget of `0x100` bytes, with
+`0x003F4BD0`. `0x003F8C60(bundle, v, ...)` stores v at the bundle's `+0x24` and jumps to `0x003F4C30` with the other
+arguments unchanged, so its answer is `0x003F4C30`'s³. `0x00290130` is reached through the thunk
+`0x002E1A50` (`jmp 0x00290130`), called at `0x00344C9A` in `0x00344C60`, the Start handler of the script verb
+`questresultwindow` (`0x37C`).
 
 <details>
 <summary>Where in the code</summary>
@@ -335,7 +349,7 @@ verb `questresultwindow` (`0x37C`).
 | | Code |
 |---|---|
 | ¹ | `0x003F8C60` |
-| ² | `0x003F4BD0` |
+| ² | `0x00290152` |
 | ³ | `0x003F8C60`-`0x003F8C63` |
 
 </details>
@@ -348,8 +362,8 @@ verb `questresultwindow` (`0x37C`).
 | Address | Width | Meaning | Written by |
 |---|---|---|---|
 | `[0x02092758] + 0x08` | `i32` | gil, 0-99,999,999 by the setter | `0x00254EE0` (`0x00254F1F`); with the whole save image `0x002EF650`, `0x002EF5F0`, `0x00253A80`, `0x00583C00`, `0x002EF300` |
-| `[0x020927C0] + 0x3860` | `i32` | gil gained, saturating at `0x7FFFFFFF` | `0x00316BF0` for kind 6 |
-| `[0x020927C0] + 0x3864` | `i32` | gil spent, saturating at `0x7FFFFFFF` | `0x00316BF0` for kind 7 |
+| `[0x020927C0] + 0x3860` | `i32` | gil gained, saturating at `0x7FFFFFFF` | `0x00316BF0` for kind 6; on a load `0x00316810` changes `0x7FFFFFFF` to `0x7FFFFFFE` (`0x0031689D`) |
+| `[0x020927C0] + 0x3864` | `i32` | gil spent, saturating at `0x7FFFFFFF` | `0x00316BF0` for kind 7; on a load `0x00316810` changes `0x7FFFFFFF` to `0x7FFFFFFE` (`0x0031689D`) |
 | `[0x020927C0] + 0x3844` | bits | counters whose achievement has fired (bit `1 << kind`) | `0x00316A50`, `0x00315E90` |
 | unit `+0xE58` | `i32` | gil reserved for the action being carried out | `0x0030EFC0`; put back by `0x00308270` from the reservation saved at `0x022C1DB0` (`0x003082C0`); cleared by `0x00300280`, `0x00305640` |
 | unit `+0xE54` | `i32` | gil amount from the action's last result evaluation, deducted on consume and kept until the next evaluation or a reset | `0x00303954`, `0x00303B2E` |

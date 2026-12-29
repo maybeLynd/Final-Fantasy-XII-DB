@@ -630,8 +630,6 @@ tested⁵.
 
 A pooled voice is linked by `0x007AF380` while the lock `0x02EAD138` is held¹, an allocated one
 while `0x02EAD160` is held², each through `EnterCriticalSection` and `LeaveCriticalSection`.
-`0x007AEA20` then stores the voice at `out` and returns 0³. An empty pool, a failed
-allocation or a null from the constructor stores 0 at `out` and returns -1⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -640,6 +638,20 @@ allocation or a null from the constructor stores 0 at `out` and returns -1⁴.
 |---|---|
 | ¹ | `0x007AEADC`-`0x007AEB01` |
 | ² | `0x007AEBB3`-`0x007AEBD6` |
+
+</details>
+
+Neither link's answer is tested: with no free list node¹ or a failed node allocation² the
+voice stays out of the list and is still returned. `0x007AEA20` then stores the voice at `out` and returns 0³. An empty pool, a failed allocation or a null from the constructor stores 0 at `out` and
+returns -1⁴.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007AF39D` |
+| ² | `0x007AF4B4` |
 | ³ | `0x007AEB07`, `0x007AEBDC` |
 | ⁴ | `0x007AEBE3`-`0x007AEBE6` |
 
@@ -911,8 +923,8 @@ units are:
 | 4 | x `[+0x2C]` | 2 s |
 
 The sample count is truncated to a whole number¹; on the way out units 2 and 3 divide by the whole
-numbers `rate / 8` and `rate / 2`². A unit above 4 gives 0. The music commands `0x007C92F0` and
-`0x007CC4A0` call it.
+numbers `rate / 8` and `rate / 2`². A unit above 4 gives 0. The music command `0x007C92F0` and
+`0x007CC4A0`, a step of the music update pass `0x007CB330`, call it.
 
 <details>
 <summary>Where in the code</summary>
@@ -1098,7 +1110,7 @@ address" names the helpers a function hands the list to.
 | `0x02EAD2B0` | `void*` | 0 | pooled source-voice list `+0x10`, the `DriverListNode` array | `0x00169930` (`0x00169954`); `0x008B8850` (`0x008B88A1`); through the address: `0x007AED10` with `0x007B6AA0` (from `0x007AEF30`) | `0x007B0000` (`0x007B010F`); `0x008B8850` (`0x008B8854`); through the address: `0x007AED10` with `0x007B6AA0` (from `0x007AEF30`) |
 | `0x02EAD2B8` | `void*` | 0 | pooled source-voice list `+0x18`, first free node | `0x00169930` (`0x00169954`); `0x007B0000` (`0x007B0193`); `0x008B8850` (`0x008B88A1`); through the address: `0x007AF380` (from `0x007AEA20`); `0x007AED10` with `0x007B6AA0` (from `0x007AEF30`) | `0x007B0000` (`0x007B016F`, `0x007B017A`); through the address: `0x007AF380` (from `0x007AEA20`) |
 | `0x02EAD2C0` | `void*` | 0 | pooled source-voice list `+0x20`, first node in use | `0x00169930` (`0x0016995C`); `0x007B0000` (`0x007B012E`); `0x008B8850` (`0x008B88B0`); through the address: `0x007AF380` (from `0x007AEA20`); `0x007AED10` with `0x007B6AA0` (from `0x007AEF30`) | `0x007B0000` (`0x007B00B4`); through the address: `0x007AF380` (from `0x007AEA20`) |
-| `0x02EAD2C8` | `void*` | 0 | pooled source-voice list `+0x28`, last node in use | `0x00169930` (`0x0016995C`); `0x007B0000` (`0x007B0151`); `0x008B8850` (`0x008B88B0`); through the address: `0x007AF380` (from `0x007AEA20`); `0x007AED10` with `0x007B6AA0` (from `0x007AEF30`) | through the address: `0x007AF380` (from `0x007AEA20`) |
+| `0x02EAD2C8` | `void*` | 0 | pooled source-voice list `+0x28`, last node in use | `0x00169930` (`0x0016995C`); `0x007B0000` (`0x007B0151`); `0x008B8850` (`0x008B88B0`); through the address: `0x007AF380` (from `0x007AEA20`); `0x007AED10` with `0x007B6AA0` (from `0x007AEF30`) | no instruction |
 | `0x02EAD2D8` | `i32` | 0 | submix list `+0x08`, capacity: the nodes the list holds | `0x001699A0`, 0 with `+0x0C` (`0x001699BD`); through the address: `0x007AEE20` (`0x007AEE85`), from `0x007AEF30` (`0x007AF2FA`) | through the address: `0x007B6AA0` (`0x007B6AB1`, `0x007B6AE6`), from `0x007AEE20` (`0x007AEF0B`) |
 | `0x02EAD2DC` | `i32` | 0 | submix list `+0x0C`, nodes in use | `0x001699A0` (`0x001699BD`); `0x008B88D0` (`0x008B890D`); through the address: `0x007AF380` (`0x007AF459`), from `0x007AEC10` (`0x007AEC99`); `0x007AEE20` (`0x007AEE71`) with `0x007B6AA0` (`0x007B6AF5`), from `0x007AEF30` | through the address: `0x007AF380` (`0x007AF459`), from `0x007AEC10` |
 | `0x02EAD2E0` | `void*` | 0 | submix list `+0x10`, the `DriverListNode` array | `0x001699A0` (`0x001699C4`); `0x008B88D0` (`0x008B8921`); through the address: `0x007AEE20` (`0x007AEE61`, `0x007AEF04`), from `0x007AEF30` | `0x008B88D0`, which frees it at exit (`0x008B88D4`); through the address: `0x007AEE20` (`0x007AEE35`) with `0x007B6AA0` (`0x007B6AA0`, `0x007B6AC0`, `0x007B6AC9`), from `0x007AEF30` |

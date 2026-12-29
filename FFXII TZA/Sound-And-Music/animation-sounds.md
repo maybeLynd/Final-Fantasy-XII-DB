@@ -294,15 +294,16 @@ calls `0x003A0E50` with the sound id and returns its result⁵.
 - Group 0 reads its block from the binding in the presentation record's first attach slot (`[actor + 0xC0] + 0x30`,
   `0x002E9F50`); only the weapon (`w`) rows of `charseinfo` author that block. Groups 1 and 2 read the set itself.
 - For group 1, the footstep, the index is the movement body's ground type `+0x8A`¹ looked up in
-  `soundfoottable.bin`, with the table's 32 added when the flag and the field's environment variant are both set.
-  With a negative flag group 1 plays the variant as given².
+  `soundfoottable.bin`, with the table's 32 added when the flag and the field's environment variant are both set; the
+  sound is then the table's entry less 1², which the variant added below raises to the entry itself.
+  With a negative flag group 1 plays the variant as given³.
 - For group 2 with a variant below 10, when the actor's voice-pool entry (`+0x20` of the actor it resolves to through
-  `0x00263F40` and `0x00263F10`) has state 3, its bank loaded³, the sound comes straight
-  from that bank⁴: the character's own voice.
+  `0x00263F40` and `0x00263F10`) has state 3, its bank loaded⁴, the sound comes straight
+  from that bank⁵: the character's own voice.
 - Outside that voice case a non-zero flag adds the field's environment variant `0x02099DBC` to the variant before the
-  block lookup, for every group⁵.
+  block lookup, for every group⁶.
 - The footstep flag is set for types 1, 8, 9 and 10.
-- A group above 2 gives -1⁶, as do the gates listed on
+- A group above 2 gives -1⁷, as do the gates listed on
   [Character SE tables](../Game-Files-And-Data-Tables/character-se-tables-chse.md).
 
 <details>
@@ -311,11 +312,12 @@ calls `0x003A0E50` with the sound id and returns its result⁵.
 | | Code |
 |---|---|
 | ¹ | `0x002E9F29` |
-| ² | `0x002E9E99` |
-| ³ | `0x0036ECA0`, `0x002E9F81` |
-| ⁴ | `0x0036EC50`, `0x002E9F90` |
-| ⁵ | `0x002E9FA7` |
-| ⁶ | `0x002E9E72` |
+| ² | `0x002E9F0E` |
+| ³ | `0x002E9E99` |
+| ⁴ | `0x0036ECA0`, `0x002E9F81` |
+| ⁵ | `0x0036EC50`, `0x002E9F90` |
+| ⁶ | `0x002E9FA7` |
+| ⁷ | `0x002E9E72` |
 
 </details>
 

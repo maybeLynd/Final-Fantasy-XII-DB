@@ -771,10 +771,11 @@ projected depth word as the sort key `+8` and ORs the pass nibble into the bits 
 
 </details>
 
-`0x003A3740` drains it. For an empty list it only clears bit `0x1` of `0x02F8F310` and returns¹. Otherwise it sorts the entries by `+8`², and for
-each entry calls the function at `+0x10` with `+0x00`; without one, it submits the command at
-`+0x18` through `0x0020E630(command, 2)`, or with flag bit `0x4` defers it to `0x02AEF420` for layer 3's
-`0x003A3990`³. It empties the list and keeps the last and peak counts⁴.
+`0x003A3740` drains it. For an empty list it only clears bit `0x1` of `0x02F8F310` and returns¹.
+Otherwise it sorts the entries by `+8`², and for each entry calls the function at `+0x10` with `+0x00`;
+without one, and only when `+0x00` is null, it submits the node at `+0x18` through `0x0020E630(node, 2)`, or with flag
+bit `0x4` defers it to `0x02AEF420` for layer 3's `0x003A3990`³. It empties the list and keeps
+the last and peak counts⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -920,7 +921,7 @@ Draw-list entry (`0x28`):
 | `+0x00` | `u64` |  | callback argument |
 | `+0x08` | `u32` |  | sort key; mask `0xF0000000` pass nibble |
 | `+0x10` | `void*` | callback |  |
-| `+0x18` | `void*` | command |  |
+| `+0x18` | `void*` |  | node that holds the command |
 | `+0x20` | `u32` | flags |  |
 
 </details>

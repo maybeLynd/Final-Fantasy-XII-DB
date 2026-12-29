@@ -35,11 +35,12 @@ thunk `0x0026DC40`. When the handle resolves to null, every non-null slot actor 
 
 </details>
 
-`disposepartywithoutcontrol` (`0x0202`, `0x0034C990` → `0x003B6F30`) clears the party-control dword
-`0x02B40534`, empties the follower list¹, narrows the controlled set to one actor², the actor of the party slot that holds the summoner's row `+0x5AD5` ([party control
+`disposepartywithoutcontrol` (`0x0202`, `0x0034C990` → `0x003B6F30`) clears the party-control dword `0x02B40534`, empties
+the follower list and clears the leader¹, narrows the controlled set to one actor², the actor
+of the party slot that holds the summoner's row `+0x5AD5` ([party control
 modes](../Engine-Core/party-control-modes.md), `0x003B6D69`-`0x003B6D82`), turns its [animation-driven
-movement](../Movement-And-Pathfinding/animation-driven-movement.md) off³ and
-sets its `+9` bit `0x4`⁴, and snapshots each controlled actor's pose⁵.
+movement](../Movement-And-Pathfinding/animation-driven-movement.md) off³ and sets its `+9`
+bit `0x4`⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -50,16 +51,38 @@ sets its `+9` bit `0x4`⁴, and snapshots each controlled actor's pose⁵.
 | ² | `0x003B6D60` |
 | ³ | `0x0026B500`, `0x003B6D9B` |
 | ⁴ | `0x003B6DA0` |
-| ⁵ | `0x003B7510` |
 
 </details>
 
-`capturepartyforsummon`
-(`0x0232`) does the same and binds the set to manager 3's entries¹: for entry i of the
-second list of the script image's `+0x68` table ([EBP script image](../EBP-Script-Files/ebp-script-image.md))
-with a non-negative ordinal, it clears that actor's `+9` bit `0x1`² and has it capture
-controlled actor i³. `releasepartyforsummon` (`0x0233`) releases them
-(`0x003B7AB0`, which does not read the manager slot 3 its handler passes).
+Last it snapshots each controlled actor's pose¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B7510` |
+
+</details>
+
+With no summoner, or one whose handle resolves to null, the controlled count `0x02EBCAA0` becomes 0 and no actor is
+changed¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B6D79`, `0x003B6D8D` |
+
+</details>
+
+`capturepartyforsummon` (`0x0232`) does the same and binds the set to manager 3's entries¹: for entry i of
+the second list of the script image's `+0x68` table ([EBP script
+image](../EBP-Script-Files/ebp-script-image.md)) with a non-negative ordinal, while i is below the controlled
+count `0x02EBCAA0`², it clears that actor's `+9` bit `0x1`³ and has it capture controlled actor
+i⁴. `releasepartyforsummon` (`0x0233`) releases them (`0x003B7AB0`, which does not read the
+manager slot 3 its handler passes).
 
 <details>
 <summary>Where in the code</summary>
@@ -67,8 +90,9 @@ controlled actor i³. `releasepartyforsummon` (`0x0233`) releases them
 | | Code |
 |---|---|
 | ¹ | `0x003B72F0` |
-| ² | `0x003B736E` |
-| ³ | `0x00262F50`, `0x003B7375` |
+| ² | `0x003B7358` |
+| ³ | `0x003B736E` |
+| ⁴ | `0x00262F50`, `0x003B7375` |
 
 </details>
 
@@ -153,11 +177,22 @@ a handle that resolves to null leaves that slot's previous pointer in place.
 
 </details>
 
-A second pass keeps each actor once, marking it with `+9` bit `0x8`, and writes the unique ones to the
-front of the followers at `0x02EBCAC0` with their count at `0x02EBCBC0`; it reads every slot without a
-null check¹, so a slot that still holds null faults there. The leader's handle goes to
-`0x02EBCC70` and its actor to `0x02EBCC68`. `0x003B6F30` calls it with an empty list, which is the
-follower-list clear above.
+A second pass keeps each actor whose `+9` bit `0x8` is clear and sets the bit, so a repeated actor is kept once and an
+earlier actor left in a slot whose handle gave no actor is dropped while it still carries the mark¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x003B6E8A`-`0x003B6E95` |
+
+</details>
+
+It writes the kept ones to the front of the followers at `0x02EBCAC0` with their count at `0x02EBCBC0`; it reads every
+slot without a null check¹, so a slot that still holds null faults there. The leader's handle goes to
+`0x02EBCC70` and its actor to `0x02EBCC68`. `0x003B6F30` calls it with a leader handle of 0 and an empty list, which leaves
+no leader and is the follower-list clear above.
 
 <details>
 <summary>Where in the code</summary>

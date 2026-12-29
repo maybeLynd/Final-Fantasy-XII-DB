@@ -28,9 +28,10 @@ while one is outstanding does nothing.
 
 ### Three angles and two wraps
 
-Only a class-3 actor (`(byte +0x03 & 0xE0) == 0x60`) steers; every setter below returns silently
-for any other class, except that `0x0026B6A0` also writes for class 1 and `0x0026C090` hands class 1
-to it (below); `0x0026B6A0` writes nothing for a class other than 1 and 3¹.
+Only a class-3 actor (`(byte +0x03 & 0xE0) == 0x60`) steers; every setter below that tests the class returns silently
+for any other class, except that `0x0026B6A0` and the pitch writer `0x0026B520` also write for class 1 (`0x0026B520` to
+`+0x54` and `+0x58`, `0x0026B586`-`0x0026B592`) and `0x0026C090` hands class 1 to `0x0026B6A0` (below); the facing writer
+`0x002E5E10` makes no class test; `0x0026B6A0` writes nothing for a class other than 1 and 3¹.
 
 <details>
 <summary>Where in the code</summary>
@@ -860,10 +861,9 @@ makes bits `0x38` of the steering record's byte `+0x62` `(kind << 3) & 0x38` and
 
 </details>
 
-`0x0026C330(actor, frames)` (`turnt`, `rturnt`, `rturnat`, `dira`) sets `+0x68` = `+0x66` =
-`[0x01DFE0B4] + frames / [0x01DFE0BC]` (the quotient truncated, `0x0026C343`, and 0 for a non-positive count) as
-16-bit words¹ and `+0x78` = `[0x01DFE0B4]` as a float²; its
-callers then set mode 4.
+`0x0026C330(actor, frames)` (`turnt`, `turnat`, `rturnt`, `rturnat`, `dir`, `dira`) sets `+0x68` = `+0x66` =
+`[0x01DFE0B4] + frames / [0x01DFE0BC]` (the quotient truncated, `0x0026C343`, and 0 for a non-positive count) as 16-bit
+words¹ and `+0x78` = `[0x01DFE0B4]` as a float²; its callers then set mode 4.
 
 <details>
 <summary>Where in the code</summary>
@@ -1055,10 +1055,11 @@ The look-at verbs set the shapes:
   `+0x1C`¹⁵, the three arguments at `+0x10`, `+0x14` and `+0x18`, sets `+0x70` from the bearing
   to the target and `+0x74` and `+0x224` to 0, and runs `0x002E7A80(actor, target, id)`
  ¹⁶;
-- `0x002EBFA0` falls back to the position form with `0x0026A1A0(actor, 1)` (bit `0x80`) when the target has
-  no render record (no controller at `+0xC0`, or a render id of -1) or the actor is not class 3, giving
-  `0x002EC2C0` the target's position¹⁷ with a fourth float of 1.0¹⁸, and
-  clears the channel¹⁹ when the actor does not resolve (`0x003587C0(manager, ordinal)` is null,
+- `0x002EBFA0` falls back to the position form with `0x0026A1A0(actor, 1)` (bit `0x80`) when the target has no render
+  record (no controller at `+0xC0`, or a render id of -1) or the actor is not class 3, giving `0x002EC2C0` the target's
+  position¹⁷ with a fourth float of 1.0¹⁸; for an actor that is not class 3 both
+  calls store nothing¹⁹.
+- It clears the channel²⁰ when the actor does not resolve (`0x003587C0(manager, ordinal)` is null,
   `0x002EBFD6`).
 
 <details>
@@ -1084,7 +1085,8 @@ The look-at verbs set the shapes:
 | ¹⁶ | `0x002EC005`-`0x002EC0CA` |
 | ¹⁷ | `0x00265470` |
 | ¹⁸ | `0x002EC0D6`-`0x002EC110` |
-| ¹⁹ | `0x002E64E0` |
+| ¹⁹ | `0x002EC2E7`, `0x0026A1A8` |
+| ²⁰ | `0x002E64E0` |
 
 </details>
 

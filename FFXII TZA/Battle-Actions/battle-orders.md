@@ -210,7 +210,7 @@ The ids fall into these groups (full rows in the `.tsv`):
 | `0x414D` | `0x002FE840` | unless unit bit `0x1000000` is set or the phase gate of the running-action check applies, `0x00313400(unit)`, or `0x00313480()` when unit bit `0x800000` is set; ends when unit bits `0x4000000000000` and `0x8000000000000` are clear |
 | `0x414F` | `0x002FE8D0` | `0x002E73C0(actor, param)` |
 | `0x4158`-`0x4162` | `0x002FDDA0` | add the parameter to one `i16` of the stats record (`+0x08`, `+0x0A`, `+0x0C`, `+0x0E`, `+0x1E`, `+0x12`, `+0x14`, `+0x10`, `+0x18`, `+0x1A`, `+0x1C`), clamped to +-99, +-100 or +-255, then rebuild (`0x0030FED0`) |
-| `0x4163` / `0x4164` | `0x002FDDA0` | enemy side: set to 1 / add the parameter to the enemy's per-party-member byte table (`[unit+0x6A0]+0x1A` indexed by type id) for every living party member (`0x00321B00`) |
+| `0x4163` / `0x4164` | `0x002FDDA0` | enemy side: set to 1 / add the parameter to the enemy's per-party-member byte table (`[unit+0x6A0]+0x1A` indexed by type id) for every member in the four fighting seats who is not KO, Stone or X-Zone outside a town (`0x00321B00`); a value that rises while no entry is above 1 gets 10 more, so `0x4163` can store 11 (`0x00321C55`-`0x00321C67`, [Enmity](../Enemy-AI-And-Gambits/enmity.md)) |
 | `0x4166` | `0x002FE910` | `0x0046A6E0(param)` |
 | `0x4025`, `0x4036`-`0x4045`, `0x4128` | `00000000` | empty slots: refused by dispatch and availability |
 

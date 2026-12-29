@@ -205,19 +205,21 @@ body⁴ never runs and the block is seeded by the scalar loop at every level.
 
 </details>
 
-It is seeded once, by the static initialiser `0x0015BCF0` (entry in the initialiser table at
-`0x008C3200`): seed = `0x0018D680(_time64(NULL), clock())`, a byte-fold of the two values plus a call
-counter at `0x01F7FFD0`, then `0x0018D740` and `0x0018EE20`. Its one consumer is the noise texture builder
-`0x001946E0`, which draws two values per texel for 4,096 texels: an angle
-`u × 2^-32 × 2π / 16` stored as cos and sin, and a scalar `u × 2^-32`, with the standard tempering
-inline and the refill call before each draw¹. The state `0x01F7F600` has no other reference in the image.
+It is seeded once, by the static initialiser `0x0015BCF0` (entry in the initialiser table at `0x008C3200`): seed =
+`0x0018D680(_time64(NULL), clock())`, a byte-fold of the two values plus a call counter at `0x01F7FFD0`, then `0x0018D740`
+and `0x0018EE20`.
+
+Its one consumer is the noise texture builder `0x001946E0`, which draws two values per texel for 4,096 texels: an angle
+`u × 2^-32 × 2π / 16` stored as cos and sin, and a scalar `u × 2^-32`, with the standard tempering inline and,
+before each draw, a refill call only when the count `0x01F7FFC8` is 0¹.
+The state `0x01F7F600` has no other reference in the image.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0019483B`-`0x001948C9` |
+| ¹ | `0x00194831`-`0x00194842`, `0x001948BF`-`0x001948D0` |
 
 </details>
 

@@ -99,10 +99,10 @@ A skeleton entry's dword `+0x9C` is its skeleton kind, 0 or 2 (an `@FTR` node ta
 `+0x88` bones of `0x290` bytes; after them come `+0x88` u16 slots whose first `+0x8A` list the bones
 built from pool values (node flag bit `0x100`), then the extra slots.
 
-- `0x00373DC0(bone)`, from the skeleton builder `0x00372820`, puts a bone at rest: identity at
-  `+0x1F0` and `+0x230`¹, `(0, 0, 0, 1)` at `+0x1A0` and `+0x1C0`, 1.0 at `+0x1E0` to
-  `+0x1EC`, the flags `+0x280` cleared, the links `+0x270` to `+0x276` and `+0x27C` set to −1,
-  `+0x278` null, byte `+0x28A` = 3, bits `0x1` and `0x2` of `+0x28B` set and bit `0x4` clear.
+- `0x00373DC0(bone)`, from the skeleton builder `0x00372820`, puts a bone at rest: identity at `+0x1F0` and `+0x230`
+ ¹, `(0, 0, 0, 1)` at `+0x1A0` and `+0x1C0`, 1.0 at `+0x1E0` to `+0x1EC`, the flags `+0x280` cleared, the
+  links `+0x270` to `+0x276` and `+0x27C` set to −1, `+0x278` null, bit `0x1` of `+0x282` clear, byte `+0x283` 0,
+  byte `+0x28A` = 3, bits `0x1` and `0x2` of `+0x28B` set and bit `0x4` clear.
 - `0x00372280(entry)`, from `0x0041CF00`, `0x00422A30` and `0x00424550`, resets each listed bone: it clears bit `0x10` of `+0x280` and sets `+0x1A0` and `+0x1C0` back to `(0, 0, 0, 1)`.
 - `0x00372510(entry)`, from `0x00424D80`, fills the extra slots with `0x7FFF`, as many as the model's `@FTR` header word
   `+0x38` gives, and clears bit `0x1000` of the entry's `+0x00`. `0x00371330(entry, i)` returns extra slot `i` of a

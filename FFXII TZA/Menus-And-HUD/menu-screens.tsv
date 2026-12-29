@@ -112,7 +112,7 @@ procedure	size	installer	install site	parent	screen	screen text id	resources	pag
 0x002CF440	679	0x002CF3E0	lea 0x002CF41C / ctor 0x002CF428	0x005691E0	Gambits	menu_command.bin 0x4B9	-	-	silhouette (Silhouette* keys) built by 0x002CF3E0 under 0x005691E0
 0x002CF740	303	0x002CF710	lea 0x002CF72D / ctor 0x002CF739	0x00280DE0	Party Menu	menu_command.bin 0x554 (control label; also help_menu 0xD2E)	LAYOUT src=mrppack unit 6 rec=0xa	-	row widget, mrppack unit 6 record 10: one query-record name (0x0035D330, 0x002B58B0)
 0x002CF940	929	0x002CF8B0	lea 0x002CF8EC / ctor 0x002CF8F8	0x00280DE0,0x0057B890	Party Menu	menu_command.bin 0x554 (control label; also help_menu 0xD2E)	LAYOUT src=mrppack unit 6 rec=0x6	-	panel, mrppack unit 6 record 6; calls 0x002EF640 (SaveImage_GetActiveRuntimeBuffer) and 0x002536D0; installer 0x002CF8B0 also called from the shop list
-0x002D1420	180	0x002D14E0	lea 0x002D1504 / ctor 0x002D1513	shared: 140 parents	no screen	-	-	-	scroll list item (0x002D14E0, from the mrp decoder path 0x0029F930)
+0x002D1420	180	0x002D14E0	lea 0x002D1504 / ctor 0x002D1513	shared: 140 parents	no screen	-	-	-	content widget of a scroll list, which draws the list's rows (0x002D14E0, from the mrp decoder path 0x0029F930)
 0x002D2DB0	2882	0x002D14E0	lea 0x002D14ED / ctor 0x002D14FC	shared: 140 parents	no screen	-	-	widget-messages.md	scroll list (Scroll* keys), 0x002D14E0
 0x002D5590	255	0x002D5830	lea 0x002D5904 / ctor 0x002D590B	0x002D5830	no screen	-	LAYOUT src=mrppack unit 3 rec=0x3/0x4/0x5	-	child of 0x002D5830 (mrppack unit 3 records 3/4/5)
 0x002D5690	409	0x002D59E0	lea 0x002D5AB1 / ctor 0x002D5AD5	0x002D59E0	no screen	-	LAYOUT src=mrppack unit 3 rec=0x0	-	child of 0x002D59E0 (mrppack unit 3 record 0)

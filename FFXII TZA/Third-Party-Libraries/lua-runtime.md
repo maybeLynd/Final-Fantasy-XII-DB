@@ -331,18 +331,17 @@ The `io`, `os`, `debug` and `package` functions, among them `io.open`
 
 </details>
 
-`io.open` takes the mode `r` when its second argument is absent¹ and pushes the `0x10`-byte
-`FILE*` userdata, with the closer `0x008262E0`, before it checks the mode². A mode
-that fails raises `invalid mode '%s' (should match '[rwa]%%+?b?')`³. When `fopen`
-returns null it returns the result of `0x00812A50(L, 0, name)`⁴; otherwise it
-returns 1⁵.
+`io.open` takes the mode `r` when its second argument is absent or nil¹ and pushes
+the `0x10`-byte `FILE*` userdata, with the closer `0x008262E0`, before it checks the mode². A
+mode that fails raises `invalid mode '%s' (should match '[rwa]%%+?b?')`³. When `fopen` returns
+null it returns the result of `0x00812A50(L, 0, name)`⁴; otherwise it returns 1⁵.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00825690`, `0x008256A3` |
+| ¹ | `0x00825690`, `0x008256A3`, `0x008133A4` |
 | ² | `0x008256A8`-`0x008256DE` |
 | ³ | `0x0082573D`-`0x0082574A` |
 | ⁴ | `0x0082572A`-`0x00825737` |

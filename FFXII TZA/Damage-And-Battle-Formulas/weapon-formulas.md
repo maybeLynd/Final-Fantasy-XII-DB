@@ -270,8 +270,9 @@ Recipe 56 (action `0xB0`, Numerology) runs slot 49¹ and slot 144². The count i
 | 3 | Both rolls compare the chance with the roll as unsigned 32-bit numbers, so a chance below 0, from a row byte below `count * count / 4`, reads as a number above 99 and the roll hits. | `0x00389D48`-`0x00389D4F`, `0x00389D9B`-`0x00389DA2` |
 | 4 | Slot 144 deals `2 ^ count`, the count before this use (`pow(2.0, count)`, `0x0038EAF4`-`0x0038EB1B`). |   |
 
-`0x00385BA0` copies result `+0x138` into `+0x5B0E` afterwards¹, so the damage runs 1,
-2, 4 and so on up to 65,536.
+`0x00385BA0` copies result `+0x138` into `+0x5B0E` afterwards¹, so the damage runs 1, 2, 4 and so
+on up to 65,536 (count 16). A use with a stored preview refuses a count of 17²; the branch without one
+tests the count for 0 only³, so a count of 17 that reached it would deal 131,072.
 
 <details>
 <summary>Where in the code</summary>
@@ -279,6 +280,8 @@ Recipe 56 (action `0xB0`, Numerology) runs slot 49¹ and slot 144². The count i
 | | Code |
 |---|---|
 | ¹ | `0x00385BAF`-`0x00385BD1` |
+| ² | `0x00389D2A` |
+| ³ | `0x00389D7E` |
 
 </details>
 

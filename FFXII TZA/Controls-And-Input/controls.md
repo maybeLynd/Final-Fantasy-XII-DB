@@ -387,19 +387,21 @@ Circle, Cross, Square. It is called from the main loop¹ and from `0x0022A7F6`, 
 
 </details>
 
-Each word is the OR of a history word over the polls selected for the game frame, the count `+0x08`
-(`0x0035F130` at `0x00249928`, `0x00249940`-`0x0024999F`):
-held `+0x06`, pressed `+0x0E`, repeat `+0x0A`, released `+0x12` for set 1, and `+0x04`, `+0x0C`, `+0x08`, `+0x10`
-for set 0. `0x002498B0` clears the three records first¹, as does `0x002284F0`².
-Set 1 is read by few functions; set 0 is the one menus and the field read:
+Each word is the OR of a history word over the polls selected for the game frame, the count `+0x08` (`0x0035F130` at
+`0x00249928`, `0x00249940`-`0x0024999F`): held `+0x06`, pressed `+0x0E`, repeat `+0x0A`, released `+0x12` for set 1, and
+`+0x04`, `+0x0C`, `+0x08`, `+0x10` for set 0. `0x002498B0` clears the three records first¹.
+`0x002284F0` clears them too², only when its tick finds the cancel word while
+`[0x0209AC30] + 0x308` is set³. Set 1 is read by few functions; set 0 is the one menus and the
+field read:
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x002498BD`-`0x002498E0` |
-| ² | `0x00228605`-`0x00228628` |
+| ¹ | `0x002498BD`-`0x002498EE` |
+| ² | `0x00228605`-`0x00228636` |
+| ³ | `0x002285D8`-`0x002285FD` |
 
 </details>
 

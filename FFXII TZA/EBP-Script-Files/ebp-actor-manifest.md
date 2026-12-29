@@ -122,7 +122,8 @@ The image header names entries in two more places. Both are in `header-reference
   above 0 name a letter `t` entry: entry 0 in 364 scripts, 4 in 19 and 5 in 2. All 1,966 `setuptreasure` calls are in
   zone scripts.
 - The list at `+0x80`, in 141 zone scripts, 698 pairs, each id a reference of the form above. `0x0035A270`
- ¹ and `0x0035AB50`² walk it, and `0x0037C3F0` reads one id³.
+ ¹ and `0x0035AB50`² walk it, and the task `0x0037C3F0` walks it when it was started with argument
+  1, reading each pair's id³ and mask⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -131,7 +132,8 @@ The image header names entries in two more places. Both are in `header-reference
 |---|---|
 | ¹ | `0x0035A2E7` |
 | ² | `0x0035ABC7` |
-| ³ | `0x0037C50B` |
+| ³ | `0x0037C507` |
+| ⁴ | `0x0037C57B`, `0x0037C5BD` |
 
 </details>
 

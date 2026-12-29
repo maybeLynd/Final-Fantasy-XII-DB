@@ -65,7 +65,7 @@ nothing else touches them¹:
 |---|---|---|
 | 1 | While R2 is held, the override is cleared, and on the first frame of the press the toggle flips; the latch then stays set. | `0x002541D4`-`0x002541FD` |
 | 2 | When R2 is released, input snapshot bit `0x200` is set and `0x00862CF0` does not answer 1, the toggle and the override are set to 1, and the latch is left set. | `0x02F97360`<br>`0x0025420A`-`0x00254228` |
-| 3 | Otherwise, when the override is set or the area's town bit is set, the toggle is set to 0. | `0x00313F60`<br>`0x0025422A`-`0x0025423B` |
+| 3 | When R2 is released and that bit is clear, the toggle is set to 0 if the override is set or the area's town bit is set. With the bit set and `0x00862CF0` answering 1, the toggle and the override stay as they are. | `0x00313F60`<br>`0x0025422A`-`0x0025423B`<br>`0x0025421A` |
 | 4 | The latch is cleared on release only while the override is 0. | `0x00254241`-`0x00254249` |
 | 5 | The toggle is passed to the applier `0x00252B60`. | `0x00254250`-`0x00254258` |
 
@@ -397,10 +397,11 @@ No other instruction reaches these four.
 - The flag is the opposite of the toggle: Escape Mode on is the force fight mode flag at 0, the fleeing state of
   [Force fight mode](../Engine-Core/force-fight-mode.md).
 - A script that forces a fight sets the flag through `setforcefightmode`¹; the next frame's applier
-  leaves that 1 while it passes 0, writes 0 over it while it passes 1 (Escape Mode armed, `0x00252CBE`), and writes
-  whatever it passes when an availability bit forces it.
+  leaves that 1 while it passes 0, writes 0 over it while it passes 1 (Escape Mode armed, `0x00252CBE`), and always
+  writes when an availability bit, `0x00237260` or a `0x020927CC` of 1 forces it: 1 and then the answer of `0x003BA2E0` for
+  a passed 0, 0 for a passed 1².
 - The one-second delay is `0x022CBE08`, set from the frame-time base when the escape widget `0x00366B80` is built
- ².
+ ³.
 
 <details>
 <summary>Where in the code</summary>
@@ -408,7 +409,8 @@ No other instruction reaches these four.
 | | Code |
 |---|---|
 | ¹ | `0x00254EA0` |
-| ² | `0x003670B7` |
+| ² | `0x00252CC2`-`0x00252CE4` |
+| ³ | `0x003670B7` |
 
 </details>
 

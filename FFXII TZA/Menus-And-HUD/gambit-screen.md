@@ -74,7 +74,8 @@ when `on` is non-zero and clears it when `on` is 0, and writes nothing else; for
 
 The slot count is the set's byte `+0x32` ([Gambits](../Enemy-AI-And-Gambits/gambits.md)); the script verb
 `setgambit_slotmax` adds to it for all three sets, between 0 and 12¹. A line is coloured one way for a Foe
-condition and another for Ally or Self², or greyed when it is off³.
+condition and another for Ally or Self², or greyed when it is off or has no condition or no
+action³.
 
 <details>
 <summary>Where in the code</summary>
@@ -83,7 +84,7 @@ condition and another for Ally or Self², or greyed when it is off³.
 |---|---|
 | ¹ | `0x00327930` |
 | ² | `0x0031D0D2`, `0x01EED270` |
-| ³ | `0x00568BB0` |
+| ³ | `0x00567CA3`-`0x00567CAE`, `0x00568BB0` |
 
 </details>
 
@@ -154,7 +155,7 @@ and stops when `0x00368240()` is 1, and otherwise:
 | 1 | On the header row it flips the character's gambits on or off, sound `0x12` or `0x13`. | `0x00311AF0`, `0x00567DDD` |
 | 2 | On a condition or action it sets `[0x02CA9700] + 0x360` to 1 and, when `0x00264150()` is 0, opens the condition or action list. | `0x0056B350` |
 | 3 | On a switch it picks the line up for moving when no line is held: bit `0x1` of `+0x340` of the editor that `0x02CA96E0` holds for `+0x35C` is clear. | `0x005687F0`<br>`0x00567E7F`-`0x00567E98`, `0x00567F68` |
-| 4 | On the same switch again it turns the line on or off and saves; an empty line cannot be turned on (sound 5, `0x00567ECC`). |   |
+| 4 | On the same switch again it turns the line on or off and saves; a line that lacks its condition or its action cannot be turned on (sound 5, `0x00567ECC`-`0x00567EDB`, `0x00567F2E`). |   |
 | 5 | On another row's switch it moves the line there and saves, with sound `0x37`. | `0x00567F90`<br>`0x00567F4A` |
 
 A move is an insertion: the lines between the old and new row shift one place, and the moved line takes the new row.

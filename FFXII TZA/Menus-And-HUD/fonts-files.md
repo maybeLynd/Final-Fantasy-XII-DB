@@ -262,8 +262,7 @@ register, make a positive number⁵.
 
 With such a field and a buffer of 32 bytes or less, `0x0029CC70` formats instead, with a 32-byte limit¹. A
 field not above 0, that is 0 or with bit `0x8000` of `+0x08` set, formats with `0x002B4090`². With no buffer
-the text goes to the next of the eight rotating buffers through `0x0029CC00`, or `0x0029CB80` for a field not above 0³. The answers of these formatters are ignored. The node keeps the text at `+0x18` and
-`0x0020E620(p)` at `+0x20`⁴.
+the text goes to the next of the eight rotating buffers through `0x0029CC00`, or `0x0029CB80` for a field not above 0³.
 
 <details>
 <summary>Where in the code</summary>
@@ -273,7 +272,19 @@ the text goes to the next of the eight rotating buffers through `0x0029CC00`, or
 | ¹ | `0x0029FFF4` |
 | ² | `0x002A0004` |
 | ³ | `0x002A000B`-`0x002A0023` |
-| ⁴ | `0x002A0030`-`0x002A0048` |
+
+</details>
+
+The node keeps the text's address at `+0x18`: the given buffer, whatever the formatter answers, or without one the
+rotating buffer that `0x0029CC00` or `0x0029CB80` answers¹. It keeps `0x0020E620(p)` at `+0x20`².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002A0028`-`0x002A0030` |
+| ² | `0x002A0034`-`0x002A0048` |
 
 </details>
 
@@ -463,9 +474,9 @@ loads it.
   unchanged, every coordinate stays the same fraction and samples the same glyph. Any other size, or glyphs moved
   in the image, needs the header's `atlasW` and `atlasH` and every glyph record's rectangle changed to match.
 - A missing atlas, or a cluster without a `PTexture2D`, leaves the font's atlas at the constructor's 0 (`0x001FC08D`;
-  the completion skips the store at `0x001B629F`, `0x001B62C0`, `0x001B62F4`, `0x001B6310`). The font still lays out and
-  measures its text from the `.dat`, but none of its glyphs is drawn (the next bullet): its text is invisible, and
-  nothing reads through the null pointer.
+  the completion skips the store at `0x001B629F` and `0x001B62C0`). The font still lays out and measures its text from the
+  `.dat`, but none of its glyphs is drawn (the next bullet): its text is invisible, and nothing reads through the null
+  pointer.
 - When `0x001E9D20` opens the font's batch it copies the atlas into the batch's `+0x08`⁴. All
   four batch loops of the flush `0x001E8580` skip a batch whose `+0x08` is 0⁵, and the shared draw body tests each layer's texture again⁶.
 - `0x001E9D20` opens a batch only when the batch's `+0x00` is not already the font id: it then stores the id there,
@@ -493,7 +504,7 @@ loads it.
 | | Code |
 |---|---|
 | ¹ | `0x001B62A5`-`0x001B62F4` |
-| ² | `0x001B629F`, `0x001B62C0`, `0x001B62F4` |
+| ² | `0x001B629F`, `0x001B62C0` |
 | ³ | `0x002AA5C7`-`0x002AA647` |
 | ⁴ | `0x001E9E90`-`0x001E9E99` |
 | ⁵ | `0x001E86F2`, `0x001E8900`, `0x001E8FB0`, `0x001E9190` |

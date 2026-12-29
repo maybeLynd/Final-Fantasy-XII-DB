@@ -732,8 +732,8 @@ at `0x0209C390`, rotating through `0x01E0C560`, and `0x0029CC70(out, id, n)` int
 with the formatter `0x002B4090` instead; the magick and equipment description builders use it.
 
 `0x00365B50` returns the length written plus 2, or 0 when the template lacks the head or a copied unit does not fit.
-Only copied units are tested against the size: a number and the two closing zero bytes are written without a test¹. Its callers include `0x0029FF60`, `0x002D66D0`, `0x002D7A90`, `0x00407450`, `0x00407720`
-and `0x0055BAC0`.
+Only copied units are tested against the size: a number and the two closing zero bytes are written without a test¹. Its one caller is `0x00365B30`², whose callers include `0x0029FF60`,
+`0x002D66D0`, `0x002D7A90`, `0x00407450`, `0x00407720` and `0x0055BAC0`.
 
 <details>
 <summary>Where in the code</summary>
@@ -741,6 +741,7 @@ and `0x0055BAC0`.
 | | Code |
 |---|---|
 | ¹ | `0x00365D10`-`0x00365D3B`, `0x00365D74` |
+| ² | `0x00365B43` |
 
 </details>
 

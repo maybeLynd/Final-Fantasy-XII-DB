@@ -66,7 +66,7 @@ read the combined mask, and `0x002E1020(row)` reads one row for three of them.
 
 | Row | Holder | Bits (mask) |
 |---:|---|---|
-| `0` | the movie verbs `moviestandby` `0x368` (its handler `0x00356460` is a jump to `0x0035B840` at `0x00356467`; `0x0035B861`, `0x0035B86D`), `movieplay` `0x36A` and `movieend` `0x36D` (mask, `0x0035B816`, `0x0035B967`); the event-skip arm `0x00360980`, from verb `skipstart` `0x51A` (`0x0034D3BB`; `0x003609A7`, `0x003609B3`), and its release `0x00360A50`, from `0x003603F0` and `0x00360A20` (`0x00360B06`, `0x00360B12`); the title screen (`0x00394112`, `0x003940CB`); actor and field loads (`0x002678EB`, `0x0025D5A9`) | `0x3BB203` |
+| `0` | the movie verbs `moviestandby` `0x368` (its handler `0x00356460` is a jump to `0x0035B840` at `0x00356467`; `0x0035B861`, `0x0035B86D`), `movieplay` `0x36A` and `movieend` `0x36D` (mask, `0x0035B816`, `0x0035B967`); the event-skip arm `0x00360980`, from verb `skipstart` `0x51A` (`0x0034D3BB`; `0x003609A7`, `0x003609B3`), and its release `0x00360A50`, from `0x003603F0` and `0x00360A20` (`0x00360B06`, `0x00360B12`); the title screen (`0x00394112`, `0x003940CB`); the map-jump lock `0x002678C0`, which sets the mask (`0x002678EB`), and its release `0x0025D580`, verb `clearmapjumpstatus` `0x40B` (`0x0025D5A9`) | `0x3BB203` |
 | `1` | verb `setmenudisablestatus` `0x3A5` through `0x002E1BE0` (`0x0035276D`); bit `0x200000` for the movie player (`0x001B82E4`, `0x001B76C8`, `0x001B80A4`, `0x001B84BE`), saving and loading (`0x0058252C`, `0x005823F8`, `0x005828B4`, `0x00582F1B`), the title screen (`0x00393A29`, `0x00393E07`), a Config screen widget (`0x0023FC78`, `0x0024024B`) and the callback `0x002CEB40` that `0x002CEFA0` installs (`0x002CEDE5`, `0x002CEBB6`) | `0x27FFFF` |
 | `2` | battle selection, `0x00313A00`, below | `0x101DFF` |
 | `3` | verbs `questresultwindow` `0x37C` and `queststartwindow` `0x386` (`0x00344C84`, `0x00345704`, `0x0034515F`, `0x003464E8`), `0x00268D10`/`0x00263050`, and `0x0026C5D0`, which clears it with `0x002E1CD0(1, 3)` for each of the four slot actors that is not null while `0x02099DB4` is above 0 (`0x0026C61A`-`0x0026C621`, `0x0026C678`-`0x0026C6B0`, `0x0026C70C`) | the mask |
@@ -84,9 +84,12 @@ No holder sets a bit in rows 5, 11 and 14; only the two clears `0x002E0670` and 
 
 `ucon` and `ucon_4a5` run `0x0026C5D0`, which calls `0x00265680` twice, a test that also zeroes the stick's speed in
 [Player movement](../Movement-And-Pathfinding/player-movement.md) (manager 0 live, every active manager's byte
-`+0x17` bits `0x1` and `0x2` set). When the first answer is non-zero it clears row 12's mask through `0x00307140(0)`
-(`0x0026C71E`-`0x0026C738`; [Enemy respawning](../Enemy-Spawning/enemy-respawning.md)). After the second it
-clears row 6's mask when the answer is non-zero and sets it when the answer is 0¹.
+`+0x17` bits `0x1` and `0x2` set and its bytes `+0x14` to `+0x16` non-zero, `0x02098E21` bit `0x1` and `0x02098E20` bit
+`0x80` clear, and no text window holding the field, `0x002E0540()` = 0).
+
+When the first answer is non-zero it clears row 12's mask through `0x00307140(0)` (`0x0026C71E`-`0x0026C738`; [Enemy
+respawning](../Enemy-Spawning/enemy-respawning.md)). After the second it clears row 6's mask when the
+answer is non-zero and sets it when the answer is 0¹.
 
 <details>
 <summary>Where in the code</summary>

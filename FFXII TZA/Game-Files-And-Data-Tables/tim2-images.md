@@ -61,7 +61,7 @@ TIM2 file header (16 bytes; the first picture always starts at `+0x10`):
 | `+0x00` | `char[4]` | magic | "TIM2"; checked by the registry gate (`0x0039BEE3`), not by the binder |
 | `+0x04` | `u8` | version | read by neither the binder nor the registry |
 | `+0x05` | `u8` | format | read by neither; 0 in every shipped file |
-| `+0x06` | `u16` | pictures | picture count; walked by the registry (`0x0039BF50`, `0x0039BDA0`), not by `0x0024A1D0` |
+| `+0x06` | `u16` | pictures | picture count; walked by the registry (`0x0039BA30`, `0x0039BB60`, `0x0039BF50`, `0x0039BDA0`), not by `0x0024A1D0` |
 | `+0x08` | `u8[8]` | reserved |  |
 
 Picture header (`0x30` bytes, then the game block or eXt area up to header size):

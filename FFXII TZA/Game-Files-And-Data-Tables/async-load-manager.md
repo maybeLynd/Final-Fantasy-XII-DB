@@ -428,17 +428,16 @@ file into the destination right after the n bytes, and writes n as a `u32` in th
 requested length (`+0x130`, or the stream size). The block then holds the model, its effect file and,
 at its end, where the model stops.
 
-It closes the effect file's stream afterwards¹ and does not test that the file
-opened. After a failed kind 2 open n is `FFFFFFFE`, so the effect file is read to the destination plus `FFFFFFFE`
-and `FFFFFFFE` is the `u32` written².
+It closes the effect file's stream after the read and before it writes n (`0x0059BD40`; `0x001A0E0F`, `0x001A0F42`; the
+store `0x001A0E1B`, `0x001A0F4E`) and does not test that the file opened. After a failed kind 2 open n is `FFFFFFFE`, so
+the effect file is read to the destination plus `FFFFFFFE` and `FFFFFFFE` is the `u32` written¹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x0059BD40`; `0x001A0E0F`, `0x001A0F42` |
-| ² | `0x001A0DF0`, `0x001A0E1B` |
+| ¹ | `0x001A0DF0`, `0x001A0E1B` |
 
 </details>
 

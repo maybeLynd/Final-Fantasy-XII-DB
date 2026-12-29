@@ -348,9 +348,9 @@ Bits `0x200`, `0x1000` and `0x8000` (3, 20 and 10 rows) are read through the who
 
 Bit `0x20` is set on 227 rows and is read by no instruction. The 44 instructions that read the byte `+0x2C` or the
 word test or keep other bits: bits `0x7` (`0x002377FF`, `0x00237885`, `0x00300B3F`, `0x00317CFF`, `0x0031CDC2`, `0x0031EF87`,
-`0x0032A46F` among them), bits `0x8` and `0x10`¹, bits `0x40` and `0x80` (`0x002FFAF5`, `0x002FFB30`, `0x00322B67`,
-`0x00322B78` among them) and the mask `0xFF00` (the word tests above, `0x0030847E`, `0x003084B8`, `0x00308CFB`, `0x00308D02`,
-`0x0030BC10`).
+`0x0032A46F` among them), bits `0x8` and `0x10`¹, bits `0x40` and `0x80` (`0x002FFAF5`,
+`0x002FFB30`, `0x00322B67`, `0x00322B76` among them) and the mask `0xFF00` (the word tests above, `0x0030847E`, `0x003084B8`,
+`0x00308CFB`, `0x00308D02`, `0x0030BC10`).
 
 <details>
 <summary>Where in the code</summary>

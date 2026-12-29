@@ -95,7 +95,7 @@ Dismiss confirmation in a panel slot, and the `0xD0` target tabs at `+0x60E0`, a
 | `+0x44` | `u16` | w44 | 100 (`0x002466FA`) |
 | `+0x48` | `u32[2]` | trans | animation descriptor, default `0x00915198` (`0x00246687`) |
 | `+0x50` | `u32` | flags2 | bit `0x1` clip, bit `0x2` owns the array at `+0x60` |
-| `+0x60` | `u32[2]` | arr | array freed by the release (`0x0024838A`) |
+| `+0x60` | `u32[2]` | arr | array freed by the release when bit `0x2` of `+0x50` is set (`0x00248337`, `0x0024838A`) |
 | `+0x68` | `u32[2]` | half | the descriptor half of the current run |
 | `+0x70` | `u32` | frames | run length in frames |
 | `+0x74` | `u32` | start | frame the run started (`0x0208F570`) |
@@ -607,8 +607,7 @@ of three exits:
 
 </details>
 
-`0x0208F570` advances through the five tick functions. `0x00228700` saves it in `0x01FD46F4`¹, and
-`0x00228130` writes the saved value back².
+`0x0208F570` advances in four of the five tick functions, all but `0x002508E0`. `0x00228700` saves it in `0x01FD46F4`¹, and `0x00228130` writes the saved value back².
 
 <details>
 <summary>Where in the code</summary>
@@ -709,7 +708,7 @@ The Party Menu's member rows, the Status and Equip rows and the license board us
 |---|---|---|
 | 1 | `0x00244F00` asks for the close of a widget that is not 0 and first sets its `+0x40` bit `0x40`, close requested.<br>• With bits `0x1` and `0x20` of `+0x40` both set it hands the widget to the close `0x00244DD0`, which starts a closing run from state 0 or 3 and turns an opening run back from state 2.<br>• Otherwise it sends message 15 only when the widget's procedure `+0x00` is set and tears the widget down now through `0x00245020`. | `0x00244F00`-`0x00244F03`<br>`0x00244F0A`<br>`0x00244F11`-`0x00244F20`<br>`0x00244E2C`-`0x00244E41`<br>`0x00915058`<br>`0x00244F25`-`0x00244F34`<br>`0x00244F39` |
 | 2 | `0x00245020` gives up the focus, sends message 18 to the widget and every descendant, and releases it. A widget with bit `0x20` is instead deactivated and marked for release on the next tick.<br>• A null widget is left alone. The focus is given up through `0x002448D0`, which does the same for every descendant, and then `0x00244700(widget, 1)` takes every copy of the widget off the focus stack; the release is a tail jump to `0x002482E0`.<br>• The deferred path is `0x002473F0(widget, 0)`, then bit `0x2` cleared and bit `0x400` set. | `0x002473B0`<br>`0x00245072`-`0x0024509B`<br>`0x00245023`<br>`0x00245032`-`0x0024503F`<br>`0x00245085`<br>`0x0024508A`-`0x0024509B` |
-| 3 | The release `0x002482E0` releases the children, unlinks the widget, frees its array, sends message 24 when the procedure is set, clears `+0x40` bit `0x400` and the low four bits of `+0x7C`, has `0x00228450` zero `[0x01FD4948]+0xC8` when that holds the widget, clears the procedure, frees the storage (a borrowed widget instead has bit `0x4000` and byte `+0xA2` cleared) and jumps to `+0x08` when set. | `0x00248308`-`0x00248405` |
+| 3 | The release `0x002482E0` releases the children, unlinks the widget, frees an owned array (`+0x50` bit `0x2`), with a procedure sends message 24, clears `+0x40` bit `0x400` and the low four bits of `+0x7C`, has `0x00228450` zero `[0x01FD4948]+0xC8` when that holds the widget, clears the procedure, frees the storage (a borrowed widget instead has bit `0x4000` and byte `+0xA2` cleared) and jumps to `+0x08` when set. | `0x00248308`-`0x00248405` |
 
 ### The half-rate phase counter
 

@@ -192,8 +192,10 @@ onward and the count to `out+0x20`; `0x0060B980` reserves four pointer slots the
 
 Slot 3 reads the switch's word back off a cursor, moving it on by 4¹. The base `0x006B94C0`
 appends nothing for 0 and otherwise builds `-D<name>=<value>` from `"-D"`², the name at `+0x08` and
-`"="`³, and the word⁴. `NUM_LIGHTS` overrides it⁵ with
-`-DLIGHTTYPE_<i>=` and `-DSHADOWTYPE_<i>=` per light; `SHADER_LOD_LEVEL` overrides it with `0x006B9A20`.
+`"="`³, and the word⁴. `NUM_LIGHTS` overrides it⁵: it writes
+`-DNUM_LIGHTS=<count>`, also for 0 lights⁶, then `-DLIGHTTYPE_<i>=` for each light and
+`-DSHADOWTYPE_<i>=` for each light whose shadow index is not 0⁷; `SHADER_LOD_LEVEL` overrides it with
+`0x006B9A20`.
 
 <details>
 <summary>Where in the code</summary>
@@ -205,6 +207,8 @@ appends nothing for 0 and otherwise builds `-D<name>=<value>` from `"-D"`², the
 | ³ | `0x01CEBB4C` |
 | ⁴ | `0x0067AEA0`, `0x006B9587` |
 | ⁵ | `0x006B9630` |
+| ⁶ | `0x006B9735`-`0x006B97DA` |
+| ⁷ | `0x006B98CE` |
 
 </details>
 
@@ -561,7 +565,7 @@ The functions on this page call, or are called by, functions that belong to othe
 <details>
 <summary>Show the 15 calls with 4 other topics</summary>
 
-**Platform** (explained on [spawn record fields](../Enemy-Spawning/spawn-record-fields.md), [phyre d3d11 device and resources](phyre-d3d11-device-and-resources.md))
+**Platform** (explained on [phyre d3d11 draws and state](phyre-d3d11-draws-and-state.md), [phyre d3d11 device and resources](phyre-d3d11-device-and-resources.md))
 
 Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
 

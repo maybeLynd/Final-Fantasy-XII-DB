@@ -302,10 +302,11 @@ the router refuses ids 1, 2, 3, 5 and 14.
 
 </details>
 
-A script mask close closes the menu's two band widgets too. `0x002E2400(fast)`, the body of `maskclose` and `maskclosefast`
-([Time stop and freeze](../Engine-Core/time-stop-and-freeze.md)), and the area unload `0x002E06B0` run
-`0x0029D210`, which closes the widget `0x0029CF90` at `[0x0209C380]`, which draws bands at the top and bottom of the frame¹, and the side mask `0x0029D340` at `[0x0209C318]`². For the fast close, argument 1 or `0x11`, they close with the default animation descriptor `0x00915198`,
-otherwise with `0x00916330`³.
+A script mask close closes the menu's two band widgets too. `0x002E2400(fast)`, the body of `maskclose` and
+`maskclosefast` ([Time stop and freeze](../Engine-Core/time-stop-and-freeze.md)), and the area unload
+`0x002E06B0` run `0x0029D210`, which closes the widget `0x0029CF90` at `[0x0209C380]`, which draws bands at the top and bottom
+of the frame¹, and the side mask `0x0029D340` at `[0x0209C318]`², each only when its pointer is
+not 0³.
 
 <details>
 <summary>Where in the code</summary>
@@ -314,7 +315,19 @@ otherwise with `0x00916330`³.
 |---|---|
 | ¹ | `0x002DC290` |
 | ² | `0x00244F00` |
-| ³ | `0x00247570` |
+| ³ | `0x0029D225`, `0x0029D252` |
+
+</details>
+
+For the fast close, argument 1 or `0x11`, they close with the default animation descriptor `0x00915198`, otherwise with
+`0x00916330`¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00247570` |
 
 </details>
 

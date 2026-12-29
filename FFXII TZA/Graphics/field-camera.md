@@ -100,9 +100,10 @@ at `0x022C3190` and `0x022C3194`, and 7.598³ and −0.7⁴ at `0x022C3184` and 
 
 </details>
 
-`0x0032B790` sets the state, `[camera + 0xC0] = 0x20000000`¹, and zeroes the two rates, the wall and
-auto terms, the floor lift `[camera + 0x128] = 0`, both hold counts, `+0x364` and the travelled distance². It sets the divisor `+0x100` and the scale `+0x120` to 1.0 and
-the look height `+0x11C` to 1.3³.
+`0x0032B790` sets the state, `[camera + 0xC0] = 0x20000000`¹, and zeroes the two rates, the wall and auto
+terms, the count `+0x110` of frames the leader has been moving, the floor lift `[camera + 0x128] = 0`, both hold
+counts, `+0x364` and the travelled distance². It sets the divisor
+`+0x100` and the scale `+0x120` to 1.0 and the look height `+0x11C` to 1.3³.
 
 <details>
 <summary>Where in the code</summary>
@@ -583,41 +584,41 @@ camera nor starts a recentre:
  ³.
 - With no stick input and camera input enabled (`+0x374`, 1 after `0x0032B790`; `0x02098354` for the first controller,
   which `tutorial_set_behindcameraenable` sets), a mouse movement of 7 or more (`0x001E0CE0`, negated by Camera X-Axis
-  Inverted) drives the same rate, times Mouse Sensitivity Left/Right⁴ and 0.2, applied to the eased value;
-  the mouse ignores the wall probes⁵.
+  Inverted), with its sign turned⁴, drives the same rate, times Mouse Sensitivity Left/Right⁵
+  and 0.2, applied to the eased value; the mouse ignores the wall probes⁶.
 - `0x0032D620` does the same for the level rate `+0xFC` from the vertical axis, `0x001E0D30` and `0x0017E430`. The stick
   gives `0.8 / (30 × [0x01DFE0B4])` per frame with the sign turned, so a positive deflection lowers the level; it is
   counted as 0 when it would lower the level during a hit above (`0x22`) or raise it during a hit below (`0x88`), the
-  way `0x0032C2B0` already moves the level, and sets bit `0x200` or `0x800`⁶.
+  way `0x0032C2B0` already moves the level, and sets bit `0x200` or `0x800`⁷.
 - The level's mouse term, not negated, uses the heading's `0.4 × 2π / (30 × [0x01DFE0B4])` and the same sensitivity
-  factor⁷.
+  factor⁸.
 - With no input, both rates are multiplied by `[0x022C3180]` each frame: 0.5, or √0.5 when `0x001EDE70` is
-  set⁸, and a rate whose size is then below 0.00001 is set to 0⁹. They stop at once when Camera Auto-Rotation¹⁰ is off and no recentre is
+  set⁹, and a rate whose size is then below 0.00001 is set to 0¹⁰. They stop at once when Camera Auto-Rotation¹¹ is off and no recentre is
   running.
-- Bit `0x4` of the pad word `0x0036FF80()` starts a recentre¹¹ toward the heading
+- Bit `0x4` of the pad word `0x0036FF80()` starts a recentre¹² toward the heading
   `3π/2 − facing`, behind the leader. The swing is converted into a stick deflection `+0x370`;
   `0x0032D820` feeds it through `0x0032D3D0` each frame until the heading arrives. Each press adds 1 to `+0x364`
- ¹².
+ ¹³.
 - `0x0032DC00(camera, heading, again)` turns the current heading `+0x30` and the target into −π to π and keeps the
   target at `+0x36C`. A first call (`again` 0) sets bit `0x200000` and zeroes `+0x118`, and its deflection is a sixth
   of the swing.
 - In `0x0032DC00`, with `h` the wrapped heading and `d = target - h`, bit `0x40000000` names the way round. It is set
   when `0 <= d <= π`, `d >= 2π` or `-2π < d < -π`, with `d = d + 2π` when `h > target`, and cleared otherwise,
-  with `d = d - 2π` when `target > h`¹³.
-- Bit `0x100000` is set while the swing exceeds π/40, `abs(d) > 0.0785398`¹⁴, and `+0x370`
+  with `d = d - 2π` when `target > h`¹⁴.
+- Bit `0x100000` is set while the swing exceeds π/40, `abs(d) > 0.0785398`¹⁵, and `+0x370`
   holds the size only: `[camera + 0x370] = (int)((128 - z) × a / R + z)`, with `z` the dead zone `+0xF4`,
   `a = abs(d)` (`abs(d) / 6` on a first call) and `R = 0.4 × 2π / (30 × [0x01DFE0B4])`, the heading rate at full
-  deflection¹⁵.
+  deflection¹⁶.
 - During a recentre `0x0032DB10` eases the level to 0.483 over `30 × [0x01DFE0B4]` frames: with `n` the step
   count `+0x118` and `D = 30 × [0x01DFE0B4]` it writes `a + (0.483 − a) × (1 + cos(π + π × n / D)) / 2`, `a` the
   level copy `+0x3C`, to `+0x7C` and to the kept level `+0x114`, and clears byte `+0x40`
- ¹⁶.
+ ¹⁷.
 - While `n` is below `D`, `0x0032DB10` adds 1 to `+0x118` and returns 1; otherwise it returns 0, and its call at
-  `0x0032CA23` then clears the recentre bit `0x200000`¹⁷.
+  `0x0032CA23` then clears the recentre bit `0x200000`¹⁸.
 - Any stick or mouse input sets the divisor `+0x100` to `0x00229E70()` and bit `0x20000000`, and ends a running recentre
-  by clearing `0x100000`, `0x200000` and `0x40000000`¹⁸; with no input the divisor is 1.0. The
-  recentre steps run only on frames with no input on their axis, and once both are done bit `0x40000000` is cleared
-  too¹⁹.
+  by clearing `0x100000`, `0x200000` and `0x40000000`¹⁹; with no input the divisor is 1.0. The
+  recentre steps run only on frames with no input on either axis, as input on one has just cleared both their bits,
+  and once both are done bit `0x40000000` is cleared too²⁰.
 
 <details>
 <summary>Where in the code</summary>
@@ -627,22 +628,23 @@ camera nor starts a recentre:
 | ¹ | `0x0032D4AA`-`0x0032D4E3` |
 | ² | `0x0032D512`-`0x0032D52A` |
 | ³ | `0x0032D454`-`0x0032D46E`, `0x0032D534` |
-| ⁴ | `0x0017E420` |
-| ⁵ | `0x0032D53E`-`0x0032D5A6` |
-| ⁶ | `0x0032D692`-`0x0032D734` |
-| ⁷ | `0x0032D73F`-`0x0032D7A5` |
-| ⁸ | `0x0032AE70` |
-| ⁹ | `0x0032D5DD`-`0x0032D5F8`, `0x0032D7DC`-`0x0032D7F7` |
-| ¹⁰ | `0x0017E260` |
-| ¹¹ | `0x0032DC00` |
-| ¹² | `0x0032C983` |
-| ¹³ | `0x0032DC79`-`0x0032DD5B` |
-| ¹⁴ | `0x0032DD13`-`0x0032DD5B` |
-| ¹⁵ | `0x0032DD65`-`0x0032DDCA` |
-| ¹⁶ | `0x0032DB16`-`0x0032DBA1` |
-| ¹⁷ | `0x0032DBD0`-`0x0032DBDE`, `0x0032CA2A`-`0x0032CA2C` |
-| ¹⁸ | `0x0032C9B8`-`0x0032C9D4` |
-| ¹⁹ | `0x0032C9DA`-`0x0032CA48` |
+| ⁴ | `0x0032D40C` |
+| ⁵ | `0x0017E420` |
+| ⁶ | `0x0032D53E`-`0x0032D5A6` |
+| ⁷ | `0x0032D692`-`0x0032D734` |
+| ⁸ | `0x0032D73F`-`0x0032D7A5` |
+| ⁹ | `0x0032AE70` |
+| ¹⁰ | `0x0032D5DD`-`0x0032D5F8`, `0x0032D7DC`-`0x0032D7F7` |
+| ¹¹ | `0x0017E260` |
+| ¹² | `0x0032DC00` |
+| ¹³ | `0x0032C983` |
+| ¹⁴ | `0x0032DC79`-`0x0032DD5B` |
+| ¹⁵ | `0x0032DD13`-`0x0032DD5B` |
+| ¹⁶ | `0x0032DD65`-`0x0032DDCA` |
+| ¹⁷ | `0x0032DB16`-`0x0032DBA1` |
+| ¹⁸ | `0x0032DBD0`-`0x0032DBDE`, `0x0032CA2A`-`0x0032CA2C` |
+| ¹⁹ | `0x0032C9B8`-`0x0032C9D4` |
+| ²⁰ | `0x0032C9DA`-`0x0032CA48` |
 
 </details>
 
@@ -736,10 +738,13 @@ and `0x8` the lower segment.
   `1.2 / (30 × [0x01DFE0B4])` per frame, eased into `+0x108`; otherwise `+0x108` halves each frame.
   A hit above wins over one below; the lift is eased as `(4 × old + new) / 5` and sets bit `0x8000` or `0x2000`, and
   the halving stops at 0 below 0.00001, `x = x × 0.5` then `x = 0` when `abs(x) < 0.00001`².
-- Both act only while Camera Auto-Rotation is on, the leader has moved since the last camera input
-  (bit `0x10000000` set, `0x20000000` clear) and the camera is not pulled in, with bits `0x4000000` and `0x40000`
-  clear. With Auto-Rotation off `0x0032C180` zeroes `+0x104`, and `0x0032C2B0` zeroes the wall turn `+0x104` too, not its
-  own `+0x108`, which halves, `[camera + 0x108] = [camera + 0x108] × 0.5`³.
+- Both act only while Camera Auto-Rotation is on, the leader has moved since the last camera input (bit `0x10000000`
+  set, `0x20000000` clear) and the camera is not pulled in, with bits `0x4000000` and `0x40000` clear. The option is
+  tested last: while one of these bits stands against the turn, `+0x104` decays with Auto-Rotation on or off
+ ³.
+- With the bits as above and Auto-Rotation off `0x0032C180` zeroes `+0x104`, unless both sides are hit, and `0x0032C2B0`
+  zeroes the wall turn `+0x104` too, not its own `+0x108`, which halves, `[camera + 0x108] = [camera + 0x108] × 0.5`
+ ⁴.
 
 <details>
 <summary>Where in the code</summary>
@@ -748,7 +753,8 @@ and `0x8` the lower segment.
 |---|---|
 | ¹ | `0x0032C1A7`-`0x0032C1F7`, `0x0032C207`-`0x0032C2AE` |
 | ² | `0x0032C2E6`-`0x0032C3D0` |
-| ³ | `0x0032C1BE`, `0x0032C2E0`-`0x0032C2F6` |
+| ³ | `0x0032C18F`-`0x0032C1C4` |
+| ⁴ | `0x0032C1BE`, `0x0032C2E0`-`0x0032C2F6` |
 
 </details>
 
@@ -773,8 +779,9 @@ toward 0 by a fraction that grows from near 0 to `1 − √2/2` (0.2929) as the 
 each call once the hold is 0.
 
 `0x0032BB00` itself returns the current lift when that is larger, and sets the hold `+0x12C` when it returns the new
-one, `[camera + 0x12C] = (int)([0x01DFE0B4] × 60 / 60 × 20)`¹; its caller `0x0032BCC0` stores the result at `+0x128`². The 1.2 test
-uses the full distance to the look point and the root the horizontal one³.
+one, `[camera + 0x12C] = (int)([0x01DFE0B4] × 60 / 60 × 20)`¹; its callers `0x0032BCC0` and
+`0x0032BEB0` store the result at `+0x128`². The 1.2 test uses the full distance to
+the look point and the root the horizontal one³.
 
 <details>
 <summary>Where in the code</summary>
@@ -782,7 +789,7 @@ uses the full distance to the look point and the root the horizontal one³.
 | | Code |
 |---|---|
 | ¹ | `0x0032BC3D`-`0x0032BC83` |
-| ² | `0x0032BD2D`, `0x0032BE55` |
+| ² | `0x0032BD2D`, `0x0032BE55`, `0x0032C09C` |
 | ³ | `0x0032BB8B`-`0x0032BBEE` |
 
 </details>

@@ -330,10 +330,11 @@ and the index `0x02EBB54C` 0³.
 
 ### The visibility filter
 
-`0x00469570(event, source, target)` returns 1 at once when byte `+3` of the event's row has bit `0x80`¹; the test is skipped when the table at `0x02EBF018` or its row does not resolve².
-Otherwise it returns `0x002FA3B0` for the source's actor (the unit's `+0x10`), or for the target's when the
-source has no unit or that unit has no actor, and 1 when neither has one³. Each unit it finds
-through `0x0031B860` is kept at `[0x02EBF188]`⁴.
+`0x00469570(event, source, target)` returns 1 at once when byte `+3` of the event's row has bit `0x80`¹; the
+test is skipped when the table at `0x02EBF018` or its row does not resolve². Otherwise it returns
+`0x002FA3B0` for the source's actor (the unit's `+0x10`), or for the target's when the source has no unit or that unit
+has no actor, and 1 when neither has one³. Each answer of `0x0031B860`, also the null of a failed
+search, is stored at `[0x02EBF188]`⁴.
 
 <details>
 <summary>Where in the code</summary>

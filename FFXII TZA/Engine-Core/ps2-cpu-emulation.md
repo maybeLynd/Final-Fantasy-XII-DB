@@ -264,8 +264,8 @@ Q`; `vf26 = int(vf25 · 16)`, stored to `out`. The 16 is the Graphics Synthesize
 
 The loop decrements `t0` and ends when it equals `$zero`. The caller `0x00249080(out, matrix, verts, count)` converts
 each output after the call: x becomes `((x - 0x8000) >> 4) + (trunc([0x01E0C1D8] / 0x00183280()) >> 1)` and y becomes
-`((y - 0x8000) >> 4) + ([0x01E0C1DC] >> 1)`, both shifts arithmetic¹. The two dwords are `0x200`
-and `0x1C0` in the image.
+`((y - 0x8000) >> 4) + ([0x01E0C1DC] >> 1)`, both shifts arithmetic¹. The two dwords are 1920 and
+1080 from start-up²; the file holds `0x200` and `0x1C0`.
 
 <details>
 <summary>Where in the code</summary>
@@ -273,6 +273,7 @@ and `0x1C0` in the image.
 | | Code |
 |---|---|
 | ¹ | `0x002490B0`-`0x002490F3` |
+| ² | `0x0024B120` |
 
 </details>
 

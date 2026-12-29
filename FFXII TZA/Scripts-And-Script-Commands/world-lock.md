@@ -189,10 +189,10 @@ Among actors outside the party, requests 6 and 4 put their bit in `+0x10C` only 
 these requests leave its `+0x10C` clear and its movement free, and are no reason for the interpreter to refuse
 its script.
 
-The nibble can change later. `0x00265A20` gives nibble 1 to up to 32 records of a manager whose `+0x28` is 0, when
-the record's byte `+0x14` is at or above `0x80`¹. `0x00269FE0` stores a new nibble for the
-verb `setfreetargettype` (`0x265`, `0x003528D6`) and for a battle unit's `+0x58`². `0x00267CC0` writes 4
-and `0x002659A0` writes 5.
+The nibble can change later. `0x00265A20` gives nibble 1 to up to 32 records of a manager whose `+0x28` is 0, when the
+record's byte `+0x14` is at or above `0x80`¹. `0x00269FE0` stores a new nibble for the verb
+`setfreetargettype` (`0x265`, `0x003528D6`) and for a battle unit's actor²: 8 for an Esper, 1 for any other
+party member, and an enemy's unit byte `+0x58` when it is not 0. `0x00267CC0` writes 4 and `0x002659A0` writes 5.
 
 <details>
 <summary>Where in the code</summary>

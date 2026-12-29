@@ -76,7 +76,7 @@ fields from the load records of every group.
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 42 calls with 11 other topics</summary>
+<summary>Show the 43 calls with 11 other topics</summary>
 
 **Characters and objects** (explained on [frame update order](../Engine-Core/frame-update-order.md), [force fight mode](../Engine-Core/force-fight-mode.md), [zone changes and mapjump](../World-Areas-And-Travel/zone-changes-and-mapjump.md), [ps2data bin families](../Game-Files-And-Data-Tables/ps2data-bin-families.md))
 
@@ -135,7 +135,7 @@ Each row is a function this page names (left) and the functions from this topic 
 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
-| [`0x003CA140`](tutorials-scenes.md) (on tutorials scenes) | is called by | [`0x002D70F0`](../Menus-And-HUD/menu-screens.md) (on menu screens) |
+| [`0x003CA140`](tutorials-scenes.md) (on tutorials scenes) | is called by | [`0x0027F5D0`](../Menus-And-HUD/menu-screens.md) (on menu screens)<br>[`0x002D70F0`](../Menus-And-HUD/menu-screens.md) (on menu screens) |
 
 **World, areas and travel** (explained on [frame update order](../Engine-Core/frame-update-order.md), [debug logging](../Engine-Core/debug-logging.md), [debug menu](../Engine-Core/debug-menu.md))
 

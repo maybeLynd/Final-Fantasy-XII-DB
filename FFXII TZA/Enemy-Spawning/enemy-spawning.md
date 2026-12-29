@@ -274,9 +274,9 @@ record's first byte:
 - any other byte: area mode. Two draws of `0x00328370`: `r = (draw % (int)((maxR - minR) * 100)) / 100 +
   minR`, quantised to a hundredth, and `theta = wrap(heading + ((draw % arcDeg) - arcDeg / 2) *
   2pi / 360)`²;
-- `0x00319390` then builds `leader + (r * sin(theta), ?, r * cos(theta))` through the 32,768-entry
-  sine table at `0x01F004E0` (`cos = sin[(0x2000 - i) & 0x7FFF]`), writing x and z only. The point
-  is accepted when `0x002374E0` places it inside the record's region; no distance test runs.
+- `0x00319390` then builds `leader + (r * sin(theta), ?, r * cos(theta))` through the 32,768-entry sine table at
+  `0x01F004E0` (`cos = sin[(0x2000 + i) & 0x7FFF]`, `i` the sine's index), writing x and z only. The point is accepted
+  when `0x002374E0` places it inside the record's region; no distance test runs.
 
 <details>
 <summary>Where in the code</summary>
@@ -873,16 +873,17 @@ writes nothing when the lane does not resolve³.
 - `0x00239210(actor, degrees)` (verb handler `0x00510760`, through its tail jump at `0x0051077C`): a negative argument
   draws `0x00328370() % 360`; the angle in radians is wrapped¹ and stored at the record's `+0x70`, then
   applied to the actor².
-- verb `0x3015` `btlAtelSetCallGroup(tag)`³ → `0x002391C0`: on a record not released, clears
-  flag bit `0x10` and `+0x15`, then sets both to the tag when it is non-zero.
-- verb `0x3005` `btlAtelSetUnitType(n)`⁴ → `0x002396B0`: unit `+0x58` from the table
+- verb `0x3015` `btlAtelSetCallGroup(tag)`³ → `0x002391C0`: on a record not released, clears flag bit
+  `0x10` and `+0x15`, then, for a non-zero tag, sets the bit and stores the tag's low byte in `+0x15`
+ ⁴.
+- verb `0x3005` `btlAtelSetUnitType(n)`⁵ → `0x002396B0`: unit `+0x58` from the table
   `{1, 5, 3, 4}` at `0x01E09EE8` for `n` below 4, else 0, the compare unsigned so a negative `n` gives 0
- ⁵; on a fresh record clears flag bit `0x20` and sets
+ ⁶; on a fresh record clears flag bit `0x20` and sets
   it when the byte became 4.
-- verb `0x3017` `btlAtelSetSpecialSpawnRange(f)`⁶ → `0x0023A200`: unit flag bit `0x10000000000` set
+- verb `0x3017` `btlAtelSetSpecialSpawnRange(f)`⁷ → `0x0023A200`: unit flag bit `0x10000000000` set
   for a non-zero `f`, cleared for 0; on a fresh record `+0x04` and bits `0x8` and `0x40` cleared, then `+0x04`
   = `f` with bit `0x8` for `f > 0`, or `-f` with bit `0x40` for `f < -1.0`.
-- verb `0x305E` `btlAtelIgnoreKeepWork(lane, ignored)`⁷ → `0x00236860(actor, _, lane)`:
+- verb `0x305E` `btlAtelIgnoreKeepWork(lane, ignored)`⁸ → `0x00236860(actor, _, lane)`:
   clears bits `0x1`, `0x4` and `0x80`,
   sets the word `+0x16` to `0x00FF` and zeroes `+0x78`-`+0x7C` of the lane's record.
 
@@ -894,10 +895,11 @@ writes nothing when the lane does not resolve³.
 | ¹ | `0x00316DA0` |
 | ² | `0x0026A0D0`, `0x0026B620` |
 | ³ | `0x00510370` |
-| ⁴ | `0x00510340` |
-| ⁵ | `0x002396C3`-`0x002396D6` |
-| ⁶ | `0x005107C0` |
-| ⁷ | `0x005104D0` |
+| ⁴ | `0x002391F2`-`0x00239207` |
+| ⁵ | `0x00510340` |
+| ⁶ | `0x002396C3`-`0x002396D6` |
+| ⁷ | `0x005107C0` |
+| ⁸ | `0x005104D0` |
 
 </details>
 

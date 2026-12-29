@@ -277,10 +277,11 @@ then stores mask `0xFF`, value 0 and the field at the cursor and moves the curso
 
 </details>
 
-`0x002F7FA0(ring, field)` takes the entries below the count in index order. For each whose field matches, it
-swaps that entry with the entry one place after it and then two places after it, modulo 3, `j = (i + k) % 3` for
-`k = 1, 2`, stopping at an index that is the cursor or at or past the count, `j == +0x24` or `j >= +0x28`¹. An entry moved to a later index is tested
-again when the walk reaches it.
+`0x002F7FA0(ring, field)` takes the entries below the count in index order. For each whose field matches, it exchanges
+what place `i` holds with the place after it and then, `i` now holding the entry that the first exchange brought, with
+the place two after it, modulo 3, `j = (i + k) % 3` for `k = 1, 2`, stopping at an index that is the cursor or at or
+past the count, `j == +0x24` or `j >= +0x28`¹. An entry moved to a later index is tested again
+when the walk reaches it.
 
 <details>
 <summary>Where in the code</summary>
@@ -291,10 +292,20 @@ again when the walk reaches it.
 
 </details>
 
-None of them, nor `0x002FAED0`, reads the value or mask bits to decide presence: the ring's address is formed only in these three
-functions, `0x002FAED0` and `0x002FAFD0`, and is handed only to `0x002FB430` and `0x002F7FA0`, which keep no
-copy of it, and the image holds no absolute or image-relative copy of it. So `setuptreasure` rolls
-a chest's presence every time it runs.
+None of them, nor `0x002FAED0`, reads the value or mask bits to decide presence: the ring's address is formed only in
+`0x002FA260`, `0x002FA470` and two other functions, `0x002FAED0` and `0x002FAFD0`, and is handed only to `0x002FB430` and
+`0x002F7FA0`, which keep no copy of it, and the image holds no absolute or image-relative copy of it. So `setuptreasure`
+rolls a chest's presence every time it runs while the chest's opened flag is clear; with the flag set there is no
+chest and no roll¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002FAEF0` |
+
+</details>
 
 `0x022BE940` is the field `0x002FA520` stores from `0x003148F0()` when an area is initialised¹, so the teardown's entry names the field being left.
 
@@ -473,12 +484,14 @@ returns 1².
 
 </details>
 
-`resetJobs(sel)` (`0x05D6`, `0x00342230` → `0x00328BD0`) refuses a selector above 5 (returns −1). It clears the
-character's equipment¹, runs `0x00328990` on each board the job bytes `+0x1C3` and `+0x1C4` name, which
-takes back that board's licenses and refunds their LP (`0x00328C16`-`0x00328C35`;
-[licenses](../Items-Equipment-Shops-And-Licenses/licenses.md#resetting-the-boards)), calls `0x00559760`, and, when
-the selector is the character recorded at `[0x02EBF190] + 0x5AD5`, issues command `0x113` to party slot 3
-(`0x003138D0(1)`, [battle verbs](battle-verbs.md)) and calls `0x00313550(0)`.
+`resetJobs(sel)` (`0x05D6`, `0x00342230` → `0x00328BD0`) refuses a selector above 5 (returns −1).
+
+It clears the character's equipment¹, runs `0x00328990` on each board the job bytes `+0x1C3` and `+0x1C4`
+name, which takes back that board's licenses and refunds their LP (`0x00328C16`-`0x00328C35`;
+[licenses](../Items-Equipment-Shops-And-Licenses/licenses.md#resetting-the-boards)), calls `0x00559760`, and, when the
+selector is the character recorded at `[0x02EBF190] + 0x5AD5`, issues, only at party-control level 1 and unless that
+unit already has it, command `0x113` to party slot 3 (`0x003138D0(1)`, [battle verbs](battle-verbs.md)) and calls
+`0x00313550(0)`.
 
 <details>
 <summary>Where in the code</summary>
@@ -597,7 +610,8 @@ and raises busy bit `0x2000` (`0x003601B0(0xD)`).
 
 `0x00290130` grants at once, when the window opens: it builds the reward bundle¹ and, when that
 returns non-zero², grants it³ and posts it with
-`0x003F4BD0([bundle + 0x24], bundle)`⁴; a zero return grants and posts nothing.
+`0x003F4BD0([bundle + 0x24], bundle)`⁴; that last call builds the result window, so a zero return grants
+nothing and opens no window.
 
 <details>
 <summary>Where in the code</summary>
@@ -730,13 +744,22 @@ flag, the interaction latch `0x0208CD18`, the presence ledger, and the equipment
 - Every scripted item grant passes through `0x003008A0`; a hook there sees chests, talks, quests and
   party joins alike. The discovery bits are set on the first copy only for mode-1 grants, so the
   action ids a party join grants through `0x00300490` set no discovery bit.
-- A chest's contents are decided when it is opened, by the roll in `0x002FAFD0`; its presence is
-  decided by the roll in `0x002FAED0` each time `setuptreasure` runs, and the chest code does not read
-  back the ledger that roll writes.
+- A chest's contents are decided when it is opened, by the roll in `0x002FAFD0`; its presence is decided each time
+  `setuptreasure` runs by `0x002FAED0`, which gives no chest when the opened flag is set and rolls otherwise
+ ¹, and the chest code does not read back the ledger that roll writes.
 - Joining the party grants the character's equipment and starting items; leaving takes only the
   equipment back.
 - `additemmes` grants after the message closes, `additem` before it shows.
 - `questresultwindow` pays out when the window opens, not when the player closes it.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x002FAEF0` |
+
+</details>
 
 ## Related
 

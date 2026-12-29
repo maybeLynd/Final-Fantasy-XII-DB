@@ -627,17 +627,27 @@ The award bits are only set: the one other writer of `+0x3844`, `0x00315910` cat
 ## Modding notes
 
 - A counter target is the handbook copy the language reads (`in` or `ch`); editing the `us` copy changes
-  nothing. A descriptor whose mask bit is clear falls back to its `param`, which is 0 for every counter.
+  nothing. A counter descriptor whose mask bit is clear falls back to its `param`, which is 0 in the thirteen mode-0
+  entries; descriptor 13 falls back to the constant 16¹.
 - A counter award lands on the update after the one that crosses the target, or at the next sweep.
 - An award made before Steam's stats arrive is marked locally and then overwritten by the receipt. The re-send
   sends entry 19 and the counter achievements of descriptors 0-8, 11, 14 and 17 again. Entry 6 (descriptor 18,
   chain count) has no sampler; as a kind-0 descriptor it fires again at the next chain count of 50 or more, and
   entry 17 at the next purchase of the urn.
-- An evaluator award is not sent again: no sampler covers it, and the evaluator returns once its save bit is
-  set. A scene or script award has no save bit and no sampler; it is sent again only if its scene or verb runs
-  again, since `0x0020CB50` and `0x0020CE60` test only `+0x190`.
+- An award of mode 2, 5, 6 or 7 (descriptors 9, 10, 12, 15, 16 and 20-29) is not sent again: no sampler covers it, and
+  the evaluator returns once its save bit is set. A scene or script award has no save bit and no sampler; it is sent
+  again only if its scene or verb runs again, since `0x0020CB50` and `0x0020CE60` test only `+0x190`.
 - Raising the descriptor `param` of a mode-7 entry to 10 makes it use the eleventh list monster `0x103`.
 - `kind` and `offset` place the counter in the save block; overlapping offsets share bytes.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x00315F9D` |
+
+</details>
 
 ## Related
 

@@ -75,13 +75,15 @@ check `0x002FFB60` (`0x002FFC7C`, its reason 6). In order:
    never in the mask here.
 | Step | What happens | Where in the code |
 |---|---|---|
-| 6 | **Disabled commands:** `0x0031A7B0(stats, id)` - for a party-side unit only - returns `0x16`, `0x17`, `0x18` or `0x19` when the row's kind `+0x1E` is 0, 1, 2 or 3 and bit `0x4`, `0x8`, `0x10` or `0x20` of the battle flags `0x022C314C` is set. Those bits are set and cleared by the battle orders `0x413B`-`0x413E` / `0x4143`-`0x4146` ([Battle orders](battle-orders.md)). |   |
+| 6 | **Disabled commands:** `0x0031A7B0(stats, id)` - for a party-side unit only - returns `0x16`, `0x17`, `0x18` or `0x19` when the row's kind `+0x1E` is 0, 1, 2 or 3 and bit `0x4`, `0x8`, `0x10` or `0x20` of the battle flags `0x022C314C` is set. |   |
+| 6 | Those bits are set and cleared by the battle orders `0x413B`-`0x413E` / `0x4143`-`0x4146` ([Battle orders](battle-orders.md)) and by the script verbs `set_field_effect` (`0x4F5`, `0x00344610`) and `clear_field_effect` (`0x4F6`, `0x00344980`). |   |
 | 7 | **Ownership and license:** `0x00306480(id, stats, flag)` returns `0x2C` for a null stats record, `0x0F` when `0x003060E0(id, stats, flag)` returns non-zero, `0x10` when the license check `0x00323EC0` returns 0, else 0. It hands its own third argument on unchanged: 0 from the calls at `0x002FFE9D`, `0x00317BEC`, `0x00317D1D` and `0x0031F941`, 1 from `0x0031FA2B`. | `0x00306490`-`0x00306495`<br>`0x003064A6` |
 | 8 | **Cost:** `0x00303BD0(unit, id)`. |   |
 
 In step 6, `0x0031A7B0` itself first returns 4 when `0x00322C50(0x14, id, 1)` rejects the id¹, and 0 for a
 stats record whose kind byte `+0x05` is 1² or a row kind above 3; a null stats record goes on to the
-kind test. The row is 0 when the action table slot `0x02EBF138` is 0 or `0x0020E600` resolves its `+0x0C` to null³, and the kind read at `0x0031A839` then faults.
+kind test. While the action table slot `0x02EBF138` is 0 every id is rejected. The row is 0 only when `0x0020E600`
+resolves the table's `+0x0C` to null³, and the kind read at `0x0031A839` then faults.
 
 <details>
 <summary>Where in the code</summary>

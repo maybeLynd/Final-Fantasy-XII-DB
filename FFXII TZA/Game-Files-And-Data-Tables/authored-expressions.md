@@ -162,16 +162,16 @@ The readers put `x` and `y` first in each point and keep the second result, `y`�
 
 </details>
 
-The float form `0x00430540` reads each pair's `y` as an `f32`¹. In linear mode it computes
-`y0 + (y1 − y0) × (x − x0) / (x1 − x0)` in floats, taking the two `x` differences as integers first².
+The float form `0x00430540` reads each pair's `y` as an `f32` (`0x00430603` and `0x004306C6` in mode 1, `0x00430758` in the
+linear walk). In linear mode it computes `y0 + (y1 − y0) × (x − x0) / (x1 − x0)` in floats, taking the two `x`
+differences as integers first¹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x00430603`, `0x004306C6` |
-| ² | `0x00430773`-`0x00430793` |
+| ¹ | `0x00430773`-`0x00430793` |
 
 </details>
 

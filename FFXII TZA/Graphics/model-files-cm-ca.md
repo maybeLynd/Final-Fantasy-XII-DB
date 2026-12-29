@@ -1394,17 +1394,19 @@ two extra slots, read with `0x00371330`: `0x3FF` gives 0, and a slot that holds 
     more². The palette resource is made only while slot `index` is −1:
     `0x003CCB60(0, 0, colours)`, with a null source and destination³, then
     `0x003CD7C0(handle, 1)`, which sets the record's bit `0x40`⁴.
-  - A handle of 0 is kept as −1 and ends the call⁵. A free map byte is one of
-    `0xFF`⁶, and the handle goes into the entry's `+0x04` before `0x003CCC20`⁷.
+    - A handle of 0 is kept as −1 and ends the call⁵. A free map byte is one of `0xFF`
+     ⁶, so the pair of `index` 15 and `sub` 15, which is `0xFF` itself, counts as present while a byte is
+      free and is never filed⁷. The handle goes into the entry's `+0x04` before `0x003CCC20`
+     ⁸.
 - `0x005044D0(row, index)` returns the page in use: data offset + `row[+0xBA]` × palette bytes, added to the `@FCT`
   section (the low 32 bits of `+0x1F8` plus `+0x21C`, summed in 32 bits), with the page byte signed
- ⁸. It returns 0 for a row without `@FCT` (`+0x21C` of −1) or an index not below the
-  palette count `+0x0C`⁹.
+ ⁹. It returns 0 for a row without `@FCT` (`+0x21C` of −1) or an index not below the
+  palette count `+0x0C`¹⁰.
 - `0x00504D20(row, page)` sets `+0xBA`. `0x00428CD0` sets it on a render record, its first child `+0x08` and the
-  rest of that child's tree¹⁰. The status step `0x00470780` passes 3¹¹, as do the Stone install in `0x0046FD00`¹² and Stone's step `0x00470AA0`
- ¹³; `0x00470230` and `0x00470B70` give it 2 in their flash frames¹⁴.
+  rest of that child's tree¹¹. The status step `0x00470780` passes 3¹², as do the Stone install in `0x0046FD00`¹³ and Stone's step `0x00470AA0`
+ ¹⁴; `0x00470230` and `0x00470B70` give it 2 in their flash frames¹⁵.
 - The type `0xD0` effect body `0x00465CD0` passes its byte `+0x235` while its flag word `+0x232` has bit `0x400`
- ¹⁵; the other callers give it 0.
+ ¹⁶; the other callers give it 0.
 
 <details>
 <summary>Where in the code</summary>
@@ -1417,15 +1419,16 @@ two extra slots, read with `0x00371330`: `0x3FF` gives 0, and a slot that holds 
 | ⁴ | `0x00504DC5` |
 | ⁵ | `0x00504DD3`, `0x00504DEB` |
 | ⁶ | `0x00504E16` |
-| ⁷ | `0x00504E38` |
-| ⁸ | `0x005044E1`-`0x0050450D` |
-| ⁹ | `0x005044D9`, `0x005044ED` |
-| ¹⁰ | `0x0042EF90` |
-| ¹¹ | `0x0047082A`, `0x004708CE`, `0x0047091B`, `0x00470A43` |
-| ¹² | `0x0046FDD4` |
-| ¹³ | `0x00470AFE` |
-| ¹⁴ | `0x00470330`, `0x00470CEB` |
-| ¹⁵ | `0x00465F0C`-`0x00465F4A` |
+| ⁷ | `0x00504E00`-`0x00504E08` |
+| ⁸ | `0x00504E38` |
+| ⁹ | `0x005044E1`-`0x0050450D` |
+| ¹⁰ | `0x005044D9`, `0x005044ED` |
+| ¹¹ | `0x0042EF90` |
+| ¹² | `0x0047082A`, `0x004708CE`, `0x0047091B`, `0x00470A43` |
+| ¹³ | `0x0046FDD4` |
+| ¹⁴ | `0x00470AFE` |
+| ¹⁵ | `0x00470330`, `0x00470CEB` |
+| ¹⁶ | `0x00465F0C`-`0x00465F4A` |
 
 </details>
 

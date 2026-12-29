@@ -279,8 +279,11 @@ The other callers that change the table:
 </details>
 
 - **A unit leaving the fight.** `0x00300FC0(unit, flag)` calls `0x003219D0(id, 0, null, 1)` for the unit's type byte
- ¹: every enemy holding a grudge against it is set to 1, except one that has KO, Stone or
-  X-Zone itself outside a town. Teardown calls it with flag 1².
+ ¹: every enemy holding a grudge against that id is set to 1, except one that has KO, Stone or
+  X-Zone itself outside a town.
+- The unit's kind is not tested: an enemy's type byte is its row in the area unit table `0x02EBF120`, so an enemy of a
+  row below 40 that leaves the fight resets the grudges against the party table row of the same number. Teardown calls
+  it with flag 1².
 - **KO, Stone and X-Zone.** The status write calls `0x00300FC0` with flag 0 when one of them is set: its
   side-effect switch (`0x0030E737`-`0x0030E759`, byte table `0x0030E8C4`) sends statuses 0, 1 and 31 to
   `0x0030E80A`, `0x0030E850` and `0x0030E85E`, which reach `0x0030E877` when the status is being set.

@@ -1110,18 +1110,30 @@ and later), `0x007CF980` a record's zero-one count (2 below version 3, byte `+0x
 curve's value at a point: the input scaled into 0-1 by the curve's range, then a binary search over its 16-byte
 points.
 
-In `0x007CFD00`, with the curve header's count `u16 +0x04` (0 gives 0), range `+0x08`..`+0x0C` and points at
-`u16 +0x02` past the header, moved on by `(byte +0x01 + 0x10) & 0xF0` when byte `+0x00` is above 3 (`x +0x00`, `y +0x04`, ease byte `+0x08`): `x = clamp((input - min) / (max - min), 0, 1)` when the
-header's first byte is non-zero (`max <= min` returns 0.0, `0x007CFD36`), the search finds the last point `k` with
-`x[k] <= x`, and the
-value is `y[k] + 0x007A9E50((x - x[k]) / (x[k + 1] - x[k]), ease[k]) x (y[k + 1] - y[k])`, or `y[k]` at the last point¹.
+In `0x007CFD00`, with the curve header's count `u16 +0x04` (0 gives 0), range `+0x08`..`+0x0C` and points at `u16 +0x02`
+past the header, moved on by `(byte +0x01 + 0x10) & 0xF0` when byte `+0x00` is above 3 (`x +0x00`, `y +0x04`, ease
+byte `+0x08`): `x = clamp((input - min) / (max - min), 0, 1)` when the header's first byte is non-zero (`max <= min`
+returns 0.0, `0x007CFD36`) and the input itself held to 0-1 when that byte is 0¹.
 
 <details>
 <summary>Where in the code</summary>
 
 | | Code |
 |---|---|
-| ¹ | `0x007CFD00`-`0x007CFE5B` |
+| ¹ | `0x007CFD21`, `0x007CFD46`-`0x007CFD53` |
+
+</details>
+
+The search finds the last point `k` with `x[k] <= x`, or point 0 when there is none¹, and the value is
+`y[k] + 0x007A9E50((x - x[k]) / (x[k + 1] - x[k]), ease[k]) x (y[k + 1] - y[k])`, or `y[k]` at the last point².
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x007CFDCD` |
+| ² | `0x007CFD00`-`0x007CFE5B` |
 
 </details>
 

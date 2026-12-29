@@ -356,10 +356,10 @@ therefore read with the codes and lengths on [text codes](../Menus-And-HUD/text-
 
 </details>
 
-`0x002B32D0` first resets the text object¹. A non-zero fourth argument takes `0x002B3C30`², which writes `[+0x94] + 8` and `[+0x96]` to the fifth and sixth arguments when they are
-set³; a zero one takes `0x002B3D50`⁴ and copies the words those arguments point
-to into `+0x94` and `+0x96`⁵. Both store the string at `+0x28`⁶
-and call `0x002B2150`⁷.
+`0x002B32D0` first resets the text object¹. A non-zero fourth argument takes `0x002B3C30`², after which `0x002B32D0` writes `[+0x94] + 8` and `[+0x96]` as dwords through the fifth and
+sixth arguments, each only when it is not null³. A zero one takes `0x002B3D50`⁴,
+after which `0x002B32D0` copies the words those arguments point to into `+0x94` and `+0x96`, again each only when it is
+not null⁵. Both store the string at `+0x28`⁶ and call `0x002B2150`⁷.
 
 <details>
 <summary>Where in the code</summary>

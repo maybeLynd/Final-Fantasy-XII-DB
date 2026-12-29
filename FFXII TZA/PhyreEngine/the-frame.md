@@ -2,7 +2,7 @@
 
 | title | kind | category | group | summary | addresses |
 |---|---|---|---|---|---|
-| Phyre frame: from the frame tick to the drawn picture, the per-draw mask and the GS register batch | system | PhyreEngine | Drawing and shaders | What the game's draw does once PhyreEngine's frame tick has handed over: the draw routine and its two draws per frame, the per-draw pass mask at 0x022C7F90 that switches each pass, the PS2 Graphics Synthesizer register batch every frame mode writes, the two 512-record command buffers it is written into and flipped, the menu viewport scaled from 512 x 448, and the camera state the GiBeginEff render command copies when it is prepared. | 0x0022B0B0, 0x022C7F90, 0x00358450, 0x00358510, 0x0036D400, 0x003A1D50, 0x004FE420, 0x003A1DB0, 0x0036F360, 0x02EBEFC0, 0x00184460, 0x00864F30, 0x00864E90, 0x00678B50, 0x0016D6A0 |
+| Phyre frame: from the frame tick to the drawn picture, the per-draw mask and the GS register batch | system | PhyreEngine | Drawing and shaders | What the game's draw does once PhyreEngine's frame tick has handed over: the draw routine and its two draws per frame, the per-draw pass mask at 0x022C7F90 that switches each pass, the PS2 Graphics Synthesizer register batch every frame mode writes, the two 512-record command buffers it is written into and flipped, the menu viewport scaled from 1920 x 1080, and the camera state the GiBeginEff render command copies when it is prepared. | 0x0022B0B0, 0x022C7F90, 0x00358450, 0x00358510, 0x0036D400, 0x003A1D50, 0x004FE420, 0x003A1DB0, 0x0036F360, 0x02EBEFC0, 0x00184460, 0x00864F30, 0x00864E90, 0x00678B50, 0x0016D6A0 |
 
 ## What the player sees
 
@@ -236,8 +236,8 @@ the word on
 
 </details>
 
-It passes the result and `flag` to `0x001B23E0`¹, and the result and `flag != 0` to `0x001E9F00`². The full-menu state `0x0022B8C0` calls it with `[0x01E0C1D8]` and `[0x01E0C1DC]`, which hold `0x200` and
-`0x1C0`.
+It passes the result and `flag` to `0x001B23E0`¹, and the result and `flag != 0` to `0x001E9F00`². The full-menu state `0x0022B8C0` calls it with `[0x01E0C1D8]` and `[0x01E0C1DC]`, 1920 and 1080 since the
+start-up call `0x0024B120(1)`³.
 
 <details>
 <summary>Where in the code</summary>
@@ -246,6 +246,7 @@ It passes the result and `flag` to `0x001B23E0`¹, and the result and `flag != 0
 |---|---|
 | ¹ | `0x00184613` |
 | ² | `0x00184636` |
+| ³ | `0x0024B124`, `0x0024B12E` |
 
 </details>
 
@@ -394,7 +395,7 @@ The members below are the ones the code of this page's classes uses or the refle
 | `0x01FD4A78` | the arena both buffers point into |
 | `0x02EBA3F8` | the command-state word `0x0036F360` writes |
 | `0x02064AE0` | post-processing already drawn in this draw |
-| `0x01E0C1D8`, `0x01E0C1DC` | the menu viewport size, 512 and 448 |
+| `0x01E0C1D8`, `0x01E0C1DC` | the menu viewport size, 1920 and 1080 from start-up (`0x0024B120`; 512 and 448 in the file) |
 
 </details>
 
@@ -406,7 +407,7 @@ The members below are the ones the code of this page's classes uses or the refle
   be overwritten.
 - A non-zero draw-1 entry makes the field frame draw twice.
 - The 512-record capacity appears twice: in `0x003A1D50` and in `0x0036F360`'s full-buffer test.
-- The menu viewport is given in 512 × 448 coordinates; a changed reference size must match `0x01E0C1D8`.
+- The menu viewport is given in 1920 × 1080 coordinates; a changed reference size must match `0x01E0C1D8`.
 
 ## Related
 

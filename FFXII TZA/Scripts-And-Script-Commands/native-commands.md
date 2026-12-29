@@ -250,12 +250,22 @@ bit `n` of `0x0209A2A0` through `0x0025C130`. While the bit is clear the poll re
 waits; once it is set the poll clears it (`0x0026BE50` or `0x0026BE90` with 0) and the verb finishes,
 so one signal releases one waiter. Neither poll reads the skip mask.
 
-`0x0036E290(handle, &n)`, which `0x0036E310` installs as entry 0 of the effect callback table
-`0x02091140` (`0x0024F780` stores it), raises the effect signals: it sets bit `n` of `0x02099DE8` with
-`0x0026BE50(n, 1)` and, when the handle is a script effect handle, the same bit in that effect slot's
-own signal bytes. The motion signals have one writer, `0x002E7080`, which `0x002EA320` (run by the boot `0x00266D10`) and `0x002EA5F0` (run by `0x002368D0`)
-install as entry `0x26` of the motion callback table `0x02CA4410` (`0x0041D6C0` stores it): it calls
-`0x0026BE90(0, 1)`, so a motion only ever raises bit `0x1`.
+`0x0036E290(handle, &n)`, which `0x0036E310` installs as entry 0 of the effect callback table `0x02091140` (`0x0024F780`
+stores it), raises the effect signals: it sets bit `n` of `0x02099DE8` with `0x0026BE50(n, 1)` and, when the handle is a
+script effect handle, the same bit in that effect slot's own signal bytes.
+
+The motion signals are raised only by `0x002E7080`, which `0x002EA320` (run by the boot `0x00266D10`) and `0x002EA5F0` (run by
+`0x002368D0`) install as entry `0x26` of the motion callback table `0x02CA4410` (`0x0041D6C0` stores it): it calls
+`0x0026BE90(0, 1)`, so a motion only ever raises bit `0x1`. Binding a script image to manager 0 clears both sets¹.
+
+<details>
+<summary>Where in the code</summary>
+
+| | Code |
+|---|---|
+| ¹ | `0x0026C8C0`, `0x0026CA91`, `0x0026CAAF` |
+
+</details>
 
 The four helpers take any `n`. Each addresses byte `n / 8` (rounded toward zero) from its base
 and bit `n % 8` (the remainder keeps the sign of `n`); `0x0026BE50` and `0x0026BE90` set the bit for
@@ -460,7 +470,7 @@ skip mask byte, and the two signal bit arrays with the effect slots' signal byte
 The functions on this page call, or are called by, functions that belong to other parts of the game. Each topic below lists those calls and the pages that explain the other side.
 
 <details>
-<summary>Show the 1 call with 1 other topic</summary>
+<summary>Show the 2 calls with 2 other topics</summary>
 
 **Input gameplay** (explained on [force fight mode](../Engine-Core/force-fight-mode.md))
 
@@ -469,6 +479,14 @@ Each row is a function this page names (left) and the functions from this topic 
 | Function named on this page | | Functions from this topic |
 |---|---|---|
 | [`0x002E1CA0`](../Controls-And-Input/action-availability.md) (on action availability) | is called by | [`0x00313A00`](../Controls-And-Input/action-availability.md) (on action availability) |
+
+**Story, events and hunts** (explained on [actor managers](../Characters-And-Objects/actor-managers.md))
+
+Each row is a function this page names (left) and the functions from this topic it calls (right). Each function's name is given where the database has one, and the link goes to the page that explains it.
+
+| Function named on this page | | Functions from this topic |
+|---|---|---|
+| [`0x0026C8C0`](../Game-Files-And-Data-Tables/character-se-tables-chse.md) Actor manager: bind loaded definition payload (on character se tables chse) | calls | [`0x00377440`](../Engine-Core/startup-constants.md) (on startup constants) |
 
 </details>
 

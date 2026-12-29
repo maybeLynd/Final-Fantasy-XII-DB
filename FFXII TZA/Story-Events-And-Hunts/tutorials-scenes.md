@@ -350,7 +350,8 @@ Calls between the functions this page cites and code in other parts of the progr
   menu](../Engine-Core/debug-menu.md); `0x00267F90` is documented on [npc
   names](../Characters-And-Objects/npc-names.md).
 - UI: `0x0027FB70` calls `0x00280D20`, `0x002909F0`, `0x002D7070`, `0x003EF750`; `0x002D7070` is called by `0x0027FB70`; `0x002E1B10`
-  is called by `0x0035C7B0`, `0x0035D6B0`; `0x003CA140` is called by `0x002D70F0`; `0x003CA1B0` is called by `0x002D70F0`.
+  is called by `0x0035C7B0`, `0x0035D6B0`; `0x003CA140` is called by `0x0027F5D0`, `0x002D70F0`; `0x003CA1B0` is called by
+  `0x002D70F0`.
 - UI: those functions are documented on [menu screens](../Menus-And-HUD/menu-screens.md), [hud](../Menus-And-HUD/hud.md),
   [game over](../World-Areas-And-Travel/game-over.md),
   [resource arena and relocation](../Game-Files-And-Data-Tables/resource-arena-and-relocation.md).
